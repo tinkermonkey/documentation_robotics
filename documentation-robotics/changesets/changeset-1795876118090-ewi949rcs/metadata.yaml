@@ -1,0 +1,157 @@
+id: changeset-1795876118090-ewi949rcs
+name: cli010-s2-links-suggest
+description: |-
+  Relationships and deletions that `codebase_extract` used to stage on its own (CBM edges, inferred `tests` links, candidate deletes) become **suggestions with their evidence**; nothing is staged until the agent decides (founding rule, #1492).
+
+  **In scope:** `application.applicationfunction.suggested-link-item` (a suggested link as a result lists it, with evidence), `application.applicationfunction.accepted-links` and `application.applicationfunction.accepted-deletes` (the agent's bulk accept by evidence, predicate, files or keys; staged with origin agent). `reject` keeps working for suggested links, and `changeset_verify` lists a planned link or deletion extraction suggested and nobody decided under `suggestedToCheck`.
+
+  **Done when:** a bootstrap or since run stages no relationship or delete the agent did not accept; results say what to decide and how to start; tests cover it.
+created: 2026-11-28T14:28:38.168Z
+modified: 2026-11-28T15:57:09.687Z
+status: committed
+baseSnapshot: v2:sha256:0cb5350041be5840194cb6e6775ae5d9733719db7c03aedabf185e06a5f2562a
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 3
+  modifications: 0
+  deletions: 0
+lastSequence: 10
+unstaged:
+  - sequence: 0
+    removedAt: 4
+    change:
+      type: add
+      elementId: application.applicationfunction.suggested-links
+      layerName: application
+      after:
+        id: 23cd525e-f910-4365-82fe-6a115026b80e
+        path: application.applicationfunction.suggested-links
+        spec_node_id: application.applicationfunction
+        type: applicationfunction
+        layer_id: application
+        name: Suggested Links
+        description: Lists the relationships the edge mapping gives CBM edges (calls, tests inferred from file names or shared calls) as suggestions, each with its evidence (edge, call sites, resolution confidence). Stages nothing.
+        metadata:
+          created_at: 2026-11-28T14:28:42.336Z
+          updated_at: 2026-11-28T14:28:42.336Z
+          version: 1
+      timestamp: 2026-11-28T14:28:42.347Z
+  - sequence: 1
+    removedAt: 4
+    change:
+      type: add
+      elementId: application.applicationfunction.accept-links
+      layerName: application
+      after:
+        id: de9368ef-0674-4473-adf8-1f9ee58394cb
+        path: application.applicationfunction.accept-links
+        spec_node_id: application.applicationfunction
+        type: applicationfunction
+        layer_id: application
+        name: Accept Links
+        description: "The agent's bulk accept of suggested links (by evidence kind, predicate, file, source or keys): stages them with origin agent, so one decision covers many links."
+        metadata:
+          created_at: 2026-11-28T14:28:42.337Z
+          updated_at: 2026-11-28T14:28:42.337Z
+          version: 1
+      timestamp: 2026-11-28T14:28:42.347Z
+  - sequence: 2
+    removedAt: 4
+    change:
+      type: add
+      elementId: application.applicationfunction.suggested-deletes
+      layerName: application
+      after:
+        id: 3952417d-b559-4d34-98de-a7dd13ed7ed8
+        path: application.applicationfunction.suggested-deletes
+        spec_node_id: application.applicationfunction
+        type: applicationfunction
+        layer_id: application
+        name: Suggested Deletes
+        description: Lists elements whose code is gone (file-deleted, symbol-missing) as suggested deletions with their evidence. Stages nothing.
+        metadata:
+          created_at: 2026-11-28T14:28:42.337Z
+          updated_at: 2026-11-28T14:28:42.337Z
+          version: 1
+      timestamp: 2026-11-28T14:28:42.347Z
+  - sequence: 3
+    removedAt: 4
+    change:
+      type: add
+      elementId: application.applicationfunction.accept-deletes
+      layerName: application
+      after:
+        id: 254a8826-4966-4644-9417-d2de6070758b
+        path: application.applicationfunction.accept-deletes
+        spec_node_id: application.applicationfunction
+        type: applicationfunction
+        layer_id: application
+        name: Accept Deletes
+        description: "The agent's accept of suggested deletes (by evidence, file or id): stages the delete and its relationship deletes with origin agent."
+        metadata:
+          created_at: 2026-11-28T14:28:42.337Z
+          updated_at: 2026-11-28T14:28:42.337Z
+          version: 1
+      timestamp: 2026-11-28T14:28:42.347Z
+  - sequence: 6
+    removedAt: 8
+    change:
+      type: add
+      elementId: application.applicationfunction.accepted-deletes
+      layerName: application
+      after:
+        id: 7dfb886d-fa10-42d7-8c96-02479d4298f1
+        path: application.applicationfunction.accepted-deletes
+        spec_node_id: application.applicationfunction
+        type: applicationfunction
+        layer_id: application
+        name: acceptedDeletes
+        description: The suggested deletes the agent's acceptDeletes items accept (by evidence, files, ids or all). Stages nothing itself.
+        metadata:
+          created_at: 2026-11-28T14:48:43.018Z
+          updated_at: 2026-11-28T14:48:43.018Z
+          version: 1
+      timestamp: 2026-11-28T14:48:43.030Z
+    rewritten: true
+  - sequence: 5
+    removedAt: 9
+    change:
+      type: add
+      elementId: application.applicationfunction.accepted-links
+      layerName: application
+      after:
+        id: 1fbee478-8e16-4d23-9a43-0397c29a7a7a
+        path: application.applicationfunction.accepted-links
+        spec_node_id: application.applicationfunction
+        type: applicationfunction
+        layer_id: application
+        name: acceptedLinks
+        description: The suggested links the agent's acceptLinks items accept (by edge, predicate, files, source, target, minConfidence, keys or all), and the items that matched none. Stages nothing itself.
+        metadata:
+          created_at: 2026-11-28T14:48:43.018Z
+          updated_at: 2026-11-28T14:48:43.018Z
+          version: 1
+      timestamp: 2026-11-28T14:48:43.030Z
+    rewritten: true
+  - sequence: 7
+    removedAt: 10
+    change:
+      type: add
+      elementId: application.applicationfunction.suggested-link-item
+      layerName: application
+      after:
+        id: fe928377-2580-4d8f-a44c-a3f746945807
+        path: application.applicationfunction.suggested-link-item
+        spec_node_id: application.applicationfunction
+        type: applicationfunction
+        layer_id: application
+        name: suggestedLinkItem
+        description: A suggested link as a codebase_extract result lists it, with who suggests it and the evidence (edge, call sites, resolution confidence). Nothing is staged without the agent.
+        metadata:
+          created_at: 2026-11-28T14:48:43.018Z
+          updated_at: 2026-11-28T14:48:43.018Z
+          version: 1
+      timestamp: 2026-11-28T14:48:43.030Z
+    rewritten: true

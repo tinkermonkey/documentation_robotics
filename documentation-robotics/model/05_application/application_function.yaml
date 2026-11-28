@@ -29398,3 +29398,54 @@ application.applicationfunction.staged-dependents-of:
     created_at: 2026-11-28T13:34:58.497Z
     updated_at: 2026-11-28T13:34:58.497Z
     version: 1
+application.applicationfunction.accepted-links:
+  id: 1fbee478-8e16-4d23-9a43-0397c29a7a7a
+  path: application.applicationfunction.accepted-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: acceptedLinks
+  description: The suggested links the agent's acceptLinks items accept (by edge, predicate, files, source, target, minConfidence, keys or all), and the items that matched none. Stages nothing itself.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: acceptedLinks
+  metadata:
+    created_at: 2026-11-28T14:48:43.018Z
+    updated_at: 2026-11-28T14:48:43.018Z
+    version: 1
+application.applicationfunction.accepted-deletes:
+  id: 7dfb886d-fa10-42d7-8c96-02479d4298f1
+  path: application.applicationfunction.accepted-deletes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: acceptedDeletes
+  description: The suggested deletes the agent's acceptDeletes items accept (by evidence, files, ids or all). Stages nothing itself.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: acceptedDeletes
+  metadata:
+    created_at: 2026-11-28T14:48:43.018Z
+    updated_at: 2026-11-28T14:48:43.018Z
+    version: 1
+application.applicationfunction.suggested-link-item:
+  id: fe928377-2580-4d8f-a44c-a3f746945807
+  path: application.applicationfunction.suggested-link-item
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suggestedLinkItem
+  description: A suggested link as a codebase_extract result lists it, with who suggests it and the evidence (edge, call sites, resolution confidence). Nothing is staged without the agent.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: suggestedLinkItem
+  metadata:
+    created_at: 2026-11-28T14:48:43.018Z
+    updated_at: 2026-11-28T14:48:43.018Z
+    version: 1
