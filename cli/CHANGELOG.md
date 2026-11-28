@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`changeset_adopt_source_references` says what it wrote, takes several locations per element, and `changeset_brief` lists unreferenced elements (#1324, #1393, #1353):**
+  the result now counts `written` (references copied from the as-built side plus locations set from `references`) apart from `alreadyPresent`, and never says "nothing was copied" when something was.
+  `references` may name an element more than once, or give it a `locations` list; every location is appended in one staged change. `changeset_verify` no longer calls an as-built add hand-added when it was staged with `sourceProvenance: "extracted"` and a file that holds the symbol it names; such elements are listed under `extraction.asBuilt.declaredExtracted` for the agent to confirm, and their references can be copied. `changeset_brief` with `sections: ["unreferenced"]` lists the plan's added and updated code elements with no source reference (paged, true total, no as-built changeset).
 - **Founding rule written down (#1463, #1492):** DR interprets every input through the configured
   coding agents, and deterministic CBM-to-spec mappings are suggestions, never rules. It is a section
   in `CLAUDE.md`, the opening of `docs/EXTRACTION_STRATEGY.md`, `docs/analyzers/CASCADE_DESIGN.md` and
