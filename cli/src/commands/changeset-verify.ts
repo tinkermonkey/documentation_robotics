@@ -9,7 +9,7 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { verifyChangesetInModel, type VerifyReport } from "../core/changeset-verify.js";
+import { TESTS_LINKS_TO_CHECK_NOTE, verifyChangesetInModel, type VerifyReport } from "../core/changeset-verify.js";
 import type { Changeset } from "../core/changeset.js";
 import {
   adoptVerifiedSourceReferences,
@@ -255,6 +255,11 @@ export function formatVerifyReport(report: VerifyReport): string {
     )
   );
   section(
+    "Planned tests links to check (not missing)",
+    (report.relationships.testsToCheck ?? []).map((m) => `${ansis.yellow("?")} ${rel(m.planned)}: ${m.reason}`)
+  );
+  if (report.relationships.testsToCheck?.length) lines.push("", ansis.dim(TESTS_LINKS_TO_CHECK_NOTE));
+  section(
     "Unverifiable relationships (extraction can't see them)",
     report.relationships.unverifiable.map((u) => `${ansis.dim("?")} ${rel(u.planned)}: ${u.reason}`)
   );
@@ -279,6 +284,19 @@ export function formatVerifyReport(report: VerifyReport): string {
     report.relationships.matched.map((m) => `${ansis.green("✓")} ${rel(m.built)} (${m.op})${probable(m)}`)
   );
 
+  if (report.descriptionOnly) {
+    const d = report.descriptionOnly;
+    section(
+      "Description-only plan: what was checked",
+      [
+        `${d.counts.filesChanged} source file(s) changed in the range, ${d.counts.filesUnchanged} did not` +
+          (d.rangeKnown ? "" : " (range not known: compared with the base)"),
+        `${d.counts.symbolsFound} symbol(s) found in their files, ${d.counts.symbolsNotFound} not found`,
+        ...(d.withoutSourceReference.length > 0 ? [`${d.withoutSourceReference.length} element(s) name no source file: nothing to check`] : []),
+        ...d.attention.map((a) => ansis.yellow(a)),
+      ]
+    );
+  }
   const sourceReferences = report.sourceReferences;
   if (sourceReferences && sourceReferences.missing.length > 0) {
     section(

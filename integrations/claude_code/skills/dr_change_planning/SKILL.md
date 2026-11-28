@@ -86,9 +86,9 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   get no card. A card's `docs` are doc sections that mention its code: write its description from
   them, and use them as evidence for features and requirements. `documentation.describe` lists
   staged elements with no description that the docs describe.
-- You never land or discard the plan on your own. Commit it (`changeset_commit`) only when the
-  human asks you to land it; they confirm it in a dialog, or from Claude Code approve the call that
-  carries `changeset_commit_preview`'s token. Apply is not an MCP tool. Discard only when they agree.
+- You never land or discard the plan on your own. Land it (`changeset_commit`) only when the
+  human asks you to; git and the PR are the gate, so there is no dialog or token. Apply is not an
+  MCP tool. Discard only when they agree.
 
 ## The loop
 
@@ -235,8 +235,10 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    could be them, and a card whose symbol a planned element names says `planned` (`view: {planned: true}`):
    stage a card that is the planned element with `decide: [{card, as, reason}]` (`card` takes the
    cardId or `file#symbol`);
-   then call `codebase_extract` again to stage their relationships, and `model_delete` the
-   `candidateDeletes` that are really gone. Then `changeset_verify` with `changeset: <name>` and
+   then call `codebase_extract` again to stage their relationships. A `since` run stages the deletes
+   whose evidence is unambiguous (`staged.deleted`: a deleted file, a symbol gone from a file that had
+   it); `model_delete` the other `candidateDeletes` that are really gone. Pass `plan: "<plan id or
+name>"` to compare with a plan without activating it: the active changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
    `against: {"changeset": "<name>-as-built"}`. It returns a compact report: the verdict and
    counts; missing, divergent and probable matches one line each; unverifiable items one line per
    reason; unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns
@@ -266,7 +268,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    files that name it: for each one the build has code for, confirm the file in the code and pass
    `{id, sourceFile, sourceSymbol}` in `references` to `changeset_adopt_source_references`.
    `changeset_activate` the plan again afterwards (the extract
-   result's `previousActive`). After verify, the plan is what lands (step 8), not the as-built
+   result's `previousActive`; not needed when you passed `plan`). After verify, the plan is what lands (step 8), not the as-built
    changeset: it is the plan's verification record, and `changeset_commit` refuses to land it,
    `force` or not. Ask the human whether to discard the as-built changeset or keep it as a
    record, and discard it only when they agree. To discard it, call
@@ -279,19 +281,17 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    verification record). Until they decide, add only the plan's directory when you commit fixes.
    If an as-built changeset was landed before DR refused it,
    `against: {"base": true, "extracted": true}` compares the plan with the model, with extraction's blind spots applied.
-8. **Land.** The PR carries the code and the staged plan, and the human commits the plan in it, not
-   the as-built changeset. When they ask you to land it, call `changeset_commit` with its name. The server asks them
-   to confirm in a dialog that shows the name, intent, counts by operation, layers and drift, and
-   commits only if they confirm; if they decline, leave it staged. From Claude Code, call
-   `changeset_commit_preview` with its name first and show them its `summary` in full; if they want it
-   landed, call `changeset_commit` with the preview's `confirmToken` (good for an hour). They approve
-   that call in the permission prompt instead of a dialog, so it lands from the Claude desktop app,
-   which can't show the dialog. A changed plan or base refuses the token: preview again. Drift doesn't refuse it: the summary lists each
-   staged change the base overlaps and what landing does about it, so show them that (`force` is ignored;
-   `changeset_update` with `rebaseline: true` re-baselines a plan whose base moved). Then add
-   the model's changed files and the changeset's directory to the branch. If it is refused, they land
-   it in the viewer (`review_open`, then Apply on the changeset), or you call it again from an
-   interactive session. Never point them to the `dr` CLI. Once the model has an as-built landing
+8. **Land.** The PR carries the code and the staged plan, and a person approves the plan there, not the
+   as-built changeset. When they ask you to land it, call `changeset_commit` with its name (`changesets:
+[...]` lands several in order and stops at the first refusal). No dialog and no token:
+   `changeset_commit_preview` is the read-only dry run, if you want its `summary` first. Drift doesn't
+   refuse it: the result lists each staged change the base overlapped and what landing did about it, so
+   tell them that (`force` is ignored; `changeset_update` with `rebaseline: true` re-baselines a plan
+   whose base moved). Then commit the result's `filesToCommit`: the model's changed files, the manifest
+   and the changeset's folder, with the code on the branch (`project_status` warns when a landed
+   changeset's folder is untracked). A validation error refuses it, and so does a changeset-only
+   (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
+   Never point them to the `dr` CLI. Once the model has an as-built landing
    (a bootstrap, or a keep-as-built changeset from `codebase_extract`), landing the plan doesn't
    reconcile the model with the code: `project_status` keeps counting code drift from that landing.
    A model with none yet counts drift from its last commit, so committing the landed plan resets
@@ -314,11 +314,9 @@ Tools report odd input and carry on instead of failing. Read the report each tim
 - `changeset_unstage` reports `not-staged` when there was nothing to drop.
 - In a changeset-only session (DrBot with `--with-changesets`), a write with no active changeset is
   refused. Call `changeset_create` or `changeset_activate` and retry.
-- `changeset_commit` is refused when the human declines or cancels the dialog, when the client
-  can't show one (no MCP elicitation, or a dialog the client declines at once, as the Claude desktop
-  app does), and in DrBot, which has neither it nor `changeset_commit_preview`. From Claude Code,
-  land with `changeset_commit_preview`'s token instead. Nothing is written; the
-  human lands it in the viewer (`review_open`, then Apply), or from an interactive session.
+- `changeset_commit` is refused on a validation error, for a verification or upgrade record, and in
+  DrBot, which has neither it nor `changeset_commit_preview`. Nothing is written; in DrBot the
+  human lands it in the viewer (`review_open`, then Apply).
 - DrBot cannot write annotations (`annotation_create` and `annotation_reply` are not among its
   tools). There, accept gaps with `gap_accept` and answer the human's comments in the chat.
 - `project_status` reports a leftover `documentation-robotics/changesets/.active`, the marker from

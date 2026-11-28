@@ -7,11 +7,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`tests` links the code graph can't confirm are for you to check, not drift (#1413):** `codebase_verify`
+  lists the testing layer's model `tests` links that extraction can't confirm under
+  `relationships.tests_to_check` (replacing `relationships.in_model_only`), each with a reason (target type
+  unreachable from code, such as a product feature; a spec that drives a page; an indirect call), and a
+  `tests_to_check_note` saying what checking means: is the link accurate or an extraction miss, and once
+  it is, is a test missing or was it not needed. They don't count against the layer's `in_step` status, the
+  list stays until the model changes, and there is no `gap_accept` for them. `changeset_verify` does the same
+  for planned `tests` links the build doesn't show (`testsToCheck`, not `missing`).
+
 ### Added
 
 - **`changeset_adopt_source_references` says what it wrote, takes several locations per element, and `changeset_brief` lists unreferenced elements (#1324, #1393, #1353):**
   the result now counts `written` (references copied from the as-built side plus locations set from `references`) apart from `alreadyPresent`, and never says "nothing was copied" when something was.
   `references` may name an element more than once, or give it a `locations` list; every location is appended in one staged change. `changeset_verify` no longer calls an as-built add hand-added when it was staged with `sourceProvenance: "extracted"` and a file that holds the symbol it names; such elements are listed under `extraction.asBuilt.declaredExtracted` for the agent to confirm, and their references can be copied. `changeset_brief` with `sections: ["unreferenced"]` lists the plan's added and updated code elements with no source reference (paged, true total, no as-built changeset).
+- **Founding rule written down (#1463, #1492):** DR interprets every input through the configured
+  coding agents, and deterministic CBM-to-spec mappings are suggestions, never rules. It is a section
+  in `CLAUDE.md`, the opening of `docs/EXTRACTION_STRATEGY.md`, `docs/analyzers/CASCADE_DESIGN.md` and
+  `docs/CHANGE_MODELING.md` (Tier 0 and Tier 1 described as suggestions and evidence on cards), and a
+  principle in DR's own model (`motivation.principle.agents-interpret-everything`). The docs say where
+  the code does not follow it yet; #1492 changes that in 0.10.0. No code changed.
+
+- **Annotations made during a plan are staged in it (#1447):** while a changeset is active,
+  `annotation_create` writes the annotation into the changeset's folder (`annotations/`) instead of
+  `documentation-robotics/annotations/`, or takes `changeset` to name one. Replies, updates and
+  deletes of a staged annotation stay staged; `annotation_list` and `annotation_get` show it marked
+  `staged`; `changeset_brief` lists it in `feedback` and the landing summary has an `Annotations:` line.
+  It lands with the plan and is discarded with it. With no changeset active nothing changes, and a
+  changeset made before reads as having no staged annotations. Format in `docs/CHANGE_MODELING.md`.
+
+- **Adopting source references no longer conflicts across branches (#1382):**
+  `changeset_adopt_source_references` amends the plan's existing change entries in place: no new
+  change, no renumbering, no `lastSequence` or `modified` bump, no tombstone. Two branches adopting
+  different elements into copies of one staged plan merge in git without a conflict (tested with a
+  three-way merge); no side file was needed.
+
+- **`changeset_verify` offers the built value for each divergence (#1325):** a divergent element or
+  relationship (`sections: ["divergent"]`) carries `takeBuilt`: ready `model_update`,
+  `relationship_delete` and `relationship_add` calls that take the built value. They are offered, not
+  applied: the agent judges each divergence, activates the plan and makes the call. Description notes
+  are never offered.
+
+- **`changeset_verify` says what it did not check (#1383, #1307, #1346):** a plan that changes only
+  descriptions is no longer a verdict that reads like a pass: it says "Not checked: the plan changes
+  only descriptions", and `descriptionOnly` lists what could be checked (each element's source files
+  changed in the range, its symbols still in their files). A plan applied before its build (committed,
+  or its adds already in the base) is said first in `verdictText`; those elements are not matched with
+  themselves (`alreadyInBase`) but against the as-built changeset's new elements and source references,
+  and are unverifiable when none names them. `changeset_adopt_source_references` reports planned
+  elements with no source reference anywhere as `unreferenced`, with a `next` step, not "nothing to
+  copy". With `ids` or `layers` the verdict and counts cover that subset, with the whole plan's in
+  `wholePlan`.
+
+- **`codebase_extract` takes `plan`, stages evidenced deletes and pairs plan coverage like verify (#1352, #1375, #1323):**
+  - `plan: "<id or name>"` names the staged plan a `since` run is compared with, as `changeset_verify`
+    takes `changeset`, so the agent no longer activates the plan and switches back. The active changeset
+    is left alone and the as-built changeset is not made active. `since` still decides the purpose (the
+    reconciled commit makes a reconcile, any other `since` a verification record that names the plan);
+    `purpose` overrides.
+  - Candidate deletes with unambiguous evidence in a `since` run (`file-deleted`, `symbol-missing`) are
+    staged as deletes into the as-built changeset, with the relationships that name them, marked
+    `origin: tier0, rule: candidate-delete:<evidence>` and listed in `staged.deleted`, so
+    `changeset_verify` sees a planned deletion as done. Weaker evidence (`reference-never-matched`,
+    `file-renamed`, `file-missing`), a candidate other elements still reference, and a bootstrap run's
+    candidates stay `candidateDeletes` hints for the agent to check.
+  - `planCoverage` pairs planned and as-built elements with `matchPlannedElements`, the matcher
+    `changeset_verify` uses (id, name, then source file and symbol), so the two no longer disagree; a
+    probable pairing says why.
 - **Tier 0 on plain CommonJS and Electron code (#1320):** `codebase_extract` decided none of 338
   symbols on a CommonJS and Electron codebase. Tier-0 rules can now go by a symbol's `visibility`
   (read from the declaration and the file's exports, as project rules do), and a rule
@@ -67,6 +131,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`changeset_commit` is an ordinary write tool: no dialog, no `confirmToken` (#1419, #1256, #1367).**
+  It lands when the user asks in the conversation; git and the pull request are the gate. The
+  confirmation dialog, the token (its HMAC, expiry and single use) and the
+  `anthropic/requiresUserInteraction` flag are gone: the token's hour ran while the person was still
+  reading the prompt that was meant to confirm it. `changesets: [...]` lands several in order and
+  stops at the first refusal, with one summary of each changeset's counts and overlaps. The result
+  names the files to commit (`filesToCommit`: the model files, `manifest.yaml` and each changeset's
+  folder) and the branch it landed on; `project_status` warns (`changesets.untracked`) when a
+  committed or recorded changeset's folder is untracked in git. `changeset_commit_preview` stays as a
+  read-only dry run with no token. Changeset-only (DrBot) sessions still can't land (the viewer's
+  Apply is their route), verification and upgrade records are still refused, and a validation error
+  still refuses the landing. Reverses the 2026-11-09 "always elicit" ruling.
 - **The branch sits beside the checkout key in every result (#1422):** `main` is the farm's key for a
   project's primary folder, whatever branch that folder is on, so results now carry `branch` beside
   `checkout` (null when detached), read at call time, and under `_meta["dr/checkout"]`. A landing names
@@ -83,6 +159,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`codebase_extract` with `since` stages only the tests the range changed; planned test sketches are
+  not duplicated (#1364, #1255):** a test case of a touched file that the range's lines did not
+  change is left alone (counted as `untouchedTests` in the run's budget), so `changeset_verify` no longer reports every
+  test of the file as an unplanned change. A test whose title is suffixed or prefixed by a planned
+  `testcasesketch`'s name (or the symbol it names in the file) becomes an `ambiguous` card naming that
+  sketch instead of a duplicate add. `changeset_verify` pairs a planned test sketch that names only a
+  test file with the per-test sketches built in it, as a group. Rejecting a staged element by its
+  id unstages that element only when another element names its symbol, and records nothing.
 - **`codebase_extract` no longer stages relationships from name collisions (#1326):** a field write
   or usage the index resolved by name (`WRITES`, `USAGE`, or a `unique_name` / `suffix_match` call)
   onto a member of a class (`Xform.pts`) is staged only when the caller's file imports the class or
@@ -122,6 +206,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `codebase_verify` lists an operation sourced to a code file the analyzer reads no route from (a
   hand-written router, a regex) as not checked, whether or not the file still names its path, and
   says what to check by hand. It is no longer drift. Hand-routed routes are read in verify too (#1321).
+- `codebase_extract` now gives exported TypeScript consts a card (#1344): `export const projectListHandler = ...`, and `React.forwardRef(...)` and `memo(...)` components, which the graph labels Variable and extraction never read. Primitive constants and module-private consts are still not cards.
+- Exported React hooks and components get cards narrowed to UX types (#1381, #1344): `useX` to `ux.dataconfig`, `ux.stateaction` or `ux.statepattern`; a function returning JSX, or a `forwardRef` or `memo` const, to `ux.view`, `ux.subview`, `ux.librarycomponent`, `ux.librarysubview` or `ux.actioncomponent`. The callbacks declared inside one are rejected as `nested-in-react-unit` unless a rule or a `decide` item says otherwise. Tier-0 rules can match a declaration's `shape` (`exported`, `react-hook`, `react-component`).
 - `changeset_discard` and the viewer's discard refused a recorded verification record; they take it.
 
 ### Changed

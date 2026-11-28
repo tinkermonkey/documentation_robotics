@@ -7,16 +7,16 @@
  * without copying those references leaves the model unable to tie the elements to the code: the next
  * codebase_extract offers their symbols again, and adding them fails because the ids exist.
  *
- * Each copy is staged into the plan in one write: an element the plan adds has its add rewritten in
- * place (the same fold model_update does); an element the plan updates gets one more update, from
- * its latest staged state with the reference added. Matches against elements extraction didn't
+ * Each copy amends the element's latest staged change in place, in one write: no new change, no
+ * renumbering, no `lastSequence` bump, so two branches adopting different elements into one staged
+ * plan merge cleanly in git (#1382). Matches against elements extraction didn't
  * stage (`builtByAgent`) are not copied: their reference is the agent's, not evidence. Only exact
  * matches are copied by default: a probable match (same name or source file, different id) may be
  * the wrong element, so it is copied only when the caller confirms it by its planned id.
  *
  * A planned element extraction can't see (a feature, a requirement, a tool the code registers by a
  * name string) never has an as-built match to copy from. For those the caller passes the reference
- * it confirmed in the code (`references`: id, file, symbol), and it is staged the same way, with
+ * it confirmed in the code (`references`: id, file, symbol), and it is amended the same way, with
  * provenance `manual` (#1159). The file must exist, so a mistyped path records nothing.
  *
  * `adoptVerifiedSourceReferences` is the whole flow from a verify report, shared by
@@ -42,7 +42,7 @@ export interface AdoptionResult {
   unknownIds?: string[];
 }
 
-type Rewrite = { elementId: string; change: Omit<StagedChange, "sequenceNumber"> };
+type Amendment = { index: number; elementId: string; layerName: string; after: Record<string, unknown> };
 
 export interface AdoptionOptions {
   /** Planned element ids (dotted id, path or UUID) whose probable matches the caller confirmed. */
@@ -89,8 +89,7 @@ export async function adoptSourceReferences(
   const listed = new Set(gaps.map((g) => g.planned));
   const unknownIds = (options.confirmed ?? []).filter((id) => !listed.has(graph.resolve(id)));
 
-  const appended: Array<Omit<StagedChange, "sequenceNumber">> = [];
-  const rewrites: Rewrite[] = [];
+  const amendments: Amendment[] = [];
   for (const gap of gaps) {
     if (gap.builtByAgent) {
       skipped.push({
@@ -119,34 +118,17 @@ export async function adoptSourceReferences(
       setStagedSourceReference(copy, structuredClone(gap.adopt));
       return copy;
     };
-    // The add is the element's only change (model_update folds edits into it): rewrite it in place.
-    // The storage rewrites the first change with this key, so only when that is this add.
-    const firstWithKey = (planned.changes as StagedChange[]).find((c) => c.elementId === latest.elementId);
-    if (latest.type === "add" && firstWithKey === latest && changes.length === 1) {
-      rewrites.push({
-        elementId: latest.elementId,
-        change: {
-          type: "add",
-          elementId: latest.elementId,
-          layerName: latest.layerName,
-          ...(latest.before !== undefined ? { before: latest.before } : {}),
-          after: withReference(latest.after),
-        },
-      });
-    } else {
-      appended.push({
-        type: "update",
-        elementId: latest.elementId,
-        layerName: latest.layerName,
-        before: structuredClone(latest.after),
-        after: withReference(latest.after),
-      });
-    }
+    // Amended in place (no new change, no renumbering), so two branches adopting different
+    // elements into one plan merge cleanly in git (#1382).
+    amendments.push({ index: (planned.changes as StagedChange[]).indexOf(latest), elementId: latest.elementId, layerName: latest.layerName, after: withReference(latest.after) });
     adopted.push(gap);
   }
 
-  if (appended.length > 0 || rewrites.length > 0) {
-    await manager.stageMany(planned.id!, appended, rewrites);
+  const amended = new Set(await manager.amendInPlace(planned.id!, amendments));
+  const notAmended = adopted.filter((_, i) => !amended.has(amendments[i].index));
+  for (const gap of notAmended) {
+    adopted.splice(adopted.indexOf(gap), 1);
+    skipped.push({ planned: gap.planned, reason: "the change that carries it is no longer staged in the plan" });
   }
   return { adopted, skipped, ...(unknownIds.length > 0 ? { unknownIds } : {}) };
 }
@@ -170,14 +152,14 @@ export interface ConfirmedAdoptionResult {
 }
 
 /**
- * Stage onto the plan the references the caller confirmed in the code, for elements the plan adds
+ * Amend onto the plan the references the caller confirmed in the code, for elements the plan adds
  * or updates. Each is added to the element's reference as a path relative to the codebase root,
  * and the reference's provenance becomes `manual`: the caller confirmed it by hand. An element may
  * be named several times (one entry per location, #1393): its locations are appended, in order, in
- * one staged change. Skipped, with why: an id the plan doesn't stage, a path that is not a file
- * under the codebase root (a folder, a path outside it, nothing there), and an element with an
- * as-built match to copy from (`copyable`: its reference comes from extraction, not the caller). A
- * location the element already names is reported in `alreadyPresent`, not skipped.
+ * one amendment. Skipped, with why: an id the plan doesn't stage, a path that is not a file under
+ * the codebase root (a folder, a path outside it, nothing there), and an element with an as-built
+ * match to copy from (`copyable`: its reference comes from extraction, not the caller). A location
+ * the element already names is reported in `alreadyPresent`, not skipped.
  */
 export async function adoptConfirmedReferences(
   model: Model,
@@ -199,10 +181,8 @@ export async function adoptConfirmedReferences(
   }
   const graph = await ChangesetGraph.build(model, planned);
   const changes = planned.changes as StagedChange[];
-  const appended: Array<Omit<StagedChange, "sequenceNumber">> = [];
-  const rewrites: Rewrite[] = [];
   // Each element's state as this call leaves it, so several references to one element build on each other.
-  const working = new Map<string, { latest: StagedChange; own: StagedChange[]; after: Record<string, unknown>; added: number }>();
+  const working = new Map<string, { latest: StagedChange; after: Record<string, unknown>; added: number }>();
   const root = path.resolve(model.codebaseRoot);
   for (const ref of references) {
     const id = graph.resolve(ref.id);
@@ -219,7 +199,7 @@ export async function adoptConfirmedReferences(
         skipped.push({ planned: id, reason: "it has an as-built match to copy the reference from (sourceReferences.missing): leave it out of references" });
         continue;
       }
-      state = { latest, own, after: structuredClone(latest.after), added: 0 };
+      state = { latest, after: structuredClone(latest.after), added: 0 };
     }
     // The reference is stored as the model keeps every other one: a file path relative to the
     // codebase root, with forward slashes. An absolute path inside the root and a path with `..`
@@ -277,27 +257,13 @@ export async function adoptConfirmedReferences(
     state.added++;
     working.set(id, state);
   }
-  for (const [id, state] of working) {
-    if (state.added === 0) continue;
-    const { latest, own, after } = state;
-    const firstWithKey = changes.find((c) => c.elementId === latest.elementId);
-    if (latest.type === "add" && firstWithKey === latest && own.length === 1) {
-      rewrites.push({
-        elementId: latest.elementId,
-        change: {
-          type: "add",
-          elementId: latest.elementId,
-          layerName: latest.layerName,
-          ...(latest.before !== undefined ? { before: latest.before } : {}),
-          after,
-        },
-      });
-    } else {
-      appended.push({ type: "update", elementId: latest.elementId, layerName: latest.layerName, before: structuredClone(latest.after!), after });
-    }
-    confirmed.push({ planned: id, reference: readStagedSourceReference(after).value as SourceReference, added: state.added });
-  }
-  if (appended.length > 0 || rewrites.length > 0) await manager.stageMany(planned.id!, appended, rewrites);
+  const touched = [...working].filter(([, s]) => s.added > 0);
+  const amendments: Amendment[] = touched.map(([, s]) => ({ index: changes.indexOf(s.latest), elementId: s.latest.elementId, layerName: s.latest.layerName, after: s.after }));
+  const amended = new Set(await manager.amendInPlace(planned.id!, amendments));
+  touched.forEach(([id, s], i) => {
+    if (amended.has(amendments[i].index)) confirmed.push({ planned: id, reference: readStagedSourceReference(s.after).value as SourceReference, added: s.added });
+    else skipped.push({ planned: id, reason: "the change that carries it is no longer staged in the plan" });
+  });
   return { confirmed, alreadyPresent, skipped };
 }
 
@@ -342,6 +308,12 @@ export interface VerifiedAdoptionReport {
   alreadyPresent?: ConfirmedAdoptionResult["alreadyPresent"];
   /** What was written (#1324): references copied from the as-built side, and locations set from references. */
   written: { copied: number; fromReferences: number; elementsFromReferences: number };
+  /**
+   * Planned adds with no source reference anywhere: none on the plan, none on an as-built match to
+   * copy (#1307). Counted apart from "nothing to copy", and still unreferenced after this call
+   * unless `references` set them.
+   */
+  unreferenced?: { count: number; ids: string[] };
   next: string;
 }
 
@@ -392,6 +364,15 @@ export async function adoptVerifiedSourceReferences(
     copyable: new Set(gaps.filter((g) => !g.builtByAgent).map((g) => g.planned)),
   });
   const allSkipped = [...skipped, ...own.skipped];
+  // Planned adds that have no source reference anywhere, less the ones this call just set.
+  const setNow = new Set(own.confirmed.map((c) => c.planned));
+  const noReference = (report.sourceReferences?.unreferenced ?? []).map((u) => u.planned).filter((id) => !setNow.has(id));
+  const unreferencedText =
+    noReference.length > 0
+      ? ` ${noReference.length} planned element(s) have no source reference anywhere (not on the plan, and no as-built match has one to copy; ` +
+        "unreferenced lists them): for each one the build has code for, confirm the file in the code and pass it in references " +
+        "({id, sourceFile, sourceSymbol}) before the plan lands, or the landed model can't tie it to the code. Leave the ones with no code of their own (a goal, a requirement) as they are."
+      : "";
   const fromReferences = own.confirmed.reduce((n, c) => n + c.added, 0);
   const written = { copied: adopted.length, fromReferences, elementsFromReferences: own.confirmed.length };
   const total = written.copied + fromReferences;
@@ -403,7 +384,7 @@ export async function adoptVerifiedSourceReferences(
     ].filter(Boolean);
     parts.push(`Wrote ${total} source reference(s) onto the plan "${planned.name}": ${how.join("; ")}. The plan lands with them.`);
   } else if (gaps.length === 0 && references.length === 0) {
-    parts.push("No matched plan element lacks its as-built match's source reference: nothing to copy.");
+    parts.push("No matched plan element lacks a source reference its as-built match has: nothing to copy.");
   } else {
     parts.push("Nothing was written.");
   }
@@ -414,13 +395,14 @@ export async function adoptVerifiedSourceReferences(
     plannedChangeset: { id: planned.id, name: planned.name },
     adopted,
     written,
-    ...(own.confirmed.length > 0 ? { confirmed: own.confirmed } : {}),
     ...(own.alreadyPresent.length > 0 ? { alreadyPresent: own.alreadyPresent } : {}),
+    ...(own.confirmed.length > 0 ? { confirmed: own.confirmed } : {}),
+    ...(noReference.length > 0 ? { unreferenced: { count: noReference.length, ids: noReference } } : {}),
     ...(allSkipped.length > 0 ? { skipped: allSkipped } : {}),
     ...(left.length > 0 ? { missing: left } : {}),
     ...(unknownIds && unknownIds.length > 0
       ? { unknownIds, unknownIdReasons: unknownIds.map((id) => ({ id, reason: explainUnknownId(id, report.elements) })) }
       : {}),
-    next: parts.join(" "),
+    next: `${parts.join(" ")}${unreferencedText}`,
   };
 }

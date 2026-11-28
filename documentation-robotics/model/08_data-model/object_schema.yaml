@@ -2280,24 +2280,6 @@ data-model.objectschema.adoption-result:
     created_at: 2026-11-20T15:04:41.103Z
     updated_at: 2026-11-20T15:04:41.103Z
     version: 1
-data-model.objectschema.rewrite:
-  id: bbb4bd56-afb0-4f63-8165-37e35768e290
-  path: data-model.objectschema.rewrite
-  spec_node_id: data-model.objectschema
-  type: objectschema
-  layer_id: data-model
-  name: Rewrite
-  attributes:
-    type: object
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/source-reference-adoption.ts
-        symbol: Rewrite
-  metadata:
-    created_at: 2026-11-20T15:04:41.103Z
-    updated_at: 2026-11-20T15:04:41.103Z
-    version: 1
 data-model.objectschema.adoption-options:
   id: 38ccc648-a58e-4e93-a131-9fd9d93cca11
   path: data-model.objectschema.adoption-options
@@ -15012,7 +14994,7 @@ data-model.objectschema.plan-coverage-item:
   type: objectschema
   layer_id: data-model
   name: PlanCoverageItem
-  description: A planned element with no as-built candidate staged, and the cards found in its source file.
+  description: A planned element, staged (paired with an as-built element, probable pairings with their reason) or with the cards found in its source file.
   attributes:
     type: object
   source_reference:
@@ -18985,6 +18967,25 @@ data-model.objectschema.unseen-classification:
   metadata:
     created_at: 2026-11-26T18:41:39.583Z
     updated_at: 2026-11-26T18:41:39.583Z
+    version: 1
+data-model.objectschema.description-only-check:
+  id: 65a19553-8016-4d9d-a7bd-3f330505a905
+  path: data-model.objectschema.description-only-check
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DescriptionOnlyCheck
+  description: "What verify checked for a plan that changes only descriptions: per element, whether its source files changed and its symbols exist."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: DescriptionOnlyCheck
+  metadata:
+    created_at: 2026-11-27T17:03:29.444Z
+    updated_at: 2026-11-27T17:03:29.444Z
     version: 1
 data-model.objectschema.unreferenced-element:
   id: e25fd118-0abe-40c5-ad50-b3d01857fbc4

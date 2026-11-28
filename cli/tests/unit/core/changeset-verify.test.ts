@@ -150,6 +150,22 @@ describe("planFromChangeset", () => {
   });
 });
 
+describe("verifyChangeset, a planned test file sketch (#1364)", () => {
+  it("matches it as a group of the per-test sketches built in its file: neither missing nor unplanned", async () => {
+    const plan = planFromChangeset(changeset("plan", [addEl("testing.testcasesketch.loader-suite", { file: "t.test.ts" })]));
+    const built = await asBuilt([
+      addEl("testing.testcasesketch.loads", { file: "t.test.ts", symbol: "loader > loads" }),
+      addEl("testing.testcasesketch.saves", { file: "t.test.ts", symbol: "loader > saves" }),
+    ]);
+    const report = verifyChangeset(plan, built);
+    expect(report.elements.missing).toEqual([]);
+    expect(report.elements.unplanned).toEqual([]);
+    expect(report.elements.matched).toHaveLength(1);
+    expect(report.elements.matched[0]).toMatchObject({ match: "probable" });
+    expect(report.elements.matched[0].reason).toContain("as a group");
+  });
+});
+
 describe("verifyChangeset against an as-built changeset", () => {
   it("matches an identical build exactly", async () => {
     const changes = [addEl(FN), addEl(OP), addRel(OP, "realizes", FN)];
@@ -183,6 +199,10 @@ describe("verifyChangeset against an as-built changeset", () => {
     expect(report.elements.divergent[0].notes).toEqual([
       { field: "description", planned: "Export orders as CSV", built: "Export orders as JSON" },
     ]);
+    // #1325: a ready call takes the built value; the description note is never offered.
+    expect(report.elements.divergent[0].takeBuilt).toEqual([
+      { field: "attributes.kind", tool: "model_update", arguments: { id: FN, attributePatch: { kind: "stream" } } },
+    ]);
     expect(report.verdictText).toContain("1 planned element missing");
   });
 
@@ -209,6 +229,10 @@ describe("verifyChangeset against an as-built changeset", () => {
     expect(report.elements.divergent[0].fields).toEqual([{ field: "attributes.documentation", planned: "Counts degrees.", built: null }]);
     // JSON keeps the key: "absent" reads differently from "same".
     expect(JSON.stringify(report.elements.divergent[0].fields[0])).toContain('"built":null');
+    // The build has no value: taking it removes the attribute (a null in attributePatch).
+    expect(report.elements.divergent[0].takeBuilt).toEqual([
+      { field: "attributes.documentation", tool: "model_update", arguments: { id: FN, attributePatch: { documentation: null } } },
+    ]);
   });
 
   it("reports a planned deletion the build did not do, and accepts one it did", async () => {
@@ -418,6 +442,16 @@ describe("relationship matching", () => {
     ]);
     const report = verifyChangeset(plan, built);
     expect(report.relationships.divergent.map((d) => d.fields[0].field).sort()).toEqual(["direction", "predicate"]);
+    // #1325: delete the planned relationship, add the built one.
+    const byField = Object.fromEntries(report.relationships.divergent.map((d) => [d.fields[0].field, d.takeBuilt]));
+    expect(byField.predicate).toEqual([
+      { field: "predicate", tool: "relationship_delete", arguments: { source: OP, target: FN, predicate: "realizes" } },
+      { field: "predicate", tool: "relationship_add", arguments: { source: OP, target: FN, predicate: "serves" } },
+    ]);
+    expect(byField.direction).toEqual([
+      { field: "direction", tool: "relationship_delete", arguments: { source: FN, target: SVC, predicate: "serves" } },
+      { field: "direction", tool: "relationship_add", arguments: { source: SVC, target: FN, predicate: "serves" } },
+    ]);
     expect(report.relationships.unplanned).toHaveLength(0);
     expect(report.verdict).toBe("diverges");
   });
@@ -432,6 +466,23 @@ describe("relationship matching", () => {
     expect(report.relationships.divergent).toHaveLength(0);
     expect(report.relationships.missing.map((m) => m.planned.predicate)).toEqual(["serves"]);
     expect(report.verdict).toBe("incomplete");
+  });
+
+  it("lists a planned tests link the build doesn't show for the agent to check, not as missing (#1413)", async () => {
+    const plan = planFromChangeset(changeset("plan", [addEl(FN), addEl(SVC), addRel(FN, "tests", SVC), addRel(FN, "serves", SVC)]));
+    const built = await asBuilt([addEl(FN), addEl(SVC)]);
+    const report = verifyChangeset(plan, built);
+    expect(report.relationships.missing.map((m) => m.planned.predicate)).toEqual(["serves"]);
+    expect(report.relationships.testsToCheck?.map((m) => m.planned.predicate)).toEqual(["tests"]);
+    expect(report.summary.relationships.testsToCheck).toBe(1);
+  });
+
+  it("a plan of only tests links to check is not read as an exact match (#1413)", async () => {
+    const plan = planFromChangeset(changeset("plan", [addEl(FN), addEl(SVC), addRel(FN, "tests", SVC)]));
+    const report = verifyChangeset(plan, await asBuilt([addEl(FN), addEl(SVC)]));
+    expect(report.relationships.missing).toHaveLength(0);
+    expect(report.verdictText).toContain("tests link");
+    expect(report.verdictText).not.toBe("The build matches the plan.");
   });
 
   it("without the build's changes, a pre-existing relationship is a candidate, not the build's version", () => {

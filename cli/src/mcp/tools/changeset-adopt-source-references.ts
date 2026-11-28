@@ -139,6 +139,8 @@ export function adoptionResult(
       alreadyPresent: report.alreadyPresent?.length ?? 0,
       skipped: skipped.length,
       unknownIds: unknownIds.length,
+      // Planned elements with no source reference anywhere: not "nothing to copy" (#1307).
+      ...(report.unreferenced ? { unreferenced: report.unreferenced.count } : {}),
     },
   };
   if (options.verbose) {
@@ -192,6 +194,7 @@ export function adoptionResult(
           },
         }
       : {}),
+    ...(report.unreferenced ? { unreferenced: report.unreferenced } : {}),
     ...(unknownIds.length > 0 ? { unknownIds, ...(report.unknownIdReasons ? { unknownIdReasons: report.unknownIdReasons } : {}) } : {}),
     next: report.next,
   };
