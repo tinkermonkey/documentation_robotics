@@ -5,7 +5,7 @@ model it produced is complete. Design and experiment plan:
 [docs/analyzers/SELF_ASSESSMENT_DESIGN.md](../../../docs/analyzers/SELF_ASSESSMENT_DESIGN.md).
 Results: [docs/analyzers/SELF_ASSESSMENT_RESULTS.md](../../../docs/analyzers/SELF_ASSESSMENT_RESULTS.md).
 
-Not a `dr` command. Nothing here calls a model or writes to a DR model: it reads model YAML, the
+Not a `dr` command. Nothing here calls a model (except `step-a.ts`, which does only past its spend guard) or writes to a DR model: it reads model YAML, the
 compiled spec (`spec/dist`), the CBM edge mapping, and, when codebase-memory-mcp has an index for
 the model's repository, the code graph.
 
@@ -20,6 +20,7 @@ bun seeded.ts --models $M        # experiment 3: seeded gaps
 bun label-sheet.ts --models viewer=~/workspace/documentation_robotics_viewer,context-studio=~/workspace/context-studio   # experiment 2: the sheet to fill in
 bun witnesses.ts --models $M     # track B: the question bank's witnesses (--check validates questions.json only)
 bun log-check.ts --model heimdall # track C step A close: the answer log against its witnesses
+bun step-a.ts --model heimdall --repo ~/workspace/heimdall --dry-run   # the headless step A runner (no model call)
 bun score.ts --model heimdall --repo ~/workspace/heimdall   # track C: score a model review (RUNBOOK.md step C)
 ```
 
@@ -43,25 +44,66 @@ The code finders need a current index. They do not build one: index the reposito
 
 ## Files
 
-| File              | What it does                                                                                                                             |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog.ts`      | The relationship catalog, and which types a mapped CBM edge can produce                                                                  |
-| `model.ts`        | A model as plain data, and `ablate` to cut holes in it                                                                                   |
-| `ledger-core.ts`  | The gap ledger: layer-pair rows and relationship-type rows                                                                               |
-| `finders.ts`      | Finders that need only the model: peer patterns, fleet prior, the bank's `witness` finder, name joins; legacy: review-check, same-symbol |
-| `checks.json`     | The starter question bank, each question as a deterministic check (legacy `review-check`)                                                |
-| `code-graph.ts`   | Finders that read the code index: edge and path probes; legacy: frontier probe, residual                                                 |
-| `run.ts`          | Flags, model loading, one pass of every finder                                                                                           |
-| `ledger.ts`       | Experiment 1 report                                                                                                                      |
-| `seeded.ts`       | Experiment 3: trials, scoring and report                                                                                                 |
-| `label-sheet.ts`  | Experiment 2 sheet (`data/pair-labels.csv`); keeps verdicts already filled in                                                            |
-| `questions.json`  | The review question bank (track B), with its witnesses                                                                                   |
-| `bank.ts`         | The bank's shape, loading, validation and ledger-row assignment                                                                          |
-| `witness-core.ts` | Evaluates a witness over a model (shared by `witnesses.ts` and the `witness` finder)                                                     |
-| `witnesses.ts`    | Validates the bank against the spec (`--check`); writes each model's witnesses                                                           |
-| `log-check.ts`    | Step A's close: checks an answer log against its witnesses                                                                               |
-| `RUNBOOK.md`      | The model review protocol the agent follows (track C, steps A to C)                                                                      |
-| `score.ts`        | Track C: precision, verdicts, spec gaps and tokens per question of a review                                                              |
+| File               | What it does                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog.ts`       | The relationship catalog, and which types a mapped CBM edge can produce                                                                  |
+| `model.ts`         | A model as plain data, and `ablate` to cut holes in it                                                                                   |
+| `ledger-core.ts`   | The gap ledger: layer-pair rows and relationship-type rows                                                                               |
+| `finders.ts`       | Finders that need only the model: peer patterns, fleet prior, the bank's `witness` finder, name joins; legacy: review-check, same-symbol |
+| `checks.json`      | The starter question bank, each question as a deterministic check (legacy `review-check`)                                                |
+| `code-graph.ts`    | Finders that read the code index: edge and path probes; legacy: frontier probe, residual                                                 |
+| `run.ts`           | Flags, model loading, one pass of every finder                                                                                           |
+| `ledger.ts`        | Experiment 1 report                                                                                                                      |
+| `seeded.ts`        | Experiment 3: trials, scoring and report                                                                                                 |
+| `label-sheet.ts`   | Experiment 2 sheet (`data/pair-labels.csv`); keeps verdicts already filled in                                                            |
+| `questions.json`   | The review question bank (track B), with its witnesses                                                                                   |
+| `bank.ts`          | The bank's shape, loading, validation and ledger-row assignment                                                                          |
+| `witness-core.ts`  | Evaluates a witness over a model (shared by `witnesses.ts` and the `witness` finder)                                                     |
+| `witnesses.ts`     | Validates the bank against the spec (`--check`); writes each model's witnesses                                                           |
+| `log-check.ts`     | Step A's close: checks an answer log against its witnesses                                                                               |
+| `RUNBOOK.md`       | The model review protocol the agent follows (track C, steps A to C)                                                                      |
+| `step-a.ts`        | The headless step A runner's command line (dry run, spend guard, agent choice)                                                           |
+| `step-a-runner.ts` | The runner's core: prompts, plan, cost ceiling, the log writer, the `AgentInvoker` interface                                             |
+| `step-a-claude.ts` | Claude Code's invoker: `claude -p` with the dr and codebase-memory servers attached                                                      |
+| `score.ts`         | Track C: precision, verdicts, spec gaps and tokens per question of a review                                                              |
+
+## The headless step A runner
+
+`step-a.ts` runs RUNBOOK.md's step A by script, so the repeatability measure and track D's rebuilds
+do not need someone running a session each time. One agent session per question, each with the dr
+and codebase-memory MCP servers attached (and nothing else: `--strict-mcp-config`) and the
+repository as its working directory. The prompt is the bank's question, its section of
+`data/<model>/witnesses.md` (so run `witnesses.ts` first) and the step A instructions. Per the
+founding rule it gives the agent suggestions and asks it to interpret them: the runner chooses no
+verdict, skips no question as not applicable and drops no line. It writes the `begin` line, starts
+the session, appends the agent's own verdict lines (adding only `t` and `q`) and writes the `end`
+line, so `log-check.ts` and `score.ts` read the result as they read a live session's log.
+
+```bash
+bun witnesses.ts --models heimdall=~/workspace/heimdall
+bun step-a.ts --model heimdall --repo ~/workspace/heimdall --dry-run    # prompt, command, MCP servers, log path, bank version, cost ceiling; writes nothing
+bun step-a.ts --model heimdall --repo ~/workspace/heimdall \
+    --yes-spend --max-turns 60 --max-budget-usd 3 [--max-total-usd 30] [--questions Q1,Q7] [--log <file>]
+bun log-check.ts --model heimdall
+```
+
+- **Spend guard.** A live run spends model tokens. It refuses to start without `--yes-spend`,
+  `--max-turns` (ended by the runner counting assistant turns) and `--max-budget-usd` (per
+  question, Claude Code's own cap). `--max-total-usd` stops the run before a question once that
+  much is spent. The dry run prints the ceiling (sessions times the per-question cap); it claims no
+  typical cost.
+- **Bank version.** Each run writes a record beside its log (`answers.jsonl` gets
+  `answers.meta.json`): bank version and a hash of `questions.json`, agent and its version, model,
+  caps, and per question the stop reason, turns, cost, tokens and any lines it could not use. For
+  repeats, give each run its own `--log` (`--force` replaces a log; the default refuses).
+- **Agents.** `AgentInvoker` (`step-a-runner.ts`) is the interface: `describe`, `version`, `invoke`.
+  Claude Code's is `step-a-claude.ts`. Copilot's goes beside it and into `INVOKERS` in `step-a.ts`
+  (`--agent copilot`); nothing else changes.
+- **Not done yet.** The P0 pre-pass (`codebase_extract`) is left to the agent inside a session, and
+  the real `claude -p` invocation has not been run live (no model spend was approved): its stream
+  parsing is tested against a hand-built stream, so check the first live run's record.
+- **Tests.** `tests/unit/scripts/assess-step-a-runner.test.ts` drives the runner with a stub
+  invoker, offline.
 
 ## Data
 

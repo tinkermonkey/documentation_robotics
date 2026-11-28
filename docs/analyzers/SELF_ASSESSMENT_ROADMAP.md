@@ -325,7 +325,11 @@ There are two halves, at different speeds.
   CBM MCP servers attached: the Agent SDK or `claude -p` for Claude Code, and Copilot's equivalent
   for the comparison between agents. It writes the same answer log, and `score.ts` reads it. It is
   what makes the repeatability measure and track D possible without someone running a session each
-  time. Every run records its bank version, so results compare across versions.
+  time. Every run records its bank version, so results compare across versions. Built:
+  `cli/scripts/assess-eval/step-a.ts` (see its README): a Claude Code invoker, an `AgentInvoker`
+  interface for Copilot's, a dry run, and a spend guard (no live run without `--yes-spend` and both
+  caps). Tested offline with a stub agent; the live invocation has not been run, since no model
+  spend was approved.
 
 ### 4. Integrate into released DR
 
@@ -509,7 +513,7 @@ D arm 2 (fresh builds) ──── needs the bank frozen after C's first round
    can be reviewed as a unit. It lands before track D, whose rebuilds and fresh builds run the
    whole extraction pipeline.
 6. **The headless step A runner,** for the repeatability measure and for track D. The fleet doesn't
-   wait for it.
+   wait for it. Built (`step-a.ts`), its first live run still to do.
 7. **E: re-measure** on the hardened models.
 8. **D:** arm 1 on one hardened repository, then arm 2's fresh builds (barcut, heimdall and the
    viewer).
