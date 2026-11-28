@@ -132,6 +132,14 @@ const statusCache = new Map<string, { mtimeMs: number; size: number; status: str
 /** The cache is cleared past this many entries (folders removed since are never looked up again). */
 const STATUS_CACHE_MAX = 20_000;
 
+/** Process-wide counts of status lookups answered from the cache and of metadata.yaml files read (#1436). */
+const statusCacheCounts = { hits: 0, reads: 0 };
+
+/** Cache hits and file reads so far; a caller diffs two snapshots to cost one scan. */
+export function metadataStatusCounts(): { hits: number; reads: number } {
+  return { ...statusCacheCounts };
+}
+
 async function cachedMetadataStatus(metadataPath: string): Promise<string | null> {
   let stamp: { mtimeMs: number; size: number };
   try {
@@ -141,7 +149,11 @@ async function cachedMetadataStatus(metadataPath: string): Promise<string | null
     return null;
   }
   const cached = statusCache.get(metadataPath);
-  if (cached && cached.mtimeMs === stamp.mtimeMs && cached.size === stamp.size) return cached.status;
+  if (cached && cached.mtimeMs === stamp.mtimeMs && cached.size === stamp.size) {
+    statusCacheCounts.hits++;
+    return cached.status;
+  }
+  statusCacheCounts.reads++;
   let status: string | null;
   try {
     status = readMetadataStatus(await readFile(metadataPath, "utf-8"));

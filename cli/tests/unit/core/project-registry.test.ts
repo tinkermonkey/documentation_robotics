@@ -358,6 +358,22 @@ describe("resolving checkouts", () => {
     expect(await registry.listProject("nope")).toBeNull();
   });
 
+  it("records what a scan cost: time, cached statuses and files read (#1436)", async () => {
+    const tmp = await scratch();
+    const { registry } = await folderFarm(tmp);
+    const repo = await createRepo(path.join(tmp, "stats"));
+    await registry.registerProject(repo);
+    const dir = path.join(repo, "documentation-robotics", "changesets", "s1");
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, "metadata.yaml"), "id: s1\nname: s1\nstatus: staged\n");
+
+    await registry.listProjects();
+    expect(registry.lastScan).toMatchObject({ projects: 1, metadataRead: 1, statusCacheHits: 0 });
+    await registry.listProjects();
+    expect(registry.lastScan).toMatchObject({ metadataRead: 0, statusCacheHits: 1 });
+    expect(registry.lastScan?.ms).toBeGreaterThanOrEqual(0);
+  });
+
   it("flags a project whose repository folder is gone, with the call that removes it (#1438)", async () => {
     const tmp = await scratch();
     const { registry } = await folderFarm(tmp);

@@ -16,7 +16,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { readActiveMarker } from "./active-changeset-marker.js";
 import { FarmManifest, farmPathFor, resolveFarmPath, type FarmProject } from "./farm-manifest.js";
-import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, metadataStatusCounts } from "./staged-changeset-storage.js";
 import {
   MAIN_CHECKOUT,
   type Checkout,
@@ -407,6 +407,14 @@ export interface RegisterProjectResult {
   created: boolean;
 }
 
+/** The cost of one farm listing: wall time, and changeset statuses served from cache versus read from disk. */
+export interface ScanStats {
+  ms: number;
+  projects: number;
+  statusCacheHits: number;
+  metadataRead: number;
+}
+
 interface CheckoutCache {
   signature: string;
   checkouts: Checkout[];
@@ -689,12 +697,24 @@ export class ProjectRegistry {
     return this.listing;
   }
 
+  /** What the last full listing cost: lets a slow page be diagnosed from the log (#1436). */
+  lastScan: ScanStats | null = null;
+
   private async scanProjects(): Promise<ProjectListEntry[]> {
     const projects = this.manifest.getAllProjects().sort((a, b) => a.name.localeCompare(b.name));
+    const before = metadataStatusCounts();
+    const started = performance.now();
     const entries: ProjectListEntry[] = [];
     for (const project of projects) {
       entries.push(await this.listEntry(project));
     }
+    const after = metadataStatusCounts();
+    this.lastScan = {
+      ms: Math.round(performance.now() - started),
+      projects: projects.length,
+      statusCacheHits: after.hits - before.hits,
+      metadataRead: after.reads - before.reads,
+    };
     return entries;
   }
 

@@ -30,6 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `codebase_verify` descriptions, `project_status`'s as-built and unreferenced-file steps, `dr analyzer
   classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
   reports: read the code for what none shows). The copies `dr upgrade` installs refresh on the next upgrade.
+
+- **The central process logs what a farm listing cost (#1436):** each project listing records its time and how
+  many changeset statuses came from the mtime cache and how many `metadata.yaml` files it read
+  (`[Farm] listed 9 projects in 4 ms (changeset statuses: 270 cached, 0 read)`), so a slow page load can be
+  diagnosed from the log. On a 9-project, 270-changeset fixture (400 KB `changes.yaml` each) one scan takes
+  119 ms cold and 4 ms warm, where parsing every changeset took 12.4 s; six concurrent requests take 3 ms
+  warm, where six unshared scans took 72.7 s. Response shapes are unchanged.
+
 - **Relationships and deletions are suggestions the agent accepts, not staged by extraction (#1492):** under
   the founding rule (agents interpret everything), `codebase_extract` no longer stages a relationship from a
   CBM edge (a call, a usage, a `tests` link inferred from a test file's name or through a rejected symbol) or
