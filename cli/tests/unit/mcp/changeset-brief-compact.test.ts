@@ -206,8 +206,8 @@ describe("changeset_brief compact (D2)", () => {
     text(await annotationCreateHandler({ elementId: FUNCTION, content: "Should this stream? ".repeat(20), author: "reviewer", rootPath } as any));
     const { json } = await brief();
     expect(json.feedback).toHaveLength(1);
-    expect(json.feedback[0]).toMatch(new RegExp(`^ann-\\S+ on ${FUNCTION.replace(/\./g, "\\.")} \\(reviewer, 0 replies\\): Should this stream\\?`));
-    expect(json.feedback[0].length).toBeLessThan(320);
+    expect(json.feedback[0]).toMatch(new RegExp(`^ann-\\S+ on ${FUNCTION.replace(/\./g, "\\.")} \\(reviewer, 0 replies, staged in this changeset: lands with it\\): Should this stream\\?`));
+    expect(json.feedback[0].length).toBeLessThan(360);
   });
 
   it("stays under 20 KB for a 15-element plan, a fraction of the full brief", async () => {
