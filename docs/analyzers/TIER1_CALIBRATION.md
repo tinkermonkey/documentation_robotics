@@ -1430,6 +1430,57 @@ Reachable means offered: whether Clef then picks `message` is for the paired run
 
 Reports: `data/kind-reach@dr-qset-2+dr-qset-3.md` and `...@with-file-cards.md`.
 
+## 17. The re-run on the settled catalog: what is free is done, the model run is not (2026-11-28)
+
+EXTRACTION_STRATEGY.md next step 5 asks for Clef's suggestion quality re-measured on the settled
+catalog (spec 0.16.0, the bundled `spec/dist`). Clef is served only by Cloudflare Workers AI, so the
+measurement is a paid run, and none was made. Everything that needs no model call was.
+
+**The standing numbers are stale.** The committed run (`clef@cbm012-kind-tier0-qset2-spec013-domain`,
+section 14, re-scored in section 15) was asked with criteria digest `66989893...`; the catalog of
+today has digest `47a5d078...`. Between spec 0.14.0 and 0.16.0 (the earliest `spec/dist` the history
+holds) two node types changed their definitions, `application.applicationinterface` and
+`testing.testcoveragetarget`; no type was added or removed. The criteria text is sent with every
+question, so every asked card has to be asked again before the numbers describe today's catalog.
+Meanwhile the standing figures are what the model suggested for the old wording: 148 of 165 accept
+suggestions right (89.7%, lower bound 84.1%) and 203 of 207 not-element suggestions (98.1%, lower
+bound 95.1%) on the five held-out corpora, 80.4% end-to-end type accuracy (section 15, reproduced
+offline today to the card).
+
+**Today's Tier-0 rules route 46 of 1,657 scored cards differently** (`rerun-plan.ts`, free,
+`data/rerun-plan@...md` lists each). All 46 are TypeScript functions that the React
+component and hook rules (added since the run) now attach a narrowed candidate list to; no card
+that was suggested an answer then is un-suggested now. They are suggestions on the card for the agent
+to interpret, as everywhere in this document; what changes for the measurement is that the model sees
+a shorter option list on those cards. `data/tier0-report.md` is regenerated: 31 rules (was 27),
+fastapi narrowed 33 (was 31), the rules that fired before agree with gold as before (tier0_controller still misses two petclinic cards).
+
+**What the paid run is.** Clef on the eight corpora, scored set only (1,442 asked cards; file cards are
+out, section 15):
+
+```bash
+cd cli/scripts/classify-eval
+for c in dr-cli fastapi petclinic viewer jaeger-ui miniflux eshop umami; do
+  bun classify.ts --corpus $c --backend clef --kind-narrow --tier0 --qset dr-qset-2 \
+    --tag cbm012-kind-tier0-qset2-spec016 --max-usd 0.60
+done
+bun held-out.ts --run clef@cbm012-kind-tier0-qset2-spec016 --corpus viewer,jaeger-ui,miniflux,eshop,umami
+```
+
+Estimated cost **$1.7 to $2.2** at Workers AI list price (the same cards cost $1.68 in the
+section 14 run; the longer 0.16.0 text adds input tokens; section 14 paid $2.44 with file cards). No
+labelling is needed: the gold is unchanged and no new corpus is involved. It needs the maintainer's
+approval, and `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in `.env`. Not run: any run on a
+paid API, or any labelling.
+
+Open questions for the maintainer: the Tier-0 `--tier0` flag still lets a deciding rule answer
+without a model call (code that predates the founding rule, #1492); whether the re-run should be
+made with that flag as the harness has always done, so the number stays comparable with sections 12
+to 15, is the maintainer's call.
+
+`rerun-plan.ts` is new: `bun rerun-plan.ts` prints the criteria digests, the routing differences and
+the cost estimate from committed predictions, and needs no credentials.
+
 ## Limits
 
 - **In-sample and fragile.** The thresholds are fitted on three corpora, where fastapi alone decides
@@ -1494,3 +1545,6 @@ Section 13 (approved, about $11 and $0.35): labelling umami cost $11.12 at the h
 Section 14 (approved, about $2): the Clef re-run on the eight corpora, **$2.44** (dr-cli $0.36,
 fastapi $0.20, petclinic $0.09, viewer $0.38, jaeger-ui $0.33, miniflux $0.27, eshop $0.40, umami
 $0.42). The scoring made no model calls.
+
+Section 17: no model calls (the held-out replay, the Tier-0 report and `rerun-plan.ts` read committed
+predictions). The paid re-run is estimated at $1.7 to $2.2 and is not made.
