@@ -1319,8 +1319,9 @@ function notElementsResult(
 /** Verify mode, the card step: stage cards as the code names them, never as the plan does. */
 function verifyCardStep(undecidedPages: number, readOn?: string, grouped = false): string {
   return (
-    "Stage the element cards with model_add, named after the card's symbol (the card's name when it has one), never the plan's element, and never copy plan elements here: " +
+    "Read the diff and the code, then decide the cards: accept the suggestions you agree with in bulk (decide with as: \"suggestion\"), and stage the other element cards with model_add, named after the card's symbol (the card's name when it has one), never the plan's element, and never copy plan elements here: " +
     'a layer and type from its candidates (or the undecided.candidateLists entry its candidateList names) or hint, sourceFile = file, sourceSymbol = symbol, sourceProvenance: "extracted". ' +
+    `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows (sourceProvenance: "manual"). ` +
     `Ask the user about cards you can't place, in one short list. ${readFurther(undecidedPages, readOn, grouped)}`
   );
 }
@@ -1685,7 +1686,7 @@ function nextSteps(
     );
   }
   if (plan.retyped.length) {
-    steps.push("retyped lists elements whose type the rules now decide differently. Leave them unless the rule is right; changing a type means adding the new element and deleting the old.");
+    steps.push("retyped lists elements whose type a rule now suggests differently. Leave them unless you read the code and the suggestion is right; changing a type means adding the new element and deleting the old.");
   }
   if (verify) {
     steps.push(
@@ -1694,6 +1695,9 @@ function nextSteps(
     );
     return steps;
   }
+  steps.push(
+    "Cards are only the declarations the index reports: read the code for what none shows (entry points, file-based routes, configuration, schemas held in constants) and model_add it with its sourceFile, then say what you checked, added and couldn't settle."
+  );
   steps.push("Call changeset_brief to see what the changeset covers and its gaps, then review_open and give the user the link.");
   if (previous) {
     steps.push(
@@ -1764,7 +1768,7 @@ function pendingSteps(
     );
     return steps;
   }
-  steps.push("If none of these need modelling now, there is nothing to land and nothing to clean up.");
+  steps.push("If none of these need modelling now, there is nothing to land and nothing to clean up. Cards are only the declarations the index reports, so read the code for what none shows before you call it done.");
   return steps;
 }
 
@@ -2343,7 +2347,7 @@ function notElementRecord(
  * with no file (a rule on its symbol alone would hide that symbol in every file). Null when it can.
  */
 function unkeepable(card: { file: string | null; label?: string }): string | null {
-  if (card.label === "ADR") return "a decision record's card: rules decide code symbols, not decision records";
+  if (card.label === "ADR") return "a decision record's card: a kept rule covers code symbols; a decision record is modelled apart, from what it states";
   if (!card.file) return "it has no file, and a rule on its symbol alone would match that symbol in every file";
   return null;
 }
@@ -5304,7 +5308,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "and, when shortened, the call for the rest. " +
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
     "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent). since (a git ref) limits it to " +
-    "files changed since then, for verifying a branch: its cards are the symbols the range changed, and the symbols it did not touch are counted " +
+    "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name; the active changeset is then left alone, the as-built changeset is not made active and verifies that plan), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +
     "With since, scope.changedSymbols says how changed symbols were found (the analyzer's detect_changes, or git's changed " +

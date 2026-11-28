@@ -89,9 +89,19 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).toContain("ignoreFile.missing: lines for the user to add.");
   });
 
-  it("says how to get a changeset for an extract that stages nothing, and to decide grouped cards by rule (track B, #1154)", () => {
-    expect(SERVER_INSTRUCTIONS).toContain("with intent it makes one even if it stages nothing");
-    expect(SERVER_INSTRUCTIONS).toContain("Many cards come grouped: decide them by rule");
+  it("says how to get a changeset for an extract that stages nothing (track B, #1154)", () => {
+    expect(SERVER_INSTRUCTIONS).toContain("with intent it makes a changeset even if it stages nothing");
+  });
+
+  it("says extraction only suggests and the agent interprets, for model the code and for verify (#1463, #1492)", () => {
+    expect(SERVER_INSTRUCTIONS).toContain("codebase_extract is a head start, and you interpret");
+    expect(SERVER_INSTRUCTIONS).toContain("Rules only suggest");
+    expect(SERVER_INSTRUCTIONS).toContain("nothing is staged until you decide");
+    expect(SERVER_INSTRUCTIONS).toContain('accept the suggestions you agree with in bulk (decide, as: "suggestion"');
+    expect(SERVER_INSTRUCTIONS).toContain("accounts for every change in the diff, checked by reading the code");
+    expect(SERVER_INSTRUCTIONS).toContain("Report what you checked, corrected and couldn't settle");
+    expect(SERVER_INSTRUCTIONS).not.toContain("what the rules decide");
+    expect(SERVER_INSTRUCTIONS).not.toContain("decide them by rule");
   });
 
   it("review_open's description never sends the human to the CLI", () => {

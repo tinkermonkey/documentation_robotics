@@ -373,7 +373,7 @@ dr relationship add ux.view.login ux.errorconfig.login-error --predicate uses
 
 ## Coverage Completeness Checklist
 
-Before declaring UX layer extraction complete, verify each type was considered:
+Before you report the UX layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 - [ ] **ux.uxlibrary** — Component library container
 - [ ] **ux.librarycomponent** — Reusable UI component (form-field, table, chart, card)

@@ -1331,8 +1331,9 @@ Examples:
       "after",
       `
 Tier 0 is the first step of the classification cascade (docs/analyzers/CASCADE_DESIGN.md):
-the analyzer's rules decide a symbol's layer and type, reject it as not a model element,
-or narrow its choices for a later tier. Symbols no rule covers are reported as undecided.
+the analyzer's rules suggest a symbol's layer and type, suggest it is not a model element,
+or narrow its choices for a later tier. These are suggestions with the rule that made them: the
+coding agent reads the code and decides (codebase_extract). Symbols no rule covers are reported as undecided.
 
 When this checkout opted in to Tier 1 (\`dr analyzer tier1 enable\`), the undecided and
 narrowed symbols then go to the configured decision model, within the monthly cap, and each

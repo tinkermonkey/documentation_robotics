@@ -8,8 +8,9 @@ tools: Bash, Read, Glob, Grep
 
 > **Deprecated.** The `codebase_extract` tool on the `dr` MCP server replaces this agent. It runs
 > the extraction cascade on the indexed code (`codebase_index` first) and stages the result in an
-> as-built changeset, never the base model: the Tier-0 rules stage what they decide, and the calling
-> agent stages the symbols they can't place, from the cards it returns, with `model_add`. Use it
+> as-built changeset, never the base model: the rules only suggest, and the calling agent reads the code
+> and decides every card (accepting suggestions in bulk where it judges them right), staging with
+> `model_add`. Use it
 > instead of driving `dr add` through Bash. This agent still works but is no longer maintained.
 
 ## Identity
@@ -159,9 +160,9 @@ The pre-brief consists of three JSON files (or inline references) describing can
 }
 ```
 
-**Confidence**: **HIGH** — authoritative ground truth from code graph. Endpoints are directly extracted from route decorators/definitions and are syntactically certain.
+**Confidence**: **HIGH for what it lists** — each endpoint is evidence of a route declaration the graph found. Read the handler before you model it, and look for routes the graph can't see.
 
-**How to use**: Create `dr add api operation` entries for every endpoint in this list. Preserve `source_file`, `source_symbol`, and `source_start_line` exactly.
+**How to use**: Work through every endpoint in this list: read it in the code and create a `dr add api operation` entry for each you judge is an operation (record a reason for the rest). Preserve `source_file`, `source_symbol`, and `source_start_line` exactly.
 
 #### Services (Medium/Low Confidence)
 
@@ -218,15 +219,15 @@ The pre-brief consists of three JSON files (or inline references) describing can
 
 ### Confidence Interpretation Summary
 
-| Candidate Type | Confidence     | Meaning                                       | Action                                                |
-| -------------- | -------------- | --------------------------------------------- | ----------------------------------------------------- |
-| **Endpoints**  | **HIGH**       | Syntactic ground truth from route definitions | Use directly — create `dr add api operation` for each |
-| **Services**   | **MEDIUM/LOW** | Inferred from class/naming patterns           | Checklist — inspect each, decide per-service          |
-| **Datastores** | **LOW**        | Heuristic-based candidates                    | Always confirm — verify in source before adding       |
+| Candidate Type | Confidence     | Meaning                                      | Action                                                |
+| -------------- | -------------- | -------------------------------------------- | ----------------------------------------------------- |
+| **Endpoints**  | **HIGH**       | Evidence: route declarations the graph found | Read each handler, then create `dr add api operation` |
+| **Services**   | **MEDIUM/LOW** | Inferred from class/naming patterns          | Checklist — inspect each, decide per-service          |
+| **Datastores** | **LOW**        | Heuristic-based candidates                   | Always confirm — verify in source before adding       |
 
 ### Non-Optional: Source Field Preservation
 
-If the pre-brief provides `source_file` and `source_symbol` for any element, you **must** preserve these values exactly when creating the `dr add` command. Do not re-locate or re-inspect these fields — they represent the analyzer's ground truth. The pre-brief may also include `source_start_line` as navigational context to help you locate the correct part of the file, but this field is not passed to the `dr add` CLI command.
+If the pre-brief provides `source_file` and `source_symbol` for any element, you **must** preserve these values exactly when creating the `dr add` command. Do not re-locate or re-inspect these fields — they are the analyzer's evidence for where the code is. The pre-brief may also include `source_start_line` as navigational context to help you locate the correct part of the file, but this field is not passed to the `dr add` CLI command.
 
 ```bash
 # If pre-brief says source_file="src/api/orders.ts", source_symbol="createOrder", use exactly that:

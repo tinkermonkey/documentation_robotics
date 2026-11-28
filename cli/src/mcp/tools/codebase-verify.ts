@@ -345,10 +345,11 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "against data-store collections; compose services, Kubernetes objects, images and launched programs against technology " +
     "elements (system software sourced to a dependency manifest against what it lists); test cases and their tests " +
     "relationships against the testing layer. layers (default all of api, data-store, technology, testing) picks which. " +
+    "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
     "Read status first: each layer is in_step (compared, nothing differs), drifted, or not_checked (nothing could be " +
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +
     "layers has buckets: matched, in_graph_only (in the code, not the model), in_model_only (in the model, not found in the " +
-    "code: drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +
+    "code: read the code to confirm it is drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +
     "would make each group checkable, and a summary; the top-level buckets are the API layer's. Every list is a page: " +
     "limit entries (default: as many as fit about 40 KB) from offset. Statuses, coverage and counts are always over everything; " +
     "page.totals gives every list's true length (and each layer's page its own), page.nextOffset is the next offset (absent on the last page), and more " +

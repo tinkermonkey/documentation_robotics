@@ -872,7 +872,7 @@ Extensions that point at elements in other layers are recorded as catalog relati
 
 ## Coverage Completeness Checklist
 
-Before declaring API layer extraction complete, verify each type was considered:
+Before you report the API layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 - [ ] **api.openapidocument** — Root OpenAPI specification document
 - [ ] **api.info** — API metadata (title, version, description)

@@ -6,10 +6,11 @@ argument-hint: "<path> [--layers <layers>] [--tech <technology>] [--recipe | --t
 # Extract Architecture Model from Codebase
 
 > **Deprecated.** Use the `codebase_extract` tool on the `dr` MCP server instead. It runs the
-> extraction cascade on the indexed code (`codebase_index` first): the Tier-0 rules stage what they
-> decide, and the symbols they can't place come back to you as cards to stage with `model_add`.
-> Everything lands in an as-built changeset, never the base model, for the user to review and
-> commit. This command still works but is no longer maintained.
+> extraction cascade on the indexed code (`codebase_index` first) and returns a card for each
+> declaration, with its evidence and, where a rule has one, a suggestion. The rules only suggest: you
+> read the code and decide every card (accepting suggestions in bulk where you judge them right), and
+> you read the code for what no card shows. What you decide is staged in an as-built changeset, never the
+> base model, for the user to review and commit. This command still works but is no longer maintained.
 
 Analyze an existing codebase and automatically generate a Documentation Robotics architecture model.
 
@@ -327,7 +328,7 @@ Continue to Step 4 (no blocking).
 
 ### Step 3b: Capture Baseline Element Counts
 
-**Before launching any extraction**, record the current element count per layer. This is the authoritative "before" snapshot — do this now, not inside the extraction agent, to avoid counting elements added mid-execution.
+**Before launching any extraction**, record the current element count per layer. This is the "before" snapshot — do this now, not inside the extraction agent, to avoid counting elements added mid-execution.
 
 ```bash
 dr list --json 2>/dev/null | jq -r 'group_by(.layer) | map("\(.[0].layer): \(length)") | .[]'
@@ -360,7 +361,7 @@ If the analyzer was active during Step 3, the following files contain pre-analys
 
 **How to use the pre-briefs:**
 
-1. **Endpoints Checklist (High Confidence):** Treat the endpoints summary as an authoritative checklist for the API layer. Each candidate endpoint in the brief must either:
+1. **Endpoints Checklist (a starting list):** Treat the endpoints summary as a checklist to work through for the API layer, not as the answer: read each handler in the code. Each candidate endpoint in the brief must either:
    - Produce a corresponding `api.operation` element you create, OR
    - Include a documented rejection reason if it should be skipped (e.g., "internal utility, not a user-facing operation")
 

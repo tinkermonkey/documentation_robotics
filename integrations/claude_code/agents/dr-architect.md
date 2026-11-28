@@ -91,6 +91,13 @@ Confirm if ambiguous. Check current changeset state before acting.
 
 ## Extraction Workflow
 
+> **You interpret the code.** When the `dr` MCP server is available, start from `codebase_extract`
+> (`codebase_index` first): it returns a card per declaration with its evidence and, where a rule has one,
+> a suggestion. Suggestions are a head start, never decisions; nothing is staged until you decide, and you
+> accept the ones you agree with in bulk. Read the code and the diff for what the cards miss, and report
+> what you checked, added or corrected, and couldn't settle. The `dr_change_planning` skill has the
+> details. What the tools can't see is listed for you to check, never counted as drift.
+
 ### Step 1: Assess model state
 
 ```bash
