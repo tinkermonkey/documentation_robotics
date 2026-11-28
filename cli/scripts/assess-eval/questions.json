@@ -1,6 +1,6 @@
 {
-  "version": "0.1",
-  "note": "The architecture review question bank (track B of docs/analyzers/SELF_ASSESSMENT_ROADMAP.md; explained in docs/analyzers/REVIEW_QUESTION_BANK.md). witnesses.ts computes the model witnesses; the agent resolves them by the runbook (RUNBOOK.md). Witness kinds: `present` fires when the model has none of `anyType`; `has` lists elements of `type` that have none of the `anyOf` shapes (an `otherType` ending in '.' matches any type in that layer or layer.type prefix); `trace` lists elements of `from` that no chain over `via` (at most `maxDepth` steps) connects to a `to` type; `code` is a CBM query the agent runs and compares with the model. `applies` is read from the model (`anyLayer`, `anyType`) or the code (`code`, run by the agent); a question with no `applies` always applies.",
+  "version": "0.2",
+  "note": "The architecture review question bank (track B of docs/analyzers/SELF_ASSESSMENT_ROADMAP.md; explained in docs/analyzers/REVIEW_QUESTION_BANK.md). witnesses.ts computes the model witnesses; the agent resolves them by the runbook (RUNBOOK.md). Witness kinds: `present` fires when the model has none of `anyType`; `has` lists elements of `type` that have none of the `anyOf` shapes (an `otherType` ending in '.' matches any type in that layer or layer.type prefix); `trace` lists elements of `from` that no chain over `via` (at most `maxDepth` steps) connects to a `to` type; `code` is a CBM query the agent runs and compares with the model. `ledgerPairs` pins layer pairs to a question for the ledger and `ledgerFit: false` keeps a question out of the narrowest-fit assignment (witnesses.ts). `applies` is read from the model (`anyLayer`, `anyType`) or the code (`code`, run by the agent); a question with no `applies` always applies.",
   "decisions": {
     "intent": "The agent may propose intent elements (goals, outcomes, capabilities, personas, stakeholders) with no document naming them, staged with sourceProvenance `inferred` and the reason in the answer log (maintainer, 2026-11-21).",
     "depth": "Security and testing are asked against the full layer spec, not a subset (maintainer, 2026-11-21).",
@@ -71,7 +71,9 @@
       "view": "intent",
       "question": "Why does each part exist? Trace each service to a feature or capability, and on to a goal.",
       "layers": ["application", "product", "business", "motivation"],
-      "applies": { "anyLayer": ["application"] },
+      "applies": {
+        "anyLayer": ["application"]
+      },
       "witnesses": [
         {
           "id": "service-purpose",
@@ -129,8 +131,16 @@
           "kind": "has",
           "type": "motivation.goal",
           "anyOf": [
-            { "direction": "in", "predicate": "supports", "otherType": "" },
-            { "direction": "in", "predicate": "realizes", "otherType": "" }
+            {
+              "direction": "in",
+              "predicate": "supports",
+              "otherType": ""
+            },
+            {
+              "direction": "in",
+              "predicate": "realizes",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -166,7 +176,11 @@
           "kind": "has",
           "type": "motivation.principle",
           "anyOf": [
-            { "direction": "in", "predicate": "satisfies", "otherType": "" }
+            {
+              "direction": "in",
+              "predicate": "satisfies",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -174,7 +188,11 @@
           "kind": "has",
           "type": "motivation.constraint",
           "anyOf": [
-            { "direction": "in", "predicate": "satisfies", "otherType": "" }
+            {
+              "direction": "in",
+              "predicate": "satisfies",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -289,11 +307,12 @@
     {
       "id": "Q5",
       "view": "building-blocks",
-      "question": "What does each interface expose, what implements it, and who calls it?",
+      "question": "What does each interface expose, what implements it, and who calls it? A library's public API (its package entry points, with their exported functions and hooks) is an interface too.",
       "layers": ["api", "application"],
       "applies": {
         "anyLayer": ["api"],
-        "code": "MATCH (r:Route) RETURN count(r)"
+        "anyType": ["application.applicationinterface"],
+        "code": "MATCH (r:Route) RETURN count(r), or a library's public API: package.json main, module, exports or bin entries that export functions or hooks"
       },
       "witnesses": [
         {
@@ -348,18 +367,57 @@
           ]
         },
         {
+          "id": "interface-exposes",
+          "kind": "has",
+          "type": "application.applicationinterface",
+          "anyOf": [
+            {
+              "direction": "out",
+              "predicate": "assigned-to",
+              "otherType": "application.applicationservice"
+            }
+          ]
+        },
+        {
+          "id": "interface-provided",
+          "kind": "has",
+          "type": "application.applicationinterface",
+          "anyOf": [
+            {
+              "direction": "in",
+              "predicate": "provides",
+              "otherType": "application.applicationcomponent"
+            },
+            {
+              "direction": "in",
+              "predicate": "assigned-to",
+              "otherType": "application.applicationcomponent"
+            }
+          ]
+        },
+        {
           "id": "routes-modelled",
           "kind": "code",
           "cbm": "MATCH (r:Route) RETURN r.method, r.path, r.file_path",
           "compareTo": ["api.operation"]
+        },
+        {
+          "id": "exports-modelled",
+          "kind": "code",
+          "cbm": "MATCH (f) WHERE (f:Function OR f:Method) AND f.is_exported = true RETURN f.name, f.file_path",
+          "compareTo": [
+            "application.applicationservice",
+            "application.applicationinterface"
+          ]
         }
       ],
       "evidence": [
         "CBM Route nodes and their handlers",
         "OpenAPI files",
-        "client code that calls the API (HTTP_CALLS)"
+        "client code that calls the API (HTTP_CALLS)",
+        "a library's package entry points (package.json main, module, exports, bin) and what they export"
       ],
-      "answer": "Operations and path items; realizes, composes, triggers, serves."
+      "answer": "Operations and path items; realizes, composes, triggers, serves. A library's public API: one application.applicationinterface per package entry point, its exported functions and hooks as application services assigned to it, exported UI components as ux.librarycomponent (api.operation stays HTTP-only; ruling S1, 2026-11-21)."
     },
     {
       "id": "Q6",
@@ -389,17 +447,50 @@
             "technology.technologyservice"
           ],
           "via": [
-            { "predicate": "maps-to", "direction": "both" },
-            { "predicate": "binds-to", "direction": "out" },
-            { "predicate": "realizes", "direction": "both" },
-            { "predicate": "triggers", "direction": "out" },
-            { "predicate": "accesses", "direction": "out" },
-            { "predicate": "serves", "direction": "in" },
-            { "predicate": "uses", "direction": "out" },
-            { "predicate": "flows-to", "direction": "out" },
-            { "predicate": "assigned-to", "direction": "in" },
-            { "predicate": "references", "direction": "out" },
-            { "predicate": "composes", "direction": "in" }
+            {
+              "predicate": "maps-to",
+              "direction": "both"
+            },
+            {
+              "predicate": "binds-to",
+              "direction": "out"
+            },
+            {
+              "predicate": "realizes",
+              "direction": "both"
+            },
+            {
+              "predicate": "triggers",
+              "direction": "out"
+            },
+            {
+              "predicate": "accesses",
+              "direction": "out"
+            },
+            {
+              "predicate": "serves",
+              "direction": "in"
+            },
+            {
+              "predicate": "uses",
+              "direction": "out"
+            },
+            {
+              "predicate": "flows-to",
+              "direction": "out"
+            },
+            {
+              "predicate": "assigned-to",
+              "direction": "in"
+            },
+            {
+              "predicate": "references",
+              "direction": "out"
+            },
+            {
+              "predicate": "composes",
+              "direction": "in"
+            }
           ],
           "maxDepth": 6
         },
@@ -408,9 +499,21 @@
           "kind": "has",
           "type": "data-model.objectschema",
           "anyOf": [
-            { "direction": "out", "predicate": "maps-to", "otherType": "" },
-            { "direction": "in", "predicate": "maps-to", "otherType": "" },
-            { "direction": "in", "predicate": "accesses", "otherType": "" }
+            {
+              "direction": "out",
+              "predicate": "maps-to",
+              "otherType": ""
+            },
+            {
+              "direction": "in",
+              "predicate": "maps-to",
+              "otherType": ""
+            },
+            {
+              "direction": "in",
+              "predicate": "accesses",
+              "otherType": ""
+            }
           ]
         }
       ],
@@ -419,16 +522,17 @@
         "DATA_FLOWS and HTTP_CALLS",
         "the model's source references"
       ],
-      "answer": "The missing link or element where each trace stopped. Sample entry points when there are many: every route or view, and operations up to 30, spread over path items."
+      "answer": "The missing link or element where each trace stopped. Sample entry points when there are many: every route or view, and operations up to 30, spread over path items.",
+      "ledgerPairs": ["application ~ data-model"]
     },
     {
       "id": "Q7",
       "view": "data",
-      "question": "Where does each piece of persisted data live? What is its schema, and what reads and writes it?",
+      "question": "Where does each piece of data live, persisted or exposed as a public type? What is its schema, and what reads and writes it?",
       "layers": ["data-model", "data-store", "application"],
       "applies": {
         "anyLayer": ["data-model", "data-store"],
-        "code": "MATCH (t:Table) RETURN count(t)"
+        "code": "MATCH (t:Table) RETURN count(t), or a library's exported types, interfaces and enums"
       },
       "witnesses": [
         {
@@ -493,27 +597,53 @@
           ]
         },
         {
+          "id": "schema-accessed",
+          "kind": "has",
+          "type": "data-model.objectschema",
+          "anyOf": [
+            {
+              "direction": "in",
+              "predicate": "accesses",
+              "otherType": "application."
+            }
+          ]
+        },
+        {
           "id": "tables-modelled",
           "kind": "code",
           "cbm": "MATCH (t:Table) RETURN t.name, t.file_path",
           "compareTo": ["data-store.collection"]
+        },
+        {
+          "id": "public-types-modelled",
+          "kind": "code",
+          "cbm": "MATCH (t) WHERE (t:Interface OR t:Type OR t:Enum) AND t.is_exported = true RETURN t.name, t.file_path",
+          "compareTo": [
+            "data-model.objectschema",
+            "data-model.schemadefinition"
+          ]
         }
       ],
       "evidence": [
         "migrations and ORM models",
         "connection set-up, repositories and DAOs",
-        "file, cache and browser stores"
+        "file, cache and browser stores",
+        "a library's exported types, interfaces and enums (its public data shapes)"
       ],
-      "answer": "Databases, collections, fields; maps-to, accesses, composes."
+      "answer": "Databases, collections, fields; maps-to, accesses, composes. A public type is a data-model schema that the services using it access; it needs no store."
     },
     {
       "id": "Q8",
       "view": "runtime",
-      "question": "What happens asynchronously? Who produces and who consumes each event, message or job?",
+      "question": "What happens asynchronously or on a user action? Who produces and who consumes each event, message, job or UI event?",
       "layers": ["application", "data-model"],
       "applies": {
-        "anyType": ["application.applicationevent", "application.message"],
-        "code": "MATCH ()-[e:EMITS|LISTENS_ON|ASYNC_CALLS]->() RETURN type(e), count(e)"
+        "anyType": [
+          "application.applicationevent",
+          "application.message",
+          "ux.actioncomponent"
+        ],
+        "code": "MATCH ()-[e:EMITS|LISTENS_ON|ASYNC_CALLS]->() RETURN type(e), count(e), or UI event handlers (onClick, addEventListener and the like)"
       },
       "witnesses": [
         {
@@ -521,7 +651,11 @@
           "kind": "has",
           "type": "application.applicationevent",
           "anyOf": [
-            { "direction": "in", "predicate": "triggers", "otherType": "" }
+            {
+              "direction": "in",
+              "predicate": "triggers",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -529,7 +663,11 @@
           "kind": "has",
           "type": "application.applicationevent",
           "anyOf": [
-            { "direction": "out", "predicate": "triggers", "otherType": "" }
+            {
+              "direction": "out",
+              "predicate": "triggers",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -557,6 +695,33 @@
           ]
         },
         {
+          "id": "action-handled",
+          "kind": "has",
+          "type": "ux.actioncomponent",
+          "anyOf": [
+            {
+              "direction": "out",
+              "predicate": "triggers",
+              "otherType": "application.applicationfunction"
+            },
+            {
+              "direction": "out",
+              "predicate": "triggers",
+              "otherType": "application.applicationservice"
+            },
+            {
+              "direction": "out",
+              "predicate": "triggers",
+              "otherType": "api.operation"
+            },
+            {
+              "direction": "out",
+              "predicate": "navigates-to",
+              "otherType": "ux.view"
+            }
+          ]
+        },
+        {
           "id": "async-modelled",
           "kind": "code",
           "cbm": "MATCH (a)-[e:EMITS|LISTENS_ON|ASYNC_CALLS]->(b) RETURN type(e), a.name, b.name, a.file_path",
@@ -565,14 +730,15 @@
       ],
       "evidence": [
         "event buses, queues, websockets",
-        "schedulers, cron jobs and workers"
+        "schedulers, cron jobs and workers",
+        "UI event handlers: click, input, keyboard and pointer handlers, custom DOM events"
       ],
-      "answer": "Events, messages, processes; triggers, flows-to, and realizes from object schemas."
+      "answer": "Events, messages, processes; triggers, flows-to, and realizes from object schemas. A UI event: the action component triggers the function or service that handles it."
     },
     {
       "id": "Q9",
       "view": "deployment",
-      "question": "Where and how does it run, and what does it depend on outside itself?",
+      "question": "Where and how does it run, or for a library how is it packaged and distributed, and what does it depend on outside itself?",
       "layers": ["technology", "application"],
       "witnesses": [
         {
@@ -607,7 +773,11 @@
           "kind": "has",
           "type": "technology.artifact",
           "anyOf": [
-            { "direction": "out", "predicate": "realizes", "otherType": "" }
+            {
+              "direction": "out",
+              "predicate": "realizes",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -615,6 +785,28 @@
           "kind": "code",
           "cbm": "MATCH (n) WHERE n:Resource OR n:Image OR n:Chart OR n:Process RETURN labels(n), n.name, n.file_path",
           "compareTo": ["technology."]
+        },
+        {
+          "id": "artifact-held",
+          "kind": "has",
+          "type": "technology.artifact",
+          "anyOf": [
+            {
+              "direction": "in",
+              "predicate": "composes",
+              "otherType": "technology.node"
+            },
+            {
+              "direction": "in",
+              "predicate": "composes",
+              "otherType": "technology.systemsoftware"
+            },
+            {
+              "direction": "in",
+              "predicate": "composes",
+              "otherType": "technology.artifact"
+            }
+          ]
         },
         {
           "id": "outbound-modelled",
@@ -626,9 +818,10 @@
       "evidence": [
         "Dockerfiles, compose, Kubernetes, CI workflows",
         "environment variables",
-        "package manifests: major frameworks and SDKs"
+        "package manifests: major frameworks and SDKs",
+        "a published package's manifest (name, main, exports, files, publishConfig), build and bundle configuration, release and publish workflows, and the registry or CDN it goes to"
       ],
-      "answer": "Nodes, system software, artifacts, technology services; serves, depends-on, realizes, composes."
+      "answer": "Nodes, system software, artifacts, technology services; serves, depends-on, realizes, composes. A published package is a technology.artifact (realizing the library's component), held by the registry or CDN it is distributed through."
     },
     {
       "id": "Q10",
@@ -638,7 +831,7 @@
       "applies": {
         "anyLayer": ["security"],
         "anyType": ["api.securityscheme"],
-        "code": "authentication code: middleware, guards, decorators, token or session libraries"
+        "code": "authentication code (middleware, guards, decorators, token or session libraries), or client-side and supply-chain exposure: untrusted markdown or HTML rendered, external links opened from the app (tabnabbing), a published package or release that could be tampered with"
       },
       "witnesses": [
         {
@@ -781,7 +974,11 @@
           "kind": "has",
           "type": "security.threat",
           "anyOf": [
-            { "direction": "out", "predicate": "targets", "otherType": "" }
+            {
+              "direction": "out",
+              "predicate": "targets",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -823,9 +1020,11 @@
         "middleware, guards, decorators",
         "identity-provider and session configuration",
         "RBAC tables and permission checks",
-        "input validation, rate limits, secrets handling (countermeasures)"
+        "input validation, rate limits, secrets handling (countermeasures)",
+        "rendering of untrusted markdown or HTML (sanitising, raw HTML off), external links (rel=noopener noreferrer), cross-window messaging",
+        "release and publish workflows: provenance, signing, pinned dependencies and lockfiles"
       ],
-      "answer": "The security layer in full, by its modelling rules: security model, authentication configuration, actors, roles, permissions, secure resources and operations, policies and rules, threats and countermeasures, classifications. Threats are inferred from what the code defends against (decisions.intent)."
+      "answer": "The security layer in full, by its modelling rules: security model, authentication configuration, actors, roles, permissions, secure resources and operations, policies and rules, threats and countermeasures, classifications. Threats are inferred from what the code defends against (decisions.intent). Client-side threats (markdown or HTML injection, tabnabbing) and supply-chain threats (a tampered release or dependency) count, with or without authentication code."
     },
     {
       "id": "Q11",
@@ -834,7 +1033,7 @@
       "layers": ["apm", "application", "technology"],
       "applies": {
         "anyLayer": ["apm"],
-        "code": "logging, metrics or tracing libraries, or OTEL_* environment variables"
+        "code": "logging, metrics or tracing libraries, OTEL_* environment variables, dev-mode warnings (console.warn or console.error behind a development flag or NODE_ENV check), or benchmarks"
       },
       "witnesses": [
         {
@@ -865,7 +1064,11 @@
           "kind": "has",
           "type": "apm.metricinstrument",
           "anyOf": [
-            { "direction": "out", "predicate": "monitors", "otherType": "" },
+            {
+              "direction": "out",
+              "predicate": "monitors",
+              "otherType": ""
+            },
             {
               "direction": "out",
               "predicate": "measures-outcome",
@@ -878,16 +1081,22 @@
           "kind": "has",
           "type": "apm.span",
           "anyOf": [
-            { "direction": "out", "predicate": "monitors", "otherType": "" }
+            {
+              "direction": "out",
+              "predicate": "monitors",
+              "otherType": ""
+            }
           ]
         }
       ],
       "evidence": [
         "logger set-up and log calls",
         "OpenTelemetry configuration, metric registries",
-        "dashboard and alert files"
+        "dashboard and alert files",
+        "dev-mode warnings and assertions behind a development flag",
+        "benchmark suites and their reported numbers"
       ],
-      "answer": "Resources, scopes, instruments, spans, log records; monitors, maps-to, aggregates."
+      "answer": "Resources, scopes, instruments, spans, log records; monitors, maps-to, aggregates. A library with no production telemetry still reports about itself: dev-mode warnings are log records and benchmarks are metric instruments or spans; where the spec has no home for one, the verdict is spec-gap."
     },
     {
       "id": "Q12",
@@ -928,7 +1137,11 @@
           "kind": "has",
           "type": "ux.dataconfig",
           "anyOf": [
-            { "direction": "out", "predicate": "maps-to", "otherType": "" },
+            {
+              "direction": "out",
+              "predicate": "maps-to",
+              "otherType": ""
+            },
             {
               "direction": "out",
               "predicate": "references",
@@ -960,7 +1173,10 @@
       "view": "quality",
       "question": "What is tested, at what level, by what reasoning about inputs and outcomes, and what is not tested?",
       "layers": ["testing", "application", "api", "ux", "navigation"],
-      "applies": { "anyLayer": ["testing"], "code": "test files" },
+      "applies": {
+        "anyLayer": ["testing"],
+        "code": "test files"
+      },
       "witnesses": [
         {
           "id": "no-coverage-model",
@@ -1023,7 +1239,11 @@
           "kind": "has",
           "type": "testing.testcasesketch",
           "anyOf": [
-            { "direction": "out", "predicate": "tests", "otherType": "" }
+            {
+              "direction": "out",
+              "predicate": "tests",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -1043,7 +1263,11 @@
           "kind": "has",
           "type": "testing.testcoveragetarget",
           "anyOf": [
-            { "direction": "out", "predicate": "covers", "otherType": "" }
+            {
+              "direction": "out",
+              "predicate": "covers",
+              "otherType": ""
+            }
           ]
         },
         {
@@ -1113,6 +1337,64 @@
         "coverage configuration and exclusions"
       ],
       "answer": "The testing layer in full, by its modelling rules: coverage model, targets, requirements, partitions and values, selections, test case sketches; tests and covers to what they exercise. Partitions come from what the tests vary."
+    },
+    {
+      "id": "Q14",
+      "view": "quality",
+      "question": "Which quality attributes does the system commit to (performance budgets, accessibility, reduced motion, server rendering, browser support), and what checks each one?",
+      "layers": ["motivation", "application", "ux", "testing", "apm"],
+      "ledgerFit": false,
+      "applies": {
+        "code": "a performance budget or benchmark, accessibility checks or reduced-motion handling, server rendering, a bundle-size or browser-support limit, or a stated quality requirement in the docs"
+      },
+      "witnesses": [
+        {
+          "id": "no-quality-requirements",
+          "kind": "present",
+          "anyType": ["motivation.requirement", "motivation.constraint"]
+        },
+        {
+          "id": "requirement-satisfied",
+          "kind": "has",
+          "type": "motivation.requirement",
+          "anyOf": [
+            {
+              "direction": "in",
+              "predicate": "satisfies",
+              "otherType": ""
+            }
+          ]
+        },
+        {
+          "id": "requirement-checked",
+          "kind": "has",
+          "type": "motivation.requirement",
+          "anyOf": [
+            {
+              "direction": "in",
+              "predicate": "satisfies",
+              "otherType": "testing.testcasesketch"
+            },
+            {
+              "direction": "in",
+              "predicate": "satisfies",
+              "otherType": "testing.testcoveragemodel"
+            },
+            {
+              "direction": "in",
+              "predicate": "satisfies",
+              "otherType": "apm.metricinstrument"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        "performance budgets, benchmarks and bundle-size limits in CI and configuration",
+        "accessibility checks (axe, lint rules, keyboard and screen-reader tests) and reduced-motion or contrast handling",
+        "server-rendering and hydration set-up; browserslist and supported platforms",
+        "README and docs sections on browser support, accessibility or performance"
+      ],
+      "answer": "Requirements and constraints (category quality attribute, named in the element) that the code, tests and instruments satisfy; testcase sketches, coverage models and metric instruments that satisfy them. A budget or limit is a constraint. Where the spec has no home for an attribute, the verdict is spec-gap."
     }
   ]
 }

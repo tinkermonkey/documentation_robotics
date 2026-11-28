@@ -28,7 +28,8 @@ the dr MCP server, the codebase-memory MCP server, the source, and the files nam
 ## Step A: the questions
 
 Work through the bank and nothing else. Do not fix what no question or ledger row asks about. Note
-it in the log as `outside`, so step B and the maintainer can see it.
+it in the log as `outside` (an `outside` key holding what you noticed), so step B and the maintainer
+can see it.
 
 1. **Open the changeset.** `changeset_create`, named `review-questions`, with the intent "Answers
    to review question bank <version>". Confirm the name with the maintainer first.
@@ -37,8 +38,10 @@ it in the log as `outside`, so step B and the maintainer can see it.
    `changeset_activate` `review-questions` again. Group the missing cards by layer. Each group is
    worked through under the question whose layers cover it (Q4 for application, Q7 for data, Q9
    for technology, and so on), not on its own.
-3. **Each question, Q1 to Q13 in order:**
-   1. Write a `begin` line to the log (below).
+3. **Each question, Q1 to Q14 in order:**
+   1. Write a `begin` line to the log (below), now, with the current time (`date -u +%FT%TZ`).
+      Every log line is written as the work happens, never reconstructed afterwards: `score.ts`
+      attributes staged changes to questions by these timestamps.
    2. Check that it applies. `witnesses.md` says "Applies", "Does not apply", or "Applies if the
       code shows it: …". For the last, check the code. If the question does not apply, log
       `not-applicable` and move on.
@@ -54,9 +57,17 @@ it in the log as `outside`, so step B and the maintainer can see it.
         intent may be proposed without a document naming it, and the log says why.
       - Large lists, for example hundreds of test cases with no coverage target: work by file or
         module, and log one line per group.
-   5. Write an `end` line to the log.
-4. **Close.** Run `changeset_brief` and resolve its expected unwired links (the `optional` and `preexisting` counts are not yours to resolve). Then
-   `changeset_deactivate`.
+   5. Write an `end` line to the log, when the question's work is done.
+4. **Close.** The close does not depend on `changeset_brief`'s unwired count.
+   1. Run `bun log-check.ts --model <model>` (after `bun witnesses.ts`, so it can read
+      `data/<model>/witnesses.json`). It checks that each question has a begin and an end in order,
+      each item has one key and a known verdict, and every witness that fired has a verdict. Fix
+      what it reports.
+   2. `changeset_show` the changeset and check that it holds what the log says it staged.
+      `changeset_brief` is optional: read its list of expected unwired links for the elements this
+      changeset adds, and wire what the evidence supports. Its `optional` and `preexisting` counts
+      are not yours to resolve.
+   3. `changeset_deactivate`.
 
 ### The answer log
 
@@ -66,22 +77,30 @@ it in the log as `outside`, so step B and the maintainer can see it.
 {"t":"2026-11-21T10:04:00Z","q":"Q7","event":"begin"}
 {"t":"…","q":"Q7","witness":"collection-accessed","item":"data-store.collection.users","verdict":"wired","staged":["application.applicationfunction.save-user accesses data-store.collection.users"],"provenance":"extracted","evidence":["src/db/users.ts:42"],"note":""}
 {"t":"…","q":"Q7","ledger":"type data-store.collection.maps-to.api.response (unused)","verdict":"expected-absent","evidence":[],"note":"no API returns a stored view directly"}
+{"t":"…","q":"Q7","witness":"collection-in-database","verdict":"not-fired","note":""}
+{"t":"…","q":"Q7","outside":"README says Postgres 14, compose pins 16","verdict":"outside","evidence":["docker-compose.yml:7"],"note":""}
 {"t":"…","q":"Q7","p0":"data-store.collection.sessions","verdict":"added","staged":["data-store.collection.sessions"],"provenance":"extracted","evidence":["migrations/004.sql"]}
 {"t":"…","q":"Q7","event":"end"}
 ```
 
-Each item has exactly one of `witness`, `ledger` and `p0`. The `verdict` is one of:
+Each item has exactly one of `witness`, `ledger`, `p0` and `outside`. The `verdict` is one of:
 
-| Verdict           | Meaning                                                                    |
-| ----------------- | -------------------------------------------------------------------------- |
-| `wired`           | Relationships staged between existing elements                             |
-| `added`           | Elements staged (with their relationships)                                 |
-| `expected-absent` | The system genuinely has none; `note` says why                             |
-| `blind-spot`      | The code cannot tell; `note` says what would                               |
-| `spec-gap`        | The spec has no type or triple for it: a candidate Context Studio proposal |
-| `unsure`          | Undecided; `note` says what is in doubt                                    |
-| `not-applicable`  | The question does not apply (question level only)                          |
-| `outside`         | Something noticed that no question asked about; not staged in step A       |
+| Verdict           | Meaning                                                                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wired`           | Relationships staged between existing elements                                                                                                                          |
+| `added`           | Elements staged (with their relationships)                                                                                                                              |
+| `expected-absent` | The system genuinely has none; `note` says why                                                                                                                          |
+| `not-fired`       | A witness that did not fire (the model has what it asks for), logged as one line with no `item`                                                                         |
+| `blind-spot`      | The code cannot tell; `note` says what would                                                                                                                            |
+| `spec-gap`        | The spec has no type or triple for it: a candidate Context Studio proposal                                                                                              |
+| `stale`           | The model has the element and the code no longer does (renamed, moved or removed); stage its removal or the fix, and `note` says what the code has now                  |
+| `unsure`          | Undecided; `note` says what is in doubt                                                                                                                                 |
+| `not-applicable`  | The question does not apply (question level only)                                                                                                                       |
+| `outside`         | Something noticed that no question asked about; the row has an `outside` key (what was noticed) instead of `witness`, `ledger` or `p0`, and nothing is staged in step A |
+
+Log every witness: one line with a verdict for each fired item (or group of items), and one `not-fired`
+line for each witness that did not fire, so step C can tell "asked and satisfied" from "not asked".
+A code witness gets a line either way.
 
 `score.ts` (step C) uses the `begin` and `end` timestamps to attribute each staged change to a
 question, and the session's token use from its transcript.
