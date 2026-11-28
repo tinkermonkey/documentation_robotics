@@ -60,6 +60,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     and `model_search`: the elements scheduled for it and what in the plan realizes, serves or composes them,
     followed transitively. Verify's verdict and counts are over that set, labelled, with the whole plan's in
     `wholePlan`; `model_search` lists the set paged, with a true total and why each element is in it.
+- **`changeset_overlaps` compares staged changesets with each other; `dependsOn` lets one build on another (#1209, #1292):**
+  - `changeset_overlaps` (a tool of its own, since it compares any number of changesets, not one against
+    the model) lists each element or link two staged changesets both change, with the drift report's
+    reasons read as "the later one landing over the earlier one", including links that end on an element
+    another changeset changes and full-element updates that would silently replace each other's text.
+    Each has a severity (`conflict`, `ordered`, `agrees`, `info`); for conflicts, `combined` says which
+    fields each changed and what one update carrying both would need. It suggests a landing order and
+    merges nothing. Counts are whole; `limit` and `offset` page the list.
+  - `changeset_commit` with `changesets: [...]` reports how those changesets overlap each other, from
+    the same comparison.
+  - `dependsOn` on `changeset_create` and `changeset_update` names staged changesets a changeset builds
+    on: their staged elements resolve as targets for `model_add` and `relationship_add` and in every
+    read. Landing a changeset whose dependency has not landed is refused, unless the dependency lands
+    first in the same `changesets: [...]` call (checked before anything lands). Discarding a dependency
+    warns about its dependents.
 
 - **`changeset_verify` says what it did not check (#1383, #1307, #1346):** a plan that changes only
   descriptions is no longer a verdict that reads like a pass: it says "Not checked: the plan changes
