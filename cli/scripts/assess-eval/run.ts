@@ -4,6 +4,7 @@ import path from "node:path";
 import { HARNESS_DIR, loadCatalog, type Catalog } from "./catalog.js";
 import {
   CODE_FINDERS,
+  LEGACY_CODE_FINDERS,
   claimNodes,
   loadCodeGraph,
   type Claims,
@@ -11,6 +12,7 @@ import {
 } from "./code-graph.js";
 import {
   fleetEntry,
+  LEGACY_MODEL_FINDERS,
   MODEL_FINDERS,
   type FinderContext,
   type Finding
@@ -94,12 +96,20 @@ export interface FinderRun {
   claims: Claims | null;
 }
 
-/** Every free finder over one (possibly ablated) model. `fleet` is the other models, as loaded. */
+/** Whether a run includes the legacy finders: `--legacy-finders`. */
+export const wantsLegacy = (flags: Record<string, string | boolean>): boolean =>
+  Boolean(flags["legacy-finders"]);
+
+/**
+ * The default finders over one (possibly ablated) model, plus the legacy ones when `legacy` is
+ * set. `fleet` is the other models, as loaded.
+ */
 export function runFinders(
   model: Model,
   catalog: Catalog,
   fleet: Loaded[],
-  graph: CodeGraph | null
+  graph: CodeGraph | null,
+  legacy = false
 ): FinderRun {
   const idx = indexModel(model);
   const ctx: FinderContext = {
@@ -110,12 +120,20 @@ export function runFinders(
     fleet: fleet.map((f) => fleetEntry(f.model, f.idx))
   };
   const findings = new Map<string, Finding[]>();
-  for (const [name, finder] of Object.entries(MODEL_FINDERS))
+  const modelFinders = {
+    ...MODEL_FINDERS,
+    ...(legacy ? LEGACY_MODEL_FINDERS : {})
+  };
+  const codeFinders = {
+    ...CODE_FINDERS,
+    ...(legacy ? LEGACY_CODE_FINDERS : {})
+  };
+  for (const [name, finder] of Object.entries(modelFinders))
     findings.set(name, finder(ctx));
   let claims: Claims | null = null;
   if (graph) {
     claims = claimNodes(model, graph);
-    for (const [name, finder] of Object.entries(CODE_FINDERS))
+    for (const [name, finder] of Object.entries(codeFinders))
       findings.set(name, finder({ ...ctx, graph, claims }));
   }
   return { findings, claims };
@@ -125,6 +143,14 @@ export const FINDER_NAMES = [
   ...Object.keys(MODEL_FINDERS),
   ...Object.keys(CODE_FINDERS)
 ];
+/** Every finder `--legacy-finders` adds. */
+export const LEGACY_FINDER_NAMES = [
+  ...Object.keys(LEGACY_MODEL_FINDERS),
+  ...Object.keys(LEGACY_CODE_FINDERS)
+];
+/** The finder names a run reports: the default ones, and the legacy ones when asked. */
+export const finderNames = (legacy: boolean): string[] =>
+  legacy ? [...FINDER_NAMES, ...LEGACY_FINDER_NAMES] : FINDER_NAMES;
 /** The ledger's rows are the questions; the rest propose answers. */
 export const QUESTION_FINDERS = new Set([
   "ledger-empty-pair",

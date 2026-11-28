@@ -28,6 +28,12 @@ by default, or `--before`, `--after`), the `review-questions` and `review-open` 
 staged, the logs in `data/<model>/`, and the session transcripts under `~/.claude/projects` for
 token use (`--no-transcripts` skips them).
 
+`--legacy-finders` (on `ledger.ts` and `seeded.ts`) adds the finders that left the default run, to
+reproduce earlier results: `review-check` (the starter checks in `checks.json`, replaced by the
+bank's witnesses), `same-symbol`, `frontier-probe` and `residual`. Without it a run uses
+`ledger-empty-pair`, `ledger-open-type`, `peer-pattern`, `fleet-prior`, `witness`, `name-join`
+and, with a code index, `edge-probe` and `path-probe`.
+
 `--models` takes `name=path` pairs; a path is a repository root or a model directory.
 `DR_ASSESS_MODELS` is read when the flag is absent. `--no-code` skips the code index. The reports
 record each model's commit, so a run can be tied to the model it read.
@@ -37,24 +43,25 @@ The code finders need a current index. They do not build one: index the reposito
 
 ## Files
 
-| File             | What it does                                                                     |
-| ---------------- | -------------------------------------------------------------------------------- |
-| `catalog.ts`     | The relationship catalog, and which types a mapped CBM edge can produce          |
-| `model.ts`       | A model as plain data, and `ablate` to cut holes in it                           |
-| `ledger-core.ts` | The gap ledger: layer-pair rows and relationship-type rows                       |
-| `finders.ts`     | Finders that need only the model: peer patterns, fleet prior, checks, name joins |
-| `checks.json`    | The starter question bank, each question as a deterministic check                |
-| `code-graph.ts`  | Finders that read the code index: edge, path and frontier probes, the residual   |
-| `run.ts`         | Flags, model loading, one pass of every finder                                   |
-| `ledger.ts`      | Experiment 1 report                                                              |
-| `seeded.ts`      | Experiment 3: trials, scoring and report                                         |
-| `label-sheet.ts` | Experiment 2 sheet (`data/pair-labels.csv`); keeps verdicts already filled in    |
-| `questions.json` | The review question bank (track B), with its witnesses                           |
-| `bank.ts`        | The bank's shape, loading, validation and ledger-row assignment                  |
-| `witnesses.ts`   | Validates the bank against the spec (`--check`); writes each model's witnesses   |
-| `log-check.ts`   | Step A's close: checks an answer log against its witnesses                       |
-| `RUNBOOK.md`     | The model review protocol the agent follows (track C, steps A to C)              |
-| `score.ts`       | Track C: precision, verdicts, spec gaps and tokens per question of a review      |
+| File              | What it does                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog.ts`      | The relationship catalog, and which types a mapped CBM edge can produce                                                                  |
+| `model.ts`        | A model as plain data, and `ablate` to cut holes in it                                                                                   |
+| `ledger-core.ts`  | The gap ledger: layer-pair rows and relationship-type rows                                                                               |
+| `finders.ts`      | Finders that need only the model: peer patterns, fleet prior, the bank's `witness` finder, name joins; legacy: review-check, same-symbol |
+| `checks.json`     | The starter question bank, each question as a deterministic check (legacy `review-check`)                                                |
+| `code-graph.ts`   | Finders that read the code index: edge and path probes; legacy: frontier probe, residual                                                 |
+| `run.ts`          | Flags, model loading, one pass of every finder                                                                                           |
+| `ledger.ts`       | Experiment 1 report                                                                                                                      |
+| `seeded.ts`       | Experiment 3: trials, scoring and report                                                                                                 |
+| `label-sheet.ts`  | Experiment 2 sheet (`data/pair-labels.csv`); keeps verdicts already filled in                                                            |
+| `questions.json`  | The review question bank (track B), with its witnesses                                                                                   |
+| `bank.ts`         | The bank's shape, loading, validation and ledger-row assignment                                                                          |
+| `witness-core.ts` | Evaluates a witness over a model (shared by `witnesses.ts` and the `witness` finder)                                                     |
+| `witnesses.ts`    | Validates the bank against the spec (`--check`); writes each model's witnesses                                                           |
+| `log-check.ts`    | Step A's close: checks an answer log against its witnesses                                                                               |
+| `RUNBOOK.md`      | The model review protocol the agent follows (track C, steps A to C)                                                                      |
+| `score.ts`        | Track C: precision, verdicts, spec gaps and tokens per question of a review                                                              |
 
 ## Data
 
