@@ -20,6 +20,9 @@ import {
   qsetVariantId,
   specCriteriaFromLayers,
   v1,
+  v2,
+  v3,
+  loadSpecCriteria,
   type LayerInfo,
   type Narrowing,
   type QsetModule,
@@ -86,7 +89,32 @@ function digestOf(qset: QsetModule): string {
 const QSET_DIGESTS: Record<string, string> = {
   "dr-qset-1": "3cad0b4ae90b4e1402bd97b54aacd0b266f3113f5e193c6d4809fd6167af3e5e",
   "dr-qset-2": "9b416dc54697b9a324e1e7cc93e18d55d0587f0670548d9f4a1e924bc554efea",
+  "dr-qset-3": "9b416dc54697b9a324e1e7cc93e18d55d0587f0670548d9f4a1e924bc554efea",
 };
+
+/**
+ * The fixture's spec predates application.message, so on it dr-qset-3 sends what dr-qset-2 does. The
+ * same fixture cards against a spec that has the type: pinned per set too, and dr-qset-3 differs.
+ */
+const withMessage = specCriteriaFromLayers(
+  snapshot.layers.map((l) =>
+    l.id === "application" ? { ...l, types: [...l.types, { ...l.types.find((t) => t.id === "dataobject")!, id: "message", specNodeId: "application.message", title: "Message" }] } : l
+  ),
+  "full",
+  undefined,
+  { layerRules: "keep" }
+);
+function digestWithMessage(qset: QsetModule): string {
+  const hash = createHash("sha256");
+  for (const r of requests) {
+    if (r.stage !== 2) continue;
+    const c = cards.get(r.card_id)!;
+    const q = qset.stage2Questions(withMessage, r.layer!, c.card.label, true, c.narrow ?? undefined);
+    hash.update(clef.requestBody(qset.stateOf(c.card), q)).update("\n");
+  }
+  return hash.digest("hex");
+}
+const KIND_DIGESTS: Record<string, string> = { "dr-qset-1": "f4575c69f09bb5779e03c488fcf02c2aabb15b7f44704fd8e712143d0e030fbf", "dr-qset-2": "307a06eaae3d199c5fd91336264c7450c6dbe3401317d92fc9ae4197f438ef83", "dr-qset-3": "6c08b4641bfb3abb9ee345bb9e7d96873b4d7d00b646aed12cb1def0c6c27e3f" };
 
 describe("dr-qset-1 request parity with the harness", () => {
   test("the fixture spans narrowed, kind-narrowed and no-rule cards", () => {
@@ -112,8 +140,14 @@ describe("question set ids", () => {
     });
   }
 
-  test("every question set sends something different", () => {
-    const digests = Object.values(QSETS).map(digestOf);
+  for (const [id, qset] of Object.entries(QSETS)) {
+    test(`${id}: the kind-narrowed requests against a spec with application.message are pinned`, () => {
+      expect(digestWithMessage(qset)).toBe(KIND_DIGESTS[id]);
+    });
+  }
+
+  test("every question set sends something different (on the spec that has application.message)", () => {
+    const digests = Object.values(QSETS).map(digestWithMessage);
     expect(new Set(digests).size).toBe(digests.length);
   });
 
@@ -189,5 +223,52 @@ describe("dr-qset-1 questions", () => {
     expect(qsetVariantId({ criteria: "core" }, "dr-qset-1")).toBe("dr-qset-1+core");
     expect(qsetVariantId({ criteria: "core" })).toBe("dr-qset-2+core");
     expect(qsetVariantId({ criteria: "core", facts: true, charter: "short" })).toBe("dr-qset-2+core+facts+charter-short");
+  });
+});
+
+describe("dr-qset-3 questions (issue #1148)", () => {
+  // The fixture spec predates application.message, so these use the bundled spec.
+  const typesOf = async (qset: QsetModule, kind: string, narrow?: Narrowing): Promise<string[]> => {
+    const spec = await loadSpecCriteria();
+    const q = qset.stage2Questions(spec, "application", kind, true, narrow).element_type;
+    if (q.type !== "choice") throw new Error("element_type is a choice");
+    return Object.keys(q.criteria);
+  };
+
+  test("offers application.message to a class, as a candidate among the others", async () => {
+    expect(await typesOf(v3, "Class")).toContain("message");
+    expect(await typesOf(v2, "Class")).not.toContain("message");
+    expect((await typesOf(v3, "Class")).length).toBe((await typesOf(v2, "Class")).length + 1);
+  });
+
+  test("a Module (a file) gets no new option: Tier 1 is never asked about one", async () => {
+    expect(v3.KIND_CANDIDATES.application.Module).toEqual(v2.KIND_CANDIDATES.application.Module);
+  });
+
+  test("only adds: every type dr-qset-2 offers is still offered, and nothing else changes", async () => {
+    for (const kind of ["Class", "Module", "Interface", "Function", "Method"]) {
+      const before = await typesOf(v2, kind);
+      const after = await typesOf(v3, kind);
+      for (const t of before) expect(after).toContain(t);
+    }
+    expect(v3.KIND_CANDIDATES.application.Interface).toEqual(v2.KIND_CANDIDATES.application.Interface);
+    expect(v3.KIND_CANDIDATES.application.Function).toEqual(v2.KIND_CANDIDATES.application.Function);
+    expect(v3.KIND_CANDIDATES.application.Method).toEqual(v2.KIND_CANDIDATES.application.Method);
+    expect(v3.KIND_CANDIDATES.application.Class).not.toContain("applicationfunction"); // an open labelling ruling
+    expect(v3.stateOf).toBeDefined();
+    expect(v3.STATE_OPTIONS).toEqual(v2.STATE_OPTIONS);
+  });
+
+  test("a Tier-0 rule that names types still replaces the list, and none is always an answer", async () => {
+    expect(await typesOf(v3, "Class", [{ layer: "application", type: "dataobject" }])).toEqual(["dataobject", NONE_OPTION]);
+    expect(await typesOf(v3, "Class")).toContain(NONE_OPTION);
+  });
+
+  test("stage 1 is dr-qset-2's, and dr-qset-3 is registered but not the set Tier 1 asks", () => {
+    const spec = full;
+    expect(JSON.stringify(v3.stage1Questions(spec))).toBe(JSON.stringify(v2.stage1Questions(spec)));
+    expect(QSETS["dr-qset-3"]).toBe(v3);
+    expect(CURRENT_QSET_ID).toBe("dr-qset-2");
+    expect(qsetVariantId({}, "dr-qset-3")).toBe("dr-qset-3");
   });
 });

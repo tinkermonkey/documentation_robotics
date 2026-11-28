@@ -48,4 +48,4 @@ export * from "./session.js";
 export * from "./classify-run.js";
 export * from "./status.js";
 export * from "./index-fill.js";
-export { baseQsetOf, CURRENT_QSET, CURRENT_QSET_ID, QSETS, qsetById, qsetVariantId, v1, v2, type Narrowing, type Concern, type QsetModule, type QsetVariant } from "./qset/index.js";
+export { baseQsetOf, CURRENT_QSET, CURRENT_QSET_ID, QSETS, qsetById, qsetVariantId, v1, v2, v3, type Narrowing, type Concern, type QsetModule, type QsetVariant } from "./qset/index.js";

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Question set `dr-qset-3` offers `application.message` for a class (#1148):** `dr-qset-2` with `message` added
+  to the Class kind list, so Tier 1 can be shown it as a candidate on the card (`--qset dr-qset-3` in the
+  classify-eval harness). It is not the current set: `dr-qset-2` is still asked until a paired run on the labelled
+  corpora, and `dr-qset-3` has no thresholds yet, so it runs in suggest mode. `bun kind-reach-report.ts` in the
+  harness replays the committed gold offline: 2 of the 21 gold labels the kind lists left out become reachable.
+
 ### Changed
 
 - **Relationships and deletions are suggestions the agent accepts, not staged by extraction (#1492):** under

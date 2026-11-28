@@ -4,18 +4,19 @@
  */
 import * as v1 from "./v1.js";
 import * as v2 from "./v2.js";
+import * as v3 from "./v3.js";
 
-export { v1, v2 };
+export { v1, v2, v3 };
 export type { Narrowing, Concern } from "./v1.js";
 
 /** What every question set module provides. */
 export type QsetModule = typeof v1;
 
 /** Every question set by id. */
-export const QSETS: Readonly<Record<string, QsetModule>> = Object.freeze({ [v1.QSET_ID]: v1, [v2.QSET_ID]: v2 });
+export const QSETS: Readonly<Record<string, QsetModule>> = Object.freeze({ [v1.QSET_ID]: v1, [v2.QSET_ID]: v2, [v3.QSET_ID]: v3 });
 
 /**
- * The question set Tier 1 asks: dr-qset-2 since it met dr-qset-1 on all three corpora
+ * The question set Tier 1 asks: dr-qset-2 (dr-qset-3 offers `application.message` and waits for its paired run) since it met dr-qset-1 on all three corpora
  * (docs/analyzers/TIER1_CALIBRATION.md, 2026-11-14).
  */
 export const CURRENT_QSET: QsetModule = v2;
