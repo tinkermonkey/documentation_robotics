@@ -20,7 +20,17 @@ describe("cs-landed.ts", () => {
     fs.writeFileSync(path.join(repo, rel), text);
   };
 
+  // `git remote get-url` applies url.<base>.insteadOf rules from the user's, the system's or the
+  // environment's git config (GIT_CONFIG_COUNT/KEY_n/VALUE_n), so the URL expected here would depend
+  // on the machine. Run these tests against no git config but the repo's own.
+  let savedEnv: Record<string, string | undefined>;
+  const isGitConfigVar = (key: string) => key.startsWith("GIT_CONFIG");
+
   beforeEach(() => {
+    savedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => isGitConfigVar(key)));
+    for (const key of Object.keys(savedEnv)) delete process.env[key];
+    process.env.GIT_CONFIG_GLOBAL = "/dev/null";
+    process.env.GIT_CONFIG_NOSYSTEM = "1";
     repo = fs.mkdtempSync(path.join("/tmp", "test-cs-landed-"));
     git("init", "-q");
     git("remote", "add", "origin", "git@github.com:tinkermonkey/documentation_robotics.git");
@@ -29,7 +39,11 @@ describe("cs-landed.ts", () => {
     git("commit", "-qm", "base");
   });
 
-  afterEach(() => fs.rmSync(repo, { recursive: true, force: true }));
+  afterEach(() => {
+    for (const key of Object.keys(process.env).filter(isGitConfigVar)) delete process.env[key];
+    Object.assign(process.env, savedEnv);
+    fs.rmSync(repo, { recursive: true, force: true });
+  });
 
   it("reports the commit that holds the change record and the spec version there", () => {
     write(record, "{}\n");
