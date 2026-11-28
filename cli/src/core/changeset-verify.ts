@@ -493,6 +493,8 @@ export async function readExtractionRecord(
   }
   if (!raw) return null;
   const symbol = (e: any) => typeof e.symbol === "string";
+  // A suggestion the agent has since rejected (codebase_extract reject) is decided: no longer left to check.
+  const rejected = new Set(Object.keys(((await readRecordFile(path.join(dir, "decisions.json")))?.notRelationships as Record<string, unknown> | undefined) ?? {}));
   const readAt = source === "pending" && typeof raw.gitHead === "string" && raw.gitHead !== gitHead ? raw.gitHead : undefined;
   return {
     source,
@@ -504,7 +506,9 @@ export async function readExtractionRecord(
     candidateDeletes: Array.isArray(raw.candidateDeletes) ? raw.candidateDeletes.filter((d): d is string => typeof d === "string") : [],
     suggestedDeletes: Array.isArray(raw.suggestedDeletes) ? raw.suggestedDeletes.filter((d): d is string => typeof d === "string") : [],
     suggestedLinks: Array.isArray(raw.suggestedLinks)
-      ? raw.suggestedLinks.flatMap((l: unknown) => (typeof l === "string" ? [l] : l && typeof (l as { key?: unknown }).key === "string" ? [(l as { key: string }).key] : []))
+      ? raw.suggestedLinks
+          .flatMap((l: unknown) => (typeof l === "string" ? [l] : l && typeof (l as { key?: unknown }).key === "string" ? [(l as { key: string }).key] : []))
+          .filter((k: string) => !rejected.has(k))
       : [],
   };
 }

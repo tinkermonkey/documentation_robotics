@@ -6,6 +6,7 @@
  * rules and mappings from spec/dist/analyzers/cbm.json.
  */
 
+import { readExtractionRecord } from "../../../src/core/changeset-verify.js";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
 import { mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
@@ -3966,6 +3967,20 @@ describe("codebase_extract: links and deletes are suggestions the agent accepts 
     const again = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], rootPath }));
     expect(again.staged.relationships).toBe(2);
     expect(await relationshipIds(first.changeset.id)).not.toContain(`${HANDLER}::accesses::${SCHEMA}`);
+  }, SLOW);
+
+  it("a rejected suggestion is decided for changeset_verify at once, not left to check until the next run", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    const read = async () => (await readExtractionRecord(rootPath, { id: first.changeset.id, name: first.changeset.name }))!.suggestedLinks;
+    expect(await read()).toContain(`${HANDLER}::accesses::${SCHEMA}`);
+
+    clearModelCache();
+    ok(await handler({ reject: [{ relationship: { source: HANDLER, predicate: "accesses", target: SCHEMA }, reason: "not in the code" }], rootPath }));
+    const after = await read();
+    expect(after).not.toContain(`${HANDLER}::accesses::${SCHEMA}`);
+    expect(after).toContain(INFERRED_TEST);
   }, SLOW);
 
   it("deletes nothing without the agent: the element whose file is gone is a suggested delete", async () => {
