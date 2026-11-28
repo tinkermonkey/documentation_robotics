@@ -292,6 +292,13 @@ Two more checks of a fit or a configuration: `bun fit-stability.ts --run clef@<t
 bands, leave-one-corpus-out fits and a bootstrap), and `bun compare.ts --corpus dr-cli,fastapi,petclinic
 --a ... --b ...` (one paired test pooled over the corpora).
 
+## Training set (#1473 step 1)
+
+`bun trainset.ts --repos-root /path --repos documentation_robotics,documentation_robotics_viewer,heimdall` builds
+`data/trainset/` (train, validation, provenance, manifest) from changesets a person approved, never from
+the held-out corpora: TIER1_CALIBRATION.md section 18. No model calls; tests in
+`cli/tests/unit/scripts/classify-eval-trainset.test.ts`.
+
 ## What a card contains
 
 Symbol kind, name, qualified name, file and lines, signature, docstring, flags (exported,
