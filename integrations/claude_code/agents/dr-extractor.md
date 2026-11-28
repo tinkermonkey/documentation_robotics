@@ -71,7 +71,7 @@ Inferred examples:
 
 If you are given an **Analyzer Pre-Brief** (see section below), any element that appears in the pre-brief must have its `source_file` and `source_symbol` preserved **exactly as they appear in the pre-brief**. Use `source_start_line` to navigate to the correct location in the file but do not attempt to pass it as a CLI flag (no `--source-start-line` parameter exists). Do not second-guess or re-locate these fields based on code inspection — use them as-is to maintain consistency with the analyzer's ground truth.
 
-**Why**: The pre-brief represents ground truth from a code graph analyzer. Changing source location fields creates divergence and breaks drift detection. The `source_start_line` is navigational context for your agent to locate the right part of the file, not a parameter for the CLI.
+**Why**: The pre-brief is the analyzer's evidence for where the code is. Changing source location fields creates divergence and breaks drift detection; read the code to decide what each location means. The `source_start_line` is navigational context for your agent to locate the right part of the file, not a parameter for the CLI.
 
 ### Why Provenance is Non-Optional
 

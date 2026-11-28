@@ -780,8 +780,8 @@ dr validate --strict
 When `/dr-map` runs and an analyzer is indexed:
 
 - **Endpoints pre-brief** — All discovered routes/endpoints
-  - Treated as authoritative checklist for API layer
-  - Each candidate must be extracted or explicitly rejected
+  - A checklist to read against the code, not the answer
+  - Each candidate is read in the code, then modelled or rejected with a reason
 
 - **Services pre-brief** — Suggested application services
   - Used as hints; rely on code inspection as primary signal

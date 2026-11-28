@@ -6,11 +6,11 @@
  */
 export const SERVER_INSTRUCTIONS = `Documentation Robotics (DR) keeps the project's architecture model in documentation-robotics/ (layers linked by typed relationships). The base model describes the code as built; a planned change lives in a changeset until it lands. Never tell the user to run dr for what a tool does.
 
-Start with project_status (task: plan, review or reconcile): it ends with nextStep, the tool to call next (and nextStep.also). Call it after each step. rootPath: only for another project.
+Start with project_status (task: plan, review or reconcile): it ends with nextStep, the tool to call next (and nextStep.also). Call it after each step.
 
 Confirm with the user, and wait, before you create: the model's name (project_init); whether to bootstrap the model from the code now or grow it with each change; a changeset's name and intent (changeset_create).
 
-Read: model_search, model_show, model_trace, model_list. spec_type gives a type's attributes and relationships.
+Behind on spec: project_upgrade previews; apply: true only when the user approves. Read: model_search, model_show, model_trace, model_list. spec_type: a type's attributes and relationships.
 
 Plan a change (the /dr-plan workflow):
 1. changeset_create opens a changeset and makes it active. While one is active, writes stage into it and reads show the model as the plan leaves it. Wire several at once: model_add with elements: [...] (and relationships), relationship_add with relationships: [...].
