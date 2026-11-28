@@ -279,6 +279,17 @@ describe("dependsOn (#1292)", () => {
     expect((await manager.load("step-b"))!.status).toBe("committed");
   });
 
+  it("makes a part of a dependent plan wait for the dependency too", async () => {
+    await stageButtonInA();
+    await changesetCreateHandler({ name: "step-b", description: "B", dependsOn: ["step-a"], rootPath });
+    await modelAddHandler({ layer: "application", type: "applicationfunction", name: "b-only", rootPath });
+    await changesetDeactivateHandler({ rootPath });
+    const part = await changesetCommitHandler({ changeset: "step-b", ids: ["application.applicationfunction.b-only"], rootPath } as any);
+    expect(isError(part)).toBe(true);
+    expect(JSON.stringify(part)).toContain("have not landed");
+    expect((await new StagingAreaManager(rootPath).load("step-b"))!.status).toBe("staged");
+  });
+
   it("lands the dependent alone once its dependency has landed", async () => {
     await stageButtonInA();
     await changesetCreateHandler({ name: "step-b", description: "B", dependsOn: ["step-a"], rootPath });

@@ -799,6 +799,8 @@ export class StagingAreaManager {
     const part = await this.create(name, description, undefined, { purpose: "plan" });
     part.changes = changes;
     part.baseSnapshot = plan.baseSnapshot;
+    // A part of a plan built on others lands after them too (#1292).
+    if (plan.dependsOn?.length) part.dependsOn = [...plan.dependsOn];
     part.lastSequence = Math.max(-1, ...changes.map((c) => c.sequenceNumber));
     part.updateModified();
     await this.storage.save(part);
