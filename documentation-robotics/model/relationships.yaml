@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-11-28T15:57:52.908Z
+# Last updated: 2026-11-28T17:11:19.320Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -73873,11 +73873,6 @@
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
   predicate: realizes
   layer: motivation
-  category: structural
-- source: application.applicationfunction.release-held-cards
-  target: application.applicationservice.create-codebase-extract-handler
-  predicate: realizes
-  layer: application
   category: structural
 - source: application.applicationfunction.rule-warnings
   target: application.applicationservice.create-codebase-extract-handler
