@@ -15,9 +15,7 @@ import {
   filesMatcher,
   loadProjectRules,
   projectRulesPath,
-  overrideTier0Advice,
   relationshipRuleFor,
-  releaseHeldCards,
   ruleNameFor,
   saveProjectRule,
 } from "../../../src/analyzers/project-rules.js";
@@ -112,16 +110,9 @@ describe("project rules", () => {
 
   it("matches where.file exactly: a path with glob characters names only itself", () => {
     const page = (file: string) => symbol("Function", "UserPage", file, "export function UserPage() {}");
-    const rules = compileRules([{ name: "user-page", where: { file: "app/users/[id]/page.tsx", symbol: "^UserPage$" }, as: "none", reason: "x", overrideTier0: true }]);
+    const rules = compileRules([{ name: "user-page", where: { file: "app/users/[id]/page.tsx", symbol: "^UserPage$" }, as: "none", reason: "x" }]);
     const out = applyProjectRules(graphOf([page("app/users/[id]/page.tsx"), page("app/users/i/page.tsx")]), rules).extraction.symbols;
     expect(out.map((s) => s.tier0?.rule ?? null)).toEqual(["project:user-page", null]);
-  });
-
-  it("says what to add, and where, for symbols a none rule left to Tier 0", () => {
-    expect(overrideTier0Advice("not-tests", 3, true)).toBe(
-      "To keep rejecting these 3 symbol(s), add overrideTier0: true to rule 'not-tests' in documentation-robotics/extraction-rules.yaml"
-    );
-    expect(overrideTier0Advice("not-tests", 1, false)).toBe("To keep rejecting these 1 symbol(s), add overrideTier0: true to the decide item 'not-tests'");
   });
 
   it("refuses a rule that is malformed, naming it and what is wrong", () => {
@@ -139,7 +130,7 @@ describe("project rules", () => {
     expect(() => compileRules([{ name: "r", where: { label: "Class" }, as: "none", reason: "x" }, { name: "r", where: { label: "Type" }, as: "none", reason: "y" }])).toThrow("twice");
   });
 
-  it("applies a none rule that overrides Tier 0 over it, and a typed rule only to what Tier 0 left open", () => {
+  it("applies a none rule over what Tier 0 suggested, and a typed rule to every symbol the agent has not decided", () => {
     const fixtureRoute = symbol("Route", "__route__GET__/todos", "fixtures/app/main.py", "@app.get('/todos')", {
       tier0: { kind: "decide", layer: "api", type: "operation", rule: "node-mapping:Route", confidence: "high" },
     });
@@ -152,7 +143,7 @@ describe("project rules", () => {
       tier0: { kind: "decide", layer: "testing", type: "testcasesketch", rule: "tier0_test_case_name", confidence: "high" },
     });
     const rules = compileRules([
-      { name: "fixtures", where: { files: "fixtures/**" }, as: "none", reason: "test fixtures are not product code", overrideTier0: true },
+      { name: "fixtures", where: { files: "fixtures/**" }, as: "none", reason: "test fixtures are not product code" },
       { name: "local-functions", where: { label: "Function", visibility: "local" }, as: "none", reason: "module-private helpers" },
       { name: "exported-functions", where: { files: "src/**", label: "Function", visibility: "exported" }, as: "application.applicationfunction", reason: "the public behaviour of a module" },
       { name: "exported-types", where: { label: ["Interface", "Type"], visibility: "exported" }, as: "data-model.objectschema", reason: "an interface is a schema" },
@@ -163,12 +154,12 @@ describe("project rules", () => {
       { kind: "decide", layer: "application", type: "applicationfunction", rule: "project:exported-functions", confidence: "high" },
       { kind: "reject", rule: "project:local-functions", confidence: "high" },
       { kind: "decide", layer: "data-model", type: "objectschema", rule: "project:exported-types", confidence: "high" },
-      // Tier 0 decided it: a typed rule does not replace that.
-      { kind: "decide", layer: "testing", type: "testcasesketch", rule: "tier0_test_case_name", confidence: "high" },
+      // Tier 0 only suggested it: the agent's typed rule replaces the suggestion.
+      { kind: "decide", layer: "application", type: "applicationfunction", rule: "project:exported-functions", confidence: "high" },
     ]);
   });
 
-  it("holds a symbol Tier 0 decided as an element for Tier 0 unless the none rule says overrideTier0 (#1424)", () => {
+  it("a none rule always decides what Tier 0 suggested, counted by the type it suggested (#1424, #1492)", () => {
     const testCase = (n: number) =>
       symbol("Function", `test_case_${n}`, "cli/tests/plan.test.ts", `export function test_case_${n}() {}`, {
         tier0: { kind: "decide", layer: "testing", type: "testcasesketch", rule: "tier0_test_case_name", confidence: "high" },
@@ -177,28 +168,30 @@ describe("project rules", () => {
     const rejected = symbol("Function", "noise", "cli/tests/x.ts", "function noise() {}", { tier0: { kind: "reject", rule: "tier0_noise", confidence: "high" } });
     const tests = { name: "not-in-tests", where: { files: "cli/tests/" }, as: "none", reason: "test helpers are not product code" };
     const symbols = [testCase(1), testCase(2), helper, rejected];
+    // With or without the old overrideTier0 key, the rule decides all four.
+    for (const rule of [tests, { ...tests, overrideTier0: true }]) {
+      const taken = applyProjectRules(graphOf(symbols), compileRules([rule]));
+      expect(taken.extraction.symbols.every((s) => s.tier0?.rule === "project:not-in-tests")).toBe(true);
+      expect(taken.overrode.get("not-in-tests")).toEqual({ decided: 2, rejected: 1, types: { "testing.testcasesketch": 2 } });
+    }
+  });
 
-    // Without overrideTier0 the test cases stay Tier 0's, held under the rule; the helper and the
-    // symbol Tier 0 rejected are the rule's.
-    const held = applyProjectRules(graphOf(symbols), compileRules([tests]));
-    expect(held.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["tier0_test_case_name", "tier0_test_case_name", "project:not-in-tests", "project:not-in-tests"]);
-    expect([...held.held.values()]).toEqual([
-      { rule: "not-in-tests", type: "testing.testcasesketch" },
-      { rule: "not-in-tests", type: "testing.testcasesketch" },
-    ]);
-    expect(held.overrode.get("not-in-tests")).toEqual({ decided: 0, rejected: 1 });
-
-    // With it the rule takes them, counted by the type Tier 0 gave them.
-    const taken = applyProjectRules(graphOf(symbols), compileRules([{ ...tests, overrideTier0: true }]));
-    expect(taken.extraction.symbols.every((s) => s.tier0?.rule === "project:not-in-tests")).toBe(true);
-    expect(taken.held.size).toBe(0);
-    expect(taken.overrode.get("not-in-tests")).toEqual({ decided: 2, rejected: 1, types: { "testing.testcasesketch": 2 } });
-
-    // A held symbol that ends up a card (Tier 0 could not stage it) goes back to its rule.
-    const cards = [{ cardId: symbols[0].card.id }, { cardId: "other" }];
-    const released = releaseHeldCards(cards, held.held);
-    expect(released.cards).toEqual([{ cardId: "other" }]);
-    expect(released.released).toEqual([{ rule: "not-in-tests", card: { cardId: symbols[0].card.id } }]);
+  it("as: suggestion takes each card's own suggestion as the agent's decision; a narrowing or no suggestion is left alone", () => {
+    const routeSuggestion = { kind: "decide" as const, layer: "api", type: "operation", rule: "node-mapping:Route", confidence: "high" as const };
+    const route = symbol("Route", "__route__GET__/todos", "src/app.py", "@app.get('/todos')", { tier0: routeSuggestion });
+    const none = symbol("Function", "noise", "src/x.ts", "function noise() {}", { tier0: { kind: "reject", rule: "tier0_noise", confidence: "high" } });
+    const narrowed = symbol("Interface", "Options", "src/plan.ts", "export interface Options {}", {
+      tier0: { kind: "narrow", candidates: [{ layer: "data-model", type: "objectschema" }], rule: "tier0_interface_default", confidence: "low" },
+    });
+    const open = symbol("Function", "plain", "src/y.ts", "export function plain() {}");
+    const rules = compileRules([{ name: "take-them", where: { files: "src/", suggestedBy: ".", confidence: ["high", "low"] }, as: "suggestion", reason: "read the code" }]);
+    const out = applyProjectRules(graphOf([route, none, narrowed, open]), rules).extraction.symbols;
+    expect(out.map((s) => s.tier0?.rule ?? null)).toEqual(["project:take-them", "project:take-them", "tier0_interface_default", null]);
+    expect(out[0].tier0).toMatchObject({ kind: "decide", layer: "api", type: "operation" });
+    expect(out[1].tier0?.kind).toBe("reject");
+    // suggestedAs narrows to one suggested type.
+    const only = compileRules([{ name: "ops", where: { suggestedAs: "api.operation" }, as: "suggestion", reason: "routes" }]);
+    expect(applyProjectRules(graphOf([route, none]), only).extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:ops", "tier0_noise"]);
   });
 
   it("matches where.symbol on the card's Class.method while where.name sees the bare name (#1333)", () => {
@@ -226,7 +219,8 @@ describe("project rules", () => {
     });
     expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "none", reason: "x", attributes: { type: "button" } })).toThrow("attributes go with a rule that names a type");
     expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "ux.actioncomponent", reason: "x", attributes: ["button"] })).toThrow("attributes must be an object");
-    expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "ux.actioncomponent", reason: "x", overrideTier0: true })).toThrow("overrideTier0 goes with a symbol rule that says none");
+    // overrideTier0 (CLI 0.9.0) is read and dropped: the rule decides either way.
+    expect(compileRule({ name: "r", where: { label: "Function" }, as: "ux.actioncomponent", reason: "x", overrideTier0: true }).rule).not.toHaveProperty("overrideTier0");
     expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "none", reason: "x", overrideTier0: "yes" })).toThrow("must be true or false");
     expect(() => compileRule({ name: "r", where: { symbol: "(" }, as: "none", reason: "x" })).toThrow("where.symbol is not a valid regular expression");
   });
@@ -336,8 +330,8 @@ describe("project rules", () => {
       const again = await saveProjectRule(root, { ...rule, name: "not-in-design-2", reason: "said again" });
       expect(again).toEqual({ replaced: false, file: projectRulesPath(root), duplicateOf: "not-in-design" });
       expect((await loadProjectRules(root)).map((r) => r.rule.name)).toEqual(["not-in-design"]);
-      // One that decides more (it overrides Tier 0) is another rule.
-      expect((await saveProjectRule(root, { ...rule, name: "not-in-design-2", overrideTier0: true })).duplicateOf).toBeUndefined();
+      // overrideTier0 no longer makes a rule decide more, so it is the same rule.
+      expect((await saveProjectRule(root, { ...rule, name: "not-in-design-2", overrideTier0: true } as typeof rule)).duplicateOf).toBe("not-in-design");
     });
 
     it("refuses a file it cannot read as rules, saying which rule and why", async () => {

@@ -267,8 +267,6 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const { hints: _engineHints, ...rest } = report;
       const hints = [
         ...(report.buckets.in_graph_only.length > 0 ? [IN_CODE_ONLY_HINT] : []),
-        // A kept none rule that leaves what Tier 0 decided in the code only says what to add (#1424).
-        ...(report.rules?.warnings ?? []),
       ];
       return jsonResult(
         {

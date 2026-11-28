@@ -14,7 +14,12 @@ import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
-import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { acceptingAgent } from "../../helpers/accept-suggestions.js";
+
+/** The handler with an agent that accepts every suggestion: Tier 0 only suggests (#1492). Use createRealCodebaseExtractHandler for the handler as it is. */
+const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (deps) => acceptingAgent(createRealCodebaseExtractHandler(deps));
+
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { SpawnFn } from "../../../src/analyzers/index-job.js";
@@ -210,7 +215,7 @@ describe("codebase_extract triage: groups before cards (#1154, #1177)", () => {
   it("gives a budget whose parts sum to the symbols read, before and after rules", async () => {
     const handler = createCodebaseExtractHandler(harness().deps);
     const sum = (b: any) =>
-      b.recorded + b.modelled + b.outsideLayers + b.decidedByRules.notElements + b.decidedByRules.staged + b.decidedByTier0.notElements + b.decidedByTier0.staged + (b.hiddenByTier1 ?? 0) + b.open + (b.untouched ?? 0);
+      b.recorded + b.modelled + b.outsideLayers + b.decidedByRules.notElements + b.decidedByRules.staged + b.open + (b.untouched ?? 0);
     const before = ok(await handler({ preview: true, rootPath })).budget;
     expect(before).toMatchObject({ symbols: 38, open: 38 });
     expect(sum(before)).toBe(before.symbols);
@@ -333,7 +338,7 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
     h.project.nodes.push(fn("src/app/export.ts", "exportModel", 1), local("design/proto/canvas9.js", "sketch", 1));
     const later = ok(await handler({ changeset: "later", rootPath }));
     expect(later.rules).toMatchObject({ file: "documentation-robotics/extraction-rules.yaml", inFile: 2 });
-    expect(later.rules.decided.items).toEqual([
+    expect(later.rules.decided.items.filter((r: any) => r.rule !== "suggestion")).toEqual([
       expect.objectContaining({ rule: "not-in-design", as: "none", notElements: 31, staged: 0, sampleOf: 31 }),
       expect.objectContaining({ rule: "exported-functions", as: "application.applicationfunction", notElements: 0, staged: 4 }),
     ]);
@@ -551,7 +556,7 @@ describe("codebase_extract shared helpers and relationship rules", () => {
     clearModelCache();
     const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: first.changeset.name, rootPath }));
     expect(again.staged.relationships).toBe(0);
-    expect(again.rules.decided.items).toEqual([expect.objectContaining({ rule: "json-result-is-shared", relationships: 7 })]);
+    expect(again.rules.decided.items.filter((r: any) => r.rule !== "suggestion")).toEqual([expect.objectContaining({ rule: "json-result-is-shared", relationships: 7 })]);
   }, SLOW);
 });
 
@@ -767,43 +772,38 @@ describe("codebase_extract lists: nothing is shortened without its total and the
 describe("codebase_extract output and decide (CLI 0.9.0)", () => {
   const NOT_TESTS = { name: "not-tests", where: { files: "src/test/" }, as: "none", reason: "test helpers are not product code" };
 
-  it("a none rule leaves what Tier 0 decided to Tier 0 and says so at the top; overrideTier0 takes it (#1424)", async () => {
+  it("a none rule decides what Tier 0 only suggested, and says so at the top (#1424, #1492)", async () => {
     const handler = createCodebaseExtractHandler(harness(springProject()).deps);
     const kept = ok(await handler({ preview: true, decide: [NOT_TESTS], verbose: true, rootPath }));
     // Not only a nested count: the answer leads with the rule, the count and the type.
     expect(Object.keys(kept).indexOf("ruleWarnings")).toBeLessThan(Object.keys(kept).indexOf("budget"));
-    expect(kept.ruleWarnings).toEqual([expect.stringContaining("Rule 'not-tests' says none, but 1 symbol(s) it matches were decided by Tier 0 as elements (testing.testcasesketch: 1)")]);
-    expect(kept.ruleWarnings[0]).toContain("would be staged");
-    expect(kept.ruleWarnings[0]).toContain("To keep rejecting these 1 symbol(s), add overrideTier0: true to the decide item 'not-tests'");
-    expect(kept.decide.results[0]).toMatchObject({ status: "no-match", tier0Kept: 1 });
-    expect(kept.decide.results[0].reason).toContain("overrideTier0: true takes them");
-    expect(kept.wouldStage.byLayer.testing).toMatchObject({ adds: 1 });
-    expect(kept.rules.decided.items[0]).toMatchObject({ rule: "not-tests", tier0Kept: 1 });
+    expect(kept.ruleWarnings).toEqual([
+      expect.stringContaining("Rule 'not-tests' decided 1 symbol(s) are not elements that Tier 0 or the node mapping suggested as elements (testing.testcasesketch: 1)"),
+    ]);
+    expect(kept.ruleWarnings[0]).toContain("would not be staged");
+    expect(kept.decide.results[0]).toMatchObject({ status: "would-apply", notElements: 1, tier0Overridden: 1 });
+    expect(kept.wouldStage.byLayer.testing).toBeUndefined();
 
+    // overrideTier0 is read and ignored: the rule decides either way.
     const taken = ok(await handler({ preview: true, decide: [{ ...NOT_TESTS, overrideTier0: true }], verbose: true, rootPath }));
-    expect(taken.ruleWarnings).toEqual([expect.stringContaining("Rule 'not-tests' says overrideTier0, so it takes 1 symbol(s) Tier 0 decided as elements (testing.testcasesketch: 1)")]);
     expect(taken.decide.results[0]).toMatchObject({ status: "would-apply", notElements: 1, tier0Overridden: 1 });
     expect(taken.wouldStage.byLayer.testing).toBeUndefined();
 
-    // Kept with overrideTier0, the rule says so in the file, and a later run applies it.
-    const run = ok(await handler({ decide: [{ ...NOT_TESTS, overrideTier0: true, keep: true }], rootPath }));
+    // Kept, the rule goes in the file without any key for Tier 0, and a later run applies it.
+    const run = ok(await handler({ decide: [{ ...NOT_TESTS, keep: true }], rootPath }));
     expect(run.decide.counts).toEqual({ kept: 1 });
-    expect(await readFile(projectRulesPath(rootPath), "utf-8")).toContain("overrideTier0: true");
+    expect(await readFile(projectRulesPath(rootPath), "utf-8")).not.toContain("overrideTier0");
     expect(run.ruleWarnings[0]).toContain("they are not staged");
 
-    // A rule kept before CLI 0.9.0 (no overrideTier0) leaves them to Tier 0, and the warning names the file and the key.
+    // A rule kept before CLI 0.10.0 with overrideTier0 still loads and behaves the same.
     await writeFile(
       projectRulesPath(rootPath),
       "version: 1\nrules:\n  - name: not-tests\n    where: { files: src/test/ }\n    as: none\n    reason: test helpers are not product code\n",
       "utf-8"
     );
     const old = ok(await handler({ changeset: "after-upgrade", rootPath }));
-    expect(old.ruleWarnings).toEqual([
-      expect.stringContaining(
-        "To keep rejecting these 1 symbol(s), add overrideTier0: true to rule 'not-tests' in documentation-robotics/extraction-rules.yaml"
-      ),
-    ]);
-    expect(old.ruleWarnings[0]).toContain("they stay Tier 0's and are staged");
+    expect(old.ruleWarnings).toEqual([expect.stringContaining("Rule 'not-tests' decided 1 symbol(s) are not elements")]);
+    expect(old.staged.byLayer.testing).toBeUndefined();
   }, SLOW);
 
   it("a files reject leaves out cards an element names now and what except names, and says so (#1254)", async () => {
@@ -884,7 +884,7 @@ describe("codebase_extract output and decide (CLI 0.9.0)", () => {
     const rulesText = await readFile(projectRulesPath(rootPath), "utf-8");
     expect(rulesText).toContain("files: design/**");
     expect(rulesText).toContain("symbol: ^pad$");
-    expect(rulesText).toContain("overrideTier0: true");
+    expect(rulesText).not.toContain("overrideTier0");
     expect(existsSync(decisionsFile())).toBe(false);
     expect(kept.next.some((s: string) => s.includes("commit that file"))).toBe(true);
 
@@ -1004,11 +1004,11 @@ describe("codebase_extract reject, keep and the files path (PR 1453 review)", ()
     expect(kept.reject.results[0].status).toBe("kept");
     expect(kept.unstaged.items).toHaveLength(1);
     const rules = await readFile(projectRulesPath(rootPath), "utf-8");
-    expect(rules).toContain("overrideTier0: true");
+    expect(rules).not.toContain("overrideTier0");
     await rm(join(rootPath, ".dr", "analyzers", "extract"), { recursive: true, force: true });
     const later = ok(await handler({ changeset: "later", rootPath }));
     expect(later.staged.byLayer.testing).toBeUndefined();
-    expect(later.ruleWarnings[0]).toContain("says overrideTier0, so it takes 1 symbol(s)");
+    expect(later.ruleWarnings[0]).toContain("decided 1 symbol(s) are not elements that Tier 0 or the node mapping suggested");
   }, SLOW);
 
   it("refuses keep for a card with no file, and records it in the checkout with why", async () => {

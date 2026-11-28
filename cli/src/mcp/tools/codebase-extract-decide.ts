@@ -18,12 +18,12 @@ import type { ElementPlan, UndecidedCard } from "../../analyzers/extraction-plan
 import {
   PROJECT_RULE_PREFIX,
   compileRule,
-  overrideTier0Advice,
   parseDecision,
   ruleNameFor,
   type CompiledRule,
   type ProjectRule,
 } from "../../analyzers/project-rules.js";
+import { suggestionOf } from "../../analyzers/suggestion.js";
 import type { Tier0Outcome } from "../../analyzers/tier0-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import type { BatchItemResult } from "./batch-result.js";
@@ -63,6 +63,15 @@ const whereSchema = strictItem("A decide[] item's where", {
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
     .optional()
     .describe("For a member: the layer.type of the element its class is (application.dataobject), or none when the class has no element."),
+  suggestedBy: z.string().min(1).optional().describe("A regular expression on the name of the rule that made the card's Tier-0 or node-mapping suggestion (^node-mapping:, ^tier0_controller$). Tier 1's answers are hints on the card: take them with acceptTier1. Only cards with a suggestion match."),
+  suggestedAs: z
+    .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
+    .optional()
+    .describe("The card's suggested layer.type (api.operation), or none, or a list. Only cards with a suggestion match."),
+  confidence: z
+    .union([z.enum(["high", "medium", "low"]), z.array(z.enum(["high", "medium", "low"])).min(1)])
+    .optional()
+    .describe("The suggestion's confidence, or a list."),
 });
 
 export const decideItemSchema = strictItem("A decide[] item", {
@@ -80,7 +89,14 @@ export const decideItemSchema = strictItem("A decide[] item", {
   })
     .optional()
     .describe("Relationships instead of cards (as: none only): the predicate and a source, a target or both."),
-  as: z.string().min(1).describe("What they are: a layer.type (application.applicationfunction), or none (not a model element; not a relationship)."),
+  as: z
+    .string()
+    .min(1)
+    .describe(
+      "What they are: a layer.type (application.applicationfunction), none (not a model element; not a relationship), or suggestion: take each covered card's own " +
+        "suggestion (its type, or none) as your decision. suggestion is for where and card items and can't be kept; pick the cards with where.suggestedBy (the suggesting rule), " +
+        "suggestedAs (api.operation, none) and confidence."
+    ),
   reason: z.string().min(1).describe("Why, in a few words. Kept with the rule."),
   attributes: z
     .record(z.string(), z.unknown())
@@ -91,9 +107,7 @@ export const decideItemSchema = strictItem("A decide[] item", {
   overrideTier0: z
     .boolean()
     .optional()
-    .describe(
-      "With as: none on a where item: also take the symbols Tier 0 decided as elements (it would stage them). Default false: those stay Tier 0's and ruleWarnings says how many the item matched."
-    ),
+    .describe("Ignored. Tier 0 only suggests (#1492), so an item always decides the cards it covers; ruleWarnings says how many suggestions it overrode."),
   keep: z
     .boolean()
     .optional()
@@ -110,6 +124,8 @@ export interface DecideResult extends BatchItemResult {
   /** Symbols it covered that had no element: those it staged and those it said are not elements. */
   matched?: number;
   staged?: number;
+  /** Elements the model already has that it updated (it accepted a suggested update). */
+  updated?: number;
   notElements?: number;
   /** Relationships it covered (a relationship item). */
   relationships?: number;
@@ -119,9 +135,7 @@ export interface DecideResult extends BatchItemResult {
   sample?: string[];
   /** Whether it was written to the project's rules file. */
   kept?: boolean;
-  /** A none item: symbols it matched that Tier 0 decided as elements and kept, since the item doesn't say overrideTier0. */
-  tier0Kept?: number;
-  /** A none item with overrideTier0: symbols Tier 0 decided as elements that it took. */
+  /** A none item: symbols Tier 0 or the node mapping suggested as elements that it decided are not. */
   tier0Overridden?: number;
   /** A kept none item: recorded rejections it covers, removed from decisions.json because the rule now holds them. */
   retired?: number;
@@ -214,6 +228,12 @@ export function compileDecide(
       }
       return;
     }
+    if (item.keep && item.as === "suggestion") {
+      problem("invalid", "as: suggestion can't be kept: a suggestion changes with the code and the rules behind it", [
+        "Leave keep out to take the suggestions of this run, or name the layer.type you decided (as: layer.type, or none) to keep a rule",
+      ]);
+      return;
+    }
     const base: Pick<ProjectRule, "where" | "relationship" | "as"> = {
       ...(item.where ? { where: item.where as ProjectRule["where"] } : {}),
       ...(item.relationship ? { relationship: item.relationship } : {}),
@@ -226,7 +246,6 @@ export function compileDecide(
         ...base,
         reason: item.reason,
         ...(item.attributes !== undefined ? { attributes: item.attributes } : {}),
-        ...(item.overrideTier0 !== undefined ? { overrideTier0: item.overrideTier0 } : {}),
       });
       taken.add(name);
       out.rules.push({ index, compiled, keep: item.keep === true });
@@ -250,6 +269,16 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
     symbols: extraction.symbols.map((s) => {
       const d = byCard.get(s.card.id);
       if (!d) return s;
+      if (d.decision.kind === "suggestion") {
+        // Taking the card's own suggestion: the agent's decision, with what the suggestion said.
+        const suggested = suggestionOf(s.tier0);
+        if (!suggested || suggested.as === "narrow") return s;
+        const outcome: Tier0Outcome =
+          s.tier0?.kind === "decide"
+            ? { kind: "decide", layer: s.tier0.layer, type: s.tier0.type, rule: d.rule, confidence: "high" }
+            : { kind: "reject", rule: d.rule, confidence: "high" };
+        return { ...s, acceptedFrom: suggested.rule, tier0: outcome };
+      }
       const tier0: Tier0Outcome =
         d.decision.kind === "none"
           ? { kind: "reject", rule: d.rule, confidence: "high" }
@@ -277,14 +306,14 @@ export interface RuleReport {
   notElements: number;
   /** Elements it adds. */
   staged: number;
+  /** Elements the model already has that it updates. */
+  updated?: number;
   /** Relationships it kept from being staged. */
   relationships?: number;
   /** With a since run: symbols a typed rule covers that the range did not change. */
   untouched?: number;
   /** Of its notElements, symbols Tier 0 (or the node mapping) had decided as elements, or rejected, that this rule overrode. */
   overrodeTier0?: { decided: number; rejected: number; types?: Record<string, number> };
-  /** A none rule without overrideTier0: symbols it matched that Tier 0 decided as elements and staged (#1424). */
-  tier0Kept?: number;
   /** The first few it decided: symbols as file#symbol, staged elements as ids. */
   sample: string[];
   /** How many the sample is taken from. */
@@ -298,25 +327,25 @@ export function ruleReport(
   untouched: ReadonlyMap<string, number>,
   relationships: ReadonlyMap<string, string[]>,
   sampleSize = SAMPLE_SIZE,
-  overrode?: ReadonlyMap<string, { decided: number; rejected: number; types?: Record<string, number> }>,
-  tier0Kept?: ReadonlyMap<string, number>
+  overrode?: ReadonlyMap<string, { decided: number; rejected: number; types?: Record<string, number> }>
 ): RuleReport {
   const decided = plan.byRule.get(rule.name);
   const rels = relationships.get(rule.name) ?? [];
   const left = untouched.get(rule.name) ?? 0;
   const none = decided?.none ?? [];
   const staged = decided?.staged ?? [];
+  const updated = decided?.updated ?? [];
 
-  const all = [...staged, ...none.map((n) => `${n.file ?? ""}#${n.symbol}`), ...rels];
+  const all = [...staged, ...updated.map((id) => `${id} (update)`), ...none.map((n) => `${n.file ?? ""}#${n.symbol}`), ...rels];
   return {
     rule: rule.name,
     as: rule.as,
     notElements: none.length,
     staged: staged.length,
+    ...(updated.length ? { updated: updated.length } : {}),
     ...(rels.length ? { relationships: rels.length } : {}),
     ...(left ? { untouched: left } : {}),
     ...(overrode?.get(rule.name) ? { overrodeTier0: overrode.get(rule.name)! } : {}),
-    ...(tier0Kept?.get(rule.name) ? { tier0Kept: tier0Kept.get(rule.name)! } : {}),
     sample: all.slice(0, sampleSize),
     sampleOf: all.length,
   };
@@ -330,34 +359,27 @@ function typeCounts(types: Record<string, number> | undefined): string {
 }
 
 /**
- * The run's top-level warnings about rules and Tier 0 (#1424), one per rule: a `none` rule that
- * matched symbols Tier 0 decided as elements and left them to Tier 0 (they are staged), and one that
- * took them because it says `overrideTier0` (they are not). Never only a nested count: a rule that
- * removes Tier 0's deterministic results, or is kept from it, is said where the answer starts.
- * `keptTypes` gives, per rule, the types Tier 0 staged the kept symbols as; `inFile` names the rules
- * kept in documentation-robotics/extraction-rules.yaml, whose warning says where to add the key (a
- * kept rule that rejected these before CLI 0.9.0 needs it to go on doing so).
+ * The run's top-level notes about what a rule overrode (#1424, reworked for #1492): Tier 0 and the node
+ * mapping only suggest, so a `none` rule always decides, and it says how many suggested elements it
+ * took. Said where the answer starts, never only as a nested count, so the agent can check the rule
+ * covers what it meant to.
  */
-export function ruleWarnings(
-  reports: readonly RuleReport[],
-  keptTypes: ReadonlyMap<string, Record<string, number>>,
-  preview: boolean,
-  inFile: ReadonlySet<string> = new Set()
-): string[] {
+export function ruleWarnings(reports: readonly RuleReport[], preview: boolean): string[] {
   const out: string[] = [];
   for (const r of reports) {
-    if (r.tier0Kept) {
+    if (r.as !== "none" && (r.overrodeTier0?.decided || r.overrodeTier0?.rejected)) {
+      const o = r.overrodeTier0;
       out.push(
-        `Rule '${r.rule}' says none, but ${r.tier0Kept} symbol(s) it matches were decided by Tier 0 as elements (${typeCounts(keptTypes.get(r.rule))}): ` +
-          `they stay Tier 0's and ${preview ? "would be" : "are"} staged. ${overrideTier0Advice(r.rule, r.tier0Kept, inFile.has(r.rule))} ` +
-          "(a none rule takes what Tier 0 decided only with it, since CLI 0.9.0; preview: true first shows what it removes). " +
-          "Otherwise narrow the rule's where so it covers only what Tier 0 left open."
+        `Rule '${r.rule}' decided ${r.as} for ${o.decided + o.rejected} symbol(s) that Tier 0 or the node mapping suggested otherwise` +
+          `${o.decided ? ` (${o.decided} as another type: ${typeCounts(o.types)})` : ""}${o.rejected ? `${o.decided ? ", " : " ("}${o.rejected} as not elements` : ""}${o.decided || o.rejected ? ")" : ""}. ` +
+          "Check the rule's where covers only what you meant."
       );
+      continue;
     }
     if (r.overrodeTier0?.decided) {
       out.push(
-        `Rule '${r.rule}' says overrideTier0, so it takes ${r.overrodeTier0.decided} symbol(s) Tier 0 decided as elements (${typeCounts(r.overrodeTier0.types)}): ` +
-          `they ${preview ? "would not be" : "are not"} staged.`
+        `Rule '${r.rule}' decided ${r.overrodeTier0.decided} symbol(s) are not elements that Tier 0 or the node mapping suggested as elements (${typeCounts(r.overrodeTier0.types)}): ` +
+          `they ${preview ? "would not be" : "are not"} staged. Check the rule's where covers only what you meant.`
       );
     }
   }

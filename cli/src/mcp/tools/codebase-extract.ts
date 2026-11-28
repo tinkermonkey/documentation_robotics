@@ -2,18 +2,18 @@
  * codebase_extract — run the extraction cascade over the indexed code and stage what it finds in
  * an as-built changeset. It never writes the base model and never commits.
  *
+ * Founding rule (#1492, CLAUDE.md): DR interprets everything through the agent. Every step below
+ * produces evidence and suggestions on a card; only the agent's decisions stage anything.
+ *
  * The cascade (docs/analyzers/CASCADE_DESIGN.md):
- * 1. Tier 0 rules decide what they can; a CBM route is an `api.operation` by the node mapping.
- *    Those decisions are staged, with the relationships the edge mapping gives them.
+ * 1. Tier 0 rules and the node mapping (a CBM route suggests an `api.operation`) put a suggestion
+ *    on each card they cover, with the rule and its confidence. Nothing is staged, rejected or
+ *    hidden for it. The agent accepts suggestions in bulk with `decide` (`as: "suggestion"`).
  * 2. Tier 1 (a decision model), when the checkout opted in (`.dr/analyzers/<analyzer>/tier1.json`,
  *    docs/analyzers/TIER1_DESIGN.md): the cards Tier 0 narrowed or left open get its answer as a
- *    hint. In suggest mode (the default) it stages and hides nothing on its own, the accept band
- *    sorted first; `acceptTier1: true` stages the accept band (cached answers only, so exactly what
- *    was shown) like Tier-0 decisions, with their relationships. In stage mode (the model's
- *    defaults are verified on held-out labels, and tier1.json doesn't set `"mode": "suggest"`) the
- *    accept band is staged that way without the agent and the not-element band is hidden, counted
- *    in `unchanged.tier1NotElement`. In hide mode (the not-element band alone is verified) that band is
- *    hidden the same way and the accept band stays a suggestion, as in suggest mode. Staged adds and relationship-adds carry `origin` (who decided
+ *    hint, the accept band sorted first. It stages and hides nothing; `acceptTier1: true` is the
+ *    agent's decision to take the accept band (cached answers only, so exactly what was shown),
+ *    with its relationships. Staged adds and relationship-adds carry `origin` (who decided
  *    them). See codebase-extract-tier1.ts.
  * 3. The calling agent gets the rest: grouped and counted when there are more than a page
  *    (src/analyzers/triage.ts), to decide in bulk with `decide` by a stated rule
@@ -21,8 +21,8 @@
  *    stages with model_add or decides one at a time.
  *
  * A project's own rules (`documentation-robotics/extraction-rules.yaml`, src/analyzers/project-rules.ts)
- * are applied before cards are made: a rule that says `none` ahead of Tier 0, a rule that names a
- * type for what Tier 0 left open. `decide` with `keep: true` writes them.
+ * are the agent's own recorded decisions, applied before cards are made, and every run lists what
+ * they decided so the agent re-checks them. `decide` with `keep: true` writes them.
  *
  * Only what differs from the model is staged (src/analyzers/extraction-plan.ts): existing elements
  * are matched by source file and symbol; a changed match is an update, no match is an add, and an
@@ -133,6 +133,7 @@ import {
 } from "../../core/changeset-purpose.js";
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
 import { validatePlannedAdds } from "../../analyzers/validate-planned.js";
+import { suggestionOf } from "../../analyzers/suggestion.js";
 import { getValidRelationships } from "../../generated/relationship-index.js";
 import type { SourceReference } from "../../types/source-reference.js";
 import { CLIError, ErrorCategory, formatValidOptions } from "../../utils/errors.js";
@@ -172,7 +173,6 @@ import {
   isProjectRule,
   loadProjectRules,
   relationshipRuleFor,
-  releaseHeldCards,
   ruleNameFor,
   saveProjectRule,
   subjectOf,
@@ -307,8 +307,8 @@ const RUN_LISTS = [
   "notElements",
   "declaredSpecNotStaged",
   "contradictedGaps",
-  "tier1NotElementCards",
   "retiredDecisions",
+  "suggestedUpdates",
   "rules",
 ] as const;
 
@@ -407,7 +407,7 @@ const inputSchema = {
     .optional()
     .describe(
       "What is not in the model, each item with one of card, files or relationship, and a reason. card: a card of this " +
-        "extraction (cardId, or a symbol only one card has), a symbol it staged (Tier 0 decided it), or the id of an element " +
+        "extraction (cardId, or a symbol only one card has), a symbol it staged (an agent decision made it), or the id of an element " +
         "staged from it. files: every undecided card in matching files (a path or glob from the codebase root; * stays in one folder, so use **/*.md for any depth), " +
         "instead of one call per card; a card whose symbol an element now names is left out and counted (modelled), as is one except names. " +
         "With decide in the same call, decide is applied first and files covers only the cards it leaves undecided; a card a decide item names is decide's. " +
@@ -428,9 +428,8 @@ const inputSchema = {
     .literal(true)
     .optional()
     .describe(
-      "Count what a run with these arguments would stage and how many cards it would leave, with the range's commits and narrower " +
-        "since refs, without staging or recording anything. Use it before a since run that may reach far back. It asks Tier 1 nothing, so its counts are Tier 0's: " +
-        "in stage mode a real run also stages Tier 1's accept band and hides its not-element band, which the preview doesn't count. " +
+      "Count what a run with these arguments would stage (only what your decide items and rules decide) and how many cards it would leave, with the range's commits and narrower " +
+        "since refs, without staging or recording anything. Use it before a since run that may reach far back. It asks Tier 1 nothing, so its suggestion counts are Tier 0's. " +
         "With reject or clearRejected it records, clears and unstages nothing: each reject item says would-record, with its count."
     ),
   clusters: z
@@ -458,10 +457,9 @@ const inputSchema = {
     .literal(true)
     .optional()
     .describe(
-      "Stage the cards in Tier 1's accept band (hint band \"accept\") as elements, with their relationships, in a normal run with " +
-        "this changeset's since and layers. Uses cached answers only, so it stages exactly what you were shown and sends nothing. " +
-        "Pass it only after the user agreed; reject (or model_add differently) any accept card they disagree with first. " +
-        "Suggest mode (tier1.mode \"suggest\"): in stage mode the run stages the accept band itself, so acceptTier1 is ignored (next says so)."
+      "Take the cards in Tier 1's accept band (hint band \"accept\") as your decision: they are staged as elements, with their relationships, in a normal run with " +
+        "this changeset's since and layers. Tier 1 only suggests; this is you deciding. Uses cached answers only, so it stages exactly what you were shown and sends nothing. " +
+        "Pass it only after you read the cards; reject (or model_add differently) any accept card you disagree with first."
     ),
   acceptLinks: z
     .array(acceptLinkItemSchema)
@@ -486,10 +484,12 @@ const inputSchema = {
     .optional()
     .describe(
       "Decide cards in bulk, by a stated rule: each item names where (files, file, label, visibility, nested, name, symbol, declaration, ownerType), " +
-        "or one card, or a relationship, and says as (a layer.type, or none) with a reason. The run applies them ahead of the project's " +
+        "or one card, or a relationship, and says as (a layer.type, none, or suggestion) with a reason. The run applies them ahead of the project's " +
         "rules file: a typed item stages every card it covers as that type, named from the card as Tier 0 names them (in a since run, only " +
-        "the symbols the range changed, with the item's attributes for what the type requires and the code can't give); none records them as not elements. " +
-        "A none item leaves a symbol Tier 0 decided as an element to Tier 0 unless it says overrideTier0: true; ruleWarnings, at the top of the answer, says how many it matched. " +
+        "the symbols the range changed, with the item's attributes for what the type requires and the code can't give); none records them as not elements; " +
+        "suggestion takes each covered card's own suggestion (its type, or none) as your decision, which is how you accept suggestions in bulk: pick them with " +
+        "where.suggestedBy (the suggesting rule, a regular expression), suggestedAs (api.operation, none) and confidence, or by files, label and the other conditions (it can't be kept). " +
+        "Nothing is staged for a suggestion until an item or model_add decides it; ruleWarnings, at the top of the answer, says how many suggested elements a none item overrode. " +
         "where.name matches the bare name (_copy_grooves), where.symbol the card's symbol (Assembly._copy_grooves). " +
         "With preview: true nothing is written and each item's count " +
         "and a sample come back, which is the step to review before applying. keep: true also writes the item to " +
@@ -1441,7 +1441,7 @@ async function stagingState(manager: StagingAreaManager, changesetId: string | n
 /** The next steps Tier 1's block calls for: relay the notice, the accept band, a configuration to fix. */
 function tier1Steps(
   block: Tier1Block | null,
-  ctx: { acceptTier1: boolean; accept: number; changeset: string; notShown?: number; uncached?: number; acceptTier1Ignored?: boolean }
+  ctx: { acceptTier1: boolean; accept: number; changeset: string; notShown?: number; uncached?: number }
 ): string[] {
   if (!block) return [];
   const steps: string[] = [];
@@ -1455,46 +1455,10 @@ function tier1Steps(
   if (asked > 0 || block.state === "capped" || block.state === "unavailable") {
     steps.push("Tell the user what tier1.notice says: who received code from this run, and this month's Tier-1 spend against the cap.");
   }
-  if (block.mode === "hide" && block.hidden) {
-    steps.push(
-      `${block.hidden} card(s) in Tier 1's not-element band were hidden (hide mode: that band is verified on held-out labels; unchanged.tier1NotElement, names in unchanged.tier1NotElementCards). ` +
-        "Tell the user; `dr analyzer tier1 set mode suggest` turns the hiding off."
-    );
-    steps.push(
-      `To look at the hidden cards themselves, call codebase_extract with changeset: "${ctx.changeset}" and tier1: false (Tier 0 only, nothing hidden).`
-    );
-  }
-  if (block.mode === "stage") {
-    const parts: string[] = [];
-    if (block.staged) {
-      parts.push(
-        `${block.staged} element(s) from Tier 1's accept band were staged without you, with their relationships (stage mode: the model's thresholds are verified on held-out labels; origin.by "tier1", confirmed "auto")`
-      );
-    }
-    if (block.hidden) {
-      parts.push(`${block.hidden} card(s) in Tier 1's not-element band were hidden (unchanged.tier1NotElement; their names are in unchanged.tier1NotElementCards)`);
-    }
-    if (parts.length) {
-      steps.push(
-        `${parts.join("; ")}. Tell the user: they review the staged elements in the changeset (changeset_unstage removes any they disagree with), ` +
-          "and `dr analyzer tier1 set mode suggest` returns Tier 1 to suggestions."
-      );
-    }
-    if (block.hidden) {
-      steps.push(
-        `To look at the hidden cards themselves (as cards, with Tier 1's hint), call codebase_extract with changeset: "${ctx.changeset}" and tier1: false: Tier 0 only, nothing hidden, ` +
-          "or ask the user to run `dr analyzer tier1 set mode suggest` first so they come back as cards with their hint."
-      );
-    }
-    if (ctx.acceptTier1Ignored) {
-      steps.push("acceptTier1 was ignored: Tier 1 is in stage mode for this checkout, so this run staged its accept band itself (tier1.modeReason).");
-    }
-    return steps;
-  }
   if (ctx.acceptTier1) {
     if (block.staged) {
       steps.push(
-        `${block.staged} element(s) from Tier 1's accept band were staged with their relationships; each staged change's origin says Tier 1 decided it and you confirmed it.`
+        `${block.staged} element(s) from Tier 1's accept band were staged with their relationships as your decision; each staged change's origin says Tier 1 suggested it and you confirmed it.`
       );
     }
     const notShown = ctx.notShown ?? 0;
@@ -1509,9 +1473,9 @@ function tier1Steps(
     }
   } else if (ctx.accept > 0) {
     steps.push(
-      `${ctx.accept} card(s) carry Tier 1's accept band (tier1.band "accept", listed first). They are suggestions (mode "${block.mode === "hide" ? "hide" : "suggest"}"): show the user each one's tier1 layer and type. ` +
-        `Reject, or model_add as you judge, any they disagree with, then call codebase_extract with changeset: "${ctx.changeset}" and acceptTier1: true to stage the rest with their relationships (cached answers only, nothing sent). ` +
-        (block.mode === "hide" ? "" : 'Cards with tier1.band "not-element" (listed last) are probably not elements: reject them if you agree.')
+      `${ctx.accept} card(s) carry Tier 1's accept band (tier1.band "accept", listed first). They are suggestions, not decisions: read each one's code against its tier1 layer and type. ` +
+        `Reject, or model_add as you judge, any you disagree with, then call codebase_extract with changeset: "${ctx.changeset}" and acceptTier1: true to take the rest as your decision, staged with their relationships (cached answers only, nothing sent). ` +
+        'Cards with tier1.band "not-element" (listed last) are suggested not to be elements: read them, then reject the ones you agree with.'
     );
   }
   return steps;
@@ -1615,6 +1579,65 @@ function readFurther(undecidedPages: number, readOn?: string, grouped = false): 
     : `Read further pages with page: 2 and on (${undecidedPages} in all).`;
 }
 
+/**
+ * What the agent has to decide and how to start (#1492, the founding rule): every card carries
+ * evidence and, where a rule, the node mapping or Tier 1 has one, a suggestion; none is staged until
+ * the agent decides. Counts are over every card of the run, true totals. `keptRules` lists what the
+ * agent's own kept rules decided this run, so it re-checks them.
+ */
+function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly RuleReport[], total: number, suggestedUpdates = 0): Record<string, unknown> {
+  let elements = 0;
+  let notElements = 0;
+  let narrowed = 0;
+  let none = 0;
+  let tier1Hinted = 0;
+  const bySource = new Map<string, number>();
+  const byRule = new Map<string, number>();
+  for (const c of cards) {
+    const sg = c.suggestion;
+    if (!sg) {
+      if (c.tier1) tier1Hinted++;
+      else none++;
+      continue;
+    }
+    if (sg.as === "none") notElements++;
+    else if (sg.as === "narrow") narrowed++;
+    else elements++;
+    bySource.set(sg.source, (bySource.get(sg.source) ?? 0) + 1);
+    byRule.set(sg.rule, (byRule.get(sg.rule) ?? 0) + 1);
+  }
+  const topRules = [...byRule.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return {
+    rule: "You interpret the code; DR does not. Nothing here was staged, hidden or recorded as not an element for you: a suggestion is a starting point from a rule, the node mapping or Tier 1, with the rule that made it, never a decision.",
+    cards: total,
+    suggestions: {
+      elements,
+      notElements,
+      narrowed,
+      withoutSuggestion: none,
+      // Cards with no rule suggestion that carry only Tier 1's hint (tier1.band, layer, type): a suggestion too, on the card.
+      withTier1Hint: tier1Hinted,
+      // Not cards: updates to elements the model already has, suggested with their evidence (suggestedUpdates).
+      ...(suggestedUpdates ? { updates: suggestedUpdates } : {}),
+      bySource: Object.fromEntries(bySource),
+      byRule: Object.fromEntries(topRules.slice(0, 15)),
+      ...(topRules.length > 15 ? { moreRules: topRules.length - 15 } : {}),
+    },
+    ...(keptRules.length
+      ? {
+          keptRules: keptRules.map((r) => ({ rule: r.rule, as: r.as, staged: r.staged, notElements: r.notElements })),
+          keptRulesNote: "These rules are your own earlier decisions, applied again this run. Re-check what each decided (list: \"ruleDecided\", rule: <name>) still matches the code.",
+        }
+      : {}),
+    start: [
+      "Read each card's code and evidence (signature, decorators, callers and callees, docs, cluster), then its suggestion.",
+      "Accept suggestions you agree with in bulk, as your decision: decide: [{where: {suggestedBy: \"<rule>\"} or {suggestedAs: \"<layer.type>\", confidence: \"high\"} or files, as: \"suggestion\", reason}] (preview: true first), or one card: {card, as: \"suggestion\", reason}.",
+      "Decide the rest yourself: decide with as: <layer.type> or none for a stated rule, model_add for one element, reject for one that is not.",
+      "What a tool cannot see or confirm is yours to check in the code; it is never counted as missing.",
+    ],
+  };
+}
+
 function nextSteps(
   changeset: { id: string; name: string },
   previous: { id: string; name: string } | null,
@@ -1646,7 +1669,7 @@ function nextSteps(
     steps.push(
       verify
         ? verifyCardStep(undecidedPages, readOn, grouped)
-        : "Decide the undecided cards: for each one that is a model element, call model_add with a layer and type from its candidates " +
+        : "Decide the undecided cards (interpret says how to start). Read each card's code and its suggestion, if it has one; accept the suggestions you agree with in bulk, as your decision, with decide: [{where: {suggestedBy, suggestedAs, confidence or files}, as: \"suggestion\", reason}] (preview: true first). For each other card that is a model element, call model_add with a layer and type from its candidates " +
             `(the undecided.candidateLists entry its candidateList names, or its hint), the attributes that type requires (${requiredWhere(grouped)}), a name (the card's name when it has one), sourceFile = file, sourceSymbol = symbol and sourceProvenance: "extracted". ` +
             readFurther(undecidedPages, readOn, grouped),
       "For cards that are not elements, call codebase_extract with reject: [{card: cardId, reason}] so later runs leave them out.",
@@ -2678,9 +2701,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const previewRead = preview && paging;
       // acceptTier1 is a run: it stages Tier 1's accept band, so it needs Tier 1 and a run to stage in.
       let acceptTier1 = args.acceptTier1 === true;
-      // acceptTier1 in stage mode: run as a normal run (which stages the accept band) and say so.
-      let acceptTier1Ignored = false;
-      if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false)) {
+if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false)) {
         throw new CLIError("acceptTier1 stages Tier 1's accept band in a run; it can't be combined with page, reject, clearRejected, preview or tier1: false", ErrorCategory.USER, [
           "Call codebase_extract with acceptTier1: true and the run's own arguments (changeset, or since and layers)",
         ]);
@@ -2860,11 +2881,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ErrorCategory.USER,
             ["Stage the cards with model_add, using their tier1 hints"]
           );
-        }
-        if (tier1Session.mode === "stage") {
-          // Stage mode stages the accept band itself: the call is a normal run, and says so.
-          acceptTier1 = false;
-          acceptTier1Ignored = true;
         }
       }
 
@@ -3148,13 +3164,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               if (!why && filesItems.has(card.index) && ruledFiles.has(card.index)) continue;
               if (!why && !filesItems.has(card.index)) {
                 // A card kept is a rule on its file and symbol. It was named one at a time, as a recorded
-                // decision is, so it holds over Tier 0 as that decision did (overrideTier0).
+                // decision is.
                 keptRuleFor(card.index, {
                   // The file exactly: a path with glob characters names only itself.
                   where: { file: card.file!, symbol: exactly(card.symbol) },
                   as: "none",
                   reason: card.reason,
-                  overrideTier0: true,
                   decided: { at: rejectedAt, changeset: changesetLabel },
                 });
                 continue;
@@ -3721,8 +3736,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const rangeChanged = changes && changes.hunks && !changes.hunksError ? changes : null;
         let ruleUntouched = new Map<string, number>();
         let ruleOverrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
-        // Symbols a none rule matched that Tier 0 decided as elements: Tier 0's unless they end up cards (#1424).
-        let ruleHeld = new Map<string, { rule: string; type: string }>();
         const planFrom = (graph: ExtractionGraph) => {
           const applied = applyProjectRules(withCardDecisions(graph, decided.byCard), rules, {
             decidedCards: new Set(decided.byCard.keys()),
@@ -3731,7 +3744,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           });
           ruleUntouched = applied.untouched;
           ruleOverrode = applied.overrode;
-          ruleHeld = applied.held;
           return planWith(applied.extraction);
         };
         const planWith = (graph: ExtractionGraph) =>
@@ -3755,16 +3767,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
         // Tier 1 (TIER1_DESIGN.md section 1.1): the first pass says which cards Tier 0 narrowed or
         // left open; Tier 1 answers those (suggest mode: hints). With acceptTier1 the accept band
-        // (and, with debug.applyNotElement, the not-element band) changes the plan, so a second
-        // pass plans it through the same code as Tier-0 decisions.
+        // changes the plan (the agent's decision), so a second pass plans it through the same code as the agent's other decisions.
         let tier1Block: Tier1Block | null = args.tier1 === false ? skippedBlock() : tier1Session && tier1Session.state !== "ready" ? tier1Session.block : null;
         let tier1Run: ExtractTier1Result | null = null;
         // Time Tier 1 took: never counted against the run's budget when the run is checked before
-        // staging, so Tier 1 running long can't stop Tier 0's decisions from being staged (§4.6).
+        // staging, so Tier 1 running long can't stop the agent's decisions from being staged (§4.6).
         let tier1Ms = 0;
         // What the model and the changeset were before Tier 1's network time: checked again before staging.
         let stagedState: string | null = null;
-        const recordedByTier1: Array<{ symbol: string; file: string | null; how: NotElementDecision["how"] }> = [];
         // Held for warming (TIER1_DESIGN.md section 4.4): the index job's cache fill runs and this
         // run's uncached cards are more than its time lets Tier 1 ask. Nothing is sent or staged.
         let heldForWarming = false;
@@ -3801,30 +3811,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             tier1Block.state = "warming";
             tier1Block.warming = warming;
           }
-          if (tier1Run.notElement.length) {
-            const at = new Date().toISOString();
-            for (const { cardId, decision } of tier1Run.notElement) {
-              const s = symbolsByCard.get(cardId)!;
-              const symbol = sourceSymbolOf(s);
-              const key = decisionKey(s.card.file_path, symbol);
-              if (decisions.notElements[key]) continue;
-              decisions.notElements[key] = {
-                file: s.card.file_path,
-                symbol,
-                label: s.card.label,
-                reason: `Tier 1's not-element band (p ${decision.p.layer?.toFixed(2)}), recorded by acceptTier1 with debug.applyNotElement`,
-                how: "rejected",
-                changeset: changeset?.name ?? name,
-                ...(changeset ? { changesetId: changeset.id! } : {}),
-                at,
-              };
-              notElementKeys.add(key);
-              recordedByTier1.push({ symbol, file: s.card.file_path, how: "rejected" });
-            }
-            // Written with the staging, after the deadline and cancellation checks.
-            tier1Block.notElementRecorded = recordedByTier1.length;
-          }
-          if (tier1Run.accepted.size || recordedByTier1.length) {
+          if (tier1Run.accepted.size) {
             extraction = withTier1Decided(extraction, tier1Run.accepted);
             plan = planFrom(extraction);
           }
@@ -3847,30 +3834,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           return false;
         });
         const adds = valid.map((v) => v.add);
-        // A symbol a none rule held for Tier 0 that Tier 0 could not stage after all (a needs-attributes
-        // or ambiguous card) is the rule's, as a card no Tier-0 rule covers would be (#1424).
-        const heldInvalid = releaseHeldCards(invalidAll, ruleHeld);
-        const heldOpen = releaseHeldCards(plan.undecided, ruleHeld);
-        const invalid = heldInvalid.cards;
-        plan.undecided = heldOpen.cards;
-        for (const { rule, card } of [...heldInvalid.released, ...heldOpen.released]) {
-          const byRule = plan.byRule.get(rule) ?? plan.byRule.set(rule, { none: [], staged: [] }).get(rule)!;
-          byRule.none.push({ symbol: card.symbol, file: card.file, label: card.label });
-          plan.rejected++;
-          plan.tally.ruleNone++;
-        }
-        plan.tally.tier0Staged -= heldInvalid.released.length;
-        plan.tally.open -= heldOpen.released.length;
-        // What Tier 0 staged that a none rule matched and left to it, per rule and type: said at the top of the answer.
-        const tier0Kept = new Map<string, number>();
-        const tier0KeptTypes = new Map<string, Record<string, number>>();
-        for (const a of adds) {
-          const h = ruleHeld.get(a.symbol.card.id);
-          if (!h) continue;
-          tier0Kept.set(h.rule, (tier0Kept.get(h.rule) ?? 0) + 1);
-          const types = tier0KeptTypes.get(h.rule) ?? tier0KeptTypes.set(h.rule, {}).get(h.rule)!;
-          types[h.type] = (types[h.type] ?? 0) + 1;
-        }
+        const invalid = invalidAll;
         // An add a rule decided whose attributes don't validate is a needs-attributes card, not something the rule staged.
         const validAddIds = new Set(adds.map((a) => a.id));
         const needsAttributesByRule = new Map<string, number>();
@@ -3881,12 +3845,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         // Staged adds with no description that a doc section describes (cards carry their own docs).
         const describe: DescribeItem[] = adds.filter((a) => !a.description && a.symbol.docs?.length).map((a) => ({ id: a.id, docs: a.symbol.docs! }));
-        // Stage and hide mode hide the not-element band (TIER1_DESIGN.md section 1.3): counted, not carded,
-        // and not recorded as a decision, so it is asked (from the cache) and hidden again next run.
-        const hiddenByTier1 = new Set(tier1Run?.hidden ?? []);
+        // Tier 1 only suggests: every card stays a card, with its hint, the accept band first and the not-element band last.
         const hinted = withTier1Hints(sortUndecided(attributeChangedLines([...plan.undecided, ...invalid], changes?.hunks)), tier1Run?.hints ?? new Map());
-        let undecided = hiddenByTier1.size ? hinted.filter((c) => !(hiddenByTier1.has(c.cardId) && c.tier1?.band === "not-element")) : hinted;
-        const tier1NotElement = hinted.length - undecided.length;
+        let undecided = hinted;
         // A since run with a plan active (verify mode): a card whose symbol an element of the plan
         // names is that planned element as built, and says so (#1394).
         const activeNow = await manager.getActiveId();
@@ -3948,11 +3909,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const rangeOnly = !!rangeChanged;
         const shown = rangeOnly ? undecided.filter((c) => c.changedInRange) : undecided;
         const untouchedCards = undecided.length - shown.length;
-        // What stage or hide mode hid, by name, so the agent can say what was left out (and show it if asked).
-        const tier1NotElementCards = hiddenByTier1.size
-          ? hinted.filter((c) => hiddenByTier1.has(c.cardId) && c.tier1?.band === "not-element").map((c) => ({ symbol: c.symbol, file: c.file, p: c.tier1?.p?.layer }))
-          : [];
-        if (tier1Block && tier1Run && (tier1Block.mode === "stage" || tier1Block.mode === "hide")) tier1Block.hidden = tier1NotElement;
         const kept = new Set(adds);
         for (const add of plan.adds) {
           if (!kept.has(add)) {
@@ -3960,15 +3916,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             delete plan.descriptions[add.id];
           }
         }
-        // Who decided each add (section 7): Tier 0's rule, or Tier 1's accepted decision.
+        // Who decided each add (section 7): the agent (a decide item, a project rule), or Tier 1's answer the agent accepted.
         const addOrigins = new Map<string, ChangeOrigin>();
         for (const a of adds) {
           const accepted = isTier1Rule(a.rule) ? tier1Run?.accepted.get(a.symbol.card.id) : undefined;
           // A project rule, or a decide item of this call, is the agent's decision applied by rule.
-          addOrigins.set(a.id, accepted ? accepted.origin : isProjectRule(a.rule) ? { by: "agent", rule: a.rule } : { by: "tier0", rule: a.rule });
+          addOrigins.set(a.id, accepted ? accepted.origin : { by: "agent", rule: a.rule, ...(a.symbol.acceptedFrom ? { suggestedBy: a.symbol.acceptedFrom } : {}) });
         }
         if (tier1Block && tier1Run) tier1Block.staged = adds.filter((a) => isTier1Rule(a.rule)).length;
-        recordedNow.push(...recordedByTier1);
 
         const elements = new Map<string, { layer: string; type: string }>();
         for (const e of before.elements.values()) if (e.status !== "deleted") elements.set(e.id, { layer: e.layer, type: e.type });
@@ -4032,10 +3987,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
         // What each rule decided, and how each decide item of this call fared.
         // Every rule, one that decided nothing included: a rule that matches nothing may be mistyped.
-        const ruleReports: RuleReport[] = rules.map((r) => ruleReport(r.rule, plan, ruleUntouched, relationshipsByRule, undefined, ruleOverrode, tier0Kept));
-        const reportedSomething = (r: RuleReport) => r.notElements + r.staged + (r.relationships ?? 0) + (r.untouched ?? 0) > 0;
+        const ruleReports: RuleReport[] = rules.map((r) => ruleReport(r.rule, plan, ruleUntouched, relationshipsByRule, undefined, ruleOverrode));
+        const reportedSomething = (r: RuleReport) => r.notElements + r.staged + (r.updated ?? 0) + (r.relationships ?? 0) + (r.untouched ?? 0) > 0;
         // A kept none item covers symbols already recorded as not elements: the rule holds them now,
-        // so those records are retired (#1332). Not one Tier 0 decided, unless the rule overrides it.
+        // so those records are retired (#1332).
         const retiredByRule = new Map<string, string[]>();
         for (const d of decided.rules) {
           const r = d.compiled;
@@ -4044,7 +3999,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           for (const s of extraction.symbols) {
             const key = decisionKey(s.card.file_path, sourceSymbolOf(s));
             if (decisions.notElements[key]?.how !== "rejected" || keys.includes(key)) continue;
-            if (s.tier0?.kind === "decide" && !r.rule.overrideTier0) continue;
             if (r.matches(subjectOf(s, ownerTypeOf(s)))) keys.push(key);
           }
           if (keys.length) retiredByRule.set(r.rule.name, keys);
@@ -4072,10 +4026,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               as: r.as,
               reason: r.relationship
                 ? "covers no relationship this run would stage or has staged"
-                : found?.tier0Kept
-                  ? `covers no undecided card: the ${found.tier0Kept} symbol(s) it matches were decided by Tier 0 as elements and stay Tier 0's (overrideTier0: true takes them)`
-                  : "covers no undecided card (a symbol that already has an element is never touched by a rule)",
-              ...(found?.tier0Kept ? { tier0Kept: found.tier0Kept } : {}),
+                : "covers no undecided card and no update to an element the model has",
               ...(d.keep ? { notes: ["Not kept: a rule that matches nothing now may be mistyped. Add it to the rules file by hand if it is meant for code to come."] } : {}),
             });
             continue;
@@ -4085,12 +4036,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             status: preview ? "would-apply" : d.keep ? "kept" : "applied",
             rule: r.name,
             as: r.as,
-            matched: (report?.notElements ?? 0) + (report?.staged ?? 0),
+            matched: (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0),
+            ...(report?.updated ? { updated: report.updated } : {}),
             staged: report?.staged ?? 0,
             notElements: report?.notElements ?? 0,
             ...(report?.relationships ? { relationships: report.relationships } : {}),
             ...(report?.untouched ? { untouched: report.untouched } : {}),
-            ...(found?.tier0Kept ? { tier0Kept: found.tier0Kept } : {}),
             ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
             ...(retired ? { retired } : {}),
             sample: report?.sample ?? [],
@@ -4105,7 +4056,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           decideResults.push({
             index: d.index,
             status: done ? (preview ? "would-apply" : "applied") : needs ? "needs-attributes" : "no-match",
-            as: d.decision.kind === "none" ? "none" : `${d.decision.layer}.${d.decision.type}`,
+            as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
             ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
             ...(got?.none.length ? { notElements: 1 } : {}),
             ...(done
@@ -4303,7 +4254,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ["Call codebase_extract again with the same arguments: Tier 1's answers are cached, so the rerun sends nothing and costs nothing"]
           );
         }
-        if (recordedByTier1.length) await writeDecisions(projectRoot, decisions);
         // What this call's decide items settle beyond staging. A kept rule goes in the project's
         // rules file; one not kept records each symbol or relationship it ruled out, as reject does,
         // so later runs in this checkout leave them out.
@@ -4444,15 +4394,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               }
             : {};
         // Where every symbol went, in one line that sums to the symbols read (the run's budget).
-        const invalidByRule = invalid.filter((c) => isProjectRule(c.rule)).length;
+        const invalidByRule = invalid.filter((c) => isProjectRule(c.rule) || isTier1Rule(c.rule)).length;
         const t = plan.tally;
         const budgetParts = {
           recorded: t.recorded,
           modelled: t.modelled,
           outsideLayers: t.outsideLayers,
           decidedByRules: { notElements: t.ruleNone, staged: t.ruleStaged - invalidByRule },
-          decidedByTier0: { notElements: t.tier0Rejected, staged: t.tier0Staged - (invalid.length - invalidByRule) },
-          ...(tier1NotElement ? { hiddenByTier1: tier1NotElement } : {}),
           open: shown.length,
           ...(untouchedCards ? { untouched: untouchedCards } : {}),
           ...(t.untouched ? { untouchedTests: t.untouched } : {}),
@@ -4466,27 +4414,24 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               budgetParts.outsideLayers +
               budgetParts.decidedByRules.notElements +
               budgetParts.decidedByRules.staged +
-              budgetParts.decidedByTier0.notElements +
-              budgetParts.decidedByTier0.staged +
-              (budgetParts.hiddenByTier1 ?? 0) +
               budgetParts.open +
               (budgetParts.untouched ?? 0) +
               (budgetParts.untouchedTests ?? 0),
             ...budgetParts,
             ...(overrodeTotals.decided || overrodeTotals.rejected ? { rulesOverrodeTier0: overrodeTotals } : {}),
             note:
-              "Every symbol this run read, once: recorded (a decision recorded earlier), modelled (an element names it), outsideLayers, decided by the project's rules or by Tier 0 " +
+              "Every symbol this run read, once: recorded (a decision recorded earlier), modelled (an element names it), outsideLayers, decided by your rules and decide items " +
               "(staged counts symbols, so infrastructure merged into one element counts each), " +
               (untouchedCards ? "untouched (in changed files, not changed by the range), " : "") +
               (t.untouched ? "untouchedTests (test cases of changed files that the range's lines did not change: left alone), " : "") +
-              "and open: the cards left for you (needs-attributes cards included). The parts sum to symbols. rulesOverrodeTier0 counts what a none rule took from Tier 0's decisions (per rule in rules.decided).",
+              "and open: the cards left for you (needs-attributes cards included). The parts sum to symbols. Cards with a suggestion are in open: nothing is staged for a suggestion until you decide. rulesOverrodeTier0 counts what your rules decided differently from Tier 0's or the node mapping's suggestions (per rule in rules.decided).",
           },
         };
         const decideSection = decideItems.length
           ? { decide: batchReport(decideResults, { verbose: args.verbose, limit: args.limit, written: ["applied", "kept", "would-apply"] }) }
           : {};
-        // What a none rule did to Tier 0's decisions, where the answer starts, never only as a nested count (#1424).
-        const warnings = ruleWarnings(ruleReports, tier0KeptTypes, preview || heldForWarming, new Set(fileRules.map((r) => r.rule.name)));
+        // What a rule did to Tier 0's suggestions, where the answer starts, never only as a nested count (#1424).
+        const warnings = ruleWarnings(ruleReports, preview || heldForWarming);
         const helpersSection = (listLimit?: number) =>
           helpers.helpers.length
             ? {
@@ -4505,6 +4450,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
         // The run's lists in full, so one the response shortens is reachable with list: <name>.
         const updatedList = stagedUpdates.map((u) => ({ id: u.id, fields: Object.keys(u.fields) }));
+        // What the code says that the model's elements don't yet: suggestions with their evidence, staged only for an agent decision (#1492).
+        const suggestedUpdatesList = plan.suggestedUpdates.map((u) => ({
+          id: u.id,
+          symbol: sourceSymbolOf(u.symbol),
+          file: u.symbol.card.file_path,
+          fields: Object.keys(u.fields),
+          suggestion: suggestionOf(u.symbol.tier0) ?? undefined,
+        }));
         const impactedList = impactHints.map(({ id, symbol, hop, via, viaEdge, rolledUp }) => ({ id, symbol, hop, via, viaEdge, ...(rolledUp ? { rolledUp } : {}) }));
         const runLists: Record<string, unknown[]> = {};
         const keepList = (listName: string, items: unknown[]) => {
@@ -4515,12 +4468,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("deleted", stagedDeletes);
         keepList("retyped", plan.retyped);
         keepList("updated", updatedList);
+        keepList("suggestedUpdates", suggestedUpdatesList);
         keepList("impacted", impactedList);
         keepList("rules", ruleReports);
         keepList("sharedHelpers", helpers.helpers);
         keepList("unwiredTests", planned.unwiredTests);
         keepList("weakCalls", planned.weakCallPairs);
-        keepList("tier1NotElementCards", tier1NotElementCards);
         keepList("contradictedGaps", contradictedGaps);
         keepList("declaredSpecNotStaged", notInDeclaredSpec);
         keepList("retiredDecisions", plan.decisions?.retired ?? []);
@@ -4589,6 +4542,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ...(crossModel?.staged.length ? { references: crossModel.staged.length } : {}),
                 byLayer: byLayer(adds, stagedUpdates, relationships),
               },
+              ...(suggestedUpdatesList.length ? { suggested: { updates: { total: suggestedUpdatesList.length, note: "Not staged: updates to elements the model has that you would accept with decide as: suggestion." } } } : {}),
               // What a run would say about federation: an unreadable cross-repo.json, models no
               // longer declared, model files that couldn't be parsed.
               ...(crossDeclared?.undeclared.length || crossWarnings.length
@@ -4873,7 +4827,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           await declareExtractionPurpose(manager, changeset, record);
           // Waiting cards this changeset now holds.
           if (pending?.changesetName === changeset.name) await rm(pendingPath, { force: true });
-        } else if (undecided.length || plan.candidateDeletes.length || suggestedLinks.length) {
+        } else if (undecided.length || plan.candidateDeletes.length || suggestedLinks.length || plan.suggestedUpdates.length) {
           const record: StoredCards = {
             changesetId: "",
             changesetName: name,
@@ -4978,6 +4932,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               `to stage any, first call changeset_create with name: "${name}".`
             : undefined;
         const message = baseMessage && !hasWork ? `${baseMessage}${outsideNote}` : baseMessage;
+        const interpret = interpretBlock(
+          undecided,
+          ruleReports.filter((r) => fileRules.some((f) => f.rule.name === r.rule) && (r.staged || (r.updated ?? 0) || r.notElements)),
+          undecided.length,
+          plan.suggestedUpdates.length
+        );
+        const suggestedElements = interpret.suggestions as { elements: number; notElements: number; narrowed: number; updates?: number };
         return jsonResult(
           fitCards(grouped ? [] : cards.items, cards, (items, fit) => ({
             changeset: changesetRef ? { ...changesetRef, created, active, ...(changeset?.purpose ? { purpose: changeset.purpose } : {}) } : null,
@@ -4985,6 +4946,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(message ? { message } : {}),
             ...(purposeDecision ? { purposeNote: purposeDecision.note } : {}),
             ...(warnings.length ? { ruleWarnings: warnings } : {}),
+            interpret,
             ...fitNotes(fit),
             ...(edited.length
               ? {
@@ -5069,9 +5031,23 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   },
                 }
               : {}),
-            ...(suggestedLinks.length || args.acceptLinks?.length || args.acceptDeletes?.length
+            ...(suggestedLinks.length || suggestedUpdatesList.length || suggestedElements.elements + suggestedElements.notElements + suggestedElements.narrowed > 0 || args.acceptLinks?.length || args.acceptDeletes?.length
               ? {
                   suggested: {
+                    // Elements: the cards' suggestions, by what they suggest (the cards themselves carry each one's rule, confidence and source).
+                    ...(suggestedElements.elements + suggestedElements.notElements + suggestedElements.narrowed > 0
+                      ? { elements: { elements: suggestedElements.elements, notElements: suggestedElements.notElements, narrowed: suggestedElements.narrowed } }
+                      : {}),
+                    ...(suggestedUpdatesList.length
+                      ? {
+                          updates: {
+                            ...capped(suggestedUpdatesList, fit.listLimit, "suggestedUpdates"),
+                            note:
+                              "Not staged: the code says these elements the model already has differ (source references, facts, description). Read the code and the evidence, then accept them as your decision " +
+                              'with decide: [{where: {files, symbol or label...}, as: "suggestion", reason}] (a where item covers the symbols the element names too; suggestedBy needs a type suggestion, which these may not have), or leave them.',
+                          },
+                        }
+                      : {}),
                     ...(suggestedLinks.length
                       ? {
                           links: {
@@ -5136,8 +5112,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 : {}),
               rejected: plan.rejected,
               ...(plan.outsideLayers ? { outsideLayers: plan.outsideLayers } : {}),
-              // Stage mode: cards in Tier 1's not-element band, hidden rather than carded.
-              ...(tier1NotElement ? { tier1NotElement, tier1NotElementCards: capped(tier1NotElementCards, fit.listLimit, "tier1NotElementCards") } : {}),
             },
             ...(notInDeclaredSpec.length || assumedSpecWarnings.length
               ? {
@@ -5297,7 +5271,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 changeset: changesetRef?.name ?? name,
                 notShown: tier1Run?.notShown ?? 0,
                 uncached: tier1Run?.uncached ?? 0,
-                acceptTier1Ignored,
               }),
             ],
           }), viewArg),
@@ -5316,21 +5289,21 @@ export const codebaseExtractHandler = createCodebaseExtractHandler();
 export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
   name: "codebase_extract",
   description:
-    "Model the indexed code as an as-built changeset: the project's rules and the Tier-0 rules decide what they can and those elements and " +
-    "their relationships are staged; the rest come back as undecided cards for you to decide. A page of cards comes with undecided.requiredAttributes: " +
+    "Model the indexed code as an as-built changeset. You interpret the code: DR reads it into cards with evidence and, where a Tier-0 rule, the node mapping or Tier 1 has one, " +
+    "a suggestion (with the rule and its confidence), and stages only what you decide (your decide items, your kept rules, model_add, acceptTier1). Nothing is staged, rejected or hidden for you. " +
+    "Every run starts with interpret: counts of suggestions by source and rule, what your kept rules decided (re-check them), and how to start. A page of cards comes with undecided.requiredAttributes: " +
     "what each type its cards name (candidates, hint, Tier 1) requires, with the values each attribute takes, for the model_add that stages a card. " +
     "More cards than a page come back grouped, not listed: undecided.groups (by folder: counts by label and visibility, what the model has there, " +
     "noElement for a folder no element names) and byKind, with the totals over every card. Decide them in bulk with decide: [{where, as, reason}] " +
-    "(as: a layer.type, or none; where: files (a path, folder or glob), file (a path, exactly), label, visibility, nested, name (the bare name), symbol (the card's Class.method), declaration, ownerType; " +
+    "(as: a layer.type, none, or suggestion to accept each card's own suggestion; where: files (a path, folder or glob), file (a path, exactly), label, visibility, nested, name (the bare name), symbol (the card's Class.method), declaration, ownerType, suggestedBy, suggestedAs, confidence; " +
     "attributes for what a type requires): with preview: true it returns each item's count " +
     "and a sample and changes nothing; without, it stages or records what the items cover, and keep: true writes an item to " +
     `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. Each run reports what every rule decided (rules). ` +
-    "A none rule leaves a symbol Tier 0 decided as an element to Tier 0 unless it says overrideTier0: true; ruleWarnings, first in the answer, names each rule " +
-    "that matched such symbols and the key to add. decide with view answers with that view's page of the cards left. " +
+    "ruleWarnings, first in the answer, names each none rule that overrode suggested elements. decide with view answers with that view's page of the cards left. " +
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +
-    "Stages only what differs from the model (matched by source file and symbol): new symbols are adds, changed ones " +
-    "updates. Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent). since (a git ref) limits it to " +
+    "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
+    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent). since (a git ref) limits it to " +
     "files changed since then, for verifying a branch: its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name; the active changeset is then left alone, the as-built changeset is not made active and verifies that plan), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +
@@ -5352,13 +5325,11 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "a run that outlasts this call's budget is left running and the error says how to wait; autoIndex: false refuses instead). Never writes the base model or commits. " +
     "When the checkout opted in to Tier 1 (a decision model; the user enables it), cards Tier 0 narrowed or left open carry its " +
     "suggestion (tier1: band, layer, type, p), the accept band first, and the tier1 block says who received code and the month's " +
-    "spend (tell the user its notice). In suggest mode (tier1.mode) Tier 1 alone stages nothing: acceptTier1: true stages the accept band once the user agrees " +
-    "(cached answers, nothing sent). In stage mode (the model's thresholds are verified on held-out labels) the accept band is staged " +
-    "without you (origin.confirmed \"auto\") and the not-element band is hidden (unchanged.tier1NotElement counts it); in hide mode " +
-    "only the not-element band is hidden and the accept band stays a suggestion for acceptTier1. The user turns " +
-    "either off with `dr analyzer tier1 set mode suggest`. tier1: false skips Tier 1. While the codebase_index job fills Tier 1's cache, tier1.state is warming; " +
+    "spend (tell the user its notice). Tier 1 only suggests: acceptTier1: true is your decision to take the accept band once you read it " +
+    "(cached answers, nothing sent). " +
+    "tier1: false skips Tier 1. While the codebase_index job fills Tier 1's cache, tier1.state is warming; " +
     "a run with more uncached cards than it could ask returns warming: true and stages nothing (wait for the fill, or tier1: false). " +
-    "Staged adds and relationships carry origin (tier0, tier1 or agent; a rule's adds are the agent's, with the rule's name).",
+    "Staged adds and relationships carry origin (agent, or tier1 for an accepted Tier-1 answer; a rule's adds are the agent's, with the rule's name).",
   inputSchema,
   handler: codebaseExtractHandler,
 };

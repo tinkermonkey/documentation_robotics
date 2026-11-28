@@ -36,10 +36,13 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   `byKind`), not listed. Decide by group first: `decide: [{where, as, reason}]` with `preview: true`
   returns each item's count and a sample; show the developer the rules you propose, then apply them.
   `keep: true` records a rule in `documentation-robotics/extraction-rules.yaml`: commit that file.
-  A `none` rule leaves what Tier 0 decided as an element to Tier 0 unless it says
-  `overrideTier0: true`; `ruleWarnings`, at the top of the answer, names each rule and how many such
-  symbols it matched, so read it before applying. A rule kept before CLI 0.9.0 that should go on
-  rejecting them needs `overrideTier0: true` added in the rules file: the warning names the rule. `where.name` matches the bare name, `where.symbol`
+  Cards carry what Tier 0, the node mapping and Tier 1 suggest (`suggestion`: type or none, the rule that
+  made it, its confidence); nothing is staged for a suggestion until you decide. Read each card's code,
+  then accept the suggestions you agree with in bulk, as your decision: `decide: [{where: {suggestedBy,
+suggestedAs or confidence, files...}, as: "suggestion", reason}]` (it can't be kept). A `none` rule
+  always decides; `ruleWarnings`, at the top of the answer, names each rule that decided differently
+  from a suggestion, so read it before applying. Every run starts with `interpret`: counts of
+  suggestions by source and rule, and what your kept rules decided, to re-check. `where.name` matches the bare name, `where.symbol`
   the card's `symbol` (`Class.method`), and `where.file` a path exactly, with no folder or glob
   (`app/users/[id]/page.tsx` names only itself; `where.files` takes a path, folder or glob). A typed
   item takes `attributes` for what its type requires
@@ -60,14 +63,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   `reject` says what it would record and records nothing. When the checkout opted in to
   Tier 1, cards carry its suggestion (`tier1`: band, layer, type, p), accept band first: show the
   developer those layers and types, and once they agree call `codebase_extract` with `acceptTier1: true`
-  to stage the accept band (reject the ones they disagree with first). Tell them what `tier1.notice`
-  says (who received code, and the month's spend). If `tier1.mode` is `stage` (the model's
-  thresholds are verified on held-out labels), the run has already staged the accept band itself
-  (`origin.confirmed: "auto"`) and hidden the not-element band: tell the developer how many of each
-  (`tier1.staged`, `unchanged.tier1NotElement`, names in `unchanged.tier1NotElementCards`) and let
-  them review the staged elements (`changeset_unstage` the ones they disagree with). To see the
-  hidden cards, call the run again with `tier1: false`; the developer can switch stage mode off
-  with `dr analyzer tier1 set mode suggest`. Don't pass `acceptTier1` then: it is ignored. When `next` suggests folders
+  to stage the accept band (reject the ones they disagree with first). Tell them what `tier1.notice` says (who received code, and the month's spend). Tier 1 only suggests: it never stages or hides a card, and `acceptTier1: true` is your own decision to take the accept band you were shown. When `next` suggests folders
   for `.cbmignore`, ask the developer before adding them, and have them commit the file
   (`git add -f .cbmignore`: DR's local exclude hides it until it is tracked), so every checkout
   and clone indexes the same files; DR never edits a tracked `.cbmignore`. When a `since` run reports `range` (it

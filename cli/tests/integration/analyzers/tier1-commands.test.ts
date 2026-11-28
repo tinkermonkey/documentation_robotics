@@ -96,7 +96,7 @@ describe("dr analyzer tier1", () => {
     expect(JSON.stringify(status)).not.toContain(FAKE_TOKEN);
   });
 
-  it("set mode suggest opts out of stage mode, status shows it, set mode auto undoes it; keys kept", async () => {
+  it("set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept", async () => {
     mkdirSync(join(dir.path, ".dr/analyzers/cbm"), { recursive: true });
     writeFileSync(configPath(), JSON.stringify({ version: 1, provider: "cloudflare-workers-ai", model: "clef", credentials: { accountId: FAKE_ACCOUNT, apiToken: FAKE_TOKEN } }), { mode: 0o600 });
     const r = await dr(["analyzer", "tier1", "set", "mode", "suggest"]);
@@ -106,7 +106,7 @@ describe("dr analyzer tier1", () => {
     expect(statSync(configPath()).mode & 0o777).toBe(0o600);
     const status = JSON.parse((await dr(["analyzer", "tier1", "status", "--json"])).stdout);
     expect(status.mode).toBe("suggest");
-    expect(status.modeReason).toContain('"mode": "suggest"');
+    expect(status.modeReason).toContain("suggestions");
     const text = await dr(["analyzer", "tier1", "status"]);
     expect(out(text)).toContain("Mode:        suggest");
     expect((await dr(["analyzer", "tier1", "set", "mode", "auto"])).exitCode).toBe(0);

@@ -11,7 +11,7 @@
  * `decision-model/adapters/openrouter.ts`), its routing guarantees and per-upstream probes. PR 7:
  * the cache fill in the `codebase_index` job (`index-fill.ts`), `warming`, and ledger pruning. PR 8:
  * the held-out test (`heldOutVerdict`, `TIER1_TARGETS` in `bands.ts`), Clef refitted on the bundled
- * spec, and stage mode (`tier1ModeFor` in `session.ts`; `"mode": "suggest"` in tier1.json opts out).
+ * spec, and suggest mode (`tier1ModeFor` in `session.ts`: Tier 1 only suggests, #1492).
  */
 export * from "./decision-model/types.js";
 export {

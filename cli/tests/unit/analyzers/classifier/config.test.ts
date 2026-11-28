@@ -323,7 +323,7 @@ describe("writing tier1.json", () => {
   });
 });
 
-describe("mode: suggest, hide or stage", () => {
+describe("mode: Tier 1 only suggests (#1492)", () => {
   const DIGEST = "d".repeat(64);
   const record = {
     corpora: [{ corpus: "viewer", sourceCommit: "0".repeat(40), cards: 290, accept: { cards: 60, correct: 60 }, notElement: { cards: 60, correct: 60 } }],
@@ -337,99 +337,40 @@ describe("mode: suggest, hide or stage", () => {
     notElement: { cards: 60, correct: 60 },
   };
   const heldOut = { "dr-qset-2": { clef: { layer: 0.6, type: 0.4, none: 0.6, fit: "held-out" as const, heldOut: record } } };
-  const inSample = { "dr-qset-2": { clef: { layer: 0.6, type: 0.4, none: 0.6, fit: "in-sample" as const, heldOut: record } } };
   const hideOnly = { "dr-qset-2": { clef: { layer: 0.6, type: 0.4, none: 0.6, fit: "in-sample" as const, heldOutBands: ["not-element"] as const, heldOut: record } } };
   const workersAi = { serving: { provider: "cloudflare-workers-ai", upstream: null }, criteriaDigest: DIGEST };
 
-  test("hide for a default whose not-element band alone is held-out verified, under the same checks as stage", () => {
-    const hide = tier1ModeFor({}, "clef", "dr-qset-2", hideOnly, workersAi);
-    expect(hide.mode).toBe("hide");
-    expect(hide.reason).toContain("not-element band is verified");
-    expect(hide.reason).toContain("acceptTier1");
-    // The same serving and criteria checks as stage mode, and the same opt-outs.
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", hideOnly, { ...workersAi, criteriaDigest: "e".repeat(64) }).mode).toBe("suggest");
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", hideOnly, { serving: { provider: "openrouter", upstream: "cloudflare" }, criteriaDigest: DIGEST }).mode).toBe("suggest");
-    expect(tier1ModeFor({ mode: "suggest" }, "clef", "dr-qset-2", hideOnly, workersAi).mode).toBe("suggest");
-    expect(tier1ModeFor({ thresholds: { none: 0.5 } }, "clef", "dr-qset-2", hideOnly, workersAi).mode).toBe("suggest");
-    // An accept band verified alone stages nothing: there is no stage-only mode.
-    const acceptOnly = { "dr-qset-2": { clef: { ...hideOnly["dr-qset-2"].clef, heldOutBands: ["accept"] as const } } };
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", acceptOnly, workersAi).mode).toBe("suggest");
+  test("whatever the held-out verdict, the mode is suggest: nothing is staged or hidden without the agent", () => {
+    for (const defaults of [heldOut, hideOnly]) {
+      for (const config of [{}, { mode: "auto" as const }, { mode: "suggest" as const }]) {
+        const mode = tier1ModeFor(config, "clef", "dr-qset-2", defaults, workersAi);
+        expect(mode.mode).toBe("suggest");
+        expect(mode.reason).toContain("suggestions");
+      }
+    }
+    expect(tier1ModeFor({ thresholds: { layer: 0.8 } }, "clef", "dr-qset-2", heldOut).reason).toContain("overrides the thresholds");
+    expect(tier1ModeFor({}, "jev-1.14", "dr-qset-2", heldOut).reason).toContain("no thresholds");
   });
 
-  test("stage only for DR's held-out defaults with mode left at auto, the held-out serving and the same criteria", () => {
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", heldOut, workersAi)).toMatchObject({ mode: "stage" });
-    expect(tier1ModeFor({ mode: "auto" }, "clef", "dr-qset-2", heldOut, workersAi)).toMatchObject({ mode: "stage" });
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", inSample, workersAi)).toMatchObject({ mode: "suggest" });
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", inSample, workersAi).reason).toContain("in-sample");
-  });
-
-  test("another serving than the held-out run's suggests, saying which", () => {
-    const viaOpenRouter = tier1ModeFor({}, "clef", "dr-qset-2", heldOut, { serving: { provider: "openrouter", upstream: "deepinfra/fp8" }, criteriaDigest: DIGEST });
-    expect(viaOpenRouter.mode).toBe("suggest");
-    expect(viaOpenRouter.reason).toContain("as served by cloudflare-workers-ai");
-    expect(viaOpenRouter.reason).toContain("openrouter via deepinfra/fp8");
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", heldOut, { criteriaDigest: DIGEST }).mode).toBe("suggest");
-    // servingOfConfig: a provider serving the model itself has no upstream; OpenRouter names its pinned one.
+  test("servingOfConfig: a provider serving the model itself has no upstream; OpenRouter names its pinned one", () => {
     expect(servingOfConfig({ provider: "cloudflare-workers-ai" })).toEqual({ provider: "cloudflare-workers-ai", upstream: null });
     expect(servingOfConfig({ provider: "openrouter", openrouter: { only: ["cloudflare"] } })).toEqual({ provider: "openrouter", upstream: "cloudflare" });
     expect(servingOfConfig({ provider: "openrouter", openrouter: { only: ["deepinfra/fp8", "cloudflare"] } })).toEqual({ provider: "openrouter", upstream: "any:cloudflare,deepinfra/fp8" });
   });
 
-  test("other criteria than the held-out run's (a spec or criteria change) suggest: the verdict is stale", () => {
-    const stale = tier1ModeFor({}, "clef", "dr-qset-2", heldOut, { ...workersAi, criteriaDigest: "e".repeat(64) });
-    expect(stale.mode).toBe("suggest");
-    expect(stale.reason).toContain("other criteria");
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", heldOut, { serving: workersAi.serving }).mode).toBe("suggest");
-  });
-
-  test("held-out without a held-out record suggests", () => {
-    const bare = { "dr-qset-2": { clef: { layer: 0.6, type: 0.4, none: 0.6, fit: "held-out" as const } } };
-    expect(tier1ModeFor({}, "clef", "dr-qset-2", bare, workersAi)).toMatchObject({ mode: "suggest" });
-  });
-
-  test("resolveTier1Mode checks the criteria this CLI sends against the record", async () => {
+  test("resolveTier1Mode and the session give suggest, with the shipped defaults too", async () => {
     const spec = await loadSpecCriteria();
     const current = { "dr-qset-2": { clef: { ...heldOut["dr-qset-2"].clef, heldOut: { ...record, criteriaDigest: criteriaDigest(spec) } } } };
-    expect((await resolveTier1Mode({ provider: "cloudflare-workers-ai" }, "clef", "dr-qset-2", current, spec)).mode).toBe("stage");
-    expect((await resolveTier1Mode({ provider: "cloudflare-workers-ai" }, "clef", "dr-qset-2", heldOut, spec)).mode).toBe("suggest");
-    expect((await resolveTier1Mode({ provider: "openrouter", openrouter: { only: ["cloudflare"] } }, "clef", "dr-qset-2", current, spec)).mode).toBe("suggest");
-  });
-
-  test('"mode": "suggest" opts out; overridden thresholds never stage; a model without thresholds suggests', () => {
-    const forced = tier1ModeFor({ mode: "suggest" }, "clef", "dr-qset-2", heldOut);
-    expect(forced.mode).toBe("suggest");
-    expect(forced.reason).toContain('"mode": "suggest"');
-    const overridden = tier1ModeFor({ thresholds: { layer: 0.8 } }, "clef", "dr-qset-2", heldOut);
-    expect(overridden.mode).toBe("suggest");
-    expect(overridden.reason).toContain("overrides the thresholds");
-    expect(tier1ModeFor({}, "jev-1.14", "dr-qset-2", heldOut)).toMatchObject({ mode: "suggest" });
-  });
-
-  test("the session takes its mode from tier1ModeFor, with the defaults it is given", async () => {
+    expect((await resolveTier1Mode({ provider: "cloudflare-workers-ai" }, "clef", "dr-qset-2", current, spec)).mode).toBe("suggest");
     const root = project();
     writeConfig(root, base);
-    const spec = await loadSpecCriteria();
     const opts = { env: ENV, fetch: () => Promise.reject(new Error("no network")), spec };
-    const heldOut = { "dr-qset-2": { clef: { layer: 0.6, type: 0.4, none: 0.6, fit: "held-out" as const, heldOut: { ...record, criteriaDigest: criteriaDigest(spec) } } } };
-    const staged = await openTier1(root, "cbm", { ...opts, defaults: heldOut });
-    expect(staged.state === "ready" && staged.mode).toBe("stage");
-    const suggested = await openTier1(root, "cbm", { ...opts, defaults: inSample });
-    expect(suggested.state === "ready" && suggested.mode).toBe("suggest");
-    writeConfig(root, { ...base, mode: "suggest" });
-    const optedOut = await openTier1(root, "cbm", { ...opts, defaults: heldOut });
-    expect(optedOut.state === "ready" && optedOut.mode).toBe("suggest");
-    // The shipped defaults decide when none are given.
-    writeConfig(root, base);
-    const shipped = await openTier1(root, "cbm", { ...opts });
-    expect(shipped.state === "ready" && shipped.thresholds).toEqual(thresholdsOf(DEFAULT_THRESHOLDS["dr-qset-2"].clef));
-    // Clef's shipped dr-qset-2 defaults: the not-element band is verified on four held-out corpora, so hide mode on Workers AI
-    // while the bundled spec sends the criteria those runs were scored with, and suggest mode once it doesn't.
+    for (const defaults of [current, hideOnly, undefined]) {
+      const session = await openTier1(root, "cbm", { ...opts, ...(defaults ? { defaults } : {}) });
+      expect(session.state === "ready" && session.mode).toBe("suggest");
+    }
+    // DR's held-out verdict is still said, as information: it does not change what Tier 1 does.
     expect(modeOf("dr-qset-2", "clef")).toBe("hide");
-    expect(shipped.state === "ready" && shipped.mode).toBe(await shippedModeNow("dr-qset-2", "clef"));
-    expect(shipped.state === "ready" && shipped.thresholdsSource).toMatchObject({ fit: "in-sample", heldOutBands: ["not-element"] });
-    const hideCurrent = { "dr-qset-2": { clef: { ...hideOnly["dr-qset-2"].clef, heldOut: { ...record, criteriaDigest: criteriaDigest(spec) } } } };
-    const hidden = await openTier1(root, "cbm", { ...opts, defaults: hideCurrent });
-    expect(hidden.state === "ready" && hidden.mode).toBe("hide");
   });
 
   test("tier1.json: mode is auto or suggest; stage can't be forced", async () => {

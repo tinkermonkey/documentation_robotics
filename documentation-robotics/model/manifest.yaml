@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.9.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-11-28T15:57:53.092Z
+updated: 2026-11-28T17:11:19.501Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1737
+      applicationfunction: 1736
       applicationinterface: 4
       applicationservice: 117
       dataobject: 13
@@ -296,6 +296,9 @@ changeset_history:
     action: committed
   - name: cli010-s2-model-commit-preview
     committed_at: 2026-11-28T15:57:53.090Z
+    action: committed
+  - name: cli010-s1-cards-suggest
+    committed_at: 2026-11-28T17:11:19.495Z
     action: committed
 reconciled:
   changeset: extract-723c609..5b32f88

@@ -35,10 +35,13 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   `byKind`), not listed. Decide by group first: `decide: [{where, as, reason}]` with `preview: true`
   returns each item's count and a sample; show the developer the rules you propose, then apply them.
   `keep: true` records a rule in `documentation-robotics/extraction-rules.yaml`: commit that file.
-  A `none` rule leaves what Tier 0 decided as an element to Tier 0 unless it says
-  `overrideTier0: true`; `ruleWarnings`, at the top of the answer, names each rule and how many such
-  symbols it matched, so read it before applying. A rule kept before CLI 0.9.0 that should go on
-  rejecting them needs `overrideTier0: true` added in the rules file: the warning names the rule. `where.name` matches the bare name, `where.symbol`
+  Cards carry what Tier 0, the node mapping and Tier 1 suggest (`suggestion`: type or none, the rule that
+  made it, its confidence); nothing is staged for a suggestion until you decide. Read each card's code,
+  then accept the suggestions you agree with in bulk, as your decision: `decide: [{where: {suggestedBy,
+suggestedAs or confidence, files...}, as: "suggestion", reason}]` (it can't be kept). A `none` rule
+  always decides; `ruleWarnings`, at the top of the answer, names each rule that decided differently
+  from a suggestion, so read it before applying. Every run starts with `interpret`: counts of
+  suggestions by source and rule, and what your kept rules decided, to re-check. `where.name` matches the bare name, `where.symbol`
   the card's `symbol` (`Class.method`), and `where.file` a path exactly, with no folder or glob
   (`app/users/[id]/page.tsx` names only itself; `where.files` takes a path, folder or glob). A typed
   item takes `attributes` for what its type requires

@@ -16,7 +16,11 @@ import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { acceptingAgent } from "../../helpers/accept-suggestions.js";
+
+/** The handler with an agent that accepts every suggestion: Tier 0 only suggests (#1492). */
+const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (deps) => acceptingAgent(createRealCodebaseExtractHandler(deps));
 import { MAX_WAIT_SECONDS, createCodebaseIndexHandler, indexFirst, indexFirstDeadline } from "../../../src/mcp/tools/codebase-index.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { finishIndexJob, type SpawnFn } from "../../../src/analyzers/index-job.js";

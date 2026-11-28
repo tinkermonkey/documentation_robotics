@@ -288,39 +288,20 @@ describe("layer-verify (#1082)", () => {
     const [technology] = await verify(["technology"], new Map(), { graph, rules });
     const ignored = (technology.buckets.ignored ?? []).map((e) => [e.id, e.reason]);
     const ruleReason = (rule: string, why: string) => `a kept rule in documentation-robotics/extraction-rules.yaml says it is not an element (${rule}: ${why})`;
-    // What Tier 0 decided and can stage (the Secret, a configuration artifact) stays in the code only without overrideTier0.
-    expect(inCode(technology)).toContain("technology.artifact.secret-creds");
-    // What Tier 0 decided but can't stage (system software and a technology service need attributes the
-    // code doesn't give: needs-attributes cards to codebase_extract) is the rule's, as extraction decides it.
+    // The rules are the agent's decisions: they take what Tier 0 suggested too, the Secret included.
+    expect(inCode(technology)).not.toContain("technology.artifact.secret-creds");
     expect(inCode(technology)).not.toContain("technology.systemsoftware.git");
     expect(inCode(technology)).not.toContain("technology.technologyservice.service-web");
     expect(ignored).toContainEqual(["scripts/release.sh#git", ruleReason("launched-processes-modelled-by-hand", "modelled by hand")]);
     expect(ignored).toContainEqual(["k8s/web.yml#Service/web", ruleReason("k8s-not-ours", "another team's manifests")]);
 
-    // With overrideTier0 the k8s rule takes what Tier 0 decided and can stage there too.
+    // overrideTier0 (CLI 0.9.0) is read and ignored: the rule decides either way.
     const overriding = compileRules([{ name: "k8s-not-ours", where: { files: "k8s/" }, as: "none", reason: "another team's manifests", overrideTier0: true }]);
     const [taken] = await verify(["technology"], new Map(), { graph, rules: overriding });
     expect(inCode(taken)).not.toContain("technology.artifact.secret-creds");
     expect((taken.buckets.ignored ?? []).map((e) => e.reason)).toContain(
       "a kept rule in documentation-robotics/extraction-rules.yaml says it is not an element (k8s-not-ours: another team's manifests)"
     );
-    // The kept rule without overrideTier0 left what Tier 0 can stage in the code only: counted, with what to add.
-    const result = await verifyResult(["technology"], new Map(), { graph, rules });
-    expect(result.tier0Kept).toEqual({ "k8s-not-ours": 1 });
-    // What the ignore file covers is not in the code only, so the rule is not said to leave it there.
-    const ignoring = await verifyResult(["technology"], new Map(), {
-      graph,
-      rules,
-      ignoreRules: [{ patterns: [{ handler: "Secret/*" }], reason: "secrets are modelled by hand", match: "graph_only" }],
-    });
-    expect(ignoring.tier0Kept).toBeUndefined();
-    const warned = rulesApplied(2, result.reports, undefined, result.tier0Kept);
-    expect(warned.tier0Kept).toEqual({ "k8s-not-ours": 1 });
-    expect(warned.warnings).toEqual([
-      expect.stringContaining(
-        "To keep rejecting these 1 symbol(s), add overrideTier0: true to rule 'k8s-not-ours' in documentation-robotics/extraction-rules.yaml"
-      ),
-    ]);
     // The report says how many rules it read and how many entries each layer left out because of one.
     const applied = rulesApplied(1, [taken]);
     expect(applied.applied.technology).toBeGreaterThan(0);

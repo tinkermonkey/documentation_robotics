@@ -35,7 +35,6 @@ import { CbmToolError, cellNumber } from "../cbm-responses.js";
 import { buildDocIndex, collectDecisionRecords, docsFor, readMentions, type DecisionRecord, type DocEvidence, type DocIndex } from "./docs.js";
 import { buildEdgeIndex } from "./edge-index.js";
 import { buildFactsIndex, factsFor } from "./facts.js";
-import { IPC_HANDLER_LABEL, IPC_HANDLER_RULE, collectIpcHandlers } from "./ipc.js";
 import { collectHandRoutes, definitionFor, readRouteDefinitions, type RouteDefinition } from "./hand-routes.js";
 import { TEST_PATH, namedRoutePath, normRoutePath, routesCalledIn } from "./routes.js";
 import { TEST_CASE_LABEL, collectJsTestCases, type TestCaseStats } from "./test-cases.js";
@@ -219,6 +218,13 @@ export interface ExtractedSymbol {
   docs?: DocEvidence[];
   /** With `clusters`: the cross-file component candidate CBM put the symbol in. Evidence only. */
   cluster?: ClusterEvidence;
+  /**
+   * The rule that took this symbol's suggestion (`as: "suggestion"`) when it had no type to take: the agent's
+   * decision to accept what the code says about the element the symbol already has (a suggested update).
+   */
+  acceptedUpdate?: string;
+  /** The Tier-0 or node-mapping rule whose suggestion the agent took (`as: "suggestion"`): the staged change's origin says so (\`suggestedBy\`). */
+  acceptedFrom?: string;
   /** Its visibility and nesting, read from the declaration (cards/visibility.ts): what project rules and triage groups go by. */
   triage?: TriageFacts;
 }
@@ -263,12 +269,6 @@ export interface ExtractionGraph {
   handRoutesPartial?: string[];
   /** Why the project's files couldn't be listed to look for hand-routed routes, when they couldn't. */
   handRoutesError?: string;
-  /**
-   * Files with an `ipcMain.handle` or `ipcMain.on` whose channel is not a string literal (a
-   * constant, a template): the registrations read from them are in `symbols`; there may be more,
-   * for the agent to read from the file.
-   */
-  ipcPartial?: string[];
   summary: { cards: number; decided: number; rejected: number; narrowed: number; undecided: number; no_source: number };
   /**
    * JavaScript and TypeScript test files whose suites and cases were read from their text
@@ -572,7 +572,6 @@ export async function collectExtraction(
 
   // What the routes' definitions say, and the routes a server routes by hand (the graph has none).
   const handPartial: string[] = [];
-  const ipcPartial: string[] = [];
   let handRoutesError: string | undefined;
   if (options.sourceRoot) {
     const root = path.resolve(options.sourceRoot);
@@ -670,53 +669,6 @@ export async function collectExtraction(
         ...(def && (def.operationId || def.summary || def.tags)
           ? { definition: { ...(def.operationId ? { operationId: def.operationId } : {}), ...(def.summary ? { summary: def.summary } : {}), ...(def.tags ? { tags: def.tags } : {}) } }
           : {}),
-      });
-    }
-    // Electron IPC registrations: cards of their own (no graph node), decided by their rule.
-    const wantIpc = !options.labels?.length || options.labels.includes(IPC_HANDLER_LABEL);
-    const ipc = wantIpc ? collectIpcHandlers(options.files ? files.filter((f) => options.files!.has(f)) : files, textOf) : { handlers: [], partialFiles: [] };
-    ipcPartial.push(...ipc.partialFiles);
-    for (const h of ipc.handlers) {
-      const qn = `__ipc__${h.channel}`;
-      const text = (textOf(h.file) ?? "").split("\n");
-      const card: SymbolCard = {
-        id: cardId(graph.project, `${qn}@${h.file}`),
-        label: IPC_HANDLER_LABEL,
-        name: h.channel,
-        qualified_name: qn,
-        file_path: h.file,
-        start_line: h.line,
-        end_line: h.line,
-        signature: null,
-        docstring: null,
-        is_exported: null,
-        is_entry_point: null,
-        complexity: null,
-        parent_class: null,
-        base_classes: [],
-        return_type: null,
-        callers: [],
-        callees: [],
-        callers_total: 0,
-        callees_total: 0,
-        imports: [],
-        env_vars: [],
-        routes_handled: [],
-        http_calls: [],
-        inherits: [],
-        implements: [],
-        route_method: null,
-        source: text.slice(Math.max(0, h.line - 1), h.line + 11).join("\n") || null,
-        source_lines_total: null,
-        source_truncated: false,
-      };
-      summary.cards++;
-      summary.decided++;
-      symbols.push({
-        qualifiedName: qn,
-        card,
-        facts: factsFor(factsIndex, qn, h.file),
-        tier0: { kind: "decide", layer: "application", type: "applicationservice", rule: IPC_HANDLER_RULE, confidence: "high" },
       });
     }
   }
@@ -909,7 +861,6 @@ export async function collectExtraction(
     summary,
     ...(handPartial.length ? { handRoutesPartial: handPartial } : {}),
     ...(handRoutesError ? { handRoutesError } : {}),
-    ...(ipcPartial.length ? { ipcPartial } : {}),
     ...(testCases ? { testFiles: testCases.filesRead } : {}),
     ...(testCases?.stats.files ? { testCases: testCases.stats } : {}),
     ...(clusters ? { clusters } : {}),

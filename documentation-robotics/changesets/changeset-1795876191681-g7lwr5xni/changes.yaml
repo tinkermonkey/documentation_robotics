@@ -1,0 +1,120 @@
+- type: add
+  elementId: application.applicationfunction.suggestion-of
+  layerName: application
+  after:
+    id: 9bf34b71-8b2c-4a3f-818a-e623f9a9a67c
+    path: application.applicationfunction.suggestion-of
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: suggestionOf
+    description: "The suggestion a card carries: what Tier 0, the node mapping, a route or Tier 1 says the symbol is, with the rule and confidence. Never a decision."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/suggestion.ts
+          symbol: suggestionOf
+    metadata:
+      created_at: 2026-11-28T14:29:57.075Z
+      updated_at: 2026-11-28T14:29:57.075Z
+      version: 1
+  timestamp: 2026-11-28T14:29:57.103Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.is-agent-decision
+  layerName: application
+  after:
+    id: 49f8de32-e685-4702-ac68-1b31756cff55
+    path: application.applicationfunction.is-agent-decision
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: isAgentDecision
+    description: Whether a symbol's outcome is the agent's own decision (a project rule, a decide item, an accepted Tier 1 answer). Only these stage elements.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/suggestion.ts
+          symbol: isAgentDecision
+    metadata:
+      created_at: 2026-11-28T14:29:57.076Z
+      updated_at: 2026-11-28T14:29:57.076Z
+      version: 1
+  timestamp: 2026-11-28T14:29:57.103Z
+  sequenceNumber: 1
+- type: delete
+  elementId: application.applicationfunction.release-held-cards
+  layerName: application
+  before:
+    id: 3b1239ce-4f96-4396-8d26-8713e43071a3
+    path: application.applicationfunction.release-held-cards
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: releaseHeldCards
+    description: After validation, gives back to its none rule each card whose symbol the rule held for Tier 0 and that ended up a card (needs-attributes or ambiguous) instead of being staged; returns the cards left and the ones each rule took.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/project-rules.ts
+          symbol: releaseHeldCards
+    metadata:
+      created_at: 2026-11-25T16:10:29.153Z
+      updated_at: 2026-11-25T16:10:29.153Z
+      version: 1
+  timestamp: 2026-11-28T15:11:39.078Z
+  sequenceNumber: 2
+- type: relationship-delete
+  elementId: application.applicationfunction.release-held-cards::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  before:
+    source: application.applicationfunction.release-held-cards
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+  timestamp: 2026-11-28T15:11:39.085Z
+  sequenceNumber: 3
+- type: delete
+  elementId: application.applicationfunction.read-ipc-handlers
+  layerName: application
+  before:
+    id: 366b5abc-9160-4cf9-837d-a67aa04564b4
+    path: application.applicationfunction.read-ipc-handlers
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: readIpcHandlers
+    description: Read ipcMain.handle and ipcMain.on registrations with a literal channel from a file's text; says when a channel is not a literal.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/cards/ipc.ts
+          symbol: readIpcHandlers
+    metadata:
+      created_at: 2026-11-26T18:47:12.749Z
+      updated_at: 2026-11-26T18:47:12.749Z
+      version: 1
+  timestamp: 2026-11-28T15:41:52.787Z
+  sequenceNumber: 4
+- type: delete
+  elementId: application.applicationfunction.collect-ipc-handlers
+  layerName: application
+  before:
+    id: abac7758-ac02-4460-93e5-797f0c898ac8
+    path: application.applicationfunction.collect-ipc-handlers
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: collectIpcHandlers
+    description: The IPC registrations of a project's JS/TS files (tests and vendored code left out) and the files with an unreadable channel.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/cards/ipc.ts
+          symbol: collectIpcHandlers
+    metadata:
+      created_at: 2026-11-26T18:47:12.750Z
+      updated_at: 2026-11-26T18:47:12.750Z
+      version: 1
+  timestamp: 2026-11-28T15:41:53.940Z
+  sequenceNumber: 5

@@ -22,7 +22,12 @@ import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
-import { codebaseExtractTool, createCodebaseExtractHandler, isExtractionChangeset } from "../../../src/mcp/tools/codebase-extract.js";
+import { codebaseExtractTool, createCodebaseExtractHandler as createRealCodebaseExtractHandler, isExtractionChangeset } from "../../../src/mcp/tools/codebase-extract.js";
+import { acceptingAgent } from "../../helpers/accept-suggestions.js";
+
+/** The handler with an agent that accepts every suggestion: Tier 0 only suggests (#1492). Use createRealCodebaseExtractHandler for the handler as it is. */
+const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (deps) => acceptingAgent(createRealCodebaseExtractHandler(deps));
+
 import { extractionOrigin } from "../../../src/core/reconciliation.js";
 import { createCodebaseIndexHandler } from "../../../src/mcp/tools/codebase-index.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
@@ -205,7 +210,7 @@ describe("codebase_extract", () => {
   it("accepts every list a shortened list's hint names, and reads a run's contradicted gaps by it", async () => {
     // The hints of these four named a list the schema refused
     const schema = registeredInputSchema("codebase_extract", codebaseExtractTool.inputSchema);
-    for (const list of ["contradictedGaps", "tier1NotElementCards", "retiredDecisions", "rules"]) {
+    for (const list of ["contradictedGaps", "retiredDecisions", "rules"]) {
       expect({ list, accepted: schema.safeParse({ list }).success }).toEqual({ list, accepted: true });
     }
 
@@ -1991,11 +1996,11 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE, HELPERS_FILE]), deleted: new Map(), hunks: new Map([[HELPERS_FILE, [[8, 8, true]]]]) };
     const handler = createCodebaseExtractHandler(h.deps);
     const result = ok(await handler({ since: "main", rootPath }));
-    // The class is the run's card; the member is untouched, so it is counted and read by view.
+    // The class is the run's card; the member and Owner (a suggestion no one decided) are untouched, so they are counted and read by view.
     expect(result.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Helpers", true]]);
-    expect(result.undecided.untouched.total).toBe(1);
+    expect(result.undecided.untouched.total).toBe(2);
     const untouched = ok(await handler({ view: { changed: false }, rootPath }));
-    expect(untouched.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Helpers.format", false]]);
+    expect(untouched.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Owner", false], ["Helpers.format", false]]);
   });
 
   it("review: a deletion inside a member is the member's change, not its class's", async () => {
@@ -2007,9 +2012,9 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const result = ok(await handler({ since: "main", rootPath }));
     // The member is the run's card; its class is untouched, so it is counted and read by view.
     expect(result.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Helpers.format", true]]);
-    expect(result.undecided.untouched.total).toBe(1);
+    expect(result.undecided.untouched.total).toBe(2);
     const untouched = ok(await handler({ view: { changed: false }, rootPath }));
-    expect(untouched.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Helpers", false]]);
+    expect(untouched.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Owner", false], ["Helpers", false]]);
   });
 
   it("review: with no changeset and several extraction runs at this commit, a reject is refused and names them", async () => {
@@ -2606,7 +2611,10 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
     // A preview may carry reject (#1322): checked like any reject, and nothing is recorded.
     expect(fail(await handler({ since: "main", preview: true, reject: [{ card: "x", reason: "y" }], rootPath })).error).toContain("Nothing was recorded");
 
-    const preview = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", preview: true, rootPath }));
+    // A preview counts what the agent's decisions would stage: with none, nothing (Tier 0 only suggests, #1492).
+    const bare = ok(await createRealCodebaseExtractHandler(h.deps)({ since: "main", preview: true, rootPath }));
+    expect(bare.wouldStage).toMatchObject({ adds: 0, relationships: 0 });
+    const preview = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", preview: true, decide: [{ where: { suggestedBy: "." }, as: "suggestion", reason: "accept" }], rootPath }));
     expect(preview.preview).toBe(true);
     expect(preview.message).toContain("nothing was staged or recorded");
     expect(preview.wouldStage).toMatchObject({ adds: 5, relationships: 3 });
@@ -3095,6 +3103,54 @@ describe("codebase_extract infrastructure (#1081)", () => {
       "k8s/base/config.yml",
       "k8s/overlays/prod/config.yml",
     ]);
+  });
+
+  it("an update to an element the model already has is a suggestion until the agent decides (#1492)", async () => {
+    await indexed();
+    await addToBase({
+      layer: "technology",
+      type: "artifact",
+      name: "ConfigMap app-config",
+      attributes: { artifactType: "configuration" },
+      sourceFile: "k8s/base/config.yml",
+      sourceSymbol: "ConfigMap/app-config",
+      sourceProvenance: "extracted",
+    });
+    const h = harness();
+    const configMap = (file: string, scope: string): FakeNode => ({
+      label: "Resource",
+      name: "yml::core/ConfigMap/-/app-config",
+      cbm_name: "ConfigMap/app-config",
+      qualified_name: `${P}.${scope}::core/ConfigMap/-/app-config`,
+      file_path: file,
+      start_line: 1,
+      end_line: 8,
+    });
+    h.project = {
+      nodes: [configMap("k8s/base/config.yml", "k8s.base.config.yml"), configMap("k8s/overlays/prod/config.yml", "k8s.overlays.prod.config.yml")],
+      edges: [],
+    };
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const bare = ok(await handler({ rootPath }));
+    expect(bare.staged).toMatchObject({ adds: 0, updates: 0 });
+    expect(bare.suggested.updates.items).toEqual([
+      expect.objectContaining({ id: "technology.artifact.config-map-app-config", file: "k8s/overlays/prod/config.yml", fields: ["source_reference"] }),
+    ]);
+    expect(bare.suggested.updates.note).toContain("Not staged");
+    expect(bare.interpret.suggestions.updates).toBe(1);
+    expect(bare.changeset).toBeNull();
+    // The agent accepts what the code says, as its decision, and it is staged.
+    // The list stays readable with no changeset and no cards (true total, paged).
+    expect(ok(await handler({ rootPath, list: "suggestedUpdates" }))).toMatchObject({ total: 1 });
+    const previewed = ok(await handler({ rootPath, preview: true }));
+    expect(previewed.suggested?.updates).toMatchObject({ total: 1 });
+    const decide = [{ name: "overlay-config", where: { files: "k8s/overlays/" }, as: "suggestion", reason: "the overlay declares the same ConfigMap", keep: false }];
+    const run = ok(await handler({ rootPath, decide, verbose: true }));
+    expect(run.staged).toMatchObject({ adds: 0, updates: 1 });
+    expect(run.suggested?.updates).toBeUndefined();
+    // The decide item says what it did: it updated an element, it did not match nothing.
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", updated: 1, matched: 1 });
+    expect(run.rules.decided.items.find((r: any) => r.rule === "overlay-config")).toMatchObject({ updated: 1 });
   });
 });
 
