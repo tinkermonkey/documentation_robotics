@@ -85,6 +85,7 @@ bun classify.ts --corpus viewer --backend claude-haiku --effort medium --kind-na
 bun agreement-report.ts --a clef@<tag> --b claude-haiku@<tag> [--b2 claude-haiku@<second take>]
                                                   # free: B's accuracy beside A's, and "A and B agree" as a gate beside A's bands
                                                   #   -> data/agreement@<b>.md (TIER1_CALIBRATION.md section 11)
+bun rerun-plan.ts                                 # free: cards today's Tier-0 rules route differently, criteria digest then and now, cost to re-ask
 bun edges-cache.ts                                # CBM edges between cards -> data/<corpus>/edges.jsonl (reads the index read-only)
 bun edges-report.ts --pred clef@v2-kind-tier0     # free: what the edge mapping produces -> data/edges-report.md
                                                   #   (--gate: with the call-edge evidence gate, as codebase_extract runs)
