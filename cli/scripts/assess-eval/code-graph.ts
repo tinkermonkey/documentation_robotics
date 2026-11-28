@@ -355,9 +355,21 @@ export function residual(ctx: CodeContext): Finding[] {
   return ranked("residual", scores);
 }
 
+/** The default run. */
 export const CODE_FINDERS: Record<string, (ctx: CodeContext) => Finding[]> = {
   "edge-probe": edgeProbe,
-  "path-probe": pathProbe,
+  "path-probe": pathProbe
+};
+
+/**
+ * Kept runnable to reproduce earlier results, out of the default run (`--legacy-finders`). The
+ * frontier probe ranked a removed element's code in the top 100 in 14 of 129 trials, and the
+ * residual is replaced by re-running extraction (bank Q14).
+ */
+export const LEGACY_CODE_FINDERS: Record<
+  string,
+  (ctx: CodeContext) => Finding[]
+> = {
   "frontier-probe": frontierProbe,
   residual
 };

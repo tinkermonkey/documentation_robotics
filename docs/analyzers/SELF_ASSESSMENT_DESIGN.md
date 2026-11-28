@@ -251,7 +251,9 @@ ones; S2 starts from the model and S6 from the code; S3 knows what matters and t
 what is there. The proposed weave, in cost order, each step narrowing the next:
 
 1. **Ledger.** Free.
-2. **Free finders:** S2's three probes and name joins, S4, S6, S5, S3's deterministic checks.
+2. **Free finders:** S2's edge and path probes and name joins, S4, S5, and the bank's witnesses
+   (S3's deterministic checks). The frontier probe, the residual (S6), same-symbol and the
+   starter checks run only with `--legacy-finders`.
    Their findings close ledger rows before any model reads them. A reachable type with no edge
    anywhere becomes a cheap `expected-absent`.
 3. **One triage call:** S1-matrix over the pair rows still open, with S1-prior and what step 2

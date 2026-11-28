@@ -254,7 +254,8 @@ These are small things that keep the earlier results comparable:
   questions: do the free finders score differently on better models, and does any keep-or-drop
   verdict above change?
 - drop the frontier, residual and same-symbol finders from the default run, and keep them behind a
-  flag.
+  flag. Done: `--legacy-finders` on `ledger.ts` and `seeded.ts` adds them back, with `review-check`
+  (see stage 3).
 
 ## From experiment to product: the question bank's path
 
@@ -314,7 +315,12 @@ There are two halves, at different speeds.
 - **The witnesses become finders.** They are free and can go in now. The bank's model witnesses
   replace the `review-check` finder. `checks.json` stays so earlier results can be reproduced.
   `seeded.ts` then measures how well the witnesses point at seeded gaps. That makes it a free
-  regression test for every new bank version, run before any tokens are spent on it.
+  regression test for every new bank version, run before any tokens are spent on it. Done: the
+  `witness` finder turns each `has` witness into `shape` findings; `review-check` is behind
+  `--legacy-finders`. `present`, `trace` and `code` witnesses name no relationship end, so they
+  stay the agent's (`witnesses.ts`). A unit test cuts each `has` witness's relationship out of a
+  two-element model and checks the finder points back at it, so a bank change that breaks a
+  witness fails CI.
 - **A headless step A runner.** This needs the agent. It drives step A by script, with the dr and
   CBM MCP servers attached: the Agent SDK or `claude -p` for Claude Code, and Copilot's equivalent
   for the comparison between agents. It writes the same answer log, and `score.ts` reads it. It is

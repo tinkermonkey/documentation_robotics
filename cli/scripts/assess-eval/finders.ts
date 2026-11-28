@@ -19,6 +19,7 @@ import {
   triplesBetween,
   type Catalog
 } from "./catalog.js";
+import { loadBank, matches } from "./bank.js";
 import type { Ledger } from "./ledger-core.js";
 import {
   shapeKey,
@@ -27,14 +28,10 @@ import {
   type Model,
   type ModelIndex
 } from "./model.js";
+import { adjacency, applies, hasShape } from "./witness-core.js";
 
 export type Level =
-  | "relationship"
-  | "link"
-  | "shape"
-  | "type"
-  | "pair"
-  | "element";
+  "relationship" | "link" | "shape" | "type" | "pair" | "element";
 
 export interface Finding {
   finder: string;
@@ -351,7 +348,10 @@ export function loadChecks(): Check[] {
   return checksCache;
 }
 
-/** S3, deterministic part: each review question as a check over the model. */
+/**
+ * S3, deterministic part: each starter check (checks.json) over the model. Legacy: the bank's
+ * witnesses replace it (`witnessFinder`); it stays so results made with it can be reproduced.
+ */
 export const reviewChecks: Finder = ({ idx }) => {
   const out: Finding[] = [];
   for (const check of loadChecks()) {
@@ -382,13 +382,80 @@ export const reviewChecks: Finder = ({ idx }) => {
   return out;
 };
 
+/**
+ * The question bank's `has` witnesses as a finder: an element of the witness's type with none of
+ * the shapes the question accepts. Each alternative whose other type the model has (matched by
+ * type, layer prefix or any type, and allowed by the catalog) gives one `shape` finding, as the
+ * review-check finder did. `present`, `trace` and `code` witnesses name no relationship end, so
+ * they are not findings; witnesses.ts lists them for the agent. A question the model's layers and
+ * types rule out is skipped.
+ */
+export const witnessFinder: Finder = ({ model, idx, catalog }) => {
+  const adj = adjacency(model);
+  const out = new Map<string, Finding>();
+  for (const q of loadBank().questions) {
+    if (applies(q, idx) === "no") continue;
+    for (const w of q.witnesses) {
+      if (w.kind !== "has") continue;
+      const els = idx.byType.get(w.type) ?? [];
+      // Concrete other types the model has, per alternative, that the catalog allows.
+      const options = w.anyOf.flatMap((a) =>
+        [...idx.byType.keys()]
+          .filter(
+            (t) =>
+              matches(t, a.otherType) &&
+              catalog.triples.some((tr) =>
+                a.direction === "out"
+                  ? tr.source === w.type &&
+                    tr.predicate === a.predicate &&
+                    tr.destination === t
+                  : tr.destination === w.type &&
+                    tr.predicate === a.predicate &&
+                    tr.source === t
+              )
+          )
+          .map((t) => ({
+            direction: a.direction,
+            predicate: a.predicate,
+            otherType: t
+          }))
+      );
+      if (!els.length || !options.length) continue;
+      for (const el of els) {
+        if (w.anyOf.some((a) => hasShape(el, a, adj, model))) continue;
+        for (const o of options) {
+          const f = shapeFinding(
+            "witness",
+            el,
+            o.direction,
+            o.predicate,
+            o.otherType,
+            `${q.id}/${w.id}: ${q.question}`
+          );
+          if (!out.has(f.key)) out.set(f.key, f);
+        }
+      }
+    }
+  }
+  return [...out.values()];
+};
+
+/** The default run. */
 export const MODEL_FINDERS: Record<string, Finder> = {
   "ledger-empty-pair": emptyPairs,
   "ledger-open-type": unusedTypes,
   "peer-pattern": peerPatterns,
   "fleet-prior": fleetPrior,
+  witness: witnessFinder,
+  "name-join": nameJoin
+};
+
+/**
+ * Finders kept runnable to reproduce earlier results, out of the default run (`--legacy-finders`):
+ * same-symbol found almost nothing, and review-check is what the bank's witnesses replaced.
+ */
+export const LEGACY_MODEL_FINDERS: Record<string, Finder> = {
   "review-check": reviewChecks,
-  "name-join": nameJoin,
   "same-symbol": sameSymbol
 };
 

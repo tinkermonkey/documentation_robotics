@@ -3,7 +3,7 @@
  * and count how much of the hole each finder points back at.
  *
  *   bun seeded.ts --models viewer=~/workspace/documentation_robotics_viewer,... [--backgrounds 0,0.5]
- *                 [--seeds 2] [--max-types 60] [--elements 60] [--no-code]
+ *                 [--seeds 2] [--max-types 60] [--elements 60] [--no-code] [--legacy-finders]
  *
  * A trial removes one stratum's relationships (or one element with its relationships). Only
  * findings the hole caused are scored: a finding the finder already made on the uncut model is
@@ -35,17 +35,20 @@ import {
 } from "./model.js";
 import {
   dataDir,
-  FINDER_NAMES,
+  finderNames,
   num,
   parseFlags,
   pct,
   QUESTION_FINDERS,
   runFinders,
   setup,
+  wantsLegacy,
   type Loaded
 } from "./run.js";
 
 const flags = parseFlags(process.argv.slice(2));
+const legacy = wantsLegacy(flags);
+const FINDER_NAMES = finderNames(legacy);
 const backgrounds = String(flags.backgrounds ?? "0,0.5")
   .split(",")
   .map(Number);
@@ -278,7 +281,7 @@ function runModel(loaded: Loaded, background: number): void {
           )
         )
       : loaded.model;
-  const baseRun = runFinders(base, catalog, fleet, loaded.graph);
+  const baseRun = runFinders(base, catalog, fleet, loaded.graph, legacy);
   const baseKeys = new Map(
     [...baseRun.findings].map(([name, fs]) => [
       name,
@@ -298,7 +301,7 @@ function runModel(loaded: Loaded, background: number): void {
         )
       : trial.removeRels;
     const cut = ablate(base, new Set(trial.removeRels.map(relKey)), removeEls);
-    const run = runFinders(cut, catalog, fleet, loaded.graph);
+    const run = runFinders(cut, catalog, fleet, loaded.graph, legacy);
     trialCounts.set(
       K(loaded.model.name, background, trial.stratum),
       (trialCounts.get(K(loaded.model.name, background, trial.stratum)) ?? 0) +

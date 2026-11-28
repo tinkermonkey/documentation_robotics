@@ -12,14 +12,17 @@ import { claimNodes, coverage } from "./code-graph.js";
 import { ledgerSummary } from "./ledger-core.js";
 import {
   dataDir,
-  FINDER_NAMES,
+  finderNames,
   num,
   parseFlags,
   runFinders,
-  setup
+  setup,
+  wantsLegacy
 } from "./run.js";
 
 const flags = parseFlags(process.argv.slice(2));
+const legacy = wantsLegacy(flags);
+const FINDER_NAMES = finderNames(legacy);
 const { catalog, models } = await setup(flags);
 
 const out: string[] = [];
@@ -67,7 +70,7 @@ say(`| --- | ${FINDER_NAMES.map(() => "---").join(" | ")} |`);
 const codeRows: string[] = [];
 for (const m of models) {
   const fleet = models.filter((o) => o !== m);
-  const run = runFinders(m.model, catalog, fleet, m.graph);
+  const run = runFinders(m.model, catalog, fleet, m.graph, legacy);
   say(
     `| ${m.model.name} | ${FINDER_NAMES.map((f) => (run.findings.has(f) ? num(run.findings.get(f)!.length) : "no index")).join(" | ")} |`
   );
