@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
   reports: read the code for what none shows). The copies `dr upgrade` installs refresh on the next upgrade.
 
-- **The central process logs what a farm listing cost (#1436):** each project listing records its time and how
+- **The central process logs what a farm listing cost (#1436):** each farm scan logs one line (failed scans too) with its time, how
   many changeset statuses came from the mtime cache and how many `metadata.yaml` files it read
   (`[Farm] listed 9 projects in 4 ms (changeset statuses: 270 cached, 0 read)`), so a slow page load can be
   diagnosed from the log. On a 9-project, 270-changeset fixture (400 KB `changes.yaml` each) one scan takes

@@ -16,7 +16,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { readActiveMarker } from "./active-changeset-marker.js";
 import { FarmManifest, farmPathFor, resolveFarmPath, type FarmProject } from "./farm-manifest.js";
-import { StagedChangesetStorage, metadataStatusCounts } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, type StatusCounts } from "./staged-changeset-storage.js";
 import {
   MAIN_CHECKOUT,
   type Checkout,
@@ -413,7 +413,11 @@ export interface ScanStats {
   projects: number;
   statusCacheHits: number;
   metadataRead: number;
+  /** Set when the scan failed. */
+  error?: string;
 }
+
+export type ScanListener = (stats: ScanStats) => void;
 
 interface CheckoutCache {
   signature: string;
@@ -432,6 +436,7 @@ export class ProjectRegistry {
   private readonly checkoutCache = new Map<string, CheckoutCache>();
   private readonly removedAnnounced = new Map<string, Set<string>>();
   private readonly listeners = new Set<CheckoutRemovedListener>();
+  private readonly scanListeners = new Set<ScanListener>();
   /** The farm.yaml text the manifest was last read from: a reload with the same text reads nothing again. */
   private manifestText: string | null = null;
   /** The listing under way, shared by every caller that asks while it runs (#1436). */
@@ -697,25 +702,44 @@ export class ProjectRegistry {
     return this.listing;
   }
 
-  /** What the last full listing cost: lets a slow page be diagnosed from the log (#1436). */
-  lastScan: ScanStats | null = null;
-
   private async scanProjects(): Promise<ProjectListEntry[]> {
     const projects = this.manifest.getAllProjects().sort((a, b) => a.name.localeCompare(b.name));
-    const before = metadataStatusCounts();
+    const counts: StatusCounts = { hits: 0, reads: 0 };
     const started = performance.now();
-    const entries: ProjectListEntry[] = [];
-    for (const project of projects) {
-      entries.push(await this.listEntry(project));
-    }
-    const after = metadataStatusCounts();
-    this.lastScan = {
+    const stats = (error?: unknown): ScanStats => ({
       ms: Math.round(performance.now() - started),
       projects: projects.length,
-      statusCacheHits: after.hits - before.hits,
-      metadataRead: after.reads - before.reads,
-    };
+      statusCacheHits: counts.hits,
+      metadataRead: counts.reads,
+      ...(error === undefined ? {} : { error: error instanceof Error ? error.message : String(error) }),
+    });
+    const entries: ProjectListEntry[] = [];
+    try {
+      for (const project of projects) {
+        entries.push(await this.listEntry(project, counts));
+      }
+    } catch (error) {
+      this.announceScan(stats(error));
+      throw error;
+    }
+    this.announceScan(stats());
     return entries;
+  }
+
+  /** Calls `listener` after every full listing, failed ones included, with what it cost. Returns the unsubscribe. */
+  onScan(listener: ScanListener): () => void {
+    this.scanListeners.add(listener);
+    return () => this.scanListeners.delete(listener);
+  }
+
+  private announceScan(stats: ScanStats): void {
+    for (const listener of this.scanListeners) {
+      try {
+        listener(stats);
+      } catch {
+        // a listener that throws must not fail the listing
+      }
+    }
   }
 
   /**
@@ -778,7 +802,7 @@ export class ProjectRegistry {
     return { plans, notes };
   }
 
-  private async listEntry(project: FarmProject): Promise<ProjectListEntry> {
+  private async listEntry(project: FarmProject, counts?: StatusCounts): Promise<ProjectListEntry> {
     const checkouts = await this.checkouts(project.name);
     const main = checkouts.find((c) => c.isMain)?.path ?? this.repositoryPath(project);
     const listed: ProjectListCheckout[] = [];
@@ -789,7 +813,7 @@ export class ProjectRegistry {
         branch: checkout.branch,
         head: checkout.head,
         state: checkout.state,
-        ...(await changesetSummary(checkout, this.modelPathFor(project, checkout, main))),
+        ...(await changesetSummary(checkout, this.modelPathFor(project, checkout, main), counts)),
       });
     }
     const repository = this.repositoryPath(project);
@@ -874,7 +898,8 @@ export class ProjectRegistry {
 /** The active changeset and the staged changeset count of a checkout. */
 async function changesetSummary(
   checkout: Checkout,
-  modelPath: string
+  modelPath: string,
+  counts?: StatusCounts
 ): Promise<{ activeChangeset: string | null; stagedChangesets: number }> {
   if (checkout.state !== "present") {
     return { activeChangeset: null, stagedChangesets: 0 };
@@ -889,7 +914,7 @@ async function changesetSummary(
   }
   try {
     // metadata.yaml alone, cached by mtime: never every changes.yaml in the farm (#1436).
-    const statuses = await new StagedChangesetStorage(root).listStatuses();
+    const statuses = await new StagedChangesetStorage(root).listStatuses(counts);
     stagedChangesets = statuses.filter((c) => c.status === "staged").length;
   } catch {
     stagedChangesets = 0;

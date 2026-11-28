@@ -619,7 +619,14 @@ export class VisualizationServer {
     // A commit run in this process (the viewer's Apply, an MCP or DrBot changeset_commit) reports
     // its progress on a process-wide channel; its checkout's subscribers hear it (issue 1361).
     const stopProgressListener = subscribeCommitProgress((progress) => this.broadcastCommitProgress(progress));
+    const stopScanListener = central.registry.onScan((scan) =>
+      console.log(
+        `[Farm] listed ${scan.projects} projects in ${scan.ms} ms (changeset statuses: ${scan.statusCacheHits} cached, ${scan.metadataRead} read)` +
+          (scan.error ? `; failed: ${scan.error}` : "")
+      )
+    );
     const stopListening = () => {
+      stopScanListener();
       stopRemovedListener();
       stopProgressListener();
     };
@@ -4439,19 +4446,7 @@ export class VisualizationServer {
   /** The farm's projects, the registry re-read first. Concurrent calls share one scan (#1436). */
   private async farmProjects() {
     await this.reloadRegistry();
-    const registry = this.central.options.registry;
-    const previous = registry.lastScan;
-    const started = performance.now();
-    const projects = await registry.listProjects();
-    const waited = Math.round(performance.now() - started);
-    const scan = registry.lastScan;
-    // A new scan object means this call ran (or joined) a fresh scan; the same one means a scan that finished earlier.
-    console.log(
-      scan && scan !== previous
-        ? `[Farm] listed ${scan.projects} projects in ${scan.ms} ms (changeset statuses: ${scan.statusCacheHits} cached, ${scan.metadataRead} read); this call waited ${waited} ms`
-        : `[Farm] listed projects in ${waited} ms`
-    );
-    return projects;
+    return this.central.options.registry.listProjects();
   }
 
   /** One project of the farm, the registry re-read first: scans that project only (#1436). */
