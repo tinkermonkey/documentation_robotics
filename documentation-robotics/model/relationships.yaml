@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-11-28T15:51:02.681Z
+# Last updated: 2026-11-28T15:57:52.908Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -1528,43 +1528,11 @@
   predicate: realizes
   layer: motivation
   category: structural
-- source: product.feature.commit-confirmation-token
-  target: motivation.requirement.landing-a-change-needs-a-humans-confirmation
-  predicate: satisfies
-  layer: product
-  targetLayer: motivation
-  category: structural
-- source: product.feature.commit-confirmation-token
-  target: motivation.requirement.developer-stays-in-the-conversation
-  predicate: satisfies
-  layer: product
-  targetLayer: motivation
-  category: structural
-- source: product.feature.commit-confirmation-token
-  target: product.persona.developer
-  predicate: serves
-  layer: product
-  category: structural
-- source: product.feature.commit-confirmation-token
-  target: product.softwarecapability.change-verification
-  predicate: realizes
-  layer: product
-  category: structural
-- source: product.feature.commit-confirmation-token
-  target: product.feature.changeset-commit
-  predicate: depends-on
-  layer: product
-  category: structural
 - source: product.feature.changeset-commit
   target: motivation.requirement.a-refused-landing-says-why
   predicate: satisfies
   layer: product
   targetLayer: motivation
-  category: structural
-- source: product.workflowstep.land-a-change-confirm-landing-it
-  target: product.feature.commit-confirmation-token
-  predicate: uses
-  layer: product
   category: structural
 - source: motivation.requirement.extraction-offers-only-reported-declarations-as-candidates
   target: motivation.principle.a-file-is-a-source-link-not-an-element
@@ -21961,12 +21929,6 @@
   category: structural
 - source: application.applicationservice.changeset-apply-command
   target: product.feature.changeset-commit
-  predicate: realizes
-  layer: application
-  targetLayer: product
-  category: structural
-- source: application.applicationservice.changeset-commit-preview-handler
-  target: product.feature.commit-confirmation-token
   predicate: realizes
   layer: application
   targetLayer: product
@@ -55659,12 +55621,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.project-upgrade-dropped-relationships-and-unfilled-required-attributes-1164-1166-names-the-upgrade-097f3ea8
-  target: product.feature.commit-confirmation-token
-  predicate: tests
-  layer: testing
-  targetLayer: product
-  category: structural
 - source: testing.testcasesketch.project-upgrade-over-mcp-previews-the-migration-of-an-older-model-then-applies-it-and-validates-the-65c7b6c6
   target: application.applicationcomponent.migration-registry
   predicate: tests
@@ -73628,11 +73584,6 @@
   predicate: depends-on
   layer: product
   category: structural
-- source: product.feature.commit-confirmation-token
-  target: product.feature.declared-spec-check
-  predicate: depends-on
-  layer: product
-  category: structural
 - source: application.applicationservice.model-validate-handler
   target: product.feature.declared-spec-check
   predicate: realizes
@@ -74905,4 +74856,53 @@
   target: application.applicationfunction.load-dependency-chain
   predicate: depends-on
   layer: application
+  category: structural
+- source: product.feature.commit-preview
+  target: motivation.requirement.landing-a-change-needs-a-humans-confirmation
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.commit-preview
+  target: motivation.requirement.developer-stays-in-the-conversation
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.commit-preview
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.commit-preview
+  target: product.softwarecapability.change-verification
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.commit-preview
+  target: product.feature.changeset-commit
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.commit-preview
+  target: product.feature.declared-spec-check
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.workflowstep.land-a-change-confirm-landing-it
+  target: product.feature.commit-preview
+  predicate: uses
+  layer: product
+  category: structural
+- source: application.applicationservice.changeset-commit-preview-handler
+  target: product.feature.commit-preview
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.project-upgrade-dropped-relationships-and-unfilled-required-attributes-1164-1166-names-the-upgrade-097f3ea8
+  target: product.feature.commit-preview
+  predicate: tests
+  layer: testing
+  targetLayer: product
   category: structural
