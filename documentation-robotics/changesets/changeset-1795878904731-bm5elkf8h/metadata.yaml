@@ -1,0 +1,15 @@
+id: changeset-1795878904731-bm5elkf8h
+name: cli010-s2-model-commit-preview
+description: The product feature named "Commit preview" still has the id `product.feature.commit-confirmation-token`, left over from the confirmation token C1 (#1488) removed. **In scope:** replace it with `product.feature.commit-preview` (same content, links moved) and reword `application.applicationservice.changeset-commit-preview-handler`, which still says the preview returns a confirmation token. **Done when:** the id matches the name and nothing in the model describes the token as current.
+created: 2026-11-28T15:15:04.781Z
+modified: 2026-11-28T15:31:37.169Z
+status: committed
+baseSnapshot: v2:sha256:2b5f406c8bb0cb301f2eb1e3cb2e8720154a7c3c8b2601eae50900abd615b913
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 10
+  modifications: 1
+  deletions: 10
+lastSequence: 20

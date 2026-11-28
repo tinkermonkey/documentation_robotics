@@ -1,0 +1,286 @@
+- type: add
+  elementId: product.feature.commit-preview
+  layerName: product
+  after:
+    id: 5012185c-a37d-42dd-94d3-e0837a9328e5
+    path: product.feature.commit-preview
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Commit preview
+    description: "MCP: changeset_commit_preview is a read-only dry run: it checks a changeset for landing without writing anything and returns the landing summary (intent, counts, layers, drift with the true count of overlaps and what landing does about each kind, validation, the branch and the files the landing would put in the commit). It returns no token: changeset_commit needs none (#1419). A changeset already landed is reported as a result (when it landed, the files it wrote, whether they are committed to git), not an error."
+    attributes:
+      priority: high
+      status: developing
+      size: s
+      documentation: "The confirmation token (an HMAC over the changeset id, an expiry and the confirmed state) and the requiresUserInteraction flag were removed on 2026-11-26 (#1419): the token's hour ran while the person looked at the prompt. changeset_commit_preview's validation also refuses a type or relationship the changeset adds that the model's declared spec lacks (#1411), and its summary names the model files the landing would lay out anew from an earlier dr's layout (#1439)."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-commit.ts
+          symbol: changesetCommitPreviewHandler
+    metadata:
+      created_at: 2026-11-28T15:15:13.398Z
+      updated_at: 2026-11-28T15:15:13.398Z
+      version: 1
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 0
+- type: relationship-add
+  elementId: product.feature.commit-preview::satisfies::motivation.requirement.landing-a-change-needs-a-humans-confirmation
+  layerName: product
+  after:
+    source: product.feature.commit-preview
+    target: motivation.requirement.landing-a-change-needs-a-humans-confirmation
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 1
+- type: relationship-add
+  elementId: product.feature.commit-preview::satisfies::motivation.requirement.developer-stays-in-the-conversation
+  layerName: product
+  after:
+    source: product.feature.commit-preview
+    target: motivation.requirement.developer-stays-in-the-conversation
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: product.feature.commit-preview::serves::product.persona.developer
+  layerName: product
+  after:
+    source: product.feature.commit-preview
+    target: product.persona.developer
+    predicate: serves
+    layer: product
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 3
+- type: relationship-add
+  elementId: product.feature.commit-preview::realizes::product.softwarecapability.change-verification
+  layerName: product
+  after:
+    source: product.feature.commit-preview
+    target: product.softwarecapability.change-verification
+    predicate: realizes
+    layer: product
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: product.feature.commit-preview::depends-on::product.feature.changeset-commit
+  layerName: product
+  after:
+    source: product.feature.commit-preview
+    target: product.feature.changeset-commit
+    predicate: depends-on
+    layer: product
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: product.feature.commit-preview::depends-on::product.feature.declared-spec-check
+  layerName: product
+  after:
+    source: product.feature.commit-preview
+    target: product.feature.declared-spec-check
+    predicate: depends-on
+    layer: product
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: product.workflowstep.land-a-change-confirm-landing-it::uses::product.feature.commit-preview
+  layerName: product
+  after:
+    source: product.workflowstep.land-a-change-confirm-landing-it
+    target: product.feature.commit-preview
+    predicate: uses
+    layer: product
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: application.applicationservice.changeset-commit-preview-handler::realizes::product.feature.commit-preview
+  layerName: application
+  after:
+    source: application.applicationservice.changeset-commit-preview-handler
+    target: product.feature.commit-preview
+    predicate: realizes
+    layer: application
+    targetLayer: product
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: testing.testcasesketch.project-upgrade-dropped-relationships-and-unfilled-required-attributes-1164-1166-names-the-upgrade-097f3ea8::tests::product.feature.commit-preview
+  layerName: testing
+  after:
+    source: testing.testcasesketch.project-upgrade-dropped-relationships-and-unfilled-required-attributes-1164-1166-names-the-upgrade-097f3ea8
+    target: product.feature.commit-preview
+    predicate: tests
+    layer: testing
+    targetLayer: product
+    category: structural
+  timestamp: 2026-11-28T15:15:13.495Z
+  sequenceNumber: 9
+- type: update
+  elementId: application.applicationservice.changeset-commit-preview-handler
+  layerName: application
+  before:
+    id: a009f07a-c024-4483-9e33-cd7aced97a7d
+    path: application.applicationservice.changeset-commit-preview-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: changesetCommitPreviewHandler
+    description: Checks a staged changeset for landing without writing anything and returns the landing summary, with a confirmation token when the client is Claude Code 2.1.199 or later; reports a changeset already landed as a result, and changes staged into it moments ago as a warning
+    attributes: &a1
+      serviceType: synchronous
+    source_reference: &a2
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/changeset-commit.ts
+          symbol: changesetCommitPreviewHandler
+    metadata: &a3
+      created_at: 2026-11-20T15:08:59.540Z
+      updated_at: 2026-11-20T15:08:59.540Z
+      version: 1
+  after:
+    id: a009f07a-c024-4483-9e33-cd7aced97a7d
+    path: application.applicationservice.changeset-commit-preview-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: changesetCommitPreviewHandler
+    description: "Checks a staged changeset for landing without writing anything and returns the landing summary (it returns no token: changeset_commit needs none); reports a changeset already landed as a result, and changes staged into it moments ago as a warning"
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-11-28T15:15:14.718Z
+  sequenceNumber: 10
+- type: delete
+  elementId: product.feature.commit-confirmation-token
+  layerName: product
+  before:
+    id: 024c8984-3141-4664-848d-87f229d7a22a
+    path: product.feature.commit-confirmation-token
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Commit preview
+    description: "MCP: changeset_commit_preview is a read-only dry run: it checks a changeset for landing without writing anything and returns the landing summary (intent, counts, layers, drift with the true count of overlaps and what landing does about each kind, validation, the branch and the files the landing would put in the commit). It returns no token: changeset_commit needs none (#1419). A changeset already landed is reported as a result (when it landed, the files it wrote, whether they are committed to git), not an error."
+    attributes:
+      priority: high
+      status: developing
+      size: s
+      documentation: "The confirmation token (an HMAC over the changeset id, an expiry and the confirmed state) and the requiresUserInteraction flag were removed on 2026-11-26 (#1419): the token's hour ran while the person looked at the prompt. changeset_commit_preview's validation also refuses a type or relationship the changeset adds that the model's declared spec lacks (#1411), and its summary names the model files the landing would lay out anew from an earlier dr's layout (#1439)."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-commit.ts
+          symbol: changesetCommitPreviewHandler
+    metadata:
+      created_at: 2026-11-17T20:42:52.469Z
+      updated_at: 2026-11-17T20:42:52.469Z
+      version: 1
+  timestamp: 2026-11-28T15:15:15.870Z
+  sequenceNumber: 11
+- type: relationship-delete
+  elementId: product.feature.commit-confirmation-token::satisfies::motivation.requirement.landing-a-change-needs-a-humans-confirmation
+  layerName: product
+  before:
+    source: product.feature.commit-confirmation-token
+    target: motivation.requirement.landing-a-change-needs-a-humans-confirmation
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+  timestamp: 2026-11-28T15:15:15.875Z
+  sequenceNumber: 12
+- type: relationship-delete
+  elementId: product.feature.commit-confirmation-token::satisfies::motivation.requirement.developer-stays-in-the-conversation
+  layerName: product
+  before:
+    source: product.feature.commit-confirmation-token
+    target: motivation.requirement.developer-stays-in-the-conversation
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+  timestamp: 2026-11-28T15:15:15.878Z
+  sequenceNumber: 13
+- type: relationship-delete
+  elementId: product.feature.commit-confirmation-token::serves::product.persona.developer
+  layerName: product
+  before:
+    source: product.feature.commit-confirmation-token
+    target: product.persona.developer
+    predicate: serves
+    layer: product
+  timestamp: 2026-11-28T15:15:15.882Z
+  sequenceNumber: 14
+- type: relationship-delete
+  elementId: product.feature.commit-confirmation-token::realizes::product.softwarecapability.change-verification
+  layerName: product
+  before:
+    source: product.feature.commit-confirmation-token
+    target: product.softwarecapability.change-verification
+    predicate: realizes
+    layer: product
+  timestamp: 2026-11-28T15:15:15.886Z
+  sequenceNumber: 15
+- type: relationship-delete
+  elementId: product.feature.commit-confirmation-token::depends-on::product.feature.changeset-commit
+  layerName: product
+  before:
+    source: product.feature.commit-confirmation-token
+    target: product.feature.changeset-commit
+    predicate: depends-on
+    layer: product
+  timestamp: 2026-11-28T15:15:15.890Z
+  sequenceNumber: 16
+- type: relationship-delete
+  elementId: product.workflowstep.land-a-change-confirm-landing-it::uses::product.feature.commit-confirmation-token
+  layerName: product
+  before:
+    source: product.workflowstep.land-a-change-confirm-landing-it
+    target: product.feature.commit-confirmation-token
+    predicate: uses
+    layer: product
+  timestamp: 2026-11-28T15:15:15.897Z
+  sequenceNumber: 17
+- type: relationship-delete
+  elementId: application.applicationservice.changeset-commit-preview-handler::realizes::product.feature.commit-confirmation-token
+  layerName: application
+  before:
+    source: application.applicationservice.changeset-commit-preview-handler
+    target: product.feature.commit-confirmation-token
+    predicate: realizes
+    layer: application
+    targetLayer: product
+  timestamp: 2026-11-28T15:15:15.901Z
+  sequenceNumber: 18
+- type: relationship-delete
+  elementId: testing.testcasesketch.project-upgrade-dropped-relationships-and-unfilled-required-attributes-1164-1166-names-the-upgrade-097f3ea8::tests::product.feature.commit-confirmation-token
+  layerName: testing
+  before:
+    source: testing.testcasesketch.project-upgrade-dropped-relationships-and-unfilled-required-attributes-1164-1166-names-the-upgrade-097f3ea8
+    target: product.feature.commit-confirmation-token
+    predicate: tests
+    layer: testing
+    targetLayer: product
+  timestamp: 2026-11-28T15:15:15.906Z
+  sequenceNumber: 19
+- type: relationship-delete
+  elementId: product.feature.commit-confirmation-token::depends-on::product.feature.declared-spec-check
+  layerName: product
+  before:
+    source: product.feature.commit-confirmation-token
+    target: product.feature.declared-spec-check
+    predicate: depends-on
+    layer: product
+  timestamp: 2026-11-28T15:15:15.910Z
+  sequenceNumber: 20
