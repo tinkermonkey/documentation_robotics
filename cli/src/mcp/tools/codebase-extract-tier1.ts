@@ -4,20 +4,10 @@
  * are asked of the decision model the checkout opted in to (cache first, then the provider within
  * the month's budget and the run's time).
  *
- * Suggest mode (a model whose defaults are in-sample, overridden thresholds, or `"mode": "suggest"`
- * in tier1.json): each card gets Tier 1's hint, the accept band sorted first and the not-element band
- * last. Tier 1 alone stages and hides nothing: the agent's `acceptTier1: true` stages the accept
- * band, from cached answers only, so exactly what it was shown, through the same planner path as
- * Tier-0 decisions.
- *
- * Stage mode (the model's defaults are held-out verified for both bands, `modeOf`): the accept band,
- * within the run's layers, is planned like Tier-0 decisions without the agent (validated, never
- * `retyped`, origin `confirmed: "auto"`); the not-element band is counted and its cards hidden;
- * escalated cards stay cards with their hint.
- *
- * Hide mode (the not-element band alone is held-out verified): the not-element band is hidden as in
- * stage mode, on every run, `acceptTier1` calls included; the accept band is a suggestion as in
- * suggest mode.
+ * Tier 1 only suggests (#1492, the founding rule): each card gets Tier 1's hint, the accept band
+ * sorted first and the not-element band last. Tier 1 alone stages, records and hides nothing. The
+ * agent's `acceptTier1: true` is its own decision to take the accept band, from cached answers only,
+ * so exactly what it was shown, through the same planner path as the agent's other decisions.
  *
  * Nothing here returns or logs a key: the block and the notice come from the classifier's session,
  * which names providers and the account id's last four characters only.
@@ -73,14 +63,10 @@ export interface ExtractTier1Result {
   /** Every asked card's hint, by card id. */
   hints: Map<string, Tier1Hint>;
   /**
-   * The accept band's decisions to plan like Tier 0's, by card id, with their origin: in stage mode
-   * (confirmed "auto"), or with acceptTier1 (confirmed "agent").
+   * The accept band's decisions the agent took with acceptTier1, by card id, with their origin
+   * (confirmed "agent"). Tier 1 alone never stages anything.
    */
   accepted: Map<string, Tier1Decided & { origin: ChangeOrigin }>;
-  /** With acceptTier1 and `debug.applyNotElement`: the not-element band's cards to record as not elements. */
-  notElement: Array<{ cardId: string; decision: Tier1Decision }>;
-  /** Stage mode: the not-element band's card ids, hidden from the agent's cards (counted, not recorded). */
-  hidden: string[];
   /** With acceptTier1: accept-band answers not staged because no earlier run showed them so. */
   notShown: number;
   /** With acceptTier1: cards with no cached answer (nothing was asked). */
@@ -177,27 +163,15 @@ export async function runExtractTier1(session: ReadyTier1, options: RunExtractTi
     warnings.push(`The month's spend could not be read again: ${e instanceof Error ? e.message : String(e)}`);
   }
   const block = blockOfRun(session, result.stats, month, warnings);
-  // Stage mode stages and hides without the agent; acceptTier1 is the agent's yes in suggest and hide
-  // mode (in stage mode codebase_extract runs an acceptTier1 call as a normal run, and says so).
-  // Hide mode hides the not-element band on every run and leaves the accept band to the agent.
-  const stage = session.mode === "stage" && !options.accept;
-  const hide = stage || session.mode === "hide";
+  // Tier 1 only suggests (#1492): acceptTier1 is the agent's own decision to take the accept band it was shown.
   const hints = new Map<string, Tier1Hint>();
   const accepted = new Map<string, Tier1Decided & { origin: ChangeOrigin }>();
-  const notElement: ExtractTier1Result["notElement"] = [];
-  const hidden: string[] = [];
   const layers = options.layers?.length ? new Set(options.layers) : null;
   let notShown = 0;
   for (const [id, d] of result.decisions) {
     let hint = hintOf(d);
     // An accept answer the run can't stage (its layer is outside `layers`) is never offered as accept.
     if (hint.band === "accept" && layers && d.layer && !layers.has(d.layer)) hint = escalated(hint, OUTSIDE_LAYERS_REASON(d.layer));
-    if (stage && d.status === "answered" && hint.band === "accept" && d.layer && d.type) {
-      // Planned like a Tier-0 decision: validated (an add that doesn't validate comes back as a
-      // needs-attributes card), never retyping a modelled element.
-      accepted.set(id, { layer: d.layer, type: d.type, rule: tier1Rule(session.qset), origin: originOf(session, d, "auto") });
-    }
-    if (hide && d.status === "answered" && hint.band === "not-element") hidden.push(id);
     if (options.accept && d.status === "answered" && d.cached && (hint.band === "accept" || hint.band === "not-element")) {
       const seen = options.shown?.get(id);
       const sameAsShown = !!seen && seen.band === hint.band && seen.layer === d.layer && seen.type === d.type;
@@ -208,14 +182,12 @@ export async function runExtractTier1(session: ReadyTier1, options: RunExtractTi
           hint = escalated(hint, NOT_SHOWN_REASON);
           notShown++;
         }
-      } else if (!hide && session.config.debug?.applyNotElement && sameAsShown) {
-        notElement.push({ cardId: id, decision: d });
       }
     }
     hints.set(id, hint);
   }
   block.bands = recount(hints);
-  return { block, hints, accepted, notElement, hidden, notShown, uncached: options.accept ? result.stats.skippedFor.cacheOnly : 0 };
+  return { block, hints, accepted, notShown, uncached: options.accept ? result.stats.skippedFor.cacheOnly : 0 };
 }
 
 /** The items Tier 1 is asked about, from the cards and the extraction's symbols. */

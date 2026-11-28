@@ -12,17 +12,14 @@
  * Order (src/analyzers/extraction-plan.ts and docs/analyzers/CASCADE_DESIGN.md):
  * 1. an element that already names the symbol wins: rules never touch it;
  * 2. a decision recorded for that one card (codebase_extract `reject`);
- * 3. a project rule that says `none`: for a symbol Tier 0 decided as an element only when the rule
- *    says `overrideTier0: true` (a fixture folder's routes). Without it the symbol is held for Tier 0
- *    (#1424): staged when its add validates, and decided by the rule when it ends up a card instead
- *    (a needs-attributes or ambiguous card, {@link releaseHeldCards}). Either way the run counts it;
- * 4. Tier 0;
- * 5. a project rule that names a type, only for a symbol Tier 0 left open or narrowed, with the
- *    attributes the rule gives for what the code can't.
- * Every rule that says `none` is applied before any rule that names a type, whatever their order
- * and wherever they come from (the call's `decide` or the file): a typed rule never stages a symbol
- * some `none` rule excludes. Among `none` rules, and among typed rules, the first that matches wins
- * (the call's items first, then the file's, in order). A decision on one card (2) wins over every rule.
+ * 3. a project rule that says `none`;
+ * 4. a project rule that names a type, or says `suggestion` (take each card's own suggestion).
+ * Tier 0, the node mapping, route recognition and Tier 1 only suggest (#1492): a card carries their
+ * suggestion, and a rule or a decide item is the agent's decision about it. Every rule that says
+ * `none` is applied before any rule that names a type, whatever their order and wherever they come
+ * from (the call's `decide` or the file). Among `none` rules, and among typed rules, the first that
+ * matches wins (the call's items first, then the file's, in order). A decision on one card (2)
+ * wins over every rule.
  */
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -36,11 +33,11 @@ import { RELATIONSHIPS_BY_PREDICATE } from "../generated/relationship-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { extractedSymbolOf, type ExtractedSymbol, type ExtractionGraph } from "./cards/extract.js";
 import type { Visibility } from "./cards/visibility.js";
+import { PROJECT_RULE_PREFIX, isAgentDecision, suggestionOf, type Suggestion } from "./suggestion.js";
 import { declarationOf, type Tier0Outcome } from "./tier0-rules.js";
 
 export const PROJECT_RULES_FILE = "extraction-rules.yaml";
-/** The prefix of the rule name on a decision a project rule made (`project:not-product-code`). */
-export const PROJECT_RULE_PREFIX = "project:";
+export { PROJECT_RULE_PREFIX };
 
 const VISIBILITIES: readonly Visibility[] = ["exported", "local", "public", "private", "protected"];
 
@@ -72,6 +69,12 @@ export interface RuleWhere {
    * for a member whose class has no element, or several. Only members have an owner.
    */
   ownerType?: string | string[];
+  /** A regular expression on the name of the rule that made the card's suggestion (`^node-mapping:`, `^tier0_controller$`). Only cards with a suggestion match. */
+  suggestedBy?: string;
+  /** The suggestion's `layer.type`, or `none`, or several (`api.operation`). */
+  suggestedAs?: string | string[];
+  /** The suggestion's confidence: high, medium or low, or several. */
+  confidence?: string | string[];
 }
 
 /** Which relationships a relationship rule covers: the predicate and at least one end, by element id. */
@@ -94,11 +97,6 @@ export interface ProjectRule {
    * the code can't give (`{type: "button"}`). The code's own facts win over them.
    */
   attributes?: Record<string, unknown>;
-  /**
-   * For a rule that says `none`: also take symbols Tier 0 decided as elements (it would stage them).
-   * Without it those stay Tier 0's, and the run says how many the rule matched.
-   */
-  overrideTier0?: boolean;
   /** When it was decided, and in which changeset. */
   decided?: { at?: string; changeset?: string };
 }
@@ -120,12 +118,17 @@ export interface RuleSubject {
   declaration?: string | null;
   /** The `layer.type` of the element its class is; `none` for a member whose class has none; undefined for a non-member. */
   ownerType?: string;
+  /** What Tier 0, the node mapping or a route suggested for the symbol: a rule's `suggestedBy`, `suggestedAs` and `confidence` read it. */
+  suggestion?: Suggestion;
 }
 
 export interface CompiledRule {
   rule: ProjectRule;
-  /** `none`, or the decided layer and type. */
-  decision: { kind: "none" } | { kind: "type"; layer: string; type: string };
+  /**
+   * `none`, the decided layer and type, or `suggestion`: the agent takes each covered card's own
+   * suggestion as its decision (decide `as: "suggestion"`, #1492).
+   */
+  decision: { kind: "none" } | { kind: "type"; layer: string; type: string } | { kind: "suggestion" };
   matches: (subject: RuleSubject) => boolean;
   matchesRelationship: (r: { source: string; predicate: string; target: string }) => boolean;
 }
@@ -180,7 +183,6 @@ export const RULE_LABELS: readonly string[] = [
   "Function",
   "Method",
   "Route",
-  "IpcHandler",
   "Type",
   "Enum",
   "Trait",
@@ -198,7 +200,7 @@ export const RULE_LABELS: readonly string[] = [
 export const PROJECT_RULES_VERSION = 1;
 const FILE_KEYS = ["version", "rules"] as const;
 
-const WHERE_KEYS = ["files", "file", "label", "visibility", "nested", "name", "symbol", "declaration", "ownerType"] as const;
+const WHERE_KEYS = ["files", "file", "label", "visibility", "nested", "name", "symbol", "declaration", "ownerType", "suggestedBy", "suggestedAs", "confidence"] as const;
 const RULE_KEYS = ["name", "where", "relationship", "as", "reason", "attributes", "overrideTier0", "decided"] as const;
 const RELATIONSHIP_KEYS = ["source", "predicate", "target"] as const;
 
@@ -214,8 +216,9 @@ function strings(ruleName: string, key: string, v: unknown): string[] | undefine
 /** `layer.type` as a decision, or an Error saying what is wrong with it. */
 export function parseDecision(ruleName: string, as: unknown): CompiledRule["decision"] {
   if (as === "none") return { kind: "none" };
+  if (as === "suggestion") return { kind: "suggestion" };
   const m = typeof as === "string" ? /^([a-z][a-z-]*)\.([a-z][a-z0-9-]*)$/.exec(as) : null;
-  if (!m) throw new Error(`rule '${ruleName}': as must be 'none' or a 'layer.type' (application.applicationfunction), got ${JSON.stringify(as)}`);
+  if (!m) throw new Error(`rule '${ruleName}': as must be 'none', 'suggestion' (take each card's suggestion) or a 'layer.type' (application.applicationfunction), got ${JSON.stringify(as)}`);
   if (!isValidLayer(m[1])) throw new Error(`rule '${ruleName}': '${m[1]}' is not a layer`);
   if (!isValidNodeType(m[1], m[2])) throw new Error(`rule '${ruleName}': the ${m[1]} layer has no type '${m[2]}' (spec_type lists a layer's types)`);
   return { kind: "type", layer: m[1], type: m[2] };
@@ -239,12 +242,9 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
     }
     if (decision.kind !== "type") throw new Error(`rule '${name}': attributes go with a rule that names a type, not with as: none`);
   }
-  if (r.overrideTier0 !== undefined) {
-    if (typeof r.overrideTier0 !== "boolean") throw new Error(`rule '${name}': overrideTier0 must be true or false`);
-    if (decision.kind !== "none" || r.relationship !== undefined) {
-      throw new Error(`rule '${name}': overrideTier0 goes with a symbol rule that says none (a rule that names a type decides only what Tier 0 left open)`);
-    }
-  }
+  // overrideTier0 (CLI 0.9.0) is read and dropped: Tier 0 only suggests (#1492), so a rule always decides.
+  if (r.overrideTier0 !== undefined && typeof r.overrideTier0 !== "boolean") throw new Error(`rule '${name}': overrideTier0 must be true or false`);
+  if (decision.kind === "suggestion" && r.relationship !== undefined) throw new Error(`rule '${name}': as: suggestion takes the suggestion of a card (where or card), not a relationship`);
 
   let matches: CompiledRule["matches"] = () => false;
   let matchesRelationship: CompiledRule["matchesRelationship"] = () => false;
@@ -283,6 +283,9 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
     const labels = strings(name, "label", w.label);
     const visibility = strings(name, "visibility", w.visibility);
     const ownerType = strings(name, "ownerType", w.ownerType);
+    const suggestedAs = strings(name, "suggestedAs", w.suggestedAs);
+    const confidences = strings(name, "confidence", w.confidence);
+    for (const c of confidences ?? []) if (!["high", "medium", "low"].includes(c)) throw new Error(`rule '${name}': where.confidence '${c}' is not high, medium or low`);
     for (const l of labels ?? []) {
       if (!RULE_LABELS.includes(l)) throw new Error(`rule '${name}': where.label '${l}' is not a card label (${RULE_LABELS.join(", ")})`);
     }
@@ -290,12 +293,13 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (!(VISIBILITIES as readonly string[]).includes(v)) throw new Error(`rule '${name}': where.visibility '${v}' is not one of ${VISIBILITIES.join(", ")}`);
     }
     if (w.nested !== undefined && typeof w.nested !== "boolean") throw new Error(`rule '${name}': where.nested must be true or false`);
-    for (const k of ["name", "symbol", "declaration"] as const) {
+    for (const k of ["name", "symbol", "declaration", "suggestedBy"] as const) {
       if (w[k] !== undefined && (typeof w[k] !== "string" || !w[k])) throw new Error(`rule '${name}': where.${k} must be a regular expression string`);
     }
     const nameRe = w.name !== undefined ? regex(name, "name", w.name as string) : null;
     const symbolRe = w.symbol !== undefined ? regex(name, "symbol", w.symbol as string) : null;
     const declarationRe = w.declaration !== undefined ? regex(name, "declaration", w.declaration as string) : null;
+    const suggestedByRe = w.suggestedBy !== undefined ? regex(name, "suggestedBy", w.suggestedBy as string) : null;
     const fileMatchers = files?.map(filesMatcher);
     const nested = w.nested as boolean | undefined;
     where = {
@@ -308,6 +312,9 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       ...(w.symbol !== undefined ? { symbol: w.symbol as string } : {}),
       ...(w.declaration !== undefined ? { declaration: w.declaration as string } : {}),
       ...(w.ownerType !== undefined ? { ownerType: w.ownerType as string | string[] } : {}),
+      ...(w.suggestedBy !== undefined ? { suggestedBy: w.suggestedBy as string } : {}),
+      ...(w.suggestedAs !== undefined ? { suggestedAs: w.suggestedAs as string | string[] } : {}),
+      ...(w.confidence !== undefined ? { confidence: w.confidence as string | string[] } : {}),
     };
     matches = (s) => {
       if (fileMatchers && !(s.file && fileMatchers.some((m) => m(s.file!)))) return false;
@@ -319,6 +326,9 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (symbolRe && !symbolRe.test(s.symbol ?? s.name)) return false;
       if (declarationRe && !(s.declaration && declarationRe.test(s.declaration))) return false;
       if (ownerType && !(s.ownerType && ownerType.includes(s.ownerType))) return false;
+      if (suggestedByRe && !(s.suggestion && suggestedByRe.test(s.suggestion.rule))) return false;
+      if (suggestedAs && !(s.suggestion && suggestedAs.includes(s.suggestion.as))) return false;
+      if (confidences && !(s.suggestion && confidences.includes(s.suggestion.confidence))) return false;
       return true;
     };
   }
@@ -330,7 +340,6 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
     as: r.as as string,
     reason: (r.reason as string).trim(),
     ...(r.attributes !== undefined ? { attributes: structuredClone(r.attributes as Record<string, unknown>) } : {}),
-    ...(r.overrideTier0 !== undefined ? { overrideTier0: r.overrideTier0 as boolean } : {}),
     ...(decided
       ? {
           decided: {
@@ -397,26 +406,29 @@ const FILE_HEADER =
   "# Extraction rules for this project, applied by codebase_extract before it makes cards.\n" +
   "# Each rule: name, where (files, file, label, visibility, nested, name, symbol, declaration, ownerType) or\n" +
   "# relationship (source, predicate, target), as (a layer.type, or none) and reason; attributes for a\n" +
-  "# typed rule; overrideTier0: true for a none rule that also takes what Tier 0 decided as elements.\n" +
+  "# typed rule. These are your own recorded decisions: Tier 0 and the node mapping only suggest, so a rule always decides.\n" +
   "# The first rule that matches a symbol wins. Written by codebase_extract (decide with keep: true);\n" +
   "# edit by hand as you like.\n";
 
 /** What a rule decides, without its name, reason or record: two rules alike here are the same rule. */
 function ruleDecides(rule: ProjectRule): string {
-  const { where, relationship, as, attributes, overrideTier0 } = rule;
+  const { where, relationship, as, attributes } = rule;
   const sorted = (v: unknown): unknown =>
     v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, sorted(x)])) : v;
-  return JSON.stringify(sorted({ where, relationship, as, attributes, overrideTier0: overrideTier0 === true }));
+  return JSON.stringify(sorted({ where, relationship, as, attributes }));
 }
 
 /**
  * Add a rule to the project's file, or replace the one of the same name. Returns whether it
  * replaced one. The rule is compiled first, so a malformed one is never written. A rule the file
  * already holds under another name (the same where or relationship, as, attributes and
- * overrideTier0) is not written again: `duplicateOf` names the one that holds it.
+ * attributes) is not written again: `duplicateOf` names the one that holds it.
  */
 export async function saveProjectRule(projectRoot: string, rule: ProjectRule): Promise<{ replaced: boolean; file: string; duplicateOf?: string }> {
   compileRule(rule);
+  if (rule.as === "suggestion") {
+    throw new Error(`rule '${rule.name}': as: suggestion is not kept. A suggestion changes with the code and the rules behind it, so a kept rule names the type you decided (as: layer.type, or none)`);
+  }
   const existing = (await loadProjectRules(projectRoot)).map((c) => c.rule);
   const same = existing.find((r) => r.name !== rule.name && ruleDecides(r) === ruleDecides(rule));
   if (same) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
@@ -484,21 +496,16 @@ export interface AppliedRules {
   /** Per rule: symbols it matched that a typed rule left alone because the range didn't change them. */
   untouched: Map<string, number>;
   /**
-   * Per `none` rule: symbols Tier 0 (or the node mapping) had decided as an element (with
-   * `overrideTier0`), or rejected, that the rule overrode; `types` counts the decided ones by the
-   * `layer.type` Tier 0 gave them.
+   * Per rule: symbols Tier 0 (or the node mapping) had suggested an element of another type, or
+   * not an element, that the rule decided differently; `types` counts the suggested elements by
+   * the `layer.type` suggested.
    */
   overrode: Map<string, { decided: number; rejected: number; types?: Record<string, number> }>;
-  /**
-   * Symbols a `none` rule matched that Tier 0 decided as elements, held for Tier 0 because the rule
-   * doesn't say `overrideTier0` (#1424): by card id, the rule's name and the type Tier 0 gave. Tier
-   * 0 stages them; one that ends up a card is the rule's ({@link releaseHeldCards}).
-   */
-  held: Map<string, { rule: string; type: string }>;
 }
 
 /** What a rule is asked about a symbol. */
 export function subjectOf(s: ExtractedSymbol, ownerType?: string): RuleSubject {
+  const suggestion = suggestionOf(s.tier0);
   return {
     file: s.card.file_path,
     label: s.card.label,
@@ -508,38 +515,35 @@ export function subjectOf(s: ExtractedSymbol, ownerType?: string): RuleSubject {
     nested: !!s.triage?.nested,
     declaration: declarationOf(s.card.source, s.card.signature),
     ...(ownerType !== undefined ? { ownerType } : {}),
+    ...(suggestion ? { suggestion } : {}),
   };
 }
 
 /**
  * The extraction with the project's rules applied to its symbols' outcomes, for planning: a rule
- * that says `none` replaces what Tier 0 said, except that a symbol Tier 0 decided as an element is
- * held for Tier 0 unless the rule says `overrideTier0` (`held`); a rule that names a type decides a
- * symbol Tier 0 left open or narrowed, with the rule's attributes. Planning then treats them as it
- * treats Tier 0's (an element that already names a symbol still wins, and so does a decision
- * recorded for that one card). The outcome's rule is `project:<name>`.
+ * that says `none` replaces what Tier 0 suggested; a rule that names a type decides every symbol
+ * no one has decided, with the rule's attributes; `as: suggestion` takes the symbol's own
+ * suggestion. Planning then plans them (an element that already names a symbol still wins, and so
+ * does a decision recorded for that one card). The outcome's rule is `project:<name>`.
  */
 export function applyProjectRules(extraction: ExtractionGraph, rules: readonly CompiledRule[], context: ApplyRulesContext = {}): AppliedRules {
   const symbolRules = rules.filter((r) => r.rule.where);
   const noneRules = symbolRules.filter((r) => r.decision.kind === "none");
-  const typedRules = symbolRules.filter((r) => r.decision.kind === "type");
+  // Typed rules and as: suggestion rules, in the order given (the call's items first, then the file's).
+  const decidingRules = symbolRules.filter((r) => r.decision.kind === "type" || r.decision.kind === "suggestion");
   const untouched = new Map<string, number>();
   const overrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
-  const held = new Map<string, { rule: string; type: string }>();
-  if (!symbolRules.length) return { extraction, untouched, overrode, held };
+  if (!symbolRules.length) return { extraction, untouched, overrode };
+  const asRule = (name: string) => `${PROJECT_RULE_PREFIX}${name}`;
   const symbols = extraction.symbols.map((s) => {
     // A decision on this one card wins over every rule.
     if (context.decidedCards?.has(s.card.id)) return s;
     const subject = subjectOf(s, context.ownerTypeOf?.(s));
-    // Any none rule, ahead of Tier 0 and of every typed rule.
+    // Any none rule, ahead of every typed rule. What Tier 0 or the node mapping suggested is only a
+    // suggestion (#1492): the rule is the agent's decision and always applies; the run counts what it overrode.
     const none = noneRules.find((r) => r.matches(subject));
     if (none) {
-      // Tier 0 decided it is an element: the rule takes it only when it says so; else Tier 0 keeps it, counted.
-      if (s.tier0?.kind === "decide" && !none.rule.overrideTier0) {
-        held.set(s.card.id, { rule: none.rule.name, type: `${s.tier0.layer}.${s.tier0.type}` });
-        return s;
-      }
-      if (s.tier0?.kind === "decide" || s.tier0?.kind === "reject") {
+      if (s.tier0 && !isAgentDecision(s.tier0) && (s.tier0.kind === "decide" || s.tier0.kind === "reject")) {
         const o = overrode.get(none.rule.name) ?? overrode.set(none.rule.name, { decided: 0, rejected: 0 }).get(none.rule.name)!;
         if (s.tier0.kind === "decide") {
           o.decided++;
@@ -547,15 +551,52 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
           o.types = { ...o.types, [type]: (o.types?.[type] ?? 0) + 1 };
         } else o.rejected++;
       }
-      return { ...s, tier0: { kind: "reject", rule: `${PROJECT_RULE_PREFIX}${none.rule.name}`, confidence: "high" } satisfies Tier0Outcome };
+      return { ...s, tier0: { kind: "reject", rule: asRule(none.rule.name), confidence: "high" } satisfies Tier0Outcome };
     }
-    // A typed rule decides only what Tier 0 left open; a route nothing handles is never typed by rule.
-    if ((s.tier0 && s.tier0.kind !== "narrow") || s.unhandled) return s;
-    const typed = typedRules.find((r) => r.matches(subject));
-    if (!typed || typed.decision.kind !== "type") return s;
+    // A typed rule or an accepted suggestion decides a symbol no one has decided; a route nothing handles is never typed by rule.
+    if (isAgentDecision(s.tier0) || s.unhandled) return s;
+    const suggested = suggestionOf(s.tier0);
+    const takes = !!suggested && suggested.as !== "narrow";
+    // The first matching rule that has something to decide: an `as: suggestion` rule has nothing to take from a symbol with no
+    // type suggestion, so it stays in line for the element the symbol already has (a suggested update) and the next rule goes on.
+    let accepting: CompiledRule | undefined;
+    let typed: CompiledRule | undefined;
+    for (const r of decidingRules) {
+      if (!r.matches(subject)) continue;
+      if (r.decision.kind === "suggestion" && !takes) {
+        accepting ??= r;
+        continue;
+      }
+      typed = r;
+      break;
+    }
+    if (!typed) return accepting ? { ...s, acceptedUpdate: asRule(accepting.rule.name) } : s;
+    if (typed.decision.kind === "suggestion") {
+      // Accepting a suggestion is the agent's decision with the suggestion's content.
+      if (!suggested) return s;
+      if (context.changed && suggested.as !== "none" && !context.changed(s)) {
+        untouched.set(typed.rule.name, (untouched.get(typed.rule.name) ?? 0) + 1);
+        return s;
+      }
+      if (suggested.as === "none") return { ...s, acceptedFrom: suggested.rule, tier0: { kind: "reject", rule: asRule(typed.rule.name), confidence: "high" } satisfies Tier0Outcome };
+      const outcome = s.tier0 as Extract<Tier0Outcome, { kind: "decide" }>;
+      return { ...s, acceptedFrom: suggested.rule, tier0: { kind: "decide", layer: outcome.layer, type: outcome.type, rule: asRule(typed.rule.name), confidence: "high" } satisfies Tier0Outcome };
+    }
+    if (typed.decision.kind !== "type") return s;
     if (context.changed && !context.changed(s)) {
       untouched.set(typed.rule.name, (untouched.get(typed.rule.name) ?? 0) + 1);
       return s;
+    }
+    // A typed rule also decides over a different suggestion: counted, so the run says so.
+    const prior = s.tier0;
+    const same = prior?.kind === "decide" && prior.layer === typed.decision.layer && prior.type === typed.decision.type;
+    if (prior && !same && (prior.kind === "decide" || prior.kind === "reject")) {
+      const o = overrode.get(typed.rule.name) ?? overrode.set(typed.rule.name, { decided: 0, rejected: 0 }).get(typed.rule.name)!;
+      if (prior.kind === "decide") {
+        o.decided++;
+        const type = `${prior.layer}.${prior.type}`;
+        o.types = { ...o.types, [type]: (o.types?.[type] ?? 0) + 1 };
+      } else o.rejected++;
     }
     return {
       ...s,
@@ -564,43 +605,12 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
         layer: typed.decision.layer,
         type: typed.decision.type,
         ...(typed.rule.attributes ? { attributes: typed.rule.attributes } : {}),
-        rule: `${PROJECT_RULE_PREFIX}${typed.rule.name}`,
+        rule: asRule(typed.rule.name),
         confidence: "high",
       } satisfies Tier0Outcome,
     };
   });
-  return { extraction: { ...extraction, symbols }, untouched, overrode, held };
-}
-
-/**
- * What to do about symbols a `none` rule matched and left to Tier 0 (#1424), in the words
- * codebase_extract's ruleWarnings and codebase_verify's rules block both use: the key, and where.
- * `inFile`: the rule is kept in the rules file (else it is a decide item of the call).
- */
-export function overrideTier0Advice(rule: string, symbols: number, inFile: boolean): string {
-  const where = inFile ? `to rule '${rule}' in documentation-robotics/${PROJECT_RULES_FILE}` : `to the decide item '${rule}'`;
-  return `To keep rejecting these ${symbols} symbol(s), add overrideTier0: true ${where}`;
-}
-
-/**
- * Cards whose symbol a `none` rule held for Tier 0 ({@link AppliedRules.held}) and that Tier 0
- * could not stage after all (a needs-attributes or ambiguous card): those are decided by the rule,
- * as a card no Tier-0 rule covers would be. Returns the cards left, and the ones the rules took
- * with the rule's name.
- */
-export function releaseHeldCards<T extends { cardId: string }>(
-  cards: readonly T[],
-  held: ReadonlyMap<string, { rule: string }>
-): { cards: T[]; released: Array<{ rule: string; card: T }> } {
-  if (!held.size) return { cards: [...cards], released: [] };
-  const kept: T[] = [];
-  const released: Array<{ rule: string; card: T }> = [];
-  for (const card of cards) {
-    const h = held.get(card.cardId);
-    if (h) released.push({ rule: h.rule, card });
-    else kept.push(card);
-  }
-  return { cards: kept, released };
+  return { extraction: { ...extraction, symbols }, untouched, overrode };
 }
 
 /** The first relationship rule that covers a relationship, when one does. */

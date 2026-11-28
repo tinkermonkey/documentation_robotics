@@ -207,7 +207,7 @@ describe("GET /api/tier1", () => {
     await optIn({ mode: "suggest" });
     const json = await body(await (await app())("/tier1"));
     expect(json).toMatchObject({ state: "on", mode: "suggest" });
-    expect(json.modeReason).toContain('"mode": "suggest"');
+    expect(json.modeReason).toContain("suggestions");
     expect(json.summary).toContain("Suggest mode");
   });
 

@@ -36,13 +36,13 @@ import {
   type ExtractionGraph,
 } from "./cards/extract.js";
 import { INFRA_LABELS } from "./cards/build.js";
-import { IPC_HANDLER_LABEL } from "./cards/ipc.js";
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL, TITLE_SEPARATOR } from "./cards/test-cases.js";
 import { TEST_PATH } from "./cards/routes.js";
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
+import { isAgentDecision, suggestionOf, type Suggestion } from "./suggestion.js";
 
 /** Edges that say a file refers to a type: it names it, imports it, or calls it (a constructor). */
 const REFERENCE_EDGES: ReadonlySet<string> = new Set(["USAGE", "IMPORTS", "CALLS"]);
@@ -207,8 +207,9 @@ export interface Retyped {
 /**
  * `unhandled-route`: a route nothing in the code handles (a URL tests or clients call); last in the list.
  * `decision-record`: an architecture decision record, for a motivation element (decision-records.ts).
+ * `suggested`: a rule, the node mapping or route recognition suggests a type (or that it is not an element); the card's `suggestion` says which and why. Nothing is staged until the agent decides.
  */
-export type UndecidedKind = "needs-attributes" | "ambiguous" | "narrowed" | "no-rule" | "unhandled-route" | "decision-record";
+export type UndecidedKind = "needs-attributes" | "ambiguous" | "suggested" | "narrowed" | "no-rule" | "unhandled-route" | "decision-record";
 
 export interface UndecidedCard {
   cardId: string;
@@ -244,6 +245,11 @@ export interface UndecidedCard {
    */
   planned?: string;
   rule?: string;
+  /**
+   * What a deterministic step suggests this symbol is (Tier 0, the node mapping, a route): a type, "none" or a narrowing,
+   * with the rule and its confidence. A suggestion, never a decision: nothing is staged for it until the agent decides.
+   */
+  suggestion?: Suggestion;
   reason: string;
   /**
    * Tier 1's answer for a narrowed or no-rule card, when the project opted in (TIER1_DESIGN.md
@@ -277,6 +283,13 @@ export interface UndecidedCard {
 export interface ElementPlan {
   adds: PlannedElement[];
   updates: PlannedUpdate[];
+  /**
+   * What extraction would refresh on an element the model already has (source references, facts,
+   * description) for a symbol the agent has not decided: a suggestion with its evidence, never
+   * staged. An agent decision over the symbol (a rule, `decide` with `as: "suggestion"`) makes it
+   * an update (#1492).
+   */
+  suggestedUpdates: PlannedUpdate[];
   /** Decided symbols whose element is already as the code says. */
   unchanged: number;
   /** Symbols Tier 0 did not decide (or rejected) that already have an element. */
@@ -304,8 +317,8 @@ export interface ElementPlan {
   /**
    * Where every extracted symbol went, one bucket each, so the buckets sum to the symbols read:
    * `recorded` (a decision someone recorded), `modelled` (an element names it), `outsideLayers`,
-   * `ruleNone` / `ruleStaged` (a project rule), `tier0Rejected` / `tier0Staged` (Tier 0 or the node
-   * mapping), `open` (a card), `untouched` (a test case the range didn't change, left alone, #1364).
+   * `ruleNone` / `ruleStaged` (a project rule or a decide item: the agent's decisions), `suggested` (a
+   * card with a suggestion from Tier 0, the node mapping or a route), `open` (a card), `untouched` (a test case the range didn't change, left alone, #1364).
    * Decision-record cards are counted in `open` as well.
    */
   tally: Record<TallyBucket, number>;
@@ -317,8 +330,7 @@ export type TallyBucket =
   | "outsideLayers"
   | "ruleNone"
   | "ruleStaged"
-  | "tier0Rejected"
-  | "tier0Staged"
+  | "suggested"
   | "open"
   | "untouched";
 
@@ -328,6 +340,8 @@ export interface RuleDecided {
   none: Array<{ symbol: string; file: string | null; label: string }>;
   /** Elements the rule adds (their ids). */
   staged: string[];
+  /** Elements the model already has that the rule's decision updates (their ids). */
+  updated: string[];
 }
 
 export interface PlanOptions {
@@ -352,6 +366,12 @@ export interface PlanOptions {
    * decision is neither staged nor carded; one that has an element is matched as usual.
    */
   notElements?: ReadonlySet<string>;
+  /**
+   * Read-only comparison (codebase_verify): plan what Tier 0 and the node mapping suggest as if
+   * decided, to compare with the model. Never staged. Without it only the agent's decisions are
+   * planned and the rest are cards that carry a suggestion (#1492).
+   */
+  suggestionsAsDecisions?: boolean;
 }
 
 /**
@@ -689,7 +709,7 @@ function hasSymbol(spellings: Set<string> | undefined, symbol: string): boolean 
 
 const LABEL_ORDER = ["Route", "Class", "Interface", "Type", "Enum", "Trait", "Struct", "Function", "Method"];
 // Decision records first: there are few, and they are the only cards for the motivation layer.
-const KIND_ORDER: UndecidedKind[] = ["decision-record", "needs-attributes", "ambiguous", "narrowed", "no-rule", "unhandled-route"];
+const KIND_ORDER: UndecidedKind[] = ["decision-record", "needs-attributes", "ambiguous", "suggested", "narrowed", "no-rule", "unhandled-route"];
 
 function inLayers(layer: string, layers: Set<string> | null): boolean {
   return !layers || layers.has(layer);
@@ -722,12 +742,12 @@ function sortCards(cards: UndecidedCard[]): UndecidedCard[] {
 }
 
 /** Card labels the analyzer's changed symbols never cover: a route, and the cards DR makes itself. */
-const LINE_RULE_LABELS: ReadonlySet<string> = new Set(["Route", IPC_HANDLER_LABEL, TEST_CASE_LABEL, TEST_SUITE_LABEL]);
+const LINE_RULE_LABELS: ReadonlySet<string> = new Set(["Route", TEST_CASE_LABEL, TEST_SUITE_LABEL]);
 
 /**
  * Whether a `since` range changed a symbol: by the analyzer's changed symbols when it gave them,
  * else by the changed lines. The analyzer seeds only its own nodes: never a route, nor a card DR
- * makes itself (an IpcHandler from cards/ipc.ts, a TestCase or TestSuite from cards/test-cases.ts, whose qualified name is no CBM
+ * makes itself (a TestCase or TestSuite from cards/test-cases.ts, whose qualified name is no CBM
  * node's), so those keep the line rule.
  */
 export function symbolChangedInRange(
@@ -814,6 +834,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const plan: ElementPlan = {
     adds: [],
     updates: [],
+    suggestedUpdates: [],
     unchanged: 0,
     modelled: 0,
     rejected: 0,
@@ -825,7 +846,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     elementOf: new Map(),
     descriptions: {},
     byRule: new Map(),
-    tally: { recorded: 0, modelled: 0, outsideLayers: 0, ruleNone: 0, ruleStaged: 0, tier0Rejected: 0, tier0Staged: 0, open: 0, untouched: 0 },
+    tally: { recorded: 0, modelled: 0, outsideLayers: 0, ruleNone: 0, ruleStaged: 0, suggested: 0, open: 0, untouched: 0 },
   };
   const tally = (b: TallyBucket) => plan.tally[b]++;
   // With a range whose changed lines are known, a test case the range didn't change is left alone:
@@ -834,7 +855,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const untouchedTest = (s: ExtractedSymbol) => !!rangeLines && s.card.label === TEST_CASE_LABEL && !symbolChangedInRange(s, rangeLines.hunks, rangeLines);
   const ruleDecided = (rule: string): RuleDecided => {
     const name = projectRuleName(rule);
-    return plan.byRule.get(name) ?? plan.byRule.set(name, { none: [], staged: [] }).get(name)!;
+    return plan.byRule.get(name) ?? plan.byRule.set(name, { none: [], staged: [], updated: [] }).get(name)!;
   };
   const matched = new Set<string>();
   const hunks = options.changes?.hunks;
@@ -919,7 +940,9 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   }
   for (const s of symbols) {
     if (matchOf.has(s)) continue;
-    const { card, tier0 } = s;
+    const { card } = s;
+    // A suggested type also finds an element of that type and id (matching reads the model, it stages nothing).
+    const tier0 = s.tier0?.kind === "decide" ? s.tier0 : null;
     const file = card.file_path;
     const route = parseRouteName(card.name);
     const lookups: Array<() => GraphElement | "claimed" | undefined> = [];
@@ -952,10 +975,15 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   }
 
   for (const s of symbols) {
-    const { card, tier0 } = s;
+    const { card } = s;
+    // Only the agent's decision (a project rule, a decide item, an accepted Tier 1 answer) is planned as one;
+    // any other outcome is a suggestion (#1492).
+    const tier0 = (options.suggestionsAsDecisions && s.tier0?.kind !== "narrow") || isAgentDecision(s.tier0) ? s.tier0 : null;
+    const suggestion = tier0 ? null : suggestionOf(s.tier0);
     const file = card.file_path;
     const symbol = sourceSymbolOf(s);
-    const decided = tier0?.kind === "decide" ? tier0 : null;
+    // What a matched or ambiguous symbol is compared with: the decision, else the suggested type.
+    const decided = tier0?.kind === "decide" ? tier0 : suggestion && s.tier0?.kind === "decide" ? s.tier0 : null;
     const spellings = [symbol, ...symbolSpellings(s.qualifiedName, card.name, project)];
     const match = matchOf.get(s);
 
@@ -967,7 +995,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     }
 
     // A rejected symbol is not an element, ambiguous or not.
-    const ambiguous = !match && tier0?.kind !== "reject" ? ambiguousWith.get(s) : undefined;
+    const ambiguous = !match && tier0?.kind !== "reject" && !(suggestion?.as === "none") ? ambiguousWith.get(s) : undefined;
     if (ambiguous) {
       if (decided && !inLayers(decided.layer, layers)) {
         plan.outsideLayers++;
@@ -980,12 +1008,9 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
           "ambiguous",
           `Its name also matches ${ambiguous}, which another symbol already matched. If it is a separate element, stage it under its own symbol; if it is that one, add this location to it.`,
           {
-            candidates: decided
-              ? [`${decided.layer}.${decided.type}`]
-              : tier0?.kind === "narrow"
-                ? tier0.candidates.map((c) => `${c.layer}.${c.type ?? "*"}`)
-                : [],
-            ...(tier0 && tier0.kind !== "reject" ? { rule: tier0.rule } : {}),
+            candidates: decided ? [`${decided.layer}.${decided.type}`] : (suggestion?.candidates ?? []),
+            ...(s.tier0 && s.tier0.kind !== "reject" ? { rule: s.tier0.rule } : {}),
+            ...(suggestion ? { suggestion } : {}),
           }
         )
       );
@@ -997,6 +1022,18 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       tally("modelled");
       matched.add(match.id);
       plan.elementOf.set(s.qualifiedName, match.id);
+      // What the code says about an element the model has is staged only when the agent decided the symbol;
+      // otherwise it is a suggested update (#1492). Verify reads suggestions as decisions.
+      const staged = !!tier0 || !!s.acceptedUpdate;
+      // The agent's rule that decided it, so the run reports what it covered.
+      const decidedBy = isProjectRule(tier0?.rule) ? tier0!.rule : s.acceptedUpdate;
+      const recordUpdate = () => {
+        if (staged && decidedBy && isProjectRule(decidedBy)) {
+          const d = ruleDecided(decidedBy);
+          if (!d.updated.includes(match.id)) d.updated.push(match.id);
+        }
+      };
+      const updates = staged ? plan.updates : plan.suggestedUpdates;
       if (!decided) {
         // An infrastructure symbol no rule decided, matched through its merge key (the same kind
         // and name in another file, such as a kustomize overlay): one more location on its element.
@@ -1006,9 +1043,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
           continue;
         }
         const fields = { source_reference: located };
-        const earlier = plan.updates.find((u) => u.id === match.id);
+        const earlier = updates.find((u) => u.id === match.id);
         if (earlier) mergeUpdate(earlier, fields);
-        else plan.updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
+        else updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
+        recordUpdate();
         continue;
       }
       if (match.layer !== decided.layer || match.type !== decided.type) {
@@ -1034,11 +1072,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         continue;
       }
       const fields = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s));
-      if (typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
-      const earlier = plan.updates.find((u) => u.id === match.id);
+      if (staged && typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
+      const earlier = updates.find((u) => u.id === match.id);
       if (earlier && Object.keys(fields).length) mergeUpdate(earlier, fields);
-      else if (Object.keys(fields).length) plan.updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
+      else if (Object.keys(fields).length) updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
       else plan.unchanged++;
+      if (Object.keys(fields).length) recordUpdate();
       continue;
     }
 
@@ -1062,30 +1101,51 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       continue;
     }
 
-    if (!tier0 || tier0.kind === "narrow") {
-      const candidates = tier0 ? tier0.candidates.map((c) => `${c.layer}.${c.type ?? "*"}`) : [];
+    if (!tier0) {
+      // No decision of the agent's: a card, with what Tier 0, the node mapping or a route suggests (#1492).
+      if (suggestion && untouchedTest(s)) {
+        tally("untouched");
+        continue;
+      }
       const hint = config.labelDefaults[card.label];
-      const relevant = layers
-        ? tier0
-          ? tier0.candidates.some((c) => layers.has(c.layer))
-          : !!hint && layers.has(hint.split(".")[0])
-        : true;
+      const layerOf = (type: string) => type.split(".")[0];
+      const suggestedLayers = suggestion ? (suggestion.candidates ?? [suggestion.as]).filter((a) => a !== "none").map(layerOf) : [];
+      // A card with no element suggestion belongs to the layers its label's default type is in; one with none is outside a layer-scoped run.
+      const relevant = layers ? (suggestedLayers.length ? suggestedLayers.some((l) => layers.has(l)) : !!hint && layers.has(layerOf(hint))) : true;
       if (!relevant) {
         plan.outsideLayers++;
         tally("outsideLayers");
         continue;
       }
-      plan.undecided.push(
-        tier0
-          ? cardFor(s, "narrowed", `Tier 0 rule ${tier0.rule} narrows it to these types; choosing needs judgment.`, {
-              candidates: candidates.filter((c) => !layers || layers.has(c.split(".")[0])),
-              rule: tier0.rule,
-            })
-          : cardFor(s, "no-rule", `No Tier-0 rule covers this ${card.label}: decide whether it is a model element, and which.`, {
-              ...(hint ? { hint } : {}),
-            })
-      );
-      tally("open");
+      if (!suggestion) {
+        plan.undecided.push(
+          cardFor(s, "no-rule", `No Tier-0 rule covers this ${card.label}: decide whether it is a model element, and which.`, {
+            ...(hint ? { hint } : {}),
+          })
+        );
+        tally("open");
+      } else if (suggestion.as === "narrow") {
+        plan.undecided.push(
+          cardFor(s, "narrowed", `Rule ${suggestion.rule} narrows it to these types; choosing needs judgment.`, {
+            candidates: (suggestion.candidates ?? []).filter((c) => !layers || layers.has(layerOf(c))),
+            rule: suggestion.rule,
+            suggestion,
+          })
+        );
+        tally("open");
+      } else {
+        plan.undecided.push(
+          cardFor(
+            s,
+            "suggested",
+            suggestion.as === "none"
+              ? `Rule ${suggestion.rule} suggests it is not a model element (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.`
+              : `Rule ${suggestion.rule} suggests ${suggestion.as} (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.`,
+            { candidates: suggestion.as === "none" ? [] : [suggestion.as], rule: suggestion.rule, suggestion, ...(hint && suggestion.as === "none" ? { hint } : {}) }
+          )
+        );
+        tally("suggested");
+      }
       continue;
     }
     if (tier0.kind === "reject") {
@@ -1093,9 +1153,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       if (isProjectRule(tier0.rule)) {
         ruleDecided(tier0.rule).none.push({ symbol, file, label: card.label });
         tally("ruleNone");
-      } else tally("tier0Rejected");
+      } else tally("suggested");
       continue;
     }
+    if (tier0.kind !== "decide") continue;
 
     // Decided, and not modelled yet: an add.
     if (!inLayers(tier0.layer, layers)) {
@@ -1136,7 +1197,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         };
       }
       plan.elementOf.set(s.qualifiedName, mergedInto.id);
-      tally(isProjectRule(tier0.rule) ? "ruleStaged" : "tier0Staged");
+      tally(isAgentDecision(tier0) ? "ruleStaged" : "suggested");
       continue;
     }
     const { facts, defaults, defaulted } = deriveAttributes(tier0.layer, tier0.type, s, siblingsOf(env, s));
@@ -1164,7 +1225,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     };
     plan.adds.push(add);
     if (isProjectRule(tier0.rule)) ruleDecided(tier0.rule).staged.push(id);
-    tally(isProjectRule(tier0.rule) ? "ruleStaged" : "tier0Staged");
+    tally(isAgentDecision(tier0) ? "ruleStaged" : "suggested");
     if (mergeAs) mergedAdds.set(mergeAs, add);
     plan.elementOf.set(s.qualifiedName, id);
   }
@@ -1204,7 +1265,7 @@ export function needsAttributesCard(
   return cardOf(
     add.symbol,
     "needs-attributes",
-    `Tier 0 decided ${add.layer}.${add.type} (${add.rule}), but its attributes don't validate: ${errors
+    `Rule ${add.rule} decided ${add.layer}.${add.type}, but its attributes don't validate: ${errors
       .map((e) => e.replace(/^Element '[^']*':\s*/, ""))
       .join("; ")}. Stage it with valid attributes (model_add with proposed.name gives it proposed.id), or reject it if it is not an element.`,
     {

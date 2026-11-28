@@ -39,7 +39,7 @@ export interface ChangeOrigin {
   upstream?: string;
   /** Tier 1: the chosen layer's and type's probabilities. */
   p?: { layer: number; type: number | null };
-  /** Tier 1: `auto` (stage mode) or `agent` (the agent passed acceptTier1). */
+  /** Tier 1: `agent` (the agent passed acceptTier1). `auto` is what an earlier CLI wrote in stage mode, which no longer exists. */
   confirmed?: "auto" | "agent";
   /**
    * `agent` only: the suggestion the agent accepted (`edge:CALLS` for a relationship suggested from

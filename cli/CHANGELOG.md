@@ -21,6 +21,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   edge:CALLS}` (or `candidate-delete:file-deleted`). `reject` works on a suggested link as before, and
   `changeset_verify` lists a planned link or deletion extraction suggested and nobody decided under
   `suggestedToCheck`, not as missing or not done.
+
+- **Elements are suggestions until the agent decides (#1492):** DR interprets everything through the
+  coding agent, so Tier 0, the node mapping (routes included) and Tier 1 no longer stage, reject or
+  hide anything. A Tier-0 `decide`, `reject` or `narrow` is a `suggestion` on the card
+  (`{as, rule, confidence, source}`, kind `suggested` or `narrowed`); a bootstrap or `since` run stages
+  an element only for the agent's decision: a `decide` item, a project rule, `model_add` or
+  `acceptTier1`. Every run starts with `interpret`: counts of suggestions by source and rule, what the
+  agent's kept rules decided (to re-check), and how to start.
+  - `decide` takes `as: "suggestion"` (with `where` or `card`): the agent's decision to accept each
+    covered card's own suggestion, in bulk. `where` gains `suggestedBy` (the suggesting rule, a regular
+    expression), `suggestedAs` (`api.operation`, `none`) and `confidence`. It can't be kept.
+  - A `none` rule now always decides what Tier 0 suggested; `overrideTier0` is read and ignored, and
+    `ruleWarnings` says how many suggested elements a rule overrode. `tier0Kept` is gone from the
+    run and from `codebase_verify`'s `rules` block.
+  - Tier 1 has no stage or hide mode and no `debug.applyNotElement`: its answers are hints with their
+    confidence, the accept band first and the not-element band last. `acceptTier1` is the agent's own
+    decision to take the accept band it was shown. `tier1.mode` is always `suggest`; `"mode"` in
+    `tier1.json` is still read. `unchanged.tier1NotElement` and `list: "tier1NotElementCards"` are gone.
+  - Removed the `tier0_js_unexported_function` rule and the `ipcMain` card collector
+    (`cards/ipc.ts`, `IpcHandler` cards, `ipcPartial`): no rule reads CommonJS, and DR does not read
+    Electron at all. The agent finds IPC handlers from the code and the graph's evidence.
+  - What extraction would refresh on an element the model already has (source references, facts,
+    description) is a suggested update too: listed under `suggestedUpdates` (id, symbol, file, fields,
+    suggestion) and counted in `interpret.suggestions.updates`, never staged. A `decide` item with
+    `as: "suggestion"` over those symbols (`where: {files...}`) is the agent's decision to accept
+    them, in bulk.
+  - A preview counts what the agent's decisions would stage; the budget has no `decidedByTier0` or
+    `hiddenByTier1` parts. `codebase_verify` still compares what the rules suggest with the model, and
+    stages nothing. Relationships, `tests` links and candidate deletes are the entry above.
+
 - **`tests` links the code graph can't confirm are for you to check, not drift (#1413):** `codebase_verify`
   lists the testing layer's model `tests` links that extraction can't confirm under
   `relationships.tests_to_check` (replacing `relationships.in_model_only`), each with a reason (target type
@@ -119,10 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (read from the declaration and the file's exports, as project rules do), and a rule
   (`tier0_js_unexported_function`) rejects a function a `.js`, `.cjs`, `.mjs` or `.jsx` module does not
   export; exported functions stay for the agent to place. `module.exports.name = ...` and
-  `exports.alias = name` now count as exports. An `ipcMain.handle('ns:action', ...)` or
-  `ipcMain.on(...)` registration with a literal channel becomes an `IpcHandler` card named after the
-  channel and decided as `application.applicationservice`; a file with a channel held in a constant is
-  listed in `ipcPartial` for the agent to read. A module file is not made an element (a file is a
+  `exports.alias = name` now count as exports. (The `tier0_js_unexported_function` rule and
+  the `ipcMain` card collector this entry added are removed again by #1492.) A module file is not made an element (a file is a
   source link, not an element).
 - **`changeset_verify` no longer calls an as-built side staged from extraction's own cards "thin":**
   when most as-built elements were staged by hand from cards, a note says the as-built side is as wide

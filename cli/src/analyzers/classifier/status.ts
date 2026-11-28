@@ -244,11 +244,7 @@ export function describeTier1Status(status: Tier1Status): Tier1StatusDescription
       `Tier 1 is ${status.state}${status.reason ? ` (${status.reason})` : ""}. ` +
       (status.routing ? `Through OpenRouter, forwarded only to ${status.routing.only.join(", ")}. ` : "") +
       (status.mode
-        ? status.mode === "stage"
-          ? "Stage mode: codebase_extract stages the accept band and hides the not-element band without the agent (`dr analyzer tier1 set mode suggest` turns this off). "
-          : status.mode === "hide"
-            ? "Hide mode: codebase_extract hides the not-element band without the agent; the accept band stays a suggestion (`dr analyzer tier1 set mode suggest` turns the hiding off). "
-            : "Suggest mode: nothing is staged or hidden without the agent. "
+        ? "Suggest mode: Tier 1's answers are suggestions; nothing is staged or hidden until the agent decides. "
         : "") +
       `This month: ${formatUsd(month.spentUsd)} of the ${formatUsd(month.capUsd)} cap, ${formatUsd(month.remainingUsd)} left (${month.cards} card(s)), resets ${month.resetsAt.slice(0, 10)} (UTC).` +
       (warning ? ` ${warning}` : "") +

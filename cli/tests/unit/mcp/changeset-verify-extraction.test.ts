@@ -353,7 +353,9 @@ describe("extraction coverage, from the cbm mapping", () => {
 
     // A Tier-0 rule with a file condition: views come from route files.
     expect(coverage.element(at("ux", "view", "src/routes/home.tsx")).observable).toBe(true);
-    expect(coverage.element(at("ux", "view", "src/lib/format.ts")).observable).toBe(false);
+    // Observable means extraction can produce evidence for the type, not that a rule decides it (#1492). A shape rule has no file
+    // condition, and DR does not say which files a component can live in (that would interpret the framework), so a view is observable anywhere.
+    expect(coverage.element(at("ux", "view", "src/lib/format.ts")).observable).toBe(true);
 
     expect(coverage.element({ layer: "motivation", type: "goal" }).observable).toBe(false);
   });

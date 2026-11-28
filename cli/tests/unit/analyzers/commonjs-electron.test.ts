@@ -1,14 +1,13 @@
 /**
- * Tier 0 on plain CommonJS and Electron code (#1320): a function its module does not export is not
- * an element, an `ipcMain` registration is an application service, and the exports a CommonJS
- * module states in its text are read.
+ * CommonJS code as evidence (#1320, #1492): no rule says what a CommonJS function is. The cards carry
+ * what can be read (visibility from the module's exports) and no suggestion; the agent interprets them.
+ * DR does not read Electron at all: an `ipcMain` registration is no card.
  */
 import { describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { dirname, join, resolve } from "path";
 import { collectExtraction, extractionConfigFrom } from "../../../src/analyzers/cards/extract.js";
-import { collectIpcHandlers, readIpcHandlers } from "../../../src/analyzers/cards/ipc.js";
 import { handStagedNote, thinAsBuiltWarning } from "../../../src/core/changeset-verify.js";
 import { exportedElsewhere } from "../../../src/analyzers/cards/visibility.js";
 import { evaluateTier0, tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
@@ -88,29 +87,24 @@ function graph(files: Record<string, string>): CardGraph {
   };
 }
 
-describe("a function its CommonJS module does not export is not an element", () => {
+describe("CommonJS functions carry evidence, never a rule (#1492)", () => {
   const files = { "src/main.js": MAIN, "src/renderer.js": RENDERER };
 
-  it("rejects the private helpers by rule and leaves the exported functions undecided", async () => {
+  it("suggests nothing for a function its module does not export, and says it is local", async () => {
     const extraction = await collectExtraction(graph(files), CONFIG, "cbm", { sourceRoot: project(files) });
     const byName = Object.fromEntries(extraction.symbols.filter((s) => s.card.label === "Function").map((s) => [s.card.name, s]));
     // readFile is called but never exported; notify and register are exported by `module.exports = {...}`; render by `exports.render = render`.
-    expect(byName.readFile.tier0).toMatchObject({ kind: "reject", rule: "tier0_js_unexported_function" });
-    expect(byName.register.tier0).toBeNull();
-    expect(byName.notify.tier0).toBeNull();
-    expect(byName.render.tier0).toBeNull();
+    for (const name of ["readFile", "register", "notify", "render"]) expect(byName[name].tier0).toBeNull();
     expect(byName.readFile.triage?.visibility).toBe("local");
     expect(byName.register.triage?.visibility).toBe("exported");
-  });
-
-  it("does not reject a function in a TypeScript file (the rule is for JavaScript modules)", async () => {
-    const ts = { "src/util.ts": "function helper() {\n  return 1;\n}\n" };
-    const extraction = await collectExtraction(graph(ts), CONFIG, "cbm", { sourceRoot: project(ts) });
-    expect(extraction.symbols[0].tier0).toBeNull();
+    expect(CONFIG.rules.some((r) => r.name === "tier0_js_unexported_function")).toBe(false);
   });
 
   it("a rule with a visibility condition never matches a symbol whose visibility is unknown", () => {
-    const rules = RULES.filter((r) => r.name === "tier0_js_unexported_function");
+    // The condition is a capability a rule may use; DR ships no rule that reads a JavaScript module (#1492).
+    const rules = tier0RulesFrom([
+      { name: "t", parameters: { tier0: { labels: ["Function"], when: { file: "\\.js$", visibility: "^local$" }, decide: "none" } } } as unknown as AnalyzerHeuristic,
+    ]);
     const symbol = { label: "Function", name: "x", file_path: "a.js", declaration: "function x() {" };
     expect(evaluateTier0(symbol, rules)).toBeNull();
     expect(evaluateTier0({ ...symbol, visibility: "local" }, rules)?.kind).toBe("reject");
@@ -147,40 +141,12 @@ describe("when the file cannot be read, not exported is unknown", () => {
   });
 });
 
-describe("ipcMain registrations are application services", () => {
-  it("ignores commented-out registrations and reads a channel once across files", () => {
-    const commented = "// ipcMain.handle('old:one', f)\n/* ipcMain.on('old:two', f) */\nipcMain.handle('live', f);";
-    expect(readIpcHandlers(commented).handlers.map((h) => h.channel)).toEqual(["live"]);
-    const text = () => "ipcMain.handle('same', f);";
-    expect(collectIpcHandlers(["b.js", "a.js"], text).handlers.map((h) => h.file)).toEqual(["a.js"]);
-  });
-
-  it("reads handle and on registrations with a literal channel, and says when a channel isn't one", () => {
-    const read = readIpcHandlers(MAIN);
-    expect(read.handlers).toEqual([
-      { kind: "handle", channel: "files:read", line: 13 },
-      { kind: "handle", channel: "files:write", line: 14 },
-      { kind: "on", channel: "app:quit", line: 15 },
-    ]);
-    expect(read.partial).toBe(true);
-  });
-
-  it("leaves tests, vendored code and files that never mention ipcMain alone", () => {
-    const text = (f: string) => (f === "renderer.js" ? RENDERER : MAIN);
-    const found = collectIpcHandlers(["main.js", "renderer.js", "tests/main.test.js", "node_modules/x/main.js"], text);
-    expect(found.handlers.map((h) => h.file)).toEqual(["main.js", "main.js", "main.js"]);
-    expect(found.partialFiles).toEqual(["main.js"]);
-  });
-
-  it("extraction stages a card per channel, decided as application.applicationservice, and lists the file with a constant channel", async () => {
+describe("Electron is not read by DR (#1492)", () => {
+  it("an ipcMain registration is no card: the agent finds it in the code and the graph's evidence", async () => {
     const files = { "src/main.js": MAIN, "src/renderer.js": RENDERER };
     const extraction = await collectExtraction(graph(files), CONFIG, "cbm", { sourceRoot: project(files) });
-    const ipc = extraction.symbols.filter((s) => s.card.label === "IpcHandler");
-    expect(ipc.map((s) => s.card.name)).toEqual(["files:read", "files:write", "app:quit"]);
-    expect(ipc.every((s) => s.tier0?.kind === "decide" && s.tier0.layer === "application" && s.tier0.type === "applicationservice")).toBe(true);
-    expect(ipc[0].card.file_path).toBe("src/main.js");
-    expect(ipc[0].card.start_line).toBe(13);
-    expect(extraction.ipcPartial).toEqual(["src/main.js"]);
+    expect(extraction.symbols.some((s) => s.card.label === "IpcHandler" || s.qualifiedName.startsWith("__ipc__"))).toBe(false);
+    expect("ipcPartial" in extraction).toBe(false);
   });
 });
 

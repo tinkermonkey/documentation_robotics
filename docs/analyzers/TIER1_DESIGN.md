@@ -1,5 +1,7 @@
 # Tier 1 (decision model): implementation design (draft, 2026-11-13)
 
+> **Superseded in part (CLI 0.10.0, [#1492](https://github.com/tinkermonkey/documentation_robotics/issues/1492)):** Tier 1 only suggests. Stage mode, hide mode and `debug.applyNotElement` described below no longer exist: its answers are hints with their confidence on the card, and `acceptTier1` is the agent's own decision to take the accept band. The held-out verdicts still say how far a band can be trusted.
+
 Status: **draft for maintainer review**. Design only; no code has changed. This is the build plan
 for step 3 of [CASCADE_DESIGN.md](CASCADE_DESIGN.md) ("Build order") and track B step B6 of
 [EXTRACTION_STRATEGY.md](../EXTRACTION_STRATEGY.md). It takes §3 of the cascade design (backend

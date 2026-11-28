@@ -73,10 +73,9 @@ export function tier1Paths(projectRoot: string, analyzer: string): Tier1Paths {
 const Probability = z.number().min(0).max(1);
 
 /**
- * `mode` in tier1.json: `suggest` keeps Tier 1 in suggest mode for a model whose defaults are
- * held-out verified, so nothing is staged or hidden without the agent; `auto` (the default, also
- * written as no `mode`) lets DR's held-out verdict decide (stage, hide or suggest). There is no
- * setting that forces stage or hide mode: only DR's verified defaults do.
+ * `mode` in tier1.json: `auto` (the default, also written as no `mode`) and `suggest` mean the same
+ * since #1492: Tier 1 only suggests, and stages and hides nothing without the agent. Both are read
+ * so a tier1.json written before still loads; there is no stage or hide mode to force.
  */
 export const TIER1_MODE_SETTINGS = ["auto", "suggest"] as const;
 export type Tier1ModeSetting = (typeof TIER1_MODE_SETTINGS)[number];
@@ -117,6 +116,7 @@ const FileSchema = z
     concurrency: z.number().int().min(1).max(MAX_CONCURRENCY).optional(),
     openrouter: OpenRouterSchema.optional(),
     thresholds: z.object({ layer: Probability, type: Probability, none: Probability }).partial().optional(),
+    // applyNotElement is read and ignored since #1492: Tier 1 never records a not-element without the agent.
     debug: z.object({ applyNotElement: z.boolean().optional() }).optional(),
     mode: z.enum(TIER1_MODE_SETTINGS).optional(),
   })
@@ -516,15 +516,13 @@ export async function setTier1Value(paths: Tier1Paths, setting: string, value: s
       const mode = String(value).trim().toLowerCase();
       if (!(TIER1_MODE_SETTINGS as readonly string[]).includes(mode)) {
         throw new Error(
-          `mode must be ${TIER1_MODE_SETTINGS.join(" or ")}, got "${value}" (suggest: Tier 1 stages and hides nothing without the agent; auto: DR's held-out verdict on the model decides)`
+          `mode must be ${TIER1_MODE_SETTINGS.join(" or ")}, got "${value}" (Tier 1 only suggests: it stages and hides nothing without the agent, in either)`
         );
       }
       if (mode === "auto") delete content.mode;
       else content.mode = mode;
       await writeTier1File(paths, content);
-      return mode === "suggest"
-        ? "mode set to suggest: Tier 1 stages and hides nothing without the agent, whatever DR's verdict on the model"
-        : "mode set to auto: Tier 1 hides its not-element band when that band of the model's defaults is held-out verified, also stages its accept band when that band is too, and suggests otherwise";
+      return `mode set to ${mode}: Tier 1 only suggests; it stages and hides nothing without the agent`;
     }
     case "upstreams": {
       if (provider !== OPENROUTER) throw new Error(`upstreams apply to the openrouter provider only; this file uses ${provider || "no provider"}`);

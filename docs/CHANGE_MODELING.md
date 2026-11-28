@@ -9,7 +9,7 @@ _The design for using a DR changeset as the spec for a change. The vision and th
 
 This follows the suggestion-and-confirm pattern of mixed-initiative interfaces (Horvitz, "Principles of Mixed-Initiative User Interfaces", CHI 1999: weigh the cost of a wrong guess, and use dialog to resolve uncertainty rather than act on it) and the human-in-the-loop designs that grew from it, with the coding agent in the place of the person at the keyboard. The tools gather and rank evidence; the agent, which can read the code and the spec side by side, decides.
 
-**Where the code does not follow this yet.** The sections on [what `codebase_extract` stages](#what-codebase_extract-stages), Tier 1 stage mode and hide mode, and the relationships, routes, `tests` links and deletes staged from evidence describe the code as it is: it stages some of those without the agent. [#1492](https://github.com/tinkermonkey/documentation_robotics/issues/1492) changes this in CLI 0.10.0, so that an extraction stages only what an agent decided. Until it lands, read those sections as the current behaviour, not as the intent.
+**Where the code follows this.** Elements follow the rule since CLI 0.10.0 ([#1492](https://github.com/tinkermonkey/documentation_robotics/issues/1492)): an extraction stages an element only for an agent decision, and Tier 0, the node mapping and Tier 1 are suggestions on a card. Relationships, routes' `tests` links and deletes staged from evidence are the relationship side and change separately. Where the sections on [what `codebase_extract` stages](#what-codebase_extract-stages) and Tier 1 stage and hide modes say the tools stage elements without an agent, read them as describing the agent's decisions and the suggestions the cards carry.
 
 ## The loop
 
@@ -530,6 +530,8 @@ says how to ask for the other.
   sentence says it too, so the changeset step and the index both show.
 
 ### What `codebase_extract` stages
+
+> Since CLI 0.10.0 ([#1492](https://github.com/tinkermonkey/documentation_robotics/issues/1492)) an element is staged only for an agent decision (a `decide` item, a project rule, `model_add`, `acceptTier1`). Where this section says Tier 0 or Tier 1 stages elements, or describes Tier 1 stage and hide modes, read it as what the agent's decisions stage and what the cards suggest; Tier 1 has no stage or hide mode.
 
 The extraction cascade, run on the code the analyzer indexed (`cli/src/analyzers/cards/extract.ts`
 reads it, `cli/src/analyzers/extraction-plan.ts` plans the changes). A run whose index is missing

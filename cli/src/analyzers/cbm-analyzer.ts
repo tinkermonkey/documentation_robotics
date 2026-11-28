@@ -2619,8 +2619,8 @@ export class CbmAnalyzer implements AnalyzerBackend {
       } catch (error) {
         rulesError = error instanceof Error ? error.message : String(error);
       }
-      // A served route is Tier 0's (the node mapping decides it): a none rule takes it only with overrideTier0.
-      const routeRules = projectRules.filter((r) => r.rule.where && r.decision.kind === "none" && r.rule.overrideTier0);
+      // A served route is only suggested by the node mapping (#1492): a kept none rule always decides it.
+      const routeRules = projectRules.filter((r) => r.rule.where && r.decision.kind === "none");
       const ruleExcluded = (route: DiscoveredRoute): string | null => {
         if (!routeRules.length || !route.http_method || !route.http_path) return null;
         const subject = {
@@ -2628,6 +2628,8 @@ export class CbmAnalyzer implements AnalyzerBackend {
           label: "Route",
           name: `__route__${route.http_method}__${route.http_path}`,
           symbol: `${route.http_method} ${route.http_path}`,
+          // What extraction's cards say of a served route, so a rule that goes by the suggestion matches here as there.
+          suggestion: { as: "api.operation", rule: "node-mapping:Route", confidence: "high" as const, source: "node-mapping" as const },
         };
         const rule = routeRules.find((r) => r.matches(subject));
         return rule ? `${RULE_REASON} (${rule.rule.name}: ${rule.rule.reason})` : null;
@@ -2638,22 +2640,6 @@ export class CbmAnalyzer implements AnalyzerBackend {
         notElements: recorded.notElements,
         ruleExcluded,
       });
-      // Routes in the code only that a kept none rule matches but leaves to Tier 0 (no overrideTier0):
-      // counted per rule, for the rules block's warning.
-      const tier0Kept: Record<string, number> = {};
-      const keptRouteRules = projectRules.filter((r) => r.rule.where && r.decision.kind === "none" && !r.rule.overrideTier0);
-      for (const g of keptRouteRules.length ? (report.buckets?.in_graph_only ?? []) : []) {
-        if (!g.http_method || !g.http_path) continue;
-        const subject = {
-          file: g.source_file || null,
-          label: "Route",
-          name: `__route__${g.http_method}__${g.http_path}`,
-          symbol: `${g.http_method} ${g.http_path}`,
-        };
-        const rule = keptRouteRules.find((r) => r.matches(subject));
-        if (rule) tier0Kept[rule.rule.name] = (tier0Kept[rule.rule.name] ?? 0) + 1;
-      }
-
       // The other layers: what extraction makes of the code's tables, infrastructure and test
       // cases against the model's elements of those types (layer-verify.ts).
       const requested = options?.layers && options.layers.length > 0 ? options.layers : ["api"];
@@ -2699,7 +2685,6 @@ export class CbmAnalyzer implements AnalyzerBackend {
           });
           layers.push(...result.reports);
           layersNotVerified = result.notVerified;
-          for (const [rule, n] of Object.entries(result.tier0Kept ?? {})) tier0Kept[rule] = (tier0Kept[rule] ?? 0) + n;
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
           layersNotVerified = others.map((layer) => ({ layer, reason }));
@@ -2719,7 +2704,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
         layers,
         ...(layersNotVerified.length ? { layers_not_verified: layersNotVerified } : {}),
         rejections: rejectionsApplied(recorded, layers),
-        rules: rulesApplied(projectRules.length, layers, rulesError, tier0Kept),
+        rules: rulesApplied(projectRules.length, layers, rulesError),
       };
     } finally {
       client.close();

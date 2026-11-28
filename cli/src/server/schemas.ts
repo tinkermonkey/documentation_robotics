@@ -635,7 +635,7 @@ export const ChangeOriginSchema = z.object({
     type: z.number().nullable().describe('Probability of the chosen element type; null when the type was not asked'),
   }).optional().describe('Tier 1: the probabilities of the chosen layer and type'),
   confirmed: z.enum(['auto', 'agent'] as const).optional()
-    .describe('Tier 1: auto (staged by stage mode) or agent (the agent accepted the band with acceptTier1)'),
+    .describe('Tier 1: agent (the agent accepted the band with acceptTier1); auto only in changesets an earlier CLI staged in stage mode'),
 }).describe('Who decided this change (codebase_extract, and the relationship deletes of an upgrade record); absent on changes staged otherwise and in older changesets')
   .openapi('ChangeOrigin');
 

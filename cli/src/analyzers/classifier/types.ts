@@ -178,9 +178,9 @@ export interface Tier1Block {
   routing?: Tier1Routing;
   qset?: string;
   mode?: Tier1Mode;
-  /** Why `mode`: held-out verified defaults (stage, or hide for the not-element band alone), in-sample ones, an override, or `"mode": "suggest"` in tier1.json. */
+  /** Why `mode`: Tier 1 only suggests (#1492); the reason says whether the model has thresholds or tier1.json overrides them. */
   modeReason?: string;
-  /** `heldOutBands`: the bands of in-sample defaults verified on held-out labels on their own (hide mode). */
+  /** `heldOutBands`: the bands of in-sample defaults verified on held-out labels on their own (information; Tier 1 only suggests). */
   thresholds?: (Thresholds & { source: "default" | "override"; fit: "in-sample" | "held-out" | "override"; heldOutBands?: HeldOutBand[] }) | null;
   cards?: number;
   cached?: number;
@@ -188,12 +188,8 @@ export interface Tier1Block {
   failed?: number;
   skipped?: number;
   bands?: { accept: number; notElement: number; escalate: number };
-  /** `codebase_extract`: accept-band elements this run staged (stage mode, or `acceptTier1` in suggest mode). */
+  /** `codebase_extract`: accept-band elements this run staged because the agent passed `acceptTier1`. */
   staged?: number;
-  /** `codebase_extract` with `debug.applyNotElement`: not-element cards recorded as not elements. */
-  notElementRecorded?: number;
-  /** `codebase_extract` in stage or hide mode: not-element cards hidden from the agent (also `unchanged.tier1NotElement`). */
-  hidden?: number;
   costUsd?: number;
   month?: Tier1Month;
   servedBy?: Record<string, number>;

@@ -1,0 +1,20 @@
+id: changeset-1795876191681-g7lwr5xni
+name: cli010-s1-cards-suggest
+description: |-
+  Tier 0, Tier 1, route and node-mapping outcomes are suggestions on cards; only the agent's decisions stage elements (#1492, founding rule).
+
+  **Built:** `application.applicationfunction.suggestion-of` and `.is-agent-decision` (cli/src/analyzers/suggestion.ts); `plan-elements` plans an element only for an agent decision (project rule, decide item, accepted Tier 1 answer); `decide` takes `as: "suggestion"` with `where.suggestedBy`, `suggestedAs` and `confidence`; Tier 1 stage and hide modes and `debug.applyNotElement` are gone; `tier0_js_unexported_function` and the `ipcMain` application-service suggestion are removed; every run starts with `interpret`. `release-held-cards` is deleted (nothing is held for Tier 0 any more).
+
+  **Verified:** `changeset_verify` against the as-built extraction matched both added functions; the 58 unplanned relationships are the call graph and the `tests` links of the changed files.
+created: 2026-11-28T14:29:51.730Z
+modified: 2026-11-28T15:41:53.943Z
+status: staged
+baseSnapshot: v2:sha256:0cb5350041be5840194cb6e6775ae5d9733719db7c03aedabf185e06a5f2562a
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 2
+  modifications: 0
+  deletions: 4
+lastSequence: 5

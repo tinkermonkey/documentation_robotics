@@ -24,7 +24,12 @@ import type { ChangesetGraph, GraphElement } from "../../../src/core/changeset-g
 import { Model } from "../../../src/core/model.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
-import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { acceptingAgent } from "../../helpers/accept-suggestions.js";
+
+/** The handler with an agent that accepts every suggestion: Tier 0 only suggests (#1492). */
+const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (deps) => acceptingAgent(createRealCodebaseExtractHandler(deps));
+
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 

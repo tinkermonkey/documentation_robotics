@@ -24,7 +24,11 @@ import { Changeset } from "../../../src/core/changeset.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
-import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { acceptingAgent } from "../../helpers/accept-suggestions.js";
+
+/** The handler with an agent that accepts every Tier-0 suggestion (Tier 1 is not accepted: that is acceptTier1). Tier 0 only suggests (#1492). */
+const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (deps) => acceptingAgent(createRealCodebaseExtractHandler(deps));
 import { createTier1StatusHandler } from "../../../src/mcp/tools/tier1-status.js";
 import { projectStatus } from "../../../src/mcp/tools/project-status.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
@@ -255,8 +259,11 @@ describe("codebase_extract with Tier 1", () => {
     // Tier-0 adds still say who decided them.
     const changeset = await changesetOf(r.changeset.id);
     for (const c of changeset.changes) {
-      expect(c.origin?.by).toBe("tier0");
-      if (c.type === "add") expect(c.origin?.rule).toMatch(/^(tier0_|node-mapping:)/);
+      // The agent accepted Tier 0's suggestions (the test agent's decide item): the origin is its rule.
+      if (c.type === "add" && !c.elementId.includes("::")) {
+        expect(c.origin?.by).toBe("agent");
+        expect(c.origin?.rule).toBe("project:suggestion");
+      } else expect(["agent", "tier0"]).toContain(c.origin?.by);
     }
   });
 
@@ -356,7 +363,7 @@ describe("codebase_extract with Tier 1", () => {
     // The extraction record keeps it for verify and reject.
     const record = await storedRecord(first.changeset.id);
     expect(record.staged.find((s: any) => s.id === SERVICE_ID).origin).toMatchObject({ by: "tier1", confirmed: "agent" });
-    expect(record.staged.filter((s: any) => s.origin?.by === "tier0").length).toBe(5);
+    expect(record.staged.filter((s: any) => s.origin?.by === "agent").length).toBe(5);
 
     // Unstaged, the tombstone keeps its origin.
     const unstage = await changesetUnstageHandler({ elementId: SERVICE_ID, changesetId: first.changeset.id, rootPath });
@@ -476,21 +483,18 @@ describe("codebase_extract with Tier 1", () => {
     for (const c of r.undecided.items) expect(c.tier1.band).toBe("escalate");
   });
 
-  it("debug.applyNotElement: acceptTier1 also records the not-element band as not elements", async () => {
+  it("debug.applyNotElement is ignored: acceptTier1 never records the not-element band as not elements (#1492)", async () => {
     await optIn({ debug: { applyNotElement: true } });
     const { deps } = setup(new ScriptedModel());
     const handler = createCodebaseExtractHandler(deps);
     const first = ok(await handler({ rootPath }));
     expect(first.undecided.items.map((c: any) => c.symbol)).toContain("Helpers"); // without acceptTier1 it stays a card
     clearModelCache();
-    // Recorded decisions are counted; verbose lists the rejected ones.
     const r = ok(await handler({ rootPath, changeset: first.changeset.name, acceptTier1: true, verbose: true }));
-    expect(r.tier1.notElementRecorded).toBe(1);
-    expect(r.undecided.items.map((c: any) => c.symbol)).toEqual(["Helpers.format"]);
-    expect(r.notElements.recorded).toMatchObject({ total: 1, rejected: 1, unstaged: 0 });
-    expect(r.notElements.recorded.items).toContainEqual({ symbol: "Helpers", file: HELPERS_FILE, how: "rejected" });
-    const decisions = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8"));
-    expect(Object.values(decisions.notElements).map((d: any) => d.reason)[0]).toContain("debug.applyNotElement");
+    // Helpers is in Tier 1's not-element band: still a card, with the hint, and nothing recorded.
+    expect(r.undecided.items.find((c: any) => c.symbol === "Helpers")?.tier1).toMatchObject({ band: "not-element" });
+    expect(r.notElements?.recorded).toBeUndefined();
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
   });
 
   it("never asks about a modelled symbol, and a Tier-1 type never retypes one", async () => {
@@ -532,217 +536,43 @@ describe("codebase_extract with Tier 1", () => {
   });
 });
 
-describe("codebase_extract with Tier 1 in hide mode (the not-element band alone held-out verified)", () => {
-  it("hides and counts the not-element band without the agent; the accept band stays a suggestion that acceptTier1 stages", async () => {
-    await optIn();
-    const model = new ScriptedModel();
-    const { deps } = setup(model, { defaults: HIDE });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-
-    expect(r.tier1).toMatchObject({ state: "on", mode: "hide", hidden: 1, bands: { accept: 1, notElement: 1, escalate: 1 } });
-    expect(r.tier1.staged ?? 0).toBe(0);
-    expect(r.tier1.modeReason).toContain("not-element band is verified");
-    expect(r.tier1.notice).toContain("Hide mode");
-    expect(r.tier1.thresholds).toMatchObject({ fit: "in-sample", heldOutBands: ["not-element"] });
-    expect(r.unchanged.tier1NotElement).toBe(1);
-    expect(r.unchanged.tier1NotElementCards).toEqual({ total: 1, returned: 1, items: [{ symbol: "Helpers", file: HELPERS_FILE, p: 0.9 }] });
-    // The list its hint names reads the hidden cards from the run's record
-    const listed = ok(await createCodebaseExtractHandler(deps)({ rootPath, list: "tier1NotElementCards" }));
-    expect(listed.items).toEqual([{ symbol: "Helpers", file: HELPERS_FILE, p: 0.9 }]);
-    // OwnerService is left as an accept-band suggestion, Helpers is hidden, the escalate card stays.
-    expect(r.undecided.items.map((c: any) => c.symbol)).toEqual(["OwnerService", "Helpers.format"]);
-    expect(r.undecided.items[0].tier1).toMatchObject({ band: "accept" });
-    const next = r.next.join(" ");
-    expect(next).toContain("were hidden (hide mode");
-    expect(next).toContain('mode "hide"');
-    expect(next).toContain("acceptTier1: true");
-    expect(next).not.toContain("were staged without you");
-    // Nothing staged by Tier 1 alone: no changeset holds an add for OwnerService.
-    expect(r.changeset?.id ? (await changesetOf(r.changeset.id)).changes.some((c) => c.elementId === SERVICE_ID) : false).toBe(false);
-
-    // acceptTier1 stages the accept band the agent was shown (origin confirmed by the agent), and still hides Helpers.
-    clearModelCache();
-    const accepted = ok(await createCodebaseExtractHandler(deps)({ rootPath, acceptTier1: true }));
-    expect(accepted.tier1).toMatchObject({ mode: "hide", staged: 1, hidden: 1 });
-    expect(accepted.undecided.items.map((c: any) => c.symbol)).toEqual(["Helpers.format"]);
-    const changeset = await changesetOf(accepted.changeset.id);
-    expect(changeset.changes.find((c) => c.type === "add" && c.elementId === SERVICE_ID)!.origin).toMatchObject({ by: "tier1", confirmed: "agent" });
-  });
-
-  it('"mode": "suggest" in tier1.json turns the hiding off', async () => {
-    await optIn({ mode: "suggest" });
-    const model = new ScriptedModel();
-    const { deps } = setup(model, { defaults: HIDE });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-    expect(r.tier1).toMatchObject({ mode: "suggest" });
-    expect(r.tier1.hidden ?? 0).toBe(0);
-    expect(r.unchanged.tier1NotElement ?? 0).toBe(0);
-    expect(r.undecided.items.map((c: any) => c.symbol)).toContain("Helpers");
-  });
-});
-
-describe("codebase_extract with Tier 1 in stage mode (held-out verified thresholds)", () => {
-  it("stages the accept band without the agent (confirmed auto), hides and counts the not-element band, and keeps escalate cards", async () => {
+describe("codebase_extract with Tier 1 only suggests, whatever the held-out verdict (#1492)", () => {
+  it("held-out verified thresholds stage nothing, hide nothing and record nothing without the agent", async () => {
     await optIn();
     const model = new ScriptedModel();
     const { deps } = setup(model, { defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-
-    expect(r.tier1).toMatchObject({ state: "on", mode: "stage", staged: 1, hidden: 1, bands: { accept: 1, notElement: 1, escalate: 1 } });
-    expect(r.tier1.modeReason).toContain("verified on held-out labels");
-    expect(r.tier1.notice).toContain("Stage mode");
-    expect(r.unchanged.tier1NotElement).toBe(1);
-    // OwnerService was staged, Helpers hidden: only the escalate card is left for the agent.
-    expect(r.undecided.items.map((c: any) => c.symbol)).toEqual(["Helpers.format"]);
-    expect(r.undecided.items[0].tier1).toMatchObject({ band: "escalate" });
-    expect(r.next.join(" ")).toContain("were staged without you");
-    expect(r.next.join(" ")).toContain("dr analyzer tier1 set mode suggest");
-    // What was hidden, by name, and how to see it as a card.
-    expect(r.unchanged.tier1NotElementCards).toEqual({ total: 1, returned: 1, items: [{ symbol: "Helpers", file: HELPERS_FILE, p: 0.9 }] });
-    expect(r.next.join(" ")).toContain("tier1: false");
-
-    const changeset = await changesetOf(r.changeset.id);
-    const add = changeset.changes.find((c) => c.type === "add" && c.elementId === SERVICE_ID)!;
-    expect(add.origin).toEqual({
-      by: "tier1",
-      rule: "tier1:dr-qset-2",
-      provider: "cloudflare-workers-ai",
-      model: "fake/clef",
-      p: { layer: 0.85, type: 0.7 },
-      confirmed: "auto",
-    });
-    // The extraction record keeps the origin for verify and reject.
-    const record = await storedRecord(r.changeset.id);
-    expect(record.staged.find((s: any) => s.id === SERVICE_ID).origin).toMatchObject({ by: "tier1", confirmed: "auto" });
-    // Hidden, not recorded: no not-element decision was written for Helpers.
-    expect(r.notElements?.recorded).toBeUndefined();
-
-    // A rerun answers from the cache, stages nothing twice, and still hides Helpers.
-    clearModelCache();
-    const calls = model.calls.length;
-    const again = ok(await createCodebaseExtractHandler(deps)({ rootPath, changeset: r.changeset.name }));
-    expect(model.calls.length).toBe(calls);
-    expect(again.tier1).toMatchObject({ mode: "stage", sent: 0, staged: 0, hidden: 1 });
-    expect(again.undecided.items.map((c: any) => c.symbol)).toEqual(["Helpers.format"]);
-  });
-
-  it("a link between elements stage mode decided is a suggestion: accepting it is the agent's decision", async () => {
-    await optIn();
-    const project = springProject();
-    const helpers = project.nodes.find((n) => n.name === "Helpers")!.qualified_name;
-    const format = project.nodes.find((n) => n.name === "format")!.qualified_name;
-    project.edges.push({ type: "DEFINES_METHOD", from: helpers, to: format });
-    const model = new ScriptedModel([
-      SCRIPT[0],
-      ["static String format", { ...stage1("application", 0.9), element_type: choiceAnswer("applicationfunction", 0.8) }],
-      ["public class Helpers", { ...stage1("application", 0.9), element_type: choiceAnswer("applicationcomponent", 0.8) }],
-    ]);
-    const { deps } = setup(model, { project, defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
-    expect(r.tier1.staged).toBe(3);
-    expect(r.undecided.total).toBe(0);
-    const changeset = await changesetOf(r.changeset.id);
-    const rel = changeset.changes.find((c) => c.type === "relationship-add" && c.elementId.includes("helpers"))!;
-    expect(rel.elementId).toBe("application.applicationcomponent.helpers::assigned-to::application.applicationfunction.helpers-format");
-    expect(rel.origin).toMatchObject({ by: "agent", suggestedBy: expect.stringMatching(/^edge:/) });
-  });
-
-  it("stays within the run's layers: an accept answer outside them is an escalate card, not staged", async () => {
-    await optIn();
-    const model = new ScriptedModel([
-      SCRIPT[0],
-      SCRIPT[1],
-      ["public class Helpers", { ...stage1("technology", 0.9), element_type: choiceAnswer("systemsoftware", 0.8) }],
-    ]);
-    const { deps } = setup(model, { defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath, layers: ["application"] }));
-    expect(r.tier1).toMatchObject({ mode: "stage", staged: 1 });
-    const helpers = r.undecided.items.find((c: any) => c.symbol === "Helpers");
-    expect(helpers.tier1).toMatchObject({ band: "escalate", layer: "technology" });
-    expect(helpers.tier1.reason).toContain("outside this run's layers");
-    const changeset = await changesetOf(r.changeset.id);
-    expect(changeset.changes.some((c) => c.elementId.startsWith("technology."))).toBe(false);
-  });
-
-  it("never retypes a modelled symbol", async () => {
-    await optIn();
-    ok(
-      await modelAddHandler({
-        rootPath,
-        layer: "application",
-        type: "applicationcomponent",
-        name: "Owner Service",
-        attributes: { type: "internal" },
-        sourceFile: SERVICE_FILE,
-        sourceSymbol: "OwnerService",
-        sourceProvenance: "extracted",
-      } as any)
-    );
-    clearModelCache();
-    const model = new ScriptedModel();
-    const { deps } = setup(model, { defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-    expect(r.tier1.mode).toBe("stage");
-    expect(r.retyped).toBeUndefined();
-    expect(model.calls.some((c) => c.state.includes("public class OwnerService"))).toBe(false);
-    expect(r.tier1.staged ?? 0).toBe(0);
-  });
-
-  it("runs acceptTier1 as a normal run, with a note: the run stages the accept band itself", async () => {
-    await optIn();
-    const { deps } = setup(new ScriptedModel(), { defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath, acceptTier1: true }));
-    expect(r.tier1).toMatchObject({ mode: "stage", staged: 1, hidden: 1, sent: 3 });
-    expect(r.next.join(" ")).toContain("acceptTier1 was ignored");
-    const changeset = await changesetOf(r.changeset.id);
-    expect(changeset.changes.find((c) => c.elementId === SERVICE_ID)!.origin).toMatchObject({ by: "tier1", confirmed: "auto" });
-  });
-
-  it('"mode": "suggest" in tier1.json opts out: nothing is staged or hidden without the agent, and acceptTier1 works', async () => {
-    await optIn({ mode: "suggest" });
-    const model = new ScriptedModel();
-    const { deps } = setup(model, { defaults: HELD_OUT });
-    const handler = createCodebaseExtractHandler(deps);
-    const r = ok(await handler({ rootPath }));
-    expect(r.tier1.mode).toBe("suggest");
-    expect(r.tier1.modeReason).toContain('"mode": "suggest"');
+    // The real handler: no agent accepts anything.
+    const r = ok(await createRealCodebaseExtractHandler(deps)({ rootPath }));
+    expect(r.tier1).toMatchObject({ state: "on", mode: "suggest", bands: { accept: 1, notElement: 1, escalate: 1 } });
     expect(r.tier1.staged ?? 0).toBe(0);
     expect(r.tier1.hidden).toBeUndefined();
-    expect(r.unchanged.tier1NotElement).toBeUndefined();
-    expect(r.undecided.items.map((c: any) => [c.symbol, c.tier1?.band])).toEqual([
-      ["OwnerService", "accept"],
-      ["Helpers.format", "escalate"],
-      ["Helpers", "not-element"],
-    ]);
-    const changeset = await changesetOf(r.changeset.id);
-    expect(changeset.changes.some((c) => c.origin?.by === "tier1")).toBe(false);
-
-    clearModelCache();
-    const accepted = ok(await handler({ rootPath, changeset: r.changeset.name, acceptTier1: true }));
-    expect(accepted.tier1.staged).toBe(1);
-    const after = await changesetOf(r.changeset.id);
-    expect(after.changes.find((c) => c.elementId === SERVICE_ID)!.origin).toMatchObject({ by: "tier1", confirmed: "agent" });
+    expect(r.unchanged?.tier1NotElement).toBeUndefined();
+    expect(r.staged.adds).toBe(0);
+    // The accept band is a hint on its card, first; the not-element band is a hint on its card, last.
+    const symbols = r.undecided.items.map((c: any) => [c.symbol, c.tier1?.band]);
+    expect(symbols).toContainEqual(["OwnerService", "accept"]);
+    expect(symbols).toContainEqual(["Helpers", "not-element"]);
+    expect(r.notElements?.recorded).toBeUndefined();
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
   });
 
-  it("overridden thresholds were never verified: suggest mode", async () => {
-    await optIn({ thresholds: { layer: 0.5, type: 0.3, none: 0.5 } });
-    const { deps } = setup(new ScriptedModel(), { defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-    expect(r.tier1).toMatchObject({ mode: "suggest", thresholds: { source: "override", fit: "override" } });
-    expect(r.tier1.staged ?? 0).toBe(0);
-    expect(r.undecided.items.map((c: any) => c.symbol)).toContain("OwnerService");
-  });
-
-  it("in-sample defaults (not held-out): nothing is staged or hidden automatically", async () => {
+  it("acceptTier1 is the agent's decision: it stages the accept band the agent was shown", async () => {
     await optIn();
-    const { deps } = setup(new ScriptedModel(), { defaults: IN_SAMPLE });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-    expect(r.tier1.mode).toBe("suggest");
-    expect(r.tier1.modeReason).toContain("in-sample");
-    expect(r.tier1.staged ?? 0).toBe(0);
-    expect(r.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["Helpers", "Helpers.format", "OwnerService"]);
-    const changeset = await changesetOf(r.changeset.id);
-    expect(changeset.changes.some((c) => c.origin?.by === "tier1")).toBe(false);
+    const { deps } = setup(new ScriptedModel(), { defaults: HELD_OUT });
+    const handler = createRealCodebaseExtractHandler(deps);
+    const first = ok(await handler({ rootPath }));
+    clearModelCache();
+    const r = ok(await handler({ rootPath, changeset: first.changeset?.name ?? "extract-1111111", acceptTier1: true }));
+    expect(r.tier1.staged).toBe(1);
+    const add = (await changesetOf(r.changeset.id)).changes.find((c) => c.type === "add" && c.elementId === SERVICE_ID)!;
+    expect(add.origin).toMatchObject({ by: "tier1", confirmed: "agent" });
+    // The accepted element is in the budget (an agent decision), so its parts still sum to the symbols read.
+    const b = r.budget;
+    expect(b.recorded + b.modelled + b.outsideLayers + b.decidedByRules.notElements + b.decidedByRules.staged + b.open + (b.untouched ?? 0) + (b.untouchedTests ?? 0)).toBe(b.symbols);
+    expect(b.decidedByRules.staged).toBeGreaterThanOrEqual(1);
+    // interpret counts the cards that only carry Tier 1's hint, so its parts sum to the cards.
+    const sg = r.interpret.suggestions;
+    expect(sg.elements + sg.notElements + sg.narrowed + sg.withoutSuggestion + sg.withTier1Hint).toBe(r.interpret.cards);
   });
 });
 
@@ -1170,142 +1000,5 @@ describe("warming: codebase_extract while the codebase_index job fills Tier 1's 
     expect(t).toMatchObject({ state: "warming", warming: { cards: { done: 120, total: 4071 }, etaSeconds: 727 } });
     expect(t.summary).toContain("Tier 1 is warming");
     expectNoSecret(JSON.stringify(status));
-  });
-});
-
-describe("stage mode: validation, warming, deadline, since and a moved changeset", () => {
-  /** A done index job whose Tier-1 fill is running, as the job's child records it. */
-  async function runningFillRecord(deps: CodebaseToolDeps): Promise<string> {
-    const { job } = await startIndexJob({ projectRoot: rootPath, analyzer: "cbm", spawn: deps.spawn, drCommand: deps.drCommand, isAlive: () => true });
-    await finishIndexJob(rootPath, job.jobId, { result: META });
-    const now = new Date().toISOString();
-    await recordIndexJobFill(rootPath, job.jobId, {
-      state: "running",
-      startedAt: now,
-      updatedAt: now,
-      finishedAt: null,
-      cards: { done: 120, total: 4071 },
-      cached: 0,
-      sent: 120,
-      failed: 0,
-      skipped: 0,
-      costUsd: 0.132,
-      etaSeconds: 727,
-    });
-    return job.jobId;
-  }
-
-  it("an accepted add that doesn't validate comes back as a needs-attributes card, not staged", async () => {
-    await optIn();
-    // Helpers.format accepted as an API operation: an operation needs its path and method, which a method can't give.
-    const model = new ScriptedModel([
-      SCRIPT[0],
-      ["static String format", { ...stage1("api", 0.9), element_type: choiceAnswer("operation", 0.8) }],
-      SCRIPT[2],
-    ]);
-    const { deps } = setup(model, { defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-    expect(r.tier1.mode).toBe("stage");
-    const format = r.undecided.items.find((c: any) => c.symbol === "Helpers.format");
-    expect(format.kind).toBe("needs-attributes");
-    expect(format.proposed).toMatchObject({ layer: "api", type: "operation" });
-    // Only OwnerService was staged by Tier 1.
-    expect(r.tier1.staged).toBe(1);
-    const changeset = await changesetOf(r.changeset.id);
-    expect(changeset.changes.filter((c) => c.type === "add" && c.origin?.by === "tier1").map((c) => c.elementId)).toEqual([SERVICE_ID]);
-  });
-
-  it("warming, uncached cards within what the run can ask: it asks them itself and stages them; more than that: nothing staged", async () => {
-    await optIn();
-    const model = new ScriptedModel();
-    const { deps } = setup(model, { defaults: HELD_OUT });
-    await runningFillRecord(deps);
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-    expect(r.tier1).toMatchObject({ state: "warming", mode: "stage", sent: 3, staged: 1, hidden: 1 });
-    expect(r.undecided.items.map((c: any) => c.symbol)).toEqual(["Helpers.format"]);
-
-    // A fresh checkout state with more uncached cards than the run could ask: held, nothing staged or hidden.
-    await rm(tier1Paths(rootPath, "cbm").cache, { recursive: true, force: true });
-    await rm(join(rootPath, "documentation-robotics", "changesets"), { recursive: true, force: true });
-    clearModelCache();
-    const held = ok(await createCodebaseExtractHandler({ ...deps, warmingCapacity: 0 })({ rootPath }));
-    expect(held.warming).toBe(true);
-    expect(held.tier1).toMatchObject({ state: "warming", mode: "stage", sent: 0 });
-    expect(held.tier1.staged).toBeUndefined();
-  });
-
-  it("past its share of the deadline: what was answered is staged, the rest escalate as cards", async () => {
-    await optIn();
-    /** Answers OwnerService at once; every other card waits until the run's time is up. */
-    class Partial extends ScriptedModel {
-      override async ask(state: string, questions: Record<string, Question>, options: AskOptions = {}): Promise<AskResult> {
-        if (state.includes("public class OwnerService")) return super.ask(state, questions, options);
-        this.calls.push({ state, stateHash: "", questions, options });
-        await new Promise<void>((_resolve, reject) => {
-          if (options.signal?.aborted) return reject(new DecisionModelError("timeout", "the run's time ran out"));
-          const t = setTimeout(() => reject(new DecisionModelError("timeout", "never answered")), 30_000);
-          options.signal?.addEventListener("abort", () => {
-            clearTimeout(t);
-            reject(new DecisionModelError("timeout", "the run's time ran out"));
-          });
-        });
-        throw new Error("unreachable");
-      }
-    }
-    const { deps } = setup(new Partial(), { budgetMs: 4000, defaults: HELD_OUT });
-    const r = ok(await createCodebaseExtractHandler(deps)({ rootPath }));
-    expect(r.tier1).toMatchObject({ mode: "stage", staged: 1 });
-    expect(r.tier1.hidden ?? 0).toBe(0);
-    expect(r.undecided.items.map((c: any) => [c.symbol, c.tier1.band]).sort()).toEqual([
-      ["Helpers", "escalate"],
-      ["Helpers.format", "escalate"],
-    ]);
-    const changeset = await changesetOf(r.changeset.id);
-    expect(changeset.changes.find((c) => c.elementId === SERVICE_ID)!.origin).toMatchObject({ by: "tier1", confirmed: "auto" });
-  });
-
-  it("with since, only the range's cards are asked, staged and hidden", async () => {
-    await optIn();
-    const model = new ScriptedModel();
-    const { deps } = setup(model, { defaults: HELD_OUT });
-    const sinceDeps: CodebaseToolDeps = {
-      ...deps,
-      codeChanges: async () => ({ base: "abc123", changed: new Set([SERVICE_FILE]), deleted: new Map() }) as any,
-    };
-    const r = ok(await createCodebaseExtractHandler(sinceDeps)({ rootPath, since: "main" }));
-    expect(r.scope).toMatchObject({ since: "main", changedFiles: 1 });
-    expect(r.tier1).toMatchObject({ mode: "stage", cards: 1, staged: 1 });
-    expect(r.tier1.hidden ?? 0).toBe(0);
-    expect(model.calls.every((c) => c.state.includes("public class OwnerService"))).toBe(true);
-    const changeset = await changesetOf(r.changeset.id);
-    expect(changeset.changes.find((c) => c.elementId === SERVICE_ID)!.origin).toMatchObject({ by: "tier1", confirmed: "auto" });
-  });
-
-  it("refuses to stage when the changeset moved while Tier 1 was answering; the rerun stages from the cache", async () => {
-    await optIn();
-    const { deps } = setup(new ScriptedModel(), { defaults: HELD_OUT });
-    const first = ok(await createCodebaseExtractHandler(deps)({ rootPath, tier1: false }));
-    let staged = false;
-    class Interleaved extends ScriptedModel {
-      override async ask(state: string, questions: Record<string, Question>, options: AskOptions = {}): Promise<AskResult> {
-        if (!staged) {
-          staged = true;
-          ok(await modelAddHandler({ rootPath, layer: "application", type: "applicationcomponent", name: "Sneaky", attributes: { type: "internal" } } as any));
-        }
-        return super.ask(state, questions, options);
-      }
-    }
-    const model = new Interleaved();
-    const moved = setup(model, { defaults: HELD_OUT });
-    clearModelCache();
-    const err = fail(await createCodebaseExtractHandler(moved.deps)({ rootPath, changeset: first.changeset.name }));
-    expect(err.error).toContain("changed while Tier 1 was answering");
-    const after = await changesetOf(first.changeset.id);
-    expect(after.changes.some((c) => c.origin?.by === "tier1")).toBe(false);
-    clearModelCache();
-    const calls = model.calls.length;
-    const again = ok(await createCodebaseExtractHandler(moved.deps)({ rootPath, changeset: first.changeset.name }));
-    expect(model.calls.length).toBe(calls);
-    expect(again.tier1).toMatchObject({ mode: "stage", sent: 0, staged: 1 });
   });
 });
