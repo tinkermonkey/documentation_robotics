@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1722
+      applicationfunction: 1726
       applicationinterface: 4
       applicationservice: 116
       dataobject: 13
@@ -284,6 +284,9 @@ changeset_history:
     action: committed
   - name: adopt-reporting-multi-locations-unreferenced
     committed_at: 2026-11-28T15:31:33.084Z
+    action: committed
+  - name: cli010-t3-partial-landing
+    committed_at: 2026-11-28T13:38:24.314Z
     action: committed
 reconciled:
   changeset: extract-723c609..5b32f88
