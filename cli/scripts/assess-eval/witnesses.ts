@@ -8,96 +8,23 @@
  * data/witness-report.md (counts only). Code witnesses and code preconditions are listed for the
  * agent to run against the CBM index; this script does not evaluate them.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { HARNESS_DIR, layerOf, type Catalog } from "./catalog.js";
+import {
+  assign,
+  loadBank,
+  matches,
+  validateBank,
+  type Alt,
+  type Bank,
+  type Direction,
+  type Question,
+  type Witness
+} from "./bank.js";
+import { layerOf, loadCatalog } from "./catalog.js";
 import type { PairRow, TypeRow } from "./ledger-core.js";
 import { indexModel, type El, type Model, type ModelIndex } from "./model.js";
 import { dataDir, num, parseFlags, setup } from "./run.js";
-
-type Direction = "out" | "in";
-interface Alt {
-  direction: Direction;
-  predicate: string;
-  /** A spec node id, a prefix ending in "." (a layer or `layer.type`), or "" for any type. */
-  otherType: string;
-}
-type Witness =
-  | { id: string; kind: "present"; anyType: string[] }
-  | { id: string; kind: "has"; type: string; anyOf: Alt[] }
-  | {
-      id: string;
-      kind: "trace";
-      from: string[];
-      to: string[];
-      via: Array<{ predicate: string; direction: Direction | "both" }>;
-      maxDepth: number;
-    }
-  | { id: string; kind: "code"; cbm: string; compareTo: string[] };
-interface Question {
-  id: string;
-  view: string;
-  question: string;
-  layers: string[];
-  applies?: { anyLayer?: string[]; anyType?: string[]; code?: string };
-  witnesses: Witness[];
-  evidence: string[];
-  answer: string;
-}
-interface Bank {
-  version: string;
-  questions: Question[];
-}
-
-export function loadBank(): Bank {
-  return JSON.parse(
-    readFileSync(path.join(HARNESS_DIR, "questions.json"), "utf8")
-  ) as Bank;
-}
-
-const matches = (type: string, pattern: string): boolean =>
-  pattern === "" ||
-  (pattern.endsWith(".") ? type.startsWith(pattern) : type === pattern);
-
-/** Every type and shape the bank names must exist in the spec. */
-export function validateBank(bank: Bank, catalog: Catalog): string[] {
-  const errors: string[] = [];
-  const types = new Set(catalog.nodeTypes);
-  const known = (t: string, where: string) => {
-    if (t === "" || t.endsWith(".")) {
-      if (!catalog.nodeTypes.some((n) => matches(n, t)))
-        errors.push(`${where}: no type matches ${t}`);
-    } else if (!types.has(t)) errors.push(`${where}: unknown type ${t}`);
-  };
-  for (const q of bank.questions) {
-    for (const w of q.witnesses) {
-      const where = `${q.id}/${w.id}`;
-      if (w.kind === "present") w.anyType.forEach((t) => known(t, where));
-      if (w.kind === "code") w.compareTo.forEach((t) => known(t, where));
-      if (w.kind === "trace")
-        [...w.from, ...w.to].forEach((t) => known(t, where));
-      if (w.kind !== "has") continue;
-      known(w.type, where);
-      for (const a of w.anyOf) {
-        known(a.otherType, where);
-        const ok = catalog.triples.some((t) =>
-          a.direction === "out"
-            ? t.source === w.type &&
-              t.predicate === a.predicate &&
-              matches(t.destination, a.otherType)
-            : t.destination === w.type &&
-              t.predicate === a.predicate &&
-              matches(t.source, a.otherType)
-        );
-        if (!ok)
-          errors.push(
-            `${where}: no catalog triple for ${a.direction === "out" ? `${w.type} ${a.predicate} ${a.otherType || "*"}` : `${a.otherType || "*"} ${a.predicate} ${w.type}`}`
-          );
-      }
-    }
-  }
-  return errors;
-}
 
 interface Edge {
   predicate: string;
@@ -245,29 +172,27 @@ function applies(q: Question, idx: ModelIndex): "yes" | "no" | "code" {
   return code ? "code" : "no";
 }
 
-/** Assign each open ledger row to the question whose layers cover it most narrowly. */
-function assign(bank: Bank, a: string, b: string): string {
-  const fits = (need: string[]) =>
-    bank.questions
-      .filter((q) => need.every((l) => q.layers.includes(l)))
-      .sort((x, y) => x.layers.length - y.layers.length)[0]?.id;
-  return fits([a, b]) ?? fits([a]) ?? fits([b]) ?? "other";
-}
-
 const flags = parseFlags(process.argv.slice(2));
-const { catalog, models } = await setup({ ...flags, "no-code": true });
 const bank = loadBank();
+if (flags.check) {
+  // The bank against the spec alone: no model or code index needed.
+  const errors = validateBank(bank, loadCatalog());
+  if (errors.length) {
+    console.error("questions.json does not match the spec:");
+    for (const e of errors) console.error(`  ${e}`);
+    process.exit(1);
+  }
+  console.log(
+    `questions.json ${bank.version}: ${bank.questions.length} questions, ${bank.questions.reduce((n, q) => n + q.witnesses.length, 0)} witnesses, valid against the spec`
+  );
+  process.exit(0);
+}
+const { catalog, models } = await setup({ ...flags, "no-code": true });
 const errors = validateBank(bank, catalog);
 if (errors.length) {
   console.error(`questions.json does not match spec ${catalog.specVersion}:`);
   for (const e of errors) console.error(`  ${e}`);
   process.exit(1);
-}
-if (flags.check) {
-  console.log(
-    `questions.json ${bank.version}: ${bank.questions.length} questions, ${bank.questions.reduce((n, q) => n + q.witnesses.length, 0)} witnesses, valid against spec ${catalog.specVersion}`
-  );
-  process.exit(0);
 }
 
 const report: string[] = [

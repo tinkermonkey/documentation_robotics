@@ -1,7 +1,8 @@
 # Review question bank
 
-Track B of [SELF_ASSESSMENT_ROADMAP.md](SELF_ASSESSMENT_ROADMAP.md). Version 0.1, curated with the
-maintainer on 2026-11-21. The bank itself is data, in `cli/scripts/assess-eval/questions.json`;
+Track B of [SELF_ASSESSMENT_ROADMAP.md](SELF_ASSESSMENT_ROADMAP.md). Version 0.2 (0.1 was curated with the
+maintainer on 2026-11-21; 0.2 is the fixes from the heimdall pilot, rows B1 to B9 of the roadmap,
+[#1304](https://github.com/tinkermonkey/documentation_robotics/issues/1304)). The bank itself is data, in `cli/scripts/assess-eval/questions.json`;
 `witnesses.ts` checks it against the spec (`--check`) and computes its model witnesses, and the
 agent follows `cli/scripts/assess-eval/RUNBOOK.md`. The JSON is the source of truth for the
 witnesses. This page explains the bank.
@@ -33,7 +34,8 @@ Each one has these parts:
 - **Done when:** every witness has a verdict.
 
 The ledger's empty pairs and open types are not separate questions. Each one is assigned to the
-question that covers its layers, and any left over go to an "other" witness on the closest
+question that covers its layers (a question can pin a pair with `ledgerPairs`, or stay out of the
+narrowest-fit rule with `ledgerFit: false`), and any left over go to an "other" witness on the closest
 question. That way nothing the ledger raises goes unasked, and it can be measured which question
 answered it.
 
@@ -102,15 +104,22 @@ Each question is ordered by the view it serves. "Today's checks" are the 14 in
 
 **Q5. What does each interface expose, what implements it, and who calls it?**
 
-- Applies when: the API layer is present, or CBM has `Route` nodes.
+- Applies when: the API layer is present, CBM has `Route` nodes, or the system is a library with
+  package entry points that export functions or hooks.
 - Witnesses:
   - operations with no `realizes` to an application function (`operation-realized`);
   - operations not composed by a path item (`operation-in-path`);
   - operations that nothing calls: no UX action component that `triggers` it, no navigation element
     it `serves`, no test that `tests` it;
+  - interfaces that expose no service, or that no component provides;
+  - exported functions in the code (CBM `is_exported`) against the services and interfaces modelled;
   - the CBM `Route` count against the operation count.
-- Evidence: routes, handlers, OpenAPI files, client code that calls the API.
-- Answer: operations and path items; `realizes`, `composes`, `triggers`, `serves`.
+- Evidence: routes, handlers, OpenAPI files, client code that calls the API, a library's package
+  entry points (`main`, `exports`, `bin`).
+- Answer: operations and path items; `realizes`, `composes`, `triggers`, `serves`. A library's
+  public API follows ruling S1: one `application.applicationinterface` per entry point, exported
+  functions and hooks as application services assigned to it, exported UI components as
+  `ux.librarycomponent`. `api.operation` stays HTTP-only.
 
 ### Runtime
 
@@ -142,46 +151,58 @@ way.**
   vertical slices, where Q4, Q5 and Q7 are exhaustive per type. The pilot will show whether both
   are needed.
 
-**Q7. Where does each piece of persisted data live? What is its schema, and what reads and writes
-it?**
+**Q7. Where does each piece of data live, persisted or exposed as a public type? What is its
+schema, and what reads and writes it?**
 
 - Applies when: the data-model or data-store layer is present, or CBM has `Table` nodes, ORM models
-  or SQL files.
+  or SQL files, or a library exports types, interfaces or enums.
 - Witnesses:
   - collections with no `maps-to` from a schema (`collection-schema`);
   - collections that nothing `accesses` (`collection-accessed`);
   - collections not composed by a database or namespace (`collection-in-database`);
   - ORM-shaped object schemas with no `maps-to` to a collection;
-  - the data-store layer absent while the code has a store.
+  - the data-store layer absent while the code has a store;
+  - object schemas that no application element `accesses`;
+  - exported types, interfaces and enums in the code against the schemas modelled.
 - Evidence: migrations, ORM models, connection setup, repository or DAO code, file and cache
   stores.
-- Answer: databases, collections and fields; `maps-to`, `accesses`, `composes`.
+- Answer: databases, collections and fields; `maps-to`, `accesses`, `composes`. A public type is a
+  data-model schema that the services using it `access`; it needs no store.
 
-**Q8. What happens asynchronously? Who produces and who consumes each event, message or job?**
+**Q8. What happens asynchronously or on a user action? Who produces and who consumes each event,
+message, job or UI event?**
 
 - Applies when: CBM has `EMITS`, `LISTENS_ON`, `ASYNC_CALLS` or queue and pub-sub library use, or
-  the model has application events or messages.
+  the model has application events or messages or UX action components, or the code has UI event
+  handlers.
 - Witnesses:
   - events nothing raises, or that trigger nothing;
   - messages with no sender or no handler;
-  - async call sites in the code with no event or message.
+  - async call sites in the code with no event or message;
+  - UX action components that `trigger` no function, service or operation and navigate nowhere.
 - Evidence: event buses, queues, websockets, schedulers, cron, workers.
 - Answer: events, messages, processes; `triggers`, `flows-to`, and `realizes` from object schemas.
+  A UI event: the action component `triggers` the function or service that handles it.
 
-**Q9. Where and how does it run, and what does it depend on outside itself?**
+**Q9. Where and how does it run, or for a library how is it packaged and distributed, and what
+does it depend on outside itself?**
 
 - Applies when: always.
 - Witnesses:
   - the technology layer absent or thin while CBM has `Resource`, `Image`, `Chart` or `Process`
     nodes, Dockerfiles or compose files;
   - application components with nothing in technology serving or hosting them;
-  - artifacts that `realizes` no component;
+  - artifacts that `realizes` no component, or that no node, system software or artifact holds (a
+    registry, a CDN, a runtime);
   - outbound `HTTP_CALLS` to external hosts, and major SDKs and frameworks in the manifests, with no
     modelled counterpart (system software or a technology service that `serves` the component,
     or an external node).
-- Evidence: Dockerfiles, compose, k8s, CI workflows, environment variables, package manifests.
+- Evidence: Dockerfiles, compose, k8s, CI workflows, environment variables, package manifests, a
+  published package's manifest (`main`, `exports`, `files`, `publishConfig`), build and bundle
+  configuration, release and publish workflows.
 - Answer: nodes, system software, artifacts, technology services; `serves`, `depends-on`,
-  `realizes`, `composes`.
+  `realizes`, `composes`. A published package is a `technology.artifact` realizing the library's
+  component, held by the registry or CDN it goes to.
 
 ### Cross-cutting
 
@@ -189,7 +210,9 @@ it?**
 which data is sensitive?**
 
 - Applies when: CBM shows authentication code (middleware, decorators, token libraries, session
-  handling), or the security layer or `api.securityscheme` is present.
+  handling), or the security layer or `api.securityscheme` is present, or the system has
+  client-side or supply-chain exposure: untrusted markdown or HTML rendered, external links opened
+  from the app (tabnabbing), a published package or release that could be tampered with.
 - Witnesses: the full layer, by its modelling rules (decision 2), 17 in all. Among them:
   - no security model, no authentication configuration or security scheme;
   - authentication that `authenticates` no actor or `protects` no resource;
@@ -200,20 +223,27 @@ which data is sensitive?**
     countermeasures no policy `mandates`;
   - no data classification, classifications that `governs` nothing.
 - Evidence: middleware, guards, identity-provider configuration, RBAC tables; input validation,
-  rate limits and secrets handling as countermeasures.
-- Answer: the security layer in full. Threats are inferred from what the code defends against.
+  rate limits and secrets handling as countermeasures; markdown and HTML sanitising, `rel=noopener`
+  on external links; release workflows (provenance, signing, pinned dependencies).
+- Answer: the security layer in full. Threats are inferred from what the code defends against, and
+  client-side threats (markdown injection, tabnabbing) and supply-chain threats (a tampered release)
+  count with or without authentication code.
 
 **Q11. What does it record about itself in production, and what watches it?**
 
 - Applies when: CBM shows logging, metrics or tracing libraries or `OTEL_*` variables, or the APM
-  layer is present.
+  layer is present, or the code has dev-mode warnings (`console.warn` behind a development flag or
+  `NODE_ENV` check) or benchmarks.
 - Witnesses:
   - telemetry code with no APM element;
   - signals that `monitors` nothing;
   - components that produce telemetry but have no `resource` that `maps-to` them.
 - Evidence: logger setup, OpenTelemetry configuration, metrics registries, dashboards and alert
   files.
-- Answer: resources, scopes, instruments, log records; `monitors`, `maps-to`, `aggregates`.
+- Answer: resources, scopes, instruments, log records; `monitors`, `maps-to`, `aggregates`. A
+  library with no production telemetry still reports about itself: dev-mode warnings are log
+  records, benchmarks are metric instruments or spans. Where the spec has no home, the verdict is
+  `spec-gap`.
 
 **Q12. What screens and routes are there, and which user flows do they make up?**
 
@@ -246,6 +276,27 @@ not tested?**
   and stagecraft 3,434, almost all sketches with no coverage target. The runbook has the agent work
   by file. The pilot will show whether that is affordable.
 
+### Quality attributes
+
+**Q14. Which quality attributes does the system commit to (performance budgets, accessibility,
+reduced motion, server rendering, browser support), and what checks each one?**
+
+- Applies when: the code shows a performance budget or benchmark, accessibility checks or
+  reduced-motion handling, server rendering, a bundle-size or browser-support limit, or the docs
+  state a quality requirement.
+- Witnesses:
+  - no `motivation.requirement` or `motivation.constraint` at all;
+  - requirements that nothing `satisfies`;
+  - requirements that no test case sketch, coverage model or metric instrument `satisfies` (so
+    nothing checks them).
+- Evidence: performance budgets, benchmarks and bundle-size limits in CI and configuration;
+  accessibility checks and reduced-motion or contrast handling; server-rendering set-up; browserslist;
+  README and docs on browser support, accessibility or performance.
+- Answer: requirements and constraints that the code, tests and instruments `satisfy`. A budget or
+  limit is a constraint. Where the spec has no home for an attribute, the verdict is `spec-gap`.
+- Note: it takes no ledger row by layer fit (`ledgerFit: false`), since its layers overlap every
+  other question's.
+
 ### Coverage
 
 **P0. What significant code does the model not cover?** This is a pre-pass, not a question.
@@ -254,7 +305,7 @@ not tested?**
   the cards extraction would add that the model lacks, grouped by layer.
 - Why it is here: it replaces the residual and frontier finders, which ranked the whole codebase
   and put a removed element's code in the top 100 in 14 of 129 trials.
-- Its card groups become the "added" candidates that Q4 to Q13 work through.
+- Its card groups become the "added" candidates that Q4 to Q14 work through.
 
 ## What is out, and why
 
@@ -265,8 +316,9 @@ not tested?**
   evidence names it.
 - **API document detail** (headers, examples, encodings, media types). Extraction and OpenAPI
   import cover these mechanically. They are not review concerns.
-- **Quality attributes as ATAM scenarios** (performance, availability). The spec has no home for
-  them beyond requirements and constraints, and Q3 covers those.
+- **Quality attributes as ATAM scenarios** (utility trees, stimulus and response). Q14 asks which
+  attributes the system commits to and what checks them, as requirements and constraints, which is
+  all the spec has a home for.
 
 ## Decisions (maintainer, 2026-11-21)
 
@@ -277,7 +329,7 @@ not tested?**
    set-cover curve decides.
 4. **The extraction re-run (P0).** A pre-pass whose cards are worked through under the questions.
 
-Still open: wording, additions and cuts for Q1 to Q13. Revise only between rounds (the roadmap's
+Still open: wording, additions and cuts for Q1 to Q14. Revise only between rounds (the roadmap's
 held-out rule).
 
 ## First witness counts (2026-11-21)
@@ -289,3 +341,19 @@ harness. In brief:
 - Q5 and Q13 flag the most elements;
 - Q1 fires nowhere except stagecraft, which has no product layer;
 - Q8, Q10, Q11 and Q12 depend on a code precondition for at least one model.
+
+## What changed in 0.2
+
+From the heimdall pilot ([#1304](https://github.com/tinkermonkey/documentation_robotics/issues/1304)):
+
+| Row | Change                                                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | Q10 applies to client-side and supply-chain exposure, not only authentication code                                                                                    |
+| B2  | Q11 counts dev-mode warnings and benchmarks                                                                                                                           |
+| B3  | Q5 covers a library's public API, per ruling S1                                                                                                                       |
+| B4  | Q7 covers public types                                                                                                                                                |
+| B5  | Q9 covers packaging and distribution                                                                                                                                  |
+| B6  | New Q14, quality attributes                                                                                                                                           |
+| B7  | Q8 covers UI events                                                                                                                                                   |
+| B8  | The ledger assigns `application ~ data-model` to Q6 (`ledgerPairs`), not Q8                                                                                           |
+| B9  | Runbook: `outside` key, `stale` and `not-fired` verdicts, a close step that does not need the unwired count (`log-check.ts`), log lines written when the work happens |

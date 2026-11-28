@@ -70,6 +70,8 @@ interface LogRow {
   item?: string;
   ledger?: string;
   p0?: string;
+  /** What was noticed outside the bank (verdict `outside`). */
+  outside?: string;
   verdict?: string;
   staged?: string[];
   note?: string;
@@ -415,6 +417,7 @@ const VERDICTS = [
   "not-fired",
   "blind-spot",
   "spec-gap",
+  "stale",
   "unsure",
   "outside",
   "not-applicable"
@@ -1151,7 +1154,7 @@ function main(): void {
     say(`### Verdicts, step ${r.config.key}`);
     say();
     say(
-      "From the log, one count per row. *not-fired* is a witness logged as satisfied (it did not fire); the runbook logs it as `expected-absent`."
+      'From the log, one count per row. *not-fired* is a witness logged as satisfied (it did not fire); the runbook logs it as `not-fired` (bank 0.1 logs had `expected-absent` with "(satisfied)", which is still read as not-fired).'
     );
     say();
     verdictTable(r, say);

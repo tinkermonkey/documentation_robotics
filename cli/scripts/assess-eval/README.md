@@ -19,6 +19,7 @@ bun ledger.ts --models $M        # experiment 1: the ledger and each finder's vo
 bun seeded.ts --models $M        # experiment 3: seeded gaps
 bun label-sheet.ts --models viewer=~/workspace/documentation_robotics_viewer,context-studio=~/workspace/context-studio   # experiment 2: the sheet to fill in
 bun witnesses.ts --models $M     # track B: the question bank's witnesses (--check validates questions.json only)
+bun log-check.ts --model heimdall # track C step A close: the answer log against its witnesses
 bun score.ts --model heimdall --repo ~/workspace/heimdall   # track C: score a model review (RUNBOOK.md step C)
 ```
 
@@ -49,7 +50,9 @@ The code finders need a current index. They do not build one: index the reposito
 | `seeded.ts`      | Experiment 3: trials, scoring and report                                         |
 | `label-sheet.ts` | Experiment 2 sheet (`data/pair-labels.csv`); keeps verdicts already filled in    |
 | `questions.json` | The review question bank (track B), with its witnesses                           |
-| `witnesses.ts`   | Validates the bank against the spec; writes each model's witnesses for the agent |
+| `bank.ts`        | The bank's shape, loading, validation and ledger-row assignment                  |
+| `witnesses.ts`   | Validates the bank against the spec (`--check`); writes each model's witnesses   |
+| `log-check.ts`   | Step A's close: checks an answer log against its witnesses                       |
 | `RUNBOOK.md`     | The model review protocol the agent follows (track C, steps A to C)              |
 | `score.ts`       | Track C: precision, verdicts, spec gaps and tokens per question of a review      |
 
