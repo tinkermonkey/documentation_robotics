@@ -291,7 +291,7 @@ function runModel(loaded: Loaded, background: number): void {
   const baseClaims = loaded.graph ? claimNodes(base, loaded.graph) : null;
   const typeOf = (id: string) => base.elements.get(id)!.type;
   const trials = makeTrials(base, rnd);
-  const finderNames = FINDER_NAMES.filter((f) => baseRun.findings.has(f));
+  const ranFinders = FINDER_NAMES.filter((f) => baseRun.findings.has(f));
 
   for (const trial of trials) {
     const removeEls = new Set(trial.removeEls);
@@ -342,7 +342,7 @@ function runModel(loaded: Loaded, background: number): void {
     );
 
     const fresh = new Map<string, Finding[]>();
-    for (const name of finderNames)
+    for (const name of ranFinders)
       fresh.set(
         name,
         (run.findings.get(name) ?? []).filter(
