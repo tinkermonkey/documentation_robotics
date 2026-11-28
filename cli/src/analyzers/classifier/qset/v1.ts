@@ -110,6 +110,18 @@ export function stage1Questions(spec: SpecCriteria, narrow?: Narrowing): Record<
  * types, restricts the options; otherwise, with `kindNarrow` (always on in dr-qset-1), the kind rule.
  */
 export function stage2Questions(spec: SpecCriteria, layer: string, kind?: string, kindNarrow = false, narrow?: Narrowing): Record<string, Question> {
+  return stage2QuestionsWith(KIND_CANDIDATES, spec, layer, kind, kindNarrow, narrow);
+}
+
+/** {@link stage2Questions} with a question set's own kind lists (dr-qset-3 offers more types than dr-qset-1 and 2). */
+export function stage2QuestionsWith(
+  candidates: Record<string, Record<string, string[]>>,
+  spec: SpecCriteria,
+  layer: string,
+  kind?: string,
+  kindNarrow = false,
+  narrow?: Narrowing
+): Record<string, Question> {
   let criteria = typeCriteria(spec, layer);
   let kindNote = "";
   const allowedHere = narrow?.filter((n) => n.layer === layer);
@@ -120,7 +132,7 @@ export function stage2Questions(spec: SpecCriteria, layer: string, kind?: string
     kindNarrow = false; // the Tier-0 rule is more specific than the kind rule
   }
   if (kindNarrow && kind) {
-    const allowed = KIND_CANDIDATES[layer]?.[kind];
+    const allowed = candidates[layer]?.[kind];
     if (allowed) {
       criteria = Object.fromEntries(Object.entries(criteria).filter(([k]) => k === NONE_OPTION || allowed.includes(k)));
       kindNote = ` The symbol is a ${kind}; only the element types a ${kind} can be are listed.`;

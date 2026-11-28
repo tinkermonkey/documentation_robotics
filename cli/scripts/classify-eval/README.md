@@ -129,6 +129,11 @@ range and the card's neighbour order, is the configuration of the committed `*@c
 runs: rerun it with `--qset dr-qset-1`. The flag only changes what a decision model is sent: the
 `claude-*` baselines always get the `dr-qset-1` state (line range, the card's neighbour order), so
 their runs stay comparable with the committed ones, and they refuse `--qset`.
+`dr-qset-3` is `dr-qset-2` with `message` added to the Class kind list (issue #1148); it is registered
+for the harness but not current, and has no thresholds yet (suggest mode). Its paired run against
+`dr-qset-2` is the next paid step: `--qset dr-qset-3 --tag <tag>`, then `compare.ts`. Free beforehand:
+`bun kind-reach-report.ts` (which gold types each set's kind lists can offer; `DR_EVAL_FILE_CARDS=1` to
+count file cards), see [TIER1_CALIBRATION.md](../../../docs/analyzers/TIER1_CALIBRATION.md) section 16.
 Predictions made since record `spec_version`, the version of the spec the criteria came from.
 
 `--spec-dist <dir>` builds criteria and Tier-0 rules from another compiled spec, to rerun a

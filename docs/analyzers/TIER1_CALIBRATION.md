@@ -1388,6 +1388,48 @@ Both are file cards, so nothing in the scored set moves: 148 of 165 accepted, 20
 80.4% end-to-end type accuracy. With file cards (`DR_EVAL_FILE_CARDS=1`) the held-out type accuracy
 is 74.6% against section 14's 74.7%, since Clef labels both stores a data object.
 
+## 16. dr-qset-3: offering application.message to a class (2026-11-28)
+
+Issue #1148: the kind rule's lists (`KIND_CANDIDATES`, `qset/v1.ts`) predate `application.message`
+(spec 0.13), so Tier 1 could never answer it for a class. `dr-qset-3` is `dr-qset-2` with one
+option added: `message` in the Class list. Nothing else changes (state, stage 1, criteria, the
+other lists), and a Tier-0 rule that names application types still replaces the list. The list is
+what the model is offered with the code in front of it: a candidate on the card, never a rule, and
+nothing is staged, hidden or rejected because of it.
+
+`dr-qset-3` is registered (`--qset dr-qset-3`) but **not current**: `dr-qset-2` is still what Tier 1
+asks. It has no `DEFAULT_THRESHOLDS` record, so it runs in suggest mode. Adopting it needs the paired
+run of section 4 against `dr-qset-2` on the eight corpora and its own fit and held-out records; that
+run is paid and not made yet.
+
+**Replay, free and offline** (`bun kind-reach-report.ts`, no model calls, no new labels): the committed
+cards, facts and gold through Tier 0 and the kind lists, counting gold types a list leaves out on the
+cards the kind rule governs (application-layer gold, no Tier-0 rule deciding it or naming application
+types).
+
+| scope                                    | kind-rule cards | unreachable, dr-qset-2 | unreachable, dr-qset-3 |
+| ---------------------------------------- | --------------- | ---------------------- | ---------------------- |
+| with file cards (`DR_EVAL_FILE_CARDS=1`) | 375             | 21                     | 19                     |
+| scored set (file cards left out)         | 223             | 16                     | 14                     |
+
+The 21 of the issue reproduce exactly with file cards. The two newly reachable cards are eshop's
+`ShipOrderCommand` and `SetStockRejectedOrderStatusCommand` (Class, gold `application.message`).
+Reachable means offered: whether Clef then picks `message` is for the paired run to measure.
+
+- **Module is left alone.** The issue also proposed `message` and `applicationevent` for Module. A
+  Module is a file (section 15) and Tier 1 is never asked about one, so the five gold labels that
+  would reach (four `applicationevent` files, one `applicationprocess`) are outside the scored set
+  and a Module list would be dead text.
+- **Still unreachable, 14 cards**: twelve classes labelled `applicationfunction` (the handler
+  classes of eshop, petclinic `PetValidator`, dr-cli `NodeResponseParser` and `PromptTemplates`), one
+  class labelled `applicationprocess` and one function labelled `applicationcomponent`. Whether a
+  handler class is an application function or a component is a labelling ruling for the maintainer;
+  the list decides it for the model today, and `dr-qset-3` does not change that.
+- The Interface list still offers `dataobject` and `applicationinterface`; nothing reads it while
+  Tier 0's interface rule names its own candidates.
+
+Reports: `data/kind-reach@dr-qset-2+dr-qset-3.md` and `...@with-file-cards.md`.
+
 ## Limits
 
 - **In-sample and fragile.** The thresholds are fitted on three corpora, where fastapi alone decides
