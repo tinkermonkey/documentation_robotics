@@ -1,0 +1,129 @@
+/**
+ * Call-path evidence (#1464): is there a path of calls in the code graph between two code symbols,
+ * through symbols no model element names (an inner closure, a private helper, a dynamic import, a
+ * method on an instance)? Breadth-first over CALLS edges, read one hop at a time with Cypher, a few
+ * hops deep. A path is evidence for the agent to read, never a verdict: an incidental call is a path
+ * too.
+ */
+
+import type { CardGraph } from "./cards/types.js";
+
+/** A code location: the file and the symbol (the function, method or class name) in it. */
+export interface CodeSymbol {
+  file: string;
+  symbol: string;
+}
+
+export interface CallPathOptions {
+  /** The most calls a path may have (default 5). */
+  maxHops?: number;
+  /** The most graph nodes read before giving up (default 300). */
+  maxNodes?: number;
+}
+
+interface NodeRef {
+  qualifiedName: string;
+  file: string;
+  name: string;
+  start: number | null;
+  end: number | null;
+}
+
+const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "''")}'`;
+const asNumber = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+function toRef(row: unknown[]): NodeRef | null {
+  const [qualifiedName, file, name, start, end] = row;
+  if (typeof qualifiedName !== "string" || !qualifiedName) return null;
+  return { qualifiedName, file: typeof file === "string" ? file : "", name: typeof name === "string" ? name : "", start: asNumber(start), end: asNumber(end) };
+}
+
+/** The last part of a symbol written `Class.method` or `Class#method`: CBM names a method by it. */
+function simpleName(symbol: string): string {
+  return symbol.split(/[.#:/]/).filter(Boolean).pop() ?? symbol;
+}
+
+const COLUMNS = "n.qualified_name, n.file_path, n.name, n.start_line, n.end_line";
+
+/**
+ * The symbol's graph nodes: those in its file with its name. A class symbol also stands for what is
+ * declared in it (its methods are found through the line range below).
+ */
+async function nodesOf(graph: CardGraph, at: CodeSymbol): Promise<NodeRef[]> {
+  const rows = await graph.rows(`MATCH (n) WHERE n.file_path = ${quote(at.file)} AND n.name = ${quote(simpleName(at.symbol))} RETURN ${COLUMNS}`);
+  return rows.map(toRef).filter((r): r is NodeRef => !!r);
+}
+
+/** What `node` calls, plus what is declared inside it (closures and local functions, whose calls the graph gives to them). */
+async function reachFrom(graph: CardGraph, node: NodeRef): Promise<NodeRef[]> {
+  const out: NodeRef[] = [];
+  const calls = await graph.rows(
+    `MATCH (a)-[:CALLS]->(n) WHERE a.qualified_name = ${quote(node.qualifiedName)} RETURN ${COLUMNS}`
+  );
+  for (const row of calls) {
+    const ref = toRef(row);
+    if (ref) out.push(ref);
+  }
+  if (node.file && node.start !== null && node.end !== null) {
+    // Compared here, not in the query: the graph's Cypher is a subset.
+    for (const ref of await nodesInFile(graph, node.file)) {
+      if (ref.qualifiedName === node.qualifiedName || ref.start === null || ref.end === null) continue;
+      if (ref.start >= node.start && ref.end <= node.end) out.push(ref);
+    }
+  }
+  return out;
+}
+
+const fileCache = new WeakMap<CardGraph, Map<string, Promise<NodeRef[]>>>();
+
+/** Every node of a file, read once per graph. */
+function nodesInFile(graph: CardGraph, file: string): Promise<NodeRef[]> {
+  let byFile = fileCache.get(graph);
+  if (!byFile) fileCache.set(graph, (byFile = new Map()));
+  let nodes = byFile.get(file);
+  if (!nodes) {
+    nodes = graph.rows(`MATCH (n) WHERE n.file_path = ${quote(file)} RETURN ${COLUMNS}`).then((rows) => rows.map(toRef).filter((r): r is NodeRef => !!r));
+    byFile.set(file, nodes);
+  }
+  return nodes;
+}
+
+const label = (n: NodeRef) => (n.file ? `${n.file}#${n.name}` : n.name);
+
+/**
+ * The shortest call path from `from` to `to`, as `file#symbol` per step, or null when none is found
+ * within the hops and node budget. A path of one step means the symbol reaches itself.
+ */
+export async function findCallPath(graph: CardGraph, from: CodeSymbol, to: CodeSymbol, options: CallPathOptions = {}): Promise<string[] | null> {
+  const maxHops = options.maxHops ?? 5;
+  const maxNodes = options.maxNodes ?? 300;
+  const targets = new Set((await nodesOf(graph, to)).map((n) => n.qualifiedName));
+  const starts = await nodesOf(graph, from);
+  if (targets.size === 0 || starts.length === 0) return null;
+
+  const seen = new Set(starts.map((n) => n.qualifiedName));
+  const parent = new Map<string, NodeRef | null>(starts.map((n) => [n.qualifiedName, null]));
+  const byName = new Map<string, NodeRef>(starts.map((n) => [n.qualifiedName, n]));
+  let frontier = starts;
+  let read = 0;
+  for (let hop = 1; hop <= maxHops && frontier.length > 0; hop++) {
+    const next: NodeRef[] = [];
+    for (const node of frontier) {
+      if (read++ >= maxNodes) return null;
+      for (const ref of await reachFrom(graph, node)) {
+        if (seen.has(ref.qualifiedName)) continue;
+        seen.add(ref.qualifiedName);
+        parent.set(ref.qualifiedName, node);
+        byName.set(ref.qualifiedName, ref);
+        if (targets.has(ref.qualifiedName)) {
+          const path: NodeRef[] = [];
+          for (let cur: NodeRef | null | undefined = ref; cur; cur = parent.get(cur.qualifiedName)) path.unshift(cur);
+          return path.map(label);
+        }
+        next.push(ref);
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}

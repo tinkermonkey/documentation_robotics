@@ -11,6 +11,8 @@ import {
   builtFromSnapshot,
   normalizeName,
   planFromChangeset,
+  applyCallPaths,
+  compactVerifyReport,
   verifyChangeset, narrowVerifyReport,
   type BuiltSide,
   type ObservabilityCheck,
@@ -910,5 +912,55 @@ describe("symbol evidence and source-reference hints (#1429, #1253)", () => {
     );
     const report = verifyChangeset(plan, await asBuilt([addEl(FN, { file: "src/a.ts" }), addEl(SVC)]));
     expect(report.relationships.missing[0].reason).toContain(`${SVC} has no source reference`);
+  });
+});
+
+describe("applyCallPaths (#1464)", () => {
+  const A = "application.applicationfunction.index-first";
+  const B = "application.applicationfunction.settle-index-counts";
+  const C = "application.applicationfunction.unrelated";
+
+  async function run(find: (pairs: unknown[]) => Promise<Array<string[] | null>>) {
+    const plan = planFromChangeset(
+      changeset("plan", [
+        addEl(A, { file: "src/a.ts", symbol: "indexFirst" }),
+        addEl(B, { file: "src/b.ts", symbol: "settle" }),
+        addEl(C, { file: "src/c.ts", symbol: "unrelated" }),
+        addRel(A, "depends-on", B),
+        addRel(A, "depends-on", C),
+      ])
+    );
+    const built = await asBuilt([
+      addEl(A, { file: "src/a.ts", symbol: "indexFirst" }),
+      addEl(B, { file: "src/b.ts", symbol: "settle" }),
+      addEl(C, { file: "src/c.ts", symbol: "unrelated" }),
+    ]);
+    const report = verifyChangeset(plan, built);
+    expect(report.relationships.missing).toHaveLength(2);
+    const moved = await applyCallPaths(report, plan, built, find as never);
+    return { report, moved };
+  }
+
+  it("moves a missing link whose ends the code graph connects into callPathsToCheck, with the path, and reworks the counts", async () => {
+    const { report, moved } = await run(async (pairs) =>
+      (pairs as Array<{ to: { symbol: string } }>).map((p) => (p.to.symbol === "settle" ? ["src/a.ts#indexFirst", "src/a.ts#closure", "src/b.ts#settle"] : null))
+    );
+    expect(moved).toBe(1);
+    expect(report.relationships.missing.map((m) => m.planned.target)).toEqual([C]);
+    expect(report.relationships.callPathsToCheck).toEqual([
+      expect.objectContaining({ planned: { source: A, predicate: "depends-on", target: B }, path: ["src/a.ts#indexFirst", "src/a.ts#closure", "src/b.ts#settle"] }),
+    ]);
+    expect(report.summary.relationships).toMatchObject({ planned: 2, missing: 1, callPathsToCheck: 1 });
+    expect(report.verdictText).toContain("callPathsToCheck");
+    const compact = compactVerifyReport(report as never);
+    expect(compact.callPathsToCheck?.[0]).toContain("src/a.ts#closure");
+    expect(compact.callPathsToCheckNote).toContain("Not missing");
+  });
+
+  it("changes nothing when no path is found", async () => {
+    const { report, moved } = await run(async (pairs) => pairs.map(() => null));
+    expect(moved).toBe(0);
+    expect(report.relationships.missing).toHaveLength(2);
+    expect(report.relationships.callPathsToCheck).toBeUndefined();
   });
 });

@@ -18,6 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   corpora, and `dr-qset-3` has no thresholds yet, so it runs in suggest mode. `bun kind-reach-report.ts` in the
   harness replays the committed gold offline: 2 of the 21 gold labels the kind lists left out become reachable.
 
+### Changed
+
+- **`changeset_verify` shows the call path between the ends of a link the build has no direct link for
+  (#1464):** a planned link whose two ends are matched and name code used to read `missing` when the real
+  call ran through an inner closure, a private helper, a dynamic import or a method on an instance, which
+  extraction gives to a symbol no element names. Verify now asks the code graph (when an analyzer has indexed
+  the code) for a path of up to five calls between the two symbols, reading what is declared inside a symbol
+  as part of it. A link with a path leaves `missing` for the new `callPathsToCheck` list, with the path, and is
+  not counted as missing or as matched: the agent reads the path and decides if it is the relationship the plan
+  means. Without an index or an analyzer, a link stays missing and a note says the paths were not looked for.
+
 ### Fixed
 
 - **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists

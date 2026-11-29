@@ -1,0 +1,76 @@
+import { describe, expect, it } from "bun:test";
+import { findCallPath } from "../../../src/analyzers/call-path.js";
+import type { CardGraph } from "../../../src/analyzers/cards/types.js";
+
+interface N {
+  qn: string;
+  file: string;
+  name: string;
+  start?: number;
+  end?: number;
+}
+
+/** A graph of nodes and CALLS edges that answers the queries call-path.ts asks. */
+function graph(nodes: N[], calls: Array<[string, string]>): CardGraph {
+  const row = (n: N) => [n.qn, n.file, n.name, n.start ?? null, n.end ?? null];
+  const byQn = new Map(nodes.map((n) => [n.qn, n]));
+  return {
+    project: "p",
+    async search() {
+      return [];
+    },
+    async snippet() {
+      return null;
+    },
+    async rows(cypher) {
+      const q = (re: RegExp) => re.exec(cypher)?.slice(1);
+      const named = q(/WHERE n\.file_path = '([^']*)' AND n\.name = '([^']*)'/);
+      if (named) return nodes.filter((n) => n.file === named[0] && n.name === named[1]).map(row);
+      const calls_ = q(/\(a\)-\[:CALLS\]->\(n\) WHERE a\.qualified_name = '([^']*)'/);
+      if (calls_) return calls.filter(([from]) => from === calls_[0]).map(([, to]) => row(byQn.get(to)!));
+      const inFile = q(/WHERE n\.file_path = '([^']*)' RETURN/);
+      if (inFile) return nodes.filter((n) => n.file === inFile[0]).map(row);
+      return [];
+    },
+  };
+}
+
+describe("findCallPath (#1464)", () => {
+  const nodes: N[] = [
+    { qn: "p.h", file: "src/handler.ts", name: "handler", start: 1, end: 20 },
+    { qn: "p.h.run", file: "src/handler.ts", name: "runTool", start: 5, end: 15 },
+    { qn: "p.helper", file: "src/helper.ts", name: "helper", start: 1, end: 9 },
+    { qn: "p.leaf", file: "src/leaf.ts", name: "leaf", start: 1, end: 3 },
+    { qn: "p.other", file: "src/other.ts", name: "other", start: 1, end: 3 },
+  ];
+
+  it("finds a path through a private helper no element names", async () => {
+    const g = graph(nodes, [["p.h", "p.helper"], ["p.helper", "p.leaf"]]);
+    expect(await findCallPath(g, { file: "src/handler.ts", symbol: "handler" }, { file: "src/leaf.ts", symbol: "leaf" })).toEqual([
+      "src/handler.ts#handler",
+      "src/helper.ts#helper",
+      "src/leaf.ts#leaf",
+    ]);
+  });
+
+  it("follows what is declared inside a symbol (a closure whose calls the graph gives to the inner function)", async () => {
+    const g = graph(nodes, [["p.h.run", "p.leaf"]]);
+    expect(await findCallPath(g, { file: "src/handler.ts", symbol: "handler" }, { file: "src/leaf.ts", symbol: "leaf" })).toEqual([
+      "src/handler.ts#handler",
+      "src/handler.ts#runTool",
+      "src/leaf.ts#leaf",
+    ]);
+  });
+
+  it("returns null with no path, an unknown symbol, or a path past the hop limit", async () => {
+    const g = graph(nodes, [["p.h", "p.helper"], ["p.helper", "p.leaf"]]);
+    expect(await findCallPath(g, { file: "src/handler.ts", symbol: "handler" }, { file: "src/other.ts", symbol: "other" })).toBeNull();
+    expect(await findCallPath(g, { file: "src/nope.ts", symbol: "x" }, { file: "src/leaf.ts", symbol: "leaf" })).toBeNull();
+    expect(await findCallPath(g, { file: "src/handler.ts", symbol: "handler" }, { file: "src/leaf.ts", symbol: "leaf" }, { maxHops: 1 })).toBeNull();
+  });
+
+  it("names a method by its last part", async () => {
+    const g = graph([{ qn: "p.m", file: "src/a.ts", name: "plan" }, { qn: "p.t", file: "src/b.ts", name: "t" }], [["p.m", "p.t"]]);
+    expect(await findCallPath(g, { file: "src/a.ts", symbol: "Manager.plan" }, { file: "src/b.ts", symbol: "t" })).toEqual(["src/a.ts#plan", "src/b.ts#t"]);
+  });
+});
