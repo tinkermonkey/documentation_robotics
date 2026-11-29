@@ -157,9 +157,9 @@ async function verify(layers: string[], notIndexed: Map<string, string> = new Ma
   return (await verifyResult(layers, notIndexed, extra)).reports;
 }
 
-async function verifyResult(layers: string[], notIndexed: Map<string, string> = new Map(), extra: Partial<LayerVerifyInput> = {}) {
+async function verifyResult(layers: string[], notIndexed: Map<string, string> = new Map(), extra: Partial<LayerVerifyInput> = {}, graph: CardGraph = fakeGraph()) {
   return verifyLayers({
-    graph: fakeGraph(),
+    graph,
     config: CONFIG,
     analyzer: "cbm",
     sourceRoot: rootPath,
@@ -360,6 +360,49 @@ describe("layer-verify (#1082)", () => {
     expect(testing.tests_to_check_note).toContain("not drift");
     expect(testing.summary.relationships).toEqual({ matched_count: 1, gap_count: 0, drift_count: 0, tests_to_check_count: 1 });
     expect(testing.status_text).toContain("tests_to_check");
+  });
+});
+
+describe("tests links inferred from a test file's name (#1468, #1469)", () => {
+  const OWNER_FILE = "src/owner/Owner.java";
+  const ownerClass: FakeNode = { label: "Class", name: "Owner", qualified_name: `${P}.src.owner.Owner.Owner`, file_path: OWNER_FILE, start_line: 1, end_line: 50 };
+  const sketch = "testing.testcasesketch.owner-tests-test-create";
+  const owner = "application.applicationcomponent.owner";
+
+  async function setup(): Promise<void> {
+    await add("application", "applicationcomponent", "Owner", { type: "internal" }, OWNER_FILE, "Owner");
+    await add("testing", "testcasesketch", "OwnerTests testCreate", { status: "automated" }, TEST_FILE, "OwnerTests.testCreate");
+  }
+  const run = async (extra: Partial<LayerVerifyInput> = {}) => {
+    const result = await verifyResult(["testing"], new Map(), extra, fakeGraph([ownerClass]));
+    return result.reports[0];
+  };
+
+  it("matches a file-name link the model already has instead of calling it model-only drift (#1468)", async () => {
+    await setup();
+    const before = (await run()).relationships!;
+    // Not wired yet: the file-name link is in the code only.
+    expect(before.in_graph_only).toEqual([expect.objectContaining({ source: sketch, predicate: "tests", target: owner, edge: "TEST_FILE_NAME" })]);
+
+    const rel = await relationshipAddHandler({ rootPath, relationships: [{ source: sketch, predicate: "tests", target: owner }] } as any);
+    expect(rel.isError).toBeFalsy();
+    const after = (await run()).relationships!;
+    expect(after.matched).toEqual([expect.objectContaining({ source: sketch, predicate: "tests", target: owner, edge: "TEST_FILE_NAME" })]);
+    expect(after.in_graph_only).toEqual([]);
+    expect(after.tests_to_check).toEqual([]);
+  });
+
+  it("lists an inferred link an accepted gap says is absent under accepted_gaps, with the gap's reason (#1469)", async () => {
+    await setup();
+    const reason = "the case drives the owner form, it does not test Owner";
+    // The projection carries a gap on the element as `acceptedGaps`.
+    const model = await modelGraph();
+    model.getElement(sketch)!.acceptedGaps = [
+      { direction: "outgoing", predicate: "tests", other_spec_node_id: "application.applicationcomponent", reason, decided_by: "agent", decided_at: new Date().toISOString(), changeset: "c1" },
+    ];
+    const rels = (await run({ model })).relationships!;
+    expect(rels.in_graph_only).toEqual([]);
+    expect(rels.accepted_gaps).toEqual([expect.objectContaining({ source: sketch, target: owner, reason })]);
   });
 });
 

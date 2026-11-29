@@ -249,6 +249,8 @@ function formatLayersMarkdown(lines: string[], report: VerifyReport): void {
       if (r.tests_to_check.length && layer.tests_to_check_note) lines.push(escapeMarkdown(layer.tests_to_check_note), "");
       for (const rel of r.tests_to_check) lines.push(`- ${escapeMarkdown(`${rel.source} ${rel.predicate} ${rel.target}`)} (to check${rel.reason ? `: ${escapeMarkdown(rel.reason)}` : ""})`);
       if (r.tests_to_check.length) lines.push("");
+      for (const rel of r.accepted_gaps ?? []) lines.push(`- ${escapeMarkdown(`${rel.source} ${rel.predicate} ${rel.target}`)} (accepted gap: ${escapeMarkdown(rel.reason ?? "no reason recorded")})`);
+      if (r.accepted_gaps?.length) lines.push("");
     }
   }
   if (report.layers_not_verified?.length) {
@@ -532,6 +534,7 @@ function formatLayersText(lines: string[], report: VerifyReport): void {
       lines.push(`tests relationships: matched ${r.matched.length}, in code only ${r.in_graph_only.length}, to check ${r.tests_to_check.length}`);
       if (r.tests_to_check.length && layer.tests_to_check_note) lines.push(`  ${layer.tests_to_check_note}`);
       for (const rel of r.tests_to_check) lines.push(`  ${rel.source} ${rel.predicate} ${rel.target} (to check${rel.reason ? `: ${rel.reason}` : ""})`);
+      for (const rel of r.accepted_gaps ?? []) lines.push(`  ${rel.source} ${rel.predicate} ${rel.target} (accepted gap: ${rel.reason ?? "no reason recorded"})`);
     }
     lines.push("");
   }

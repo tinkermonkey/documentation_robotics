@@ -1703,6 +1703,12 @@ export function testedStem(file: string): string | null {
 export interface PlanRelationshipsOptions {
   /** Also list the relationships the model already has (codebase_verify matches them). */
   includePresent?: boolean;
+  /**
+   * Also match a file-name `tests` link the model already has (codebase_verify; codebase_extract
+   * proposes the link only while it is absent, so counting one it already wired would change what
+   * it reports as already present, #1468).
+   */
+  matchInferredPresent?: boolean;
 }
 
 /**
@@ -1983,7 +1989,11 @@ export function planRelationships(
   // test case that already tests something (by a call, or in the model: someone wired it) is left.
   const tested = new Set(found.filter((r) => r.relationship.predicate === "tests").map((r) => r.sourceId));
   // (Optional call: a graph stand-in that holds no relationships has no list of them.)
-  for (const r of existing.relationships?.() ?? []) if (r.predicate === "tests" && r.status !== "deleted") tested.add(r.source);
+  // Wired in the model already: proposing the file-name link for it would stage a second, but
+  // verify (includePresent) still has to see the model's own copy of the inferred link, or it
+  // reads as drift (#1468).
+  const wiredInModel = new Set<string>();
+  for (const r of existing.relationships?.() ?? []) if (r.predicate === "tests" && r.status !== "deleted") wiredInModel.add(r.source);
   const filesByStem = new Map<string, Set<string>>();
   for (const file of new Set([...declaredIn.keys(), ...sourcedIn.keys()])) {
     if (TEST_PATH.test(file)) continue;
@@ -1999,6 +2009,8 @@ export function planRelationships(
     const element = id ? elements.get(id) : undefined;
     const file = s.card.file_path;
     if (!id || !file || element?.layer !== "testing" || element.type !== "testcasesketch" || tested.has(id)) continue;
+    const modelWired = wiredInModel.has(id);
+    if (modelWired && !options.matchInferredPresent) continue;
     const stem = testedStem(file);
     const all = stem ? [...(filesByStem.get(toKebabCase(stem)) ?? [])] : [];
     // Prefer the file in the test's own package; a name match in another package alone is only a
@@ -2013,6 +2025,10 @@ export function planRelationships(
     const owner = named.length === 1 ? fileOwner(named[0]) : undefined;
     const target = owner ? elements.get(owner) : undefined;
     const triple = target ? `testing.testcasesketch.tests.${target.layer}.${target.type}` : "";
+    // A case the model wired already is only matched, never proposed: its inferred link counts when
+    // the model holds exactly that link.
+    // Wired elsewhere in the model, and not to this owner: someone decided, nothing to match or propose.
+    if (modelWired && !(owner && existing.getRelationship(id, "tests", owner))) continue;
     if (owner && target && hasTriple(triple)) {
       found.push({
         sourceId: id,

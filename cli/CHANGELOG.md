@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists
+  one an accepted gap says is absent (#1469):** a test case wired to the element its file is named after (the
+  link extraction proposes from the file name) used to turn from "in the code only" into "to check" the moment
+  it was added, because extraction skips a case that is already wired and verify had nothing to match it
+  against. It is now `matched` (edge `TEST_FILE_NAME`). An inferred link that an `accepted_gaps` entry on the
+  test case covers (outgoing, `tests`, the target's type) is listed under the testing layer's
+  `relationships.accepted_gaps` with the gap's reason, who decided it and in which changeset, and is no longer
+  one of the in-code-only differences. The decision stays the agent's, and it stays visible.
+
 - **The plugin's `dr-architect` can index, extract and verify (#1462):** the subagent `/dr-plan`'s verify step
   starts could not stage an as-built changeset, because `codebase_index`, `codebase_extract` and
   `codebase_verify` were not in its tools. The plugin copy now lists them. The source list is also DrBot's
