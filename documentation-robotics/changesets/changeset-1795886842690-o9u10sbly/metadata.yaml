@@ -2,8 +2,8 @@ id: changeset-1795886842690-o9u10sbly
 name: cli010-s1-rerun-budget
 description: "#1423: a codebase_extract re-run into a large changeset narrows (forAdded, files, fewer layers) and a run past its budget says how far it got and the exact call to continue."
 created: 2026-11-28T17:27:22.735Z
-modified: 2026-11-29T10:21:54.510Z
-status: staged
+modified: 2026-11-29T11:24:12.593Z
+status: committed
 baseSnapshot: v2:sha256:61104d712d256fad819b3d3fecd18492fde5eec7de5cabbc1dfceec37f2905fa
 origin:
   kind: plan
