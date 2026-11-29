@@ -7,8 +7,8 @@ description: |-
 
   **Done when:** scan time and cache hits are logged per scan; response shapes unchanged; numbers measured in the PR.
 created: 2026-11-28T17:31:32.396Z
-modified: 2026-11-28T17:31:39.428Z
-status: staged
+modified: 2026-11-29T10:48:59.841Z
+status: committed
 baseSnapshot: v2:sha256:61104d712d256fad819b3d3fecd18492fde5eec7de5cabbc1dfceec37f2905fa
 origin:
   kind: plan

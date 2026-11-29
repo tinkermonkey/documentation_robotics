@@ -29432,3 +29432,20 @@ application.applicationfunction.is-agent-decision:
     created_at: 2026-11-28T14:29:57.076Z
     updated_at: 2026-11-28T14:29:57.076Z
     version: 1
+application.applicationfunction.metadata-status-counts:
+  id: 4c00e939-b9ea-44bb-a2cf-ed0ca9f5ade3
+  path: application.applicationfunction.metadata-status-counts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: metadataStatusCounts
+  description: Process-wide counts of changeset status lookups served from the mtime cache and of metadata.yaml files read; a caller diffs two snapshots to cost one scan.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: metadataStatusCounts
+  metadata:
+    created_at: 2026-11-28T17:31:35.689Z
+    updated_at: 2026-11-28T17:31:35.689Z
+    version: 1
