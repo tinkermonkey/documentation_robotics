@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A card's default type says where it came from (`hintFrom`):** a card no rule covers carries the analyzer's
+  default type for its CBM label as `hint`; it now also carries `hintFrom: label-default:<Label>`, so no card shows
+  a type with no source. It is a starting point to check, not a rule's suggestion: bulk acceptance does not take it.
 - **Question set `dr-qset-3` also offers `application.applicationfunction` for a class (Context Studio proposal
   6bf85a7b):** a class that wraps one handler entry point is the function, so a class card lists both; the
   decision is the agent's. dr-qset-3 had not been run, so its list changed in place.
