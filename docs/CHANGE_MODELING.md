@@ -822,7 +822,11 @@ reference is not staged and says so. Relationships work the same way: the edge m
 CBM edge, call sites and resolution confidence, and `acceptLinks` stages the ones the agent accepts
 (origin `{by: agent, suggestedBy: edge:<CBM edge>}`). `changeset_verify` lists a planned link or
 deletion that extraction suggested and nobody decided under `suggestedToCheck`, not as missing or
-not done.
+not done. A planned link with no direct link in the build, whose two ends are matched and name code, is
+looked up in the code graph too (when an analyzer has indexed the code): if a path of up to five calls
+joins the two symbols (through an inner closure, a private helper, a dynamic import or a method on an
+instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.
+The agent reads the path and decides whether it is the relationship the plan means.
 
 A run creates and activates a changeset only when it stages something. One that stages nothing
 creates nothing, so no empty changeset is left to sit in `project_status` as the next thing to
