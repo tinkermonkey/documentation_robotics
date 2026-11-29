@@ -1,7 +1,7 @@
 /**
  * Apply a labelling-policy revision to a corpus's gold labels, keeping the previous set.
  *
- *   bun gold-revise.ts --corpus fastapi [--revision handlers|declared-shape|store] [--dry-run]
+ *   bun gold-revise.ts --corpus fastapi [--revision handlers|declared-shape|store|handler-class] [--dry-run]
  *
  * Revision "handlers" (the default; maintainer decision, 2026-11-03): the gold labels filed both a CBM Route
  * node and the function or method that handles it as api.operation, which would put two
@@ -65,6 +65,22 @@
  * are left. The candidates were found by structure (a store library import, or a store class) in
  * all eight corpora, not from a model's answers; only the viewer has cards the clause changes. The
  * previous labels are written to gold@pre-store.jsonl (once).
+ *
+ * Revision "handler-class" (maintainer ruling, 2026-11-29, Context Studio proposal 6bf85a7b): a class
+ * whose only job is to handle one event, message or request, through a single entry point that a
+ * bus or framework invokes, is the application.applicationfunction itself, and a class with several
+ * entry points, state, or that other parts depend on by name stays an application.applicationcomponent.
+ * The revision is the list in data/gold-revision@handler-class.json:
+ *   - handler-method: the `Handle` method of such a handler class, labelled application.applicationfunction,
+ *     is part of the class's function (the spec has no function-composes-function edge), so it is
+ *     not an element (`none`).
+ *   - handler-class: a helper class labelled application.applicationfunction that has several entry
+ *     points or is called by name from another class (NodeResponseParser, PromptTemplates), not a
+ *     handler a bus or framework invokes, is an application.applicationcomponent.
+ * Its `kept` list names the classes left as functions: the nine eshop handler classes, and
+ * PetValidator, a framework-invoked validator (a judgement call, noted there). The list was drawn up by
+ * reading the cards, so it is labelling policy and not evidence. The previous labels are written to
+ * gold@pre-handler-class.jsonl (once).
  */
 import path from "node:path";
 import { existsSync, readFileSync } from "node:fs";
@@ -82,7 +98,7 @@ interface ShapeChange {
   name: string;
   from: string;
   to: string;
-  clause: "declared-shape" | "record" | "service-contract" | "message" | "store-state";
+  clause: "declared-shape" | "record" | "service-contract" | "message" | "store-state" | "handler-method" | "handler-class";
   note?: string;
 }
 
@@ -92,19 +108,23 @@ const SHAPE_WHY: Record<ShapeChange["clause"], string> = {
   record: "a class that only declares fields is a data-model object schema; a data object is a class with logic of its own over its state.]",
   "service-contract": "a language-level interface that declares the operations a service offers is the application service, not an application interface.]",
   message: "a type sent to a receiver expected to act on it is an application message.]",
+  "handler-method": "a handler class is one application function, so its single Handle method is part of that function and not an element of its own.]",
+  "handler-class": "a class with several entry points, or one that other classes call by name, is an application component; only a class that wraps one handler entry point a bus or framework invokes is the function itself.]",
   "store-state": "a state container whose actions only manage its own state is an application data object; one whose actions call services or do I/O is an application component.]",
 };
 const STORE_NOTE = " [Revised 2026-11-18, gold-revise.ts 'store': ";
+const HANDLER_NOTE = " [Revised 2026-11-29, gold-revise.ts 'handler-class': ";
 
 /** The list-driven revisions and the note each changed label gets. */
 const LIST_REVISIONS: Record<string, { note: string }> = {
   "declared-shape": { note: SHAPE_NOTE },
   store: { note: STORE_NOTE },
+  "handler-class": { note: HANDLER_NOTE },
 };
 
 const labelOf = (g: Gold): string => (g.layer === "none" ? "none" : `${g.layer}.${g.element_type}`);
 
-/** Apply a list-driven revision ("declared-shape" or "store") to one corpus's gold. */
+/** Apply a list-driven revision ("declared-shape", "store" or "handler-class") to one corpus's gold. */
 function reviseFromList(corpus: string, revision: string, dryRun: boolean): void {
   const dir = corpusDir(corpus);
   const note = LIST_REVISIONS[revision].note;
@@ -123,6 +143,8 @@ function reviseFromList(corpus: string, revision: string, dryRun: boolean): void
     if (labelOf(g) !== c.from) throw new Error(`${corpus} ${c.name} (${c.card_id}): gold is ${labelOf(g)}, the revision expects ${c.from}`);
     const [layer, element_type] = c.to.split(".");
     changed.push(`${c.label} ${c.name}: ${c.from} -> ${c.to} (${c.clause})`);
+    // "none" is not an element: no element type, and the label is not a valid type
+    if (c.to === "none") return { ...g, layer: "none", element_type: null, element_type_valid: false, rationale: g.rationale + note + SHAPE_WHY[c.clause] };
     return { ...g, layer, element_type, element_type_valid: true, rationale: g.rationale + note + SHAPE_WHY[c.clause] };
   });
   const missing = [...changes.keys()].filter((id) => !seen.has(id));
@@ -140,7 +162,7 @@ function main() {
   const corpus = flagStr(flags, "corpus");
   const revision = flagStr(flags, "revision", "handlers");
   if (!corpus || !revision || (revision !== "handlers" && !LIST_REVISIONS[revision])) {
-    console.error("Usage: bun gold-revise.ts --corpus <name> [--revision handlers|declared-shape|store] [--dry-run]");
+    console.error("Usage: bun gold-revise.ts --corpus <name> [--revision handlers|declared-shape|store|handler-class] [--dry-run]");
     process.exit(2);
   }
   if (LIST_REVISIONS[revision]) return reviseFromList(corpus, revision, !!flags["dry-run"]);

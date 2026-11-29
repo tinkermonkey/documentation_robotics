@@ -1,9 +1,10 @@
 /**
  * Question set dr-qset-3: dr-qset-2 with a wider kind list, so a class can be offered
- * `application.message`. Issue #1148.
+ * `application.message` (issue #1148) and `application.applicationfunction` (Context Studio proposal
+ * 6bf85a7b, 2026-11-29).
  *
- * What differs from dr-qset-2 is one option in one list, for the type question on a card the kind
- * rule governs (no Tier-0 rule names application types): Class adds `message`.
+ * What differs from dr-qset-2 is two options in one list, for the type question on a card the kind
+ * rule governs (no Tier-0 rule names application types): Class adds `message` and `applicationfunction`.
  *
  * The issue also proposed `message` and `applicationevent` for Module. CBM labels a source file a
  * Module, and a file is never a candidate element (maintainer ruling, 2026-11-18): extraction builds
@@ -13,8 +14,11 @@
  * Everything else (the state, stage 1, the criteria, the concerns, the other lists) is dr-qset-2's.
  * The lists are candidates on the card, listed for the model to weigh with the code in front of it:
  * `message` is offered, never chosen for it, and no symbol is staged, hidden or rejected because of
- * what a list holds. Whether a handler class is an application function or a component is a
- * labelling ruling the issue leaves open, so `applicationfunction` is not added to Class here.
+ * what a list holds. A class that wraps one handler entry point is the application function and a
+ * class with several entry points, state, or that other parts depend on by name is a component
+ * (the proposal's ruling), so a class is offered both, and the decision is the agent's: the card's
+ * `Defines N methods` line (harness `--facts`) is the evidence for how many entry points it has, never a
+ * rule that picks the type. dr-qset-3 has not been run yet, so the list changed here, not in a new set.
  *
  * Not the question set Tier 1 asks yet: dr-qset-2 stays current until a paired run against it on
  * the labelled corpora has been made (TIER1_CALIBRATION.md section 4 is the precedent), and
@@ -31,11 +35,11 @@ export { STATE_OPTIONS };
 
 export const QSET_ID: string = "dr-qset-3";
 
-/** dr-qset-2's kind lists plus `message` for Class. */
+/** dr-qset-2's kind lists plus `message` and `applicationfunction` for Class. */
 export const KIND_CANDIDATES: Record<string, Record<string, string[]>> = {
   application: {
     ...KIND_CANDIDATES_V2.application,
-    Class: [...KIND_CANDIDATES_V2.application.Class, "message"],
+    Class: [...KIND_CANDIDATES_V2.application.Class, "message", "applicationfunction"],
   },
 };
 

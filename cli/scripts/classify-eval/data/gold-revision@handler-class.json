@@ -1,0 +1,158 @@
+{
+  "revision": "handler-class",
+  "date": "2026-11-29",
+  "changes": [
+    {
+      "corpus": "eshop",
+      "card_id": "63d3dd892ac9",
+      "label": "Method",
+      "name": "Handle",
+      "file": "src/WebApp/Services/OrderStatus/IntegrationEvents/EventHandling/OrderStatusChangedToAwaitingValidationIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "to": "none",
+      "clause": "handler-method"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "07217b7725e5",
+      "label": "Method",
+      "name": "Handle",
+      "file": "src/WebApp/Services/OrderStatus/IntegrationEvents/EventHandling/OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "to": "none",
+      "clause": "handler-method"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "c62760851997",
+      "label": "Method",
+      "name": "Handle",
+      "file": "src/Ordering.API/Application/DomainEventHandlers/ValidateOrAddBuyerAggregateWhenOrderStartedDomainEventHandler.cs",
+      "from": "application.applicationfunction",
+      "to": "none",
+      "clause": "handler-method"
+    },
+    {
+      "corpus": "dr-cli",
+      "card_id": "4f68b3d90c79",
+      "label": "Class",
+      "name": "NodeResponseParser",
+      "file": "src/audit/nodes/ai/parser.ts",
+      "from": "application.applicationfunction",
+      "to": "application.applicationcomponent",
+      "clause": "handler-class"
+    },
+    {
+      "corpus": "dr-cli",
+      "card_id": "316810f2ec18",
+      "label": "Class",
+      "name": "PromptTemplates",
+      "file": "src/audit/relationships/ai/prompts.ts",
+      "from": "application.applicationfunction",
+      "to": "application.applicationcomponent",
+      "clause": "handler-class"
+    }
+  ],
+  "kept": [
+    {
+      "corpus": "eshop",
+      "card_id": "3f8cf04a2ad4",
+      "label": "Class",
+      "name": "OrderStatusChangedToPaidDomainEventHandler",
+      "file": "src/Ordering.API/Application/DomainEventHandlers/OrderStatusChangedToPaidDomainEventHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "3725dccac635",
+      "label": "Class",
+      "name": "OrderStartedIntegrationEventHandler",
+      "file": "src/Basket.API/IntegrationEvents/EventHandling/OrderStartedIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "e4e5a909ce46",
+      "label": "Class",
+      "name": "OrderStatusChangedToPaidIntegrationEventHandler",
+      "file": "src/Webhooks.API/IntegrationEvents/OrderStatusChangedToPaidIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "81867a821c5b",
+      "label": "Class",
+      "name": "ProductPriceChangedIntegrationEventHandler",
+      "file": "src/Webhooks.API/IntegrationEvents/ProductPriceChangedIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "217be4feff5b",
+      "label": "Class",
+      "name": "OrderStatusChangedToShippedIntegrationEventHandler",
+      "file": "src/WebApp/Services/OrderStatus/IntegrationEvents/EventHandling/OrderStatusChangedToShippedIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "dbeac7fda9b5",
+      "label": "Class",
+      "name": "CreateOrderIdentifiedCommandHandler",
+      "file": "src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "a0034a62493a",
+      "label": "Class",
+      "name": "OrderPaymentSucceededIntegrationEventHandler",
+      "file": "src/Ordering.API/Application/IntegrationEvents/EventHandling/OrderPaymentSucceededIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "cc1e6b4e0c91",
+      "label": "Class",
+      "name": "SetStockRejectedOrderStatusCommandHandler",
+      "file": "src/Ordering.API/Application/Commands/SetStockRejectedOrderStatusCommandHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "eshop",
+      "card_id": "13bf36c882ae",
+      "label": "Class",
+      "name": "OrderStatusChangedToAwaitingValidationIntegrationEventHandler",
+      "file": "src/Catalog.API/IntegrationEvents/EventHandling/OrderStatusChangedToAwaitingValidationIntegrationEventHandler.cs",
+      "from": "application.applicationfunction",
+      "clause": "single-entry-handler",
+      "note": "one entry point (Handle) for one event or command, invoked by the bus or mediator: the class is the function"
+    },
+    {
+      "corpus": "petclinic",
+      "card_id": "12e1dc87178c",
+      "label": "Class",
+      "name": "PetValidator",
+      "file": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java",
+      "from": "application.applicationfunction",
+      "clause": "framework-invoked",
+      "note": "a Spring Validator the binder invokes for one request kind (validate; supports is the interface's type guard): a single entry point a framework invokes. A judgement call: the controller also names it directly"
+    }
+  ]
+}
