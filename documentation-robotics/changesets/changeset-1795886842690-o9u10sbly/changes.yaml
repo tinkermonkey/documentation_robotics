@@ -1,0 +1,280 @@
+- type: update
+  elementId: data-model.objectschema.codebase-extract-args
+  layerName: data-model
+  before:
+    id: d6ebf990-090c-47c1-9174-5b6309e2c283
+    path: data-model.objectschema.codebase-extract-args
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: CodebaseExtractArgs
+    description: "codebase_extract's arguments. autoIndex (default true): index first when the index is missing or stale; false refuses as before (#1347)."
+    attributes: &a1
+      type: object
+    source_reference: &a2
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract.ts
+          symbol: CodebaseExtractArgs
+    metadata: &a3
+      created_at: 2026-11-20T15:05:47.923Z
+      updated_at: 2026-11-20T15:05:47.923Z
+      version: 1
+  after:
+    id: d6ebf990-090c-47c1-9174-5b6309e2c283
+    path: data-model.objectschema.codebase-extract-args
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: CodebaseExtractArgs
+    description: "codebase_extract's arguments. A re-run into an extraction changeset may narrow inside the run's range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run's since and layers."
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-11-28T17:27:27.880Z
+  sequenceNumber: 0
+- type: update
+  elementId: application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  before:
+    id: 775456fc-9e8f-43d5-a9cb-b8c14671ebbc
+    path: application.applicationservice.create-codebase-extract-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: createCodebaseExtractHandler
+    description: "codebase_extract. Before judging the index it indexes first (indexFirst) when the code is not indexed, the index is stale or holds no code, or a run is in flight, within its time budget, and reports it as index.indexedFirst (what it did, why, seconds); when the run outlasts the wait it says so and how to wait. autoIndex: false keeps the old refusal (#1347)."
+    attributes: &a4
+      serviceType: synchronous
+    source_reference: &a5
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract.ts
+          symbol: createCodebaseExtractHandler
+    metadata: &a6
+      created_at: 2026-11-20T15:05:59.974Z
+      updated_at: 2026-11-20T15:05:59.974Z
+      version: 1
+  after:
+    id: 775456fc-9e8f-43d5-a9cb-b8c14671ebbc
+    path: application.applicationservice.create-codebase-extract-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: createCodebaseExtractHandler
+    description: codebase_extract. A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls.
+    attributes: *a4
+    source_reference: *a5
+    metadata: *a6
+  timestamp: 2026-11-28T17:27:28.993Z
+  sequenceNumber: 1
+- type: add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-2b3a2c62
+  layerName: testing
+  after:
+    id: 3bde150e-8bd4-43c0-8f8d-9aee1009c663
+    path: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-2b3a2c62
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > takes fewer layers than the run had, keeps the run's own layers and cards, and counts what it did not read"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-extract.test.ts
+          symbol: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > takes fewer layers than the run had, keeps the run's own layers and cards, and counts what it did not read"
+    metadata:
+      created_at: 2026-11-28T17:28:57.041Z
+      updated_at: 2026-11-28T17:28:57.041Z
+      version: 1
+  timestamp: 2026-11-28T17:28:57.136Z
+  sequenceNumber: 2
+- type: add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f69f8e9d
+  layerName: testing
+  after:
+    id: 8456a587-944b-4a79-85bc-8da48ae696c7
+    path: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f69f8e9d
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > still refuses layers the run did not have"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-extract.test.ts
+          symbol: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > still refuses layers the run did not have"
+    metadata:
+      created_at: 2026-11-28T17:28:57.044Z
+      updated_at: 2026-11-28T17:28:57.044Z
+      version: 1
+  timestamp: 2026-11-28T17:28:57.136Z
+  sequenceNumber: 3
+- type: add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-a55d78e8
+  layerName: testing
+  after:
+    id: deb94f6b-330c-44c4-adae-b62638ba98e5
+    path: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-a55d78e8
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > narrows to files, and leaves the cards outside them in the record"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-extract.test.ts
+          symbol: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > narrows to files, and leaves the cards outside them in the record"
+    metadata:
+      created_at: 2026-11-28T17:28:57.044Z
+      updated_at: 2026-11-28T17:28:57.044Z
+      version: 1
+  timestamp: 2026-11-28T17:28:57.136Z
+  sequenceNumber: 4
+- type: add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-57f5de07
+  layerName: testing
+  after:
+    id: 7185ed59-b14e-4a9c-9642-7fc9f9673a13
+    path: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-57f5de07
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > forAdded reads only the files of elements the agent added, and says so when there are none"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-extract.test.ts
+          symbol: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > forAdded reads only the files of elements the agent added, and says so when there are none"
+    metadata:
+      created_at: 2026-11-28T17:28:57.044Z
+      updated_at: 2026-11-28T17:28:57.044Z
+      version: 1
+  timestamp: 2026-11-28T17:28:57.136Z
+  sequenceNumber: 5
+- type: add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-e29ac963
+  layerName: testing
+  after:
+    id: ab1b1a09-db60-4e20-9ea5-8763553ab8b2
+    path: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-e29ac963
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > files and forAdded are refused when there is no run to narrow"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-extract.test.ts
+          symbol: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > files and forAdded are refused when there is no run to narrow"
+    metadata:
+      created_at: 2026-11-28T17:28:57.044Z
+      updated_at: 2026-11-28T17:28:57.044Z
+      version: 1
+  timestamp: 2026-11-28T17:28:57.136Z
+  sequenceNumber: 6
+- type: add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b
+  layerName: testing
+  after:
+    id: 4b2888c4-4868-4d93-add5-68235d92bdaf
+    path: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > a run past its budget says how far it got, with true totals, the exact calls, and that nothing was staged"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-extract.test.ts
+          symbol: "codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423) > a run past its budget says how far it got, with true totals, the exact calls, and that nothing was staged"
+    metadata:
+      created_at: 2026-11-28T17:28:57.044Z
+      updated_at: 2026-11-28T17:28:57.044Z
+      version: 1
+  timestamp: 2026-11-28T17:28:57.136Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-2b3a2c62::tests::application.applicationservice.create-codebase-extract-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-2b3a2c62
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-11-28T17:29:04.148Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f69f8e9d::tests::application.applicationservice.create-codebase-extract-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f69f8e9d
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-11-28T17:29:04.148Z
+  sequenceNumber: 9
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-a55d78e8::tests::application.applicationservice.create-codebase-extract-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-a55d78e8
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-11-28T17:29:04.148Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-57f5de07::tests::application.applicationservice.create-codebase-extract-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-57f5de07
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-11-28T17:29:04.148Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-e29ac963::tests::application.applicationservice.create-codebase-extract-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-e29ac963
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-11-28T17:29:04.148Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b::tests::application.applicationservice.create-codebase-extract-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-11-28T17:29:04.148Z
+  sequenceNumber: 13
