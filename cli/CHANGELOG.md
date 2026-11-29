@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`changeset_verify` reports `confidence` beside the verdict, and the verdict is deprecated (#1492):** the
+  report names how far its evidence goes (`high`, `medium`, `low`, with the reasons: probable matches, items
+  extraction can't see, items listed to check, a warning). `verdict` and `verdictText` still come, flagged by
+  `verdictDeprecated`, and will be removed; the agent reads the lists and decides. `dr changeset verify` prints
+  the confidence and marks the verdict deprecated.
 - **`changeset_verify` can read a landed plan against the code as it is now (#1465):** `against: {code: true}`
   reads the plan against the code graph, with no as-built changeset. A plan that has landed had no way to be
   verified, because extraction stages only what differs from the model and the plan's elements are in the model.

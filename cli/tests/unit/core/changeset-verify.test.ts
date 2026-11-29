@@ -13,6 +13,7 @@ import {
   normalizeName,
   planFromChangeset,
   applyCallPaths,
+  confidenceOf,
   compactVerifyReport,
   verifyChangeset, narrowVerifyReport,
   type BuiltSide,
@@ -1011,5 +1012,26 @@ describe("verifyAgainstCode (#1465)", () => {
       paths: async (pairs) => pairs.map((p) => [`${p.from.file}#${p.from.symbol}`, `${p.to.file}#${p.to.symbol}`]),
     });
     expect(report.summary.relationships).toMatchObject({ direct: 2, throughCalls: 0 });
+  });
+});
+
+describe("confidenceOf", () => {
+  const counts = (over: Record<string, number> = {}) => ({ unverifiable: 0, probable: 0, ...over });
+  const summary = (e = {}, r = {}) => ({ elements: counts(e), relationships: counts(r) }) as never;
+
+  it("is high when nothing is left for the agent to confirm", () => {
+    expect(confidenceOf({ summary: summary() })).toEqual({ level: "high", because: [] });
+  });
+
+  it("is medium, and says why, with probable matches and items to check", () => {
+    const c = confidenceOf({ summary: summary({ probable: 2 }, { unverifiable: 1, callPathsToCheck: 3 }) });
+    expect(c.level).toBe("medium");
+    expect(c.because).toHaveLength(3);
+  });
+
+  it("is low when the report carries a warning", () => {
+    const c = confidenceOf({ summary: summary(), warning: "code index is stale" });
+    expect(c.level).toBe("low");
+    expect(c.because[0]).toContain("stale");
   });
 });

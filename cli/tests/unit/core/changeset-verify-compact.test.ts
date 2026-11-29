@@ -266,7 +266,10 @@ describe("compactVerifyReport", () => {
   });
 
   it("returns the report unchanged with detail: full", () => {
-    expect(compactVerifyReport(report, { detail: "full" })).toBe(report);
+    const full = compactVerifyReport(report, { detail: "full" }) as typeof report & { confidence: unknown; verdictDeprecated: string };
+    expect(full).toMatchObject({ ...report });
+    expect(full.confidence).toBeDefined();
+    expect(full.verdictDeprecated).toContain("deprecated");
   });
 
   it("returns only the named sections, narrowed by layers or ids", () => {
