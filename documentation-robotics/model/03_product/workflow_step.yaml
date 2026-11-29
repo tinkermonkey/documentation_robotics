@@ -78,22 +78,6 @@ product.workflowstep.bootstrap-a-model-from-the-code-ask-the-agent-to-model-the-
     created_at: 2026-11-09T22:04:41.006Z
     updated_at: 2026-11-09T22:04:41.006Z
     version: 1
-product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide:
-  id: 90a64bac-9795-4d67-9c8c-3437b0b54b45
-  path: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
-  spec_node_id: product.workflowstep
-  type: workflowstep
-  layer_id: product
-  name: "Bootstrap a model from the code: Agent reads the cards and decides"
-  description: Waits while the agent reads the code behind the cards and decides each suggestion (accepting in bulk where it judges that right)
-  attributes:
-    sequence: 2
-    action: Waits while the agent extracts
-    outcome: A bootstrap changeset with the symbols the rules classified
-  metadata:
-    created_at: 2026-11-09T22:04:41.173Z
-    updated_at: 2026-11-09T22:04:41.173Z
-    version: 1
 product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest:
   id: 2e2fa2e2-d83e-4acf-a751-2cf0d88dbada
   path: product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
@@ -830,4 +814,20 @@ product.workflowstep.move-to-user-level-dr-stop-the-old-viewers:
   metadata:
     created_at: 2026-11-21T17:21:59.655Z
     updated_at: 2026-11-21T17:21:59.655Z
+    version: 1
+product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides:
+  id: 1182d83b-8ab2-4d15-85c1-a92305c074c7
+  path: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  spec_node_id: product.workflowstep
+  type: workflowstep
+  layer_id: product
+  name: "Bootstrap a model from the code: Agent reads the cards and decides"
+  description: Waits while the agent reads the code behind the cards and decides each suggestion (accepting in bulk where it judges that right)
+  attributes:
+    sequence: 2
+    action: Waits while the agent extracts
+    outcome: A bootstrap changeset of what the agent decided from the cards
+  metadata:
+    created_at: 2026-11-29T12:23:28.565Z
+    updated_at: 2026-11-29T12:23:28.565Z
     version: 1

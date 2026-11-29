@@ -9,8 +9,8 @@ description: |-
 
   **Done when:** `npm test` passes in isolation, twice.
 created: 2026-11-29T12:23:23.010Z
-modified: 2026-11-29T12:23:35.456Z
-status: staged
+modified: 2026-11-29T13:07:54.009Z
+status: committed
 baseSnapshot: v2:sha256:0f1eaa02598301b5b02d65aa55938c40efcca93b42d5e3c75d69feccbc37e287
 origin:
   kind: plan
