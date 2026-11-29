@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-11-29T10:21:53.450Z
+# Last updated: 2026-11-29T10:48:59.664Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -74911,4 +74911,9 @@
   predicate: satisfies
   layer: product
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.list-projects
+  target: application.applicationfunction.metadata-status-counts
+  predicate: depends-on
+  layer: application
   category: structural

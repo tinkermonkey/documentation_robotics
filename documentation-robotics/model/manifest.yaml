@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.9.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-11-29T10:21:54.513Z
+updated: 2026-11-29T10:48:59.842Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1736
+      applicationfunction: 1737
       applicationinterface: 4
       applicationservice: 117
       dataobject: 13
@@ -302,6 +302,9 @@ changeset_history:
     action: committed
   - name: cli010-d1-agent-text
     committed_at: 2026-11-29T10:21:54.506Z
+    action: committed
+  - name: cli010-x1-farm-scan-logging
+    committed_at: 2026-11-29T10:48:59.841Z
     action: committed
 reconciled:
   changeset: extract-723c609..5b32f88

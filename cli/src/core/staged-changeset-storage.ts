@@ -132,7 +132,13 @@ const statusCache = new Map<string, { mtimeMs: number; size: number; status: str
 /** The cache is cleared past this many entries (folders removed since are never looked up again). */
 const STATUS_CACHE_MAX = 20_000;
 
-async function cachedMetadataStatus(metadataPath: string): Promise<string | null> {
+/** Counts of status lookups answered from the cache and of metadata.yaml files read, for one caller's scan (#1436). */
+export interface StatusCounts {
+  hits: number;
+  reads: number;
+}
+
+async function cachedMetadataStatus(metadataPath: string, counts?: StatusCounts): Promise<string | null> {
   let stamp: { mtimeMs: number; size: number };
   try {
     stamp = await stat(metadataPath);
@@ -141,7 +147,11 @@ async function cachedMetadataStatus(metadataPath: string): Promise<string | null
     return null;
   }
   const cached = statusCache.get(metadataPath);
-  if (cached && cached.mtimeMs === stamp.mtimeMs && cached.size === stamp.size) return cached.status;
+  if (cached && cached.mtimeMs === stamp.mtimeMs && cached.size === stamp.size) {
+    if (counts) counts.hits++;
+    return cached.status;
+  }
+  if (counts) counts.reads++;
   let status: string | null;
   try {
     status = readMetadataStatus(await readFile(metadataPath, "utf-8"));
@@ -418,7 +428,7 @@ export class StagedChangesetStorage {
    * which can run to megabytes. A status is kept (process-wide) until the file's mtime or size
    * changes. What a farm listing counts staged changesets with (#1436).
    */
-  async listStatuses(): Promise<ChangesetStatusEntry[]> {
+  async listStatuses(counts?: StatusCounts): Promise<ChangesetStatusEntry[]> {
     let entries;
     try {
       entries = await readdir(this.changesetsDir, { withFileTypes: true });
@@ -430,7 +440,7 @@ export class StagedChangesetStorage {
       if (!entry.isDirectory()) continue;
       statuses.push({
         id: entry.name,
-        status: await cachedMetadataStatus(path.join(this.changesetsDir, entry.name, "metadata.yaml")),
+        status: await cachedMetadataStatus(path.join(this.changesetsDir, entry.name, "metadata.yaml"), counts),
       });
     }
     return statuses;

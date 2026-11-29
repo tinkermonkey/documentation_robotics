@@ -22,6 +22,7 @@ import {
   userFarmFile,
   type CheckoutRemovedEvent,
   type FarmLocation,
+  type ScanStats,
 } from "../../../src/core/project-registry.js";
 
 const GIT_ENV = {
@@ -356,6 +357,29 @@ describe("resolving checkouts", () => {
     // Once it is done, the next listing scans again.
     expect(await registry.listProjects()).not.toBe(first);
     expect(await registry.listProject("nope")).toBeNull();
+  });
+
+  it("tells a scan listener what it cost, counting only that scan's lookups (#1436)", async () => {
+    const tmp = await scratch();
+    const { registry } = await folderFarm(tmp);
+    const repo = await createRepo(path.join(tmp, "stats"));
+    await registry.registerProject(repo);
+    const dir = path.join(repo, "documentation-robotics", "changesets", "s1");
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, "metadata.yaml"), "id: s1\nname: s1\nstatus: staged\n");
+    const scans: ScanStats[] = [];
+    registry.onScan((s) => scans.push(s));
+
+    await registry.listProjects();
+    await Promise.all([registry.listProjects(), registry.listProjects()]); // share one scan: one line
+    await writeFile(path.join(dir, "metadata.yaml"), "id: s1\nname: s1\nstatus: committed, longer\n");
+    await registry.listProjects();
+
+    expect(scans.map((s) => [s.projects, s.metadataRead, s.statusCacheHits])).toEqual([
+      [1, 1, 0],
+      [1, 0, 1],
+      [1, 1, 0],
+    ]);
   });
 
   it("flags a project whose repository folder is gone, with the call that removes it (#1438)", async () => {

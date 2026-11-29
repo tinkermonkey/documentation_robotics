@@ -619,7 +619,14 @@ export class VisualizationServer {
     // A commit run in this process (the viewer's Apply, an MCP or DrBot changeset_commit) reports
     // its progress on a process-wide channel; its checkout's subscribers hear it (issue 1361).
     const stopProgressListener = subscribeCommitProgress((progress) => this.broadcastCommitProgress(progress));
+    const stopScanListener = central.registry.onScan((scan) =>
+      console.log(
+        `[Farm] listed ${scan.projects} projects in ${scan.ms} ms (changeset statuses: ${scan.statusCacheHits} cached, ${scan.metadataRead} read)` +
+          (scan.error ? `; failed: ${scan.error}` : "")
+      )
+    );
     const stopListening = () => {
+      stopScanListener();
       stopRemovedListener();
       stopProgressListener();
     };

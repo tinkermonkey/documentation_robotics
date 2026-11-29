@@ -1,0 +1,20 @@
+id: changeset-1795887092356-vyzm359iq
+name: cli010-x1-farm-scan-logging
+description: |-
+  Close #1436's server half: a farm listing records what it cost (time, changeset statuses cached vs read) and the server logs it, so a slow page load can be diagnosed from the log.
+
+  **In scope:** `application.applicationfunction.list-projects` (records `lastScan`), `ScanStats`, `metadataStatusCounts`, `VisualizationServer.farmProjects` log line.
+
+  **Done when:** scan time and cache hits are logged per scan; response shapes unchanged; numbers measured in the PR.
+created: 2026-11-28T17:31:32.396Z
+modified: 2026-11-29T10:48:59.841Z
+status: committed
+baseSnapshot: v2:sha256:61104d712d256fad819b3d3fecd18492fde5eec7de5cabbc1dfceec37f2905fa
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 2
+  modifications: 0
+  deletions: 0
+lastSequence: 1
