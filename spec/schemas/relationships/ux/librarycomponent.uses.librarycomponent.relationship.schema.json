@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Librarycomponent uses Librarycomponent",
+  "description": "The library component depends on another that it does not own as a part, such as a tooltip built on a shared positioned-card component. Use composes when the other component is rendered as part of this one's own content, and specializes when it is a variant of the other.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "ux.librarycomponent.uses.ux.librarycomponent"
+    },
+    "source_spec_node_id": {
+      "const": "ux.librarycomponent"
+    },
+    "source_layer": {
+      "const": "ux"
+    },
+    "destination_spec_node_id": {
+      "const": "ux.librarycomponent"
+    },
+    "destination_layer": {
+      "const": "ux"
+    },
+    "predicate": {
+      "const": "uses"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "DR's catalog already allows application.applicationcomponent uses application.applicationcomponent, and ux.librarycomponent composes and specializes ux.librarycomponent.",
+    "Documentation Robotics viewer retype (2026-11-29): 17 library-component-to-library-component dependencies had no triple."
+  ]
+}

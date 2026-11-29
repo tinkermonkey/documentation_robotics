@@ -1783,6 +1783,38 @@
         "Process documentation or BPMN models show process tasks performed via the service, and the service's API is called from the system that executes those tasks."
       ]
     },
+    "application.applicationservice.serves.ux.librarycomponent": {
+      "id": "application.applicationservice.serves.ux.librarycomponent",
+      "source_spec_node_id": "application.applicationservice",
+      "source_layer": "application",
+      "destination_spec_node_id": "ux.librarycomponent",
+      "destination_layer": "ux",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The service provides the data or behaviour the library component shows or acts on, such as the service a tooltip, card or lane list reads its content from. Use serves ux.view when the consumer is a whole screen, and the component's depends-on systemsoftware for a library or framework it is built on.",
+      "evidence": [
+        "DR's catalog already allows application.applicationservice serves ux.view and technology.technologyservice serves ux.librarycomponent.",
+        "Documentation Robotics viewer retype (2026-11-29): 57 relationships of this shape had no triple after its React components moved to ux."
+      ]
+    },
+    "application.applicationservice.serves.ux.subview": {
+      "id": "application.applicationservice.serves.ux.subview",
+      "source_spec_node_id": "application.applicationservice",
+      "source_layer": "application",
+      "destination_spec_node_id": "ux.subview",
+      "destination_layer": "ux",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The service provides the data or behaviour the sub-view shows, such as the service an inspector section or a panel loads its records from. Use serves ux.view when the consumer is the whole screen the sub-view belongs to, and a data config's binds-to when the sub-view's data binding is itself modelled.",
+      "evidence": [
+        "DR's catalog already allows application.applicationservice serves ux.view.",
+        "Documentation Robotics viewer retype (2026-11-29): 15 relationships of this shape had no triple after its panels and inspector sections became sub-views."
+      ]
+    },
     "application.applicationservice.serves.ux.view": {
       "id": "application.applicationservice.serves.ux.view",
       "source_spec_node_id": "application.applicationservice",

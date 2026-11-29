@@ -7,6 +7,19 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Added
+
+- **Five relationship types for UI components modelled in the ux layer** (Context Studio proposals
+  4caa31c2 and c735a1a9, from moving the viewer's React components out of the application layer). The
+  catalog goes from 1,018 relationship types to 1,023. Nothing is renamed or removed and nothing
+  becomes required, so every existing model stays valid.
+  - `application.applicationservice` serves `ux.librarycomponent` and serves `ux.subview`: the service
+    provides the data or behaviour the component or sub-view shows, as it already could for a `ux.view`.
+  - `ux.view` composes `ux.librarycomponent` and `ux.subview` composes `ux.librarycomponent`: the view
+    or sub-view renders the component as part of its surface, without a component instance per call site.
+  - `ux.librarycomponent` uses `ux.librarycomponent`: a component depends on another it does not own as
+    a part.
+
 ### Changed
 
 - **A class that wraps one handler entry point is an `application.applicationfunction`** (Context Studio
