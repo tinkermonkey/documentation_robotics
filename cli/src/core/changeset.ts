@@ -50,6 +50,34 @@ export interface ChangeOrigin {
 }
 
 /**
+ * Whether an origin is the agent's own decision (#1492, the founding rule): `agent`, or Tier 1's
+ * answer the agent accepted (`acceptTier1` writes `confirmed: agent`). A Tier-0 rule, the node or
+ * edge mapping, or a Tier-1 answer nobody confirmed only suggests, so it is never a reason to stage.
+ */
+export function isAgentDecided(origin: ChangeOrigin | undefined): boolean {
+  if (!origin) return false;
+  return origin.by === "agent" || (origin.by === "tier1" && origin.confirmed === "agent");
+}
+
+/**
+ * The guard at codebase_extract's staging write: every element add, relationship add and delete it
+ * stages must carry an agent decision as its origin. Throws, naming the change, when one does not, so
+ * a code path that stages from a rule or a model without the agent fails here, not silently. Updates
+ * carry no origin (they edit an element the model or the agent already has) and are not checked.
+ */
+export function assertAgentDecided(changes: ReadonlyArray<{ type: string; elementId: string; origin?: ChangeOrigin }>): void {
+  for (const c of changes) {
+    if (c.type === "update") continue;
+    if (!isAgentDecided(c.origin)) {
+      const by = c.origin ? `origin ${originLabel(c.origin)}` : "no origin";
+      throw new Error(
+        `Refusing to stage ${c.type} ${c.elementId} with ${by}: extraction stages only what the agent decided (origin agent, or a Tier-1 answer it accepted). Rules and models suggest; the agent decides.`
+      );
+    }
+  }
+}
+
+/**
  * An origin in one short line, for the changeset views (`changeset_show`'s summary,
  * `changeset_brief`, `dr changeset staged`): `tier0 node-mapping:Route`, `agent`, or
  * `tier1 clef p=0.82/0.71` (the chosen layer's and type's probabilities, `-` for a type not asked),

@@ -38,6 +38,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The extraction guard (0.11.0, #1492 follow-up):** `codebase_extract` refuses, at the staging write, any element
+  add, relationship add or delete whose origin is not the agent's decision (`origin.by: agent`, or a Tier-1 answer
+  the agent accepted with `acceptTier1`); a code path that stages from a rule or a model without the agent now
+  fails there. A guard test (`tests/unit/mcp/extraction-guard.test.ts`) runs every shape of extraction with no
+  decision and checks that nothing is staged, rejected, hidden or recorded. A `tier1.json` with `"mode": "stage"`
+  or `"hide"` (written by an older CLI) now loads as `suggest` with a notice instead of being refused. Every run
+  lists every project rule the agent kept under `interpret.keptRules`, including one that decided nothing this
+  run (`decidedNothing`), so the agent re-checks it against the code.
+
 - **Everything an agent reads now says the founding rule (#1463, #1492):** extraction is a head start whose
   rules and models only suggest, and the agent reads the code and the diff, decides every suggestion (in bulk
   where it judges that right) and fills what extraction couldn't see. Verify means the as-built record accounts

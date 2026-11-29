@@ -104,7 +104,7 @@ import {
 } from "../../analyzers/extraction-plan.js";
 import { relationshipNotInDeclaredSpec, typeNotInDeclaredSpec } from "../../core/declared-spec.js";
 import { getCliBundledSpecVersion } from "../../utils/spec-version.js";
-import { Changeset, type ChangeOrigin, type StagedChange } from "../../core/changeset.js";
+import { assertAgentDecided, Changeset, type ChangeOrigin, type StagedChange } from "../../core/changeset.js";
 import { ChangesetGraph, changesetRevisionToken } from "../../core/changeset-graph.js";
 import { splitByAcceptedGaps } from "../../core/accepted-gaps-verify.js";
 import { normalizeNodeType } from "../../generated/node-types.js";
@@ -1661,8 +1661,15 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
     },
     ...(keptRules.length
       ? {
-          keptRules: keptRules.map((r) => ({ rule: r.rule, as: r.as, staged: r.staged, notElements: r.notElements })),
-          keptRulesNote: "These rules are your own earlier decisions, applied again this run. Re-check what each decided (list: \"ruleDecided\", rule: <name>) still matches the code.",
+          keptRules: keptRules.map((r) => ({
+            rule: r.rule,
+            as: r.as,
+            staged: r.staged,
+            notElements: r.notElements,
+            ...(r.updated ? { updated: r.updated } : {}),
+            ...(r.staged + r.notElements + (r.updated ?? 0) === 0 ? { decidedNothing: true } : {}),
+          })),
+          keptRulesNote: "These rules are your own earlier decisions, applied again this run. Re-check what each decided (list: \"ruleDecided\", rule: <name>) still matches the code; a rule that decided nothing may no longer match it.",
         }
       : {}),
     start: [
@@ -4865,6 +4872,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             created = true;
           }
           try {
+            // The founding rule at the write: nothing is staged without the agent's decision (#1492).
+            assertAgentDecided(batch);
             await manager.stageMany(changeset.id!, batch, rewrites);
           } catch (error) {
             // A changeset this run made and couldn't fill is not left behind.
@@ -5136,7 +5145,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const message = baseMessage && !hasWork ? `${baseMessage}${outsideNote}` : baseMessage;
         const interpret = interpretBlock(
           undecided,
-          ruleReports.filter((r) => fileRules.some((f) => f.rule.name === r.rule) && (r.staged || (r.updated ?? 0) || r.notElements)),
+          // Every rule the agent kept, including one that decided nothing this run: it may no longer match the code.
+          ruleReports.filter((r) => fileRules.some((f) => f.rule.name === r.rule)),
           undecided.length,
           plan.suggestedUpdates.length
         );
