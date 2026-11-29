@@ -300,6 +300,17 @@ export interface MissingRelationship {
   candidates?: VerifyRelationship[];
 }
 
+/**
+ * A planned relationship the build has no direct link for, whose ends are both matched and have a
+ * call path between their code symbols that no element names (an inner closure, a private helper,
+ * a dynamic import, a method on an instance) (#1464). Evidence for the agent, not a verdict: the
+ * path is shown so the agent can read it and decide whether the link is real.
+ */
+export interface CallPathRelationship extends MissingRelationship {
+  /** The call path found, from the planned source's symbol to the planned target's (`file#symbol`). */
+  path: string[];
+}
+
 /** A planned relationship extraction can't produce: an end it can't see, or no code edge maps to it. */
 export interface UnverifiableRelationship {
   planned: VerifyRelationship;
@@ -331,6 +342,8 @@ export interface CategoryCounts {
   testsToCheck?: number;
   /** Planned changes extraction only suggested and the agent hasn't decided (#1492): for the agent to check, counted in none of the other categories. */
   suggestedToCheck?: number;
+  /** Relationships only: planned links with a call path between their ends but no direct link in the build (#1464), counted in none of the other categories. */
+  callPathsToCheck?: number;
   /**
    * Of `unverifiable`, the planned elements a code file may register by name: missing unless it
    * does. Present only when there are some; the verdict text leads with them.
@@ -611,6 +624,8 @@ export interface VerifyReport {
     testsToCheck?: MissingRelationship[];
     /** Planned links the build doesn't show that extraction suggested and the agent hasn't accepted or rejected (#1492). Absent when none. */
     suggestedToCheck?: MissingRelationship[];
+    /** Planned links the build doesn't show directly whose ends the code graph connects through calls (#1464), each with the path. Absent when none. */
+    callPathsToCheck?: CallPathRelationship[];
   };
   /** Whether extraction's blind spots were taken into account, and where the as-built side came from. */
   extraction?: VerifyExtraction;
@@ -760,6 +775,7 @@ export const VERIFY_SECTIONS = [
   "unverifiable",
   "testsToCheck",
   "suggestedToCheck",
+  "callPathsToCheck",
   "unplanned",
   "deletionsNotDone",
   "sourceReferences",
@@ -854,6 +870,13 @@ export const SUGGESTED_TO_CHECK_NOTE =
   "not missing, not 'not done', and not accepted away. Read the code. If the plan is right, accept the suggestion (codebase_extract acceptLinks or acceptDeletes, with the as-built changeset's own arguments); " +
   "if the code doesn't have it, the plan or the build is what to fix.";
 
+/** What checking a planned link with a call path between its ends means (#1464). */
+export const CALL_PATHS_TO_CHECK_NOTE =
+  "callPathsToCheck lists planned links the build has no direct link for, whose ends the code graph connects through calls " +
+  "(an inner closure, a private helper, a dynamic import, a method on an instance), with the path found. Not missing, and not matched: " +
+  "read the path in the code and decide whether it is the relationship the plan means. If it is, nothing is wrong with the build; " +
+  "if it is only an incidental call, the link is what to fix.";
+
 export interface CompactVerifyReport extends VerifyHeader {
   detail: "compact";
   warning?: string;
@@ -873,6 +896,9 @@ export interface CompactVerifyReport extends VerifyHeader {
   /** Planned links and deletions extraction suggested and nobody has decided, for the agent to check (suggestedToCheckNote says how). Absent when none. */
   suggestedToCheck?: string[];
   suggestedToCheckNote?: string;
+  /** Planned links whose ends the code graph connects through calls, with the path (callPathsToCheckNote says how to read it). Absent when none. */
+  callPathsToCheck?: string[];
+  callPathsToCheckNote?: string;
   unplanned: CompactUnplanned;
   sourceReferences?: CompactSourceReferences;
   extraction?: CompactExtraction;
@@ -923,6 +949,8 @@ export interface VerifySectionsReport extends VerifyHeader {
   testsToCheck?: { note: string; relationships: MissingRelationship[] };
   /** Planned links and deletions extraction suggested and nobody has decided (see SUGGESTED_TO_CHECK_NOTE). */
   suggestedToCheck?: { note: string; relationships: MissingRelationship[]; deletions: DeletionNotDone[] };
+  /** Planned links with a call path between their ends (see CALL_PATHS_TO_CHECK_NOTE). */
+  callPathsToCheck?: { note: string; relationships: CallPathRelationship[] };
   unplanned?: Pair<UnplannedElement, UnplannedRelationship>;
   deletionsNotDone?: Pair<DeletionNotDone, RelationshipDeletionNotDone>;
   sourceReferences?: SourceReferenceGaps;
@@ -1089,6 +1117,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
     deletionsNotDone: r.deletionsNotDone.filter((d) => keepRel(d.planned, d.built)),
     ...(r.testsToCheck ? { testsToCheck: r.testsToCheck.filter((m) => keepRel(m.planned)) } : {}),
     ...(r.suggestedToCheck ? { suggestedToCheck: r.suggestedToCheck.filter((m) => keepRel(m.planned)) } : {}),
+    ...(r.callPathsToCheck ? { callPathsToCheck: r.callPathsToCheck.filter((m) => keepRel(m.planned)) } : {}),
   };
   // Every planned change is in exactly one of these lists.
   const plannedIn = (s: { matched: unknown[]; divergent: unknown[]; missing: unknown[]; unverifiable: unknown[]; deletionsNotDone: unknown[] }) =>
@@ -1096,7 +1125,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
   // Planned changes the agent is left to check are in none of them (tests links, suggested links and deletions).
   const planned = {
     elements: plannedIn(elements) + (elements.deletionsToCheck?.length ?? 0),
-    relationships: plannedIn(relationships) + (relationships.testsToCheck?.length ?? 0) + (relationships.suggestedToCheck?.length ?? 0),
+    relationships: plannedIn(relationships) + (relationships.testsToCheck?.length ?? 0) + (relationships.suggestedToCheck?.length ?? 0) + (relationships.callPathsToCheck?.length ?? 0),
   };
   const summary = {
     elements: {
@@ -1107,6 +1136,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
       ...countCategories(planned.relationships, relationships),
       ...(relationships.testsToCheck?.length ? { testsToCheck: relationships.testsToCheck.length } : {}),
       ...(relationships.suggestedToCheck?.length ? { suggestedToCheck: relationships.suggestedToCheck.length } : {}),
+      ...(relationships.callPathsToCheck?.length ? { callPathsToCheck: relationships.callPathsToCheck.length } : {}),
     },
   };
   const registered = elements.unverifiable.filter((u) => u.registeredByName).length;
@@ -1364,6 +1394,17 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
           suggestedToCheckNote: SUGGESTED_TO_CHECK_NOTE,
         }
       : {}),
+    ...(report.relationships.callPathsToCheck?.length
+      ? {
+          callPathsToCheck: cappedList(
+            report.relationships.callPathsToCheck.map((m) => `${relLine(m.planned)}: ${m.reason}`),
+            "callPathsToCheck",
+            counts,
+            pager
+          ),
+          callPathsToCheckNote: CALL_PATHS_TO_CHECK_NOTE,
+        }
+      : {}),
     unplanned,
     ...(sourceReferences ? { sourceReferences } : {}),
     ...(report.extraction ? { extraction: compactExtraction(report.extraction) } : {}),
@@ -1397,6 +1438,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     (unverifiable.some((line) => line.includes(" more)")) || missing.some((line) => line.includes(" more]"))
       ? `A line that groups several items shows its first ${IDS_PER_LINE} ids (sections: ["unverifiable"] or ["missing"] lists every one). `
       : "") +
+    (report.relationships.callPathsToCheck?.length ? 'sections: ["callPathsToCheck"] lists the planned links with a call path between their ends, with each path. ' : "") +
     (report.relationships.testsToCheck?.length ? 'sections: ["testsToCheck"] lists the planned tests links to check, with the note on what checking means. ' : "") +
     `Pass detail: "full" for the whole report, or sections: [...] for only some sections, in full (${VERIFY_SECTIONS.join(", ")}).`;
   return out;
@@ -1482,6 +1524,15 @@ export function verifySections(
             (r.suggestedToCheck ?? []).filter((m) => keepRel(m.planned))
           ),
           deletions: (e.deletionsToCheck ?? []).filter((d) => keep(d.planned, d.built)),
+        };
+        break;
+      case "callPathsToCheck":
+        out.callPathsToCheck = {
+          note: CALL_PATHS_TO_CHECK_NOTE,
+          relationships: pager.list(
+            "callPathsToCheck",
+            (r.callPathsToCheck ?? []).filter((m) => keepRel(m.planned))
+          ),
         };
         break;
       case "unplanned":
@@ -2350,6 +2401,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     ...countCategories(plan.relationships.length, report.relationships),
     ...(report.relationships.testsToCheck?.length ? { testsToCheck: report.relationships.testsToCheck.length } : {}),
     ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
+    ...(report.relationships.callPathsToCheck?.length ? { callPathsToCheck: report.relationships.callPathsToCheck.length } : {}),
   };
   const baseElements = report.elements.unverifiable.filter((u) => u.reason === ALREADY_IN_BASE_REASON).length;
   if (baseElements > 0 || alreadyInBaseRelationships > 0) {
@@ -2359,6 +2411,59 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   report.verdict = verdict;
   report.verdictText = text;
   return report;
+}
+
+/** The source location an element names (its first with a symbol), for a call-path search. */
+function codeSymbolOf(element: VerifyElement | undefined): { file: string; symbol: string } | null {
+  const location = element?.sourceReference?.locations?.find((l) => l.file && l.symbol);
+  return location ? { file: location.file, symbol: location.symbol! } : null;
+}
+
+/** Finds, for each pair of code symbols, a path of calls between them, or null (the analyzer's `callPaths`). */
+export type CallPathFinder = (pairs: Array<{ from: { file: string; symbol: string }; to: { file: string; symbol: string } }>) => Promise<Array<string[] | null>>;
+
+/**
+ * A planned link the build has no direct link for, whose ends are both matched to elements that name
+ * code, may still be real: the code reaches one end from the other through symbols no element names
+ * (#1464). Each such link leaves `missing` for `callPathsToCheck`, with the path, and the summary and
+ * verdict are worked out again. Only evidence: the agent reads the path and decides.
+ */
+export async function applyCallPaths(report: VerifyReport, plan: Plan, built: BuiltSide, find: CallPathFinder): Promise<number> {
+  const missing = report.relationships.missing;
+  if (missing.length === 0) return 0;
+  const builtById = new Map(built.elements.map((e) => [e.id, e]));
+  const plannedById = new Map(plan.elements.map((e) => [e.id, e]));
+  const matchedTo = new Map([...report.elements.matched, ...report.elements.divergent].map((m) => [m.planned, m.built]));
+  const symbolOf = (id: string) => codeSymbolOf(builtById.get(matchedTo.get(id) ?? "") ?? builtById.get(id)) ?? codeSymbolOf(plannedById.get(id));
+  const candidates: Array<{ entry: MissingRelationship; from: { file: string; symbol: string }; to: { file: string; symbol: string } }> = [];
+  for (const entry of missing) {
+    const from = symbolOf(entry.planned.source);
+    const to = symbolOf(entry.planned.target);
+    if (from && to) candidates.push({ entry, from, to });
+  }
+  if (candidates.length === 0) return 0;
+  const paths = await find(candidates.map(({ from, to }) => ({ from, to })));
+  const found = new Map<MissingRelationship, string[]>();
+  candidates.forEach(({ entry }, i) => {
+    const path = paths[i];
+    if (path && path.length > 1) found.set(entry, path);
+  });
+  if (found.size === 0) return 0;
+  report.relationships.missing = missing.filter((m) => !found.has(m));
+  const list = (report.relationships.callPathsToCheck ??= []);
+  for (const [entry, path] of found) {
+    list.push({ ...entry, reason: `${path.length - 1} call(s) between the ends: ${path.join(" -> ")}`, path });
+  }
+  report.summary.relationships = {
+    ...countCategories(plan.relationships.length, report.relationships),
+    ...(report.relationships.testsToCheck?.length ? { testsToCheck: report.relationships.testsToCheck.length } : {}),
+    ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
+    callPathsToCheck: list.length,
+  };
+  const { verdict, text } = decideVerdict(report);
+  report.verdict = verdict;
+  report.verdictText = text;
+  return found.size;
 }
 
 /**
@@ -2376,6 +2481,8 @@ export async function verifyChangesetInModel(
     analyzer?: string;
     /** For tests: the extraction coverage to use instead of the analyzer's bundled mapping. */
     coverage?: ExtractionCoverage | null;
+    /** Finds call paths between the code symbols of a missing link's ends (#1464). Without it nothing is looked for. */
+    callPaths?: CallPathFinder;
   }
 ): Promise<VerifyReport & { plannedChangeset: { id: string; name: string } }> {
   const { planned } = options;
@@ -2556,6 +2663,14 @@ export async function verifyChangesetInModel(
     ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
   });
   report.extraction = extraction;
+  if (options.callPaths) {
+    try {
+      await applyCallPaths(report, plan, built, options.callPaths);
+    } catch (error) {
+      // Evidence is optional: without the code graph a missing link stays missing, and the report says why.
+      notes.push(`Call paths between the ends of missing links were not looked for: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
   if (descriptionOnly && observability && report.summary.elements.unverifiable === report.summary.elements.planned) {
     // Nothing the plan changes can be read from the code: say that, and what could be checked, never a verdict that reads like a pass.
     const check = checkDescriptionOnlyPlan(plan, {
@@ -3528,10 +3643,14 @@ function decideVerdict(report: VerifyReport): { verdict: Verdict; text: string }
     suggestedToCheck > 0
       ? ` ${suggestedToCheck} planned ${plural(suggestedToCheck, "link or deletion", "links and deletions")} the build doesn't show ${plural(suggestedToCheck, "is", "are")} suggested by extraction and not yet decided (suggestedToCheck): check ${plural(suggestedToCheck, "it", "them")} in the code, then accept or reject the suggestion; not counted as missing or not done.`
       : "";
-  const toCheck = (r.testsToCheck ?? 0) + suggestedToCheck;
+  const callPaths = r.callPathsToCheck ?? 0;
+  const toCheck = (r.testsToCheck ?? 0) + suggestedToCheck + callPaths;
   const testsToCheck = r.testsToCheck ?? 0;
   const toCheckText =
-    (testsToCheck > 0 ? ` ${testsToCheck} planned tests ${plural(testsToCheck, "link", "links")} the build doesn't show to check (testsToCheck says how): not counted as missing.` : "") + suggestedText;
+    (testsToCheck > 0 ? ` ${testsToCheck} planned tests ${plural(testsToCheck, "link", "links")} the build doesn't show to check (testsToCheck says how): not counted as missing.` : "") + suggestedText +
+    (callPaths > 0
+      ? ` ${callPaths} planned ${plural(callPaths, "link", "links")} the build doesn't show directly ${plural(callPaths, "has", "have")} a call path between ${plural(callPaths, "its ends", "their ends")} (callPathsToCheck gives the path): read ${plural(callPaths, "it", "them")} in the code; not counted as missing.`
+      : "");
 
   if (e.planned + r.planned === unverifiable + toCheck && e.unplanned + r.unplanned === 0 && unverifiable > 0) {
     return {

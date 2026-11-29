@@ -10,6 +10,7 @@ import { strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Changeset } from "../../core/changeset.js";
 import {
+  type CallPathFinder,
   compactVerifyReport,
   verifyChangesetInModel,
   VERIFY_LIST_LIMIT,
@@ -19,7 +20,8 @@ import {
 import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { compactJson, jsonResult, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { canonicalRoots, defaultCodebaseToolDeps, type CodebaseToolDeps } from "./codebase-shared.js";
+import { compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
@@ -140,7 +142,10 @@ export type ChangesetVerifyArgs = z.infer<z.ZodObject<typeof inputSchema>>;
  * Compares the plan with what was built, reading the model fresh from disk. Shared by
  * changeset_verify and changeset_adopt_source_references, so both see the same matches.
  */
-export async function runVerify(args: VerifyComparisonArgs): Promise<{
+export async function runVerify(
+  args: VerifyComparisonArgs,
+  extra: { callPaths?: CallPathFinder } = {}
+): Promise<{
   model: Model;
   manager: StagingAreaManager;
   planned: Changeset;
@@ -177,6 +182,7 @@ export async function runVerify(args: VerifyComparisonArgs): Promise<{
     planned,
     against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: args.against.extracted === true },
     matchBySource: args.matchBySource,
+    ...(extra.callPaths ? { callPaths: extra.callPaths } : {}),
   });
   return { model, manager, planned, ...(plannedName ? { plannedName } : {}), ...(asBuilt ? { asBuilt } : {}), report };
 }
@@ -231,9 +237,25 @@ export async function milestoneFilter(
   return { milestones: scope.milestones.map((m) => m.id), elements: scope.elements };
 }
 
+/**
+ * Finds call paths in the project's code graph (#1464), when an analyzer is installed and has
+ * indexed the code; the finder throws otherwise, and verify says so in its notes, since the paths
+ * are evidence and optional.
+ */
+async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseToolDeps = defaultCodebaseToolDeps): Promise<CallPathFinder> {
+  return async (pairs) => {
+    const model = await loadModel(rootPath);
+    const { projectRoot, codebaseRoot } = await canonicalRoots(model);
+    const { selected } = await deps.discover();
+    const backend = selected ? await deps.getAnalyzer(selected) : undefined;
+    if (!backend?.callPaths) throw new Error("no code analyzer that reads call paths is installed");
+    return backend.callPaths(projectRoot, pairs, { codebaseRoot });
+  };
+}
+
 export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
   return runTool(async () => {
-    const { report, model, planned } = await runVerify(args);
+    const { report, model, planned } = await runVerify(args, { callPaths: await codeGraphCallPaths(args.rootPath) });
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
       detail: args.detail,

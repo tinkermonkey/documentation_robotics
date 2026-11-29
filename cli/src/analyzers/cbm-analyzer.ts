@@ -68,6 +68,7 @@ import {
 } from "./cbm-responses.js";
 import type { CbmGraphNode } from "./cbm-responses.js";
 import { cbmCardGraph } from "./cards/graph.js";
+import { findCallPath, type CodeSymbol } from "./call-path.js";
 import { TEST_CARD_LABELS, classifyTier0, defaultLabels, type ClassifyOptions, type ClassifyReport } from "./cards/classify.js";
 import { CARD_FIELDS, FILE_LABELS } from "./cards/build.js";
 import { tier0RulesFrom } from "./tier0-rules.js";
@@ -2446,6 +2447,39 @@ export class CbmAnalyzer implements AnalyzerBackend {
       const tools = new CbmTools(client, { timeout: Math.min(EXTRACT_CALL_TIMEOUT_MS, options.timeoutMs ?? EXTRACT_CALL_TIMEOUT_MS) });
       const projectName = await this.resolveProjectName(tools, effectiveCodebaseRoot);
       return await tools.detectChanges({ project: projectName, since: options.since });
+    } finally {
+      client.close();
+    }
+  }
+
+  /**
+   * For each pair of code symbols, the call path between them in the code graph, or null (#1464).
+   * Read-only; a pair the graph can't place (no node of that file and name) has none.
+   */
+  async callPaths(
+    projectRoot: string,
+    pairs: ReadonlyArray<{ from: CodeSymbol; to: CodeSymbol }>,
+    options?: AnalyzerCodebaseOptions
+  ): Promise<Array<string[] | null>> {
+    if (pairs.length === 0) return [];
+    const effectiveCodebaseRoot = options?.codebaseRoot ?? projectRoot;
+    const status = await this.status(projectRoot, { codebaseRoot: effectiveCodebaseRoot });
+    if (!status.indexed) {
+      throw new CLIError(`Project not indexed: ${projectRoot}`, ErrorCategory.NOT_FOUND, [
+        "Run `dr analyzer index` to index the project",
+        "Ensure codebase-memory-mcp is installed and working",
+      ]);
+    }
+    if (!status.detected.installed) throw cbmNotInstalledError(status.detected);
+    const client = new StdioClient();
+    try {
+      client.spawn(status.detected.binary_path);
+      await client.initialize({ name: "dr-cli", version: await getCliVersion() });
+      const tools = new CbmTools(client, { timeout: EXTRACT_CALL_TIMEOUT_MS });
+      const graph = cbmCardGraph(tools, await this.resolveProjectName(tools, effectiveCodebaseRoot));
+      const out: Array<string[] | null> = [];
+      for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
+      return out;
     } finally {
       client.close();
     }

@@ -41,6 +41,8 @@ export interface AnalyzerCodebaseOptions {
   codebaseRoot?: string;
 }
 
+import type { CodeSymbol } from "./call-path.js";
+
 export interface AnalyzerBackend {
   /**
    * Unique identifier for this analyzer
@@ -185,6 +187,18 @@ export interface AnalyzerBackend {
    * @throws CLIError if the project is not indexed
    */
   extract?(projectRoot: string, options?: ExtractOptions & AnalyzerCodebaseOptions): Promise<ExtractionGraph>;
+
+  /**
+   * For each pair of code symbols, a path of calls between them in the code graph (`file#symbol` per
+   * step), or null when none is found within a few hops (changeset_verify, #1464). Optional.
+   *
+   * @throws CLIError if the project is not indexed
+   */
+  callPaths?(
+    projectRoot: string,
+    pairs: ReadonlyArray<{ from: CodeSymbol; to: CodeSymbol }>,
+    options?: AnalyzerCodebaseOptions
+  ): Promise<Array<string[] | null>>;
 
   /**
    * What a git range changed, from the index: the symbols it changed and their callers
