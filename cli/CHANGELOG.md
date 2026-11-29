@@ -66,7 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shared one temp root across `--concurrent` tests; the change-planning tests asserted the pre-founding-rule
   wording of `/dr-plan` and its skills and now check the new guidance (the agent decides every suggestion, reads
   the diff and verifies by reading the code); the shipped-entries table records the integration files #1503
-  changed; the chat tests no longer start a chokidar file watcher per checkout (it stalled the event loop for
+  changed; the conversation and streaming chat tests no longer start a chokidar file watcher per checkout (it stalled the event loop for
   seconds under `--concurrent`; they pass `watch: false` to the test farm server); the model's workflow step
   "Agent reads the cards and decides" has an id that matches its name. `tests/unit/mcp/server-instructions.test.ts`
   is in the CI smoke suite, so the 4,096-character cap on the server instructions is checked on every PR.
