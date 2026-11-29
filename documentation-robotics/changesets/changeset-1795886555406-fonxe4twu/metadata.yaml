@@ -7,8 +7,8 @@ description: |-
 
   **Done when:** no agent-facing text calls deterministic interpretation authoritative; Claude Code and Copilot say the same; server instructions stay under 4096 characters.
 created: 2026-11-28T17:22:35.441Z
-modified: 2026-11-28T17:34:34.721Z
-status: staged
+modified: 2026-11-29T10:21:54.508Z
+status: committed
 baseSnapshot: v2:sha256:61104d712d256fad819b3d3fecd18492fde5eec7de5cabbc1dfceec37f2905fa
 origin:
   kind: plan
