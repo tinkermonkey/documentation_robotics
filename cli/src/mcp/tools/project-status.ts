@@ -503,7 +503,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
       ? "run codebase_extract with no since and no plan active, so code that changed before the commits this repository has is " +
         "read too, and land the changeset it makes when the user asks. A since run would leave that code unchecked."
       : codeDrift.basis === "last-reconciling-commit"
-        ? `run codebase_extract with since: "${from.slice(0, 7)}", an intent (what the user confirms it is for) and no plan active, and land the reconcile changeset it makes when ` +
+        ? `run codebase_extract with since: "${from.slice(0, 7)}", an intent (what the user confirms it is for) and no plan active, and read the diff and the code against the reconcile changeset it makes, then land it when ` +
           "the user asks. With an intent it makes the changeset even when it stages nothing, and an empty one lands as the record that the model " +
           "matches the code (changeset_commit_preview says it moves the drift baseline). Don't make it with changeset_create: that makes a plan, which does not clear this."
         : `model the changes with codebase_extract since ${from.slice(0, 7)} and purpose: "reconcile" (the model has no reconciled commit to match since against, so a since run alone makes a verification record), and no plan active.`;
@@ -699,7 +699,7 @@ function unreferencedSentence(codeDrift: CodeDrift): string {
   return (
     ` ${rest.sourceFiles} other changed source file${rest.sourceFiles === 1 ? "" : "s"} ${rest.sourceFiles === 1 ? "is" : "are"} referenced by no element` +
     `${rest.newSourceFiles > 0 ? ` (${rest.newSourceFiles} new)` : ""}, so this check can't judge ${rest.sourceFiles === 1 ? "it" : "them"}: ` +
-    `codebase_extract with since: "${from}" reads ${rest.sourceFiles === 1 ? "it" : "them"}.`
+    `codebase_extract with since: "${from}" returns ${rest.sourceFiles === 1 ? "it" : "them"} as cards to read and decide.`
   );
 }
 
@@ -827,8 +827,8 @@ function driftAsInformation(s: Sections): string | undefined {
 function asBuiltStep(asBuilt: ChangesetEntry, staged: ChangesetEntry[]): NextStep {
   const changes = `${asBuilt.changes.total} staged change${asBuilt.changes.total === 1 ? "" : "s"}`;
   const intro =
-    `Changeset "${asBuilt.name}" is active, with ${changes}: it is the as-built changeset codebase_extract staged ` +
-    "from the code, not a plan. Don't build from it or edit it as a plan.";
+    `Changeset "${asBuilt.name}" is active, with ${changes}: it is the as-built changeset: what you decided from codebase_extract's ` +
+    "cards and your own reading of the code, not a plan. Read the diff against it before you rely on it, and don't build from it or edit it as a plan.";
   const plans = staged.filter((entry) => entry.id !== asBuilt.id && !entry.asBuilt && entry.purpose !== "upgrade-record");
   const planId = asBuilt.previousActive?.id ?? asBuilt.verifies;
   const fromRecord = planId ? plans.find((entry) => entry.id === planId) : undefined;

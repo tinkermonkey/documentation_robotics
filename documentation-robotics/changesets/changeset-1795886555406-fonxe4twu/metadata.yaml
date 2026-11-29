@@ -1,0 +1,20 @@
+id: changeset-1795886555406-fonxe4twu
+name: cli010-d1-agent-text
+description: |-
+  Everything an agent reads as direction (server instructions, /dr-plan, dr skills for Claude Code and Copilot, MCP tool descriptions, nextStep and error text) says the founding rule: extraction gives a head start, its rules and models only suggest, the agent reads the code and the diff and decides, and verify means the as-built record accounts for every change in the diff, checked by reading the code (#1463).
+
+  **In scope:** `motivation.requirement.agent-facing-text-states-the-rule`, satisfied by `product.feature.dr-plugin-for-claude-code`.
+
+  **Done when:** no agent-facing text calls deterministic interpretation authoritative; Claude Code and Copilot say the same; server instructions stay under 4096 characters.
+created: 2026-11-28T17:22:35.441Z
+modified: 2026-11-29T10:21:54.508Z
+status: committed
+baseSnapshot: v2:sha256:61104d712d256fad819b3d3fecd18492fde5eec7de5cabbc1dfceec37f2905fa
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 3
+  modifications: 2
+  deletions: 0
+lastSequence: 4

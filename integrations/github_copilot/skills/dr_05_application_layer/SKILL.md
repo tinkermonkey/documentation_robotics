@@ -890,12 +890,15 @@ export interface Annotation {
 
 ---
 
-## What Extraction by Rule Cannot See
+## What the Code Index Does Not Report
 
-`codebase_extract` hands you a card for each declaration the code graph reports. A file is never a
-card: it is only where an element was found, recorded as the element's source reference. Four kinds
-of content have no declaration in the graph, so no card arrives for them. In a bootstrap, read the
-code for them and stage what you find, naming the file and, where there is one, the symbol.
+`codebase_extract` hands you a card for each declaration the code graph reports, with its evidence and
+a suggestion where a rule has one: a starting point, never a decision (you read the code and decide).
+A file is never a card: it is only where an element was found, recorded as the element's source
+reference. Four kinds of content have no declaration in the graph, so no card arrives for them. In a
+bootstrap, and when you verify a build, read the code for them and stage what you judge it shows,
+naming the file and, where there is one, the symbol. The notes below are what these usually are, to
+start from, not rules for reading a framework.
 
 - **Entry points.** A file of top-level statements that wires a service or an app together
   (`Program.cs`, `main.tsx`, `index.tsx`, a Python `__main__` block). Model the service or app it
@@ -916,7 +919,7 @@ many files.
 
 ## Coverage Completeness Checklist
 
-Before declaring application layer extraction complete, verify ALL 9 entity types have been considered:
+Before you report the application layer as read from the code, check ALL 9 entity types have been considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 ```
 □ ApplicationComponent — deployable units, UI components, layout engine classes, stores whose actions call services or do I/O

@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-11-28T17:11:19.320Z
+# Last updated: 2026-11-29T10:21:53.450Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -74900,4 +74900,15 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: motivation.requirement.agent-facing-text-states-the-rule
+  target: motivation.principle.agents-interpret-everything
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: product.feature.dr-plugin-for-claude-code
+  target: motivation.requirement.agent-facing-text-states-the-rule
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural

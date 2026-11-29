@@ -84,8 +84,8 @@ product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules
   spec_node_id: product.workflowstep
   type: workflowstep
   layer_id: product
-  name: "Bootstrap a model from the code: Agent stages what the rules decide"
-  description: Waits while the agent extracts
+  name: "Bootstrap a model from the code: Agent reads the cards and decides"
+  description: Waits while the agent reads the code behind the cards and decides each suggestion (accepting in bulk where it judges that right)
   attributes:
     sequence: 2
     action: Waits while the agent extracts

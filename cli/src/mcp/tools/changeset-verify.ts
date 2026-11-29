@@ -54,8 +54,8 @@ export const verifyComparisonInputs = {
       .string()
       .optional()
       .describe(
-        "The as-built changeset (by ID or name). It should come from codebase_extract with since, not be written " +
-          "by the agent: a copy of the plan matches by definition."
+        "The as-built changeset (by ID or name). Build it from codebase_extract's cards (with since) and your reading of the code, " +
+          "never a copy of the plan: a copy matches by definition."
       ),
     changesetId: z.string().optional().describe(CHANGESET_ALIAS_DESCRIPTION),
     base: z
@@ -252,13 +252,13 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
 export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
   name: "changeset_verify",
   description:
-    "Compare a planned changeset (changeset) with what was built (against): the as-built changeset codebase_extract " +
-    "wrote (with since, the branch's base), or the base model. Elements match by id, then by layer + type + name " +
+    "Compare a planned changeset (changeset) with what was built (against): the as-built changeset, made from " +
+    "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
     "ignoring case and separators, then by source file; relationships match through those element matches. The " +
     "verdict counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +
     "re-exports, planned JavaScript and TypeScript test cases, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: the verdict names it and is at best probable-match until you confirm " +
-    "it), relationships no code edge maps to; not part of the verdict; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
+    "it), relationships no code edge maps to; not part of the verdict, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), and planned deletions that still exist. Description differences are notes on a match, not divergence: " +
     "don't edit the plan to match extracted text. By default the result is compact: the verdict and counts; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); unverifiable items one line " +
@@ -277,6 +277,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "references, and are unverifiable when none names them. A plan that changes only descriptions is never a match: the verdict " +
     "says \"Not checked\" and descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files). " +
     "With ids, layers or milestone (the elements scheduled for it and what the plan has that realizes, serves or composes them), the verdict and counts cover that subset, labelled, and wholePlan holds the whole plan's. " +
+    "The report compares two records; it is not the check. Verify means the as-built accounts for every change in the diff, settled by reading the code: " +
+    "say what you checked, added or corrected, and could not settle. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,

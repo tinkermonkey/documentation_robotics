@@ -1,0 +1,113 @@
+- type: add
+  elementId: motivation.requirement.agent-facing-text-states-the-rule
+  layerName: motivation
+  after:
+    id: 7c5f98c4-0ca1-45a5-b996-3d3d46241e35
+    path: motivation.requirement.agent-facing-text-states-the-rule
+    spec_node_id: motivation.requirement
+    type: requirement
+    layer_id: motivation
+    name: Agent-facing text states the rule
+    description: Server instructions, skills (Claude Code and Copilot), /dr-plan, tool descriptions and hints say that extraction only suggests, the agent reads the code and the diff and decides, and verify is checked by reading the code; none describes a deterministic mapping as authoritative.
+    attributes:
+      priority: high
+      requirementType: functional
+    metadata:
+      created_at: 2026-11-28T17:22:39.237Z
+      updated_at: 2026-11-28T17:22:39.237Z
+      version: 1
+  timestamp: 2026-11-28T17:22:39.248Z
+  sequenceNumber: 0
+- type: relationship-add
+  elementId: motivation.requirement.agent-facing-text-states-the-rule::realizes::motivation.principle.agents-interpret-everything
+  layerName: motivation
+  after:
+    source: motivation.requirement.agent-facing-text-states-the-rule
+    target: motivation.principle.agents-interpret-everything
+    predicate: realizes
+    layer: motivation
+    category: structural
+  timestamp: 2026-11-28T17:22:39.248Z
+  sequenceNumber: 1
+- type: relationship-add
+  elementId: product.feature.dr-plugin-for-claude-code::satisfies::motivation.requirement.agent-facing-text-states-the-rule
+  layerName: product
+  after:
+    source: product.feature.dr-plugin-for-claude-code
+    target: motivation.requirement.agent-facing-text-states-the-rule
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-11-28T17:22:39.248Z
+  sequenceNumber: 2
+- type: update
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+  layerName: product
+  before:
+    id: 90a64bac-9795-4d67-9c8c-3437b0b54b45
+    path: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+    spec_node_id: product.workflowstep
+    type: workflowstep
+    layer_id: product
+    name: "Bootstrap a model from the code: Agent stages what the rules decide"
+    description: Waits while the agent extracts
+    attributes: &a1
+      sequence: 2
+      action: Waits while the agent extracts
+      outcome: A bootstrap changeset with the symbols the rules classified
+    metadata: &a2
+      created_at: 2026-11-09T22:04:41.173Z
+      updated_at: 2026-11-09T22:04:41.173Z
+      version: 1
+  after:
+    id: 90a64bac-9795-4d67-9c8c-3437b0b54b45
+    path: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+    spec_node_id: product.workflowstep
+    type: workflowstep
+    layer_id: product
+    name: "Bootstrap a model from the code: Agent reads the cards and decides"
+    description: Waits while the agent reads the code behind the cards and decides each suggestion (accepting in bulk where it judges that right)
+    attributes: *a1
+    metadata: *a2
+  timestamp: 2026-11-28T17:34:34.712Z
+  sequenceNumber: 3
+- type: update
+  elementId: product.feature.change-planning-workflow
+  layerName: product
+  before:
+    id: 5852ac40-5ff6-4b1e-abc6-5a9559f09792
+    path: product.feature.change-planning-workflow
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Change planning workflow
+    description: "Claude Code: /dr-plan command and dr_change_planning skill, shipped in the DR plugin; GitHub Copilot gets the skill from dr copilot install. Walks Frame to Land over the MCP tools."
+    attributes:
+      priority: high
+      status: delivered
+      documentation: "Claude Code: /dr-plan (integrations/claude_code/commands/dr-plan.md) and the dr_change_planning skill, shipped in the DR plugin for Claude Code; dr claude install still copies them into a project. GitHub Copilot: the same skill under integrations/github_copilot, installed by dr copilot install and brought up to date by dr upgrade. The loop is Frame, Orient, Draft, Pressure-test, Review, Build, Verify, Land, over the MCP tools. Build commits only the plan's own changeset directory with the code; which changeset is active is no longer a file under changesets/, so there is no marker to keep out of the commit (#1218). The as-built verification record is made in Verify, after the build commit. The human then chooses: discard it (changeset_discard), or keep it, in which case it stays staged and its directory is committed beside the plan's in the same PR. It is never landed (#1197)."
+    source_reference: &a3
+      provenance: manual
+      locations:
+        - file: integrations/claude_code/skills/dr_change_planning/SKILL.md
+    metadata: &a4
+      created_at: 2026-11-09T21:54:57.494Z
+      updated_at: 2026-11-09T21:54:57.494Z
+      version: 1
+  after:
+    id: 5852ac40-5ff6-4b1e-abc6-5a9559f09792
+    path: product.feature.change-planning-workflow
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Change planning workflow
+    description: "Claude Code: /dr-plan command and dr_change_planning skill, shipped in the DR plugin; GitHub Copilot gets the skill from dr copilot install. Walks Frame to Land over the MCP tools."
+    attributes:
+      priority: high
+      status: delivered
+      documentation: "Claude Code: /dr-plan (integrations/claude_code/commands/dr-plan.md) and the dr_change_planning skill, shipped in the DR plugin for Claude Code; dr claude install still copies them into a project. GitHub Copilot: the same skill under integrations/github_copilot, installed by dr copilot install and brought up to date by dr upgrade. The loop is Frame, Orient, Draft, Pressure-test, Review, Build, Verify, Land, over the MCP tools. Build commits only the plan's own changeset directory with the code; which changeset is active is no longer a file under changesets/, so there is no marker to keep out of the commit (#1218). Verify means the as-built record accounts for every change in the diff, settled by reading the code: extraction is the head start (cards with evidence and suggestions the agent decides), the agent fills what it couldn't see, and the report says what was checked, added or corrected, and what couldn't be settled. The human then chooses: discard the as-built record (changeset_discard), or keep it, in which case it stays staged and its directory is committed beside the plan's in the same PR. It is never landed (#1197). Bootstrap and reconcile say the same (#1463)."
+    source_reference: *a3
+    metadata: *a4
+  timestamp: 2026-11-28T17:34:34.719Z
+  sequenceNumber: 4

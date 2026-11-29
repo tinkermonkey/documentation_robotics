@@ -261,11 +261,11 @@ This link back to code is critical for:
 
 When `/dr-map` runs with an indexed analyzer:
 
-- **Endpoints brief** — Authoritative checklist of all routes
+- **Endpoints brief** — Starting list of the routes the index found; read each handler
 - **Services brief** — Suggested application services
 - **Datastores brief** — Suggested data stores
 
-Pre-briefs enable high-confidence extraction without scanning the entire codebase each time.
+Pre-briefs give the agent a head start without scanning the entire codebase each time.
 
 ### Three-Bucket Verification
 

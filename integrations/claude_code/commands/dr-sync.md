@@ -5,6 +5,12 @@ argument-hint: '<pr-url> | --diff <file> | --branch <branch> | "<description>"'
 
 # Sync Model from Code Delta
 
+> **Prefer the `dr` MCP tools.** Updating the model from a branch or PR is the Verify step of `/dr-plan`
+> (and, with no plan, a reconcile): `codebase_extract` with `since` returns cards for the changed code, with
+> evidence and suggestions. You read the diff and the code, decide each card (accepting suggestions in bulk
+> where you judge them right), and fill in what no card shows. This command is the same stance by hand:
+> the patterns below are leads you read the code against, never rules for what a change means.
+
 Update the DR model to reflect code changes from a PR, branch diff, file changes, or a description of what was changed.
 
 ## What This Command Does

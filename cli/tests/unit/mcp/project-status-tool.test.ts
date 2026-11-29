@@ -1332,7 +1332,7 @@ describe("project_status", () => {
         expect(data.codeDrift.commitsSince).toBe(1);
         expect(data.codeDrift.note).toBeUndefined();
         expect(data.nextStep.summary).toContain('Landed plans don\'t reconcile it, verified or not: 1 landed since ("add-refunds") and the baseline did not move.');
-        expect(data.nextStep.summary).toContain("land the reconcile changeset it makes when the user asks");
+        expect(data.nextStep.summary).toContain("read the diff and the code against the reconcile changeset it makes, then land it when the user asks");
         expect(data.nextStep.summary).toContain("Don't make it with changeset_create: that makes a plan, which does not clear this");
       });
     });

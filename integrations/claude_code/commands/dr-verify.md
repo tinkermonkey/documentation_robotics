@@ -16,6 +16,9 @@ Cross-reference the Documentation Robotics model against an external code analyz
    - **Graph-only**: Routes discovered in the code but missing from the model (suspected gaps) ⚠
    - **Model-only**: Operations in the model but not discovered in the code (possible drift) ?
 
+   Each bucket is a lead, not a verdict: read the code to confirm it. What the analyzer can't see is
+   yours to check, never counted as a gap or as drift.
+
 4. Checks matched elements for connections the spec models but the model lacks, and looks for
    evidence of each in the analyzer's graph and the code
 5. Offers actionable next steps: add missing routes and connections, remove orphaned operations, or

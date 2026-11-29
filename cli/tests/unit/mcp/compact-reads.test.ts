@@ -524,15 +524,16 @@ describe("review of PR 1451: no answer reads as complete when it is not", () => 
     await withProject(async (rootPath) => {
       parse(await changesetCreateHandler({ name: "plan", rootPath }));
       await addFunctions(rootPath, 20);
-      // One function's unwired listing is about 4 KB: room for a few, not all 20.
-      const targetBytes = 16_000;
+      // One function's unwired listing is about 200 bytes (the brief lists only the expected links), so
+      // all 20 take about 4 KB: a 2 KB target leaves room for a few, not all 20.
+      const targetBytes = 2_000;
       const result = await changesetBriefHandler({ sections: ["unwired"], limit: 20, targetBytes, rootPath });
       const json = parse(result);
       expect(json.page.totals.unwired).toBe(20);
       expect(json.page.returned.unwired).toBeGreaterThan(1);
       expect(json.page.returned.unwired).toBeLessThan(20);
       expect(json.page.nextOffset).toBe(json.page.returned.unwired);
-      expect(json.more).toContain("limit 20 would take this answer past the 16 KB target");
+      expect(json.more).toContain("limit 20 would take this answer past the 2 KB target");
       expect(Buffer.byteLength(result.content[0].text as string)).toBeLessThanOrEqual(targetBytes);
     });
   });

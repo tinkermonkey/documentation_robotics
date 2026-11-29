@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Everything an agent reads now says the founding rule (#1463, #1492):** extraction is a head start whose
+  rules and models only suggest, and the agent reads the code and the diff, decides every suggestion (in bulk
+  where it judges that right) and fills what extraction couldn't see. Verify means the as-built record accounts
+  for every change in the diff, settled by reading the code, and the report says what was checked, added or
+  corrected, and couldn't be settled; what the tools can't see is listed for the agent to check, never counted
+  as missing or drift. Updated to say so: the server instructions (still under the 4,096-character cap),
+  `/dr-plan`, the `dr_change_planning` skill (Verify rewritten, a Bootstrap and reconcile section added) and its
+  Copilot copy, the layer skills (the application layer's "what the code index does not report" notes and the
+  per-layer completeness checks), `dr_codebase_memory`, the architect, advisor and extractor agents, the
+  deprecated `/dr-map`, `/dr-sync` and `/dr-verify`, the `codebase_extract`, `changeset_verify` and
+  `codebase_verify` descriptions, `project_status`'s as-built and unreferenced-file steps, `dr analyzer
+  classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
+  reports: read the code for what none shows). The copies `dr upgrade` installs refresh on the next upgrade.
 - **Relationships and deletions are suggestions the agent accepts, not staged by extraction (#1492):** under
   the founding rule (agents interpret everything), `codebase_extract` no longer stages a relationship from a
   CBM edge (a call, a usage, a `tests` link inferred from a test file's name or through a rejected symbol) or

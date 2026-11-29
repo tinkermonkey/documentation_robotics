@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.9.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-11-28T17:11:19.501Z
+updated: 2026-11-29T10:21:54.513Z
 project:
   name: dr-codebase
   description: ""
@@ -21,7 +21,7 @@ layers:
       goal: 3
       outcome: 6
       principle: 11
-      requirement: 35
+      requirement: 36
   business:
     order: 2
     name: Business
@@ -299,6 +299,9 @@ changeset_history:
     action: committed
   - name: cli010-s1-cards-suggest
     committed_at: 2026-11-28T17:11:19.495Z
+    action: committed
+  - name: cli010-d1-agent-text
+    committed_at: 2026-11-29T10:21:54.506Z
     action: committed
 reconciled:
   changeset: extract-723c609..5b32f88

@@ -49,25 +49,34 @@ In short:
    The as-built verification record is created in Verify, after this build commit. Don't verify
    during the build: no `codebase_extract`, no as-built changeset and no `changeset_verify` until
    the build is committed.
-7. **Verify**, as its own step after the build is committed: `codebase_index` with `wait: 30`
-   (then `status: true`, `wait: 30` until it is done; if it reports `ignoreFile.missing`, ask the
-   developer to add those lines to their `.cbmignore`), then `codebase_extract`
-   with `since` (the branch the work started from) and `changeset: "<name>-as-built"`. Stage the
-   cards it returns that are elements with `model_add` (`sourceProvenance: "extracted"`), call it again for their relationships, then
-   `changeset_verify` the plan against `<name>-as-built`. The as-built comes from `codebase_extract`,
-   never by hand: never copy plan elements into it, and name each element after its card, not the
-   plan. Ask the developer about the cards you can't place with confidence, batched in one short
-   list, instead of guessing. Fix what diverges, in the code or in the plan, and `changeset_activate`
-   the plan again. `unverifiable` items (what extraction can't see) and `notes` (description-only
-   differences) need no plan edit; never edit the plan to match extracted placeholder text. Then the
-   plan is what lands; ask the human whether to discard the as-built changeset or keep it as a
-   record. It is the plan's verification record: `changeset_commit` refuses to land it,
+7. **Verify**, as its own step after the build is committed. It means the as-built record accounts for
+   every change in the diff, and you checked that by reading the code; extraction is the head start, not
+   the check. `codebase_index` with `wait: 30` (then `status: true`, `wait: 30` until it is done; if it
+   reports `ignoreFile.missing`, ask the developer to add those lines to their `.cbmignore`), then
+   `codebase_extract` with `since` (the branch the work started from) and `changeset: "<name>-as-built"`.
+   It returns a card for each changed declaration with its evidence and, where a rule has one, a
+   suggestion; it stages nothing for you. Read the diff and the code, then decide: accept the suggestions
+   you agree with in bulk (`decide` with `as: "suggestion"`), `model_add` the other cards that are
+   elements (`sourceProvenance: "extracted"`), and stage from the code what no card shows (an entry
+   point, a file-based route, a configuration file; `sourceProvenance: "manual"`). Call it again for
+   relationships: it suggests them with their evidence, and you accept the ones you judge right with
+   `acceptLinks`. Then `changeset_verify` the plan against `<name>-as-built`. The as-built comes from the
+   cards and the code, never copied from the plan: name each element after its card, not the plan. Ask
+   the developer about the cards you can't place with confidence, batched in one short list, instead of
+   guessing. Fix what diverges, in the code or in the plan, and `changeset_activate` the plan again.
+   `unverifiable` items (what the tools can't see) are yours to check by reading the code; they are
+   never counted as missing or drifted, and never accepted away. `notes` (description-only
+   differences) need no plan edit; never edit the plan to match extracted placeholder text. End with
+   a report: what you checked against the diff, what you added or corrected, and what you couldn't
+   settle. Then the plan is what lands; ask the human whether to discard the as-built changeset or keep
+   it as a record. It is the plan's verification record: `changeset_commit` refuses to land it,
    `force` or not. If they choose to discard it, call `changeset_discard` with `confirm: true`; if
    they choose to keep it, leave it staged and commit its directory with the plan's directory on
    the same branch and in the same PR; landing the plan moves it to `recorded` (kept, no longer
    staged work, no tool needed). Never land the verification record. To reconcile code drift, run
    `codebase_extract` with no plan active and `since` set to the commit `project_status` says the
-   model was last reconciled with: any other `since` makes a verification record.
+   model was last reconciled with: any other `since` makes a verification record. A bootstrap and a
+   reconcile work the same way: extraction first, then your own reading of the code.
 8. **Land**: the PR carries the plan, not the as-built changeset, and a person approves it there.
    When the user asks you to land it, call `changeset_commit` (no dialog, no token: git and the PR
    are the gate; `changesets: [...]` lands several in order). Then commit its `filesToCommit`, the
