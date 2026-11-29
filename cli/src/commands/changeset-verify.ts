@@ -9,7 +9,7 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { TESTS_LINKS_TO_CHECK_NOTE, verifyChangesetInModel, type VerifyReport } from "../core/changeset-verify.js";
+import { confidenceOf, TESTS_LINKS_TO_CHECK_NOTE, verifyChangesetInModel, type VerifyReport } from "../core/changeset-verify.js";
 import type { Changeset } from "../core/changeset.js";
 import {
   adoptVerifiedSourceReferences,
@@ -167,7 +167,9 @@ export function formatVerifyReport(report: VerifyReport): string {
   const unverifiable = (n: number) => (n > 0 ? `, ${n} unverifiable` : "");
 
   lines.push(ansis.bold(`Verify: ${report.planned.label}  vs  ${report.against.label}`));
-  lines.push(verdictColor(`${report.verdict}: ${report.verdictText}`));
+  lines.push(verdictColor(`${report.verdict}: ${report.verdictText} (deprecated: read the evidence below)`));
+  const confidence = confidenceOf(report);
+  lines.push(ansis.dim(`Confidence: ${confidence.level}${confidence.because.length ? ` (${confidence.because.join("; ")})` : ""}`));
   const e = report.summary.elements;
   const r = report.summary.relationships;
   lines.push(

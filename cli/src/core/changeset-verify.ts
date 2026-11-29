@@ -351,6 +351,39 @@ export interface CategoryCounts {
   missingUnlessRegisteredByName?: number;
 }
 
+/**
+ * How much weight the evidence in a verify report can bear, and why (the founding rule: the agent
+ * judges, the report gives it evidence and says how far the evidence goes). Never a pass or a fail:
+ * `high` means nothing in the report limits what it shows, not that the build is right.
+ */
+export interface VerifyConfidence {
+  level: "high" | "medium" | "low";
+  /** What limits the evidence, in words. Empty at `high`. */
+  because: string[];
+}
+
+/** Said beside every verdict: it is kept for now, and the evidence is what to read. */
+export const VERDICT_DEPRECATED_NOTE =
+  "verdict and verdictText are deprecated and will be removed: they summarise the evidence in one word, and the agent is the judge. " +
+  "Read the evidence lists (missing, divergent, probable, unverifiable and the to-check lists) and confidence, which says how far that evidence goes.";
+
+export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning">): VerifyConfidence {
+  const { elements: e, relationships: r } = report.summary;
+  const because: string[] = [];
+  let low = false;
+  if (report.warning) {
+    low = true;
+    because.push(report.warning);
+  }
+  const unverifiable = e.unverifiable + r.unverifiable;
+  if (unverifiable > 0) because.push(`${unverifiable} planned change(s) extraction can't see: read them in the code`);
+  const probable = e.probable + r.probable;
+  if (probable > 0) because.push(`${probable} probable (not exact) match(es): confirm them in the code`);
+  const toCheck = (r.testsToCheck ?? 0) + (r.suggestedToCheck ?? 0) + (e.suggestedToCheck ?? 0) + (r.callPathsToCheck ?? 0);
+  if (toCheck > 0) because.push(`${toCheck} item(s) listed for the agent to check, counted in no other category`);
+  return { level: low ? "low" : because.length > 0 ? "medium" : "high", because };
+}
+
 export type Verdict = "match" | "probable-match" | "diverges" | "incomplete" | "unverifiable" | "empty-plan";
 
 /** How much of the as-built side came from extraction, and how much was added by hand. */
@@ -849,6 +882,10 @@ export interface VerifyHeader {
   against: VerifyReport["against"];
   verdict: Verdict;
   verdictText: string;
+  /** How far the evidence below goes (see VerifyConfidence). */
+  confidence: VerifyConfidence;
+  /** The verdict is deprecated: see VERDICT_DEPRECATED_NOTE. */
+  verdictDeprecated: string;
   summary: VerifyReport["summary"];
   alreadyInBase?: VerifyReport["alreadyInBase"];
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
@@ -1061,6 +1098,8 @@ function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name
     against: report.against,
     verdict: report.verdict,
     verdictText: report.verdictText,
+    confidence: confidenceOf(report),
+    verdictDeprecated: VERDICT_DEPRECATED_NOTE,
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
     ...(report.descriptionOnly
@@ -1279,7 +1318,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
   const filtered = Object.keys(filter).length > 0;
   // ids and layers narrow the verdict and counts too, not only the lists (#1346).
   const report = filtered ? narrowVerifyReport(whole, filter) : whole;
-  if (options.detail === "full") return report;
+  if (options.detail === "full") return { ...report, confidence: confidenceOf(report), verdictDeprecated: VERDICT_DEPRECATED_NOTE };
   if (options.sections && options.sections.length > 0) {
     return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset });
   }

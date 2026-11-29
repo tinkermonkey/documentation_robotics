@@ -1097,6 +1097,11 @@ writes itself proves little: a copy of the plan matches by definition.
   both values, `null` where a side has none) and planned deletions that still exist, with a verdict:
   `match`, `probable-match`, `diverges`, `incomplete`, `unverifiable` (nothing in the plan can be
   checked) or `empty-plan`. `summary.matched` counts divergent matches too; `divergent` is the subset.
+- **The verdict is deprecated; the evidence and `confidence` are what to read.** The report also
+  carries `confidence` (`high`, `medium` or `low`, with `because` naming what keeps it from high:
+  probable matches, items extraction can't see, items listed for the agent to check, a warning) and
+  `verdictDeprecated`. `verdict` and `verdictText` stay for now and will be removed: one word can't
+  say what the lists say, and the agent is the judge.
 - **Compact by default over MCP.** An as-built changeset carries the branch's test cases, so the
   full report grows with the test suite: a 79-element plan against a bootstrap as-built changeset
   is 159 KB. `changeset_verify` returns the compact report (`compactVerifyReport`): the verdict and
