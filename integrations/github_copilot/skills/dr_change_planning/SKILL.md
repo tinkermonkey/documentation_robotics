@@ -259,7 +259,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
    _Compare._ Pass `plan: "<plan id or name>"` to compare with a plan without activating it: the active
    changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
-   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: the verdict and counts;
+   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence` (the verdict is deprecated; read the evidence);
    missing, divergent and probable matches one line each; unverifiable items one line per reason;
    unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns only some
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),

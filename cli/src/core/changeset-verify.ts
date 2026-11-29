@@ -367,7 +367,7 @@ export const VERDICT_DEPRECATED_NOTE =
   "verdict and verdictText are deprecated and will be removed: they summarise the evidence in one word, and the agent is the judge. " +
   "Read the evidence lists (missing, divergent, probable, unverifiable and the to-check lists) and confidence, which says how far that evidence goes.";
 
-export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning">): VerifyConfidence {
+export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction">): VerifyConfidence {
   const { elements: e, relationships: r } = report.summary;
   const because: string[] = [];
   let low = false;
@@ -375,6 +375,7 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning">):
     low = true;
     because.push(report.warning);
   }
+  if (report.extraction && !report.extraction.applied) because.push(`extraction's blind spots were not applied: ${report.extraction.reason}`);
   const unverifiable = e.unverifiable + r.unverifiable;
   if (unverifiable > 0) because.push(`${unverifiable} planned change(s) extraction can't see: read them in the code`);
   const probable = e.probable + r.probable;
