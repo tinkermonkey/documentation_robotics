@@ -1385,7 +1385,9 @@ async function detectChangedSymbols(
   codebaseRoot: string,
   since: string,
   changes: CodeChangesResult,
-  editedSinceIndex: readonly string[]
+  editedSinceIndex: readonly string[],
+  /** The most this may take (ms): detect_changes only sharpens which symbols changed, so past it the changed lines stand in. */
+  timeLimitMs?: number
 ): Promise<ChangeDetection> {
   const hunks = (fallback: string): ChangeDetection => ({ method: "git-hunks", fallback, impacted: [] });
   if (!backend.detectChanges) return hunks("the analyzer has no detect_changes");
@@ -1394,7 +1396,19 @@ async function detectChangedSymbols(
   }
   let detected: DetectedChanges;
   try {
-    detected = await backend.detectChanges(projectRoot, { codebaseRoot, since });
+    const asking = backend.detectChanges(projectRoot, { codebaseRoot, since, ...(timeLimitMs !== undefined ? { timeoutMs: timeLimitMs } : {}) });
+    if (timeLimitMs === undefined) {
+      detected = await asking;
+    } else {
+      asking.catch(() => undefined);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<"late">((resolve) => {
+        timer = setTimeout(() => resolve("late"), Math.max(0, timeLimitMs));
+      });
+      const first = await Promise.race([asking, limit]).finally(() => clearTimeout(timer));
+      if (first === "late") return hunks(`detect_changes did not answer within ${Math.round(timeLimitMs / 1000)} s, its share of the run's budget; the changed lines stand in for its symbols`);
+      detected = first;
+    }
   } catch (error) {
     return hunks(`detect_changes failed: ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}`);
   }
@@ -2720,6 +2734,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
     return runTool(async () => {
       const startedAt = Date.now();
       const deadline = startedAt + (deps.budgetMs ?? DEFAULT_BUDGET_MS);
+      /** What the run got through, with the time it was in when it did: said when the budget runs out. */
+      const ranStages: string[] = [];
       const model = await loadModel(args.rootPath);
       const { projectRoot, codebaseRoot } = await canonicalRoots(model);
 
@@ -3801,9 +3817,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
         // Which symbols the range changed: the analyzer's detect_changes when it can answer for
         // this range (its seeds mark the cards), else the changed lines mapped to the cards.
-        const detection = changes ? await detectChangedSymbols(backend!, projectRoot, codebaseRoot, since!, changes, edited) : null;
+        ranStages.push(`reading the changes (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
+        // detect_changes gets at most half of what is left of the budget; a range too large for it is read from its changed lines.
+        const detection = changes ? await detectChangedSymbols(backend!, projectRoot, codebaseRoot, since!, changes, edited, Math.floor((deadline - Date.now()) / 2)) : null;
+        ranStages.push(`detect_changes (${Math.round((Date.now() - startedAt) / 1000)} s in${detection?.method === "git-hunks" ? `; its changed lines stood in: ${detection.fallback}` : ""})`);
         if (changes && detection?.seeds) changes = { ...changes, seeds: detection.seeds, lineRuleFiles: detection.lineRuleFiles };
 
+        const scopeText = () => `${changes ? `${changes.changed.size} changed file(s) since ${since}` : exactFiles ? `${exactFiles.size} file(s)` : "the whole codebase"}, layers: ${layers?.join(", ") ?? "all"}`;
         const checkFiles = new Set<string>();
         for (const e of before.elements.values()) {
           if (e.status === "deleted" || (layers && !layers.includes(e.layer))) continue;
@@ -3825,6 +3845,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ...(crossDeclared?.undeclared.length ? [undeclaredTargetsWarning(crossDeclared.undeclared)] : []),
           ...crossLastRun.warnings,
         ];
+        if (Date.now() > deadline) {
+          throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!args.files?.length } });
+        }
         let extraction: ExtractionGraph;
         try {
           extraction = await backend!.extract!(projectRoot, {
@@ -3840,8 +3863,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (error instanceof ExtractionTimeoutError) {
             throw budgetError({
               seconds: Math.round((deadline - startedAt) / 1000),
-              gotThrough: `while ${error.stage}`,
-              scope: `${changes ? `${changes.changed.size} changed file(s) since ${since}` : exactFiles ? `${exactFiles.size} file(s)` : "the whole codebase"}, layers: ${layers?.join(", ") ?? "all"}`,
+              gotThrough: `while ${error.stage}${ranStages.length ? ` (${ranStages.join("; ")})` : ""}`,
+              scope: scopeText(),
               changeset: changeset?.name ?? args.changeset,
               rerun: holdsRun,
               since,
@@ -4395,7 +4418,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           throw budgetError({
             seconds: Math.round((deadline - startedAt) / 1000),
             gotThrough: `before staging (it had planned ${summary.adds} adds, ${summary.updates} updates and ${summary.relationships} relationships, with ${summary.cards} cards, ${summary.suggestedLinks} suggested links)`,
-            scope: `${changes ? `${changes.changed.size} changed file(s) since ${since}` : exactFiles ? `${exactFiles.size} file(s)` : "the whole codebase"}, layers: ${layers?.join(", ") ?? "all"}`,
+            scope: scopeText(),
             changeset: changeset?.name ?? args.changeset,
             rerun: holdsRun,
             since,

@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   outside the pass), and `forAdded` with nothing added says so without reading anything. A run that
   passes its budget now says how far it got, what scope it was reading (true totals), that nothing was
   staged or recorded, and the exact calls that continue (`forAdded`, one layer, one folder).
+  The budget is now checked inside the long stages too (between symbol labels and the edge and file-fact
+  reads), `detect_changes` (the slowest step on a large range: 62 s of an 86 s run) gets at most half of
+  what is left and otherwise the changed lines stand in for it, said in `scope.changedSymbols.fallback`,
+  and a timeout lists the stages it finished and when. With a 30 s budget a run that reported after 86 s
+  now reports at about the budget.
 
 ### Changed
 

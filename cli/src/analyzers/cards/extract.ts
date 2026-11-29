@@ -450,6 +450,7 @@ export async function collectExtraction(
   const nodes: GraphNode[] = [];
   const seen = new Set<string>();
   for (const label of labels) {
+    checkDeadline(`reading the ${label} symbols`);
     for (const node of await withStoredNames(graph, label, await graph.search(label, undefined, CARD_FIELDS[label] ?? []))) {
       if (label === "Route") {
         for (const s of symbolSpellings(node.qualified_name, node.name, graph.project)) routes.add(s);
@@ -465,8 +466,11 @@ export async function collectExtraction(
     }
   }
 
+  checkDeadline("reading the symbols");
   const edgeIndex = await buildEdgeIndex(graph);
+  checkDeadline("reading the edges");
   const factsIndex = await buildFactsIndex(graph);
+  checkDeadline("reading the file facts");
   // Documentation evidence is optional: an analyzer that can't answer these queries leaves it out
   // and says why, rather than failing the extraction.
   let docIndex: DocIndex | null = null;

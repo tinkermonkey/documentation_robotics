@@ -4134,6 +4134,19 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     expect(r.error).toContain("exact file paths");
   }, SLOW);
 
+  it("detect_changes that does not answer within its share of the budget is replaced by the changed lines, and said", async () => {
+    await indexed();
+    const h = harness();
+    const real = (await h.deps.getAnalyzer("cbm"))!;
+    const hanging = { ...real, name: "cbm", extract: real.extract!.bind(real), detectChanges: () => new Promise(() => {}) } as any;
+    h.changes.value = { base: HEAD, changed: new Set([CONTROLLER_FILE]), deleted: new Map(), hunks: allLines(CONTROLLER_FILE) };
+    const started = Date.now();
+    const r = ok(await createCodebaseExtractHandler({ ...h.deps, getAnalyzer: async () => hanging, budgetMs: 6_000 })({ since: "main", rootPath }));
+    expect(Date.now() - started).toBeLessThan(6_000);
+    expect(r.scope.changedSymbols.method).toBe("git-hunks");
+    expect(r.scope.changedSymbols.fallback).toContain("did not answer within");
+  }, SLOW);
+
   it("files and forAdded are refused when there is no run to narrow", async () => {
     await indexed();
     const r = fail(await createCodebaseExtractHandler(harness().deps)({ files: [TEST_FILE], rootPath }));
