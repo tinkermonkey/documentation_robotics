@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-6bf85a7b-9be5-4ef4-af8a-ba4d3d4e2969",
+  "select": {
+    "proposal_id": "6bf85a7b-9be5-4ef4-af8a-ba4d3d4e2969",
+    "title": "A one-entry handler class is an ApplicationFunction"
+  },
+  "applied_at": "2026-11-29T11:09:38.647Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "tinkermonkey/documentation_robotics",
+    "commit": null,
+    "spec_version": "0.16.0"
+  }
+}

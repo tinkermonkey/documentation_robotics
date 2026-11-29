@@ -7,6 +7,15 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Changed
+
+- **A class that wraps one handler entry point is an `application.applicationfunction`** (Context Studio
+  proposal 6bf85a7b, issue 1519): a class whose only job is to handle one event, message or request,
+  through a single entry point that a bus or framework invokes, is the function itself, so model one
+  function and no separate component. A class with several entry points or state that other parts depend
+  on stays an `application.applicationcomponent`; its description no longer names dependency injection.
+  Descriptions only: no type, attribute or relationship changes.
+
 ## [0.16.0] - 2026-11-25
 
 Context Studio proposals 9217c1d4 and 43f52ae5, decided on 2026-11-24 and 2026-11-25. The catalog
