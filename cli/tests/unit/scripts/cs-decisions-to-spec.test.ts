@@ -12,6 +12,7 @@ import {
   skippedLine,
   retirementLines,
   revisionCheck,
+  changesArgs,
   skillCitations,
   type AttributeChange,
   type CsRecord,
@@ -969,6 +970,15 @@ describe("cs-decisions-to-spec.ts", () => {
         expect(problem).toContain("--allow-stale");
       });
 
+      it("counts a file an earlier export of the same run wrote as current (#1147)", () => {
+        landEarlier();
+        const later = { ...doc(change("update", id, { strength: "high" })), source_revision: { commit } };
+        const plan = planSpecChanges(later, spec);
+        const own = new Set([path.relative(repo, file())]);
+        expect(revisionCheck(later, plan, repo, recordsDir(), own).problems).toEqual([]);
+        expect(revisionCheck(later, plan, repo, recordsDir()).problems.join()).toMatch(/1 files it changes have changed since/);
+      });
+
       it("lists no change records when none was written since the revision", () => {
         fs.writeFileSync(file(), JSON.stringify(newSchema(id, { description: "Edited by hand." })));
         expect(stale()).not.toContain("change records written since");
@@ -990,5 +1000,14 @@ describe("cs-decisions-to-spec.ts", () => {
       expect(result.problems).toEqual([]);
       expect(result.notes.join()).toMatch(/names no source revision/);
     });
+  });
+});
+
+describe("changesArgs (#1147)", () => {
+  it("reads one export, or several in landing order", () => {
+    expect(changesArgs(["--changes", "a.json"])).toEqual(["a.json"]);
+    expect(changesArgs(["--changes", "a.json", "b.json", "--dry-run"])).toEqual(["a.json", "b.json"]);
+    expect(changesArgs(["--dry-run", "--changes=a.json", "b.json", "--spec-dir", "spec"])).toEqual(["a.json", "b.json"]);
+    expect(changesArgs(["--dry-run"])).toEqual([]);
   });
 });
