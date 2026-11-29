@@ -20,6 +20,7 @@ bun seeded.ts --models $M        # experiment 3: seeded gaps
 bun label-sheet.ts --models viewer=~/workspace/documentation_robotics_viewer,context-studio=~/workspace/context-studio   # experiment 2: the sheet to fill in
 bun witnesses.ts --models $M     # track B: the question bank's witnesses (--check validates questions.json only)
 bun log-check.ts --model heimdall # track C step A close: the answer log against its witnesses
+bun withheld-report.ts --models $M # unmatched code edges and the catalog triples the edge mapping withholds (evidence, changes nothing)
 bun step-a.ts --model heimdall --repo ~/workspace/heimdall --dry-run   # the headless step A runner (no model call)
 bun score.ts --model heimdall --repo ~/workspace/heimdall   # track C: score a model review (RUNBOOK.md step C)
 ```
@@ -44,28 +45,30 @@ The code finders need a current index. They do not build one: index the reposito
 
 ## Files
 
-| File               | What it does                                                                                                                             |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog.ts`       | The relationship catalog, and which types a mapped CBM edge can produce                                                                  |
-| `model.ts`         | A model as plain data, and `ablate` to cut holes in it                                                                                   |
-| `ledger-core.ts`   | The gap ledger: layer-pair rows and relationship-type rows                                                                               |
-| `finders.ts`       | Finders that need only the model: peer patterns, fleet prior, the bank's `witness` finder, name joins; legacy: review-check, same-symbol |
-| `checks.json`      | The starter question bank, each question as a deterministic check (legacy `review-check`)                                                |
-| `code-graph.ts`    | Finders that read the code index: edge and path probes; legacy: frontier probe, residual                                                 |
-| `run.ts`           | Flags, model loading, one pass of every finder                                                                                           |
-| `ledger.ts`        | Experiment 1 report                                                                                                                      |
-| `seeded.ts`        | Experiment 3: trials, scoring and report                                                                                                 |
-| `label-sheet.ts`   | Experiment 2 sheet (`data/pair-labels.csv`); keeps verdicts already filled in                                                            |
-| `questions.json`   | The review question bank (track B), with its witnesses                                                                                   |
-| `bank.ts`          | The bank's shape, loading, validation and ledger-row assignment                                                                          |
-| `witness-core.ts`  | Evaluates a witness over a model (shared by `witnesses.ts` and the `witness` finder)                                                     |
-| `witnesses.ts`     | Validates the bank against the spec (`--check`); writes each model's witnesses                                                           |
-| `log-check.ts`     | Step A's close: checks an answer log against its witnesses                                                                               |
-| `RUNBOOK.md`       | The model review protocol the agent follows (track C, steps A to C)                                                                      |
-| `step-a.ts`        | The headless step A runner's command line (dry run, spend guard, agent choice)                                                           |
-| `step-a-runner.ts` | The runner's core: prompts, plan, cost ceiling, the log writer, the `AgentInvoker` interface                                             |
-| `step-a-claude.ts` | Claude Code's invoker: `claude -p` with the dr and codebase-memory servers attached                                                      |
-| `score.ts`         | Track C: precision, verdicts, spec gaps and tokens per question of a review                                                              |
+| File                 | What it does                                                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog.ts`         | The relationship catalog, and which types a mapped CBM edge can produce                                                                               |
+| `model.ts`           | A model as plain data, and `ablate` to cut holes in it                                                                                                |
+| `ledger-core.ts`     | The gap ledger: layer-pair rows and relationship-type rows                                                                                            |
+| `finders.ts`         | Finders that need only the model: peer patterns, fleet prior, the bank's `witness` finder, name joins; legacy: review-check, same-symbol              |
+| `checks.json`        | The starter question bank, each question as a deterministic check (legacy `review-check`)                                                             |
+| `code-graph.ts`      | Finders that read the code index: edge and path probes; legacy: frontier probe, residual                                                              |
+| `run.ts`             | Flags, model loading, one pass of every finder                                                                                                        |
+| `ledger.ts`          | Experiment 1 report                                                                                                                                   |
+| `withheld-core.ts`   | Why a code edge becomes no relationship: the catalog triples between the two types that the edge mapping does not produce, and what it lacks for each |
+| `withheld-report.ts` | The report: unmatched edge groups with their withheld triples, element pairs, examples; groups with no catalog triple listed apart                    |
+| `seeded.ts`          | Experiment 3: trials, scoring and report                                                                                                              |
+| `label-sheet.ts`     | Experiment 2 sheet (`data/pair-labels.csv`); keeps verdicts already filled in                                                                         |
+| `questions.json`     | The review question bank (track B), with its witnesses                                                                                                |
+| `bank.ts`            | The bank's shape, loading, validation and ledger-row assignment                                                                                       |
+| `witness-core.ts`    | Evaluates a witness over a model (shared by `witnesses.ts` and the `witness` finder)                                                                  |
+| `witnesses.ts`       | Validates the bank against the spec (`--check`); writes each model's witnesses                                                                        |
+| `log-check.ts`       | Step A's close: checks an answer log against its witnesses                                                                                            |
+| `RUNBOOK.md`         | The model review protocol the agent follows (track C, steps A to C)                                                                                   |
+| `step-a.ts`          | The headless step A runner's command line (dry run, spend guard, agent choice)                                                                        |
+| `step-a-runner.ts`   | The runner's core: prompts, plan, cost ceiling, the log writer, the `AgentInvoker` interface                                                          |
+| `step-a-claude.ts`   | Claude Code's invoker: `claude -p` with the dr and codebase-memory servers attached                                                                   |
+| `score.ts`           | Track C: precision, verdicts, spec gaps and tokens per question of a review                                                                           |
 
 ## The headless step A runner
 
