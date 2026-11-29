@@ -89,11 +89,11 @@ function digestOf(qset: QsetModule): string {
 const QSET_DIGESTS: Record<string, string> = {
   "dr-qset-1": "3cad0b4ae90b4e1402bd97b54aacd0b266f3113f5e193c6d4809fd6167af3e5e",
   "dr-qset-2": "9b416dc54697b9a324e1e7cc93e18d55d0587f0670548d9f4a1e924bc554efea",
-  "dr-qset-3": "9b416dc54697b9a324e1e7cc93e18d55d0587f0670548d9f4a1e924bc554efea",
+  "dr-qset-3": "14a68d5a7f08306bc538e29db4833ae295f091f1bf8628533b3b2fb25493c4d2",
 };
 
 /**
- * The fixture's spec predates application.message, so on it dr-qset-3 sends what dr-qset-2 does. The
+ * The fixture's spec predates application.message, so on it dr-qset-3 differs from dr-qset-2 only by the Class kind list (applicationfunction). The
  * same fixture cards against a spec that has the type: pinned per set too, and dr-qset-3 differs.
  */
 const withMessage = specCriteriaFromLayers(
@@ -114,7 +114,7 @@ function digestWithMessage(qset: QsetModule): string {
   }
   return hash.digest("hex");
 }
-const KIND_DIGESTS: Record<string, string> = { "dr-qset-1": "f4575c69f09bb5779e03c488fcf02c2aabb15b7f44704fd8e712143d0e030fbf", "dr-qset-2": "307a06eaae3d199c5fd91336264c7450c6dbe3401317d92fc9ae4197f438ef83", "dr-qset-3": "6c08b4641bfb3abb9ee345bb9e7d96873b4d7d00b646aed12cb1def0c6c27e3f" };
+const KIND_DIGESTS: Record<string, string> = { "dr-qset-1": "f4575c69f09bb5779e03c488fcf02c2aabb15b7f44704fd8e712143d0e030fbf", "dr-qset-2": "307a06eaae3d199c5fd91336264c7450c6dbe3401317d92fc9ae4197f438ef83", "dr-qset-3": "c97a605386cbd9fce66de5986752291696e89cd6c55e598fce9638861ea34880" };
 
 describe("dr-qset-1 request parity with the harness", () => {
   test("the fixture spans narrowed, kind-narrowed and no-rule cards", () => {
@@ -235,10 +235,12 @@ describe("dr-qset-3 questions (issue #1148)", () => {
     return Object.keys(q.criteria);
   };
 
-  test("offers application.message to a class, as a candidate among the others", async () => {
+  test("offers application.message and applicationfunction to a class, as candidates among the others", async () => {
     expect(await typesOf(v3, "Class")).toContain("message");
+    expect(await typesOf(v3, "Class")).toContain("applicationfunction");
+    expect(await typesOf(v2, "Class")).not.toContain("applicationfunction");
     expect(await typesOf(v2, "Class")).not.toContain("message");
-    expect((await typesOf(v3, "Class")).length).toBe((await typesOf(v2, "Class")).length + 1);
+    expect((await typesOf(v3, "Class")).length).toBe((await typesOf(v2, "Class")).length + 2);
   });
 
   test("a Module (a file) gets no new option: Tier 1 is never asked about one", async () => {
@@ -254,7 +256,7 @@ describe("dr-qset-3 questions (issue #1148)", () => {
     expect(v3.KIND_CANDIDATES.application.Interface).toEqual(v2.KIND_CANDIDATES.application.Interface);
     expect(v3.KIND_CANDIDATES.application.Function).toEqual(v2.KIND_CANDIDATES.application.Function);
     expect(v3.KIND_CANDIDATES.application.Method).toEqual(v2.KIND_CANDIDATES.application.Method);
-    expect(v3.KIND_CANDIDATES.application.Class).not.toContain("applicationfunction"); // an open labelling ruling
+    expect(v3.KIND_CANDIDATES.application.Class).toContain("applicationfunction"); // a class that wraps one handler entry point (proposal 6bf85a7b)
     expect(v3.stateOf).toBeDefined();
     expect(v3.STATE_OPTIONS).toEqual(v2.STATE_OPTIONS);
   });

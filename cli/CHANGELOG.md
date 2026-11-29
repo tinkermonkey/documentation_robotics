@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Question set `dr-qset-3` also offers `application.applicationfunction` for a class (Context Studio proposal
+  6bf85a7b):** a class that wraps one handler entry point is the function, so a class card lists both; the
+  decision is the agent's. dr-qset-3 had not been run, so its list changed in place.
 - **Question set `dr-qset-3` offers `application.message` for a class (#1148):** `dr-qset-2` with `message` added
   to the Class kind list, so Tier 1 can be shown it as a candidate on the card (`--qset dr-qset-3` in the
   classify-eval harness). It is not the current set: `dr-qset-2` is still asked until a paired run on the labelled
