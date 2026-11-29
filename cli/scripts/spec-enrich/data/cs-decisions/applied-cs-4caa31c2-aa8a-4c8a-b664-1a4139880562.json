@@ -1,0 +1,41 @@
+{
+  "backend": "context-studio",
+  "record": "cs-4caa31c2-aa8a-4c8a-b664-1a4139880562",
+  "select": {
+    "proposal_id": "4caa31c2-aa8a-4c8a-b664-1a4139880562",
+    "title": "An application service serves the library components and sub-views that show its data (viewer retype, 72 relationships)"
+  },
+  "applied_at": "2026-11-29T13:24:20.185Z",
+  "counts": {
+    "rename": 0,
+    "create": 2,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationservice.serves.ux.librarycomponent",
+      "to": "application.applicationservice.serves.ux.librarycomponent",
+      "p": 0.8,
+      "claims": [],
+      "note": "Context Studio proposal 4caa31c2-aa8a-4c8a-b664-1a4139880562 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationservice.serves.librarycomponent.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationservice.serves.ux.subview",
+      "to": "application.applicationservice.serves.ux.subview",
+      "p": 0.8,
+      "claims": [],
+      "note": "Context Studio proposal 4caa31c2-aa8a-4c8a-b664-1a4139880562 seq 2 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationservice.serves.subview.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "27dc7b9730f1bf65f3e069d8e0d19cfa9923c5b4",
+    "spec_version": "0.16.0"
+  }
+}

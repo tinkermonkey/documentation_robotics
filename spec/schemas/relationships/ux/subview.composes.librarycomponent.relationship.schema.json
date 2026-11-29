@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Subview composes Librarycomponent",
+  "description": "The sub-view renders the library component as part of its region, such as the badge and tooltip an inspector section is built from. Use composes componentinstance instead when the placement itself matters (its props and position).",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "ux.subview.composes.ux.librarycomponent"
+    },
+    "source_spec_node_id": {
+      "const": "ux.subview"
+    },
+    "source_layer": {
+      "const": "ux"
+    },
+    "destination_spec_node_id": {
+      "const": "ux.librarycomponent"
+    },
+    "destination_layer": {
+      "const": "ux"
+    },
+    "predicate": {
+      "const": "composes"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "DR's catalog already allows ux.subview composes ux.componentinstance.",
+    "Documentation Robotics viewer retype (2026-11-29): sub-view-to-library-component links had no triple; the code graph shows 55 call and 37 import edges of this shape."
+  ]
+}
