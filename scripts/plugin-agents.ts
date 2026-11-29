@@ -11,7 +11,10 @@
  * - frontmatter keys plugin agents can't use (hooks, mcpServers, permissionMode, initialPrompt)
  *   are dropped;
  * - the explicit `tools:` list is kept, so a read-only agent stays read-only. A source without
- *   one is an error: a plugin agent with no `tools:` gets every tool.
+ *   one is an error: a plugin agent with no `tools:` gets every tool;
+ * - an agent in PLUGIN_EXTRA_TOOLS gets those dr tools added to its list (#1462). The source's list
+ *   is DrBot's allowlist too, and DrBot leaves extraction to the user's own session; a plugin agent
+ *   is a subagent of that session, which asks for the extraction.
  *
  * Copies are written with LF line endings and compared after converting to LF, so a CRLF
  * checkout neither breaks the build nor fails the check.
@@ -21,6 +24,15 @@ import { join, relative } from "node:path";
 
 /** Agents the plugin ships. dr-extractor stays out: codebase_extract replaces it. */
 export const PLUGIN_AGENTS = ["dr-architect", "dr-advisor"] as const;
+
+/**
+ * dr tools a plugin agent has beyond its source's list (#1462): `/dr-plan`'s verify step needs the
+ * dr-architect subagent to index and extract the as-built code, and to verify against it. Names
+ * are the tools' own (no server prefix).
+ */
+export const PLUGIN_EXTRA_TOOLS: Readonly<Record<string, readonly string[]>> = {
+  "dr-architect": ["codebase_index", "codebase_extract", "codebase_verify"],
+};
 
 /** Frontmatter keys Claude Code ignores in plugin agents. */
 export const UNSUPPORTED_PLUGIN_AGENT_KEYS = ["hooks", "mcpServers", "permissionMode", "initialPrompt"];
@@ -58,6 +70,14 @@ export function toPluginAgent(source: string, sourcePath: string): string {
   }
   if (!kept.some((line) => /^tools\s*:/.test(line))) {
     throw new Error(`${sourcePath}: no tools: list; a plugin agent without one gets every tool`);
+  }
+  const agent = (sourcePath.split("/").pop() ?? "").replace(/\.md$/, "");
+  const extra = (PLUGIN_EXTRA_TOOLS[agent] ?? []).map((tool) => `${PROJECT_PREFIX}__${tool}`);
+  if (extra.length) {
+    const at = kept.findIndex((line) => /^tools\s*:/.test(line));
+    const listed = new Set(kept[at].replace(/^tools\s*:\s*/, "").split(/\s*,\s*/));
+    const add = extra.filter((tool) => !listed.has(tool));
+    if (add.length) kept[at] = `${kept[at]}, ${add.join(", ")}`;
   }
 
   const header = `# Generated from agents/${sourcePath.split("/").pop()} by scripts/build-plugin-agents.ts. Edit the source, then run npm run build:plugin-agents.`;

@@ -1426,6 +1426,34 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(again.notElements).toMatchObject({ total: 3, skipped: 3 });
   });
 
+  it("#1461: a files reject leaves an element just staged with model_add alone", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
+    ok(
+      await modelAddHandler({
+        layer: "application",
+        type: "applicationcomponent",
+        name: "Helpers",
+        attributes: { type: "internal" },
+        sourceFile: helpers.file,
+        sourceSymbol: helpers.symbol,
+        sourceProvenance: "extracted",
+        rootPath,
+      })
+    );
+    clearModelCache();
+    // No re-run between the model_add and the reject: the reject reads the cards of the first run.
+    const rejected = ok(await handler({ reject: [{ files: "src/**", reason: "the rest" }], verbose: true, rootPath }));
+    expect(rejected.unstaged).toBeUndefined();
+    expect(rejected.notElements.recorded.items.map((i: any) => i.symbol)).not.toContain("Helpers");
+    // Still staged: the next run sees the symbol modelled, not a card.
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.undecided.items.map((c: any) => c.symbol)).not.toContain("Helpers");
+  });
+
   it("bug 5: rejects a card the agent modelled and then unstaged, and one it still has staged", async () => {
     await indexed();
     const h = harness();

@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `relationships.accepted_gaps` with the gap's reason, who decided it and in which changeset, and is no longer
   one of the in-code-only differences. The decision stays the agent's, and it stays visible.
 
+- **The plugin's `dr-architect` can index, extract and verify (#1462):** the subagent `/dr-plan`'s verify step
+  starts could not stage an as-built changeset, because `codebase_index`, `codebase_extract` and
+  `codebase_verify` were not in its tools. The plugin copy now lists them. The source list is also DrBot's
+  allowlist and is unchanged, so DrBot still leaves extraction to the user's own session.
 - **A `codebase_extract` re-run on a large changeset can finish, narrow, and say how to go on (#1423):**
   a re-run into an extraction changeset (to get suggested links for the elements you added) read the
   whole range again, hit its 100 s budget and staged nothing, and refused a narrower `layers` because
