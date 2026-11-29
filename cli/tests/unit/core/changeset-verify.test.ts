@@ -6,6 +6,7 @@ import { describe, it, expect } from "bun:test";
 import { Changeset, type Change } from "../../../src/core/changeset.js";
 import { ChangesetGraph } from "../../../src/core/changeset-graph.js";
 import type { Model } from "../../../src/core/model.js";
+import { verifyAgainstCode } from "../../../src/core/code-evidence.js";
 import {
   builtFromGraph,
   builtFromSnapshot,
@@ -962,5 +963,53 @@ describe("applyCallPaths (#1464)", () => {
     expect(moved).toBe(0);
     expect(report.relationships.missing).toHaveLength(2);
     expect(report.relationships.callPathsToCheck).toBeUndefined();
+  });
+});
+
+describe("verifyAgainstCode (#1465)", () => {
+  const A = "application.applicationfunction.index-first";
+  const B = "application.applicationfunction.settle-index-counts";
+  const C = "application.applicationfunction.moved-away";
+  const D = "application.applicationfunction.no-source";
+
+  const plan = () =>
+    planFromChangeset(
+      changeset("landed-plan", [
+        addEl(A, { file: "src/a.ts", symbol: "indexFirst" }),
+        addEl(B, { file: "src/b.ts", symbol: "settle" }),
+        addEl(C, { file: "src/c.ts", symbol: "movedAway" }),
+        addEl(D),
+        addRel(A, "depends-on", B),
+        addRel(A, "depends-on", C),
+        addRel(A, "depends-on", D),
+      ])
+    );
+
+  it("reports, per planned element and link, what the code shows, without a verdict", async () => {
+    const report = await verifyAgainstCode(plan(), {
+      symbols: async (sites) =>
+        sites.map((s) =>
+          s.symbol === "movedAway"
+            ? { exact: null, elsewhere: ["src/utils/c.ts#movedAway"] }
+            : { exact: { file: s.file, symbol: s.symbol, line: 4 }, elsewhere: [] }
+        ),
+      paths: async (pairs) => pairs.map((p) => (p.to.symbol === "settle" ? ["src/a.ts#indexFirst", "src/a.ts#closure", "src/b.ts#settle"] : null)),
+    });
+    expect(report.summary.elements).toEqual({ found: 2, elsewhere: 1, absent: 0, notChecked: 1 });
+    expect(report.elements.find((e) => e.planned === C)).toMatchObject({ found: "elsewhere", candidates: ["src/utils/c.ts#movedAway"] });
+    expect(report.elementsNotChecked).toEqual([expect.objectContaining({ planned: D })]);
+    expect(report.summary.relationships).toEqual({ direct: 0, throughCalls: 1, none: 1, notChecked: 1 });
+    expect(report.relationships[0]).toMatchObject({ reach: "throughCalls", path: ["src/a.ts#indexFirst", "src/a.ts#closure", "src/b.ts#settle"] });
+    expect(report.relationshipsNotChecked[0].reason).toContain(D);
+    expect(report).not.toHaveProperty("verdict");
+    expect(report.note).toContain("not a verdict");
+  });
+
+  it("calls a one-call path direct", async () => {
+    const report = await verifyAgainstCode(plan(), {
+      symbols: async (sites) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: null }, elsewhere: [] })),
+      paths: async (pairs) => pairs.map((p) => [`${p.from.file}#${p.from.symbol}`, `${p.to.file}#${p.to.symbol}`]),
+    });
+    expect(report.summary.relationships).toMatchObject({ direct: 2, throughCalls: 0 });
   });
 });

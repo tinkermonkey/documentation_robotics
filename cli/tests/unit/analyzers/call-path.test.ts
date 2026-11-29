@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { findCallPath } from "../../../src/analyzers/call-path.js";
+import { findCallPath, findSymbol } from "../../../src/analyzers/call-path.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
 
 interface N {
@@ -26,6 +26,8 @@ function graph(nodes: N[], calls: Array<[string, string]>): CardGraph {
       const q = (re: RegExp) => re.exec(cypher)?.slice(1);
       const named = q(/WHERE n\.file_path = '([^']*)' AND n\.name = '([^']*)'/);
       if (named) return nodes.filter((n) => n.file === named[0] && n.name === named[1]).map(row);
+      const byName = q(/WHERE n\.name = '([^']*)' RETURN/);
+      if (byName) return nodes.filter((n) => n.name === byName[0]).map(row);
       const calls_ = q(/\(a\)-\[:CALLS\]->\(n\) WHERE a\.qualified_name = '([^']*)'/);
       if (calls_) return calls.filter(([from]) => from === calls_[0]).map(([, to]) => row(byQn.get(to)!));
       const inFile = q(/WHERE n\.file_path = '([^']*)' RETURN/);
@@ -72,5 +74,30 @@ describe("findCallPath (#1464)", () => {
   it("names a method by its last part", async () => {
     const g = graph([{ qn: "p.m", file: "src/a.ts", name: "plan" }, { qn: "p.t", file: "src/b.ts", name: "t" }], [["p.m", "p.t"]]);
     expect(await findCallPath(g, { file: "src/a.ts", symbol: "Manager.plan" }, { file: "src/b.ts", symbol: "t" })).toEqual(["src/a.ts#plan", "src/b.ts#t"]);
+  });
+});
+
+describe("findSymbol (#1465)", () => {
+  const g = graph(
+    [
+      { qn: "p.a", file: "src/a.ts", name: "readInstalledCli", start: 12, end: 30 },
+      { qn: "p.m", file: "src/utils/running-code.ts", name: "moved", start: 3, end: 9 },
+    ],
+    []
+  );
+
+  it("finds a symbol in its own file, with its line", async () => {
+    expect(await findSymbol(g, { file: "src/a.ts", symbol: "readInstalledCli" })).toEqual({
+      exact: { file: "src/a.ts", symbol: "readInstalledCli", line: 12 },
+      elsewhere: [],
+    });
+  });
+
+  it("lists the same name in other files when it is not in its own (it may have moved)", async () => {
+    expect(await findSymbol(g, { file: "src/old.ts", symbol: "moved" })).toEqual({ exact: null, elsewhere: ["src/utils/running-code.ts#moved"] });
+  });
+
+  it("has nothing for a symbol that is nowhere", async () => {
+    expect(await findSymbol(g, { file: "src/old.ts", symbol: "gone" })).toEqual({ exact: null, elsewhere: [] });
   });
 });

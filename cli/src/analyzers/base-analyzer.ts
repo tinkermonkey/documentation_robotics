@@ -42,6 +42,7 @@ export interface AnalyzerCodebaseOptions {
 }
 
 import type { CodeSymbol } from "./call-path.js";
+import type { CardGraph } from "./cards/types.js";
 
 export interface AnalyzerBackend {
   /**
@@ -187,6 +188,14 @@ export interface AnalyzerBackend {
    * @throws CLIError if the project is not indexed
    */
   extract?(projectRoot: string, options?: ExtractOptions & AnalyzerCodebaseOptions): Promise<ExtractionGraph>;
+
+  /**
+   * Runs `read` over the code graph (read-only) and returns its result (changeset_verify against the
+   * code, #1465). Optional.
+   *
+   * @throws CLIError if the project is not indexed
+   */
+  withCodeGraph?<T>(projectRoot: string, read: (graph: CardGraph) => Promise<T>, options?: AnalyzerCodebaseOptions): Promise<T>;
 
   /**
    * For each pair of code symbols, a path of calls between them in the code graph (`file#symbol` per

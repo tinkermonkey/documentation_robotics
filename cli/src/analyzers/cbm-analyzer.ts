@@ -68,6 +68,7 @@ import {
 } from "./cbm-responses.js";
 import type { CbmGraphNode } from "./cbm-responses.js";
 import { cbmCardGraph } from "./cards/graph.js";
+import type { CardGraph } from "./cards/types.js";
 import { findCallPath, type CodeSymbol } from "./call-path.js";
 import { TEST_CARD_LABELS, classifyTier0, defaultLabels, type ClassifyOptions, type ClassifyReport } from "./cards/classify.js";
 import { CARD_FIELDS, FILE_LABELS } from "./cards/build.js";
@@ -2462,6 +2463,19 @@ export class CbmAnalyzer implements AnalyzerBackend {
     options?: AnalyzerCodebaseOptions
   ): Promise<Array<string[] | null>> {
     if (pairs.length === 0) return [];
+    return this.withCodeGraph(
+      projectRoot,
+      async (graph) => {
+        const out: Array<string[] | null> = [];
+        for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
+        return out;
+      },
+      options
+    );
+  }
+
+  /** Runs `read` over the code graph of the indexed project, closing the analyzer after (read-only). */
+  async withCodeGraph<T>(projectRoot: string, read: (graph: CardGraph) => Promise<T>, options?: AnalyzerCodebaseOptions): Promise<T> {
     const effectiveCodebaseRoot = options?.codebaseRoot ?? projectRoot;
     const status = await this.status(projectRoot, { codebaseRoot: effectiveCodebaseRoot });
     if (!status.indexed) {
@@ -2476,10 +2490,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
       client.spawn(status.detected.binary_path);
       await client.initialize({ name: "dr-cli", version: await getCliVersion() });
       const tools = new CbmTools(client, { timeout: EXTRACT_CALL_TIMEOUT_MS });
-      const graph = cbmCardGraph(tools, await this.resolveProjectName(tools, effectiveCodebaseRoot));
-      const out: Array<string[] | null> = [];
-      for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
-      return out;
+      return await read(cbmCardGraph(tools, await this.resolveProjectName(tools, effectiveCodebaseRoot)));
     } finally {
       client.close();
     }

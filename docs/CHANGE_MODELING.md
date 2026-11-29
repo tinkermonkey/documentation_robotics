@@ -828,6 +828,13 @@ joins the two symbols (through an inner closure, a private helper, a dynamic imp
 instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.
 The agent reads the path and decides whether it is the relationship the plan means.
 
+A plan that has already landed has no as-built changeset to compare with: extraction stages only what
+differs from the model, and the plan's elements are in the model now. `changeset_verify` with
+`against: {code: true}` reads the plan against the code graph instead and returns evidence, not a verdict:
+per planned element, whether its symbol is in the code (in its file, or by name in other files, which it may
+have moved to), and per link, whether the code calls from one end's symbol to the other's, directly or
+through other symbols (with the path). A link that is not about calls can read "no path" and be right.
+
 A run creates and activates a changeset only when it stages something. One that stages nothing
 creates nothing, so no empty changeset is left to sit in `project_status` as the next thing to
 resume. If it still leaves cards or candidate deletes, its `message` and `next` name the
