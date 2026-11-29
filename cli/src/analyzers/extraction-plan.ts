@@ -2027,7 +2027,9 @@ export function planRelationships(
     const triple = target ? `testing.testcasesketch.tests.${target.layer}.${target.type}` : "";
     // A case the model wired already is only matched, never proposed: its inferred link counts when
     // the model holds exactly that link.
-    if (owner && target && hasTriple(triple) && (!modelWired || existing.getRelationship(id, "tests", owner))) {
+    // Wired elsewhere in the model, and not to this owner: someone decided, nothing to match or propose.
+    if (modelWired && !(owner && existing.getRelationship(id, "tests", owner))) continue;
+    if (owner && target && hasTriple(triple)) {
       found.push({
         sourceId: id,
         destinationId: owner,
