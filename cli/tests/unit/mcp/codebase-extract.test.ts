@@ -4148,7 +4148,7 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     expect(rerun.error).toContain("the whole codebase");
     const calls = rerun.suggestions.join(" ");
     expect(calls).toContain(`codebase_extract with changeset: "${first.changeset.name}", forAdded: true`);
-    expect(calls).toContain('files: ["<folder>/"]');
+    expect(calls).toContain('files: ["<exact file>"]');
     clearModelCache();
     h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
     const firstSlow = fail(await slow({ since: "main", changeset: "fresh-one", rootPath }));
