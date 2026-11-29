@@ -1,0 +1,145 @@
+/**
+ * What the code shows for a plan (#1465): changeset_verify with `against: {code: true}`.
+ *
+ * A plan that has landed has nothing left to compare an extraction with: extraction stages only what
+ * differs from the model, and the plan's elements are in the model now. So the plan is read against
+ * the code graph directly. For each planned element that names code, whether the code has that symbol
+ * (in its file, or by name elsewhere: it may have moved); for each planned link, whether the code
+ * calls from one end's symbol to the other's, directly or through other symbols. It is evidence, never
+ * a verdict: the agent reads it and decides what the plan and the code say together.
+ */
+
+import type { Plan, PlannedElementChange } from "./changeset-verify.js";
+
+export interface CodeSite {
+  file: string;
+  symbol: string;
+}
+
+/** Where the code graph holds a symbol; the analyzer's answer, see SymbolHit. */
+export interface CodeSymbolHit {
+  exact: { file: string; symbol: string; line: number | null } | null;
+  elsewhere: string[];
+}
+
+/** What the code graph can be asked. Implemented by the analyzer. */
+export interface CodeProbe {
+  symbols(sites: CodeSite[]): Promise<CodeSymbolHit[]>;
+  paths(pairs: Array<{ from: CodeSite; to: CodeSite }>): Promise<Array<string[] | null>>;
+}
+
+export interface CodeElementEvidence {
+  planned: string;
+  op: PlannedElementChange["op"];
+  /** What was looked for. */
+  site: CodeSite;
+  /** found: in its own file. elsewhere: not there, but the name is in other files. absent: nowhere found. */
+  found: "found" | "elsewhere" | "absent";
+  line?: number | null;
+  /** For elsewhere: the places with the same name. */
+  candidates?: string[];
+}
+
+export interface CodeLinkEvidence {
+  planned: { source: string; predicate: string; target: string; op: "add" | "delete" };
+  /** direct: the source's symbol calls the target's. throughCalls: a path of calls joins them. none: no path found. */
+  reach: "direct" | "throughCalls" | "none";
+  path?: string[];
+}
+
+export interface CodeEvidenceReport {
+  against: { kind: "code"; label: string };
+  planned: { label: string; elements: number; relationships: number };
+  elements: CodeElementEvidence[];
+  /** Planned elements with no source file and symbol: the code can't be asked about them. */
+  elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; reason: string }>;
+  relationships: CodeLinkEvidence[];
+  /** Planned links with an end the code can't be asked about. */
+  relationshipsNotChecked: Array<{ planned: { source: string; predicate: string; target: string; op: "add" | "delete" }; reason: string }>;
+  summary: {
+    elements: { found: number; elsewhere: number; absent: number; notChecked: number };
+    relationships: { direct: number; throughCalls: number; none: number; notChecked: number };
+  };
+  note: string;
+}
+
+export const CODE_EVIDENCE_NOTE =
+  "This is what the code shows for the plan, not a verdict: the plan is read against the code graph as it is now, so a plan that has " +
+  "already landed can be checked. found: the symbol is in the code (a planned delete that is found is still there). elsewhere: it is " +
+  "not in its file, but the name is in the other files listed (it may have moved: check). absent: the graph has no such symbol. " +
+  "For a link, direct is a call from one end's symbol to the other's, throughCalls a path of calls between them (read it: an incidental " +
+  "call is a path too), none no path found. The code graph sees calls, not intent: a link that is not about calls (a goal, an " +
+  "ownership, a data flow) can read none and be right. Read the code for any you are unsure of.";
+
+function siteOf(element: { sourceReference?: { locations?: Array<{ file: string; symbol?: string }> } } | undefined): CodeSite | null {
+  const location = element?.sourceReference?.locations?.find((l) => l.file && l.symbol);
+  return location ? { file: location.file, symbol: location.symbol! } : null;
+}
+
+/** Reads the plan against the code graph. */
+export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<CodeEvidenceReport> {
+  const byId = new Map(plan.elements.map((e) => [e.id, e]));
+  const report: CodeEvidenceReport = {
+    against: { kind: "code", label: "the code as it is now" },
+    planned: { label: plan.label, elements: plan.elements.length, relationships: plan.relationships.length },
+    elements: [],
+    elementsNotChecked: [],
+    relationships: [],
+    relationshipsNotChecked: [],
+    summary: { elements: { found: 0, elsewhere: 0, absent: 0, notChecked: 0 }, relationships: { direct: 0, throughCalls: 0, none: 0, notChecked: 0 } },
+    note: CODE_EVIDENCE_NOTE,
+  };
+
+  const lookups: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
+  for (const element of plan.elements) {
+    const site = siteOf(element);
+    if (site) lookups.push({ element, site });
+    else {
+      report.elementsNotChecked.push({ planned: element.id, op: element.op, reason: "no source file and symbol to look for" });
+      report.summary.elements.notChecked++;
+    }
+  }
+  const hits = lookups.length ? await probe.symbols(lookups.map((l) => l.site)) : [];
+  lookups.forEach(({ element, site }, i) => {
+    const hit = hits[i];
+    if (hit?.exact) {
+      report.elements.push({ planned: element.id, op: element.op, site, found: "found", line: hit.exact.line });
+      report.summary.elements.found++;
+    } else if (hit && hit.elsewhere.length > 0) {
+      report.elements.push({ planned: element.id, op: element.op, site, found: "elsewhere", candidates: hit.elsewhere });
+      report.summary.elements.elsewhere++;
+    } else {
+      report.elements.push({ planned: element.id, op: element.op, site, found: "absent" });
+      report.summary.elements.absent++;
+    }
+  });
+
+  const pairs: Array<{ rel: Plan["relationships"][number]; from: CodeSite; to: CodeSite }> = [];
+  for (const rel of plan.relationships) {
+    const from = siteOf(byId.get(rel.source));
+    const to = siteOf(byId.get(rel.target));
+    if (from && to) pairs.push({ rel, from, to });
+    else {
+      const lacking = [!from ? rel.source : "", !to ? rel.target : ""].filter(Boolean);
+      report.relationshipsNotChecked.push({
+        planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
+        reason: `${lacking.join(" and ")} ${lacking.length > 1 ? "have" : "has"} no source file and symbol in the plan`,
+      });
+      report.summary.relationships.notChecked++;
+    }
+  }
+  const paths = pairs.length ? await probe.paths(pairs.map(({ from, to }) => ({ from, to }))) : [];
+  pairs.forEach(({ rel }, i) => {
+    const path = paths[i];
+    const planned = { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op };
+    if (path && path.length > 1) {
+      const reach = path.length === 2 ? "direct" : "throughCalls";
+      report.relationships.push({ planned, reach, path });
+      report.summary.relationships[reach]++;
+    } else {
+      report.relationships.push({ planned, reach: "none" });
+      report.summary.relationships.none++;
+    }
+  });
+  return report;
+}

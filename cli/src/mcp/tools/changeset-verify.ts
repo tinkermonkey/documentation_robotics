@@ -12,6 +12,7 @@ import type { Changeset } from "../../core/changeset.js";
 import {
   type CallPathFinder,
   compactVerifyReport,
+  planFromModel,
   verifyChangesetInModel,
   VERIFY_LIST_LIMIT,
   VERIFY_SECTION_PAGE_SIZE,
@@ -20,7 +21,9 @@ import {
 import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { canonicalRoots, defaultCodebaseToolDeps, type CodebaseToolDeps } from "./codebase-shared.js";
+import { canonicalRoots, defaultCodebaseToolDeps, requireFreshIndex, type CodebaseToolDeps } from "./codebase-shared.js";
+import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
+import { verifyAgainstCode } from "../../core/code-evidence.js";
 import { compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
@@ -71,7 +74,15 @@ export const verifyComparisonInputs = {
         "With base: the base holds a landed extraction of the build, so what extraction can't see is " +
           "unverifiable rather than missing, as against an extracted as-built changeset."
       ),
-  }).describe('What was built: {"changeset": "..."} or {"base": true} (with "extracted": true after an extraction landed).'),
+    code: z
+      .boolean()
+      .optional()
+      .describe(
+        "Read the plan against the code graph as it is now, with no as-built changeset (for a plan that already landed, or any plan whose " +
+          "code exists). Returns evidence per planned element (is its symbol in the code, in its file or elsewhere) and link (does the code " +
+          "call from one end to the other, directly or through other symbols), not a verdict. Needs the code indexed (codebase_index)."
+      ),
+  }).describe('What was built: {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}.'),
   matchBySource: z
     .boolean()
     .optional()
@@ -157,6 +168,11 @@ export async function runVerify(
 }> {
   const plannedName = changesetArg(args, { alias: "planned" });
   const asBuiltName = args.against ? againstChangeset(args.against) : undefined;
+  if (args.against?.code) {
+    throw new CLIError('"against.code" is for changeset_verify only', ErrorCategory.USER, [
+      "changeset_adopt_source_references copies references from an as-built changeset or the base model",
+    ]);
+  }
   if (asBuiltName && args.against.base) {
     throw new CLIError('Pass either "against.changeset" or "against.base", not both', ErrorCategory.USER);
   }
@@ -253,8 +269,40 @@ async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseTo
   };
 }
 
+/** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. */
+async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+  const against = args.against;
+  if (againstChangeset(against) || against.base || against.extracted) {
+    throw new CLIError('Pass "against": {"code": true} alone', ErrorCategory.USER, [
+      'Use "against": {"changeset": ...} or {"base": true} to compare with an as-built changeset or the base model',
+    ]);
+  }
+  const model = await reloadModel(args.rootPath);
+  const manager = new StagingAreaManager(model.rootPath, model);
+  const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");
+  const plan = await planFromModel(model, planned);
+  const { projectRoot, codebaseRoot } = await canonicalRoots(model);
+  const { analyzer } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true });
+  const backend = await deps.getAnalyzer(analyzer);
+  if (!backend?.withCodeGraph) throw new CLIError(`The ${analyzer} analyzer can't be read for call paths`, ErrorCategory.USER);
+  return backend.withCodeGraph(
+    projectRoot,
+    (graph) =>
+      verifyAgainstCode(plan, {
+        symbols: async (sites) => Promise.all(sites.map((site) => findSymbol(graph, site))),
+        paths: async (pairs) => {
+          const out: Array<string[] | null> = [];
+          for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
+          return out;
+        },
+      }),
+    { codebaseRoot }
+  );
+}
+
 export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
   return runTool(async () => {
+    if (args.against?.code) return jsonResult(await verifyAgainstCodeGraph(args), { compact: true });
     const { report, model, planned } = await runVerify(args, { callPaths: await codeGraphCallPaths(args.rootPath) });
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
@@ -301,6 +349,10 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "With ids, layers or milestone (the elements scheduled for it and what the plan has that realizes, serves or composes them), the verdict and counts cover that subset, labelled, and wholePlan holds the whole plan's. " +
     "The report compares two records; it is not the check. Verify means the as-built accounts for every change in the diff, settled by reading the code: " +
     "say what you checked, added or corrected, and could not settle. " +
+    "With against: {code: true} there is nothing to compare with an as-built changeset: the plan is read against the code graph as it is now " +
+    "(needs the code indexed), so a plan that already landed can be checked. The result is evidence, not a verdict: per planned element whether " +
+    "its symbol is in the code (in its file, or elsewhere: it may have moved), per link whether the code calls from one end to the other " +
+    "(directly, or through other symbols, with the path); you read it and decide. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,

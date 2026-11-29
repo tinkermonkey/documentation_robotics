@@ -170,6 +170,18 @@ describe("changeset_verify", () => {
     expect(unknown.isError).toBe(true);
     expect(parse(unknown).error).toContain("nope");
   });
+
+  it("against the code stands alone, and the code is not indexed here (#1465)", async () => {
+    await stagePlan("plan");
+    const both = await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { code: true, base: true }, rootPath });
+    expect(both.isError).toBe(true);
+    expect(parse(both).error).toContain('"code": true');
+
+    // Nothing indexed in the test project: said, with the call that indexes it, never a guess.
+    const alone = await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { code: true }, rootPath });
+    expect(alone.isError).toBe(true);
+    expect(JSON.stringify(parse(alone))).toMatch(/not indexed|codebase_index/);
+  });
 });
 
 describe("changeset_verify dogfood regressions", () => {

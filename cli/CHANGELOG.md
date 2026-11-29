@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`changeset_verify` can read a landed plan against the code as it is now (#1465):** `against: {code: true}`
+  reads the plan against the code graph, with no as-built changeset. A plan that has landed had no way to be
+  verified, because extraction stages only what differs from the model and the plan's elements are in the model.
+  The answer is evidence, not a verdict: for each planned element that names code, whether its symbol is in the
+  code (in its file, or by name in other files, which it may have moved to, with the file listed) and its line;
+  for each planned link, whether the code calls from one end's symbol to the other's, directly or through other
+  symbols, with the path; and what could not be looked up, with why. A link that is not about calls can read "no
+  path" and be right, and the answer says so. Needs the code indexed.
+
 - **`changeset_verify` shows the call path between the ends of a link the build has no direct link for
   (#1464):** a planned link whose two ends are matched and name code used to read `missing` when the real
   call ran through an inner closure, a private helper, a dynamic import or a method on an instance, which

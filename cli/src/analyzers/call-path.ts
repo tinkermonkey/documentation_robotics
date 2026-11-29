@@ -127,3 +127,25 @@ export async function findCallPath(graph: CardGraph, from: CodeSymbol, to: CodeS
   }
   return null;
 }
+
+/** Where the code graph holds a symbol (#1465). */
+export interface SymbolHit {
+  /** The node in the symbol's own file with its name, when the graph has one. */
+  exact: { file: string; symbol: string; line: number | null } | null;
+  /** The same name in other files (`file#symbol`), for a symbol that may have moved. */
+  elsewhere: string[];
+}
+
+const MAX_ELSEWHERE = 5;
+
+/** Looks a symbol up in the code graph: in its own file, else by name elsewhere (it may have moved). */
+export async function findSymbol(graph: CardGraph, at: CodeSymbol): Promise<SymbolHit> {
+  const own = await nodesOf(graph, at);
+  if (own.length > 0) return { exact: { file: at.file, symbol: at.symbol, line: own[0].start }, elsewhere: [] };
+  const rows = await graph.rows(`MATCH (n) WHERE n.name = ${quote(simpleName(at.symbol))} RETURN ${COLUMNS}`);
+  const elsewhere = rows
+    .map(toRef)
+    .filter((r): r is NodeRef => !!r && !!r.file && r.file !== at.file)
+    .map(label);
+  return { exact: null, elsewhere: [...new Set(elsewhere)].slice(0, MAX_ELSEWHERE) };
+}
