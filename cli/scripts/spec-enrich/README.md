@@ -166,7 +166,7 @@ says in `reverse_differs` why the two mean different things), and writes
 --decisions <file>` writes a schema for each applied create, using the reviewer's triple when the
 decision was edited; additions need no model migration.
 
-`cs-decisions-to-spec.ts --changes <file>` lands any decided Context Studio proposal on
+`cs-decisions-to-spec.ts --changes <file> [<file>...]` lands any decided Context Studio proposal (or several, in order, in one run: a file an earlier export wrote counts as current for the later ones, so a batch needs no `--allow-stale`) on
 relationship types, not only an exported plan (tinkermonkey/context-studio#1397): Context Studio's
 `scripts/export_dr_spec_changes.py PROPOSAL_ID OUT.json` writes every applied create, update and
 delete with the values applied (`cs-dr-spec-changes/1`: the triple, description, cardinality,
