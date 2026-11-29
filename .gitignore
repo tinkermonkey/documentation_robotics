@@ -104,3 +104,6 @@ documentation-robotics/changesets/.active
 
 # Overview site: the hero figure's bundle is built by the Pages workflow
 site/assets/
+
+# Scratch reports and one-off analysis output
+.scratch/
