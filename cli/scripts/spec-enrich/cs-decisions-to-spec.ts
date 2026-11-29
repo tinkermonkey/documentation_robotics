@@ -1,10 +1,17 @@
 /**
  * Write a decided Context Studio proposal into the spec sources.
  *
- *   bun cs-decisions-to-spec.ts --changes <file> [--spec-dir <dir>] [--dry-run] [--allow-stale]
+ *   bun cs-decisions-to-spec.ts --changes <file> [<file>...] [--spec-dir <dir>] [--dry-run] [--allow-stale]
  *
- * `--changes` is Context Studio's `cs-dr-spec-changes/1` export of one decided change proposal
- * (`local-server/scripts/export_dr_spec_changes.py PROPOSAL_ID OUT.json`). It covers every
+ * `--changes` takes one export, or several to land in order in one run (a batch decided together):
+ * a file an earlier export of the run wrote counts as current for the later ones, which are
+ * planned on the spec as the earlier ones left it. Each export is still checked before it is
+ * written, so a refusal stops the run after the earlier ones landed (git is the way back). A dry
+ * run plans every export on the spec as it is now, so a later export that builds on an earlier
+ * one may report a problem the real run won't.
+ *
+ * An export is Context Studio's `cs-dr-spec-changes/1` file for one decided change proposal
+ * (`local-server/scripts/export_dr_spec_changes.py PROPOSAL_ID OUT.json`, or MCP `get_spec_changes`). It covers every
  * applied operation on a DR relationship type, node type (class) or node attribute, whatever
  * made the proposal (MCP, the review UI, a DR reflection plan):
  *
@@ -31,7 +38,12 @@
  *    }],
  *    attribute_changes?: [{           node attributes (context-studio#1461)
  *     seq, op_id, op: create | update | delete, spec_node_id, attribute, identifier,
- *     set: {<JSON Schema keyword>: value | null, required?: boolean}   a create: the whole schema
+ *     set: {datatype?, is_required?, allowed_values?, description?, ...}   Context Studio's field names,
+ *                                    as the export sends them. attributeKeywords() (lib/cs-node-changes.ts)
+ *                                    translates them: datatype -> type, is_required -> membership of the
+ *                                    node's required list, allowed_values -> enum (an empty list or null
+ *                                    removes it). JSON Schema keywords (type, enum, required: boolean,
+ *                                    ...) are accepted as well; null removes a keyword. A create: the whole schema
  *    }],
  *    predicate_changes?: [{           the predicate catalog (context-studio#1481)
  *     seq, op_id, op: create | update, predicate,
@@ -733,12 +745,15 @@ export function recordsSince(repo: string, commit: string, recordsDir: string): 
  * changed since that commit, and rebased (landed as it is) when none did. A refusal lists, per
  * file, the commits and uncommitted changes since, and the change records written since, so the
  * lander can tell an earlier landing of the same batch from a change DR made on its own (#1147).
+ * `writtenThisRun` are repo-relative files an earlier export of the same run wrote: they count as
+ * current, because the later export is planned on the spec as the earlier one left it.
  */
 export function revisionCheck(
   doc: SpecChanges,
   plan: Plan,
   repo: string,
   recordsDir: string = path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions"),
+  writtenThisRun: ReadonlySet<string> = new Set(),
 ): { problems: string[]; notes: string[] } {
   const problems: string[] = [];
   const notes: string[] = [];
@@ -765,7 +780,7 @@ export function revisionCheck(
   const untracked = git(repo, "ls-files", "--others", "--exclude-standard", "--", "spec/schemas", "spec/layers");
   for (const f of untracked.out.split("\n").filter(Boolean)) changed.add(f);
   const touched = [...plan.writes.map((w) => w.file), ...plan.removes].map((f) => path.relative(repo, f));
-  const stale = touched.filter((f) => changed.has(f)).sort();
+  const stale = touched.filter((f) => changed.has(f) && !writtenThisRun.has(f)).sort();
   if (stale.length) {
     const short = rev.commit.slice(0, 12);
     const out = [`drafted against ${short}${rev.spec_version ? ` (spec ${rev.spec_version})` : ""}, and ${stale.length} files it changes have changed since:`];
@@ -891,43 +906,55 @@ export function skippedLine(s: Record<string, unknown>): string {
   return `${what}: ${s.why ?? JSON.stringify(s)}${ids.length ? ` (${ids.join(", ")})` : ""}`;
 }
 
-function main() {
-  const flags = parseFlags(process.argv.slice(2));
-  const changesFile = flagStr(flags, "changes");
-  if (!changesFile) {
-    console.error("Usage: bun cs-decisions-to-spec.ts --changes <cs-dr-spec-changes file> [--spec-dir <dir>] [--dry-run] [--allow-stale]");
-    process.exit(2);
+/** The export files after `--changes` (one, or several in landing order), whatever flags come between. */
+export function changesArgs(argv: string[]): string[] {
+  const files: string[] = [];
+  let collecting = false;
+  for (const a of argv) {
+    if (a === "--changes") collecting = true;
+    else if (a.startsWith("--changes=")) {
+      files.push(a.slice("--changes=".length));
+      collecting = true;
+    } else if (a.startsWith("--")) {
+      // a flag that takes a value consumes it below; a bare flag just ends the list
+      collecting = false;
+    } else if (collecting) files.push(a);
   }
-  const spec = path.resolve(flagStr(flags, "spec-dir") ?? defaultSpecDir());
+  return files;
+}
+
+/** Land one export. Returns the repo-relative files it wrote or removed, or null when it was refused. */
+function landExport(changesFile: string, spec: string, flags: Record<string, string | boolean>, writtenThisRun: ReadonlySet<string>): string[] | null {
   const dry = !!flags["dry-run"];
   const doc = JSON.parse(readFileSync(changesFile, "utf8")) as SpecChanges;
   const landedAlready = alreadyLanded(doc);
   if (landedAlready) {
     console.error(`nothing written: ${landedAlready}`);
-    process.exit(1);
+    return null;
   }
   let plan: Plan;
   try {
     plan = planSpecChanges(doc, spec);
   } catch (e) {
     console.error((e as Error).message);
-    process.exit(1);
+    return null;
   }
   const repo = path.dirname(spec);
-  const revision = revisionCheck(doc, plan, repo);
+  const recordsDir = path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions");
+  const revision = revisionCheck(doc, plan, repo, recordsDir, writtenThisRun);
   for (const line of revision.notes) console.log(`source revision: ${line}`);
   if (revision.problems.length) {
     const lines = revision.problems.map((p) => `  ${p}`).join("\n");
     if (!flags["allow-stale"]) {
       console.error(`nothing written; the export may be stale:\n${lines}`);
-      process.exit(1);
+      return null;
     }
     console.error(`landing a possibly stale export (--allow-stale):\n${lines}`);
   }
-  const record = recordPath(doc, path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions"));
+  const record = recordPath(doc, recordsDir);
   if (existsSync(record) && !dry) {
     console.error(`not written: ${path.relative(process.cwd(), record)} exists, so proposal ${doc.proposal_id} was already applied`);
-    process.exit(1);
+    return null;
   }
   if (!dry) {
     applyPlan(doc, plan, record);
@@ -954,6 +981,28 @@ function main() {
     for (const line of citations) console.log(`  ${line}`);
   }
   if (!dry) console.log(`recorded ${plan.actions.length} migration actions in ${path.relative(process.cwd(), record)}. Rebuild the spec next.`);
+  return [...plan.writes.map((w) => w.file), ...plan.removes].map((f) => path.relative(repo, f));
+}
+
+function main() {
+  const argv = process.argv.slice(2);
+  const flags = parseFlags(argv);
+  const changesFiles = changesArgs(argv);
+  if (!changesFiles.length) {
+    console.error("Usage: bun cs-decisions-to-spec.ts --changes <cs-dr-spec-changes file> [<file>...] [--spec-dir <dir>] [--dry-run] [--allow-stale]");
+    process.exit(2);
+  }
+  const spec = path.resolve(flagStr(flags, "spec-dir") ?? defaultSpecDir());
+  const written = new Set<string>();
+  for (const [i, file] of changesFiles.entries()) {
+    if (changesFiles.length > 1) console.log(`export ${i + 1} of ${changesFiles.length}: ${file}`);
+    const files = landExport(file, spec, flags, written);
+    if (!files) {
+      if (i > 0 && !flags["dry-run"]) console.error(`stopped at export ${i + 1} of ${changesFiles.length}; the ${i} before it landed (git shows what they wrote)`);
+      process.exit(1);
+    }
+    for (const f of files) written.add(f);
+  }
 }
 
 if (import.meta.main) main();
