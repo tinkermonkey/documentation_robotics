@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-a40a7f89-837b-4f81-9371-406b28d04455",
+  "select": {
+    "proposal_id": "a40a7f89-837b-4f81-9371-406b28d04455",
+    "title": "Layer prose: say system software serves an application component (not the reverse), and name the 'delivers' predicate as the catalog does (DR issue 1328)"
+  },
+  "applied_at": "2026-11-29T13:29:03.039Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": null,
+    "spec_version": "0.16.0"
+  }
+}

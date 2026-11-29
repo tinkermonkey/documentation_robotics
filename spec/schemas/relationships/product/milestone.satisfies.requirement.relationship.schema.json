@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Milestone satisfies Requirement",
+  "description": "The milestone is planned to be the point by which the requirement is met. It names the need the milestone is for when the features and capabilities that will meet it are not scheduled yet; once they are, they satisfy the requirement themselves and the milestone keeps its link as the dated target.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "product.milestone.satisfies.motivation.requirement"
+    },
+    "source_spec_node_id": {
+      "const": "product.milestone"
+    },
+    "source_layer": {
+      "const": "product"
+    },
+    "destination_spec_node_id": {
+      "const": "motivation.requirement"
+    },
+    "destination_layer": {
+      "const": "motivation"
+    },
+    "predicate": {
+      "const": "satisfies"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "Product layer: features and software capabilities satisfy requirements.",
+    "ArchiMate 3.2: a work package may realize a requirement."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Applicationcomponent satisfies Constraint",
+  "description": "The component enforces or respects a constraint, such as a component that caps memory, isolates tenants or keeps to a licence limit. Prefer applicationservice satisfies constraint when the constraint is about a behaviour the component exposes as a service.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "application.applicationcomponent.satisfies.motivation.constraint"
+    },
+    "source_spec_node_id": {
+      "const": "application.applicationcomponent"
+    },
+    "source_layer": {
+      "const": "application"
+    },
+    "destination_spec_node_id": {
+      "const": "motivation.constraint"
+    },
+    "destination_layer": {
+      "const": "motivation"
+    },
+    "predicate": {
+      "const": "satisfies"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "ArchiMate 3.2: a constraint is a specialisation of requirement, and core elements realize requirements.",
+    "DR already allows applicationservice, node and systemsoftware to satisfy a constraint."
+  ]
+}

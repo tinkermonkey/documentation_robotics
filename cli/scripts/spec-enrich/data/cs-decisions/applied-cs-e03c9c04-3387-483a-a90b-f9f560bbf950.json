@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-e03c9c04-3387-483a-a90b-f9f560bbf950",
+  "select": {
+    "proposal_id": "e03c9c04-3387-483a-a90b-f9f560bbf950",
+    "title": "CoverageGap.affectedRequirements: stop requiring a free-text list; the gap's references to coverage requirements carry it (DR issue 1327)"
+  },
+  "applied_at": "2026-11-29T13:29:02.323Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": null,
+    "spec_version": "0.16.0"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "backend": "context-studio",
+  "record": "cs-566cf720-1c51-4470-b55c-5d03f6de1266",
+  "select": {
+    "proposal_id": "566cf720-1c51-4470-b55c-5d03f6de1266",
+    "title": "An application component or function satisfies a constraint it exists to enforce; a principle is reached through the requirements that realize it (DR issue 1328)"
+  },
+  "applied_at": "2026-11-29T13:29:02.668Z",
+  "counts": {
+    "rename": 0,
+    "create": 2,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationcomponent.satisfies.motivation.constraint",
+      "to": "application.applicationcomponent.satisfies.motivation.constraint",
+      "p": 0.65,
+      "claims": [],
+      "note": "Context Studio proposal 566cf720-1c51-4470-b55c-5d03f6de1266 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationcomponent.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationfunction.satisfies.motivation.constraint",
+      "to": "application.applicationfunction.satisfies.motivation.constraint",
+      "p": 0.65,
+      "claims": [],
+      "note": "Context Studio proposal 566cf720-1c51-4470-b55c-5d03f6de1266 seq 2 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationfunction.satisfies.constraint.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": null,
+    "spec_version": "0.16.0"
+  }
+}

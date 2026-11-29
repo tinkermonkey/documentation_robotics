@@ -463,6 +463,38 @@
       "required": false,
       "description": "The earlier milestone is delivered before the later one, which builds on its scope."
     },
+    "product.milestone.satisfies.motivation.requirement": {
+      "id": "product.milestone.satisfies.motivation.requirement",
+      "source_spec_node_id": "product.milestone",
+      "source_layer": "product",
+      "destination_spec_node_id": "motivation.requirement",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The milestone is planned to be the point by which the requirement is met. It names the need the milestone is for when the features and capabilities that will meet it are not scheduled yet; once they are, they satisfy the requirement themselves and the milestone keeps its link as the dated target.",
+      "evidence": [
+        "Product layer: features and software capabilities satisfy requirements.",
+        "ArchiMate 3.2: a work package may realize a requirement."
+      ]
+    },
+    "product.milestone.supports.motivation.goal": {
+      "id": "product.milestone.supports.motivation.goal",
+      "source_spec_node_id": "product.milestone",
+      "source_layer": "product",
+      "destination_spec_node_id": "motivation.goal",
+      "destination_layer": "motivation",
+      "predicate": "supports",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The milestone is a delivery point that contributes to the goal alongside other work, such as a testing milestone supporting a goal of dependable releases. Lets a proposed milestone state why it exists before any feature or software capability is scheduled for it.",
+      "evidence": [
+        "Product layer: software capabilities support goals (product.softwarecapability supports motivation.goal).",
+        "ArchiMate 3.2: implementation and migration elements (work packages, plateaus) contribute to goals through realization and influence."
+      ]
+    },
     "product.persona.references.business.businessrole": {
       "id": "product.persona.references.business.businessrole",
       "source_spec_node_id": "product.persona",

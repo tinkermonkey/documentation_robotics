@@ -1111,6 +1111,22 @@
       "required": false,
       "description": "The node meets a constraint on the solution, such as an approved region or instance type."
     },
+    "technology.node.satisfies.motivation.requirement": {
+      "id": "technology.node.satisfies.motivation.requirement",
+      "source_spec_node_id": "technology.node",
+      "source_layer": "technology",
+      "destination_spec_node_id": "motivation.requirement",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The node is provisioned or configured to meet a requirement, such as a node sized for a throughput requirement or placed in a region a residency requirement names.",
+      "evidence": [
+        "ArchiMate 3.2: core structure elements realize requirements.",
+        "DR already allows systemsoftware, artifact and technologyservice to satisfy a requirement, and node to satisfy a constraint."
+      ]
+    },
     "technology.node.satisfies.security.securitypolicy": {
       "id": "technology.node.satisfies.security.securitypolicy",
       "source_spec_node_id": "technology.node",
@@ -1770,6 +1786,22 @@
       "strength": "medium",
       "required": false,
       "description": "The technology service provides the platform behaviour that gives the software the capability, such as an object store giving it the ability to save documents to files."
+    },
+    "technology.technologyservice.satisfies.motivation.constraint": {
+      "id": "technology.technologyservice.satisfies.motivation.constraint",
+      "source_spec_node_id": "technology.technologyservice",
+      "source_layer": "technology",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The service is offered within a constraint, such as a compute service held to a memory or isolate-size limit, or a managed store held to a residency rule.",
+      "evidence": [
+        "ArchiMate 3.2: a constraint is a requirement specialisation; services realize requirements.",
+        "DR already allows applicationservice, node and systemsoftware to satisfy a constraint."
+      ]
     },
     "technology.technologyservice.satisfies.motivation.requirement": {
       "id": "technology.technologyservice.satisfies.motivation.requirement",

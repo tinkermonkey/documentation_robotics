@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Milestone supports Goal",
+  "description": "The milestone is a delivery point that contributes to the goal alongside other work, such as a testing milestone supporting a goal of dependable releases. Lets a proposed milestone state why it exists before any feature or software capability is scheduled for it.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "product.milestone.supports.motivation.goal"
+    },
+    "source_spec_node_id": {
+      "const": "product.milestone"
+    },
+    "source_layer": {
+      "const": "product"
+    },
+    "destination_spec_node_id": {
+      "const": "motivation.goal"
+    },
+    "destination_layer": {
+      "const": "motivation"
+    },
+    "predicate": {
+      "const": "supports"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "Product layer: software capabilities support goals (product.softwarecapability supports motivation.goal).",
+    "ArchiMate 3.2: implementation and migration elements (work packages, plateaus) contribute to goals through realization and influence."
+  ]
+}

@@ -31,7 +31,7 @@
         },
         "affectedRequirements": {
           "type": "string",
-          "description": "Identifier or reference to the requirement(s) that remain uncovered due to this gap."
+          "description": "A short free-text label of the requirement(s) left uncovered by this gap, when a name helps a reader. The requirements themselves are linked by the gap's references relationships to testing.coveragerequirement (and, for a motivation requirement, to the element id in documentation), where they can be resolved and validated; do not join several names into one string."
         },
         "remediationStatus": {
           "type": "string",
@@ -43,7 +43,7 @@
           "description": "ID of the testing.testcoveragetarget where this gap was identified"
         }
       },
-      "required": ["severity", "affectedRequirements"],
+      "required": ["severity"],
       "additionalProperties": false
     }
   },
