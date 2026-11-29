@@ -1851,24 +1851,28 @@ function budgetError(o: {
   since?: string;
   layers?: string[];
   runLayers?: string[];
+  /** What the failed call already narrowed by: not offered again. */
+  used?: { forAdded?: boolean; files?: boolean };
 }): CLIError {
   const call = (extra: string) => `codebase_extract with ${[o.changeset ? `changeset: "${o.changeset}"` : "", extra].filter(Boolean).join(", ")}`;
   const options: string[] = [];
   if (o.rerun && o.changeset) {
-    options.push(`${call("forAdded: true")} (only the source files of elements you added since the run: the pass for their suggested links)`);
+    if (!o.used?.forAdded) options.push(`${call("forAdded: true")} (only the source files of elements you added since the run: the pass for their suggested links)`);
     const layers = o.layers ?? o.runLayers;
-    options.push(
-      layers?.length
-        ? `${call(`layers: ["${layers[0]}"]`)}, then the next layer (this pass's layers: ${layers.join(", ")}; the changeset keeps its run's layers)`
-        : `${call('layers: ["<layer>"]')} for one layer at a time (any of the run's layers)`
-    );
-    options.push(`${call('files: ["<folder>/"]')} for one folder or file of the run's range at a time`);
+    if (!(o.layers && o.layers.length === 1)) {
+      options.push(
+        layers?.length
+          ? `${call(`layers: ["${layers[0]}"]`)}, then the next layer (this pass's layers: ${layers.join(", ")}; the changeset keeps its run's layers)`
+          : `${call('layers: ["<layer>"]')} for one layer at a time (any of the run's layers)`
+      );
+    }
+    if (!o.used?.files) options.push(`${call(o.since ? 'files: ["<folder>/"]' : 'files: ["<exact file>"]')} for ${o.since ? "one folder or file of the run's range" : "one file"} at a time`);
   } else {
     options.push(`${call(`layers: ["<layer>"]`)}${o.since ? `, since: "${o.since}"` : ""} for one layer at a time`);
     options.push(`${call(`since: "<a nearer ref>"`)} for a shorter range`);
   }
   return new CLIError(
-    `codebase_extract ran past its ${o.seconds} s budget ${o.gotThrough}; nothing was staged or recorded, so nothing is partly done. It was reading ${o.scope}.`,
+    `codebase_extract ran past its ${o.seconds} s budget ${o.gotThrough}; no card or change was staged (a reject or decide item you sent may already be recorded). It was reading ${o.scope}.`,
     ErrorCategory.USER,
     [`${NARROW}. Exact calls: ${options.join("; or ")}`]
   );
@@ -3775,7 +3779,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               changeset: changeset?.name ?? name,
               nothingToRun: true,
               message:
-                "No element was added to this changeset by hand since its run (every element in it was staged by the run), so there is nothing to wire. Nothing was read or staged. " +
+                "No element with a source file and in these layers was found among those added since the run (elements the run staged, and ones an earlier forAdded pass already recorded, are not read again), so there is nothing to read. Nothing was read or staged. " +
                 "Add the elements with model_add (sourceFile and sourceSymbol) first, or call codebase_extract with files or layers to narrow the pass yourself.",
             },
             { compact: true }
@@ -3785,7 +3789,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (narrowing?.files.size) {
           const wanted = [...narrowing.files];
           if (changes) changes = scopeChanges(changes, (f) => fileMatches(f, wanted));
-          else exactFiles = new Set(wanted);
+          else {
+            const patterns = wanted.filter((f) => /[*?[\]{}]/.test(f) || f.endsWith("/"));
+            if (patterns.length) {
+              throw new CLIError(`codebase_extract: files names folders or globs (${patterns.join(", ")}) and this run has no since; without one, files takes exact file paths`, ErrorCategory.USER, [
+                "Name the files, or use forAdded or layers to narrow it",
+              ]);
+            }
+            exactFiles = new Set(wanted);
+          }
         }
         // Which symbols the range changed: the analyzer's detect_changes when it can answer for
         // this range (its seeds mark the cards), else the changed lines mapped to the cards.
@@ -3835,6 +3847,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               since,
               layers,
               runLayers: recordLayers,
+              used: { forAdded: args.forAdded === true, files: !!args.files?.length },
             });
           }
           throw error;
@@ -4388,6 +4401,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             since,
             layers,
             runLayers: recordLayers,
+            used: { forAdded: args.forAdded === true, files: !!args.files?.length },
           });
         }
         if (context?.signal?.aborted) {
@@ -4849,8 +4863,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // A narrower re-run (files, forAdded, fewer layers) read part of the run's range: the run's cards it did
         // not read, and nobody has decided, stay in the pile; the pile is not cut to what this pass saw.
         const narrowedRun = holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null));
-        const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
-        const carriedCards = narrowedRun ? (storedBefore?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol))) : [];
+        const wantedFiles = narrowing ? [...narrowing.files] : null;
+        const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
+        const carriedCards = narrowedRun ? (storedBefore?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
         const carried = new Set(carriedCards.map((c) => c.cardId));
         const earlierCards = new Map<string, EarlierCard>();
         for (const c of [...(storedBefore?.earlierCards ?? []), ...(storedBefore?.cards ?? [])]) {
@@ -4887,8 +4902,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // A narrower re-run keeps the run's suggestions it did not read again, less the links now staged or in the model.
         let suggestedElsewhere = 0;
         if (narrowedRun) {
-          const gone = new Set([...acceptedKeys, ...(planned.present ?? []).map(linkKey), ...suggestedLinkKeys.map((l) => l.key)]);
-          const rest = (storedBefore?.suggestedLinks ?? []).filter((l) => !gone.has(l.key));
+          const gone = new Set([...acceptedKeys, ...(planned.present ?? []).map(linkKey), ...suggestedLinkKeys.map((l) => l.key), ...Object.keys(decisions.notRelationships)]);
+          // A link whose code is in this pass's files was read again: it is not carried unless this pass suggested it.
+          const rest = (storedBefore?.suggestedLinks ?? []).filter((l) => !gone.has(l.key) && !(wantedFiles && l.files?.some((f) => fileMatches(f, wantedFiles))));
           suggestedElsewhere = rest.length;
           suggestedLinkKeys.push(...rest);
         }
@@ -5138,7 +5154,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(narrowedRun
                 ? {
                     narrowed: {
-                      ...(narrowing ? { by: narrowing.by, files: narrowing.files.size } : {}),
+                      ...(narrowing ? { by: narrowing.by, files: narrowing.files.size, filesRead: changes ? changes.changed.size : (exactFiles?.size ?? 0), note: "files is what was asked for; filesRead is what was read (a file outside the run's range is not read)." } : {}),
                       runLayers: recordLayers ?? "all",
                       note:
                         "A narrower pass inside the run's range: it read only this scope. The run's other cards, candidate deletes and suggestions are kept as they were " +

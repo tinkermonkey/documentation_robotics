@@ -4128,6 +4128,12 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     expect(h.project.nodes.length).toBeGreaterThan(0);
   }, SLOW);
 
+  it("without a since, files takes exact paths: a folder or glob is refused, not matched against nothing", async () => {
+    const { handler, first } = await firstRun();
+    const r = fail(await handler({ changeset: first.changeset.name, files: ["src/owner/"], rootPath }));
+    expect(r.error).toContain("exact file paths");
+  }, SLOW);
+
   it("files and forAdded are refused when there is no run to narrow", async () => {
     await indexed();
     const r = fail(await createCodebaseExtractHandler(harness().deps)({ files: [TEST_FILE], rootPath }));
@@ -4138,7 +4144,7 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     const { h, handler, first } = await firstRun();
     const slow = createCodebaseExtractHandler({ ...h.deps, budgetMs: -1 });
     const rerun = fail(await slow({ changeset: first.changeset.name, rootPath }));
-    expect(rerun.error).toContain("nothing was staged or recorded");
+    expect(rerun.error).toContain("no card or change was staged");
     expect(rerun.error).toContain("the whole codebase");
     const calls = rerun.suggestions.join(" ");
     expect(calls).toContain(`codebase_extract with changeset: "${first.changeset.name}", forAdded: true`);
