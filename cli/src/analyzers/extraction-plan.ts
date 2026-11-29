@@ -21,7 +21,7 @@ import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from
 import { callEdgeVerdict } from "./call-evidence.js";
 import { changedInRange } from "./code-changes.js";
 import type { DocEvidence } from "./cards/docs.js";
-import { planDecisionRecords, type RetiredDecision } from "./decision-records.js";
+import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
 import type { ImpactedSymbol } from "./types.js";
 import { dedupeRelationships, relationshipFor, type EdgeRelationship } from "./edge-relationships.js";
 import {
@@ -315,6 +315,8 @@ export interface ElementPlan {
   descriptions: Record<string, string>;
   /** Decision records: how many became cards, how many are modelled, and the retired ones. */
   decisions?: { cards: number; modelled: number; retired: RetiredDecision[] };
+  /** Markdown files that read like decision records but have no `ADR` node: evidence for the agent to check (#1303 C2). */
+  decisionCandidates?: Array<{ file: string; headings: string[] }>;
   /**
    * What each project rule (src/analyzers/project-rules.ts) decided in this plan, by rule name:
    * the symbols it said are not elements, and the elements it adds. Only symbols with no element.
@@ -1254,6 +1256,9 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     plan.candidateDeletes.sort((a, b) => a.id.localeCompare(b.id));
     plan.decisions = { cards: decisions.cards.length, modelled: decisions.modelled, retired: decisions.retired };
   }
+  // Files that read like decision records CBM made no record of: listed to check, never carded.
+  const candidates = (extraction.decisionCandidates ?? []).filter((c) => !NOT_PROJECT_RECORD.test(c.file));
+  if (candidates.length) plan.decisionCandidates = candidates;
   plan.undecided = sortCards(plan.undecided);
   return plan;
 }
