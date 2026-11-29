@@ -110,7 +110,7 @@ describe("change-planning integration", () => {
         expect(text).not.toContain('unwired: "summary"');
         expect(text).toContain("`unverifiable`");
         expect(text).toMatch(
-          /never edit the plan to match extracted placeholder text/i
+          /never\s+edit\s+the\s+plan\s+to\s+match\s+extracted\s+placeholder\s+text/i
         );
         expect(text).toContain("`annotation_reply`");
       });
@@ -146,18 +146,25 @@ describe("change-planning integration", () => {
 
       // Round-2 wording: verify ran inside the build turn, the as-built side copied the plan, the
       // as-built changeset landed first, and triage asked the developer nothing.
-      it("verifies after the build is committed, from extraction only, and lands the plan", () => {
+      it("verifies after the build is committed, the agent decides every suggestion and reads the code, and lands the plan", () => {
         expect(text).toMatch(/Don't verify\s+during the build/);
         expect(text).toMatch(/as its own step,? after the build[^.]*committed/);
-        expect(text).toMatch(/never copy\s+plan elements into it/);
+        // The founding rule (#1492): extraction suggests, the agent reads the diff and the code and
+        // decides; the as-built record is its own reading, never a copy of the plan.
+        expect(text).toMatch(/accept\s+the\s+suggestions\s+you\s+agree\s+with\s+in\s+bulk/i);
+        expect(text).toMatch(/Read\s+the\s+diff/i);
+        expect(text).toMatch(/reading\s+the\s+code/i);
         expect(text).toMatch(
-          /discard the as-built\s+changeset[^.]*or keep it as a\s+record/
+          /never\s+cop(?:y\s+plan\s+elements\s+into\s+it|ied\s+from\s+the\s+plan)/i
+        );
+        expect(text).toMatch(
+          /discard\s+(?:the\s+as-built\s+changeset|it)[^.]*or\s+keep\s+it\s+as\s+a\s+record/
         );
         // #1171/#1172: the as-built side is the plan's verification record; landing refuses it.
         expect(text).toMatch(
           /`changeset_commit` refuses to land it,\s+`force` or not/
         );
-        expect(text).toMatch(/`changeset_discard` with `confirm: true`/);
+        expect(text).toMatch(/`changeset_discard`\s+with\s+`confirm: true`/);
         expect(text).toMatch(
           /commit its directory with\s+the plan's directory on\s+the same branch and in the same PR/
         );

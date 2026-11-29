@@ -64,7 +64,7 @@ async function createServer(cmd: string[] = ["node", mockClaude]): Promise<Visua
   await Model.init(dir, { name: "Chat Conversation Test", version: "0.1.0" }, { lazyLoad: false });
 
   // The helper keeps the server from detecting the real chat CLIs, which would race the client set below.
-  const t = await startTestFarmServer(dir);
+  const t = await startTestFarmServer(dir, { watch: false });
   const server = t.server;
   farms.set(server, t);
   contexts.set(server, await t.context());
@@ -319,7 +319,7 @@ describe("chat.status permission mode (#1241)", () => {
     const dir = join(scratch, randomUUID());
     mkdirSync(dir, { recursive: true });
     await Model.init(dir, { name: "Chat Status Test", version: "0.1.0" }, { lazyLoad: false });
-    const t = await startTestFarmServer(dir, { server: options });
+    const t = await startTestFarmServer(dir, { watch: false, server: options });
     const server = t.server;
     farms.set(server, t);
     contexts.set(server, await t.context());

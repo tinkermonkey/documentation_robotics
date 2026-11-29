@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,21 +6,25 @@ import { join } from "node:path";
 import { classifyUnseenElements, declaresSymbol, unindexedLanguage } from "../../../src/core/unverifiable-classification.js";
 
 describe("unverifiable classification", () => {
-  let root: string;
-  beforeEach(async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), "unseen-")));
-    await mkdir(join(root, "src"), { recursive: true });
-    await writeFile(join(root, "src", "a.py"), "def spec_changes_for(x):\n    return other(x)\n");
-  });
-  afterEach(() => rm(root, { recursive: true, force: true }));
+  // Each test builds its own temp root: `--concurrent` runs the tests of this file together, so a root
+  // shared through beforeEach and a describe-level variable is overwritten by the next test to start.
+  const roots: string[] = [];
+  afterAll(() => Promise.all(roots.map((r) => rm(r, { recursive: true, force: true }))));
 
   const ref = (file: string, symbol?: string) => ({ locations: [{ file, ...(symbol ? { symbol } : {}) }] }) as any;
-  const run = (plan: any[], builtIds: string[] = [], since?: string) =>
-    classifyUnseenElements(plan, { codebaseRoot: root, builtIds: new Set(builtIds), ...(since ? { since } : {}) });
-  const git = (...args: string[]) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: root, stdio: "pipe" });
-  const commit = (msg: string) => {
-    git("add", "-A");
-    git("commit", "-qm", msg);
+  const fixture = async () => {
+    const root = await realpath(await mkdtemp(join(tmpdir(), "unseen-")));
+    roots.push(root);
+    await mkdir(join(root, "src"), { recursive: true });
+    await writeFile(join(root, "src", "a.py"), "def spec_changes_for(x):\n    return other(x)\n");
+    const run = (plan: any[], builtIds: string[] = [], since?: string) =>
+      classifyUnseenElements(plan, { codebaseRoot: root, builtIds: new Set(builtIds), ...(since ? { since } : {}) });
+    const git = (...args: string[]) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: root, stdio: "pipe" });
+    const commit = (msg: string) => {
+      git("add", "-A");
+      git("commit", "-qm", msg);
+    };
+    return { root, run, git, commit };
   };
 
   it("tells a declaration from a call", () => {
@@ -43,6 +47,7 @@ describe("unverifiable classification", () => {
   });
 
   it("classifies a planned add whose code existed before the range (#1371)", async () => {
+    const { root, run, git, commit } = await fixture();
     git("init", "-q", "-b", "main");
     commit("base");
     await writeFile(join(root, "src", "b.py"), "def new_one(x):\n    return x\n");
@@ -64,16 +69,19 @@ describe("unverifiable classification", () => {
   });
 
   it("says nothing of code existing unchanged without a range (#1371)", async () => {
+    const { run } = await fixture();
     const r = await run([{ id: "x.y.a", layer: "application", type: "applicationfunction", op: "add", sourceReference: ref("src/a.py", "spec_changes_for") }]);
     expect(r.byId.size).toBe(0);
   });
 
   it("leaves an add the build already has alone", async () => {
+    const { run } = await fixture();
     const r = await run([{ id: "x.y.a", layer: "application", type: "applicationfunction", op: "add", sourceReference: ref("src/a.py", "spec_changes_for") }], ["x.y.a"]);
     expect(r.byId.size).toBe(0);
   });
 
   it("puts a delete with no source reference on the list, and one with a reference off it (#1374)", async () => {
+    const { run } = await fixture();
     const r = await run(
       [
         { id: "technology.node.base-image", layer: "technology", type: "node", op: "delete" },
@@ -86,6 +94,7 @@ describe("unverifiable classification", () => {
   });
 
   it("puts a collection that is not a table on the list (#1351)", async () => {
+    const { run } = await fixture();
     const r = await run([
       { id: "data-store.collection.untyped", layer: "data-store", type: "collection", op: "add", attributes: {} },
       { id: "data-store.collection.sql", layer: "data-store", type: "collection", op: "add", attributes: { collectionType: "COLLECTION" }, sourceReference: ref("db/schema.sql") },
@@ -99,6 +108,7 @@ describe("unverifiable classification", () => {
   });
 
   it("lists the files the index skipped that exist (#1319)", async () => {
+    const { root, run } = await fixture();
     await mkdir(join(root, "scripts"), { recursive: true });
     await writeFile(join(root, "scripts", "up.sh"), "up() {\n  echo\n}\n");
     const el = (id: string, file: string) => ({ id, layer: "technology", type: "script", op: "add", sourceReference: ref(file, "up") });
