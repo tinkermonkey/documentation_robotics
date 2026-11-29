@@ -143,6 +143,15 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
   }, SLOW);
 
+  it("a card's default type names where it came from, so no card shows a type with no source", async () => {
+    const h = harness(springProject());
+    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, verbose: true }));
+    const hinted = (r.undecided.items as any[]).filter((c) => c.hint);
+    expect(hinted.length).toBeGreaterThan(0);
+    for (const c of hinted) expect(c.hintFrom).toBe(`label-default:${c.label}`);
+    for (const c of r.undecided.items as any[]) if (!c.hint) expect(c.hintFrom).toBeUndefined();
+  }, SLOW);
+
   it("a since run stages nothing the agent did not decide either", async () => {
     const h = harness(springProject());
     const files = [...new Set(h.project.nodes.map((n) => n.file_path).filter((f): f is string => !!f))];

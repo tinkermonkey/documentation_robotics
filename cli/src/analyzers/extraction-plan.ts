@@ -231,6 +231,12 @@ export interface UndecidedCard {
   candidates: string[];
   /** The analyzer's default type for the label, when Tier 0 left it open. */
   hint?: string;
+  /**
+   * Where `hint` comes from, so the card never shows a type with no source: `label-default:<Label>`
+   * is the analyzer's default type for that CBM label. A starting point to check, not a rule's
+   * suggestion: bulk acceptance (`decide` with `as: "suggestion"`) does not take it.
+   */
+  hintFrom?: string;
   /** With `clusters`: the cross-file component candidate the symbol is in (evidence, not a decision). */
   cluster?: ClusterEvidence;
   /** Who can reach the symbol, read from its declaration: exported or local; for a member, public, private or protected. */
@@ -1120,7 +1126,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       if (!suggestion) {
         plan.undecided.push(
           cardFor(s, "no-rule", `No Tier-0 rule covers this ${card.label}: decide whether it is a model element, and which.`, {
-            ...(hint ? { hint } : {}),
+            ...(hint ? { hint, hintFrom: `label-default:${card.label}` } : {}),
           })
         );
         tally("open");
@@ -1141,7 +1147,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
             suggestion.as === "none"
               ? `Rule ${suggestion.rule} suggests it is not a model element (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.`
               : `Rule ${suggestion.rule} suggests ${suggestion.as} (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.`,
-            { candidates: suggestion.as === "none" ? [] : [suggestion.as], rule: suggestion.rule, suggestion, ...(hint && suggestion.as === "none" ? { hint } : {}) }
+            { candidates: suggestion.as === "none" ? [] : [suggestion.as], rule: suggestion.rule, suggestion, ...(hint && suggestion.as === "none" ? { hint, hintFrom: `label-default:${card.label}` } : {}) }
           )
         );
         tally("suggested");
