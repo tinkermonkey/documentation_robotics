@@ -42,6 +42,7 @@ import { collectExtraction, type ExtractionConfig, type ExtractionGraph } from "
 import { TEST_PATH } from "./cards/routes.js";
 import { TEST_CASE_LABEL } from "./cards/test-cases.js";
 import type { CardGraph } from "./cards/types.js";
+import { acceptedGapView, findAcceptedGap } from "../core/accepted-gaps.js";
 import { decisionKey, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
 import { applyProjectRules, isProjectRule, projectRuleName, type CompiledRule } from "./project-rules.js";
 import type { LayerVerifyEntry, LayerVerifyRelationship, LayerVerifyReport, VerifyRejections, VerifyRules } from "./types.js";
@@ -707,6 +708,7 @@ function testsRelationships(
   const own = new Map([...planned.plan.elementOf].filter(([, id]) => elements.has(id)));
   const { relationships, present = [] } = planRelationships(planned.extraction, input.model, own, elements, input.hasTriple, undefined, {
     includePresent: true,
+    matchInferredPresent: true,
   });
   const matchedTests = new Set(matchedEntries.keys());
   const key = (r: { source: string; predicate: string; target: string }) => `${r.source}|${r.predicate}|${r.target}`;
@@ -719,7 +721,16 @@ function testsRelationships(
   });
   const matched = present.filter(fromTests).map(shape);
   // A relationship recorded as not one (codebase_extract reject) is not in the code only.
-  const inCode = relationships.filter((r) => fromTests(r) && !input.notRelationships?.has(`${r.source}::${r.predicate}::${r.target}`)).map(shape);
+  const inCodeAll = relationships.filter((r) => fromTests(r) && !input.notRelationships?.has(`${r.source}::${r.predicate}::${r.target}`)).map(shape);
+  // An accepted gap on the test case says the agent decided this connection is absent (#1469): the
+  // inferred link stays visible, with the gap's reason, but is not a difference to resolve.
+  const accepted: LayerVerifyRelationship[] = [];
+  const inCode: LayerVerifyRelationship[] = [];
+  for (const r of inCodeAll) {
+    const gap = acceptedGapOn(input.model, r);
+    if (gap) accepted.push({ ...r, reason: gap.reason, gap: { decidedBy: gap.decidedBy, decidedAt: gap.decidedAt, changeset: gap.changeset } });
+    else inCode.push(r);
+  }
   const found = new Set(matched.map(key));
   const toCheck: LayerVerifyRelationship[] = [];
   for (const r of input.model.relationships()) {
@@ -729,5 +740,14 @@ function testsRelationships(
     if (!source || !target) continue;
     toCheck.push({ ...shape(r), reason: testsLinkReason(input, source, r.predicate, target, matchedEntries.get(r.source)?.files ?? []) });
   }
-  return { matched, in_graph_only: inCode, tests_to_check: toCheck };
+  return { matched, in_graph_only: inCode, tests_to_check: toCheck, ...(accepted.length ? { accepted_gaps: accepted } : {}) };
+}
+
+/** The accepted gap on `rel.source` that covers the link (outgoing, its predicate, the target's type), if any. */
+function acceptedGapOn(model: ChangesetGraph, rel: { source: string; predicate: string; target: string }) {
+  const source = model.getElement(rel.source);
+  const target = model.getElement(rel.target);
+  if (!source?.acceptedGaps?.length || !target) return undefined;
+  const gap = findAcceptedGap(source.acceptedGaps, "out", rel.predicate, `${target.layer}.${target.type}`);
+  return gap ? acceptedGapView(gap) : undefined;
 }

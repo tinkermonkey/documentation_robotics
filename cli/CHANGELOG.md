@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists
+  one an accepted gap says is absent (#1469):** a test case wired to the element its file is named after (the
+  link extraction proposes from the file name) used to turn from "in the code only" into "to check" the moment
+  it was added, because extraction skips a case that is already wired and verify had nothing to match it
+  against. It is now `matched` (edge `TEST_FILE_NAME`). An inferred link that an `accepted_gaps` entry on the
+  test case covers (outgoing, `tests`, the target's type) is listed under the testing layer's
+  `relationships.accepted_gaps` with the gap's reason, who decided it and in which changeset, and is no longer
+  one of the in-code-only differences. The decision stays the agent's, and it stays visible.
+
 - **A `codebase_extract` re-run on a large changeset can finish, narrow, and say how to go on (#1423):**
   a re-run into an extraction changeset (to get suggested links for the elements you added) read the
   whole range again, hit its 100 s budget and staged nothing, and refused a narrower `layers` because

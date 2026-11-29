@@ -549,8 +549,10 @@ export interface LayerVerifyRelationship {
   target: string;
   /** The code-graph edge it comes from, for matched and in_graph_only. */
   edge?: string;
-  /** For tests_to_check: why the code graph can't confirm it. */
+  /** For tests_to_check: why the code graph can't confirm it. For accepted_gaps: the gap's reason. */
   reason?: string;
+  /** For accepted_gaps: who decided the connection is absent, when, and in which changeset. */
+  gap?: { decidedBy: string; decidedAt: string; changeset: string };
 }
 
 export type LayerVerifyBucket = "matched" | "in_graph_only" | "in_model_only" | "not_indexed" | "ignored";
@@ -615,6 +617,11 @@ export interface LayerVerifyReport {
      * the agent to check (see `tests_to_check_note`). They don't count against the layer's status.
      */
     tests_to_check: LayerVerifyRelationship[];
+    /**
+     * Links the code shows that an accepted gap on the test case says are absent (#1469). Listed
+     * with the gap's reason so the agent can see its earlier decision; not a difference to resolve.
+     */
+    accepted_gaps?: LayerVerifyRelationship[];
   };
   /** What checking `relationships.tests_to_check` means. Present when that list is not empty. */
   tests_to_check_note?: string;
