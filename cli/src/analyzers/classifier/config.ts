@@ -79,6 +79,8 @@ const Probability = z.number().min(0).max(1);
  */
 export const TIER1_MODE_SETTINGS = ["auto", "suggest"] as const;
 export type Tier1ModeSetting = (typeof TIER1_MODE_SETTINGS)[number];
+/** Modes an older CLI wrote (it staged or hid Tier 1's answers itself). Read, and run as `suggest` with a notice. */
+const LEGACY_TIER1_MODES = ["stage", "hide"] as const;
 
 /**
  * The `openrouter` block. `only` names the upstreams allowed to receive card text (decision 11);
@@ -118,7 +120,7 @@ const FileSchema = z
     thresholds: z.object({ layer: Probability, type: Probability, none: Probability }).partial().optional(),
     // applyNotElement is read and ignored since #1492: Tier 1 never records a not-element without the agent.
     debug: z.object({ applyNotElement: z.boolean().optional() }).optional(),
-    mode: z.enum(TIER1_MODE_SETTINGS).optional(),
+    mode: z.enum([...TIER1_MODE_SETTINGS, ...LEGACY_TIER1_MODES]).optional(),
   })
   .passthrough()
   .superRefine((v, ctx) => {
@@ -126,6 +128,10 @@ const FileSchema = z
       ctx.addIssue({ code: "custom", path: ["openrouter", "only"], message: "openrouter.only must name the upstreams allowed to receive card text" });
     }
   });
+
+function legacyMode(mode: string): mode is (typeof LEGACY_TIER1_MODES)[number] {
+  return (LEGACY_TIER1_MODES as readonly string[]).includes(mode);
+}
 
 const TOP_LEVEL_KEYS = new Set(["version", "provider", "model", "credentials", "monthlyCapUsd", "concurrency", "openrouter", "thresholds", "debug", "mode"]);
 
@@ -371,6 +377,12 @@ export async function resolveTier1(projectRoot: string, analyzer: string, option
   const unknownKeys = Object.keys(file).filter((k) => !TOP_LEVEL_KEYS.has(k));
   if (unknownKeys.length) warnings.push(`${rel}: unknown setting${unknownKeys.length > 1 ? "s" : ""} ignored: ${unknownKeys.map(quoteSetting).join(", ")}`);
 
+  if (file.mode && legacyMode(file.mode)) {
+    warnings.push(
+      `${rel}: "mode": "${file.mode}" is read as "suggest". Tier 1 no longer stages or hides anything itself: its answers are suggestions on the cards, and the agent decides (acceptTier1, or decide with as: "suggestion"). Remove the setting, or run \`dr analyzer tier1 set mode suggest\`, to clear this notice.`
+    );
+  }
+
   const config: Tier1Config = {
     version: 1,
     provider: file.provider,
@@ -380,7 +392,7 @@ export async function resolveTier1(projectRoot: string, analyzer: string, option
     ...(file.openrouter ? { openrouter: file.openrouter } : {}),
     ...(file.thresholds ? { thresholds: file.thresholds } : {}),
     ...(file.debug ? { debug: file.debug } : {}),
-    ...(file.mode ? { mode: file.mode } : {}),
+    ...(file.mode ? { mode: legacyMode(file.mode) ? "suggest" : file.mode } : {}),
     fileCredentials,
   };
 

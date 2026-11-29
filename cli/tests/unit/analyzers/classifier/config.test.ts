@@ -373,11 +373,12 @@ describe("mode: Tier 1 only suggests (#1492)", () => {
     expect(modeOf("dr-qset-2", "clef")).toBe("hide");
   });
 
-  test("tier1.json: mode is auto or suggest; stage can't be forced", async () => {
+  test("tier1.json: mode is auto or suggest; an older stage is read as suggest, with a notice", async () => {
     const root = project();
     writeConfig(root, { ...base, mode: "stage" });
     const r = await resolveTier1(root, "cbm", { env: ENV });
-    expect(r.state).toBe("misconfigured");
+    expect(r.state === "ready" && r.config.mode).toBe("suggest");
+    if (r.state === "ready") expect(r.warnings.join(" ")).toContain("is read as");
     writeConfig(root, { ...base, mode: "suggest" });
     const ok = await resolveTier1(root, "cbm", { env: ENV });
     expect(ok.state === "ready" && ok.config.mode).toBe("suggest");
@@ -403,3 +404,24 @@ describe("mode: Tier 1 only suggests (#1492)", () => {
 function thresholdsOf(r: { layer: number; type: number; none: number }) {
   return { layer: r.layer, type: r.type, none: r.none };
 }
+
+describe("tier1.json written before #1492: stage and hide modes", () => {
+  test.each(["stage", "hide"])('"mode": "%s" is read as suggest, with a notice that says how to clear it', async (mode) => {
+    const root = project();
+    writeConfig(root, { ...base, mode, credentials: { accountId: ACCOUNT, apiToken: SECRET } });
+    const r = await resolveTier1(root, "cbm", { env: NO_ENV, platform: "darwin" });
+    expect(r.state).toBe("ready");
+    if (r.state !== "ready") return;
+    expect(r.config.mode).toBe("suggest");
+    expect(r.warnings.join(" ")).toContain(`"mode": "${mode}" is read as "suggest"`);
+    expect(r.warnings.join(" ")).not.toContain(SECRET);
+    const s = await openTier1(root, "cbm", { env: NO_ENV, platform: "darwin", fetch: () => Promise.reject(new Error("no network")) });
+    if (s.state === "ready") expect(s.mode).toBe("suggest");
+  });
+
+  test("set mode still refuses stage and hide: there is nothing to force", async () => {
+    const root = project();
+    writeConfig(root, base);
+    await expect(setTier1Value(tier1Paths(root, "cbm"), "mode", "stage")).rejects.toThrow("mode must be auto or suggest");
+  });
+});
