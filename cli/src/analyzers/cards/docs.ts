@@ -285,6 +285,49 @@ export async function collectDecisionRecords(graph: CardGraph, mentions?: Mentio
   });
 }
 
+/** Headings a decision document has: the ones a file with a `Decision` section and another of these may be one. */
+const DECISION_COMPANION_HEADINGS = ["status", "context", "consequences", "alternatives considered", "alternatives", "rationale", "options considered"];
+
+/** A markdown file that reads like a decision record but that CBM made no `ADR` node of. */
+export interface DecisionCandidate {
+  file: string;
+  /** The decision-record headings the file has, as written. */
+  headings: string[];
+}
+
+const headingForms = (h: string): string[] => {
+  const cap = h.replace(/\b\w/g, (c) => c.toUpperCase());
+  const first = h.charAt(0).toUpperCase() + h.slice(1);
+  return [...new Set([h, cap, first, h.toUpperCase()])];
+};
+
+/**
+ * Files with a `Decision` (or `Decisions`) section and at least one other decision-record heading
+ * (Status, Context, Consequences, ...) that no `ADR` node covers. Codebase-memory makes `ADR` nodes
+ * of the records it recognises; a dated decisions file elsewhere gets none (#1303 C2). This is
+ * evidence for the agent to read, never a decision: DR makes no record from these, and a file that
+ * is not one is simply not one. `records` are the ADR nodes' files, left out.
+ */
+export async function collectDecisionCandidates(graph: CardGraph, records: readonly DecisionRecord[]): Promise<DecisionCandidate[]> {
+  const names = ["decision", "decisions", ...DECISION_COMPANION_HEADINGS].flatMap(headingForms);
+  const rows = await graph.rows(`MATCH (s:Section) WHERE s.name IN [${names.map(cypherString).join(", ")}] RETURN s.file_path, s.name`);
+  const recordFiles = new Set(records.map((r) => r.file));
+  const byFile = new Map<string, string[]>();
+  for (const [file, name] of rows) {
+    const f = str(file);
+    const n = str(name).trim();
+    if (!f || !n || recordFiles.has(f)) continue;
+    const list = byFile.get(f) ?? byFile.set(f, []).get(f)!;
+    if (!list.includes(n)) list.push(n);
+  }
+  const out: DecisionCandidate[] = [];
+  for (const [file, headings] of byFile) {
+    const lower = headings.map((h) => h.toLowerCase());
+    if (lower.some((h) => h === "decision" || h === "decisions") && lower.some((h) => DECISION_COMPANION_HEADINGS.includes(h))) out.push({ file, headings });
+  }
+  return out.sort((a, b) => a.file.localeCompare(b.file));
+}
+
 /** Doc sections by the code they describe. */
 export interface DocIndex {
   /** Full qualified name -> sections that mention that symbol. */

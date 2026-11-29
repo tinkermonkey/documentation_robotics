@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Extraction lists markdown files that read like decision records but have no record (#1303):** a file with a
+  `Decision` heading beside Status, Context or Consequences, which codebase-memory made no `ADR` node of, is listed
+  under `documentation.decisionCandidates` for the agent to read. DR makes nothing from it.
 - **A card's default type says where it came from (`hintFrom`):** a card no rule covers carries the analyzer's
   default type for its CBM label as `hint`; it now also carries `hintFrom: label-default:<Label>`, so no card shows
   a type with no source. It is a starting point to check, not a rule's suggestion: bulk acceptance does not take it.

@@ -32,7 +32,7 @@ import {
 } from "./clusters.js";
 import { defaultLabels } from "./classify.js";
 import { CbmToolError, cellNumber } from "../cbm-responses.js";
-import { buildDocIndex, collectDecisionRecords, docsFor, readMentions, type DecisionRecord, type DocEvidence, type DocIndex } from "./docs.js";
+import { buildDocIndex, collectDecisionCandidates, collectDecisionRecords, docsFor, readMentions, type DecisionCandidate, type DecisionRecord, type DocEvidence, type DocIndex } from "./docs.js";
 import { buildEdgeIndex } from "./edge-index.js";
 import { buildFactsIndex, factsFor } from "./facts.js";
 import { collectHandRoutes, definitionFor, readRouteDefinitions, type RouteDefinition } from "./hand-routes.js";
@@ -259,6 +259,8 @@ export interface ExtractionGraph {
   routes: string[];
   /** The project's architecture decision records (CBM `ADR` nodes), whatever the file scope. */
   decisions?: DecisionRecord[];
+  /** Markdown files that read like decision records but have no `ADR` node (#1303 C2): evidence to check, never a record. */
+  decisionCandidates?: DecisionCandidate[];
   /** Why the documentation evidence (decision records, doc sections) couldn't be read, when it couldn't. */
   docsError?: string;
   /**
@@ -475,12 +477,19 @@ export async function collectExtraction(
   // and says why, rather than failing the extraction.
   let docIndex: DocIndex | null = null;
   let decisions: DecisionRecord[] = [];
+  let decisionCandidates: DecisionCandidate[] = [];
   let docsError: string | undefined;
   try {
     // One MENTIONS query for both.
     const mentions = await readMentions(graph);
     docIndex = await buildDocIndex(graph, mentions);
     decisions = await collectDecisionRecords(graph, mentions);
+    // Optional evidence on top of the records: an analyzer that can't answer it leaves it out.
+    try {
+      decisionCandidates = await collectDecisionCandidates(graph, decisions);
+    } catch (error) {
+      if (!(error instanceof CbmToolError)) throw error;
+    }
   } catch (error) {
     if (!(error instanceof CbmToolError)) throw error;
     docIndex = null;
@@ -861,6 +870,7 @@ export async function collectExtraction(
     fileSymbols,
     routes: [...routes],
     ...(decisions.length ? { decisions } : {}),
+    ...(decisionCandidates.length ? { decisionCandidates } : {}),
     ...(docsError ? { docsError } : {}),
     summary,
     ...(handPartial.length ? { handRoutesPartial: handPartial } : {}),

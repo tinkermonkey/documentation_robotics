@@ -15,7 +15,7 @@ import { join, resolve } from "node:path";
 import { CbmToolError, CbmTools } from "../../../src/analyzers/cbm-responses.js";
 import { cbmCardGraph } from "../../../src/analyzers/cards/graph.js";
 import { collectExtraction, extractionConfigFrom, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
-import { buildDocIndex, collectDecisionRecords, docsFor } from "../../../src/analyzers/cards/docs.js";
+import { buildDocIndex, collectDecisionCandidates, collectDecisionRecords, docsFor } from "../../../src/analyzers/cards/docs.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
 import { decisionKey, planElements, type PlanOptions } from "../../../src/analyzers/extraction-plan.js";
 import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
@@ -59,6 +59,8 @@ function replayGraph(): CardGraph {
   const invoker = {
     async invokeTool(tool: string, args?: unknown) {
       const key = `${tool} ${JSON.stringify(args ?? {})}`;
+      // The candidate-document query was added after the recording: the fixture's records are all ADR nodes.
+      if (tool === "query_graph" && !byCall.has(key) && String((args as { query?: string })?.query).includes("RETURN s.file_path, s.name")) return { columns: ["s.file_path", "s.name"], rows: [] };
       if (!byCall.has(key)) throw new Error(`not recorded: ${key}`);
       return structuredClone(byCall.get(key));
     },
@@ -394,6 +396,11 @@ describe("codebase_extract with documentation evidence", () => {
     return JSON.parse(result.content[0].text);
   }
 
+  it("says nothing of candidate documents when there are none", async () => {
+    const result = ok(await createCodebaseExtractHandler(deps())({ rootPath }));
+    expect(result.documentation.decisionCandidates).toBeUndefined();
+  });
+
   it("returns decision-record cards first, with the retired records and the notes, and a reject keeps a record out", async () => {
     const handler = createCodebaseExtractHandler(deps());
     const result = ok(await handler({ rootPath }));
@@ -420,5 +427,42 @@ describe("codebase_extract with documentation evidence", () => {
     expect(records[0].changedInRange).toBe(true);
     // Only the record joins the code in scope, not other docs or lockfiles the range changed.
     expect(result.scope.changedFiles).toBe(1);
+  });
+});
+
+describe("candidate decision documents (#1303)", () => {
+  const rowsGraph = (rows: string[][]): CardGraph => ({ rows: async () => rows } as unknown as CardGraph);
+
+  it("lists a file with a Decision heading beside Status or Context, and not one with a Decision heading alone", async () => {
+    const graph = rowsGraph([
+      ["docs/decisions.md", "Decision"],
+      ["docs/decisions.md", "Status"],
+      ["docs/decisions.md", "Consequences"],
+      ["docs/notes.md", "Decision"],
+      ["docs/context-only.md", "Context"],
+    ]);
+    expect(await collectDecisionCandidates(graph, [])).toEqual([{ file: "docs/decisions.md", headings: ["Decision", "Status", "Consequences"] }]);
+  });
+
+  it("leaves out a file CBM already made a decision record of", async () => {
+    const graph = rowsGraph([
+      [ADR1, "Decision"],
+      [ADR1, "Status"],
+    ]);
+    const records = [{ file: ADR1 }] as Parameters<typeof collectDecisionCandidates>[1];
+    expect(await collectDecisionCandidates(graph, records)).toEqual([]);
+  });
+
+  it("reaches the plan, and not from a fixture or test path", () => {
+    const withCandidates: ExtractionGraph = {
+      ...extraction,
+      decisionCandidates: [
+        { file: "docs/decisions.md", headings: ["Decision", "Status"] },
+        { file: "cli/tests/fixtures/x/decisions.md", headings: ["Decision", "Status"] },
+      ],
+    };
+    const plan = planElements(withCandidates, existing(), PLAN);
+    expect(plan.decisionCandidates).toEqual([{ file: "docs/decisions.md", headings: ["Decision", "Status"] }]);
+    expect(planElements(extraction, existing(), PLAN).decisionCandidates).toBeUndefined();
   });
 });
