@@ -177,6 +177,10 @@ Running extraction's edge lookup over the elements each model already has, on th
   Studio: a data config using another (114), a view calling a data config (63). Each is either a
   missing catalog type, a missing preference in the edge mapping, or elements given the wrong
   type. They have not been read one by one.
+  `cli/scripts/assess-eval/withheld-report.ts` (2026-11-29) lists each group with the catalog triples
+  between its two types that the edge mapping does not produce and what the mapping lacks for each, so
+  a reviewing agent can tell a missing mapping preference from a missing catalog triple or a model
+  fix. It is evidence only; it changes no mapping.
 
 ## Limits
 

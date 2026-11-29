@@ -103,17 +103,17 @@ function typeAllowed(allowed: unknown, type: string): boolean {
 }
 
 /** A preference naming both ends' types: the mapping-level from_types / to_types don't apply to it. */
-function isScopedPair(p: EdgePreference): boolean {
+export function isScopedPair(p: EdgePreference): boolean {
   return !!p.from_types?.length && !!p.to_types?.length;
 }
 
-function prefAllows(p: EdgePreference, fromType: string, toType: string, facts?: EdgeFacts): boolean {
+export function prefAllows(p: EdgePreference, fromType: string, toType: string, facts?: EdgeFacts): boolean {
   if (p.strategy && !(facts?.strategy && new RegExp(p.strategy).test(facts.strategy))) return false;
   return typeAllowed(p.from_types, fromType) && typeAllowed(p.to_types, toType);
 }
 
 /** Whether the mapping-level from_types / to_types allow these two element types (CBM direction). */
-function mappingAllows(m: AnalyzerEdgeMapping, fromType: string, toType: string): boolean {
+export function mappingAllows(m: AnalyzerEdgeMapping, fromType: string, toType: string): boolean {
   const c = (m.conditions ?? {}) as { from_types?: unknown; to_types?: unknown };
   return typeAllowed(c.from_types, fromType) && typeAllowed(c.to_types, toType);
 }
