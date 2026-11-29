@@ -193,5 +193,5 @@ export interface AnalyzerBackend {
    *
    * @throws CLIError when the analyzer can't answer (not indexed, unknown ref, no such tool)
    */
-  detectChanges?(projectRoot: string, options: { since: string } & AnalyzerCodebaseOptions): Promise<DetectedChanges>;
+  detectChanges?(projectRoot: string, options: { since: string; timeoutMs?: number } & AnalyzerCodebaseOptions): Promise<DetectedChanges>;
 }

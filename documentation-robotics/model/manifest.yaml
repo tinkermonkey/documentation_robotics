@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.9.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-11-29T10:48:59.842Z
+updated: 2026-11-29T11:24:12.599Z
 project:
   name: dr-codebase
   description: ""
@@ -119,7 +119,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2681
+      testcasesketch: 2687
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -305,6 +305,9 @@ changeset_history:
     action: committed
   - name: cli010-x1-farm-scan-logging
     committed_at: 2026-11-29T10:48:59.841Z
+    action: committed
+  - name: cli010-s1-rerun-budget
+    committed_at: 2026-11-29T11:24:12.593Z
     action: committed
 reconciled:
   changeset: extract-723c609..5b32f88

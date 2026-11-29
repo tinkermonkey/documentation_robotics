@@ -903,7 +903,7 @@ describe("codebase_extract review fixes", () => {
     ok(await handler({ layers: ["application"], pageSize: 1, rootPath }));
     const other = fail(await handler({ page: 2, pageSize: 1, layers: ["api"], rootPath }));
     // The error quotes both: what the call named and what the run had.
-    expect(other.error).toContain("layers: api (its run had layers: application)");
+    expect(other.error).toContain("layers: api (its run had layers: application; a re-run may name some of those)");
     expect(ok(await handler({ page: 2, pageSize: 1, layers: ["application"], rootPath })).undecided.items).toHaveLength(1);
 
     const stale = join(rootPath, ".dr", "analyzers", "extract", "changeset-gone.json");
@@ -4065,5 +4065,107 @@ describe("codebase_extract: links and deletes are suggestions the agent accepts 
     expect(accepted.staged.deleted.items).toEqual([expect.objectContaining({ id: "application.applicationcomponent.legacy-importer" })]);
     const del = (await changesetOf(first.changeset.id)).changes.find((c) => c.type === "delete")!;
     expect(del.origin).toEqual({ by: "agent", suggestedBy: "candidate-delete:file-deleted" });
+  }, SLOW);
+});
+
+describe("codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423)", () => {
+  const SLOW = 120_000;
+
+  async function firstRun(layers?: string[]) {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath, ...(layers ? { layers } : {}) }));
+    clearModelCache();
+    return { h, handler, first };
+  }
+
+  it("takes fewer layers than the run had, keeps the run's own layers and cards, and counts what it did not read", async () => {
+    const { handler, first } = await firstRun();
+    const before = await storedRecord(first.changeset.id);
+    expect(first.suggested.links.total).toBe(3);
+
+    const narrower = ok(await handler({ changeset: first.changeset.name, layers: ["testing"], rootPath }));
+    expect(narrower.scope.narrowed).toMatchObject({ runLayers: "all" });
+    expect(narrower.scope.layers).toEqual(["testing"]);
+    // The links this pass read plus the run's others it did not read are the run's suggestions: none is lost.
+    expect(narrower.suggested.links.total + narrower.scope.narrowed.suggestedLinksElsewhere).toBe(3);
+    const after = await storedRecord(first.changeset.id);
+    expect(after.layers).toBeNull();
+    expect(after.cards.map((c: any) => c.cardId).sort()).toEqual(before.cards.map((c: any) => c.cardId).sort());
+    expect(after.suggestedLinks.map((l: any) => l.key).sort()).toEqual(before.suggestedLinks.map((l: any) => l.key).sort());
+  }, SLOW);
+
+  it("still refuses layers the run did not have", async () => {
+    const { handler, first } = await firstRun(["testing"]);
+    const r = fail(await handler({ changeset: first.changeset.name, layers: ["api"], rootPath }));
+    expect(r.error).toContain("holds another run's extraction");
+    expect(r.error).toContain("layers: api");
+  }, SLOW);
+
+  it("narrows to files, and leaves the cards outside them in the record", async () => {
+    const { handler, first } = await firstRun();
+    const before = await storedRecord(first.changeset.id);
+    const narrower = ok(await handler({ changeset: first.changeset.name, files: [TEST_FILE], rootPath }));
+    expect(narrower.scope.narrowed).toMatchObject({ by: ["files"], files: 1 });
+    const after = await storedRecord(first.changeset.id);
+    expect(after.cards.length).toBe(before.cards.length);
+    expect(after.suggestedLinks.length).toBe(before.suggestedLinks.length);
+  }, SLOW);
+
+  it("forAdded reads only the files of elements the agent added, and says so when there are none", async () => {
+    const { h, handler, first } = await firstRun();
+    const none = ok(await handler({ changeset: first.changeset.name, forAdded: true, rootPath }));
+    expect(none.nothingToRun).toBe(true);
+
+    await new StagingAreaManager(rootPath, await Model.load(rootPath)).setActive(first.changeset.id);
+    clearModelCache();
+    ok(await modelAddHandler({ rootPath, layer: "data-model", type: "objectschema", name: "Pet Record", attributes: { type: "object" }, sourceFile: OWNER_FILE, sourceSymbol: "PetRecord", sourceProvenance: "extracted" } as any));
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, forAdded: true, rootPath }));
+    expect(run.scope.narrowed).toMatchObject({ by: ["forAdded"], files: 1 });
+    expect(run.suggested.links.total + run.scope.narrowed.suggestedLinksElsewhere).toBeGreaterThanOrEqual(first.suggested.links.total - 1);
+    expect(h.project.nodes.length).toBeGreaterThan(0);
+  }, SLOW);
+
+  it("without a since, files takes exact paths: a folder or glob is refused, not matched against nothing", async () => {
+    const { handler, first } = await firstRun();
+    const r = fail(await handler({ changeset: first.changeset.name, files: ["src/owner/"], rootPath }));
+    expect(r.error).toContain("exact file paths");
+  }, SLOW);
+
+  it("detect_changes that does not answer within its share of the budget is replaced by the changed lines, and said", async () => {
+    await indexed();
+    const h = harness();
+    const real = (await h.deps.getAnalyzer("cbm"))!;
+    const hanging = { ...real, name: "cbm", extract: real.extract!.bind(real), detectChanges: () => new Promise(() => {}) } as any;
+    h.changes.value = { base: HEAD, changed: new Set([CONTROLLER_FILE]), deleted: new Map(), hunks: allLines(CONTROLLER_FILE) };
+    const started = Date.now();
+    const r = ok(await createCodebaseExtractHandler({ ...h.deps, getAnalyzer: async () => hanging, budgetMs: 6_000 })({ since: "main", rootPath }));
+    expect(Date.now() - started).toBeLessThan(6_000);
+    expect(r.scope.changedSymbols.method).toBe("git-hunks");
+    expect(r.scope.changedSymbols.fallback).toContain("did not answer within");
+  }, SLOW);
+
+  it("files and forAdded are refused when there is no run to narrow", async () => {
+    await indexed();
+    const r = fail(await createCodebaseExtractHandler(harness().deps)({ files: [TEST_FILE], rootPath }));
+    expect(r.error).toContain("narrow a re-run");
+  }, SLOW);
+
+  it("a run past its budget says how far it got, with true totals, the exact calls, and that nothing was staged", async () => {
+    const { h, handler, first } = await firstRun();
+    const slow = createCodebaseExtractHandler({ ...h.deps, budgetMs: -1 });
+    const rerun = fail(await slow({ changeset: first.changeset.name, rootPath }));
+    expect(rerun.error).toContain("no card or change was staged");
+    expect(rerun.error).toContain("the whole codebase");
+    const calls = rerun.suggestions.join(" ");
+    expect(calls).toContain(`codebase_extract with changeset: "${first.changeset.name}", forAdded: true`);
+    expect(calls).toContain('files: ["<exact file>"]');
+    clearModelCache();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const firstSlow = fail(await slow({ since: "main", changeset: "fresh-one", rootPath }));
+    expect(firstSlow.suggestions.join(" ")).toContain('layers: ["<layer>"]');
+    expect(handler).toBeDefined();
   }, SLOW);
 });

@@ -6410,7 +6410,7 @@ data-model.objectschema.codebase-extract-args:
   type: objectschema
   layer_id: data-model
   name: CodebaseExtractArgs
-  description: "codebase_extract's arguments. autoIndex (default true): index first when the index is missing or stale; false refuses as before (#1347)."
+  description: "codebase_extract's arguments. A re-run into an extraction changeset may narrow inside the run's range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run's since and layers."
   attributes:
     type: object
   source_reference:

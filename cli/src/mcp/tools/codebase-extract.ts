@@ -383,7 +383,28 @@ const inputSchema = {
         "the changeset that was active, and the run replaces it as the active one). since decides the purpose as it does with no plan: the reconciled commit " +
         "makes a reconcile, any other since a verification record of this plan; purpose overrides."
     ),
-  layers: z.array(z.string()).optional().describe("Only these layers (canonical names). Default: every layer."),
+  layers: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "Only these layers (canonical names). Default: every layer. A re-run into a changeset may name fewer layers than its run had (not others): " +
+        "it is a narrower pass inside that run's range, and the changeset keeps the run's own layers."
+    ),
+  files: z
+    .array(z.string().min(1))
+    .min(1)
+    .optional()
+    .describe(
+      "A re-run into an extraction changeset only: narrow it to these files, folders or globs (from the codebase root) inside the run's range, so a large changeset re-runs within its time. " +
+        "Cards, candidate deletes and suggestions of the last run outside the files stay as they were; the changeset keeps its run's since and layers."
+    ),
+  forAdded: z
+    .literal(true)
+    .optional()
+    .describe(
+      "A re-run into an extraction changeset only: narrow it to the source files of the elements you added (model_add) since the run, to get suggested links for them without reading the whole range again. " +
+        "Elements the run staged itself are not included. Combine with layers to narrow it further."
+    ),
   pageSize: z
     .number()
     .int()
@@ -1364,7 +1385,9 @@ async function detectChangedSymbols(
   codebaseRoot: string,
   since: string,
   changes: CodeChangesResult,
-  editedSinceIndex: readonly string[]
+  editedSinceIndex: readonly string[],
+  /** The most this may take (ms): detect_changes only sharpens which symbols changed, so past it the changed lines stand in. */
+  timeLimitMs?: number
 ): Promise<ChangeDetection> {
   const hunks = (fallback: string): ChangeDetection => ({ method: "git-hunks", fallback, impacted: [] });
   if (!backend.detectChanges) return hunks("the analyzer has no detect_changes");
@@ -1373,7 +1396,19 @@ async function detectChangedSymbols(
   }
   let detected: DetectedChanges;
   try {
-    detected = await backend.detectChanges(projectRoot, { codebaseRoot, since });
+    const asking = backend.detectChanges(projectRoot, { codebaseRoot, since, ...(timeLimitMs !== undefined ? { timeoutMs: timeLimitMs } : {}) });
+    if (timeLimitMs === undefined) {
+      detected = await asking;
+    } else {
+      asking.catch(() => undefined);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<"late">((resolve) => {
+        timer = setTimeout(() => resolve("late"), Math.max(0, timeLimitMs));
+      });
+      const first = await Promise.race([asking, limit]).finally(() => clearTimeout(timer));
+      if (first === "late") return hunks(`detect_changes did not answer within ${Math.round(timeLimitMs / 1000)} s, its share of the run's budget; the changed lines stand in for its symbols`);
+      detected = first;
+    }
   } catch (error) {
     return hunks(`detect_changes failed: ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}`);
   }
@@ -1676,7 +1711,7 @@ function nextSteps(
       "For cards that are not elements, call codebase_extract with reject: [{card: cardId, reason}] so later runs leave them out.",
       verify
         ? `Call ${rerun} for their relationships.`
-        : `Then call ${rerun} (it keeps that run's since and layers). It finds your elements by their source reference and suggests the relationships the edge mapping gives them (suggested.links, each with its evidence): read them, then accept the ones you judge right with acceptLinks.`
+        : `Then call ${rerun} (it keeps that run's since and layers; on a large range add forAdded: true to read only your elements' files). It finds your elements by their source reference and suggests the relationships the edge mapping gives them (suggested.links, each with its evidence): read them, then accept the ones you judge right with acceptLinks.`
     );
   }
   if (plan.candidateDeletes.length) {
@@ -1778,6 +1813,84 @@ function pendingSteps(
 
 const DEFAULT_BUDGET_MS = 100_000;
 const NARROW = "Narrow the run with layers, or with since (a git ref), and call codebase_extract again";
+
+interface RerunNarrowing {
+  /** The files (or patterns, for a since run) this re-run is limited to. */
+  files: Set<string>;
+  /** What narrowed it, for the answer. */
+  by: string[];
+}
+
+/**
+ * What a re-run into an extraction changeset narrows to: the files the call names and, with forAdded, the
+ * source files of the elements added since the run (those the run itself did not stage). Null when the call narrows
+ * nothing by files (a narrower layers alone narrows the planning, not the files read).
+ */
+function narrowRerun(input: {
+  files?: string[];
+  forAdded: boolean;
+  layers?: string[];
+  recordLayers?: string[];
+  stagedIds: ReadonlySet<string>;
+  elements: Iterable<{ id: string; status?: string; alreadyInBase?: boolean; layer: string; sourceReference?: { locations?: Array<{ file?: string }> } }>;
+}): RerunNarrowing | null {
+  if (!input.files?.length && !input.forAdded) return null;
+  const files = new Set<string>();
+  const by: string[] = [];
+  for (const f of input.files ?? []) files.add(f.replace(/\\/g, "/").replace(/^\.\//, ""));
+  if (input.files?.length) by.push("files");
+  if (input.forAdded) {
+    by.push("forAdded");
+    for (const e of input.elements) {
+      if (e.status !== "added" || e.alreadyInBase || input.stagedIds.has(e.id) || (input.layers && !input.layers.includes(e.layer))) continue;
+      for (const l of e.sourceReference?.locations ?? []) {
+        const file = l.file?.replace(/\\/g, "/").replace(/^\.\//, "");
+        if (file) files.add(file);
+      }
+    }
+  }
+  return { files, by };
+}
+
+/**
+ * The error for a run that ran past its budget: how far it got, what scope it was reading (true totals), and the
+ * exact calls that continue. Nothing was staged, and it says so; it never reports a partial run as a whole one.
+ */
+function budgetError(o: {
+  seconds: number;
+  gotThrough: string;
+  scope: string;
+  changeset?: string;
+  rerun: boolean;
+  since?: string;
+  layers?: string[];
+  runLayers?: string[];
+  /** What the failed call already narrowed by: not offered again. */
+  used?: { forAdded?: boolean; files?: boolean };
+}): CLIError {
+  const call = (extra: string) => `codebase_extract with ${[o.changeset ? `changeset: "${o.changeset}"` : "", extra].filter(Boolean).join(", ")}`;
+  const options: string[] = [];
+  if (o.rerun && o.changeset) {
+    if (!o.used?.forAdded) options.push(`${call("forAdded: true")} (only the source files of elements you added since the run: the pass for their suggested links)`);
+    const layers = o.layers ?? o.runLayers;
+    if (!(o.layers && o.layers.length === 1)) {
+      options.push(
+        layers?.length
+          ? `${call(`layers: ["${layers[0]}"]`)}, then the next layer (this pass's layers: ${layers.join(", ")}; the changeset keeps its run's layers)`
+          : `${call('layers: ["<layer>"]')} for one layer at a time (any of the run's layers)`
+      );
+    }
+    if (!o.used?.files) options.push(`${call(o.since ? 'files: ["<folder>/"]' : 'files: ["<exact file>"]')} for ${o.since ? "one folder or file of the run's range" : "one file"} at a time`);
+  } else {
+    options.push(`${call(`layers: ["<layer>"]`)}${o.since ? `, since: "${o.since}"` : ""} for one layer at a time`);
+    options.push(`${call(`since: "<a nearer ref>"`)} for a shorter range`);
+  }
+  return new CLIError(
+    `codebase_extract ran past its ${o.seconds} s budget ${o.gotThrough}; no card or change was staged (a reject or decide item you sent may already be recorded). It was reading ${o.scope}.`,
+    ErrorCategory.USER,
+    [`${NARROW}. Exact calls: ${options.join("; or ")}`]
+  );
+}
 
 function sameLayers(a: string[] | null, b: string[] | null): boolean {
   return JSON.stringify([...(a ?? [])].sort()) === JSON.stringify([...(b ?? [])].sort());
@@ -2621,6 +2734,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
     return runTool(async () => {
       const startedAt = Date.now();
       const deadline = startedAt + (deps.budgetMs ?? DEFAULT_BUDGET_MS);
+      /** What the run got through, with the time it was in when it did: said when the budget runs out. */
+      const ranStages: string[] = [];
       const model = await loadModel(args.rootPath);
       const { projectRoot, codebaseRoot } = await canonicalRoots(model);
 
@@ -2783,8 +2898,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (args.purpose && stored.purpose && args.purpose !== stored.purpose) {
           conflicts.push(`purpose: ${args.purpose} (its run was a ${stored.purpose})`);
         }
-        if (argLayers && !sameLayers(stored.layers, argLayers)) {
-          conflicts.push(`layers: ${argLayers.join(", ")} (its run had layers: ${stored.layers?.join(", ") ?? "all"})`);
+        // Fewer layers than the run had is a narrower pass inside its range; layers it did not have are another run.
+        const outsideRun = stored.layers ? (argLayers ?? []).filter((l) => !stored!.layers!.includes(l)) : [];
+        if (outsideRun.length) {
+          conflicts.push(`layers: ${outsideRun.join(", ")} (its run had layers: ${stored.layers!.join(", ")}; a re-run may name some of those)`);
         }
         if (conflicts.length) {
           throw new CLIError(`'${stored.changesetName}' holds another run's extraction: this call names ${conflicts.join(" and ")}`, ErrorCategory.USER, [
@@ -2793,7 +2910,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ]);
         }
         since = stored.since ?? undefined;
-        layers = stored.layers ?? undefined;
+        layers = argLayers && !sameLayers(stored.layers, argLayers) ? argLayers : (stored.layers ?? undefined);
+      }
+      // The layers the record keeps: the run's own, even when this call narrowed them.
+      const holdsRun = !!stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly;
+      const recordLayers = holdsRun ? (stored!.layers ?? undefined) : layers;
+      if ((args.files?.length || args.forAdded) && !(holdsRun && !paging)) {
+        throw new CLIError("codebase_extract: files and forAdded narrow a re-run into a changeset that holds an extraction run; there is none for this call", ErrorCategory.USER, [
+          "Pass changeset with the name of the extraction changeset, or leave files and forAdded out",
+        ]);
       }
       // Refused before anything runs, spends or writes (a preview included).
       if (args.purpose && !since) {
@@ -3655,17 +3780,56 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           inCodeScope = (f) => ((SOURCE_EXT.test(f) || INFRA_FILE.test(f)) && !VENDOR_EXCLUDE.test(f)) || referenced.has(f);
           changes = scopeChanges(rangeChanges, inCodeScope);
         }
+        // A narrower re-run (files, forAdded): inside the run's range, never beyond it.
+        const narrowing = narrowRerun({
+          files: args.files,
+          forAdded: args.forAdded === true,
+          layers: argLayers,
+          recordLayers,
+          stagedIds: new Set((stored?.staged ?? []).map((st) => st.id)),
+          elements: before.elements.values(),
+        });
+        if (narrowing && args.forAdded && !narrowing.files.size) {
+          return jsonResult(
+            {
+              changeset: changeset?.name ?? name,
+              nothingToRun: true,
+              message:
+                "No element with a source file and in these layers was found among those added since the run (elements the run staged, and ones an earlier forAdded pass already recorded, are not read again), so there is nothing to read. Nothing was read or staged. " +
+                "Add the elements with model_add (sourceFile and sourceSymbol) first, or call codebase_extract with files or layers to narrow the pass yourself.",
+            },
+            { compact: true }
+          );
+        }
+        let exactFiles: Set<string> | null = null;
+        if (narrowing?.files.size) {
+          const wanted = [...narrowing.files];
+          if (changes) changes = scopeChanges(changes, (f) => fileMatches(f, wanted));
+          else {
+            const patterns = wanted.filter((f) => /[*?[\]{}]/.test(f) || f.endsWith("/"));
+            if (patterns.length) {
+              throw new CLIError(`codebase_extract: files names folders or globs (${patterns.join(", ")}) and this run has no since; without one, files takes exact file paths`, ErrorCategory.USER, [
+                "Name the files, or use forAdded or layers to narrow it",
+              ]);
+            }
+            exactFiles = new Set(wanted);
+          }
+        }
         // Which symbols the range changed: the analyzer's detect_changes when it can answer for
         // this range (its seeds mark the cards), else the changed lines mapped to the cards.
-        const detection = changes ? await detectChangedSymbols(backend!, projectRoot, codebaseRoot, since!, changes, edited) : null;
+        ranStages.push(`reading the changes (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
+        // detect_changes gets at most half of what is left of the budget; a range too large for it is read from its changed lines.
+        const detection = changes ? await detectChangedSymbols(backend!, projectRoot, codebaseRoot, since!, changes, edited, Math.floor((deadline - Date.now()) / 2)) : null;
+        ranStages.push(`detect_changes (${Math.round((Date.now() - startedAt) / 1000)} s in${detection?.method === "git-hunks" ? `; its changed lines stood in: ${detection.fallback}` : ""})`);
         if (changes && detection?.seeds) changes = { ...changes, seeds: detection.seeds, lineRuleFiles: detection.lineRuleFiles };
 
+        const scopeText = () => `${changes ? `${changes.changed.size} changed file(s) since ${since}` : exactFiles ? `${exactFiles.size} file(s)` : "the whole codebase"}, layers: ${layers?.join(", ") ?? "all"}`;
         const checkFiles = new Set<string>();
         for (const e of before.elements.values()) {
           if (e.status === "deleted" || (layers && !layers.includes(e.layer))) continue;
           for (const l of e.sourceReference?.locations ?? []) {
             const file = l.file?.replace(/\\/g, "/").replace(/^\.\//, "");
-            if (file && l.symbol && (!changes || changes.changed.has(file))) checkFiles.add(file);
+            if (file && l.symbol && (changes ? changes.changed.has(file) : !exactFiles || exactFiles.has(file))) checkFiles.add(file);
           }
         }
 
@@ -3681,11 +3845,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ...(crossDeclared?.undeclared.length ? [undeclaredTargetsWarning(crossDeclared.undeclared)] : []),
           ...crossLastRun.warnings,
         ];
+        if (Date.now() > deadline) {
+          throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!args.files?.length } });
+        }
         let extraction: ExtractionGraph;
         try {
           extraction = await backend!.extract!(projectRoot, {
             codebaseRoot,
-            ...(changes ? { files: changes.changed } : {}),
+            ...(changes ? { files: changes.changed } : exactFiles ? { files: exactFiles } : {}),
             checkFiles: [...checkFiles],
             deadline,
             // A preview counts what would be staged; cluster evidence is never staged, so it isn't asked for.
@@ -3694,7 +3861,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           });
         } catch (error) {
           if (error instanceof ExtractionTimeoutError) {
-            throw new CLIError(`codebase_extract ran past its ${Math.round((deadline - startedAt) / 1000)} s budget ${error.stage}; nothing was staged`, ErrorCategory.USER, [NARROW]);
+            throw budgetError({
+              seconds: Math.round((deadline - startedAt) / 1000),
+              gotThrough: `while ${error.stage}${ranStages.length ? ` (${ranStages.join("; ")})` : ""}`,
+              scope: scopeText(),
+              changeset: changeset?.name ?? args.changeset,
+              rerun: holdsRun,
+              since,
+              layers,
+              runLayers: recordLayers,
+              used: { forAdded: args.forAdded === true, files: !!args.files?.length },
+            });
           }
           throw error;
         }
@@ -4238,12 +4415,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // Tier 1's time is left out: it stops asking at its own deadline, and a run that would have
         // fitted without it is staged even when Tier 1 ran long (Tier 1 never fails the run, §4.6).
         if (Date.now() - tier1Ms > deadline) {
-          throw new CLIError(
-            `codebase_extract ran past its ${Math.round((deadline - startedAt) / 1000)} s budget before staging. It had planned ${summary.adds} adds, ` +
-              `${summary.updates} updates and ${summary.relationships} relationships, with ${summary.cards} cards; nothing was staged`,
-            ErrorCategory.USER,
-            [NARROW]
-          );
+          throw budgetError({
+            seconds: Math.round((deadline - startedAt) / 1000),
+            gotThrough: `before staging (it had planned ${summary.adds} adds, ${summary.updates} updates and ${summary.relationships} relationships, with ${summary.cards} cards, ${summary.suggestedLinks} suggested links)`,
+            scope: scopeText(),
+            changeset: changeset?.name ?? args.changeset,
+            rerun: holdsRun,
+            since,
+            layers,
+            runLayers: recordLayers,
+            used: { forAdded: args.forAdded === true, files: !!args.files?.length },
+          });
         }
         if (context?.signal?.aborted) {
           throw new CLIError("codebase_extract was cancelled before staging; nothing was staged", ErrorCategory.USER);
@@ -4701,10 +4883,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // Cards earlier runs returned that this one doesn't (the agent modelled them), so reject
         // can still name them.
         const nowCards = new Set(undecided.map((c) => c.cardId));
+        // A narrower re-run (files, forAdded, fewer layers) read part of the run's range: the run's cards it did
+        // not read, and nobody has decided, stay in the pile; the pile is not cut to what this pass saw.
+        const narrowedRun = holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null));
+        const wantedFiles = narrowing ? [...narrowing.files] : null;
+        const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
+        const carriedCards = narrowedRun ? (storedBefore?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
+        const carried = new Set(carriedCards.map((c) => c.cardId));
         const earlierCards = new Map<string, EarlierCard>();
         for (const c of [...(storedBefore?.earlierCards ?? []), ...(storedBefore?.cards ?? [])]) {
           // The whole card (candidates, name, proposed), so verify can check type and name against it.
-          if (!nowCards.has(c.cardId)) earlierCards.set(c.cardId, c);
+          if (!nowCards.has(c.cardId) && !carried.has(c.cardId)) earlierCards.set(c.cardId, c);
         }
         // Updates extraction staged: earlier runs' while their change is still staged, merged with
         // this run's, one entry per element with the union of its fields and the value extraction
@@ -4733,6 +4922,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const candidateDeleteIds = [...new Set([...(storedBefore?.candidateDeletes ?? []), ...plan.candidateDeletes.map((d) => d.id), ...stagedDeletes.map((d) => d.id)])];
         // The last run's suggestions only: changeset_verify lists a planned link among them for the agent to check.
         const suggestedLinkKeys = suggestedLinks.map((r) => ({ key: linkKey(r), ...(linkFiles(r).length ? { files: linkFiles(r) } : {}) }));
+        // A narrower re-run keeps the run's suggestions it did not read again, less the links now staged or in the model.
+        let suggestedElsewhere = 0;
+        if (narrowedRun) {
+          const gone = new Set([...acceptedKeys, ...(planned.present ?? []).map(linkKey), ...suggestedLinkKeys.map((l) => l.key), ...Object.keys(decisions.notRelationships)]);
+          // A link whose code is in this pass's files was read again: it is not carried unless this pass suggested it.
+          const rest = (storedBefore?.suggestedLinks ?? []).filter((l) => !gone.has(l.key) && !(wantedFiles && l.files?.some((f) => fileMatches(f, wantedFiles))));
+          suggestedElsewhere = rest.length;
+          suggestedLinkKeys.push(...rest);
+        }
         const accumulated = {
           ...(updatedRecord.length ? { updated: updatedRecord } : {}),
           ...(candidateDeleteIds.length ? { candidateDeletes: candidateDeleteIds } : {}),
@@ -4811,19 +5009,19 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             changesetName: changeset.name,
             gitHead: head,
             since: since ?? null,
-            layers: layers ?? null,
+            layers: recordLayers ?? null,
             baseModified,
             previousActive: recordedPrevious,
             ...(namedPlan ? { planNamed: true } : {}),
             ...recordedPurpose(purposeDecision),
             ...uncommittedRecord,
             createdAt: now,
-            cards: undecided,
+            cards: narrowedRun ? [...undecided, ...carriedCards] : undecided,
             staged,
             ...(earlierCards.size ? { earlierCards: [...earlierCards.values()] } : {}),
             ...accumulated,
             ...(rangeOnly ? { rangeOnly: true } : {}),
-            ...(Object.keys(runLists).length ? { lists: runLists } : {}),
+            ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? { ...storedBefore?.lists, ...runLists } : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
           await writeFile(cardsPath(projectRoot, changeset.id!), JSON.stringify(record), "utf-8");
@@ -4837,14 +5035,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             changesetName: name,
             gitHead: head,
             since: since ?? null,
-            layers: layers ?? null,
+            layers: recordLayers ?? null,
             baseModified,
             previousActive,
             ...(namedPlan ? { planNamed: true } : {}),
             ...recordedPurpose(purposeDecision),
             ...uncommittedRecord,
             createdAt: now,
-            cards: undecided,
+            cards: narrowedRun ? [...undecided, ...carriedCards] : undecided,
             staged: [],
             ...(earlierCards.size ? { earlierCards: [...earlierCards.values()] } : {}),
             ...accumulated,
@@ -4976,6 +5174,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
               ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
               layers: layers ?? "all",
+              ...(narrowedRun
+                ? {
+                    narrowed: {
+                      ...(narrowing ? { by: narrowing.by, files: narrowing.files.size, filesRead: changes ? changes.changed.size : (exactFiles?.size ?? 0), note: "files is what was asked for; filesRead is what was read (a file outside the run's range is not read)." } : {}),
+                      runLayers: recordLayers ?? "all",
+                      note:
+                        "A narrower pass inside the run's range: it read only this scope. The run's other cards, candidate deletes and suggestions are kept as they were " +
+                        `(${suggestedElsewhere} suggested link(s) outside this scope are still listed in the record; suggested.links here counts this scope only).`,
+                      suggestedLinksElsewhere: suggestedElsewhere,
+                    },
+                  }
+                : {}),
             },
             ...(detection?.method === "detect_changes"
               ? {
@@ -5322,7 +5532,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "after it lands; discarding it forgets that. reject and decide items can come from a JSON file (file); their results are counts and the items " +
     "that need attention (verbose: true for every item). sharedHelpers lists functions that realize more services than sharedBy: decide their relationship none if they are shared helpers. " +
     "A long since range says so (range) with narrower since refs; preview: true counts a run, with its groups, without staging anything. " +
-    "A run or page into an extraction changeset keeps that run's since and layers. " +
+    "A run or page into an extraction changeset keeps that run's since and layers; a re-run may narrow inside them (fewer layers, files, or forAdded: true for the files of elements you added) to get suggested links for new elements fast, and a run that runs past its budget says how far it got and the exact narrower call. " +
     "The changeset (default extract-<sha>) is created and made active when the run stages something, or when intent is given (the confirmed purpose, used as its description); " +
     "a run that only leaves cards or candidate deletes creates nothing and says which changeset to create first. previousActive is the one " +
     "active before the first run. A run indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; " +

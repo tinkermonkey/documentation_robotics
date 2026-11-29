@@ -2430,7 +2430,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
    * @throws CLIError if the project is not indexed or the analyzer not installed;
    *   CbmToolError when CBM answers with an error (an older CBM without the tool, a bad ref)
    */
-  async detectChanges(projectRoot: string, options: { since: string } & AnalyzerCodebaseOptions): Promise<DetectedChanges> {
+  async detectChanges(projectRoot: string, options: { since: string; timeoutMs?: number } & AnalyzerCodebaseOptions): Promise<DetectedChanges> {
     const effectiveCodebaseRoot = options.codebaseRoot ?? projectRoot;
     const status = await this.status(projectRoot, { codebaseRoot: effectiveCodebaseRoot });
     if (!status.indexed) {
@@ -2443,7 +2443,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
     try {
       client.spawn(status.detected.binary_path);
       await client.initialize({ name: "dr-cli", version: await getCliVersion() });
-      const tools = new CbmTools(client, { timeout: EXTRACT_CALL_TIMEOUT_MS });
+      const tools = new CbmTools(client, { timeout: Math.min(EXTRACT_CALL_TIMEOUT_MS, options.timeoutMs ?? EXTRACT_CALL_TIMEOUT_MS) });
       const projectName = await this.resolveProjectName(tools, effectiveCodebaseRoot);
       return await tools.detectChanges({ project: projectName, since: options.since });
     } finally {

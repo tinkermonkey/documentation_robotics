@@ -1467,7 +1467,7 @@ application.applicationservice.create-codebase-extract-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseExtractHandler
-  description: "codebase_extract. Before judging the index it indexes first (indexFirst) when the code is not indexed, the index is stale or holds no code, or a run is in flight, within its time budget, and reports it as index.indexedFirst (what it did, why, seconds); when the run outlasts the wait it says so and how to wait. autoIndex: false keeps the old refusal (#1347)."
+  description: codebase_extract. A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls.
   attributes:
     serviceType: synchronous
   source_reference:

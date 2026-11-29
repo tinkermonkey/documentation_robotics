@@ -15,6 +15,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   corpora, and `dr-qset-3` has no thresholds yet, so it runs in suggest mode. `bun kind-reach-report.ts` in the
   harness replays the committed gold offline: 2 of the 21 gold labels the kind lists left out become reachable.
 
+### Fixed
+
+- **A `codebase_extract` re-run on a large changeset can finish, narrow, and say how to go on (#1423):**
+  a re-run into an extraction changeset (to get suggested links for the elements you added) read the
+  whole range again, hit its 100 s budget and staged nothing, and refused a narrower `layers` because
+  the changeset holds its run's. Now `forAdded: true` reads only the source files of the elements added
+  since the run (not those the run staged), `files` narrows to files, folders or globs inside the range,
+  and `layers` may name fewer layers than the run had. A narrower pass keeps the run's own `since`,
+  `layers`, cards, candidate deletes and suggested links as they were (`scope.narrowed` counts the links
+  outside the pass), and `forAdded` with nothing added says so without reading anything. A run that
+  passes its budget now says how far it got, what scope it was reading (true totals), that nothing was
+  staged or recorded, and the exact calls that continue (`forAdded`, one layer, one folder).
+  The budget is now checked inside the long stages too (between symbol labels and the edge and file-fact
+  reads), `detect_changes` (the slowest step on a large range: 62 s of an 86 s run) gets at most half of
+  what is left and otherwise the changed lines stand in for it, said in `scope.changedSymbols.fallback`,
+  and a timeout lists the stages it finished and when. With a 30 s budget a run that reported after 86 s
+  now reports at about the budget.
+
 ### Changed
 
 - **Everything an agent reads now says the founding rule (#1463, #1492):** extraction is a head start whose
@@ -251,6 +269,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   active was a reconcile, so a branch's build could be landed as if it reconciled the whole model.
   With a plan active the run is still its verification record. Pass `purpose: "reconcile"` to
   reconcile from another `since`.
+
 
 ### Fixed
 
@@ -558,6 +577,7 @@ wait: 30`) before calling again. A preview never indexes (it changes nothing), n
   folder suggestion and the planning skills ask for lines the developer adds to be committed the
   same way, so every checkout indexes the same files; the server instructions and skills no longer
   say to commit DR's own file.
+
 
 ### Fixed
 
@@ -901,6 +921,7 @@ layout prettier leaves alone, and the brief's delta.
 library` and runtimes `language-runtime`, not `middleware`; one test case sketch per test function
   is listed as a pitfall.
 
+
 ### Fixed
 
 - **model_add no longer attaches a refused element's relationships to another element (issue
@@ -1171,6 +1192,7 @@ byLayer}` in place of `orphanedElements`.
 - Tests: no machine-wide `sync` in test set-up, and a golden-copy cache that repairs itself
   (#1244, #1220).
 
+
 ### Fixed
 
 - **`model_stats` reported staged relationships as errors** with a changeset active; it, `dr stats`
@@ -1438,6 +1460,7 @@ serves applicationservice`, `ux.view serves applicationservice`) now has them re
 test`). The blocks now run through `scripts/run-test-blocks.sh`, which runs every block, lists the
   failed ones and exits 1 if any failed. The blocks, flags, paths and `--test-name-pattern`
   exclusions are unchanged.
+
 
 ### Fixed
 
@@ -2099,6 +2122,7 @@ modelPath?}]`: each repository is tied to a model the manifest declares under `m
   heuristic in the cbm mapping; it reads the evidence in extraction's existing edge query, plus one
   query for the project's imports.
 
+
 ### Fixed
 
 - **The stale-lock notice goes to stderr.** `FileLock` printed "Cleaned up stale lock ..." on
@@ -2549,6 +2573,7 @@ tinkermonkey/documentation_robotics`, then `claude plugin install dr@documentati
 - **`codebase_extract` cards in `since` mode mark the developer's changes.** Cards whose lines are
   new or changed in the range carry `changedInRange: true` and come first, so new code stands apart
   from untouched helpers in the same files.
+
 
 ### Fixed
 
@@ -3049,6 +3074,7 @@ application.applicationfunction`, inverted from CBM's handler-to-route edge, ins
   relationships, and the report `layerComplianceScore` now measures the share of cross-layer
   relationships whose predicate is in the catalog instead of the share running "higher -> lower".
 
+
 ### Fixed
 
 - **`dr changeset commit` refuses a changeset name** instead of ignoring it and committing the
@@ -3280,6 +3306,7 @@ application.applicationfunction`, inverted from CBM's handler-to-route edge, ins
 
 **Specification Support:** v0.9.0
 
+
 ### Fixed
 
 Follow-up audit of the 0.1.11 attribute-collision fix, searching the codebase for other places
@@ -3316,6 +3343,7 @@ the actual schema. Found and fixed three more instances of the same defect class
 ## [0.1.11] - 2026-08-19
 
 **Specification Support:** v0.9.0
+
 
 ### Fixed
 
@@ -3398,6 +3426,7 @@ the actual schema. Found and fixed three more instances of the same defect class
 
 **Specification Support:** v0.8.4
 
+
 ### Fixed
 
 - **`dr visualize` no longer requires Bun**: the visualization server had a hard runtime
@@ -3435,6 +3464,7 @@ config (see CI notes below). No npm package or GitHub release was ever created
 for 0.1.6, so its entry is renamed to 0.1.7 rather than superseded by a new one.
 
 **Specification Support:** v0.8.4
+
 
 ### Fixed
 
@@ -3529,6 +3559,7 @@ module 'glob'`. Both packages — along with the rest of the `@opentelemetry/*` 
   including 495 new inter-layer schemas and 2 new APM node types (`apm.alert`,
   `apm.dashboard`)
 
+
 ### Fixed
 
 - **Changeset create** no longer fails to activate the newly created changeset as the
@@ -3608,6 +3639,7 @@ module 'glob'`. Both packages — along with the rest of the `@opentelemetry/*` 
   - New system uses `relationship-catalog.json` v2.1.0+
   - Migration: Use `dr catalog types` instead of `dr links types`
 
+
 ### Fixed
 
 - **UUID/path identifier separation** — Elements now carry two distinct identifiers: `id`
@@ -3647,6 +3679,7 @@ module 'glob'`. Both packages — along with the rest of the `@opentelemetry/*` 
   reference to `.dr/spec/` for offline validation and introspection
 - **Visualization Server OpenAPI spec**: Auto-generated via `npm run generate:openapi`;
   includes full bearer auth security scheme on all 13 protected `/api/*` routes
+
 
 ### Fixed
 
