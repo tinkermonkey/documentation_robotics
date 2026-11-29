@@ -1029,6 +1029,12 @@ describe("confidenceOf", () => {
     expect(c.because).toHaveLength(3);
   });
 
+  it("is medium when extraction's blind spots were not applied, with its reason", () => {
+    const c = confidenceOf({ summary: summary(), extraction: { applied: false, reason: "no record here" } });
+    expect(c.level).toBe("medium");
+    expect(c.because[0]).toContain("no record here");
+  });
+
   it("is low when the report carries a warning", () => {
     const c = confidenceOf({ summary: summary(), warning: "code index is stale" });
     expect(c.level).toBe("low");
