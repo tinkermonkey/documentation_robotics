@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Applicationservice serves Subview",
+  "description": "The service provides the data or behaviour the sub-view shows, such as the service an inspector section or a panel loads its records from. Use serves ux.view when the consumer is the whole screen the sub-view belongs to, and a data config's binds-to when the sub-view's data binding is itself modelled.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "application.applicationservice.serves.ux.subview"
+    },
+    "source_spec_node_id": {
+      "const": "application.applicationservice"
+    },
+    "source_layer": {
+      "const": "application"
+    },
+    "destination_spec_node_id": {
+      "const": "ux.subview"
+    },
+    "destination_layer": {
+      "const": "ux"
+    },
+    "predicate": {
+      "const": "serves"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "DR's catalog already allows application.applicationservice serves ux.view.",
+    "Documentation Robotics viewer retype (2026-11-29): 15 relationships of this shape had no triple after its panels and inspector sections became sub-views."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Applicationservice serves Librarycomponent",
+  "description": "The service provides the data or behaviour the library component shows or acts on, such as the service a tooltip, card or lane list reads its content from. Use serves ux.view when the consumer is a whole screen, and the component's depends-on systemsoftware for a library or framework it is built on.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "application.applicationservice.serves.ux.librarycomponent"
+    },
+    "source_spec_node_id": {
+      "const": "application.applicationservice"
+    },
+    "source_layer": {
+      "const": "application"
+    },
+    "destination_spec_node_id": {
+      "const": "ux.librarycomponent"
+    },
+    "destination_layer": {
+      "const": "ux"
+    },
+    "predicate": {
+      "const": "serves"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "DR's catalog already allows application.applicationservice serves ux.view and technology.technologyservice serves ux.librarycomponent.",
+    "Documentation Robotics viewer retype (2026-11-29): 57 relationships of this shape had no triple after its React components moved to ux."
+  ]
+}

@@ -1271,6 +1271,10 @@ const DOCUMENTATION_NOTE =
   "A card's docs are doc sections that mention its code: use them for the description you write, and as evidence for upper-layer elements (features, requirements). " +
   "describe lists staged elements with no description whose code the docs mention: model_update their description from the excerpt when it says what the element is.";
 
+const DECISION_CANDIDATES_NOTE =
+  "These markdown files have a Decision heading beside Status, Context or Consequences, and codebase-memory made no decision record of them. DR made nothing from them. " +
+  "Read each; where it states a decision, model a motivation principle, constraint or assessment with model_add, sourced to the file.";
+
 /** A staged add with no description, and the doc sections that mention its code. */
 interface DescribeItem {
   id: string;
@@ -1283,7 +1287,8 @@ interface DescribeItem {
  */
 function documentationResult(plan: ElementPlan, describe: DescribeItem[], error: string | undefined, listLimit?: number): Record<string, unknown> {
   const decisions = plan.decisions;
-  if (!decisions && !describe.length && !error) return {};
+  const candidates = plan.decisionCandidates ?? [];
+  if (!decisions && !describe.length && !error && !candidates.length) return {};
   const describeLimit = Math.min(DESCRIBE_LISTED, listLimit ?? DESCRIBE_LISTED);
   const shown = describe.slice(0, describeLimit).map((d) => ({ id: d.id, docs: d.docs.slice(0, 1).map((e) => (e.excerpt ? { ...e, excerpt: clip(e.excerpt, 160) } : e)) }));
   return {
@@ -1292,6 +1297,9 @@ function documentationResult(plan: ElementPlan, describe: DescribeItem[], error:
         ? { decisionRecords: { cards: decisions.cards, modelled: decisions.modelled, ...(decisions.retired.length ? { retired: capped(decisions.retired, listLimit, "retiredDecisions") } : {}) } }
         : {}),
       ...(describe.length ? { describe: { total: describe.length, items: shown, ...(shown.length < describe.length ? { truncated: true } : {}) } } : {}),
+      ...(candidates.length
+        ? { decisionCandidates: { total: candidates.length, items: candidates.slice(0, listLimit ?? DESCRIBE_LISTED), ...(candidates.length > (listLimit ?? DESCRIBE_LISTED) ? { truncated: true } : {}), note: DECISION_CANDIDATES_NOTE } }
+        : {}),
       ...(error ? { error: `Decision records and doc sections couldn't be read, so no card carries them: ${error}` } : {}),
       ...(decisions?.cards || describe.length ? { note: DOCUMENTATION_NOTE } : {}),
     },

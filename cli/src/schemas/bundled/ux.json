@@ -2425,6 +2425,22 @@
       "required": false,
       "description": "The component follows the action pattern for its interactions."
     },
+    "ux.librarycomponent.uses.ux.librarycomponent": {
+      "id": "ux.librarycomponent.uses.ux.librarycomponent",
+      "source_spec_node_id": "ux.librarycomponent",
+      "source_layer": "ux",
+      "destination_spec_node_id": "ux.librarycomponent",
+      "destination_layer": "ux",
+      "predicate": "uses",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The library component depends on another that it does not own as a part, such as a tooltip built on a shared positioned-card component. Use composes when the other component is rendered as part of this one's own content, and specializes when it is a variant of the other.",
+      "evidence": [
+        "DR's catalog already allows application.applicationcomponent uses application.applicationcomponent, and ux.librarycomponent composes and specializes ux.librarycomponent.",
+        "Documentation Robotics viewer retype (2026-11-29): 17 library-component-to-library-component dependencies had no triple."
+      ]
+    },
     "ux.librarycomponent.uses.ux.statepattern": {
       "id": "ux.librarycomponent.uses.ux.statepattern",
       "source_spec_node_id": "ux.librarycomponent",
@@ -2628,6 +2644,22 @@
       "strength": "medium",
       "required": false,
       "description": "The instance is placed in the sub-view."
+    },
+    "ux.subview.composes.ux.librarycomponent": {
+      "id": "ux.subview.composes.ux.librarycomponent",
+      "source_spec_node_id": "ux.subview",
+      "source_layer": "ux",
+      "destination_spec_node_id": "ux.librarycomponent",
+      "destination_layer": "ux",
+      "predicate": "composes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The sub-view renders the library component as part of its region, such as the badge and tooltip an inspector section is built from. Use composes componentinstance instead when the placement itself matters (its props and position).",
+      "evidence": [
+        "DR's catalog already allows ux.subview composes ux.componentinstance.",
+        "Documentation Robotics viewer retype (2026-11-29): sub-view-to-library-component links had no triple; the code graph shows 55 call and 37 import edges of this shape."
+      ]
     },
     "ux.subview.realizes.ux.librarysubview": {
       "id": "ux.subview.realizes.ux.librarysubview",
@@ -2880,6 +2912,22 @@
       "strength": "medium",
       "required": false,
       "description": "The instance is placed on the view."
+    },
+    "ux.view.composes.ux.librarycomponent": {
+      "id": "ux.view.composes.ux.librarycomponent",
+      "source_spec_node_id": "ux.view",
+      "source_layer": "ux",
+      "destination_spec_node_id": "ux.librarycomponent",
+      "destination_layer": "ux",
+      "predicate": "composes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The view renders the library component as part of its surface, such as the card and pill components a graph view draws its nodes with. Use composes componentinstance instead when the placement itself matters (its props and position), and uses for a component the view depends on without rendering it.",
+      "evidence": [
+        "DR's catalog already allows ux.view composes ux.subview and ux.view composes ux.componentinstance.",
+        "Documentation Robotics viewer retype (2026-11-29): 13 view-to-library-component links had no triple."
+      ]
     },
     "ux.view.composes.ux.subview": {
       "id": "ux.view.composes.ux.subview",

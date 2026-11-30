@@ -57,6 +57,8 @@ export const RELATIONSHIP_REWRITE_TABLE: RelationshipRewriteTable = {
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-9217c1d4-14b1-472f-8aef-e62e0f1d2853.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-43f52ae5-c15e-4a0b-8d1c-f477183b2596.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-6bf85a7b-9be5-4ef4-af8a-ba4d3d4e2969.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-4caa31c2-aa8a-4c8a-b664-1a4139880562.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-c735a1a9-1385-4e1c-8ccd-f2e92443c3c3.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-e03c9c04-3387-483a-a90b-f9f560bbf950.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-39e95bb6-94e3-4080-9026-e900738274b1.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-566cf720-1c51-4470-b55c-5d03f6de1266.json",

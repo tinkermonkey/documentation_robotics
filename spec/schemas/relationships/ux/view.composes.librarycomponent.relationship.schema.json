@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "View composes Librarycomponent",
+  "description": "The view renders the library component as part of its surface, such as the card and pill components a graph view draws its nodes with. Use composes componentinstance instead when the placement itself matters (its props and position), and uses for a component the view depends on without rendering it.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "ux.view.composes.ux.librarycomponent"
+    },
+    "source_spec_node_id": {
+      "const": "ux.view"
+    },
+    "source_layer": {
+      "const": "ux"
+    },
+    "destination_spec_node_id": {
+      "const": "ux.librarycomponent"
+    },
+    "destination_layer": {
+      "const": "ux"
+    },
+    "predicate": {
+      "const": "composes"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "DR's catalog already allows ux.view composes ux.subview and ux.view composes ux.componentinstance.",
+    "Documentation Robotics viewer retype (2026-11-29): 13 view-to-library-component links had no triple."
+  ]
+}

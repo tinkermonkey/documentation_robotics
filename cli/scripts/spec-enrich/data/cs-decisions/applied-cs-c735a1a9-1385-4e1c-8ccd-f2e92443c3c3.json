@@ -1,0 +1,51 @@
+{
+  "backend": "context-studio",
+  "record": "cs-c735a1a9-1385-4e1c-8ccd-f2e92443c3c3",
+  "select": {
+    "proposal_id": "c735a1a9-1385-4e1c-8ccd-f2e92443c3c3",
+    "title": "A view or sub-view composes the library components it renders; a library component uses the ones it depends on (viewer retype, 35 relationships)"
+  },
+  "applied_at": "2026-11-29T13:24:20.450Z",
+  "counts": {
+    "rename": 0,
+    "create": 3,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.view.composes.ux.librarycomponent",
+      "to": "ux.view.composes.ux.librarycomponent",
+      "p": 0.55,
+      "claims": [],
+      "note": "Context Studio proposal c735a1a9-1385-4e1c-8ccd-f2e92443c3c3 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/ux/view.composes.librarycomponent.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.subview.composes.ux.librarycomponent",
+      "to": "ux.subview.composes.ux.librarycomponent",
+      "p": 0.55,
+      "claims": [],
+      "note": "Context Studio proposal c735a1a9-1385-4e1c-8ccd-f2e92443c3c3 seq 2 (create)",
+      "file_written": "spec/schemas/relationships/ux/subview.composes.librarycomponent.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.librarycomponent.uses.ux.librarycomponent",
+      "to": "ux.librarycomponent.uses.ux.librarycomponent",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal c735a1a9-1385-4e1c-8ccd-f2e92443c3c3 seq 3 (create)",
+      "file_written": "spec/schemas/relationships/ux/librarycomponent.uses.librarycomponent.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "27dc7b9730f1bf65f3e069d8e0d19cfa9923c5b4",
+    "spec_version": "0.16.0"
+  }
+}
