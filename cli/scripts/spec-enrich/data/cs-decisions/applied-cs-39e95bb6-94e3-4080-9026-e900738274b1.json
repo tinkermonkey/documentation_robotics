@@ -1,0 +1,41 @@
+{
+  "backend": "context-studio",
+  "record": "cs-39e95bb6-94e3-4080-9026-e900738274b1",
+  "select": {
+    "proposal_id": "39e95bb6-94e3-4080-9026-e900738274b1",
+    "title": "A milestone supports the goals and satisfies the requirements it is meant to deliver, so it can be anchored before it has scope (DR issue 1434)"
+  },
+  "applied_at": "2026-11-29T13:29:02.550Z",
+  "counts": {
+    "rename": 0,
+    "create": 2,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "product.milestone.supports.motivation.goal",
+      "to": "product.milestone.supports.motivation.goal",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal 39e95bb6-94e3-4080-9026-e900738274b1 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/product/milestone.supports.goal.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "product.milestone.satisfies.motivation.requirement",
+      "to": "product.milestone.satisfies.motivation.requirement",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal 39e95bb6-94e3-4080-9026-e900738274b1 seq 2 (create)",
+      "file_written": "spec/schemas/relationships/product/milestone.satisfies.requirement.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": null,
+    "spec_version": "0.16.0"
+  }
+}

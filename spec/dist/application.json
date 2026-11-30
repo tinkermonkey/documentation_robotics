@@ -4,7 +4,7 @@
     "id": "application",
     "number": 5,
     "name": "Application Layer",
-    "description": "Models the application architecture: application components (deployable modules, classes and services), the application functions and processes that describe their internal behaviour, the application services and interfaces through which that behaviour is exposed, application events and interactions, the messages components send each other, collaborations between components, and the data objects they process (ArchiMate 3.2 application layer; Message is DR's addition). This is the default home for ordinary application code structure; more specific layers apply only when a symbol is itself an API contract, a data schema, a persistence object, a UI element, telemetry, security logic or a test asset. Modelling rules: components and collaborations are assigned to the functions, processes and interactions they perform (assigned-to), and a collaboration aggregates its components and nested collaborations. A component provides the interfaces its own code declares and is assigned to an interface it only handles; an interface is assigned to the services it offers. A library package's public entry point (its index file or exports map) is an interface its component provides, assigned to the services its exported functions and hooks offer; those exports are not API operations. A UI component written in a front-end framework (React, Vue, Svelte, a web component) is modelled once, in the ux layer, not as an application component; the application or package that ships it is the component. Functions, processes and interactions realize application services; a component may realize one directly, as a shortcut through the behaviour assigned to it. Services serve the components, functions, processes and interactions that use them. Functions, processes, interactions, events and services access data objects, and so do components, unlike in the business layer, because a component is code that holds and passes data; interfaces and collaborations do not. Data held to a declared shape (an interface, record or entity class) is a data-model object schema, and behaviour accesses it directly rather than through a data object: functions, processes, interactions, events, services and components access the object schemas they read and write, and functions, components and events the schema definitions. A data object is what is left: a domain object, a class or object that keeps its own state consistent with methods over its own fields (a value object, an aggregate held in memory), or data with no declared shape; an object schema may realize it. Components, functions and services likewise access the data-store collections and views they read and write; a component or service bound to a database as a whole rather than to named collections accesses the database. An application service serves the ux views it backs. Events trigger processes, interactions and functions (unlike a business function, an application function can be an event handler), and behaviour raises events. A message is addressed to a receiver expected to act on it, where an event announces what happened to whoever subscribes: the function or process that sends a message triggers it, the message triggers the function or process that handles it, an interaction aggregates the messages exchanged in it, and an object schema may realize a message's shape. Each kind of message is one Message element, told apart by its messageType (command, request, reply or document), never a type of its own. A hand-off between behaviours is flows-to; depends-on means one element needs another to work, and is never used where assigned-to, accesses, serves or triggers says it. Across layers, application processes and functions realize the business processes and functions they automate, and application services realize business services and product features and capabilities and, with the behaviour that realizes them, carry the link to motivation (realize goals, satisfy requirements and constraints, deliver value); an application process or component also satisfies a requirement it exists to meet, such as a layout pipeline meeting a first-paint budget or a cache enforcing an isolation rule.",
+    "description": "Models the application architecture: application components (deployable modules, classes and services), the application functions and processes that describe their internal behaviour, the application services and interfaces through which that behaviour is exposed, application events and interactions, the messages components send each other, collaborations between components, and the data objects they process (ArchiMate 3.2 application layer; Message is DR's addition). This is the default home for ordinary application code structure; more specific layers apply only when a symbol is itself an API contract, a data schema, a persistence object, a UI element, telemetry, security logic or a test asset. Modelling rules: components and collaborations are assigned to the functions, processes and interactions they perform (assigned-to), and a collaboration aggregates its components and nested collaborations. A component provides the interfaces its own code declares and is assigned to an interface it only handles; an interface is assigned to the services it offers. A library package's public entry point (its index file or exports map) is an interface its component provides, assigned to the services its exported functions and hooks offer; those exports are not API operations. A UI component written in a front-end framework (React, Vue, Svelte, a web component) is modelled once, in the ux layer, not as an application component; the application or package that ships it is the component. Functions, processes and interactions realize application services; a component may realize one directly, as a shortcut through the behaviour assigned to it. Services serve the components, functions, processes and interactions that use them. Functions, processes, interactions, events and services access data objects, and so do components, unlike in the business layer, because a component is code that holds and passes data; interfaces and collaborations do not. Data held to a declared shape (an interface, record or entity class) is a data-model object schema, and behaviour accesses it directly rather than through a data object: functions, processes, interactions, events, services and components access the object schemas they read and write, and functions, components and events the schema definitions. A data object is what is left: a domain object, a class or object that keeps its own state consistent with methods over its own fields (a value object, an aggregate held in memory), or data with no declared shape; an object schema may realize it, and it may realize the business object it represents. Components, functions and services likewise access the data-store collections and views they read and write; a component or service bound to a database as a whole rather than to named collections accesses the database. An application service serves the ux views it backs. Events trigger processes, interactions and functions (unlike a business function, an application function can be an event handler), and behaviour raises events. A message is addressed to a receiver expected to act on it, where an event announces what happened to whoever subscribes: the function or process that sends a message triggers it, the message triggers the function or process that handles it, an interaction aggregates the messages exchanged in it, and an object schema may realize a message's shape. Each kind of message is one Message element, told apart by its messageType (command, request, reply or document), never a type of its own. A hand-off between behaviours is flows-to; depends-on means one element needs another to work, and is never used where assigned-to, accesses, serves or triggers says it. Across layers, application processes and functions realize the business processes and functions they automate, and application services realize business services and product features and capabilities and, with the behaviour that realizes them, carry the link to motivation (realize goals, satisfy requirements and constraints, deliver value); an application process or component also satisfies a requirement it exists to meet, such as a layout pipeline meeting a first-paint budget or a cache enforcing an isolation rule.",
     "inspired_by": {
       "standard": "ArchiMate 3.2",
       "version": "3.2",
@@ -840,6 +840,22 @@
         "The component's source contains the control logic, such as input sanitization, rate limiting, encryption or token validation, and the countermeasure record points to that module as its implementation."
       ]
     },
+    "application.applicationcomponent.satisfies.motivation.constraint": {
+      "id": "application.applicationcomponent.satisfies.motivation.constraint",
+      "source_spec_node_id": "application.applicationcomponent",
+      "source_layer": "application",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The component enforces or respects a constraint, such as a component that caps memory, isolates tenants or keeps to a licence limit. Prefer applicationservice satisfies constraint when the constraint is about a behaviour the component exposes as a service.",
+      "evidence": [
+        "ArchiMate 3.2: a constraint is a specialisation of requirement, and core elements realize requirements.",
+        "DR already allows applicationservice, node and systemsoftware to satisfy a constraint."
+      ]
+    },
     "application.applicationcomponent.satisfies.motivation.requirement": {
       "id": "application.applicationcomponent.satisfies.motivation.requirement",
       "source_spec_node_id": "application.applicationcomponent",
@@ -1121,6 +1137,22 @@
       "description": "The application function automates the competency described by the business function, so that software carries out work the business function groups.",
       "evidence": [
         "Architecture or capability-mapping documentation maps the application module to the business function, and the module's logic implements that business area's rules, such as payroll calculation for HR management."
+      ]
+    },
+    "application.applicationfunction.satisfies.motivation.constraint": {
+      "id": "application.applicationfunction.satisfies.motivation.constraint",
+      "source_spec_node_id": "application.applicationfunction",
+      "source_layer": "application",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The function enforces or respects a constraint, such as a validation step that rejects input over a size limit. Prefer applicationservice satisfies constraint when the constraint is about a service the function realizes.",
+      "evidence": [
+        "DR already allows applicationfunction satisfies requirement.",
+        "DR already allows applicationservice satisfies constraint."
       ]
     },
     "application.applicationfunction.satisfies.motivation.requirement": {
@@ -1855,6 +1887,22 @@
       "description": "The whole data structure owns an embedded part structure that has no independent identity and is created, copied, serialized and discarded together with it, such as an Invoice and its InvoiceLine items or a Person and its embedded Address value object.",
       "evidence": [
         "The part type appears only as a nested or embedded member of the whole, for example a nested record, an @Embedded or @ElementCollection mapping, a cascade-all/orphan-removal association, or a nested message in a protobuf or JSON schema, and it is instantiated inside the whole's constructor or builder."
+      ]
+    },
+    "application.dataobject.realizes.business.businessobject": {
+      "id": "application.dataobject.realizes.business.businessobject",
+      "source_spec_node_id": "application.dataobject",
+      "source_layer": "application",
+      "destination_spec_node_id": "business.businessobject",
+      "destination_layer": "business",
+      "predicate": "realizes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The domain object in the application is the form the business object takes in software, such as an Order class realizing the Order business object. Use an object schema (data-model) instead when the shape is a declared interface or record, which realizes the business object itself.",
+      "evidence": [
+        "ArchiMate 3.2 Appendix B: a data object may realize a business object.",
+        "DR already allows data-model.objectschema, data-model.schemadefinition, data-store.collection and business.representation to realize a business object."
       ]
     },
     "application.dataobject.realizes.application.dataobject": {

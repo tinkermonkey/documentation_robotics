@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Node satisfies Requirement",
+  "description": "The node is provisioned or configured to meet a requirement, such as a node sized for a throughput requirement or placed in a region a residency requirement names.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "technology.node.satisfies.motivation.requirement"
+    },
+    "source_spec_node_id": {
+      "const": "technology.node"
+    },
+    "source_layer": {
+      "const": "technology"
+    },
+    "destination_spec_node_id": {
+      "const": "motivation.requirement"
+    },
+    "destination_layer": {
+      "const": "motivation"
+    },
+    "predicate": {
+      "const": "satisfies"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "ArchiMate 3.2: core structure elements realize requirements.",
+    "DR already allows systemsoftware, artifact and technologyservice to satisfy a requirement, and node to satisfy a constraint."
+  ]
+}

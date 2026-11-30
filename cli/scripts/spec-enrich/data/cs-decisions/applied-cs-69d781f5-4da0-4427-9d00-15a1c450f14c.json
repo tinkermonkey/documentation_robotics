@@ -1,0 +1,31 @@
+{
+  "backend": "context-studio",
+  "record": "cs-69d781f5-4da0-4427-9d00-15a1c450f14c",
+  "select": {
+    "proposal_id": "69d781f5-4da0-4427-9d00-15a1c450f14c",
+    "title": "application.dataobject realizes business.businessobject (DR issue 1328)"
+  },
+  "applied_at": "2026-11-29T13:29:02.783Z",
+  "counts": {
+    "rename": 0,
+    "create": 1,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.dataobject.realizes.business.businessobject",
+      "to": "application.dataobject.realizes.business.businessobject",
+      "p": 0.7,
+      "claims": [],
+      "note": "Context Studio proposal 69d781f5-4da0-4427-9d00-15a1c450f14c seq 1 (create)",
+      "file_written": "spec/schemas/relationships/application/dataobject.realizes.businessobject.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": null,
+    "spec_version": "0.16.0"
+  }
+}

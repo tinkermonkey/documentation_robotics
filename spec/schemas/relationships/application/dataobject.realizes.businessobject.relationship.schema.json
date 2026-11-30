@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dataobject realizes Businessobject",
+  "description": "The domain object in the application is the form the business object takes in software, such as an Order class realizing the Order business object. Use an object schema (data-model) instead when the shape is a declared interface or record, which realizes the business object itself.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "application.dataobject.realizes.business.businessobject"
+    },
+    "source_spec_node_id": {
+      "const": "application.dataobject"
+    },
+    "source_layer": {
+      "const": "application"
+    },
+    "destination_spec_node_id": {
+      "const": "business.businessobject"
+    },
+    "destination_layer": {
+      "const": "business"
+    },
+    "predicate": {
+      "const": "realizes"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "ArchiMate 3.2 Appendix B: a data object may realize a business object.",
+    "DR already allows data-model.objectschema, data-model.schemadefinition, data-store.collection and business.representation to realize a business object."
+  ]
+}

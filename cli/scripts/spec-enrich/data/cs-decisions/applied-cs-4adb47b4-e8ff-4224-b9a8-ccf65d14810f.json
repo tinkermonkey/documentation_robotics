@@ -1,0 +1,41 @@
+{
+  "backend": "context-studio",
+  "record": "cs-4adb47b4-e8ff-4224-b9a8-ccf65d14810f",
+  "select": {
+    "proposal_id": "4adb47b4-e8ff-4224-b9a8-ccf65d14810f",
+    "title": "Technology structure and services: a node satisfies a requirement, a technology service satisfies a constraint, and the prose says which types satisfy what (DR issue 1328)"
+  },
+  "applied_at": "2026-11-29T13:29:02.906Z",
+  "counts": {
+    "rename": 0,
+    "create": 2,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.node.satisfies.motivation.requirement",
+      "to": "technology.node.satisfies.motivation.requirement",
+      "p": 0.65,
+      "claims": [],
+      "note": "Context Studio proposal 4adb47b4-e8ff-4224-b9a8-ccf65d14810f seq 1 (create)",
+      "file_written": "spec/schemas/relationships/technology/node.satisfies.requirement.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.technologyservice.satisfies.motivation.constraint",
+      "to": "technology.technologyservice.satisfies.motivation.constraint",
+      "p": 0.65,
+      "claims": [],
+      "note": "Context Studio proposal 4adb47b4-e8ff-4224-b9a8-ccf65d14810f seq 2 (create)",
+      "file_written": "spec/schemas/relationships/technology/technologyservice.satisfies.constraint.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": null,
+    "spec_version": "0.16.0"
+  }
+}
