@@ -285,7 +285,7 @@ properties:
 
 ## Coverage Completeness Checklist
 
-Before declaring APM layer extraction complete, verify each type was considered:
+Before you report the APM layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 - [ ] `apm.alert` — Alert rule with severity and notification channels
 - [ ] `apm.dashboard` — Monitoring dashboard (Grafana, Datadog, etc.)

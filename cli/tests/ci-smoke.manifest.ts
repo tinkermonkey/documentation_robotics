@@ -58,4 +58,8 @@ export const SMOKE_TESTS: string[] = [
   // MCP Server
   "tests/integration/mcp-server-smoke.test.ts",
   "tests/integration/mcp-http-transport-smoke.test.ts",
+  // The server instructions stay under the 4,096-character cap clients truncate at (#1522)
+  "tests/unit/mcp/server-instructions.test.ts",
+  // changeset_verify results stay within their 40 KB target, sized note included (#1554)
+  "tests/unit/mcp/changeset-verify-tool.test.ts",
 ];

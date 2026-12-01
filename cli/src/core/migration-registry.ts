@@ -468,6 +468,29 @@ export class MigrationRegistry {
         };
       },
     });
+
+    // Migration from v0.16.0 to v0.17.0: UI-component links in the ux layer, anchoring links to
+    // motivation, and an optional coverage-gap attribute (Context Studio 4caa31c2, c735a1a9,
+    // 39e95bb6, 566cf720, 69d781f5, 4adb47b4, 6bf85a7b, e03c9c04, a40a7f89)
+    this.migrations.push({
+      fromVersion: "0.16.0",
+      toVersion: "0.17.0",
+      stampsOnly: true,
+      description:
+        "UI-component links in the ux layer, links anchoring milestones, components and technology to motivation, and an optional coverage-gap attribute (Spec v0.17.0)",
+      apply: async () => {
+        // Additive only: twelve new relationship types, testing.coveragegap affectedRequirements
+        // no longer required, and reworded descriptions. Nothing is renamed or removed and nothing
+        // becomes required, so every 0.16.0 model is valid as it is and the step only stamps the
+        // version.
+        return {
+          migrationsApplied: 1,
+          filesModified: 0,
+          description:
+            "Spec version updated to 0.17.0 (UI-component links in the ux layer, links to motivation, optional coverage-gap affectedRequirements)",
+        };
+      },
+    });
   }
 
   /**

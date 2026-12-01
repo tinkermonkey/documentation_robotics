@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.9.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-01T12:48:14.102Z
+updated: 2026-12-01T13:09:56.627Z
 project:
   name: dr-codebase
   description: ""
@@ -119,7 +119,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2688
+      testcasesketch: 2687
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -309,8 +309,11 @@ changeset_history:
   - name: cli010-s1-rerun-budget
     committed_at: 2026-11-29T11:24:12.593Z
     action: committed
-  - name: suggest-software-type-1179
-    committed_at: 2026-12-01T12:48:12.622Z
+  - name: cli010-f1-green-suite
+    committed_at: 2026-11-29T13:07:54.004Z
+    action: committed
+  - name: nearest-predicate-suggestion
+    committed_at: 2026-12-01T13:09:54.799Z
     action: committed
 reconciled:
   changeset: extract-723c609..5b32f88

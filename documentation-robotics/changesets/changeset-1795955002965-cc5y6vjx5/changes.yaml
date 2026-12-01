@@ -1,0 +1,126 @@
+- type: add
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  layerName: product
+  after:
+    id: 1182d83b-8ab2-4d15-85c1-a92305c074c7
+    path: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+    spec_node_id: product.workflowstep
+    type: workflowstep
+    layer_id: product
+    name: "Bootstrap a model from the code: Agent reads the cards and decides"
+    description: Waits while the agent reads the code behind the cards and decides each suggestion (accepting in bulk where it judges that right)
+    attributes:
+      sequence: 2
+      action: Waits while the agent extracts
+      outcome: A bootstrap changeset of what the agent decided from the cards
+    metadata:
+      created_at: 2026-11-29T12:23:28.565Z
+      updated_at: 2026-11-29T12:23:28.565Z
+      version: 1
+  timestamp: 2026-11-29T12:23:28.591Z
+  sequenceNumber: 0
+- type: relationship-add
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides::uses::product.feature.extraction-to-a-changeset
+  layerName: product
+  after:
+    source: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+    target: product.feature.extraction-to-a-changeset
+    predicate: uses
+    layer: product
+    category: structural
+  timestamp: 2026-11-29T12:23:34.297Z
+  sequenceNumber: 1
+- type: relationship-add
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides::flows-to::product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
+  layerName: product
+  after:
+    source: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+    target: product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
+    predicate: flows-to
+    layer: product
+    category: structural
+  timestamp: 2026-11-29T12:23:34.297Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: product.userworkflow.bootstrap-a-model-from-the-code::composes::product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  layerName: product
+  after:
+    source: product.userworkflow.bootstrap-a-model-from-the-code
+    target: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+    predicate: composes
+    layer: product
+    category: structural
+  timestamp: 2026-11-29T12:23:34.297Z
+  sequenceNumber: 3
+- type: relationship-add
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-ask-the-agent-to-model-the-codebase::flows-to::product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  layerName: product
+  after:
+    source: product.workflowstep.bootstrap-a-model-from-the-code-ask-the-agent-to-model-the-codebase
+    target: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+    predicate: flows-to
+    layer: product
+    category: structural
+  timestamp: 2026-11-29T12:23:34.297Z
+  sequenceNumber: 4
+- type: delete
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+  layerName: product
+  before:
+    id: 90a64bac-9795-4d67-9c8c-3437b0b54b45
+    path: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+    spec_node_id: product.workflowstep
+    type: workflowstep
+    layer_id: product
+    name: "Bootstrap a model from the code: Agent reads the cards and decides"
+    description: Waits while the agent reads the code behind the cards and decides each suggestion (accepting in bulk where it judges that right)
+    attributes:
+      sequence: 2
+      action: Waits while the agent extracts
+      outcome: A bootstrap changeset with the symbols the rules classified
+    metadata:
+      created_at: 2026-11-09T22:04:41.173Z
+      updated_at: 2026-11-09T22:04:41.173Z
+      version: 1
+  timestamp: 2026-11-29T12:23:35.439Z
+  sequenceNumber: 5
+- type: relationship-delete
+  elementId: product.userworkflow.bootstrap-a-model-from-the-code::composes::product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+  layerName: product
+  before:
+    source: product.userworkflow.bootstrap-a-model-from-the-code
+    target: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+    predicate: composes
+    layer: product
+  timestamp: 2026-11-29T12:23:35.443Z
+  sequenceNumber: 6
+- type: relationship-delete
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-ask-the-agent-to-model-the-codebase::flows-to::product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+  layerName: product
+  before:
+    source: product.workflowstep.bootstrap-a-model-from-the-code-ask-the-agent-to-model-the-codebase
+    target: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+    predicate: flows-to
+    layer: product
+  timestamp: 2026-11-29T12:23:35.446Z
+  sequenceNumber: 7
+- type: relationship-delete
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide::uses::product.feature.extraction-to-a-changeset
+  layerName: product
+  before:
+    source: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+    target: product.feature.extraction-to-a-changeset
+    predicate: uses
+    layer: product
+  timestamp: 2026-11-29T12:23:35.449Z
+  sequenceNumber: 8
+- type: relationship-delete
+  elementId: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide::flows-to::product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
+  layerName: product
+  before:
+    source: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
+    target: product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
+    predicate: flows-to
+    layer: product
+  timestamp: 2026-11-29T12:23:35.451Z
+  sequenceNumber: 9

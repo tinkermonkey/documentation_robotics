@@ -1,0 +1,22 @@
+id: changeset-1795955002965-cc5y6vjx5
+name: cli010-f1-green-suite
+description: |-
+  Make the CLI 0.10.0 release gate (`npm test`) pass.
+
+  Model change: re-id the product workflow step "Bootstrap a model from the code: Agent reads the cards and decides", whose id still says the pre-#1503 name, so its id matches its name; its relationships move with it.
+
+  **In scope:** `product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide` and its relationships; test and shipped-entries fixes in `cli/` (no spec or behavior change).
+
+  **Done when:** `npm test` passes in isolation, twice.
+created: 2026-11-29T12:23:23.010Z
+modified: 2026-11-29T13:07:54.009Z
+status: committed
+baseSnapshot: v2:sha256:0f1eaa02598301b5b02d65aa55938c40efcca93b42d5e3c75d69feccbc37e287
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 5
+  modifications: 0
+  deletions: 5
+lastSequence: 9

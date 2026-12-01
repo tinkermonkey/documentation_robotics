@@ -220,22 +220,23 @@ export function fitVerifyReport(
   const size = (r: unknown) => Buffer.byteLength(compactJson(r), "utf-8");
   if (size(first) <= VERIFY_RESULT_TARGET) return first;
   const defaultLimit = options.sections?.length ? VERIFY_SECTION_PAGE_SIZE : VERIFY_LIST_LIMIT;
+  // The size is of the answer as sent, with the `sized` note on it: measuring the report alone left
+  // the note's bytes over the target.
+  const sized = (limit: number, over: boolean) => ({
+    ...at(limit),
+    sized:
+      `Lists are pages of ${limit} entries here, not the default ${defaultLimit}, to keep this answer near ${VERIFY_RESULT_TARGET / 1000} KB` +
+      (over ? " (even so it is larger: its fixed parts alone are)" : "") +
+      ". The verdict and counts are over everything; page.totals gives each list's length and more names the call for the next page. limit takes any size.",
+  });
   let low = 1;
   let high = defaultLimit - 1;
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
-    if (size(at(mid)) <= VERIFY_RESULT_TARGET) low = mid;
+    if (size(sized(mid, false)) <= VERIFY_RESULT_TARGET) low = mid;
     else high = mid - 1;
   }
-  const result = at(low);
-  const over = size(result) > VERIFY_RESULT_TARGET;
-  return {
-    ...result,
-    sized:
-      `Lists are pages of ${low} entries here, not the default ${defaultLimit}, to keep this answer near ${VERIFY_RESULT_TARGET / 1000} KB` +
-      (over ? " (even so it is larger: its fixed parts alone are)" : "") +
-      ". The verdict and counts are over everything; page.totals gives each list's length and more names the call for the next page. limit takes any size.",
-  };
+  return sized(low, size(sized(low, false)) > VERIFY_RESULT_TARGET);
 }
 
 /**
