@@ -132,6 +132,8 @@ describe("id rules against this repository's model", () => {
     // All three 0.7.x: a digit break and a cut, but an acronym joined to the next word, so the
     // cut and its hash differ from today's.
     { rule: "derive-0.7", layer: "testing", type: "testcasesketch", name: `reads Tier1Status from HTTPServer ${"and keeps going ".repeat(8)}to the end` },
+    // 0.8.0 to 0.10.x split SQLite inside the word (#1518): the cut and its hash differ from today's.
+    { rule: "derive-0.8", layer: "testing", type: "testcasesketch", name: `reads SQLite rows ${"and keeps going ".repeat(8)}to the end` },
   ];
 
   it("finds an element made under each earlier rule when its name is added again", () => {

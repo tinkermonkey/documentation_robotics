@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **An id no longer splits a name inside an acronym word (#1518):** `dr add`, `model_add` and extraction derive
+  `sqlite-advocate-repository` from "SQLite Advocate Repository" (it was `sq-lite-...`), and `ios-app` from "iOS App"
+  (it was `i-os-app`). A word that starts with two capitals and goes on in lowercase ("SQLite", "UIKit") stays whole; an
+  acronym of three or more ("HTTPServer") still ends before the next word. Elements made under 0.8.0 to 0.10.x keep their
+  ids: adding the same name again is still refused, naming the element (`derive-0.8` in `EARLIER_ID_RULES`).
+
 ### Added
 
 - **The `dr` plugin tells the agent when its tools cannot start (#1552):** a cloud container has no `dr` or

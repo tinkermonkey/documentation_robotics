@@ -97,12 +97,55 @@ describe("toKebabCase and digits (#1184)", () => {
   });
 });
 
+describe("toKebabCase keeps a brand word whole (#1518)", () => {
+  it("does not split SQLite or an acronym that starts a word", () => {
+    expect(toKebabCase("SQLite Advocate Repository")).toBe("sqlite-advocate-repository");
+    expect(toKebabCase("SQLite")).toBe("sqlite");
+    expect(toKebabCase("SQLiteHelper")).toBe("sqlite-helper");
+    expect(toKebabCase("UIKit Bridge")).toBe("uikit-bridge");
+    expect(toKebabCase("sqlite-claim-repository")).toBe("sqlite-claim-repository");
+  });
+
+  it("still ends an acronym of three or more capitals before the next word", () => {
+    expect(toKebabCase("HTTPServer")).toBe("http-server");
+    expect(toKebabCase("HTTP Server")).toBe("http-server");
+    expect(toKebabCase("XMLParser")).toBe("xml-parser");
+    expect(toKebabCase("Vector3DPoint")).toBe("vector3d-point");
+  });
+
+  it("keeps a lone lowercase letter with the acronym after it (iOS)", () => {
+    expect(toKebabCase("iOS")).toBe("ios");
+    expect(toKebabCase("iOS App")).toBe("ios-app");
+    expect(toKebabCase("iOSApp")).toBe("ios-app");
+  });
+
+  it("splits plain space-separated names and camelCase as before", () => {
+    expect(toKebabCase("Customer Management")).toBe("customer-management");
+    expect(toKebabCase("customerManagement")).toBe("customer-management");
+    expect(toKebabCase("GitHub Client")).toBe("git-hub-client");
+  });
+
+  it("gives the same id from dr add, model_add and extraction (deriveElementId)", () => {
+    expect(deriveElementId("application", "applicationcomponent", "SQLite Advocate Repository").id).toBe(
+      "application.applicationcomponent.sqlite-advocate-repository"
+    );
+  });
+
+  it("finds an element made under 0.8.0 to 0.10.x when its name is added again", () => {
+    const old = "application.applicationcomponent.sq-lite-advocate-repository";
+    const found = elementUnderEarlierId("application.applicationcomponent.sqlite-advocate-repository", "SQLite Advocate Repository", [
+      { id: old, name: "SQLite Advocate Repository" },
+    ]);
+    expect(found?.id).toBe(old);
+  });
+});
+
 describe("toKebabCase and acronyms (#1184)", () => {
   it("ends an acronym before a capitalised word, as a space would", () => {
     const pairs: Array<[string, string]> = [
       ["HTTPServer", "HTTP Server"],
       ["getHTTPResponse", "get HTTP Response"],
-      ["AIEvaluator", "AI Evaluator"],
+      ["AIPEvaluator", "AIP Evaluator"],
       ["JSONRPCRequest", "JSONRPC Request"],
       ["Vector3DPoint", "Vector3D Point"],
       ["use3DModel", "use3D Model"],
@@ -112,7 +155,8 @@ describe("toKebabCase and acronyms (#1184)", () => {
     for (const [joined, spaced] of pairs) expect({ joined, id: toKebabCase(joined) }).toEqual({ joined, id: toKebabCase(spaced) });
     expect(toKebabCase("HTTPServer")).toBe("http-server");
     expect(toKebabCase("Vector3DPoint")).toBe("vector3d-point");
-    expect(toKebabCase("IOStream")).toBe("io-stream");
+    // An acronym of two capitals that starts a word is not split (#1518): "IOStream" is iostream.
+    expect(toKebabCase("IOStream")).toBe("iostream");
   });
 
   it("keeps a plural acronym whole", () => {
@@ -271,8 +315,8 @@ describe("ids that differ only by hyphens", () => {
     expect(today.slice(-8)).not.toBe(extracted.slice(-8));
   });
 
-  it("EARLIER_ID_RULES holds every rule a released CLI used (0.1.4 to 0.7.x)", () => {
-    expect(EARLIER_ID_RULES.map((r) => r.rule)).toEqual(["add-0.1", "add-0.4", "extract-0.4", "extract-0.5", "derive-0.7"]);
+  it("EARLIER_ID_RULES holds every rule a released CLI used (0.1.4 to 0.10.x)", () => {
+    expect(EARLIER_ID_RULES.map((r) => r.rule)).toEqual(["add-0.1", "add-0.4", "extract-0.4", "extract-0.5", "derive-0.7", "derive-0.8"]);
     const slug = (rule: string, name: string) => EARLIER_ID_RULES.find((r) => r.rule === rule)!.slug(name);
     // dr add through 0.3.x dropped every dot; 0.4.0 broke the word between camelCase parts.
     expect(slug("add-0.1", "Order.processPayment")).toBe("orderprocess-payment");
@@ -283,14 +327,20 @@ describe("ids that differ only by hyphens", () => {
     expect(slug("extract-0.5", suite)).toMatch(/^suite-case-.*-[0-9a-f]{8}$/);
     // None before 0.7.0 broke a word after a digit or prefixed one.
     for (const { rule, slug: derive } of EARLIER_ID_RULES) {
-      if (rule !== "derive-0.7") expect(derive("Tier1Status")).toBe("tier1status");
+      if (!rule.startsWith("derive-")) expect(derive("Tier1Status")).toBe("tier1status");
     }
     // 0.7.x did, and prefixed a leading digit, but kept an acronym joined to the word after it.
     expect(slug("derive-0.7", "Tier1Status")).toBe("tier1-status");
     expect(slug("derive-0.7", "3D Effect")).toBe("n-3d-effect");
-    for (const { slug: derive } of EARLIER_ID_RULES) expect(derive("HTTPServer")).toBe("httpserver");
+    for (const { rule, slug: derive } of EARLIER_ID_RULES) {
+      expect(derive("HTTPServer")).toBe(rule === "derive-0.8" ? "http-server" : "httpserver");
+    }
+    // 0.8.0 to 0.10.x split "SQLite" and "iOS" inside the word; 0.11.0 does not (#1518).
+    expect(slug("derive-0.8", "SQLite Advocate Repository")).toBe("sq-lite-advocate-repository");
+    expect(slug("derive-0.8", "iOS App")).toBe("i-os-app");
+    // 0.11.0 joins a two-letter start ("AIEvaluator" is aievaluator, as before 0.8.0); 0.8.0 to 0.10.x split it.
     expect(earlierElementIds("application", "applicationcomponent", "AIEvaluator")).toEqual([
-      "application.applicationcomponent.aievaluator",
+      "application.applicationcomponent.ai-evaluator",
     ]);
     expect(earlierElementIds("api", "operation", "Order.processPayment Step")).toEqual(
       expect.arrayContaining(["api.operation.orderprocess-payment-step"])
