@@ -106,6 +106,10 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).not.toContain("decide them by rule");
   });
 
+  it("sends the agent to the interpret block first, for extract and both verifies (#1580)", () => {
+    expect(SERVER_INSTRUCTIONS).toContain("Every codebase_extract, codebase_verify and changeset_verify answer carries interpret: read it first.");
+  });
+
   it("review_open's description never sends the human to the CLI", () => {
     expect(reviewOpenTool.description).not.toContain("dr visualize");
     expect(reviewOpenTool.description).not.toContain("dr serve");

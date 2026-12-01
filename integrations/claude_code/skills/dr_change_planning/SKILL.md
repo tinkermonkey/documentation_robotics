@@ -91,7 +91,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   get no card. A card's `docs` are doc sections that mention its code: write its description from
   them, and use them as evidence for features and requirements. `documentation.describe` lists
   staged elements with no description that the docs describe.
-- Land the plan with the code that builds it, once the build is verified (`changeset_commit`);
+- Land the plan with the code that builds it, once you have read the verify evidence against the code and settled it (`changeset_commit`);
   git and the PR are the gate, so there is no dialog or token. Apply is not an MCP tool. Never
   discard the plan on your own: discard only when the human agrees.
 
@@ -308,7 +308,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    blind spots applied.
 
 8. **Land.** The PR carries the code and the staged plan, and a person approves the plan there, not the
-   as-built changeset. Land it with the code that builds it, once the build is verified: call `changeset_commit` with its name (`changesets:
+   as-built changeset. Land it with the code that builds it, once you have read the verify evidence against the code and settled it: call `changeset_commit` with its name (`changesets:
 [...]` lands several in order and stops at the first refusal). No dialog and no token:
    `changeset_commit_preview` is the read-only dry run, if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so

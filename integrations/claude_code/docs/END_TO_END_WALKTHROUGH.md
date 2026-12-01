@@ -475,8 +475,9 @@ Ready for verification.
 **Summary:**
 
 ```
-Verified 45 graph routes against 40 model operations.
-35 matched, 8 graph-only (suspected gaps), 2 model-only (possible drift).
+Compared 45 graph routes with 40 model operations.
+35 paired, 8 graph-only (leads: possible gaps), 2 model-only (leads: possible drift).
+Each lead is read in the code before it is called a gap or drift.
 
 Verifying against base model (no active changeset).
 ```
@@ -609,16 +610,16 @@ Model-Only Operations (2):
 - Keep it in the model but note that analyzer didn't find it
 - Useful for deprecated endpoints you're tracking
 
-### 4f: Verification Complete
+### 4f: Verification Summary
 
 ```
-Verification Complete
+Verification Summary
 =====================
 
 Summary:
-✓ 35 matched (operations aligned)
-⚠ 8 graph-only (add to model)
-? 2 model-only (review or remove)
+✓ 35 paired with a model operation (checked in the code: <how>)
+⚠ 8 graph-only leads (read each: add it, or record why it is not an operation)
+? 2 model-only leads (read each: drift, or code the analyzer can't see)
 
 Changeset Context:
 Verifying against base model (no active changeset)
