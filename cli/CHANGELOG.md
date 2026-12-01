@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`changeset_verify` offers a moved function as a candidate (#1531):** a planned element still missing, whose source
+  symbol a built element of the same layer and type names in another file (`readInstalledCli` moved to
+  `utils/running-code.ts`), now carries `movedCandidates` with the evidence (same symbol, same type, moved from X to Y).
+  It is evidence for the agent, never a match: nothing is paired, the element and its links still count as missing until
+  the agent reads the code and decides, and the missing links name the end that may have moved.
+
 - **The `dr` plugin tells the agent when its tools cannot start (#1552):** a cloud container has no `dr` or
   `codebase-memory-mcp`, so the MCP server never started and the tools were simply absent. A SessionStart hook now
   names the missing program and the install command (`npm install -g @documentation-robotics/cli codebase-memory-mcp`),

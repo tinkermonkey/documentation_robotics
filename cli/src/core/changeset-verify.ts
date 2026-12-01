@@ -238,9 +238,37 @@ export interface MissingElement {
   reason: string;
   /** Built elements that could be it, when matching was ambiguous. */
   candidates?: string[];
+  /**
+   * Evidence for the agent, never a match (#1531): built elements of the same layer and type that
+   * carry the symbol this element's source reference names, in another file. The code may have
+   * moved. The element stays missing, and counts as missing, until the agent decides.
+   */
+  movedCandidates?: MovedCandidate[];
   /** For a planned update that the build does not carry: the fields it would have changed. */
   fields?: FieldDifference[];
 }
+
+/** A built element that names the same symbol, of the same type, in another file than a missing planned element. */
+export interface MovedCandidate {
+  built: string;
+  type: string;
+  symbol: string;
+  /** The file the plan names the symbol in. */
+  from: string;
+  /** The file the built element names it in. */
+  to: string;
+}
+
+/** What a moved candidate says, as one line: the same symbol and type, moved from one file to another. */
+export function movedCandidateText(c: MovedCandidate): string {
+  return `${c.built} (same symbol ${c.symbol}, same type ${c.type}, moved from ${c.from} to ${c.to})`;
+}
+
+/** What to do with moved candidates: they are evidence, not a match. */
+export const MOVED_CANDIDATES_NOTE =
+  "Possibly moved: a built element of the same type names the same symbol in another file. That is evidence from the names, not a match: read " +
+  "the code and decide. If it is the same element, give the plan's element the new sourceFile (model_update on the plan) and verify again; " +
+  "if not, it stays missing. The counts treat these as missing until you decide.";
 
 /** A planned element the build can't show either way: extraction never produces it. */
 export interface UnverifiableElement {
@@ -1331,6 +1359,9 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
       (m) =>
         `${m.planned} (${m.op}): ${m.reason}` +
         (m.candidates?.length ? ` [candidates: ${firstIds(m.candidates)}]` : "") +
+        (m.movedCandidates?.length
+          ? ` [possibly moved, confirm in the code: ${m.movedCandidates.slice(0, IDS_PER_LINE).map(movedCandidateText).join("; ")}]`
+          : "") +
         (m.fields?.length ? ` [fields: ${m.fields.map((f) => f.field).join(", ")}]` : "")
     ),
     ...report.relationships.missing.map((m) => `${relLine(m.planned)}: ${m.reason}`),
@@ -2040,6 +2071,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   // match never takes an element another plan entry names.
   const live = plan.elements.filter((e) => e.op !== "delete");
   const deletions = plan.elements.filter((e) => e.op === "delete");
+  const plannedElementById = new Map(plan.elements.map((e) => [e.id, e]));
 
   const matching = matchPlannedElements(plan, built, { matchBySource });
   const ambiguous = matching.ambiguous;
@@ -2178,6 +2210,23 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       report.elements.divergent.push({ ...match, fields: differences, ...(takeBuilt.length > 0 ? { takeBuilt } : {}) });
     }
     else report.elements.matched.push(match);
+  }
+
+  // Evidence, not a match (#1531): a planned element still missing, whose symbol a built element of
+  // its type names in another file. Nothing is paired, claimed or reclassified here.
+  const moveSearchPool = (built.changedElements ?? built.elements).filter((e) => e.change !== "deleted");
+  let movedCount = 0;
+  for (const entry of report.elements.missing) {
+    if (entry.op === "delete") continue;
+    const planned = plannedElementById.get(entry.planned);
+    if (!planned) continue;
+    const found = movedCandidatesFor(planned, moveSearchPool, claimed);
+    if (found.length === 0) continue;
+    entry.movedCandidates = found;
+    movedCount++;
+  }
+  if (movedCount > 0) {
+    notes.push(`${movedCount} missing planned element${movedCount === 1 ? "" : "s"} may have moved to another file (movedCandidates on each). ${MOVED_CANDIDATES_NOTE}`);
   }
 
   if (lifecycleMoves.length > 0) {
@@ -2396,6 +2445,14 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
             unplaced.length > 1 ? "they have" : "it has"
           } code, set sourceFile and sourceSymbol with model_update, then verify again.`
         : "";
+    // An end that may have moved to another file (evidence only: the link stays missing until the agent decides).
+    const movedHint = [planned.source, planned.target]
+      .filter((id, i, all) => all.indexOf(id) === i)
+      .flatMap((id) => {
+        const moved = report.elements.missing.find((m) => m.planned === id)?.movedCandidates;
+        return moved?.length ? [`${id} may have moved: ${moved.slice(0, IDS_PER_LINE).map(movedCandidateText).join("; ")}`] : [];
+      })
+      .join(". ");
     const lacking = {
       planned: plannedRef,
       reason:
@@ -2404,7 +2461,9 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
           : candidates.length > 0
             ? "not found in the build; a relationship between the same elements exists, but it may predate the change"
             : "not found in the build"
-      ) + sourceHint,
+        ) +
+        sourceHint +
+        (movedHint ? ` (${movedHint}; confirm in the code)` : ""),
       ...(candidates.length > 0 ? { candidates } : {}),
     };
     // A tests link the build doesn't show is for the agent to check, not a missing relationship.
@@ -2451,6 +2510,32 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   report.verdict = verdict;
   report.verdictText = text;
   return report;
+}
+
+/**
+ * Built elements of the planned element's layer and type that name a symbol it names, in another
+ * file (#1531). Evidence only: the same symbol and type is a lead, not an identity.
+ */
+function movedCandidatesFor(planned: VerifyElement, pool: readonly VerifyElement[], claimed: ReadonlySet<string>): MovedCandidate[] {
+  const named = (e: VerifyElement) => (e.sourceReference?.locations ?? []).filter((l) => l?.file && l.symbol?.trim());
+  const wanted = named(planned);
+  if (wanted.length === 0) return [];
+  const found: MovedCandidate[] = [];
+  for (const candidate of pool) {
+    if (claimed.has(candidate.id) || candidate.id === planned.id) continue;
+    if (candidate.layer !== planned.layer || !sameType(candidate, planned)) continue;
+    const there = named(candidate);
+    for (const from of wanted) {
+      const symbol = from.symbol!.trim();
+      const sameSymbol = there.filter((l) => l.symbol!.trim() === symbol);
+      const fromFile = normalizeFile(from.file) ?? from.file;
+      // Also in the planned file: nothing moved, and the file tiers of the matcher decide.
+      if (sameSymbol.length === 0 || sameSymbol.some((l) => (normalizeFile(l.file) ?? l.file) === fromFile)) continue;
+      found.push({ built: candidate.id, type: candidate.type, symbol, from: fromFile, to: normalizeFile(sameSymbol[0].file) ?? sameSymbol[0].file });
+      break;
+    }
+  }
+  return found;
 }
 
 /** The source location an element names (its first with a symbol), for a call-path search. */
