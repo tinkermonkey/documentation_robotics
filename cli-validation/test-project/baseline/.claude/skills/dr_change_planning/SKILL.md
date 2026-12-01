@@ -32,14 +32,24 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - If the project has no model yet, propose a name and confirm it with the human before
   `project_init`. Then ask whether to bootstrap the model from the code now or let it grow with
   each change, and wait for their answer.
-- When `codebase_extract` returns more cards than a page, they come grouped (`undecided.groups`,
-  `byKind`), not listed. Decide by group first: `decide: [{where, as, reason}]` with `preview: true`
-  returns each item's count and a sample; show the developer the rules you propose, then apply them.
-  `keep: true` records a rule in `documentation-robotics/extraction-rules.yaml`: commit that file.
-  A `none` rule leaves what Tier 0 decided as an element to Tier 0 unless it says
-  `overrideTier0: true`; `ruleWarnings`, at the top of the answer, names each rule and how many such
-  symbols it matched, so read it before applying. A rule kept before CLI 0.9.0 that should go on
-  rejecting them needs `overrideTier0: true` added in the rules file: the warning names the rule. `where.name` matches the bare name, `where.symbol`
+- `codebase_extract` is a head start, and you do the interpreting. It reads the code index and returns
+  cards: the declarations the index reports, each with its evidence (signature, decorators, callers and
+  callees, docs, cluster) and, where Tier 0's rules, the node mapping or Tier 1's model have a view, a
+  suggestion: a type or none, the rule that made it, its confidence. A suggestion is a starting point for
+  a bootstrap, never a decision, and no rule says how a piece of code must be modelled. Nothing is
+  staged, rejected, hidden, linked or deleted until you decide it. Each run starts with `interpret`:
+  suggestion counts by source and rule, what your own kept rules decided (check them again), and where to
+  start. Read the code behind the cards before you decide: the cards with no suggestion first, then the
+  ones whose suggestion looks odd, then a sample of the rest.
+- Decide in bulk where you judge it right. When there are more cards than a page they come grouped
+  (`undecided.groups`, `byKind`). Accept the suggestions you agree with as your own decision:
+  `decide: [{where: {suggestedBy, suggestedAs or confidence, files...}, as: "suggestion", reason}]`
+  (`preview: true` returns each item's count and a sample first; an acceptance can't be kept). Decide other
+  groups the same way with `as: "<layer.type>"` or `as: "none"`. `keep: true` records an item in
+  `documentation-robotics/extraction-rules.yaml`, commit that file: a kept rule is your recorded
+  interpretation, re-applied on later runs and listed in `interpret` so you re-check it. `ruleWarnings`, at
+  the top of the answer, names each item that decided differently from a suggestion: read it before
+  applying. `where.name` matches the bare name, `where.symbol`
   the card's `symbol` (`Class.method`), and `where.file` a path exactly, with no folder or glob
   (`app/users/[id]/page.tsx` names only itself; `where.files` takes a path, folder or glob). A typed
   item takes `attributes` for what its type requires
@@ -57,17 +67,12 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   checkout's (`.dr/` is not in git); `keep: true` on an item writes it as a rule in the rules file
   instead. A `files` item skips cards an element names and those its `except` lists, and with
   `decide` in the same call it covers only the cards the decide items leave. `preview: true` with
-  `reject` says what it would record and records nothing. When the checkout opted in to
-  Tier 1, cards carry its suggestion (`tier1`: band, layer, type, p), accept band first: show the
-  developer those layers and types, and once they agree call `codebase_extract` with `acceptTier1: true`
-  to stage the accept band (reject the ones they disagree with first). Tell them what `tier1.notice`
-  says (who received code, and the month's spend). If `tier1.mode` is `stage` (the model's
-  thresholds are verified on held-out labels), the run has already staged the accept band itself
-  (`origin.confirmed: "auto"`) and hidden the not-element band: tell the developer how many of each
-  (`tier1.staged`, `unchanged.tier1NotElement`, names in `unchanged.tier1NotElementCards`) and let
-  them review the staged elements (`changeset_unstage` the ones they disagree with). To see the
-  hidden cards, call the run again with `tier1: false`; the developer can switch stage mode off
-  with `dr analyzer tier1 set mode suggest`. Don't pass `acceptTier1` then: it is ignored. When `next` suggests folders
+  `reject` says what it would record and records nothing. When the checkout opted in to Tier 1, cards carry its
+  suggestion (`tier1`: band, layer, type, p), accept band first. It only suggests and never stages or hides
+  a card: read those cards' code against its layer and type, show the developer what you would take, and
+  once you agree call `codebase_extract` with `acceptTier1: true`, your own decision to stage the accept
+  band you were shown (reject the ones you disagree with first). Tell them what `tier1.notice` says (who
+  received code, and the month's spend). When `next` suggests folders
   for `.cbmignore`, ask the developer before adding them, and have them commit the file
   (`git add -f .cbmignore`: DR's local exclude hides it until it is tracked), so every checkout
   and clone indexes the same files; DR never edits a tracked `.cbmignore`. When a `since` run reports `range` (it
@@ -212,81 +217,105 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    as-built changeset and no `changeset_verify` until the build is committed. Verify is the next
    step, on its own.
 7. **Verify.** Verify as its own step, after the build (the code and the plan's directory) is
-   committed, not in the turn that builds it. Extract what was built, separately from the plan. The
-   as-built changeset comes from `codebase_extract` and the code. Never hand-write it, and never copy
-   plan elements into it: name each element after its card (the code's symbol), not after the plan's
-   element, and don't add planned elements extraction can't see (tests, intent) to make the verdict
-   match. Re-index the code once the build is committed: `codebase_index` with `wait: 30` (it re-indexes when source files changed since the last
-   index, committed or not), then `status: true` and `wait: 30` until the job is done; don't call it
-   in a quick loop. DR's own `.cbmignore` (it keeps DR's folders out of the index) is hidden from git,
-   so there is nothing to commit; if the result reports `ignoreFile.missing`, the developer's own
-   `.cbmignore` lacks those lines: ask them to add them. Then `codebase_extract`
-   with `since` set to the branch the work started from (e.g. `main`) and
-   `changeset: "<name>-as-built"`. It stages what the rules decide in the changed files and leaves
-   `<name>-as-built` active. If it staged nothing, it makes no changeset: `changeset_create` with the
-   name it gives before you `model_add` its cards. For each card it returns that is a model element, stage it with
-   `model_add` (`sourceFile` and `sourceSymbol` from the card, `sourceProvenance: "extracted"`),
-   reading the code, not the plan, and ask the developer about the cards you can't place, in one short
-   list. Stage at the plan's granularity: one element for each planned element, with the symbols of
-   its file as its locations, not one symbol picked to stand for the file. One code file can back
-   several elements in different layers (an application component and a UX sub-view), and staging
-   one doesn't cover the other;
-   `planCoverage` lists the planned elements that have no as-built element yet, with the cards that
-   could be them, and a card whose symbol a planned element names says `planned` (`view: {planned: true}`):
-   stage a card that is the planned element with `decide: [{card, as, reason}]` (`card` takes the
-   cardId or `file#symbol`);
-   then call `codebase_extract` again to stage their relationships. A `since` run stages the deletes
-   whose evidence is unambiguous (`staged.deleted`: a deleted file, a symbol gone from a file that had
-   it); `model_delete` the other `candidateDeletes` that are really gone. Pass `plan: "<plan id or
-name>"` to compare with a plan without activating it: the active changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
-   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: the verdict and
-   counts; missing, divergent and probable matches one line each; unverifiable items one line per
-   reason; unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns
-   only some sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match
-   with its notes), narrowed with `layers` or `ids`; `detail: "full"` returns the whole report.
-   Fix each missing, unplanned or divergent item in the code or in the plan. `unverifiable` items are planned parts extraction can't see (motivation,
-   re-exports, TypeScript tests), and `notes` are description-only differences: neither needs a
-   plan edit. Never edit the plan to match extracted placeholder text. A verdict of `unverifiable`
-   means the plan has nothing extraction can check; say so rather than call it a failure. If the
-   report warns that the as-built changeset is thin (most missing relationships have an end with no
-   as-built element), the as-built side is the weak part, not the code: stage the elements it lacks
-   from their cards, extract again for their relationships, and verify again before you report
-   anything missing. Look for missing connections in the as-built too: for each element,
-   compare what the spec models for its type with what was staged, and look for evidence of each
-   absent one in the code (and the analyzer's graph, `dr analyzer callers` / `callees`). Confirm or
-   reject every `probable` match. Then carry the code's source references into the plan: the
-   plan's code-level elements were drawn before the code existed, so they have no `sourceFile` or
-   `sourceSymbol`. When the report has `sourceReferences`, its `missing` list names the matched plan
-   elements whose as-built match has a source reference the plan lacks; call
-   `changeset_adopt_source_references` with the same `changeset` and `against` to stage them into
-   the plan. Without them the landed model can't tie those elements to the code, and the next
-   `codebase_extract` offers their symbols again. It copies exact matches only: confirm a
-   `probable` one in the code, then pass its planned id in `ids`. A match marked `builtByAgent` is
-   not copied: confirm it in the code and set `sourceFile` and `sourceSymbol` with `model_update`.
-   Its `unreferenced` list names planned adds with no source reference and no as-built match, so
-   nothing can copy one (a product feature extraction can't see, say), with `candidates`, the build's
-   files that name it: for each one the build has code for, confirm the file in the code and pass
+   committed, not in the turn that builds it. It means the as-built record accounts for every change in
+   the diff, and you checked that by reading the code. Extraction is the head start, not the check.
+
+   _Start._ Re-index the committed code: `codebase_index` with `wait: 30` (it re-indexes when source files
+   changed since the last index, committed or not), then `status: true` and `wait: 30` until the job is
+   done; don't call it in a quick loop. DR's own `.cbmignore` (it keeps DR's folders out of the index) is
+   hidden from git, so there is nothing to commit; if the result reports `ignoreFile.missing`, the
+   developer's own `.cbmignore` lacks those lines: ask them to add them. Then `codebase_extract` with
+   `since` set to the branch the work started from (e.g. `main`) and `changeset: "<name>-as-built"`. It
+   returns cards for the changed code, with their evidence and suggestions, and leaves `<name>-as-built`
+   active (if it has nothing to open one on, `changeset_create` with the name it gives).
+
+   _Read._ Read the diff (`git diff <since>...HEAD`) and the code it touches, not only the cards. The
+   as-built changeset is your reading of what was built, made from the cards and the code. Never copy plan
+   elements into it, and name each element after its card (the code's symbol), not the plan's element;
+   don't add what the code doesn't show (tests, intent) to make the verdict match.
+   - Decide the cards. Accept the suggestions you agree with in bulk (`decide` with `as: "suggestion"`),
+     `model_add` the other cards that are model elements (`sourceFile` and `sourceSymbol` from the card,
+     `sourceProvenance: "extracted"`), and ask the developer about the cards you can't place, in one short
+     list.
+   - Fill what extraction couldn't see. Go through the diff for changes no card covers (an entry point
+     made of top-level statements, a file-based route, a configuration or build file, a constant that holds
+     a schema) and stage what the code shows with `model_add`, with `sourceFile` and, where there is one,
+     `sourceSymbol` (`sourceProvenance: "manual"`).
+   - Stage at the plan's granularity: one element for each planned element, with the symbols of its file as
+     its locations, not one symbol picked to stand for the file. One code file can back several elements in
+     different layers (an application component and a UX sub-view), and staging one doesn't cover the
+     other. `planCoverage` lists the planned elements that have no as-built element yet, with the cards
+     that could be them, and a card whose symbol a planned element names says `planned`
+     (`view: {planned: true}`): decide a card that is the planned element with
+     `decide: [{card, as, reason}]` (`card` takes the cardId or `file#symbol`).
+   - Relationships: call `codebase_extract` again. It suggests the relationships the edge mapping gives
+     your elements (`suggested.links`, each with its evidence: the CBM edge, call sites, resolution
+     confidence) and stages none. Read a sample against the code, then accept in bulk as your own
+     decision with `acceptLinks` (by `edge`, `predicate`, `files`, `minConfidence`, `keys` or `all`);
+     `reject` the wrong ones. A call is how the code runs, not what the architecture relates, so add the
+     links the code shows that no edge suggested.
+   - Elements whose code is gone are `candidateDeletes`, suggested with their evidence (a deleted file, a
+     symbol gone from a file that had it): confirm in the code (a moved or renamed file is not a deletion),
+     then `acceptDeletes` (by `evidence`, `files`, `ids`) or `model_delete`.
+
+   _Compare._ Pass `plan: "<plan id or name>"` to compare with a plan without activating it: the active
+   changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
+   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence` (the verdict is deprecated; read the evidence);
+   missing, divergent and probable matches one line each; unverifiable items one line per reason;
+   unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns only some
+   sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
+   narrowed with `layers` or `ids`; `detail: "full"` returns the whole report. Settle each missing,
+   unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
+   as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
+   re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
+   drifted, and never accepted away. `notes` are description-only differences and need no plan edit; never
+   edit the plan to match extracted placeholder text. A verdict of `unverifiable` means the plan has nothing
+   the tools can check: check it yourself and say so, rather than call it a pass or a failure. If the report
+   warns that the as-built changeset is thin (most missing relationships have an end with no as-built
+   element), the as-built side is the weak part, not the code: stage the elements it lacks from the code,
+   extract again for their relationships, and verify again before you report anything missing. Look for
+   missing connections in the as-built too: for each element, compare what the spec models for its type with
+   what was staged, and look for evidence of each absent one in the code (and the analyzer's graph,
+   `dr analyzer callers` / `callees`). Confirm or reject every `probable` match.
+
+   _Adopt._ Carry the code's source references into the plan: the plan's code-level elements were drawn
+   before the code existed, so they have no `sourceFile` or `sourceSymbol`. When the report has
+   `sourceReferences`, its `missing` list names the matched plan elements whose as-built match has a source
+   reference the plan lacks; call `changeset_adopt_source_references` with the same `changeset` and
+   `against` to stage them into the plan. Without them the landed model can't tie those elements to the
+   code, and the next `codebase_extract` offers their symbols again. It copies exact matches only: confirm
+   a `probable` one in the code, then pass its planned id in `ids`. A match marked `builtByAgent` is not
+   copied: confirm it in the code and set `sourceFile` and `sourceSymbol` with `model_update`. Its
+   `unreferenced` list names planned adds with no source reference and no as-built match, so nothing can
+   copy one (a product feature extraction can't see, say), with `candidates`, the build's files that name
+   it: for each one the build has code for, confirm the file in the code and pass
    `{id, sourceFile, sourceSymbol}` in `references` to `changeset_adopt_source_references`.
-   `changeset_activate` the plan again afterwards (the extract
-   result's `previousActive`; not needed when you passed `plan`). After verify, the plan is what lands (step 8), not the as-built
-   changeset: it is the plan's verification record, and `changeset_commit` refuses to land it,
-   `force` or not. Ask the human whether to discard the as-built changeset or keep it as a
-   record, and discard it only when they agree. To discard it, call
-   `changeset_discard` with `confirm: true`. To keep it, leave it staged and
-   commit its directory with the plan's directory on the same branch and in the same PR. Landing
-   the plan then moves the record to `recorded` (kept, no longer staged work; there is no tool for
-   it, and discarding stays your explicit move). The record is never landed, so it doesn't
-   reconcile code drift (for that, `codebase_extract` with no plan active, and `since` set to the
-   commit `project_status` says the model was last reconciled with: any other `since` makes a
-   verification record). Until they decide, add only the plan's directory when you commit fixes.
-   If an as-built changeset was landed before DR refused it,
-   `against: {"base": true, "extracted": true}` compares the plan with the model, with extraction's blind spots applied.
+   `changeset_activate` the plan again afterwards (the extract result's `previousActive`; not needed when
+   you passed `plan`).
+
+   _Report._ Tell the human what you checked against the diff (the files and changes you read, and how),
+   what you added or corrected in the as-built record or the plan, and what you couldn't settle. After
+   verify, the plan is what lands (step 8), not the as-built changeset: it is the plan's verification
+   record, and `changeset_commit` refuses to land it, `force` or not. Ask the human whether to discard it
+   or keep it as a record, and discard it only when they agree. To discard it, call `changeset_discard`
+   with `confirm: true`. To keep it, leave it staged and commit its directory with the plan's directory on
+   the same branch and in the same PR. Landing the plan then moves the record to `recorded` (kept, no longer
+   staged work; there is no tool for it, and discarding stays your explicit move). The record is never
+   landed, so it doesn't reconcile code drift (to reconcile it, see Reconcile below). Until they decide, add
+   only the plan's directory when you commit fixes. If an as-built changeset was landed before DR refused
+   it, `against: {"base": true, "extracted": true}` compares the plan with the model, with extraction's
+   blind spots applied.
+
 8. **Land.** The PR carries the code and the staged plan, and a person approves the plan there, not the
    as-built changeset. When they ask you to land it, call `changeset_commit` with its name (`changesets:
 [...]` lands several in order and stops at the first refusal). No dialog and no token:
    `changeset_commit_preview` is the read-only dry run, if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so
    tell them that (`force` is ignored; `changeset_update` with `rebaseline: true` re-baselines a plan
+   Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
+   or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
+   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
+   with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest.
    whose base moved). Then commit the result's `filesToCommit`: the model's changed files, the manifest
    and the changeset's folder, with the code on the branch (`project_status` warns when a landed
    changeset's folder is untracked). A validation error refuses it, and so does a changeset-only
@@ -296,6 +325,18 @@ name>"` to compare with a plan without activating it: the active changeset is le
    reconcile the model with the code: `project_status` keeps counting code drift from that landing.
    A model with none yet counts drift from its last commit, so committing the landed plan resets
    it. `changeset_commit`'s `codeDrift` says which applies.
+
+## Bootstrap and reconcile
+
+These say the same as Verify. A bootstrap (`codebase_extract` with no `since`) and a reconcile of code
+drift (no plan active, `since` set to the commit `project_status` says the model was last reconciled with;
+any other `since` makes a verification record) start from extraction and finish with your reading of the
+code. Read `interpret`, decide the cards (accept the suggestions you agree with in bulk, as your own
+decision), read the code for what no card shows (entry points, file-based routes, configuration, schemas
+held in constants), and accept or reject each suggested link and delete after reading its evidence. Then
+say what you checked, what you added or corrected, and what you couldn't settle. What the tools can't see
+or confirm is listed for you to check: it is never counted as missing or as drift, and never accepted away.
+Landing the as-built changeset is the human's call, after you have read the diff against it.
 
 ## Tolerance
 

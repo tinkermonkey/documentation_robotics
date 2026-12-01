@@ -284,7 +284,7 @@ TARGET_UPTIME_SLA = 0.9999
 
 ## Coverage Completeness Checklist
 
-Before declaring motivation layer extraction complete, verify each type was considered:
+Before you report the motivation layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 - [ ] **stakeholder** — All individuals, teams, and organizations with interests in the system are documented
 - [ ] **driver** — External and internal forces motivating architectural decisions are captured
