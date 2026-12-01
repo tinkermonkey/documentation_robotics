@@ -228,8 +228,8 @@ Applied: 5 model changes
 Validation: ✓ Passed
 Cross-layer references: ✓ All intact
 
-Tip: If you notice model drift growing over time, use /dr-map
-to do a full re-extraction and catch anything sync missed.
+Tip: If you notice model drift growing over time, use codebase_extract with no since
+to read the whole code again as cards, and decide what sync missed.
 ```
 
 ## Handling Edge Cases

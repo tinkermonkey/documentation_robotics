@@ -12,7 +12,7 @@ argument-hint: "<path> [--layers <layers>] [--tech <technology>] [--recipe | --t
 > you read the code for what no card shows. What you decide is staged in an as-built changeset, never the
 > base model, for the user to review and commit. This command still works but is no longer maintained.
 
-Analyze an existing codebase and automatically generate a Documentation Robotics architecture model.
+Read an existing codebase and build a Documentation Robotics architecture model from it. You interpret the code: the analyzer's output and the layer notes below are evidence and suggestions, never rules for how a piece of code is modelled.
 
 ## What This Command Does
 
@@ -114,7 +114,7 @@ After extracting each layer:
 
 1. **Wire intra-layer relationships** for elements just created in this layer:
    - Run `dr relationship add` for element pairs within this layer that are semantically connected
-   - Use shared `source_file` as the primary signal for high-confidence pairs
+   - A shared `source_file` is the first thing to read when looking for related pairs
    - Only attempt relationship schema combinations that are valid per `dr schema relationship <type>`
    - Aim to wire at least the highest-confidence pairs before moving on
 
@@ -291,7 +291,7 @@ Inform user:
   → Endpoints summary saved for extraction
   → Services summary saved for extraction
   → Datastores summary saved for extraction
-  → Extraction will cross-reference these for high-confidence mappings
+  → Read these as evidence and suggestions; you decide each element from the code
 ```
 
 **If analyzer is installed but not indexed:**
@@ -320,8 +320,8 @@ Show once:
 ```
 ℹ Extraction will use code inspection only.
 
-Tip: Installing an analyzer like codebase-memory-mcp would add graph-based evidence
-for more confident mappings. See `dr analyzer discover` for setup options.
+Tip: Installing an analyzer like codebase-memory-mcp would give you graph-based evidence
+to read when you decide. See `dr analyzer discover` for setup options.
 ```
 
 Continue to Step 4 (no blocking).
@@ -474,18 +474,18 @@ Summary:
 Details by Layer:
 [... detailed breakdown ...]
 
-Confidence Assessment:
+Confidence Assessment (your own, for the elements you decided; what you could not confirm is listed for the user to check):
 
-- High confidence: X% of elements
-- Medium confidence: Y% of elements
-- Low confidence: Z% of elements
+- Read in the code: X% of elements
+- Judged from the analyzer's evidence alone: Y% of elements
+- Inferred: Z% of elements
 
 Validation Results:
 [... validation output ...]
 
 Recommendations:
 
-1. Review low-confidence mappings
+1. Re-read the elements you judged from evidence alone or inferred
 2. Add business goal references
 3. Consider adding security policies
    [... more recommendations ...]

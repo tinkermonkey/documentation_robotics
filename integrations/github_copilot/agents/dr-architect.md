@@ -180,7 +180,7 @@ Isolated workspaces for safe experimentation:
 - **Impact Analysis**: Know which elements are affected by code changes
 - **Code-to-Architecture Sync**: Keep model updated as code evolves
 - **Team Communication**: Developers see where architectural decisions are implemented
-- **Automated Extraction**: Tools can verify/update references automatically
+- **Checkable references**: Tools compare references with the code as evidence; you read the code and decide what to update
 
 **When to use source tracking:**
 
@@ -208,12 +208,12 @@ dr add <layer> <type> <id> --name "Name" \
 
 **Provenance Types:**
 
-| Type        | When to Use                             | Example                           |
-| ----------- | --------------------------------------- | --------------------------------- |
-| `extracted` | Automatically detected by parsing tools | Code analyzer found API endpoint  |
-| `manual`    | Human reviewed code and linked manually | You read code and added reference |
-| `inferred`  | Determined through heuristics/patterns  | Naming convention match           |
-| `generated` | Created by code generation tool         | Model-to-code generator output    |
+| Type        | When to Use                                                         | Example                                           |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------------------- |
+| `extracted` | Read from the code, with an analyzer's evidence, and decided by you | Code analyzer found a route you read and accepted |
+| `manual`    | Human reviewed code and linked manually                             | You read code and added reference                 |
+| `inferred`  | Determined through heuristics/patterns                              | Naming convention match                           |
+| `generated` | Created by code generation tool                                     | Model-to-code generator output                    |
 
 **Examples:**
 

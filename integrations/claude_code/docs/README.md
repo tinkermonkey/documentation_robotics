@@ -290,8 +290,8 @@ Goal: Maximize matched, minimize gaps and drift.
 No, it's optional. `/dr-map` works without one. But with an analyzer:
 
 - Verification is possible (`/dr-verify`)
-- Pre-briefs enable more confident extraction
-- Gap/drift detection is automated
+- Pre-briefs give the agent more evidence to read when it extracts
+- Verification lists leads for gaps and drift; the agent reads the code and judges each
 
 ### "Can I extract incrementally?"
 
@@ -299,7 +299,7 @@ Yes. Use `/dr-map --layers <layers>` to extract specific layers. Combine with pr
 
 ### "What if I already have a model?"
 
-Run `/dr-verify` to check alignment. Add gaps and remove drift interactively. Then validate and you're done.
+Run `/dr-verify` to see leads for gaps and drift. Read the code behind each, add what is missing and remove what drifted, then validate.
 
 ### "Where's the CLI documentation?"
 

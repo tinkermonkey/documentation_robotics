@@ -7,6 +7,7 @@ import ansis from "ansis";
 import type { VerifyReport, MatchedEntry, GraphOnlyEntry, ModelOnlyEntry, IgnoredEntry, LayerVerifyEntry } from "../analyzers/types.js";
 import { formatDate } from "../utils/date-utils.js";
 import { escapeMarkdown } from "./markdown-utils.js";
+import { codebaseVerifyInterpret } from "../core/verify-interpret.js";
 
 export type VerifyReportFormat = "text" | "json" | "markdown";
 
@@ -37,7 +38,9 @@ export function formatVerifyReport(report: VerifyReport, options: VerifyFormatte
  * Format as JSON
  */
 export function formatVerifyJSON(report: VerifyReport): string {
-  return JSON.stringify(report, null, 2) + "\n";
+  // The same interpret block codebase_verify opens its answer with: what the lists are and how to start judging them.
+  const interpret = codebaseVerifyInterpret({ layers: report.layers, buckets: report.buckets });
+  return JSON.stringify({ ...report, interpret }, null, 2) + "\n";
 }
 
 /**
@@ -67,6 +70,10 @@ export function formatVerifyMarkdown(report: VerifyReport): string {
   lines.push(`**Project:** ${escapeMarkdown(report.project_root)}`);
   lines.push(`**Generated:** ${formatDate(report.generated_at)}`);
   lines.push(`**Analyzer:** ${escapeMarkdown(report.analyzer)} (indexed: ${formatDate(report.analyzer_indexed_at)})`);
+  lines.push("");
+  const interpret = codebaseVerifyInterpret({ layers: report.layers, buckets: report.buckets });
+  lines.push("## How to read this report", "", escapeMarkdown(interpret.rule), "");
+  interpret.start.forEach((step, i) => lines.push(`${i + 1}. ${escapeMarkdown(step)}`));
   lines.push("");
 
   // Table of Contents
@@ -456,6 +463,10 @@ export function formatVerifyText(report: VerifyReport): string {
   lines.push("");
   lines.push(`Generated: ${formatDate(report.generated_at)}`);
   lines.push(`Analyzer: ${report.analyzer} (indexed: ${formatDate(report.analyzer_indexed_at)})`);
+  lines.push("");
+  const interpret = codebaseVerifyInterpret({ layers: report.layers, buckets: report.buckets });
+  lines.push(ansis.bold("How to read this report"), ansis.dim(interpret.rule));
+  interpret.start.forEach((step, i) => lines.push(ansis.dim(`  ${i + 1}. ${step}`)));
   lines.push("");
 
   // Changeset context

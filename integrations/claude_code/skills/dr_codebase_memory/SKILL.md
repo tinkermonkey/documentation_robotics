@@ -428,7 +428,7 @@ project sees no change.
 | `callers`    | Medium     | Reverse dependency analysis             | `CALLS` only: no `CALL_REFERENCE` callbacks or reflection |
 | `callees`    | Medium     | Forward dependency analysis             | `CALLS` only: no `CALL_REFERENCE` callbacks or reflection |
 | `query`      | **HIGH**   | Custom graph traversal                  | Requires Cypher knowledge and graph schema                |
-| `verify`     | **HIGH**   | Gap/drift detection, freshness check    | High confidence on diffs; quotes changeset context        |
+| `verify`     | **HIGH**   | Leads for gaps and drift, freshness     | Evidence with an `interpret` block; you judge each lead   |
 
 ---
 
