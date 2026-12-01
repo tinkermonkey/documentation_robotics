@@ -1181,7 +1181,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       // suggests a type for, is left out of a layer-scoped run, itemised with why so the agent can check it (#1581).
       const relevant = layers ? suggestedLayers.some((l) => layers.has(l)) : true;
       if (!relevant) {
-        const from = suggestion?.source === "label-default" ? `its label's default type (${suggestion.as}, ${suggestion.rule})` : suggestion ? `${suggestion.rule}'s suggestion (${suggestion.as})` : "";
+        const from = suggestion?.source === "label-default" ? `its label's default type (${suggestion.as}, ${suggestion.rule})` : suggestion ? `${suggestion.rule}'s suggestion (${suggestion.as === "narrow" ? (suggestion.candidates ?? []).join(", ") : suggestion.as})` : "";
         leaveOut(
           s,
           [...new Set(suggestedLayers)],
