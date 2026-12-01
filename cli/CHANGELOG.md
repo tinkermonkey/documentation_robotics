@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A fresh worktree builds and tests without a manual bun fix (#1517):** `npm run build`, `npm test` and the test
+  scripts that call bun first run `scripts/ensure-bun.js`, which runs the `bun` package's postinstall when its binary
+  was never fetched (an `--ignore-scripts` install). The README troubleshooting names `npm rebuild bun` for direct
+  `bun` calls.
 - **A system software card suggests its `softwareType` (#1179):** the needs-attributes card for a launched program or a
   manifest dependency carries `proposed.suggestedAttributes` (`language-runtime` for node or bun, `container-runtime`
   for docker, `library` for a manifest dependency, else `developer-tool`), each with its evidence and confidence. It is
