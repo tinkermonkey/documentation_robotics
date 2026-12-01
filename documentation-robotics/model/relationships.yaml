@@ -727,28 +727,8 @@
   layer: product
   category: structural
 - source: product.userworkflow.bootstrap-a-model-from-the-code
-  target: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
-  predicate: composes
-  layer: product
-  category: structural
-- source: product.workflowstep.bootstrap-a-model-from-the-code-ask-the-agent-to-model-the-codebase
-  target: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
-  predicate: flows-to
-  layer: product
-  category: structural
-- source: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
-  target: product.feature.extraction-to-a-changeset
-  predicate: uses
-  layer: product
-  category: structural
-- source: product.userworkflow.bootstrap-a-model-from-the-code
   target: product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
   predicate: composes
-  layer: product
-  category: structural
-- source: product.workflowstep.bootstrap-a-model-from-the-code-agent-stages-what-the-rules-decide
-  target: product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
-  predicate: flows-to
   layer: product
   category: structural
 - source: product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
@@ -74952,6 +74932,26 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  target: product.feature.extraction-to-a-changeset
+  predicate: uses
+  layer: product
+  category: structural
+- source: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  target: product.workflowstep.bootstrap-a-model-from-the-code-agent-classifies-the-rest
+  predicate: flows-to
+  layer: product
+  category: structural
+- source: product.userworkflow.bootstrap-a-model-from-the-code
+  target: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  predicate: composes
+  layer: product
+  category: structural
+- source: product.workflowstep.bootstrap-a-model-from-the-code-ask-the-agent-to-model-the-codebase
+  target: product.workflowstep.bootstrap-a-model-from-the-code-agent-reads-the-cards-and-decides
+  predicate: flows-to
+  layer: product
   category: structural
 - source: application.applicationfunction.validate-relationship-combination
   target: application.applicationfunction.nearest-predicate
