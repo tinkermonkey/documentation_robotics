@@ -19006,3 +19006,155 @@ data-model.objectschema.unreferenced-element:
     created_at: 2026-11-27T17:06:47.526Z
     updated_at: 2026-11-27T17:06:47.526Z
     version: 1
+data-model.objectschema.verify-interpret:
+  id: ff83209c-9554-488a-981e-798c3a517e9c
+  path: data-model.objectschema.verify-interpret
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyInterpret
+  description: "What an agent reads first in a verify output (#1565): the rule (the agent judges, DR compares and reports evidence), what each list and count is and where it came from, and how to start judging."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-interpret.ts
+        symbol: VerifyInterpret
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.changeset-verify-interpret-input:
+  id: 55a65f06-aded-43d2-910b-16609c3aa33e
+  path: data-model.objectschema.changeset-verify-interpret-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangesetVerifyInterpretInput
+  description: "The parts of a changeset_verify report the interpret block counts: the element and relationship summaries and the lists of items to check."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-interpret.ts
+        symbol: ChangesetVerifyInterpretInput
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.code-evidence-interpret-input:
+  id: b48fdfe1-5fc9-42ba-94f3-e06cd7534a8b
+  path: data-model.objectschema.code-evidence-interpret-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeEvidenceInterpretInput
+  description: "The parts of an against-the-code report (changeset_verify against: {code: true}) the interpret block counts."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-interpret.ts
+        symbol: CodeEvidenceInterpretInput
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.codebase-verify-interpret-input:
+  id: f94b1dc7-55c7-462b-9f3e-7bd63b6120e8
+  path: data-model.objectschema.codebase-verify-interpret-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodebaseVerifyInterpretInput
+  description: "The parts of a codebase_verify result the interpret block counts: each layer's buckets, or the API layer's buckets alone."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-interpret.ts
+        symbol: CodebaseVerifyInterpretInput
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.moved-candidate:
+  id: 60c60508-088f-414b-b10e-49afd11b5982
+  path: data-model.objectschema.moved-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MovedCandidate
+  description: "A built element of the same layer and type that names the same symbol as a missing planned element, in another file: evidence the code may have moved, never a match."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: MovedCandidate
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.code-evidence-report:
+  id: 2cc7f6a9-33e2-4979-b3a1-bc1cd0087e81
+  path: data-model.objectschema.code-evidence-report
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeEvidenceReport
+  description: What the code graph shows for a plan, per planned element (found, elsewhere, absent) and link (direct, throughCalls, none), with what could not be checked and the interpret block; evidence, not a verdict.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: CodeEvidenceReport
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.attribute-suggestion:
+  id: 58f96131-77c5-4d61-9307-b3088087672b
+  path: data-model.objectschema.attribute-suggestion
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AttributeSuggestion
+  description: A value Tier 0 suggests for a required attribute it cannot read from the code (attribute, value, confidence, evidence). A suggestion shown on the card, never applied (#1492).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: AttributeSuggestion
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.left-out-by-layers:
+  id: 431f57f3-7334-4cf7-8ce9-8b2ca2a67278
+  path: data-model.objectschema.left-out-by-layers
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftOutByLayers
+  description: "One symbol or decision record a layer-scoped extraction run left out: its symbol, file, label, the layers it belongs to by what says so, and why the scope left it out."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: LeftOutByLayers
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1

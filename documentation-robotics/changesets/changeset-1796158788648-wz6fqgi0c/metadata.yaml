@@ -1,0 +1,3180 @@
+id: changeset-1796158788648-wz6fqgi0c
+name: extract-9ff79c8..20a6ebd
+description: "Model reconcile for CLI 0.11.0 (PR 1544's base to 20a6ebd): extract, decided by reading the code. Replaces PR 1544's hand-added describe-level test sketch with the extracted per-case sketches, models the verify interpret blocks and the helpers the verdict removal (#1579), moved candidates (#1531), label-default suggestions (#1581) and id derivation (#1518) added, drops the Verdict schema, and updates the verify, codebase_verify and changeset-planning descriptions. cli/scripts (spec-enrich, ensure-bun, plugin hook) is not modelled and is flagged."
+created: 2026-12-01T20:59:48.783Z
+modified: 2026-12-01T21:18:59.093Z
+status: committed
+baseSnapshot: v2:sha256:3f1cca5437e8992beb080b08c9f9e5e8e3f841a276d188148d46dadf7e808ddc
+origin:
+  kind: extract
+purpose: reconcile
+stats:
+  additions: 1405
+  modifications: 7
+  deletions: 44
+lastSequence: 1567
+unstaged:
+  - sequence: 369
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-delete-api-projects-project-checkouts-checkout-annotations-annotation-id
+      layerName: api
+      after:
+        id: 387b94a3-7dd7-4d57-831a-ba364693918c
+        path: api.operation.api-spec-delete-api-projects-project-checkouts-checkout-annotations-annotation-id
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec DELETE /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        attributes:
+          operationId: delete-api-projects-project-checkouts-checkout-annotations-annotation-id
+          summary: DELETE /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+          tags: api
+          http_method: DELETE
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: DELETE /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 370
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-delete-mcp
+      layerName: api
+      after:
+        id: 5c82daf8-b25b-431a-b4bd-0c7f33929dd2
+        path: api.operation.api-spec-delete-mcp
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec DELETE /mcp
+        attributes:
+          operationId: delete-mcp
+          summary: DELETE /mcp
+          tags: mcp
+          http_method: DELETE
+          http_path: /mcp
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: DELETE /mcp
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 371
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects
+      layerName: api
+      after:
+        id: 4e634161-edae-4ea9-bf10-a180a55db346
+        path: api.operation.api-spec-get-api-projects
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects
+        attributes:
+          operationId: get-api-projects
+          summary: GET /api/projects
+          tags: api
+          http_method: GET
+          http_path: /api/projects
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 372
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project
+      layerName: api
+      after:
+        id: 0eaef7fa-fd3f-4f18-a2ab-439757ed93b9
+        path: api.operation.api-spec-get-api-projects-project
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}
+        attributes:
+          operationId: get-api-projects-project
+          summary: GET /api/projects/{project}
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 373
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts
+      layerName: api
+      after:
+        id: 08723f88-308f-4745-8cf8-4f401f82e10d
+        path: api.operation.api-spec-get-api-projects-project-checkouts
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts
+        attributes:
+          operationId: get-api-projects-project-checkouts
+          summary: GET /api/projects/{project}/checkouts
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 374
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-annotations
+      layerName: api
+      after:
+        id: 1e0b0d19-3c9a-45d6-8fd9-da49c988e589
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-annotations
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/annotations
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-annotations
+          summary: GET /api/projects/{project}/checkouts/{checkout}/annotations
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/annotations
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 375
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-annotations-annotation-id
+      layerName: api
+      after:
+        id: 7bf36573-75aa-4117-9cea-372fb142da43
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-annotations-annotation-id
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-annotations-annotation-id
+          summary: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 376
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
+      layerName: api
+      after:
+        id: c463d653-92de-47bc-8f59-7a0426568df4
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
+          summary: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 377
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-changesets
+      layerName: api
+      after:
+        id: 1c09eb52-3872-43dd-ae76-ee1888c36a9c
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-changesets
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/changesets
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-changesets
+          summary: GET /api/projects/{project}/checkouts/{checkout}/changesets
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/changesets
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/changesets
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 378
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-changesets-changeset-id
+      layerName: api
+      after:
+        id: d4d9e382-321f-4b07-ac54-e703a66871d3
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-changesets-changeset-id
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-changesets-changeset-id
+          summary: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 379
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-layers-layer-name
+      layerName: api
+      after:
+        id: 823aa582-87ac-4f41-bf66-a9620ae864a2
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-layers-layer-name
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-layers-layer-name
+          summary: GET /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 380
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-model
+      layerName: api
+      after:
+        id: 447e3768-bf47-44c2-b865-0b155fab2a60
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-model
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/model
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-model
+          summary: GET /api/projects/{project}/checkouts/{checkout}/model
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/model
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/model
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 381
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-api-projects-project-checkouts-checkout-tier1
+      layerName: api
+      after:
+        id: 71fee469-9eda-4a37-9ddf-aea26284535f
+        path: api.operation.api-spec-get-api-projects-project-checkouts-checkout-tier1
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /api/projects/{project}/checkouts/{checkout}/tier1
+        attributes:
+          operationId: get-api-projects-project-checkouts-checkout-tier1
+          summary: GET /api/projects/{project}/checkouts/{checkout}/tier1
+          tags: api
+          http_method: GET
+          http_path: /api/projects/{project}/checkouts/{checkout}/tier1
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /api/projects/{project}/checkouts/{checkout}/tier1
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 382
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-get-mcp
+      layerName: api
+      after:
+        id: 3185e586-08c2-4cc6-a6ef-ae3f6e322077
+        path: api.operation.api-spec-get-mcp
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec GET /mcp
+        attributes:
+          operationId: get-mcp
+          summary: GET /mcp
+          tags: mcp
+          http_method: GET
+          http_path: /mcp
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: GET /mcp
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 383
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-patch-api-projects-project-checkouts-checkout-annotations-annotation-id
+      layerName: api
+      after:
+        id: 6f8a51cd-d697-4bf2-b39e-4aa8d321d538
+        path: api.operation.api-spec-patch-api-projects-project-checkouts-checkout-annotations-annotation-id
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec PATCH /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        attributes:
+          operationId: patch-api-projects-project-checkouts-checkout-annotations-annotation-id
+          summary: PATCH /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+          tags: api
+          http_method: PATCH
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: PATCH /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 384
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-post-api-projects-project-checkouts-checkout-annotations
+      layerName: api
+      after:
+        id: 1f612c8e-38b3-46d3-8705-1e184d50dba5
+        path: api.operation.api-spec-post-api-projects-project-checkouts-checkout-annotations
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec POST /api/projects/{project}/checkouts/{checkout}/annotations
+        attributes:
+          operationId: post-api-projects-project-checkouts-checkout-annotations
+          summary: POST /api/projects/{project}/checkouts/{checkout}/annotations
+          tags: api
+          http_method: POST
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: POST /api/projects/{project}/checkouts/{checkout}/annotations
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 385
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-post-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
+      layerName: api
+      after:
+        id: bef8d26f-4585-4b7a-a11a-21b8c745102f
+        path: api.operation.api-spec-post-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec POST /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+        attributes:
+          operationId: post-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
+          summary: POST /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+          tags: api
+          http_method: POST
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: POST /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 386
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
+      layerName: api
+      after:
+        id: 9dd68ea2-39ed-4e8a-8f01-a9036fb9b3a1
+        path: api.operation.api-spec-post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec POST /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/commit
+        attributes:
+          operationId: post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
+          summary: POST /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/commit
+          tags: api
+          http_method: POST
+          http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/commit
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: POST /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/commit
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 387
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-post-api-projects-project-checkouts-checkout-changesets-changeset-id-discard
+      layerName: api
+      after:
+        id: 0679c9eb-aa19-4b2e-a866-30db4a137721
+        path: api.operation.api-spec-post-api-projects-project-checkouts-checkout-changesets-changeset-id-discard
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec POST /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/discard
+        attributes:
+          operationId: post-api-projects-project-checkouts-checkout-changesets-changeset-id-discard
+          summary: POST /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/discard
+          tags: api
+          http_method: POST
+          http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/discard
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: POST /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/discard
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 388
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-put-api-projects-project-checkouts-checkout-annotations-annotation-id
+      layerName: api
+      after:
+        id: d702ad65-4e6d-4ed1-b130-804837f3a928
+        path: api.operation.api-spec-put-api-projects-project-checkouts-checkout-annotations-annotation-id
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec PUT /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        attributes:
+          operationId: put-api-projects-project-checkouts-checkout-annotations-annotation-id
+          summary: PUT /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+          tags: api
+          http_method: PUT
+          http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: PUT /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 389
+    removedAt: 1337
+    change:
+      type: add
+      elementId: api.operation.api-spec-put-api-projects-project-checkouts-checkout-changesets-changeset-id-review
+      layerName: api
+      after:
+        id: 88839f0c-5873-4b48-abbc-8cda4883906d
+        path: api.operation.api-spec-put-api-projects-project-checkouts-checkout-changesets-changeset-id-review
+        spec_node_id: api.operation
+        type: operation
+        layer_id: api
+        name: api-spec PUT /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
+        attributes:
+          operationId: put-api-projects-project-checkouts-checkout-changesets-changeset-id-review
+          summary: PUT /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
+          tags: api
+          http_method: PUT
+          http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: docs/api-spec.yaml
+              symbol: PUT /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: node-mapping:Route
+  - sequence: 272
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.changes-args-1147-reads-one-export-or-several-in-landing-order
+      layerName: testing
+      after:
+        id: 7c65b8e3-4262-450c-a801-628bcf02682d
+        path: testing.testcasesketch.changes-args-1147-reads-one-export-or-several-in-landing-order
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: changesArgs (#1147) > reads one export, or several in landing order
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: changesArgs (#1147) > reads one export, or several in landing order
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 273
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-changes-only-the-values-set-on-an-update-that-keeps-its-triple
+      layerName: testing
+      after:
+        id: d1178b91-0db9-48fc-a5e4-fe65b0a379ea
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-changes-only-the-values-set-on-an-update-that-keeps-its-triple
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > changes only the values set on an update that keeps its triple
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > changes only the values set on an update that keeps its triple
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 274
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-checks-every-change-first-and-writes-nothing-when-any-is-invalid
+      layerName: testing
+      after:
+        id: 2545dc20-fde9-4b9f-a147-ccc508aa2d35
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-checks-every-change-first-and-writes-nothing-when-any-is-invalid
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > checks every change first and writes nothing when any is invalid
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > checks every change first and writes nothing when any is invalid
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 275
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-deletes-keeping-a-same-pair-replacement-and-dropping-one-for-another-pair
+      layerName: testing
+      after:
+        id: 298959e6-9a5c-4472-bc71-566c2648689a
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-deletes-keeping-a-same-pair-replacement-and-dropping-one-for-another-pair
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > deletes, keeping a same-pair replacement and dropping one for another pair
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > deletes, keeping a same-pair replacement and dropping one for another pair
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 276
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-keeps-a-deletes-replacement-that-links-the-reversed-pair-pair-of
+      layerName: testing
+      after:
+        id: 9c4163d0-c841-4412-92d7-bb8798a05680
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-keeps-a-deletes-replacement-that-links-the-reversed-pair-pair-of
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > keeps a delete's replacement that links the reversed pair (pairOf)
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > keeps a delete's replacement that links the reversed pair (pairOf)
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 277
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-keeps-both-of-two-updates-to-one-schema-in-one-export
+      layerName: testing
+      after:
+        id: dc88cb8e-17f3-4b93-bef1-b43d3bc63974
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-keeps-both-of-two-updates-to-one-schema-in-one-export
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > keeps both of two updates to one schema in one export
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > keeps both of two updates to one schema in one export
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 278
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-applies-exact-text-edits-in-order-and-f1cc4d87
+      layerName: testing
+      after:
+        id: 57f382d6-1658-4ff3-a44d-cd8c9ce74850
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-applies-exact-text-edits-in-order-and-f1cc4d87
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > applies exact text edits in order and leaves the other keys alone
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > applies exact text edits in order and leaves the other keys alone
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 279
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-refuses-a-stale-an-ambiguous-and-an-3b74aa33
+      layerName: testing
+      after:
+        id: 2c0f8f62-d4e7-461c-81b5-26a3882837a7
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-refuses-a-stale-an-ambiguous-and-an-3b74aa33
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > refuses a stale, an ambiguous and an unknown-layer edit, writing nothing
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > refuses a stale, an ambiguous and an unknown-layer edit, writing nothing
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 280
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-replaces-the-whole-description-557af206
+      layerName: testing
+      after:
+        id: 366e938c-fd24-470a-9fdd-5955bb7d02a2
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-replaces-the-whole-description-557af206
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > replaces the whole description, refusing one edited since the proposal
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > replaces the whole description, refusing one edited since the proposal
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 281
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-sees-a-later-edits-text-as-the-earlier-167505c8
+      layerName: testing
+      after:
+        id: 8eca2c4f-3b79-4d76-9593-4fbd60f9bdac
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-sees-a-later-edits-text-as-the-earlier-167505c8
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > sees a later edit's text as the earlier one left it
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > sees a later edit's text as the earlier one left it
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 282
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-lists-the-layer-skill-lines-that-cite-a-triple
+      layerName: testing
+      after:
+        id: d55cf1d7-51fa-4859-aa24-ffa9e04d78f5
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-lists-the-layer-skill-lines-that-cite-a-triple
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > lists the layer-skill lines that cite a triple
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > lists the layer-skill lines that cite a triple
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 283
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-moves-the-schemas-pointing-at-a-type-name-a-created-node-type-makes-c511ecb2
+      layerName: testing
+      after:
+        id: d349b31b-c72c-4a0e-ad26-99bff4e70596
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-moves-the-schemas-pointing-at-a-type-name-a-created-node-type-makes-c511ecb2
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > moves the schemas pointing at a type name a created node type makes ambiguous
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > moves the schemas pointing at a type name a created node type makes ambiguous
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 284
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-a-context-studio-export-setting-and-clearing-8875e04d
+      layerName: testing
+      after:
+        id: 280f8016-fd2c-49dc-ae21-ddedc367bf24
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-a-context-studio-export-setting-and-clearing-8875e04d
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > a Context Studio export setting and clearing the node fields (context-studio#1515) > lands with --dry-run, writing nothing
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > a Context Studio export setting and clearing the node fields (context-studio#1515) > lands with --dry-run, writing nothing
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 285
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-a-context-studio-export-setting-and-clearing-8a98c776
+      layerName: testing
+      after:
+        id: 9b6a6d0d-0811-4640-8734-9fe7126b7222
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-a-context-studio-export-setting-and-clearing-8a98c776
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > a Context Studio export setting and clearing the node fields (context-studio#1515) > replaces a distinguish map whole rather than merging it
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > a Context Studio export setting and clearing the node fields (context-studio#1515) > replaces a distinguish map whole rather than merging it
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 286
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-a-context-studio-export-setting-and-clearing-5b6e8f2c
+      layerName: testing
+      after:
+        id: ded13f1b-e949-4b23-98c5-26e2a40b800e
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-a-context-studio-export-setting-and-clearing-5b6e8f2c
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > a Context Studio export setting and clearing the node fields (context-studio#1515) > sets all three on one node type and clears them on the other
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > a Context Studio export setting and clearing the node fields (context-studio#1515) > sets all three on one node type and clears them on the other
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 287
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-adds-attributes-d13b19a4
+      layerName: testing
+      after:
+        id: 8db77b98-a05f-48b2-ab12-95a3e4303f5d
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-adds-attributes-d13b19a4
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > adds attributes to a node type an earlier change created
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > adds attributes to a node type an earlier change created
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 288
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-creates-an-a4e891bc
+      layerName: testing
+      after:
+        id: 0fdde04b-ca5c-4e84-8b98-900c9ad22dc2
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-creates-an-a4e891bc
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > creates an attribute from its whole schema, required
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > creates an attribute from its whole schema, required
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 289
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-deletes-an-b5b27116
+      layerName: testing
+      after:
+        id: d8d577e1-7e61-40c3-bb4e-2a8eb0e0f6d0
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-deletes-an-b5b27116
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > deletes an attribute and its required entry
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > deletes an attribute and its required entry
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 290
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-keeps-an-object-e0709ad7
+      layerName: testing
+      after:
+        id: 133a1738-b121-4814-bbfd-c9064a933ed4
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-keeps-an-object-e0709ad7
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > keeps an object attribute's own required list apart from the node's
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > keeps an object attribute's own required list apart from the node's
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 291
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-lands-7ee28a17
+      layerName: testing
+      after:
+        id: 940a65be-4625-4e88-88a9-c44b0f2e4cdf
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-lands-7ee28a17
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > lands attributes with names like $ref and x-source-reference
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > lands attributes with names like $ref and x-source-reference
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 292
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-reads-context-de6fe983
+      layerName: testing
+      after:
+        id: 9ff8723a-3182-4a45-8696-c9733cf9237c
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-reads-context-de6fe983
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > reads Context Studio's own names for the keywords
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > reads Context Studio's own names for the keywords
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 293
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-refuses-bad-f0b3ad57
+      layerName: testing
+      after:
+        id: 4fa55507-101f-448b-8fa2-816d688936e8
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-refuses-bad-f0b3ad57
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > refuses bad attribute changes
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > refuses bad attribute changes
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 294
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-replaces-an-8a57e88c
+      layerName: testing
+      after:
+        id: 5881a296-2e92-4b9a-b891-0426883544ce
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-replaces-an-8a57e88c
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > replaces an enum in place
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > replaces an enum in place
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 295
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-updates-only-614a6b08
+      layerName: testing
+      after:
+        id: c9aafc3e-f3ef-41bf-a3ba-5279d703526e
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-attributes-context-studio1461-updates-only-614a6b08
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > updates only the keywords given, removes one set to null, and makes an attribute optional
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > attributes (context-studio#1461) > updates only the keywords given, removes one set to null, and makes an attribute optional
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 296
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-creates-a-node-type-in-the-sibling-files-4f4e75fa
+      layerName: testing
+      after:
+        id: 9ed37a1e-6d47-4710-8325-b29810d880ec
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-creates-a-node-type-in-the-sibling-files-4f4e75fa
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > creates a node type in the sibling files' shape and lists it in its layer
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > creates a node type in the sibling files' shape and lists it in its layer
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 297
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-creates-and-updates-the-x-dr-fields-keeping-e66f48f2
+      layerName: testing
+      after:
+        id: 2f2cbd18-f206-43f9-822b-754430504a16
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-creates-and-updates-the-x-dr-fields-keeping-e66f48f2
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > creates and updates the x-dr-* fields, keeping them last and checking distinguish keys
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > creates and updates the x-dr-* fields, keeping them last and checking distinguish keys
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 298
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-deletes-a-node-type-whose-relationship-types-b243208f
+      layerName: testing
+      after:
+        id: 10e8104c-2de9-4b64-ba44-7425b3dac8bc
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-deletes-a-node-type-whose-relationship-types-b243208f
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > deletes a node type whose relationship types the proposal also deletes, recording its replacement
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > deletes a node type whose relationship types the proposal also deletes, recording its replacement
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 299
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-doesnt-warn-about-a-distinguish-key-a-later-88010036
+      layerName: testing
+      after:
+        id: 7aa57bc4-bf73-49da-9052-75b3d2871923
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-doesnt-warn-about-a-distinguish-key-a-later-88010036
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > doesn't warn about a distinguish key a later change in the export removes
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > doesn't warn about a distinguish key a later change in the export removes
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 300
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-lists-the-layer-skill-lines-that-name-a-node-5e73f480
+      layerName: testing
+      after:
+        id: 9552f99d-470d-4227-8bba-05dbfb80bb42
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-lists-the-layer-skill-lines-that-name-a-node-5e73f480
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > lists the layer-skill lines that name a node type
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > lists the layer-skill lines that name a node type
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 301
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-moves-a-node-type-to-another-layer-with-its-11f08a6c
+      layerName: testing
+      after:
+        id: 4c0e1880-d9f5-4523-aaac-32d8a36f9aa9
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-moves-a-node-type-to-another-layer-with-its-11f08a6c
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > moves a node type to another layer, with its relationship schemas and x-dr-distinguish keys
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > moves a node type to another layer, with its relationship schemas and x-dr-distinguish keys
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 302
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-reads-a-relationship-change-naming-a-moved-c84c6d94
+      layerName: testing
+      after:
+        id: a86c2107-9f12-46ed-b28e-cfc1c728b77b
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-reads-a-relationship-change-naming-a-moved-c84c6d94
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > reads a relationship change naming a moved type by its old id as naming it now
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > reads a relationship change naming a moved type by its old id as naming it now
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 303
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-records-relationship-actions-under-the-types-5de175b1
+      layerName: testing
+      after:
+        id: 5993b4f3-56f1-4434-a5be-f31c0b71386e
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-records-relationship-actions-under-the-types-5de175b1
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > records relationship actions under the types' old names before the rename-type, for the generator
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > records relationship actions under the types' old names before the rename-type, for the generator
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 304
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-create-without-a-title-or-1be3b8cf
+      layerName: testing
+      after:
+        id: 694e334e-8003-413f-890a-a023ef2c2c1d
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-create-without-a-title-or-1be3b8cf
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a create without a title or description, or with a malformed id
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a create without a title or description, or with a malformed id
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 305
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-delete-that-leaves-a-relationship-20aad237
+      layerName: testing
+      after:
+        id: f61a391e-b382-4a70-b211-ade2ed52d06b
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-delete-that-leaves-a-relationship-20aad237
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a delete that leaves a relationship schema naming the type
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a delete that leaves a relationship schema naming the type
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 306
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-delete-whose-replacement-the-export-c5ab31a4
+      layerName: testing
+      after:
+        id: 534758e9-1768-4956-8942-1ad6a6a88c95
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-delete-whose-replacement-the-export-c5ab31a4
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a delete whose replacement the export also deletes
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a delete whose replacement the export also deletes
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 307
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-distinguish-key-that-names-the-type-39891c9e
+      layerName: testing
+      after:
+        id: 0a36654e-d255-4c6b-85fb-f99a418c57d8
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-distinguish-key-that-names-the-type-39891c9e
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a distinguish key that names the type itself by the id a later move gives it
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a distinguish key that names the type itself by the id a later move gives it
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 308
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-move-onto-a-node-type-that-exists
+      layerName: testing
+      after:
+        id: 8a9fdd38-5bde-4133-81c7-b5a6a5169410
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-refuses-a-move-onto-a-node-type-that-exists
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a move onto a node type that exists
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > refuses a move onto a node type that exists
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 309
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-rewrites-x-dr-distinguish-keys-on-an-in-layer-b3fce89e
+      layerName: testing
+      after:
+        id: 8873a039-1565-47b1-a9a8-e0ef44d29158
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-rewrites-x-dr-distinguish-keys-on-an-in-layer-b3fce89e
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > rewrites x-dr-distinguish keys on an in-layer rename (an update with previous_spec_node_id)
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > rewrites x-dr-distinguish keys on an in-layer rename (an update with previous_spec_node_id)
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 310
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-takes-a-deletes-replacement-named-by-the-id-a-f1e9ebe8
+      layerName: testing
+      after:
+        id: f8ea2f99-718d-4257-bf57-e91c83e13b5b
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-takes-a-deletes-replacement-named-by-the-id-a-f1e9ebe8
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > takes a delete's replacement named by the id a move earlier in the export replaced
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > takes a delete's replacement named by the id a move earlier in the export replaced
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 311
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-takes-a-distinguish-key-naming-the-moved-type-589f418f
+      layerName: testing
+      after:
+        id: fc95435c-76dc-490d-9c98-520a323eaeff
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-takes-a-distinguish-key-naming-the-moved-type-589f418f
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > takes a distinguish key naming the moved type from a new type that reuses the id it left
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > takes a distinguish key naming the moved type from a new type that reuses the id it left
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 312
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-takes-context-studios-rename-type-records-1f29c2fd
+      layerName: testing
+      after:
+        id: 4b79e524-b83d-427b-9d6d-c1239b1bc886
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-takes-context-studios-rename-type-records-1f29c2fd
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > takes Context Studio's rename-type records when they match the node changes
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > takes Context Studio's rename-type records when they match the node changes
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 313
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-updates-a-title-and-description-in-place
+      layerName: testing
+      after:
+        id: 1ac5cc03-c84c-4faf-9700-5f442d58e4b8
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-updates-a-title-and-description-in-place
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > updates a title and description in place
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > updates a title and description in place
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 314
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-writes-a-distinguish-key-naming-a-type-by-its-e310ec0a
+      layerName: testing
+      after:
+        id: 6a140d31-1d39-41eb-be7b-422728dbc6c0
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-node-types-context-studio1462-writes-a-distinguish-key-naming-a-type-by-its-e310ec0a
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > node types (context-studio#1462) > writes a distinguish key naming a type by its pre-move id under the id it has now
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > node types (context-studio#1462) > writes a distinguish key naming a type by its pre-move id under the id it has now
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 315
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-has-the-migration-generator-refuse-dd9f3352
+      layerName: testing
+      after:
+        id: 851fad3b-df6b-462c-865a-e1ab1d3ef968
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-has-the-migration-generator-refuse-dd9f3352
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > has the migration generator refuse a no-replacement retirement of a predicate an earlier record retired into
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > has the migration generator refuse a no-replacement retirement of a predicate an earlier record retired into
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 316
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-has-the-migration-generator-refuse-822a2077
+      layerName: testing
+      after:
+        id: f0706db5-315f-40c5-a6fd-7f46499b92fa
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-has-the-migration-generator-refuse-822a2077
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > has the migration generator refuse a no-replacement retirement the catalog still uses
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > has the migration generator refuse a no-replacement retirement the catalog still uses
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 317
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-lists-a-retirement-context-studio-c4b84d94
+      layerName: testing
+      after:
+        id: ba96bd1e-6422-439e-8076-e9cc51c26b12
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-lists-a-retirement-context-studio-c4b84d94
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > lists a retirement Context Studio held back, and a skipped operation
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > lists a retirement Context Studio held back, and a skipped operation
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 318
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-refuses-a-retirement-whose-to-is-7aad6fb2
+      layerName: testing
+      after:
+        id: 0672f503-915b-4307-8d0f-1f1bbd734948
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-refuses-a-retirement-whose-to-is-7aad6fb2
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > refuses a retirement whose to is neither a predicate nor null
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > refuses a retirement whose to is neither a predicate nor null
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 319
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-refuses-a-retirement-with-no-bc8dbcd7
+      layerName: testing
+      after:
+        id: a54e5e7e-e07c-493d-adbb-1d594306602d
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-refuses-a-retirement-with-no-bc8dbcd7
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > refuses a retirement with no replacement while a schema still uses the predicate
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > refuses a retirement with no replacement while a schema still uses the predicate
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 320
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-refuses-to-retire-a-predicate-a-479629c7
+      layerName: testing
+      after:
+        id: d6466952-0d26-46f0-8e13-b2b982ac4cc8
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-refuses-to-retire-a-predicate-a-479629c7
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > refuses to retire a predicate a schema still uses, or into an unknown one
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > refuses to retire a predicate a schema still uses, or into an unknown one
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 321
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-removes-a-predicate-no-schema-uses-c437d35d
+      layerName: testing
+      after:
+        id: 88b3231e-6ae7-4f58-a784-91ceb953faaa
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-removes-a-predicate-no-schema-uses-c437d35d
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > removes a predicate no schema uses once the export's changes are made
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > removes a predicate no schema uses once the export's changes are made
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 322
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-retires-a-predicate-no-schema-uses-c7101567
+      layerName: testing
+      after:
+        id: 57a357af-5bc5-4eb9-aa83-ff01e1a96821
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-retires-a-predicate-no-schema-uses-c7101567
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: "cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > retires a predicate no schema uses with no replacement (to: null, context-studio#1481)"
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: "cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > retires a predicate no schema uses with no replacement (to: null, context-studio#1481)"
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 323
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-retires-a-predicate-with-no-876fca90
+      layerName: testing
+      after:
+        id: 118313b8-e877-4c22-a798-f2244f110821
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicate-retirements-context-studio1440-retires-a-predicate-with-no-876fca90
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > retires a predicate with no replacement once the export deletes the last schema using it
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicate retirements (context-studio#1440) > retires a predicate with no replacement once the export deletes the last schema using it
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 324
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicates-context-studio1481-creates-a-predicate-a-relationship-change-in-907dbd6d
+      layerName: testing
+      after:
+        id: 30fbe7a9-2dc7-4c7a-a4b3-c1b8d674d780
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicates-context-studio1481-creates-a-predicate-a-relationship-change-in-907dbd6d
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicates (context-studio#1481) > creates a predicate a relationship change in the export then uses
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicates (context-studio#1481) > creates a predicate a relationship change in the export then uses
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 325
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicates-context-studio1481-refuses-bad-predicate-changes-checked-against-00e88915
+      layerName: testing
+      after:
+        id: d222ff53-8014-4690-8cc5-1297d201fe6c
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicates-context-studio1481-refuses-bad-predicate-changes-checked-against-00e88915
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicates (context-studio#1481) > refuses bad predicate changes, checked against the catalog's schema
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicates (context-studio#1481) > refuses bad predicate changes, checked against the catalog's schema
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 326
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-predicates-context-studio1481-updates-only-the-values-given-merging-43754a51
+      layerName: testing
+      after:
+        id: 05396abd-1d57-4665-a174-877da349c1e7
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-predicates-context-studio1481-updates-only-the-values-given-merging-43754a51
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > predicates (context-studio#1481) > updates only the values given, merging semantics
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > predicates (context-studio#1481) > updates only the values given, merging semantics
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 327
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-records-a-retarget-as-a-dropped-delete-plus-a-create
+      layerName: testing
+      after:
+        id: 3ed36c48-f538-481a-80f9-3ebcc0224d5a
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-records-a-retarget-as-a-dropped-delete-plus-a-create
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > records a retarget as a dropped delete plus a create
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > records a retarget as a dropped delete plus a create
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 328
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-records-a-reversal-as-a-rename-without-the-old-evidence
+      layerName: testing
+      after:
+        id: ba973906-8f99-402c-9264-652d7db7ecf3
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-records-a-reversal-as-a-rename-without-the-old-evidence
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > records a reversal as a rename, without the old evidence
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > records a reversal as a rename, without the old evidence
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 329
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-refuses-a-file-that-is-not-a-cs-dr-spec-changes-1-export
+      layerName: testing
+      after:
+        id: bc4f716c-3328-4b71-a037-ac33ebedeeb4
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-refuses-a-file-that-is-not-a-cs-dr-spec-changes-1-export
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > refuses a file that is not a cs-dr-spec-changes/1 export
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > refuses a file that is not a cs-dr-spec-changes/1 export
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 330
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-removes-x-dr-evidence-when-an-update-sets-it-empty
+      layerName: testing
+      after:
+        id: 9ee479dc-620f-424a-90fb-9434f2203985
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-removes-x-dr-evidence-when-an-update-sets-it-empty
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > removes x-dr-evidence when an update sets it empty
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > removes x-dr-evidence when an update sets it empty
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 331
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-renames-on-a-same-pair-triple-change-and-records-a-rename
+      layerName: testing
+      after:
+        id: 8c4af61e-a462-421b-ae44-bcae219ce9cb
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-renames-on-a-same-pair-triple-change-and-records-a-rename
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > renames on a same-pair triple change and records a rename
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > renames on a same-pair triple change and records a rename
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 332
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-lands-an-export-whose-files-havent-f25aa078
+      layerName: testing
+      after:
+        id: 53058e73-3dda-4aa5-9399-afc71131326e
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-lands-an-export-whose-files-havent-f25aa078
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > lands an export whose files haven't changed since its commit
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > lands an export whose files haven't changed since its commit
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 333
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-6a4ea8ba
+      layerName: testing
+      after:
+        id: 841067f4-357a-4308-8d8f-f1e085dadc46
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-6a4ea8ba
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > counts a file an earlier export of the same run wrote as current (#1147)
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > counts a file an earlier export of the same run wrote as current (#1147)
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 334
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-6a333898
+      layerName: testing
+      after:
+        id: 240743eb-2409-41d0-9175-040e8835a847
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-6a333898
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > lists no change records when none was written since the revision
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > lists no change records when none was written since the revision
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 335
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-e4430d87
+      layerName: testing
+      after:
+        id: 3d628c38-8932-45d2-8f33-8f42f2617f17
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-e4430d87
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > lists the commits since the revision and the change records they added
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > lists the commits since the revision and the change records they added
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 336
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-f4d9c630
+      layerName: testing
+      after:
+        id: b933fa4c-b759-40b1-be21-b71465192b37
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-f4d9c630
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > names uncommitted changes and a change record not yet committed
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > names uncommitted changes and a change record not yet committed
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 337
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-38af5bbd
+      layerName: testing
+      after:
+        id: c93e85c7-eeac-41fd-b00e-981f602d41d6
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-naming-what-changed-a-stale-file-1147-38af5bbd
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > says a re-export names the same revision instead of advising one
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > naming what changed a stale file (#1147) > says a re-export names the same revision instead of advising one
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 338
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-notes-an-export-without-a-source-revision
+      layerName: testing
+      after:
+        id: cbe3624a-885a-4dbb-b5b1-acfb0b659908
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-notes-an-export-without-a-source-revision
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > notes an export without a source revision
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > notes an export without a source revision
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 339
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-refuses-an-export-context-studio-says-49e6c4e1
+      layerName: testing
+      after:
+        id: 8035d60a-d188-4db9-91bd-da6519eddef1
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-refuses-an-export-context-studio-says-49e6c4e1
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > refuses an export Context Studio says already landed
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > refuses an export Context Studio says already landed
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 340
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-refuses-an-export-when-a-file-it-changes-90bbfa13
+      layerName: testing
+      after:
+        id: 151a4802-fe64-4074-a936-96b2805ceb11
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-refuses-an-export-when-a-file-it-changes-90bbfa13
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > refuses an export when a file it changes changed since its commit
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > refuses an export when a file it changes changed since its commit
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 341
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-refuses-an-unknown-commit-and-a-15d58c13
+      layerName: testing
+      after:
+        id: 26d05687-3caa-471c-a1a1-d438a81ba364
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-source-revision-context-studio1463-refuses-an-unknown-commit-and-a-15d58c13
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > source revision (context-studio#1463) > refuses an unknown commit, and a different spec version with no commit
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > source revision (context-studio#1463) > refuses an unknown commit, and a different spec version with no commit
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 342
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-updates-a-schema-an-earlier-change-in-the-export-created
+      layerName: testing
+      after:
+        id: f8826992-c6a2-4e33-afe2-161acc75517e
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-updates-a-schema-an-earlier-change-in-the-export-created
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > updates a schema an earlier change in the export created
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > updates a schema an earlier change in the export created
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 343
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-updates-a-schema-an-earlier-change-in-the-export-renamed
+      layerName: testing
+      after:
+        id: 5b2e3515-76f5-4f7a-89dd-725e9b88ac5b
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-updates-a-schema-an-earlier-change-in-the-export-renamed
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > updates a schema an earlier change in the export renamed
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > updates a schema an earlier change in the export renamed
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 344
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-derives-the-actions-from-the-changes-a39c35bd
+      layerName: testing
+      after:
+        id: 59149910-55ea-44de-a694-d03f56cfb898
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-derives-the-actions-from-the-changes-a39c35bd
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > with Context Studio's change records > derives the actions from the changes when the records list is empty
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > with Context Studio's change records > derives the actions from the changes when the records list is empty
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 345
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-drops-a-retargets-relationships-when-3ef05d71
+      layerName: testing
+      after:
+        id: 97cf8b8b-7e8e-42fe-a861-d15f80fefa6e
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-drops-a-retargets-relationships-when-3ef05d71
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > with Context Studio's change records > drops a retarget's relationships when Context Studio's record does
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > with Context Studio's change records > drops a retarget's relationships when Context Studio's record does
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 346
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-keeps-a-retargets-model-relationships-64210cc9
+      layerName: testing
+      after:
+        id: cf571d9c-7cce-41a1-b630-8c2eee3d4946
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-keeps-a-retargets-model-relationships-64210cc9
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > with Context Studio's change records > keeps a retarget's model relationships where Context Studio moved them
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > with Context Studio's change records > keeps a retarget's model relationships where Context Studio moved them
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 347
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-a-record-moving-relationships-0322a487
+      layerName: testing
+      after:
+        id: 35cd8f2e-3d7d-452e-8a4b-8ed85a0b95fd
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-a-record-moving-relationships-0322a487
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > with Context Studio's change records > refuses a record moving relationships to a different element pair
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > with Context Studio's change records > refuses a record moving relationships to a different element pair
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 348
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-a-record-moving-relationships-4512ac4e
+      layerName: testing
+      after:
+        id: e35c11fc-02cd-438f-b8cb-025b7173ef36
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-a-record-moving-relationships-4512ac4e
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > with Context Studio's change records > refuses a record moving relationships to a type the spec doesn't have
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > with Context Studio's change records > refuses a record moving relationships to a type the spec doesn't have
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 349
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-a-record-without-a-kind
+      layerName: testing
+      after:
+        id: 12aa7234-6af1-4ccb-a4f0-711c1c0c85a1
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-a-record-without-a-kind
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > with Context Studio's change records > refuses a record without a kind
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > with Context Studio's change records > refuses a record without a kind
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 350
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-records-that-dont-match-the-44406114
+      layerName: testing
+      after:
+        id: e9b85c72-32ce-488d-bab8-e294e4c587ae
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-with-context-studios-change-records-refuses-records-that-dont-match-the-44406114
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > with Context Studio's change records > refuses records that don't match the changes
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > with Context Studio's change records > refuses records that don't match the changes
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 351
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-writes-a-create-in-the-sibling-files-shape-evidence-last
+      layerName: testing
+      after:
+        id: 9bafcb11-dc1b-46b8-b883-d137e6551d66
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-writes-a-create-in-the-sibling-files-shape-evidence-last
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > writes a create in the sibling files' shape, evidence last
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > writes a create in the sibling files' shape, evidence last
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 352
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-writes-a-triple-to-a-type-name-two-layers-share-under-the-layer-qualified-3cc74712
+      layerName: testing
+      after:
+        id: d5845c71-ea49-407b-b2d9-4c946042ae93
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-writes-a-triple-to-a-type-name-two-layers-share-under-the-layer-qualified-3cc74712
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > writes a triple to a type name two layers share under the layer-qualified file name
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > writes a triple to a type name two layers share under the layer-qualified file name
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 353
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.cs-decisions-to-spec-ts-writes-the-change-record-in-apply-walk-tss-shape
+      layerName: testing
+      after:
+        id: 316918f0-6adb-48c4-af82-2eab45d52b0a
+        path: testing.testcasesketch.cs-decisions-to-spec-ts-writes-the-change-record-in-apply-walk-tss-shape
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: cs-decisions-to-spec.ts > writes the change record in apply-walk.ts's shape
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+              symbol: cs-decisions-to-spec.ts > writes the change record in apply-walk.ts's shape
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 354
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.ensure-bun-1517-does-nothing-when-the-bun-package-is-not-installed
+      layerName: testing
+      after:
+        id: bcba7ec2-ca8d-4124-9c70-7fd820e53f2a
+        path: testing.testcasesketch.ensure-bun-1517-does-nothing-when-the-bun-package-is-not-installed
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: ensure-bun (#1517) > does nothing when the bun package is not installed
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/ensure-bun.test.ts
+              symbol: ensure-bun (#1517) > does nothing when the bun package is not installed
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 355
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.ensure-bun-1517-leaves-a-working-binary-alone
+      layerName: testing
+      after:
+        id: 5df6bfcc-1744-4092-8562-bdf2b448f216
+        path: testing.testcasesketch.ensure-bun-1517-leaves-a-working-binary-alone
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: ensure-bun (#1517) > leaves a working binary alone
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/ensure-bun.test.ts
+              symbol: ensure-bun (#1517) > leaves a working binary alone
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 356
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.ensure-bun-1517-runs-the-packages-install-js-when-the-binary-does-not-run
+      layerName: testing
+      after:
+        id: 49a29bf9-10f3-4721-9d6e-3ee8f984a1cf
+        path: testing.testcasesketch.ensure-bun-1517-runs-the-packages-install-js-when-the-binary-does-not-run
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: ensure-bun (#1517) > runs the package's install.js when the binary does not run
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/ensure-bun.test.ts
+              symbol: ensure-bun (#1517) > runs the package's install.js when the binary does not run
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 357
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.plugin-session-start-prerequisites-hook-is-registered-by-the-plugins-hooks-json
+      layerName: testing
+      after:
+        id: ac728e5e-047a-4cc9-912e-5938ed18c3ce
+        path: testing.testcasesketch.plugin-session-start-prerequisites-hook-is-registered-by-the-plugins-hooks-json
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: plugin SessionStart prerequisites hook > is registered by the plugin's hooks.json
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+              symbol: plugin SessionStart prerequisites hook > is registered by the plugin's hooks.json
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 358
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.plugin-session-start-prerequisites-hook-names-both-programs-and-the-install-command-when-neither-is-a4f5d4ba
+      layerName: testing
+      after:
+        id: fa5f303d-efdd-41b5-856d-11454630deea
+        path: testing.testcasesketch.plugin-session-start-prerequisites-hook-names-both-programs-and-the-install-command-when-neither-is-a4f5d4ba
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: plugin SessionStart prerequisites hook > names both programs and the install command when neither is on PATH
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+              symbol: plugin SessionStart prerequisites hook > names both programs and the install command when neither is on PATH
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 359
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.plugin-session-start-prerequisites-hook-names-only-the-missing-program
+      layerName: testing
+      after:
+        id: 0120d320-2034-441f-8b8a-b783c35e27c3
+        path: testing.testcasesketch.plugin-session-start-prerequisites-hook-names-only-the-missing-program
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: plugin SessionStart prerequisites hook > names only the missing program
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+              symbol: plugin SessionStart prerequisites hook > names only the missing program
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call
+  - sequence: 360
+    removedAt: 1533
+    change:
+      type: add
+      elementId: testing.testcasesketch.plugin-session-start-prerequisites-hook-says-nothing-when-both-programs-are-on-path
+      layerName: testing
+      after:
+        id: cf8797b7-40f7-4113-a74f-689bef96c17a
+        path: testing.testcasesketch.plugin-session-start-prerequisites-hook-says-nothing-when-both-programs-are-on-path
+        spec_node_id: testing.testcasesketch
+        type: testcasesketch
+        layer_id: testing
+        name: plugin SessionStart prerequisites hook > says nothing when both programs are on PATH
+        attributes:
+          status: automated
+        source_reference:
+          provenance: extracted
+          locations:
+            - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+              symbol: plugin SessionStart prerequisites hook > says nothing when both programs are on PATH
+        metadata:
+          created_at: 2026-12-01T20:59:48.513Z
+          updated_at: 2026-12-01T20:59:48.513Z
+          version: 1
+      timestamp: 2026-12-01T20:59:48.797Z
+      origin:
+        by: tier0
+        rule: js_test_case_call

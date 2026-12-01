@@ -28201,7 +28201,7 @@ application.applicationfunction.write-activity-warning:
   type: applicationfunction
   layer_id: application
   name: writeActivityWarning
-  description: Evidence that something is still writing into a changeset (its lock held by a write, or another process staged into it in the last 30 s), for the landing summary, the commit dialog, the dr changeset commit prompt and the viewer's changeset read (#1437).
+  description: "Evidence that something is still writing into a changeset (its lock held by a write, or another process staged into it in the last 30 s), for the landing summary, the commit dialog, the dr changeset commit prompt, and the viewer's changeset read and changeset list (stillWriting, #1437, #1515). A snapshot that ages out: a warning before Apply, never a block."
   source_reference:
     provenance: extracted
     locations:
@@ -28828,7 +28828,7 @@ application.applicationfunction.narrow-verify-report:
   type: applicationfunction
   layer_id: application
   name: narrowVerifyReport
-  description: Narrows a verify report to the items ids or layers keep, recomputing the verdict and counts over them and keeping the whole-plan verdict and counts beside them, labelled as such.
+  description: Narrows a verify report to the items ids or layers keep, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). A report no filter narrows is returned as it is.
   source_reference:
     provenance: manual
     locations:
@@ -29481,4 +29481,378 @@ application.applicationfunction.nearest-predicate:
   metadata:
     created_at: 2026-12-01T13:09:03.502Z
     updated_at: 2026-12-01T13:09:03.502Z
+    version: 1
+application.applicationfunction.changeset-verify-interpret:
+  id: 293ed6ef-1ec9-4f1f-bf99-8c4e92799460
+  path: application.applicationfunction.changeset-verify-interpret
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changesetVerifyInterpret
+  description: "The interpret block of a changeset_verify output: the agent judges whether the build matches the plan, what matched, probable, missing, divergent and unverifiable each are and how sure, and how to start. There is no one-word verdict (#1565, #1579)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-interpret.ts
+        symbol: changesetVerifyInterpret
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+application.applicationfunction.code-evidence-interpret:
+  id: cb8bccc0-b17e-4d34-a26b-4b48d97f9bde
+  path: application.applicationfunction.code-evidence-interpret
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: codeEvidenceInterpret
+  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-interpret.ts
+        symbol: codeEvidenceInterpret
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+application.applicationfunction.codebase-verify-interpret:
+  id: 0ce1c7ee-20bd-4b49-921f-415af4c4b034
+  path: application.applicationfunction.codebase-verify-interpret
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: codebaseVerifyInterpret
+  description: "The interpret block of a codebase_verify output: each difference between the code and the model is a place to read, suggested_to_check is never a gap or drift, and what the analyzer cannot see is listed for the agent."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-interpret.ts
+        symbol: codebaseVerifyInterpret
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+application.applicationfunction.verify-against-code:
+  id: 98389abf-ffc9-4e87-a784-e502185113f7
+  path: application.applicationfunction.verify-against-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verifyAgainstCode
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path, and reports the evidence with its interpret block."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: verifyAgainstCode
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+application.applicationfunction.confidence-of:
+  id: dc70bef0-431d-4071-ab27-b4374113a4b8
+  path: application.applicationfunction.confidence-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: confidenceOf
+  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, an already-applied plan, matches resting on hand-edited as-built elements, unverifiable and probable counts. Never a pass or fail."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: confidenceOf
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+application.applicationfunction.header-of:
+  id: 38da0406-0aee-4b6a-98fd-3c89c13224f8
+  path: application.applicationfunction.header-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: headerOf
+  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: headerOf
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.next-page-sentence:
+  id: 658f5d75-dba8-45da-8326-fe529bc089a3
+  path: application.applicationfunction.next-page-sentence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nextPageSentence
+  description: The sentence that names the call for the next page of a verify report's lists, or says it is the last page.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: nextPageSentence
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.moved-candidates-for:
+  id: 756b6e34-a653-4e42-b73e-4f55ecb183f1
+  path: application.applicationfunction.moved-candidates-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: movedCandidatesFor
+  description: "Built elements of a missing planned element's layer and type that name a symbol it names in another file (#1531): evidence the code moved, never a match."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: movedCandidatesFor
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.moved-candidate-text:
+  id: 0be17c27-ab76-4547-a4b8-634671c51017
+  path: application.applicationfunction.moved-candidate-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: movedCandidateText
+  description: "A moved candidate as one line: the same symbol and type, moved from one file to another."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: movedCandidateText
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.apply-call-paths:
+  id: be2ae1aa-040e-4a14-935b-a0f3ed6932a7
+  path: application.applicationfunction.apply-call-paths
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyCallPaths
+  description: Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. Evidence only; the agent reads the path.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: applyCallPaths
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.add-accepted-gaps-check:
+  id: d21ac231-8be5-4dd1-9428-c9ac45147fb5
+  path: application.applicationfunction.add-accepted-gaps-check
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: addAcceptedGapsCheck
+  description: Reports the plan's accepted gaps the build contradicts as evidence in acceptedGaps and a note; a gap inherited from the base that an older relationship contradicts is a note only.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: addAcceptedGapsCheck
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.verify-layer:
+  id: effe9c45-1c94-4b02-a0c5-ee60a8d02941
+  path: application.applicationfunction.verify-layer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verifyLayer
+  description: Compares one layer's elements (data-store, technology or testing) with what the analyzer found in the code, into matched, in_graph_only, in_model_only and suggested_to_check lists with a status; what the analyzer cannot see is listed as not checked, never as drift.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/layer-verify.ts
+        symbol: verifyLayer
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.names-label-default:
+  id: 0e377bc9-bb6f-4fc8-ad4f-15be480dca1d
+  path: application.applicationfunction.names-label-default
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: namesLabelDefault
+  description: "Whether a project rule asks for label-default suggestions on purpose (it names the rule or the low band): a label's default type is the coarsest suggestion and is taken by name, not in a sweep (#1581)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/project-rules.ts
+        symbol: namesLabelDefault
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.label-default-suggestion:
+  id: ece867b9-2287-4938-9fbc-fcc61d9d0b62
+  path: application.applicationfunction.label-default-suggestion
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: labelDefaultSuggestion
+  description: The low-confidence suggestion a card with no Tier 0 or node-mapping outcome carries from its CBM label's default type; the agent takes it on purpose as its own decision.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: labelDefaultSuggestion
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.suggestion-for:
+  id: ef6a0a65-50d6-4fc2-9109-cf2fac831661
+  path: application.applicationfunction.suggestion-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suggestionFor
+  description: "What a symbol suggests: its Tier 0 or node-mapping outcome, else its label's default type, else nothing."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: suggestionFor
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.outcome-of-accepted:
+  id: 1ec478a9-4e96-49ba-81ea-5aeb387918de
+  path: application.applicationfunction.outcome-of-accepted
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: outcomeOfAccepted
+  description: "The outcome the agent's decision to take a suggestion makes: the suggestion's type, or none. Not for a narrowing."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: outcomeOfAccepted
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.source-of:
+  id: 29103681-a5f3-4b80-978c-e5ac54b19631
+  path: application.applicationfunction.source-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sourceOf
+  description: "The source of a suggestion read from its rule name's prefix: node-mapping, tier1, label-default, else tier0."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: sourceOf
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.format-layers-markdown:
+  id: b11be0b4-4be2-41f6-9c1e-81c70ad68bea
+  path: application.applicationfunction.format-layers-markdown
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: formatLayersMarkdown
+  description: Formats the per-layer verify checks beyond the API layer, the API layer's parse gaps and the layers whose check failed, as markdown.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/export/verify-formatters.ts
+        symbol: formatLayersMarkdown
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.format-layers-text:
+  id: 30e3c300-25a7-4664-9cd1-fbfdbf547c91
+  path: application.applicationfunction.format-layers-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: formatLayersText
+  description: Formats the per-layer verify checks beyond the API layer's buckets, and every layer's not-indexed elements, as text.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/export/verify-formatters.ts
+        symbol: formatLayersText
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.interpret-block:
+  id: 70d8f6d2-6a84-4688-b94a-2793c47f44db
+  path: application.applicationfunction.interpret-block
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: interpretBlock
+  description: "The block that opens a codebase_extract answer (#1492): every card carries evidence and where a rule, the node mapping or Tier 1 has one a suggestion, nothing is staged until the agent decides; counts are over every card of the run."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: interpretBlock
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.undecided-section:
+  id: f28306df-6edc-4210-8522-72587d283edf
+  path: application.applicationfunction.undecided-section
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: undecidedSection
+  description: "The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the size limit, and how to read on."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: undecidedSection
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
+    version: 1
+application.applicationfunction.kebab-case:
+  id: 81dcbef8-32a2-46e8-aa92-a1690a2f05fc
+  path: application.applicationfunction.kebab-case
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: kebabCase
+  description: Kebab-cases a name under switchable rules (digit break, camel dot break, acronym break, brand words), so the ids an earlier release derived can still be derived; toKebabCase applies today's rules. 0.11.0 keeps SQLite and iOS whole (#1518).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: kebabCase
+  metadata:
+    created_at: 2026-12-01T21:03:01.112Z
+    updated_at: 2026-12-01T21:03:01.112Z
     version: 1

@@ -166,10 +166,10 @@ product.workflowstep.plan-a-change-agent-opens-a-changeset:
   type: workflowstep
   layer_id: product
   name: "Plan a change: Agent opens a changeset"
-  description: Confirms the change's name and intent
+  description: "Opens a changeset for the change without asking, naming it from what was asked and keeping it accurate (a changeset is a communication tool, not a gate, #1449)"
   attributes:
     sequence: 2
-    action: Confirms the change's name and intent
+    action: "Opens a changeset for the change without asking, naming it from what was asked and keeping it accurate (a changeset is a communication tool, not a gate, #1449)"
     outcome: A staged changeset that records the intent
   metadata:
     created_at: 2026-11-09T22:04:42.967Z
@@ -424,10 +424,10 @@ product.workflowstep.verify-a-build-against-its-plan-compare-the-plan-with-the-b
   type: workflowstep
   layer_id: product
   name: "Verify a build against its plan: Compare the plan with the build"
-  description: Reads the verdict
+  description: Reads the evidence
   attributes:
     sequence: 2
-    action: Reads the verdict
+    action: "Reads the evidence: the lists, counts, confidence and notes (no one-word verdict)"
     outcome: Matched, missing, unplanned and divergent elements
   metadata:
     created_at: 2026-11-09T22:04:49.536Z

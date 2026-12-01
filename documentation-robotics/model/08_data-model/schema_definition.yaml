@@ -995,32 +995,6 @@ data-model.schemadefinition.match-kind:
     created_at: 2026-11-20T15:07:04.583Z
     updated_at: 2026-11-20T15:07:04.583Z
     version: 1
-data-model.schemadefinition.verdict:
-  id: dad918f3-7aaf-4e4f-b9e0-6de70afd1468
-  path: data-model.schemadefinition.verdict
-  spec_node_id: data-model.schemadefinition
-  type: schemadefinition
-  layer_id: data-model
-  name: Verdict
-  attributes:
-    title: Verdict
-    type: string
-    enum:
-      - match
-      - probable-match
-      - diverges
-      - incomplete
-      - unverifiable
-      - empty-plan
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/changeset-verify.ts
-        symbol: Verdict
-  metadata:
-    created_at: 2026-11-20T15:07:04.583Z
-    updated_at: 2026-11-20T15:07:04.583Z
-    version: 1
 data-model.schemadefinition.verify-section:
   id: 442af9f9-633f-4821-be46-0ce535405cf7
   path: data-model.schemadefinition.verify-section
@@ -1757,4 +1731,33 @@ data-model.schemadefinition.weak-call-reason:
   metadata:
     created_at: 2026-11-26T18:49:51.720Z
     updated_at: 2026-11-26T18:49:51.720Z
+    version: 1
+data-model.schemadefinition.suggestion-source:
+  id: b7d27343-6603-42c7-8a5d-862341000fb3
+  path: data-model.schemadefinition.suggestion-source
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: SuggestionSource
+  description: "What a suggestion was made from: Tier 0 rule, node mapping, Tier 1, a label's default type, route recognition, edge mapping, inference or evidence."
+  attributes:
+    title: SuggestionSource
+    type: string
+    enum:
+      - tier0
+      - node-mapping
+      - tier1
+      - label-default
+      - route
+      - edge-mapping
+      - inferred
+      - evidence
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: SuggestionSource
+  metadata:
+    created_at: 2026-12-01T21:03:01.111Z
+    updated_at: 2026-12-01T21:03:01.111Z
     version: 1
