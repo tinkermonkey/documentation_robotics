@@ -1,7 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-01T12:48:12.303Z
-# Last updated: 2026-12-01T13:09:54.453Z
+# Last updated: 2026-12-01T17:46:24.032Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -74969,4 +74968,9 @@
   target: application.applicationfunction.nearest-predicate
   predicate: depends-on
   layer: application
+  category: structural
+- source: product.feature.c4-taxonomy-bundle
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
   category: structural

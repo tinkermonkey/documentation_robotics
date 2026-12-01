@@ -852,3 +852,23 @@ product.feature.commit-preview:
     created_at: 2026-11-28T15:15:13.398Z
     updated_at: 2026-11-28T15:15:13.398Z
     version: 1
+product.feature.c4-taxonomy-bundle:
+  id: 4537d61e-a38f-4c2d-a2ea-563b2e0d2d89
+  path: product.feature.c4-taxonomy-bundle
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: C4 taxonomy bundle
+  description: The C4 model's vocabulary (person, software system, external system, container, component, their technology and shape, and the uses relation) as a Context Studio bundle in spec/taxonomies/, the target taxonomy a C4 mapping of the DR spec points at.
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: Import with local-server/scripts/import_bundle.py in Context Studio. The mapping from the DR spec lives with the spec taxonomy, not here.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: spec/taxonomies/c4.bundle.json
+  metadata:
+    created_at: 2026-12-01T17:41:55.729Z
+    updated_at: 2026-12-01T17:41:55.729Z
+    version: 1
