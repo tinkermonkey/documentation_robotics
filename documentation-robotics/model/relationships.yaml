@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-11-29T11:24:12.407Z
+# Last updated: 2026-12-01T12:48:12.303Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -74949,6 +74949,17 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: application.applicationfunction.needs-attributes-card
+  target: application.applicationfunction.suggest-attributes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: testing.testcasesketch.suggest-attributes-for-technology-systemsoftware
+  target: application.applicationfunction.suggest-attributes
   predicate: tests
   layer: testing
   targetLayer: application

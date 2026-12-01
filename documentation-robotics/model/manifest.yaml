@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.9.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-11-29T11:24:12.599Z
+updated: 2026-12-01T12:48:14.102Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1737
+      applicationfunction: 1738
       applicationinterface: 4
       applicationservice: 117
       dataobject: 13
@@ -119,7 +119,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2687
+      testcasesketch: 2688
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -308,6 +308,9 @@ changeset_history:
     action: committed
   - name: cli010-s1-rerun-budget
     committed_at: 2026-11-29T11:24:12.593Z
+    action: committed
+  - name: suggest-software-type-1179
+    committed_at: 2026-12-01T12:48:12.622Z
     action: committed
 reconciled:
   changeset: extract-723c609..5b32f88
