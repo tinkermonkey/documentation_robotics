@@ -351,8 +351,8 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     expect(report.sourceReferences.next).toContain("each with the build's files that may hold its code as candidates");
     // Missing, and the files it was looked for in were not all read: the verdict says so.
     expect(report.elements.missing.map((m: any) => m.planned)).toEqual(["application.applicationfunction.revoke-token"]);
-    expect(report.verdictText).toContain("Not every file of the build was searched for the missing elements");
-    expect(report.verdictText).toContain(`the first ${BUILD_FILE_LIMIT}`);
+    expect(report.notes.join(" ")).toContain("Not every file of the build was searched for the missing elements");
+    expect(report.notes.join(" ")).toContain(`the first ${BUILD_FILE_LIMIT}`);
     // The compact report carries it on the element's line.
     const compact = ok(await changesetVerifyHandler({ changeset: "add-token", against: { changeset: "add-token-as-built" }, rootPath }));
     expect(compact.sourceReferences.unreferenced).toContain(
@@ -528,10 +528,10 @@ describe("changeset_verify and the source references extraction found (#1096)", 
       "application.applicationcomponent.audit-log",
       "application.applicationservice.merge-set",
     ]);
-    expect(report.verdict).toBe("incomplete");
+    expect(report).not.toHaveProperty("verdict");
     expect(report.summary.elements).toMatchObject({ unverifiable: 1, missing: 2 });
     // The verdict names the element that rests on text alone, and counts it as missing unless registered.
-    expect(report.verdictText).toContain('1 planned element is missing unless the code registers it by name (application.applicationservice.diff-set: "diff_set" at src/server.ts:2)');
+    expect(report.notes.join(" ")).toContain('1 planned element is missing unless the code registers it by name (application.applicationservice.diff-set: "diff_set" at src/server.ts:2)');
     expect(report.summary.elements.missingUnlessRegisteredByName).toBe(1);
   }, 120_000);
 
@@ -629,11 +629,11 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     clearModelCache();
 
     const report = ok(await changesetVerifyHandler({ changeset: "reword", against: { changeset: "reword-as-built" }, rootPath }));
-    expect(report.verdict).toBe("unverifiable");
-    expect(report.verdictText).toContain("Not checked: the plan changes only descriptions");
+    expect(report).not.toHaveProperty("verdict");
+    expect(report.notes.join(" ")).toContain("Not checked: the plan changes only descriptions");
     expect(report.descriptionOnly.counts).toMatchObject({ filesChanged: 1, filesUnchanged: 1, symbolsFound: 1, symbolsNotFound: 1 });
     expect(report.descriptionOnly.attention.join("\n")).toContain("stale-fn");
-    expect(report.verdictText).toContain("stale-fn");
+    expect(report.notes.join(" ")).toContain("stale-fn");
   }, 120_000);
 
   it("never gives a clean match that rests on a by-name element (#1226 review)", async () => {
@@ -675,12 +675,10 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     const report = ok(await changesetVerifyHandler({ changeset: "add-tool", against: { changeset: "add-tool-as-built" }, rootPath }));
     // Everything extraction can see was found, and nothing is missing: still not a clean match.
     expect(report.summary.elements).toMatchObject({ matched: 1, missing: 0, unverifiable: 1 });
-    expect(report.verdict).toBe("probable-match");
+    expect(report).not.toHaveProperty("verdict");
     // The headline is never "missing: 0" alone: it leads with what is missing unless registered by name.
     expect(report.summary.elements.missingUnlessRegisteredByName).toBe(1);
-    expect(report.verdictText).toMatch(/^1 planned element is missing unless the code registers it by name/);
-    expect(report.verdictText).toContain("Apart from that, ");
-    expect(report.verdictText).not.toMatch(/^The build matches/);
+    expect(report.notes.join(" ")).toMatch(/1 planned element is missing unless the code registers it by name/);
   }, 120_000);
 
   it("reproduces the bug: a plan landed without them is offered again by the next extract", async () => {

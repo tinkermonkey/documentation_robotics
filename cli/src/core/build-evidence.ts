@@ -12,7 +12,7 @@
  *   be registered that way; verify reports them as unverifiable ("may be registered by name"),
  *   with the file, line and string, so the agent checks one place once instead of treating
  *   "missing" as a false report on every run (#1226). The evidence is textual, so a clean match
- *   never rests on it: the verdict names these elements;
+ *   never rests on it: a note names these elements;
  * - an intent-layer element (a feature, a requirement) that the build has code for. Extraction
  *   never reads intent, so no as-built match exists to copy a source reference from.
  *   `sourceCandidates` ranks the build's files by how they name the element, for the agent to

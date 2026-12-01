@@ -13,7 +13,6 @@ import {
   confidenceOf,
   movedCandidateText,
   TESTS_LINKS_TO_CHECK_NOTE,
-  VERDICT_DEPRECATED_NOTE,
   verifyChangesetInModel,
   type VerifyReport,
 } from "../core/changeset-verify.js";
@@ -123,7 +122,7 @@ export async function changesetVerifyCommand(
       // The MCP tool's full report carries these beside the evidence; so does this one.
       console.log(
         JSON.stringify(
-          { ...report, confidence: confidenceOf(report), verdictDeprecated: VERDICT_DEPRECATED_NOTE, interpret: changesetVerifyInterpret(report) },
+          { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) },
           null,
           2
         )
@@ -169,20 +168,9 @@ const value = (v: unknown) => (v === undefined || v === null ? "(none)" : JSON.s
 /** Human-readable rendering of a verify report. */
 export function formatVerifyReport(report: VerifyReport): string {
   const lines: string[] = [];
-  const verdictColor =
-    report.verdict === "match"
-      ? ansis.green
-      : report.verdict === "probable-match"
-        ? ansis.cyan
-        : report.verdict === "diverges"
-          ? ansis.yellow
-          : report.verdict === "incomplete"
-            ? ansis.red
-            : ansis.dim;
   const unverifiable = (n: number) => (n > 0 ? `, ${n} unverifiable` : "");
 
   lines.push(ansis.bold(`Verify: ${report.planned.label}  vs  ${report.against.label}`));
-  lines.push(verdictColor(`${report.verdict}: ${report.verdictText} (deprecated: read the evidence below)`));
   const confidence = confidenceOf(report);
   lines.push(ansis.dim(`Confidence: ${confidence.level}${confidence.because.length ? ` (${confidence.because.join("; ")})` : ""}`));
   const e = report.summary.elements;

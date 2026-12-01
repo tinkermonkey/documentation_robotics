@@ -394,12 +394,6 @@ export interface PlanOptions {
    * decision is neither staged nor carded; one that has an element is matched as usual.
    */
   notElements?: ReadonlySet<string>;
-  /**
-   * Read-only comparison (codebase_verify): plan what Tier 0 and the node mapping suggest as if
-   * decided, to compare with the model. Never staged. Without it only the agent's decisions are
-   * planned and the rest are cards that carry a suggestion (#1492).
-   */
-  suggestionsAsDecisions?: boolean;
 }
 
 /**
@@ -1048,7 +1042,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const { card } = s;
     // Only the agent's decision (a project rule, a decide item, an accepted Tier 1 answer) is planned as one;
     // any other outcome is a suggestion (#1492).
-    const tier0 = (options.suggestionsAsDecisions && s.tier0?.kind !== "narrow") || isAgentDecision(s.tier0) ? s.tier0 : null;
+    const tier0 = isAgentDecision(s.tier0) ? s.tier0 : null;
     const suggestion = tier0 ? null : suggestionFor(s);
     const file = card.file_path;
     const symbol = sourceSymbolOf(s);
@@ -1092,7 +1086,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       matched.add(match.id);
       plan.elementOf.set(s.qualifiedName, match.id);
       // What the code says about an element the model has is staged only when the agent decided the symbol;
-      // otherwise it is a suggested update (#1492). Verify reads suggestions as decisions.
+      // otherwise it is a suggested update (#1492).
       const staged = !!tier0 || !!s.acceptedUpdate;
       // The agent's rule that decided it, so the run reports what it covered.
       const decidedBy = isProjectRule(tier0?.rule) ? tier0!.rule : s.acceptedUpdate;

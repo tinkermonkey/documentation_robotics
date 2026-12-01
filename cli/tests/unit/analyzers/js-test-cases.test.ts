@@ -408,6 +408,11 @@ function hasTriple(id: string): boolean {
 
 const EMPTY_MODEL = { elements: new Map(), getRelationship: () => undefined } as any;
 
+/** The agent's own decision for every Tier 0 outcome (a kept project rule): planElements stages only decisions, never suggestions (#1579). */
+function asDecisions<T extends { symbols: Array<{ tier0?: { rule: string } | null }> }>(extraction: T): T {
+  return { ...extraction, symbols: extraction.symbols.map((s) => (s.tier0 ? { ...s, tier0: { ...s.tier0, rule: `project:${s.tier0.rule}` } } : s)) };
+}
+
 describe("test cases through extraction and the plan", () => {
   it("stages each case as an automated test case sketch with its source, and counts the cards", async () => {
     const { graph } = fixtureGraph();
@@ -416,7 +421,7 @@ describe("test cases through extraction and the plan", () => {
     expect(extraction.summary).toMatchObject({ cards: 13, decided: 9, rejected: 4 });
     expect(extraction.testCases).toMatchObject({ cases: 9, suites: 4 });
     expect(extraction.testFiles).toEqual([TEST_FILE]);
-    const plan = planElements(extraction, EMPTY_MODEL, { suggestionsAsDecisions: true, fileExists: () => true });
+    const plan = planElements(asDecisions(extraction), EMPTY_MODEL, { fileExists: () => true });
     const add = plan.adds.find((a) => a.name === "ModelLoader > when the cache is warm > reuses the cache")!;
     expect(add).toMatchObject({
       id: "testing.testcasesketch.model-loader-when-the-cache-is-warm-reuses-the-cache",
@@ -424,7 +429,7 @@ describe("test cases through extraction and the plan", () => {
       type: "testcasesketch",
       attributes: { status: "automated" },
       sourceReference: { provenance: "extracted", locations: [{ file: TEST_FILE, symbol: "ModelLoader > when the cache is warm > reuses the cache" }] },
-      rule: TEST_CASE_RULE,
+      rule: `project:${TEST_CASE_RULE}`,
     });
     expect(plan.adds.filter((a) => a.layer === "testing")).toHaveLength(9);
     expect(plan.rejected).toBe(4);
@@ -527,7 +532,7 @@ describe("test cases through extraction and the plan", () => {
       ]),
       getRelationship: () => undefined,
     } as any;
-    const plan = planElements(extraction, existing, { suggestionsAsDecisions: true, fileExists: () => true, fileText: () => FIXTURE });
+    const plan = planElements(asDecisions(extraction), existing, { fileExists: () => true, fileText: () => FIXTURE });
     expect(plan.candidateDeletes.map((d) => [d.id, d.evidence])).toEqual([["testing.testcasesketch.gone", "symbol-missing"]]);
   });
 
@@ -538,7 +543,7 @@ describe("test cases through extraction and the plan", () => {
     writeFileSync(join(root, TEST_FILE), `describe("export", () => {\n  it("${long("first")}", () => {});\n  it("${long("second")}", () => {});\n});\n`);
     const { graph } = fixtureGraph();
     const extraction = await collectExtraction(graph, CONFIG, "cbm", { sourceRoot: root });
-    const adds = planElements(extraction, EMPTY_MODEL, { suggestionsAsDecisions: true, fileExists: () => true }).adds.filter((a) => a.layer === "testing");
+    const adds = planElements(asDecisions(extraction), EMPTY_MODEL, { fileExists: () => true }).adds.filter((a) => a.layer === "testing");
     expect(adds).toHaveLength(2);
     for (const [i, end] of ["first", "second"].entries()) {
       const a = adds[i];
@@ -561,15 +566,15 @@ describe("test cases through extraction and the plan", () => {
     const extraction = await collectExtraction(graph, CONFIG, "cbm", { sourceRoot: fixtureRoot() });
     // Lines 25-28 hold "loads every layer": the range changed only those.
     const changes = { base: "abc", changed: new Set([TEST_FILE]), deleted: new Map(), hunks: new Map([[TEST_FILE, [[26, 26]] as Array<[number, number]>]]) } as any;
-    const plan = planElements(extraction, EMPTY_MODEL, { suggestionsAsDecisions: true, fileExists: () => true, changes });
+    const plan = planElements(asDecisions(extraction), EMPTY_MODEL, { fileExists: () => true, changes });
     expect(plan.adds.filter((a) => a.layer === "testing").map((a) => a.name)).toEqual(["ModelLoader > loads every layer"]);
     expect(plan.tally.untouched).toBe(8);
     // A file the range added is all new: every case is staged.
     const added = { ...changes, hunks: new Map([[TEST_FILE, "all"]]) };
-    expect(planElements(extraction, EMPTY_MODEL, { suggestionsAsDecisions: true, fileExists: () => true, changes: added }).adds.filter((a) => a.layer === "testing")).toHaveLength(9);
+    expect(planElements(asDecisions(extraction), EMPTY_MODEL, { fileExists: () => true, changes: added }).adds.filter((a) => a.layer === "testing")).toHaveLength(9);
     // Without the changed lines, every case of a changed file is the range's.
     const noLines = { ...changes, hunks: undefined };
-    expect(planElements(extraction, EMPTY_MODEL, { suggestionsAsDecisions: true, fileExists: () => true, changes: noLines }).adds.filter((a) => a.layer === "testing")).toHaveLength(9);
+    expect(planElements(asDecisions(extraction), EMPTY_MODEL, { fileExists: () => true, changes: noLines }).adds.filter((a) => a.layer === "testing")).toHaveLength(9);
   });
 
   it("reports a planned sketch a test is likely the build of instead of staging a duplicate (#1255)", async () => {
@@ -595,7 +600,7 @@ describe("test cases through extraction and the plan", () => {
       ]),
       getRelationship: () => undefined,
     } as any;
-    const plan = planElements(extraction, existing, { suggestionsAsDecisions: true, fileExists: () => true });
+    const plan = planElements(asDecisions(extraction), existing, { fileExists: () => true });
     expect(plan.adds.find((a) => a.name === "ModelLoader > when the cache is warm > reuses the cache")).toBeUndefined();
     const card = plan.undecided.find((c) => c.symbol === "ModelLoader > when the cache is warm > reuses the cache")!;
     expect(card).toMatchObject({ kind: "ambiguous", candidates: ["testing.testcasesketch"] });

@@ -1,5 +1,5 @@
 /**
- * Unit tests for what changeset_verify says it did not check: a subset's own verdict (#1346), a plan
+ * Unit tests for what changeset_verify says it did not check: a subset's own counts (#1346), a plan
  * applied before its build (#1307) and a plan that changes only descriptions (#1383).
  */
 
@@ -9,6 +9,7 @@ import { Changeset } from "../../../src/core/changeset.js";
 import {
   checkDescriptionOnlyPlan,
   compactVerifyReport,
+  confidenceOf,
   isDescriptionOnlyPlan,
   narrowVerifyReport,
   verifyChangeset,
@@ -43,7 +44,7 @@ function changesetSide(elements: BuiltElement[], rels: BuiltSide["relationships"
   };
 }
 
-describe("a subset's verdict (#1346)", () => {
+describe("a subset's counts (#1346)", () => {
   // Three slices: the api slice is built, the data-model slice is not.
   const plan: Plan = {
     label: "plan",
@@ -54,24 +55,24 @@ describe("a subset's verdict (#1346)", () => {
   const side = changesetSide([built("api.operation.a", { change: "added" }), built("api.operation.b", { change: "added" })]);
   const report = verifyChangeset(plan, side);
 
-  it("the whole plan is incomplete", () => {
-    expect(report.verdict).toBe("incomplete");
+  it("the whole plan has two elements missing, and no verdict (#1579)", () => {
+    expect(report).not.toHaveProperty("verdict");
+    expect(report).not.toHaveProperty("verdictText");
     expect(report.summary.elements.missing).toBe(2);
   });
 
-  it("with ids, the verdict and counts cover the subset and the whole plan's sit beside them", () => {
+  it("with ids, the counts cover the subset and the whole plan's sit beside them", () => {
     const narrowed = narrowVerifyReport(report, { ids: ["api.operation.a", "api.operation.b"] });
-    expect(narrowed.verdict).toBe("match");
+    expect(narrowed).not.toHaveProperty("verdict");
     expect(narrowed.summary.elements).toMatchObject({ planned: 2, matched: 2, missing: 0 });
-    expect(narrowed.verdictText).toContain("For the 2 ids given");
+    expect(narrowed.notes[0]).toContain("For the 2 ids given");
     expect(narrowed.subset?.planned.elements).toBe(2);
-    expect(narrowed.wholePlan?.verdict).toBe("incomplete");
+    expect(narrowed.wholePlan).not.toHaveProperty("verdict");
     expect(narrowed.wholePlan?.summary.elements.missing).toBe(2);
   });
 
-  it("with layers, a slice that is not built reads as incomplete", () => {
+  it("with layers, a slice that is not built counts its elements as missing", () => {
     const narrowed = narrowVerifyReport(report, { layers: ["data-model"] });
-    expect(narrowed.verdict).toBe("incomplete");
     expect(narrowed.summary.elements).toMatchObject({ planned: 2, missing: 2 });
   });
 
@@ -82,40 +83,39 @@ describe("a subset's verdict (#1346)", () => {
 
   it("ids that name nothing planned say so, not that the plan is empty", () => {
     const narrowed = narrowVerifyReport(report, { ids: ["api.operation.nope"] });
-    expect(narrowed.verdict).toBe("empty-plan");
-    expect(narrowed.verdictText).toContain("No planned change touches");
-    expect(narrowed.verdictText).toContain("wholePlan");
+    expect(narrowed.summary.elements.planned).toBe(0);
+    expect(narrowed.notes.join(" ")).toContain("No planned change touches");
+    expect(narrowed.notes.join(" ")).toContain("wholePlan");
   });
 
-  it("a slice never reads cleaner than a downgrade the whole plan got after the comparison (review)", () => {
+  it("a slice carries the whole plan's notes, which may concern its items (review)", () => {
     const clean = verifyChangeset({ ...plan, elements: [planned("api.operation.a")] }, changesetSide([built("api.operation.a", { change: "added" })]));
-    expect(clean.verdict).toBe("match");
-    // verifyChangesetInModel lowers the verdict for items the lists don't show (e.g. an element the agent staged).
-    const lowered = { ...clean, verdict: "probable-match" as const };
-    const narrowed = narrowVerifyReport(lowered, { ids: ["api.operation.a"] });
-    expect(narrowed.verdict).toBe("probable-match");
-    expect(narrowed.verdictText).toContain("lowered after the comparison");
-    // A report that is a plain match stays a match in its slice.
-    expect(narrowVerifyReport(clean, { ids: ["api.operation.a"] }).verdict).toBe("match");
+    // verifyChangesetInModel adds notes for items the lists don't show (e.g. an element the agent staged).
+    const noted = { ...clean, notes: ["1 of the matches rests on elements extraction didn't stage (builtByAgent): confirm them in the code."] };
+    const narrowed = narrowVerifyReport(noted, { ids: ["api.operation.a"] });
+    expect(narrowed.notes).toContain(noted.notes[0]);
+    expect(narrowed.notes.join(" ")).toContain("The whole plan's notes (notes) may concern items in this slice.");
+    // A report with no notes has no such pointer in its slice.
+    expect(narrowVerifyReport(clean, { ids: ["api.operation.a"] }).notes.join(" ")).not.toContain("may concern items in this slice");
   });
 
   it("ids that match only unplanned changes say so, not that the plan is empty (review)", () => {
     const extra = changesetSide([built("api.operation.a", { change: "added" }), built("api.operation.z", { change: "added" })]);
     const rep = verifyChangeset({ ...plan, elements: [planned("api.operation.a")] }, extra);
     const narrowed = narrowVerifyReport(rep, { ids: ["api.operation.z"] });
-    expect(narrowed.verdictText).toContain("1 unplanned element change(s)");
+    expect(narrowed.notes.join(" ")).toContain("1 unplanned element change(s)");
   });
 
   it("both entry points narrow: the compact report and sections", () => {
     const compact = compactVerifyReport(report, { ids: ["api.operation.a"] }) as CompactVerifyReport;
-    expect(compact.verdict).toBe("match");
-    expect(compact.wholePlan?.verdict).toBe("incomplete");
+    expect(compact.summary.elements.missing).toBe(0);
+    expect(compact.wholePlan?.summary.elements.missing).toBe(2);
     const sections = compactVerifyReport(report, { sections: ["missing"], layers: ["api"] }) as VerifySectionsReport;
-    expect(sections.verdict).toBe("match");
+    expect(sections.summary.elements.missing).toBe(0);
     expect(sections.wholePlan?.summary.elements.planned).toBe(4);
     const whole = compactVerifyReport(report, {}) as CompactVerifyReport;
     expect(whole.subset).toBeUndefined();
-    expect(whole.verdict).toBe("incomplete");
+    expect(whole.summary.elements.missing).toBe(2);
   });
 });
 
@@ -128,7 +128,7 @@ describe("a plan applied before its build (#1307)", () => {
   };
   const base = [built("application.applicationservice.exporter"), built("product.feature.export")];
 
-  it("does not match a planned add with itself in the base: it is unverifiable, and the verdict says why", () => {
+  it("does not match a planned add with itself in the base: it is unverifiable, and a note says why", () => {
     const side = changesetSide(base, [{ source: "application.applicationservice.exporter", predicate: "serves", target: "product.feature.export" }]);
     const report = verifyChangeset(plan, side);
     expect(report.elements.matched).toHaveLength(0);
@@ -136,7 +136,8 @@ describe("a plan applied before its build (#1307)", () => {
     expect(report.elements.unverifiable[0].reason).toContain("already in the base model");
     expect(report.relationships.matched).toHaveLength(0);
     expect(report.relationships.unverifiable[0].reason).toContain("already in the base model");
-    expect(report.verdict).toBe("unverifiable");
+    expect(report.summary.elements).toMatchObject({ matched: 0, missing: 0, unverifiable: 1 });
+    expect(confidenceOf(report).because.join(" ")).toContain("alreadyInBase");
     expect(report.alreadyInBase).toEqual({ elements: 1, relationships: 1, planCommitted: false });
   });
 

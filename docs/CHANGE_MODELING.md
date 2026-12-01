@@ -830,7 +830,7 @@ The agent reads the path and decides whether it is the relationship the plan mea
 
 A plan that has already landed has no as-built changeset to compare with: extraction stages only what
 differs from the model, and the plan's elements are in the model now. `changeset_verify` with
-`against: {code: true}` reads the plan against the code graph instead and returns evidence, not a verdict:
+`against: {code: true}` reads the plan against the code graph instead and returns evidence, not a ruling:
 per planned element, whether its symbol is in the code (in its file, or by name in other files, which it may
 have moved to), and per link, whether the code calls from one end's symbol to the other's, directly or
 through other symbols (with the path). A link that is not about calls can read "no path" and be right.
@@ -1094,39 +1094,38 @@ writes itself proves little: a copy of the plan matches by definition.
 - A planned update is missing only when the build left its fields as they were before the plan; a
   field the build changed to something else is a divergence, with both values.
 - The report lists matched, missing, unverifiable, unplanned, divergent (with the differing fields,
-  both values, `null` where a side has none) and planned deletions that still exist, with a verdict:
-  `match`, `probable-match`, `diverges`, `incomplete`, `unverifiable` (nothing in the plan can be
-  checked) or `empty-plan`. `summary.matched` counts divergent matches too; `divergent` is the subset.
-- **The verdict is deprecated; the evidence and `confidence` are what to read.** The report also
+  both values, `null` where a side has none) and planned deletions that still exist, with counts in
+  `summary`. `summary.matched` counts divergent matches too; `divergent` is the subset.
+- **There is no one-word verdict; the evidence and `confidence` are what to read.** The report
   carries `confidence` (`high`, `medium` or `low`, with `because` naming what keeps it from high:
-  probable matches, items extraction can't see, items listed for the agent to check, a warning) and
-  `verdictDeprecated`. `verdict` and `verdictText` stay for now and will be removed: one word can't
-  say what the lists say, and the agent is the judge.
+  probable matches, items extraction can't see, items listed for the agent to check, a warning), and `notes` say
+  what the lists leave out. The `verdict` and `verdictText` fields were removed in CLI 0.11.0: one word
+  can't say what the lists say, and the agent is the judge.
 - **Compact by default over MCP.** An as-built changeset carries the branch's test cases, so the
   full report grows with the test suite: a 79-element plan against a bootstrap as-built changeset
-  is 159 KB. `changeset_verify` returns the compact report (`compactVerifyReport`): the verdict and
-  counts; missing, divergent and probable matches one line each; unverifiable items one line per
+  is 159 KB. `changeset_verify` returns the compact report (`compactVerifyReport`): the counts and
+  `confidence`; missing, divergent and probable matches one line each; unverifiable items one line per
   reason; unplanned changes counted per `layer.type` (relationships per type pair); the warning;
   extraction's as-built share in counts; and `sourceReferences`. Every list is a page: `limit` lines
   (default 30) from `offset`, with every list's true length in `page.totals`, the next offset in
-  `page.nextOffset` (absent on the last page), and `more` naming the call for the next page. The verdict
-  and the summary counts are always over everything, unless `layers` or `ids` narrow them. `sections: [...]` returns only the named
+  `page.nextOffset` (absent on the last page), and `more` naming the call for the next page. The summary
+  counts are always over everything, unless `layers` or `ids` narrow them. `sections: [...]` returns only the named
   sections, each item in full, paged the same way (default 50 items per list); `detail: "full"` returns the whole report. `dr changeset verify --json` prints
   the whole report.
-- **A slice reads as itself.** With `ids` or `layers`, the verdict, its text and the counts are
+- **A slice reads as itself.** With `ids` or `layers`, the counts are
   computed over the items they keep (an element by its id or layer, a relationship by either end), so
   a slice of a big plan is complete when its own elements are. `wholePlan` holds the whole plan's
-  verdict and counts beside them, and `subset` says what the numbers cover. Ids that name no
+  counts beside them, and `subset` says what the numbers cover. Ids that name no
   planned change say so, not "the plan is empty".
 - **A plan applied before its build.** A planned add already in the base, unchanged by the as-built
   changeset, would match itself. It is matched among the as-built changeset's new elements instead
   (by source symbol, name or file); when none names it, it is unverifiable with the reason, and so
   is a planned relationship already in the base. A committed plan, or any such element
-  (`alreadyInBase`), is said first in `verdictText`, and the verdict is never a clean `match`.
+  (`alreadyInBase`), is said first in the report's `notes`, and `confidence` is never `high`.
   `changeset_adopt_source_references` counts the planned adds with no source reference anywhere
   (none on the plan, none on an as-built match to copy) as `unreferenced`, with a `next` step.
-- **A plan that changes only descriptions** can't be checked against code: the verdict is
-  `unverifiable`, and the text starts "Not checked: the plan changes only descriptions". What can
+- **A plan that changes only descriptions** can't be checked against code: every element is
+  `unverifiable`, and a note starts "Not checked: the plan changes only descriptions". What can
   be checked is listed in `descriptionOnly`: whether each element's source files changed in the
   range and whether the symbols it names are still in them; elements with no source file have
   nothing to check. Read each description against the code.
@@ -1140,7 +1139,7 @@ writes itself proves little: a copy of the plan matches by definition.
 - **Unverifiable.** When the as-built changeset came from extraction (`codebase_extract` has a record
   of it; its description, or elements that declare `sourceProvenance: "extracted"`, don't count), a
   planned change that the build lacks
-  and that extraction can't produce is `unverifiable`, not missing, and is left out of the verdict.
+  and that extraction can't produce is `unverifiable`, not missing, and is counted in no other category.
   What extraction can produce is read from the analyzer's mapping (`spec/analyzers/cbm/`): the
   element types of the node mapping and the Tier-0 rules (with their file conditions), the
   relationships the edge mapping makes between those types (as `relationshipFor` decides them, with
@@ -1158,8 +1157,8 @@ writes itself proves little: a copy of the plan matches by definition.
   (application services, interfaces, functions, events and processes, and API operations), and only
   to a string used as a call's argument or a name property in a code file; a component or a schema
   is declared, so one the build only quotes stays `missing`. The reason gives the file, line and
-  string. The evidence is the file's text, not the code graph, so the verdict names each such
-  element and is at best `probable-match` while one is unconfirmed
+  string. The evidence is the file's text, not the code graph, so a note names each such
+  element and `confidence` is not `high` while one is unconfirmed
   (`cli/src/core/build-evidence.ts` reads the planned element's own source files and the files
   changed in the as-built changeset's `since` range). A planned element no file names stays `missing`. A planned update
   to a field extraction never writes (the description, an attribute the node mapping doesn't fill)
@@ -1194,14 +1193,13 @@ writes itself proves little: a copy of the plan matches by definition.
     record's `updated` entry doesn't list, or holds a value other than the one extraction wrote
     (`values`, when recorded). It counts toward `fromExtraction`, but not as evidence: like an
     agent-added element, its matches are marked `builtByAgent` (with the edits), it counts toward
-    the warning, and a verdict that would be `match` is `probable-match`, with the verdict text
-    saying the match rests on elements extraction didn't stage or that were edited after it.
+    the warning, and a note says the match rests on elements extraction didn't stage or that were edited after it.
   - Everything else is `agentAdded`, with its declared provenance and the reason. `byProvenance`
     still counts what was declared. Relationships count as `betweenExtracted` when both ends are
     confirmed. Agent-added adds that share an id with the plan's adds are `copiedFromPlan`, with a
     note, and a match against any agent-added element is marked `builtByAgent`.
   - When more than half the as-built elements (adds, updates and deletes) are agent-added, the
-    report has a `warning` and the verdict text says the comparison says little about the code. The
+    report has a `warning` saying the comparison says little about the code. The
     extraction rule still applies then: turning it off would report what extraction can't see as
     missing and push the agent to add even more by hand. Without a record, the rule does not apply
     and nothing is confirmed.

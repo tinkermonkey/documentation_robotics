@@ -215,10 +215,20 @@ describe("layer-verify (#1082)", () => {
 
     const [technology] = await verify(["technology"]);
     expect(technology.buckets.matched.map((e) => e.id).sort()).toEqual(["technology.artifact.postgres", "technology.node.service-db"]);
-    expect(technology.buckets.in_graph_only.map((e) => [e.id, e.type]).sort()).toEqual([
+    // What Tier 0 and the node mapping suggest is evidence to check, never a gap (#1579): in_graph_only holds only the agent's own decisions.
+    expect(technology.buckets.in_graph_only).toEqual([]);
+    expect(technology.buckets.suggested_to_check!.map((e) => [e.id, e.type]).sort()).toEqual([
       ["technology.artifact.secret-creds", "technology.artifact"],
       ["technology.technologyservice.service-web", "technology.technologyservice"],
     ]);
+    // Each says what suggested it, where the suggestion came from and how confident the rule is.
+    for (const e of technology.buckets.suggested_to_check!) {
+      expect(e.suggested_by).toBe(e.suggestion!.rule);
+      expect(e.suggestion).toMatchObject({ as: e.type, source: expect.stringMatching(/^(tier0|node-mapping)$/), confidence: expect.stringMatching(/^(high|medium|low)$/) });
+      expect(e.reason).toContain("A suggestion, not a decision");
+    }
+    expect(technology.summary).toMatchObject({ gap_count: 0, suggested_to_check_count: 2 });
+    expect(technology.status_text).toContain("buckets.suggested_to_check");
     expect(technology.buckets.in_model_only.map((e) => e.id)).toEqual(["technology.node.deployment-api"]);
   });
 
@@ -276,7 +286,8 @@ describe("layer-verify (#1082)", () => {
     // A program the code launches: Tier 0 decides it system software, whose softwareType the code can't give.
     const graph = fakeGraph([{ label: "Process", name: "git", qualified_name: "__process__git", file_path: "scripts/release.sh" } as FakeNode]);
     const plain = await verify(["technology"], new Map(), { graph });
-    const inCode = (r: (typeof plain)[number]) => r.buckets.in_graph_only.map((e) => e.id).sort();
+    // Suggestions and the agent's own decisions alike: what a rule leaves out of either shows up under ignored.
+    const inCode = (r: (typeof plain)[number]) => [...r.buckets.in_graph_only, ...(r.buckets.suggested_to_check ?? [])].map((e) => e.id).sort();
     const before = inCode(plain[0]);
     expect(before).toEqual(expect.arrayContaining(["technology.systemsoftware.git", "technology.technologyservice.service-web", "technology.artifact.secret-creds"]));
 
@@ -347,7 +358,8 @@ describe("layer-verify (#1082)", () => {
 
     const [testing] = await verify(["testing"]);
     expect(testing.buckets.matched.map((e) => e.id)).toEqual([sketch]);
-    expect(testing.buckets.in_graph_only.map((e) => e.id)).toEqual(["testing.testcasesketch.owner-tests-test-create"]);
+    expect(testing.buckets.in_graph_only).toEqual([]);
+    expect(testing.buckets.suggested_to_check!.map((e) => e.id)).toEqual(["testing.testcasesketch.owner-tests-test-create"]);
     expect(testing.buckets.in_model_only.map((e) => e.id)).toEqual(["testing.testcasesketch.owner-tests-test-gone"]);
     expect(testing.summary.elements_not_checked).toBe(1);
     expect(testing.relationships!.matched).toEqual([
@@ -504,11 +516,37 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     expect(dataStore.coverage).toEqual({ model_elements: 2, checked: 1, not_checked: 1, code_entries: 1 });
   });
 
-  it("says drifted when the code has what the model lacks, even with no model element of the layer", async () => {
+  it("does not say drifted for what a rule only suggests: the layer is not checked, and the suggestions are listed to check (#1579)", async () => {
     const [technology] = await verify(["technology"]);
+    expect(technology.status).toBe("not_checked");
+    expect(technology.buckets.in_graph_only).toEqual([]);
+    expect(technology.buckets.suggested_to_check!.length).toBeGreaterThan(0);
+    expect(technology.status_text).toContain("The model has no technology nodes, services, artifacts and system software");
+    expect(technology.status_text).toContain("buckets.suggested_to_check");
+    expect(technology.summary.gap_count).toBe(0);
+  });
+
+  it("says drifted when the agent's own decision says the code has what the model lacks", async () => {
+    // A kept project rule is the agent's decision, not a suggestion: what it says is an element, and the model lacks, is a gap.
+    const rules = compileRules([{ name: "compose-services-are-nodes", where: { label: "Resource", files: "compose.yml" }, as: "technology.node", reason: "compose services are our nodes" }]);
+    const [technology] = await verify(["technology"], new Map(), { rules });
     expect(technology.status).toBe("drifted");
-    expect(technology.status_text).toContain("the model has no technology nodes, services, artifacts and system software");
+    expect(technology.buckets.in_graph_only.map((e) => [e.id, e.type])).toEqual([["technology.node.service-db", "technology.node"]]);
+    expect(technology.buckets.in_graph_only[0].suggested_by).toBeUndefined();
     expect(technology.coverage.code_entries).toBe(technology.buckets.in_graph_only.length);
+    // What is only suggested stays evidence beside it.
+    expect(technology.buckets.suggested_to_check!.map((e) => e.id)).not.toContain("technology.node.service-db");
+  });
+
+  it("a matched element whose type differs from a suggestion carries the suggestion as evidence, not as drift (#1579)", async () => {
+    await add("technology", "artifact", "Service db", { artifactType: "configuration" }, "compose.yml", "Service/db");
+    const [technology] = await verify(["technology"]);
+    const entry = technology.buckets.matched.find((e) => e.id === "technology.artifact.service-db")!;
+    expect(entry.code_type).toBeDefined();
+    expect(entry.suggestion).toMatchObject({ as: entry.code_type });
+    expect(entry.suggested_by).toBe(entry.suggestion!.rule);
+    expect(technology.buckets.in_model_only.map((e) => e.id)).not.toContain("technology.artifact.service-db");
+    expect(technology.summary.drift_count).toBe(0);
   });
 
   it("lists every entry of a long bucket: the report itself is never cut (the tool pages it)", async () => {
@@ -523,9 +561,8 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     }));
     const manyTables: CardGraph = { ...graph, search: async (label, filePattern, fields) => (label === "Table" ? (tables as any) : graph.search(label, filePattern, fields)) };
     const [dataStore] = await verify(["data-store"], new Map(), { graph: manyTables });
-    expect(dataStore.buckets.in_graph_only).toHaveLength(230);
-    expect(dataStore.summary.gap_count).toBe(230);
-    expect(dataStore.coverage.code_entries).toBe(230);
+    expect(dataStore.buckets.suggested_to_check).toHaveLength(230);
+    expect(dataStore.summary).toMatchObject({ gap_count: 0, suggested_to_check_count: 230 });
     expect((dataStore as any).omitted).toBeUndefined();
   });
 
@@ -591,9 +628,11 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     // Before: no JS/TS case was read, so every one of these was "not checked" and the layer read empty.
     expect(testing.buckets.matched.map((e) => e.id)).toEqual(["testing.testcasesketch.list-renders-the-list"]);
     expect(testing.buckets.in_model_only.map((e) => e.id)).toEqual(["testing.testcasesketch.list-filters"]);
-    expect(testing.buckets.in_graph_only.map((e) => e.name)).toContain("list > sorts by name");
+    expect(testing.buckets.suggested_to_check!.map((e) => e.name)).toContain("list > sorts by name");
     expect(testing.summary.elements_not_checked).toBe(0);
+    // The list-filters case is in the model only; the suggested case is evidence beside it.
     expect(testing.status).toBe("drifted");
+    expect(testing.summary.gap_count).toBe(0);
   });
 });
 
