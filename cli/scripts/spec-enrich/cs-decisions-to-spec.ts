@@ -49,6 +49,12 @@
  *     seq, op_id, op: create | update, predicate,
  *     set: {description?, inverse?, category?, archimate_alignment?, semantics?}
  *    }],
+ *    layer_changes?: [{               layer descriptions (scheme operations)
+ *     seq, op_id, op: update, layer_id,
+ *     set: {description?}            the whole new text; previous_description, when given, must be
+ *                                    the description now
+ *     edits?: [{old, new}]           or exact replacements: each old must match exactly once
+ *    }],
  *    skipped: [...],
  *    records?: [{                     Context Studio's schema change records (context-studio#1417)
  *     action: rename | create | delete | rename-type | retire-predicate,
@@ -89,6 +95,11 @@
  * Attributes (the node schema's properties.attributes): create (the whole property schema),
  * update (the keywords given; null removes one) and delete; `required` is membership of the
  * node's required list.
+ *
+ * Layer descriptions (the layer file's `description`, lib/cs-layer-changes.ts): the whole new text,
+ * or exact replacements each of which must match exactly once; a stale or ambiguous one is refused
+ * like any other change. Nothing else in the layer file changes. A scheme operation the export
+ * does not carry as a layer change is listed under "not exported by Context Studio".
  *
  * Predicates (schemas/base/predicates.json): create and update, checked against the predicate
  * catalog's schema. Relationship changes in the export may use a predicate it creates.
@@ -143,6 +154,7 @@ import { pairOf, parts as tripleParts } from "./lib/triples.js";
 import { predicateMap, SpecState, type Json } from "./lib/spec-state.js";
 import { git, specVersion } from "./lib/revision.js";
 import { planPredicateChange, type PredicateChange } from "./lib/cs-predicate-changes.js";
+import { planLayerChange, type LayerChange } from "./lib/cs-layer-changes.js";
 import {
   currentNode,
   finalNodeIds,
@@ -157,6 +169,7 @@ import {
 
 export type { AttributeChange, NodeChange } from "./lib/cs-node-changes.js";
 export type { PredicateChange } from "./lib/cs-predicate-changes.js";
+export type { LayerChange, LayerEdit } from "./lib/cs-layer-changes.js";
 
 export const FORMAT = "cs-dr-spec-changes/1";
 const CARDINALITIES = ["one-to-one", "one-to-many", "many-to-one", "many-to-many"];
@@ -216,6 +229,7 @@ export interface SpecChanges {
   node_changes?: NodeChange[];
   attribute_changes?: AttributeChange[];
   predicate_changes?: PredicateChange[];
+  layer_changes?: LayerChange[];
   skipped?: Array<Record<string, unknown>>;
   records?: CsRecord[];
 }
@@ -333,6 +347,7 @@ type Entry = { seq: number; order: number } & (
   | { entity: "node"; c: NodeChange }
   | { entity: "attribute"; c: AttributeChange }
   | { entity: "predicate"; c: PredicateChange }
+  | { entity: "layer"; c: LayerChange }
 );
 
 /**
@@ -466,6 +481,7 @@ export function planSpecChanges(doc: SpecChanges, spec: string): Plan {
     ...nodeChanges.map((c, order) => ({ seq: c.seq, order, entity: "node" as const, c })),
     ...(doc.attribute_changes ?? []).map((c, order) => ({ seq: c.seq, order, entity: "attribute" as const, c })),
     ...predicateChanges.map((c, order) => ({ seq: c.seq, order, entity: "predicate" as const, c })),
+    ...(doc.layer_changes ?? []).map((c, order) => ({ seq: c.seq, order, entity: "layer" as const, c })),
   ].sort((a, b) => a.seq - b.seq || a.order - b.order);
   for (const e of entries) {
     if (e.entity === "relationship") planRelationship(e.c);
@@ -475,6 +491,9 @@ export function planSpecChanges(doc: SpecChanges, spec: string): Plan {
     } else if (e.entity === "attribute") {
       const label = `seq ${e.c.seq} ${e.c.op} attribute ${e.c.spec_node_id}.${e.c.attribute}`;
       errors.push(...planAttributeChange(ctx, e.c).map((p) => `${label}: ${p}`));
+    } else if (e.entity === "layer") {
+      const label = `seq ${e.c.seq} ${e.c.op} layer ${e.c.layer_id}`;
+      errors.push(...planLayerChange(state, e.c, plan.summary).map((p) => `${label}: ${p}`));
     } else {
       const label = `seq ${e.c.seq} ${e.c.op} predicate ${e.c.predicate}`;
       errors.push(...planPredicateChange(state, e.c, plan.summary).map((p) => `${label}: ${p}`));
@@ -961,7 +980,7 @@ function landExport(changesFile: string, spec: string, flags: Record<string, str
     const problem = formatWritten(repo, [...plan.writes.map((w) => w.file), record]);
     if (problem) console.error(problem);
   }
-  const total = doc.changes.length + (doc.node_changes?.length ?? 0) + (doc.attribute_changes?.length ?? 0) + (doc.predicate_changes?.length ?? 0);
+  const total = doc.changes.length + (doc.node_changes?.length ?? 0) + (doc.attribute_changes?.length ?? 0) + (doc.predicate_changes?.length ?? 0) + (doc.layer_changes?.length ?? 0);
   console.log(`${dry ? "[dry run] " : ""}${total} changes from Context Studio proposal ${doc.proposal_id}:`);
   for (const line of plan.summary) console.log(`  ${line}`);
   for (const line of retirementLines(plan)) console.log(`  ${line}`);
