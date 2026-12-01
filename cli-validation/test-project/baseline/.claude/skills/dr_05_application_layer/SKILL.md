@@ -152,6 +152,7 @@ Explicit DO NOT rules with rationale:
 | WebSocket client as `ApplicationService`                             | `ApplicationInterface` (interfaceType: api, protocol: WebSocket)                                     | A WebSocket connection is an interface/access point, not a service                                                                                                           |
 | Layout algorithm as `ApplicationService`                             | `ApplicationFunction`                                                                                | Stateless algorithm = function, not a service with a contract                                                                                                                |
 | Layout engine CLASS as `ApplicationFunction`                         | `ApplicationComponent` (type: internal)                                                              | A class implementing an interface IS a deployable, replaceable module — not a stateless function                                                                             |
+| Single-entry handler class as `ApplicationComponent`                 | `ApplicationFunction`                                                                                | The class wraps one bus- or framework-invoked handler entry point; several entry points, state or use by name keep it a component                                            |
 | Export function as `ApplicationService`                              | `ApplicationFunction` if purely internal; `ApplicationService` only if it exposes an output contract | If purely internal algorithm: function. If it has an external contract (API, file): service                                                                                  |
 | React UI component as `ApplicationService` or `ApplicationComponent` | `ux.librarycomponent` (or `ux.view` for a routable page)                                             | A UI component is modelled once, in the ux layer; the application or package that ships it is the application component                                                      |
 | Library export as `api.operation`                                    | `ApplicationService` behind the package's `ApplicationInterface`                                     | An API operation always has an HTTP method and a path                                                                                                                        |
@@ -890,12 +891,15 @@ export interface Annotation {
 
 ---
 
-## What Extraction by Rule Cannot See
+## What the Code Index Does Not Report
 
-`codebase_extract` hands you a card for each declaration the code graph reports. A file is never a
-card: it is only where an element was found, recorded as the element's source reference. Four kinds
-of content have no declaration in the graph, so no card arrives for them. In a bootstrap, read the
-code for them and stage what you find, naming the file and, where there is one, the symbol.
+`codebase_extract` hands you a card for each declaration the code graph reports, with its evidence and
+a suggestion where a rule has one: a starting point, never a decision (you read the code and decide).
+A file is never a card: it is only where an element was found, recorded as the element's source
+reference. Four kinds of content have no declaration in the graph, so no card arrives for them. In a
+bootstrap, and when you verify a build, read the code for them and stage what you judge it shows,
+naming the file and, where there is one, the symbol. The notes below are what these usually are, to
+start from, not rules for reading a framework.
 
 - **Entry points.** A file of top-level statements that wires a service or an app together
   (`Program.cs`, `main.tsx`, `index.tsx`, a Python `__main__` block). Model the service or app it
@@ -916,7 +920,7 @@ many files.
 
 ## Coverage Completeness Checklist
 
-Before declaring application layer extraction complete, verify ALL 9 entity types have been considered:
+Before you report the application layer as read from the code, check ALL 9 entity types have been considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 ```
 □ ApplicationComponent — deployable units, UI components, layout engine classes, stores whose actions call services or do I/O

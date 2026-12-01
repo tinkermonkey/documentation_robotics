@@ -349,7 +349,7 @@ properties:
 
 ## Coverage Completeness Checklist
 
-Before declaring data-store layer extraction complete, verify each type was considered:
+Before you report the data-store layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 - [ ] **database** — Database instance (any paradigm: relational, document, key-value, time-series, graph)
 - [ ] **namespace** — Logical grouping of collections (PostgreSQL schema, Cassandra keyspace, MongoDB database)

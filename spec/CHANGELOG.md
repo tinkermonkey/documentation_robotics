@@ -7,6 +7,15 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-01
+
+Context Studio proposals 4caa31c2, c735a1a9, 39e95bb6, 566cf720, 69d781f5, 4adb47b4, 6bf85a7b,
+e03c9c04 and a40a7f89, decided between 2026-11-26 and 2026-11-29. The catalog goes from 1,018
+relationship types to 1,030: UI components modelled in the ux layer, and links that anchor milestones,
+components, functions and technology to motivation. Nothing is renamed or removed and nothing becomes
+required, so every existing model stays valid; one attribute stops being required, and several
+descriptions are reworded.
+
 ### Added
 
 - **Five relationship types for UI components modelled in the ux layer** (Context Studio proposals
@@ -20,7 +29,7 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
   - `ux.librarycomponent` uses `ux.librarycomponent`: a component depends on another it does not own as
     a part.
 
-- **Six relationship types and one relaxed attribute** (Context Studio proposals 39e95bb6, 566cf720,
+- **Seven relationship types and one relaxed attribute** (Context Studio proposals 39e95bb6, 566cf720,
   69d781f5 and 4adb47b4, issues 1434 and 1328). Nothing is renamed or removed and nothing becomes
   required, so every existing model stays valid.
   - `product.milestone` supports `motivation.goal` and satisfies `motivation.requirement`: a proposed

@@ -25,6 +25,11 @@ version: 0.1.3
 **Scope:** CLI version 0.1.3
 **Purpose:** Teaches agents when and how to use `dr analyzer` subcommands for graph-based code intelligence rather than running grep+Read loops to understand codebase structure.
 
+**What the graph is for:** it is evidence you interpret, never an answer. The analyzer finds what the
+index reports (declarations, calls, routes); you read the code and decide what it means for the model
+and which spec patterns it fits. Anything the graph can't see or confirm is yours to check by reading
+the code: it is not counted as missing, and not accepted away.
+
 ---
 
 ## When to Activate
@@ -136,7 +141,7 @@ dr analyzer index
 - Infers endpoint details from code (path, verb, description)
 - Returns structured data: path, HTTP method, handler, parameters, return type
 
-**Confidence:** **HIGH** — This is authoritative ground truth. Endpoints in code = endpoints that exist.
+**Confidence:** **HIGH for what it lists** — each endpoint is evidence the index found a route declaration. Read the handler before you model it. A route the index can't see (a file-based route, a hand-written router) is not in the list: find those in the code.
 
 **Example:**
 
@@ -146,9 +151,9 @@ dr analyzer endpoints
 
 **Trust this for:**
 
-- ✅ "What API endpoints exist in this codebase?"
-- ✅ Verification that all code endpoints are modeled
-- ✅ Discovering missing endpoints to add to the model
+- ✅ "What API endpoints does the index find in this codebase?" (a starting list; read the code for the rest)
+- ✅ A lead for checking that the endpoints you read in the code are modeled
+- ✅ Discovering endpoints to read and, if you agree, add to the model
 
 ---
 
@@ -174,7 +179,7 @@ dr analyzer services
 
 - ✅ As a **checklist**: "Did we model all the major code packages?"
 - ✅ Discovering services not yet in the model
-- ❌ As authoritative: Don't assume analyzer's grouping matches intended architecture
+- ❌ As an answer: the analyzer's grouping is a suggestion, and it may not match the intended architecture
 
 **When uncertain:**
 
@@ -321,7 +326,7 @@ dr analyzer query "MATCH (fn:Function) WHERE fn.name CONTAINS 'payment' RETURN f
 - Reports against the **active changeset view** if a changeset is staged
 - Returns JSON with detailed mappings and changeset context
 
-**Confidence:** **HIGH for diffs, MEDIUM for absolute alignment** — Shows what changed; absolute alignment depends on model accuracy
+**Confidence:** **HIGH for diffs, MEDIUM for absolute alignment** — Shows what changed; absolute alignment depends on model accuracy. Every bucket is a lead you check by reading the code: graph-only and model-only are what the index and the model each hold, not verdicts, and a model-only element may sit in code the index can't see (list it for the agent to check; it is not drift).
 
 **Example:**
 
@@ -417,7 +422,7 @@ project sees no change.
 | `discover`   | Medium     | Bootstrap analyzer selection            | Only used once per session                                |
 | `status`     | Medium     | Decision gate (is analyzer available?)  | Only probes; doesn't query codebase                       |
 | `index`      | Medium     | Refresh command (accept if user asks)   | Takes time; only offer if freshness concerns              |
-| `endpoints`  | **HIGH**   | Authoritative ground truth              | Complete and accurate (code is source truth)              |
+| `endpoints`  | **HIGH**   | Evidence: routes the index found        | Read each handler; routes the index can't see are missing |
 | `services`   | Medium-Low | Checklist, starting point for discovery | Inferred; may not match intended architecture             |
 | `datastores` | **LOW**    | Consider as a lead, verify manually     | Inferred schemas may be incomplete/stale                  |
 | `callers`    | Medium     | Reverse dependency analysis             | `CALLS` only: no `CALL_REFERENCE` callbacks or reflection |
@@ -449,7 +454,7 @@ The analyzer may not be installed or indexed. Handle with four-tier degradation:
 
 **Condition:** `dr analyzer status` shows analyzer installed and index is current (fresh).
 
-**Action:** Use all ten commands freely. User gets authoritative answers.
+**Action:** Use all ten commands freely, and read the code behind what they return.
 
 ---
 
@@ -548,8 +553,9 @@ When summarizing verify output to the user:
 1. **Quote the `changeset_context` field** from the verify JSON response
 2. **Indicate what model version was checked:** "Verified against changeset X" or "Verified against current model"
 3. **Highlight graph-only/model-only in context:**
-   - Graph-only = "These endpoints are in code but not in changeset X"
-   - Model-only = "These endpoints are in changeset X but not in code"
+   - Graph-only = "The index finds these endpoints in code, and changeset X doesn't have them"
+   - Model-only = "These endpoints are in changeset X and the index doesn't find them"
+4. **Say what you checked.** Read the code behind each item and report what you confirmed, added or corrected, and what you couldn't settle, rather than the counts alone.
 
 **Example:**
 
@@ -602,14 +608,14 @@ dr analyzer verify --json
 **Activation Triggers:**
 
 - "What endpoints exist?" → `dr analyzer endpoints`
-- "Is the model complete?" → `dr analyzer verify`
+- "Is the model complete?" → `dr analyzer verify`, then read the code behind each item it lists
 - "What services are here?" → `dr analyzer services` (+ user confirmation)
 - "What databases?" → `dr analyzer datastores` (verify manually)
 - "Does this call that?" → `dr analyzer callers|callees <fqn>`
 
 **Confidence Levels:**
 
-- 🟢 HIGH: `endpoints`, `verify` (graph-only/model-only detection), `query` (custom traversal)
+- 🟢 HIGH: `endpoints` (routes the index found), `verify` (graph-only/model-only leads), `query` (custom traversal)
 - 🟡 MEDIUM: `discover`, `status`, `index`, `callers`, `callees`, `services` (checklist only)
 - 🔴 LOW: `datastores` (consider, verify manually)
 

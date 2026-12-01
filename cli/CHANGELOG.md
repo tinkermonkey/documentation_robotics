@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-01
+
+**Specification Support:** v0.17.0
+
+This release makes step 6 of `/dr-plan` dependable (milestone "A verify step you can trust"), and it
+puts DR's founding rule into the code: the coding agent interprets everything, and extraction only
+suggests. `codebase_extract` stages nothing on its own. Tier 0 rules, Tier 1, routes, inferred
+`tests` links, call-graph links, candidate deletes and updates to modelled elements all come back as
+suggestions with their evidence, and the agent accepts them, in bulk where it judges that right.
+`changeset_verify` matches by file and symbol, says why an item is missing or can't be checked, lists
+what the agent must check instead of calling it drift, and reports confidence beside a deprecated
+verdict. Changesets carry a purpose and a `recorded` state, a reconcile that finds nothing can land,
+plans can land in parts, reference each other with `dependsOn` and report their overlaps, and
+annotations stage with a plan. `changeset_commit` lands when the user asks, with no dialog or token:
+git and the pull request are the gate. It carries spec 0.17.0.
+
+Read before upgrading:
+
+- `changeset_commit` no longer takes or needs a `confirmToken`, and `changeset_commit_preview` no
+  longer returns one. Clients that passed a token can drop it. It takes `changesets: [...]` to land
+  several in order (see Changed, #1419).
+- `codebase_extract` no longer stages elements, links, deletes or updates by rule. Accept suggestions
+  with `decide` (including `as: "suggestion"`), `acceptLinks`, `acceptDeletes` or `acceptTier1`. Tier
+  1's `stage` and `hide` modes are gone (an old `tier1.json` loads as `suggest`), `overrideTier0` is
+  ignored, and the CommonJS/Electron rules are removed (see Changed, #1492).
+- Upgrading a model to spec 0.17.0 only stamps the version.
+
 ### Added
 
 - **A refused link names the predicate it was close to (#1328):** when `relationship_add` is given a predicate the
@@ -27,162 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   classify-eval harness). It is not the current set: `dr-qset-2` is still asked until a paired run on the labelled
   corpora, and `dr-qset-3` has no thresholds yet, so it runs in suggest mode. `bun kind-reach-report.ts` in the
   harness replays the committed gold offline: 2 of the 21 gold labels the kind lists left out become reachable.
-
-### Changed
-
-- **`changeset_verify` reports `confidence` beside the verdict, and the verdict is deprecated (#1537):** the
-  report names how far its evidence goes (`high`, `medium`, `low`, with the reasons: probable matches, items
-  extraction can't see, items listed to check, a warning). `verdict` and `verdictText` still come, flagged by
-  `verdictDeprecated`, and will be removed; the agent reads the lists and decides. `dr changeset verify` prints
-  the confidence and marks the verdict deprecated. Confidence is also medium when extraction's blind spots
-  weren't applied, and the change-planning skills read the evidence, not the verdict.
-- **`changeset_verify` can read a landed plan against the code as it is now (#1465):** `against: {code: true}`
-  reads the plan against the code graph, with no as-built changeset. A plan that has landed had no way to be
-  verified, because extraction stages only what differs from the model and the plan's elements are in the model.
-  The answer is evidence, not a verdict: for each planned element that names code, whether its symbol is in the
-  code (in its file, or by name in other files, which it may have moved to, with the file listed) and its line;
-  for each planned link, whether the code calls from one end's symbol to the other's, directly or through other
-  symbols, with the path; and what could not be looked up, with why. A link that is not about calls can read "no
-  path" and be right, and the answer says so. Needs the code indexed.
-
-- **`changeset_verify` shows the call path between the ends of a link the build has no direct link for
-  (#1464):** a planned link whose two ends are matched and name code used to read `missing` when the real
-  call ran through an inner closure, a private helper, a dynamic import or a method on an instance, which
-  extraction gives to a symbol no element names. Verify now asks the code graph (when an analyzer has indexed
-  the code) for a path of up to five calls between the two symbols, reading what is declared inside a symbol
-  as part of it. A link with a path leaves `missing` for the new `callPathsToCheck` list, with the path, and is
-  not counted as missing or as matched: the agent reads the path and decides if it is the relationship the plan
-  means. Without an index or an analyzer, a link stays missing and a note says the paths were not looked for.
-
-### Fixed
-
-- **`changeset_verify` sized results stay within their 40 KB target (#1554, #1553):** the page-size search measured a
-  page without the `sized` note added afterwards, so a page that just fit came out over. The verify tool tests now run
-  in the CI smoke suite.
-- **changeset_verify keeps its answer near 40 KB with its `sized` note counted:** the page size was chosen from the report alone, so the note pushed an answer that just fit over the target.
-- **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists
-  one an accepted gap says is absent (#1469):** a test case wired to the element its file is named after (the
-  link extraction proposes from the file name) used to turn from "in the code only" into "to check" the moment
-  it was added, because extraction skips a case that is already wired and verify had nothing to match it
-  against. It is now `matched` (edge `TEST_FILE_NAME`). An inferred link that an `accepted_gaps` entry on the
-  test case covers (outgoing, `tests`, the target's type) is listed under the testing layer's
-  `relationships.accepted_gaps` with the gap's reason, who decided it and in which changeset, and is no longer
-  one of the in-code-only differences. The decision stays the agent's, and it stays visible.
-
-- **The plugin's `dr-architect` can index, extract and verify (#1462):** the subagent `/dr-plan`'s verify step
-  starts could not stage an as-built changeset, because `codebase_index`, `codebase_extract` and
-  `codebase_verify` were not in its tools. The plugin copy now lists them. The source list is also DrBot's
-  allowlist and is unchanged, so DrBot still leaves extraction to the user's own session.
-
-- **The full `npm test` passes again, the 0.10.0 release gate (#1522):** the unverifiable-classification tests
-  shared one temp root across `--concurrent` tests; the change-planning tests asserted the pre-founding-rule
-  wording of `/dr-plan` and its skills and now check the new guidance (the agent decides every suggestion, reads
-  the diff and verifies by reading the code); the shipped-entries table records the integration files #1503
-  changed; the conversation, streaming and DrBot launch chat tests no longer start a chokidar file watcher per checkout (it stalled the event loop for
-  seconds under `--concurrent`; they pass `watch: false` to the test farm server); the model's workflow step
-  "Agent reads the cards and decides" has an id that matches its name. `tests/unit/mcp/server-instructions.test.ts`
-  is in the CI smoke suite, so the 4,096-character cap on the server instructions is checked on every PR.
-
-- **A `codebase_extract` re-run on a large changeset can finish, narrow, and say how to go on (#1423):**
-  a re-run into an extraction changeset (to get suggested links for the elements you added) read the
-  whole range again, hit its 100 s budget and staged nothing, and refused a narrower `layers` because
-  the changeset holds its run's. Now `forAdded: true` reads only the source files of the elements added
-  since the run (not those the run staged), `files` narrows to files, folders or globs inside the range,
-  and `layers` may name fewer layers than the run had. A narrower pass keeps the run's own `since`,
-  `layers`, cards, candidate deletes and suggested links as they were (`scope.narrowed` counts the links
-  outside the pass), and `forAdded` with nothing added says so without reading anything. A run that
-  passes its budget now says how far it got, what scope it was reading (true totals), that nothing was
-  staged or recorded, and the exact calls that continue (`forAdded`, one layer, one folder).
-  The budget is now checked inside the long stages too (between symbol labels and the edge and file-fact
-  reads), `detect_changes` (the slowest step on a large range: 62 s of an 86 s run) gets at most half of
-  what is left and otherwise the changed lines stand in for it, said in `scope.changedSymbols.fallback`,
-  and a timeout lists the stages it finished and when. With a 30 s budget a run that reported after 86 s
-  now reports at about the budget.
-
-### Changed
-
-- **The extraction guard (0.11.0, #1492 follow-up):** `codebase_extract` refuses, at the staging write, any element
-  add, relationship add or delete whose origin is not the agent's decision (`origin.by: agent`, or a Tier-1 answer
-  the agent accepted with `acceptTier1`); a code path that stages from a rule or a model without the agent now
-  fails there. A guard test (`tests/unit/mcp/extraction-guard.test.ts`) runs every shape of extraction with no
-  decision and checks that nothing is staged, rejected, hidden or recorded. A `tier1.json` with `"mode": "stage"`
-  or `"hide"` (written by an older CLI) now loads as `suggest` with a notice instead of being refused. Every run
-  lists every project rule the agent kept under `interpret.keptRules`, including one that decided nothing this
-  run (`decidedNothing`), so the agent re-checks it against the code.
-
-- **Everything an agent reads now says the founding rule (#1463, #1492):** extraction is a head start whose
-  rules and models only suggest, and the agent reads the code and the diff, decides every suggestion (in bulk
-  where it judges that right) and fills what extraction couldn't see. Verify means the as-built record accounts
-  for every change in the diff, settled by reading the code, and the report says what was checked, added or
-  corrected, and couldn't be settled; what the tools can't see is listed for the agent to check, never counted
-  as missing or drift. Updated to say so: the server instructions (still under the 4,096-character cap),
-  `/dr-plan`, the `dr_change_planning` skill (Verify rewritten, a Bootstrap and reconcile section added) and its
-  Copilot copy, the layer skills (the application layer's "what the code index does not report" notes and the
-  per-layer completeness checks), `dr_codebase_memory`, the architect, advisor and extractor agents, the
-  deprecated `/dr-map`, `/dr-sync` and `/dr-verify`, the `codebase_extract`, `changeset_verify` and
-  `codebase_verify` descriptions, `project_status`'s as-built and unreferenced-file steps, `dr analyzer
-  classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
-  reports: read the code for what none shows). The copies `dr upgrade` installs refresh on the next upgrade.
-
-- **The central process logs what a farm listing cost (#1436):** each farm scan logs one line (failed scans too) with its time, how
-  many changeset statuses came from the mtime cache and how many `metadata.yaml` files it read
-  (`[Farm] listed 9 projects in 4 ms (changeset statuses: 270 cached, 0 read)`), so a slow page load can be
-  diagnosed from the log. On a 9-project, 270-changeset fixture (400 KB `changes.yaml` each) one scan takes
-  119 ms cold and 4 ms warm, where parsing every changeset took 12.4 s; six concurrent requests take 3 ms
-  warm, where six unshared scans took 72.7 s. Response shapes are unchanged.
-
-- **Relationships and deletions are suggestions the agent accepts, not staged by extraction (#1492):** under
-  the founding rule (agents interpret everything), `codebase_extract` no longer stages a relationship from a
-  CBM edge (a call, a usage, a `tests` link inferred from a test file's name or through a rejected symbol) or
-  a delete from evidence (`file-deleted`, `symbol-missing`). Links come back as `suggested.links`, each with
-  its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved),
-  totals by edge and predicate, and the page's call for the rest (`list: "suggestedLinks"`); deletions stay
-  `candidateDeletes`. The agent accepts them in bulk as its own decision with `acceptLinks` (by `edge`,
-  `predicate`, `files`, `source`, `target`, `minConfidence`, `keys` or `all`) and `acceptDeletes` (by
-  `evidence`, `files`, `ids` or `all`); what it accepts is staged with origin `{by: agent, suggestedBy:
-  edge:CALLS}` (or `candidate-delete:file-deleted`). `reject` works on a suggested link as before, and
-  `changeset_verify` lists a planned link or deletion extraction suggested and nobody decided under
-  `suggestedToCheck`, not as missing or not done.
-
-- **Elements are suggestions until the agent decides (#1492):** DR interprets everything through the
-  coding agent, so Tier 0, the node mapping (routes included) and Tier 1 no longer stage, reject or
-  hide anything. A Tier-0 `decide`, `reject` or `narrow` is a `suggestion` on the card
-  (`{as, rule, confidence, source}`, kind `suggested` or `narrowed`); a bootstrap or `since` run stages
-  an element only for the agent's decision: a `decide` item, a project rule, `model_add` or
-  `acceptTier1`. Every run starts with `interpret`: counts of suggestions by source and rule, what the
-  agent's kept rules decided (to re-check), and how to start.
-  - `decide` takes `as: "suggestion"` (with `where` or `card`): the agent's decision to accept each
-    covered card's own suggestion, in bulk. `where` gains `suggestedBy` (the suggesting rule, a regular
-    expression), `suggestedAs` (`api.operation`, `none`) and `confidence`. It can't be kept.
-  - A `none` rule now always decides what Tier 0 suggested; `overrideTier0` is read and ignored, and
-    `ruleWarnings` says how many suggested elements a rule overrode. `tier0Kept` is gone from the
-    run and from `codebase_verify`'s `rules` block.
-  - Tier 1 has no stage or hide mode and no `debug.applyNotElement`: its answers are hints with their
-    confidence, the accept band first and the not-element band last. `acceptTier1` is the agent's own
-    decision to take the accept band it was shown. `tier1.mode` is always `suggest`; `"mode"` in
-    `tier1.json` is still read. `unchanged.tier1NotElement` and `list: "tier1NotElementCards"` are gone.
-  - Removed the `tier0_js_unexported_function` rule and the `ipcMain` card collector
-    (`cards/ipc.ts`, `IpcHandler` cards, `ipcPartial`): no rule reads CommonJS, and DR does not read
-    Electron at all. The agent finds IPC handlers from the code and the graph's evidence.
-  - What extraction would refresh on an element the model already has (source references, facts,
-    description) is a suggested update too: listed under `suggestedUpdates` (id, symbol, file, fields,
-    suggestion) and counted in `interpret.suggestions.updates`, never staged. A `decide` item with
-    `as: "suggestion"` over those symbols (`where: {files...}`) is the agent's decision to accept
-    them, in bulk.
-  - A preview counts what the agent's decisions would stage; the budget has no `decidedByTier0` or
-    `hiddenByTier1` parts. `codebase_verify` still compares what the rules suggest with the model, and
-    stages nothing. Relationships, `tests` links and candidate deletes are the entry above.
-
-- **`tests` links the code graph can't confirm are for you to check, not drift (#1413):** `codebase_verify`
-  lists the testing layer's model `tests` links that extraction can't confirm under
-  `relationships.tests_to_check` (replacing `relationships.in_model_only`), each with a reason (target type
-  unreachable from code, such as a product feature; a spec that drives a page; an indirect call), and a
-  `tests_to_check_note` saying what checking means: is the link accurate or an extraction miss, and once
-  it is, is a test missing or was it not needed. They don't count against the layer's `in_step` status, the
-  list stays until the model changes, and there is no `gap_accept` for them. `changeset_verify` does the same
-  for planned `tests` links the build doesn't show (`testsToCheck`, not `missing`).
-
-### Added
 
 - **`changeset_adopt_source_references` says what it wrote, takes several locations per element, and `changeset_brief` lists unreferenced elements (#1324, #1393, #1353):**
   the result now counts `written` (references copied from the as-built side plus locations set from `references`) apart from `alreadyPresent`, and never says "nothing was copied" when something was.
@@ -319,6 +190,111 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`changeset_verify` reports `confidence` beside the verdict, and the verdict is deprecated (#1537):** the
+  report names how far its evidence goes (`high`, `medium`, `low`, with the reasons: probable matches, items
+  extraction can't see, items listed to check, a warning). `verdict` and `verdictText` still come, flagged by
+  `verdictDeprecated`, and will be removed; the agent reads the lists and decides. `dr changeset verify` prints
+  the confidence and marks the verdict deprecated. Confidence is also medium when extraction's blind spots
+  weren't applied, and the change-planning skills read the evidence, not the verdict.
+- **`changeset_verify` can read a landed plan against the code as it is now (#1465):** `against: {code: true}`
+  reads the plan against the code graph, with no as-built changeset. A plan that has landed had no way to be
+  verified, because extraction stages only what differs from the model and the plan's elements are in the model.
+  The answer is evidence, not a verdict: for each planned element that names code, whether its symbol is in the
+  code (in its file, or by name in other files, which it may have moved to, with the file listed) and its line;
+  for each planned link, whether the code calls from one end's symbol to the other's, directly or through other
+  symbols, with the path; and what could not be looked up, with why. A link that is not about calls can read "no
+  path" and be right, and the answer says so. Needs the code indexed.
+
+- **`changeset_verify` shows the call path between the ends of a link the build has no direct link for
+  (#1464):** a planned link whose two ends are matched and name code used to read `missing` when the real
+  call ran through an inner closure, a private helper, a dynamic import or a method on an instance, which
+  extraction gives to a symbol no element names. Verify now asks the code graph (when an analyzer has indexed
+  the code) for a path of up to five calls between the two symbols, reading what is declared inside a symbol
+  as part of it. A link with a path leaves `missing` for the new `callPathsToCheck` list, with the path, and is
+  not counted as missing or as matched: the agent reads the path and decides if it is the relationship the plan
+  means. Without an index or an analyzer, a link stays missing and a note says the paths were not looked for.
+
+- **The extraction guard (#1528, a #1492 follow-up):** `codebase_extract` refuses, at the staging write, any element
+  add, relationship add or delete whose origin is not the agent's decision (`origin.by: agent`, or a Tier-1 answer
+  the agent accepted with `acceptTier1`); a code path that stages from a rule or a model without the agent now
+  fails there. A guard test (`tests/unit/mcp/extraction-guard.test.ts`) runs every shape of extraction with no
+  decision and checks that nothing is staged, rejected, hidden or recorded. A `tier1.json` with `"mode": "stage"`
+  or `"hide"` (written by an older CLI) now loads as `suggest` with a notice instead of being refused. Every run
+  lists every project rule the agent kept under `interpret.keptRules`, including one that decided nothing this
+  run (`decidedNothing`), so the agent re-checks it against the code.
+
+- **Everything an agent reads now says the founding rule (#1463, #1492):** extraction is a head start whose
+  rules and models only suggest, and the agent reads the code and the diff, decides every suggestion (in bulk
+  where it judges that right) and fills what extraction couldn't see. Verify means the as-built record accounts
+  for every change in the diff, settled by reading the code, and the report says what was checked, added or
+  corrected, and couldn't be settled; what the tools can't see is listed for the agent to check, never counted
+  as missing or drift. Updated to say so: the server instructions (still under the 4,096-character cap),
+  `/dr-plan`, the `dr_change_planning` skill (Verify rewritten, a Bootstrap and reconcile section added) and its
+  Copilot copy, the layer skills (the application layer's "what the code index does not report" notes and the
+  per-layer completeness checks), `dr_codebase_memory`, the architect, advisor and extractor agents, the
+  deprecated `/dr-map`, `/dr-sync` and `/dr-verify`, the `codebase_extract`, `changeset_verify` and
+  `codebase_verify` descriptions, `project_status`'s as-built and unreferenced-file steps, `dr analyzer
+  classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
+  reports: read the code for what none shows). The copies `dr upgrade` installs refresh on the next upgrade.
+
+- **The central process logs what a farm listing cost (#1436):** each farm scan logs one line (failed scans too) with its time, how
+  many changeset statuses came from the mtime cache and how many `metadata.yaml` files it read
+  (`[Farm] listed 9 projects in 4 ms (changeset statuses: 270 cached, 0 read)`), so a slow page load can be
+  diagnosed from the log. On a 9-project, 270-changeset fixture (400 KB `changes.yaml` each) one scan takes
+  119 ms cold and 4 ms warm, where parsing every changeset took 12.4 s; six concurrent requests take 3 ms
+  warm, where six unshared scans took 72.7 s. Response shapes are unchanged.
+
+- **Relationships and deletions are suggestions the agent accepts, not staged by extraction (#1492):** under
+  the founding rule (agents interpret everything), `codebase_extract` no longer stages a relationship from a
+  CBM edge (a call, a usage, a `tests` link inferred from a test file's name or through a rejected symbol) or
+  a delete from evidence (`file-deleted`, `symbol-missing`). Links come back as `suggested.links`, each with
+  its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved),
+  totals by edge and predicate, and the page's call for the rest (`list: "suggestedLinks"`); deletions stay
+  `candidateDeletes`. The agent accepts them in bulk as its own decision with `acceptLinks` (by `edge`,
+  `predicate`, `files`, `source`, `target`, `minConfidence`, `keys` or `all`) and `acceptDeletes` (by
+  `evidence`, `files`, `ids` or `all`); what it accepts is staged with origin `{by: agent, suggestedBy:
+  edge:CALLS}` (or `candidate-delete:file-deleted`). `reject` works on a suggested link as before, and
+  `changeset_verify` lists a planned link or deletion extraction suggested and nobody decided under
+  `suggestedToCheck`, not as missing or not done.
+
+- **Elements are suggestions until the agent decides (#1492):** DR interprets everything through the
+  coding agent, so Tier 0, the node mapping (routes included) and Tier 1 no longer stage, reject or
+  hide anything. A Tier-0 `decide`, `reject` or `narrow` is a `suggestion` on the card
+  (`{as, rule, confidence, source}`, kind `suggested` or `narrowed`); a bootstrap or `since` run stages
+  an element only for the agent's decision: a `decide` item, a project rule, `model_add` or
+  `acceptTier1`. Every run starts with `interpret`: counts of suggestions by source and rule, what the
+  agent's kept rules decided (to re-check), and how to start.
+  - `decide` takes `as: "suggestion"` (with `where` or `card`): the agent's decision to accept each
+    covered card's own suggestion, in bulk. `where` gains `suggestedBy` (the suggesting rule, a regular
+    expression), `suggestedAs` (`api.operation`, `none`) and `confidence`. It can't be kept.
+  - A `none` rule now always decides what Tier 0 suggested; `overrideTier0` is read and ignored, and
+    `ruleWarnings` says how many suggested elements a rule overrode. `tier0Kept` is gone from the
+    run and from `codebase_verify`'s `rules` block.
+  - Tier 1 has no stage or hide mode and no `debug.applyNotElement`: its answers are hints with their
+    confidence, the accept band first and the not-element band last. `acceptTier1` is the agent's own
+    decision to take the accept band it was shown. `tier1.mode` is always `suggest`; `"mode"` in
+    `tier1.json` is still read. `unchanged.tier1NotElement` and `list: "tier1NotElementCards"` are gone.
+  - Removed the `tier0_js_unexported_function` rule and the `ipcMain` card collector
+    (`cards/ipc.ts`, `IpcHandler` cards, `ipcPartial`): no rule reads CommonJS, and DR does not read
+    Electron at all. The agent finds IPC handlers from the code and the graph's evidence.
+  - What extraction would refresh on an element the model already has (source references, facts,
+    description) is a suggested update too: listed under `suggestedUpdates` (id, symbol, file, fields,
+    suggestion) and counted in `interpret.suggestions.updates`, never staged. A `decide` item with
+    `as: "suggestion"` over those symbols (`where: {files...}`) is the agent's decision to accept
+    them, in bulk.
+  - A preview counts what the agent's decisions would stage; the budget has no `decidedByTier0` or
+    `hiddenByTier1` parts. `codebase_verify` still compares what the rules suggest with the model, and
+    stages nothing. Relationships, `tests` links and candidate deletes are the entry above.
+
+- **`tests` links the code graph can't confirm are for you to check, not drift (#1413):** `codebase_verify`
+  lists the testing layer's model `tests` links that extraction can't confirm under
+  `relationships.tests_to_check` (replacing `relationships.in_model_only`), each with a reason (target type
+  unreachable from code, such as a product feature; a spec that drives a page; an indirect call), and a
+  `tests_to_check_note` saying what checking means: is the link accurate or an extraction miss, and once
+  it is, is a test missing or was it not needed. They don't count against the layer's `in_step` status, the
+  list stays until the model changes, and there is no `gap_accept` for them. `changeset_verify` does the same
+  for planned `tests` links the build doesn't show (`testsToCheck`, not `missing`).
+
 - **`changeset_commit` is an ordinary write tool: no dialog, no `confirmToken` (#1419, #1256, #1367).**
   It lands when the user asks in the conversation; git and the pull request are the gate. The
   confirmation dialog, the token (its HMAC, expiry and single use) and the
@@ -345,7 +321,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   With a plan active the run is still its verification record. Pass `purpose: "reconcile"` to
   reconcile from another `since`.
 
+- `codebase_extract` picks better subjects for `tests` links (#1412, #1443). A test's calls into its
+  own package win over calls elsewhere, and a name match in another package alone (a
+  `packages/render/test/render.test.ts` and an `apps/render-gpu/render.py`) is no longer a link. A
+  helper that three or more test files call, none named after it, is not their subject (listed in
+  `testLinks.sharedHelpers`). When a test's calls reach only symbols a rule rejected, they are
+  followed to the element that owns the rejected symbol's file (or, with no owner, the few
+  elements the symbol calls), with origin rule `edge:TEST_CALL_VIA_REJECTED`. Each test file still
+  unwired lists its `candidates` for the agent to check and wire. A test folder with no source of its
+  own package (`service/tests/test_orders.py` for `lib/orders.py`) no longer links by name alone.
+- `codebase_extract reject` takes `{files, predicate}` to reject a file's relationships of that
+  predicate as a group, such as `{files: "packages/render/test/**", predicate: "tests"}`. It covers
+  the links extraction staged, not ones already in the model, and takes no `keep`.
+
+- `changeset_brief`'s unwired count covers only the links an element of its type is expected to
+  have: marked required or high-strength in the catalog, or carried by an existing element of the
+  type in the model (issue 1293). The other catalog triples are an `optional` count, listed only
+  with `unwired: "full"`, so `sections: ["unwired"]` lists the expected links first and stays small
+  on a large changeset. An updated element whose type and relationships the change leaves alone has
+  its unwired links counted apart as `preexisting`, not in the headline (issue 1442). The server
+  instructions, the `dr_change_planning` skill and `/dr-plan` say the same. The layer rules have no
+  structured form yet, so rule-backed links are not marked separately.
+
 ### Fixed
+
+- **`changeset_verify` sized results stay within their 40 KB target (#1554, #1553):** the page-size search measured a
+  page without the `sized` note added afterwards, so a page that just fit came out over. The verify tool tests now run
+  in the CI smoke suite.
+- **changeset_verify keeps its answer near 40 KB with its `sized` note counted:** the page size was chosen from the report alone, so the note pushed an answer that just fit over the target.
+- **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists
+  one an accepted gap says is absent (#1469):** a test case wired to the element its file is named after (the
+  link extraction proposes from the file name) used to turn from "in the code only" into "to check" the moment
+  it was added, because extraction skips a case that is already wired and verify had nothing to match it
+  against. It is now `matched` (edge `TEST_FILE_NAME`). An inferred link that an `accepted_gaps` entry on the
+  test case covers (outgoing, `tests`, the target's type) is listed under the testing layer's
+  `relationships.accepted_gaps` with the gap's reason, who decided it and in which changeset, and is no longer
+  one of the in-code-only differences. The decision stays the agent's, and it stays visible.
+
+- **The plugin's `dr-architect` can index, extract and verify (#1462):** the subagent `/dr-plan`'s verify step
+  starts could not stage an as-built changeset, because `codebase_index`, `codebase_extract` and
+  `codebase_verify` were not in its tools. The plugin copy now lists them. The source list is also DrBot's
+  allowlist and is unchanged, so DrBot still leaves extraction to the user's own session.
+
+- **The full `npm test` passes again, the 0.10.0 release gate (#1522):** the unverifiable-classification tests
+  shared one temp root across `--concurrent` tests; the change-planning tests asserted the pre-founding-rule
+  wording of `/dr-plan` and its skills and now check the new guidance (the agent decides every suggestion, reads
+  the diff and verifies by reading the code); the shipped-entries table records the integration files #1503
+  changed; the conversation, streaming and DrBot launch chat tests no longer start a chokidar file watcher per checkout (it stalled the event loop for
+  seconds under `--concurrent`; they pass `watch: false` to the test farm server); the model's workflow step
+  "Agent reads the cards and decides" has an id that matches its name. `tests/unit/mcp/server-instructions.test.ts`
+  is in the CI smoke suite, so the 4,096-character cap on the server instructions is checked on every PR.
+
+- **A `codebase_extract` re-run on a large changeset can finish, narrow, and say how to go on (#1423):**
+  a re-run into an extraction changeset (to get suggested links for the elements you added) read the
+  whole range again, hit its 100 s budget and staged nothing, and refused a narrower `layers` because
+  the changeset holds its run's. Now `forAdded: true` reads only the source files of the elements added
+  since the run (not those the run staged), `files` narrows to files, folders or globs inside the range,
+  and `layers` may name fewer layers than the run had. A narrower pass keeps the run's own `since`,
+  `layers`, cards, candidate deletes and suggested links as they were (`scope.narrowed` counts the links
+  outside the pass), and `forAdded` with nothing added says so without reading anything. A run that
+  passes its budget now says how far it got, what scope it was reading (true totals), that nothing was
+  staged or recorded, and the exact calls that continue (`forAdded`, one layer, one folder).
+  The budget is now checked inside the long stages too (between symbol labels and the edge and file-fact
+  reads), `detect_changes` (the slowest step on a large range: 62 s of an 86 s run) gets at most half of
+  what is left and otherwise the changed lines stand in for it, said in `scope.changedSymbols.fallback`,
+  and a timeout lists the stages it finished and when. With a 30 s budget a run that reported after 86 s
+  now reports at about the budget.
 
 - **`codebase_extract` with `since` stages only the tests the range changed; planned test sketches are
   not duplicated (#1364, #1255):** a test case of a touched file that the range's lines did not
@@ -397,30 +438,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `codebase_extract` now gives exported TypeScript consts a card (#1344): `export const projectListHandler = ...`, and `React.forwardRef(...)` and `memo(...)` components, which the graph labels Variable and extraction never read. Primitive constants and module-private consts are still not cards.
 - Exported React hooks and components get cards narrowed to UX types (#1381, #1344): `useX` to `ux.dataconfig`, `ux.stateaction` or `ux.statepattern`; a function returning JSX, or a `forwardRef` or `memo` const, to `ux.view`, `ux.subview`, `ux.librarycomponent`, `ux.librarysubview` or `ux.actioncomponent`. The callbacks declared inside one are rejected as `nested-in-react-unit` unless a rule or a `decide` item says otherwise. Tier-0 rules can match a declaration's `shape` (`exported`, `react-hook`, `react-component`).
 - `changeset_discard` and the viewer's discard refused a recorded verification record; they take it.
-
-### Changed
-
-- `codebase_extract` picks better subjects for `tests` links (#1412, #1443). A test's calls into its
-  own package win over calls elsewhere, and a name match in another package alone (a
-  `packages/render/test/render.test.ts` and an `apps/render-gpu/render.py`) is no longer a link. A
-  helper that three or more test files call, none named after it, is not their subject (listed in
-  `testLinks.sharedHelpers`). When a test's calls reach only symbols a rule rejected, they are
-  followed to the element that owns the rejected symbol's file (or, with no owner, the few
-  elements the symbol calls), with origin rule `edge:TEST_CALL_VIA_REJECTED`. Each test file still
-  unwired lists its `candidates` for the agent to check and wire. A test folder with no source of its
-  own package (`service/tests/test_orders.py` for `lib/orders.py`) no longer links by name alone.
-- `codebase_extract reject` takes `{files, predicate}` to reject a file's relationships of that
-  predicate as a group, such as `{files: "packages/render/test/**", predicate: "tests"}`. It covers
-  the links extraction staged, not ones already in the model, and takes no `keep`.
-
-- `changeset_brief`'s unwired count covers only the links an element of its type is expected to
-  have: marked required or high-strength in the catalog, or carried by an existing element of the
-  type in the model (issue 1293). The other catalog triples are an `optional` count, listed only
-  with `unwired: "full"`, so `sections: ["unwired"]` lists the expected links first and stays small
-  on a large changeset. An updated element whose type and relationships the change leaves alone has
-  its unwired links counted apart as `preexisting`, not in the headline (issue 1442). The server
-  instructions, the `dr_change_planning` skill and `/dr-plan` say the same. The layer rules have no
-  structured form yet, so rule-backed links are not marked separately.
 
 ## [0.9.0] - 2026-11-25
 
