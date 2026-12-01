@@ -61,7 +61,7 @@ async function createTestServer(
 
   // These tests launch the fixture directly and never use the detected client; detecting the
   // real CLIs would block the process for seconds (the helper stubs detection out).
-  const t = await startTestFarmServer(testDir);
+  const t = await startTestFarmServer(testDir, { watch: false });
   const server = t.server;
   farms.set(server, t);
 

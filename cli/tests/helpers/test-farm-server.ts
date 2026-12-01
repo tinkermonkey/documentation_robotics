@@ -13,7 +13,7 @@
  *   `XDG_CONFIG_HOME`, and tests/setup.ts points `DR_STATE_DIR` at a scratch folder.
  * - The server loads the checkout's model from disk itself, on the first request or message
  *   for it: save a model before starting, and reach the server's own model with `context()`.
- * - Chat-client detection is stubbed out unless `detectChat` is set (see
+ * - File watchers run unless `watch: false` (see the option). Chat-client detection is stubbed out unless `detectChat` is set (see
  *   tests/unit/server/helpers.ts: the real probe freezes concurrent tests for seconds).
  */
 
@@ -70,6 +70,13 @@ export interface TestFarmServerOptions {
   token?: string;
   /** Detect the installed chat CLIs, as the real server does (default false). */
   detectChat?: boolean;
+  /**
+   * Watch each checkout's model folders for changes, as the real server does (default true). Chokidar
+   * starts its watchers on the event loop's thread: many contexts loading together under
+   * `bun test --concurrent` stall it for seconds (14 chat tests: 17 s with watchers, 1.6 s without),
+   * so tests that don't exercise the watcher pass `watch: false`.
+   */
+  watch?: boolean;
   /** Other server options (withDanger, withChangesets, viewerPath, launcherPid, ...). */
   server?: Omit<VisualizationServerOptions, "central" | "authToken">;
   /** Central-mode options beyond the farm (pool, serverId, removalCheckMs). */
@@ -144,6 +151,8 @@ export async function startTestFarmServer(projectRoot: string, options: TestFarm
       detect.mockRestore();
     }
   }
+
+  if (options.watch === false) (server as any).setupFileWatcher = () => {};
 
   if (options.listen) await server.start(options.port ?? 0);
   const port = options.listen ? (server.listeningPort() ?? options.port ?? 0) : 0;
