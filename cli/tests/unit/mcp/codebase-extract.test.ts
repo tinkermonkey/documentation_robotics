@@ -540,8 +540,13 @@ describe("codebase_extract", () => {
     );
     const second = ok(await handler({ page: 2, pageSize: 1, rootPath }));
     expect(second.undecided.items).toHaveLength(1);
-    expect(second.undecided.items[0]).toMatchObject({ kind: "no-rule", label: "Class", symbol: "Helpers", hint: "application.applicationcomponent" });
-    // A no-rule card's hint names a type too.
+    expect(second.undecided.items[0]).toMatchObject({
+      kind: "no-rule",
+      label: "Class",
+      symbol: "Helpers",
+      suggestion: { as: "application.applicationcomponent", rule: "label-default:Class", confidence: "low", source: "label-default" },
+    });
+    // A no-rule card's label-default suggestion names a type too.
     expect(second.undecided.requiredAttributes).toEqual({
       "application.applicationcomponent": { type: "one of [generic, external, internal, service-component]" },
     });
@@ -596,7 +601,7 @@ describe("codebase_extract", () => {
     // states none), so it is not compared: unverifiable, never divergent (#1349).
     expect(report.elements.divergent).toEqual([]);
     expect(report.elements.matched[0].unverifiableFields).toEqual([{ field: "attributes.summary", planned: "Show an owner", built: "GET /owners/{ownerId}" }]);
-    expect(report.verdict).toBe("diverges");
+    expect(report).not.toHaveProperty("verdict");
     // What the build has that the plan didn't: the handler, the interface and the test.
     expect(report.summary.elements.unplanned).toBe(3);
   });

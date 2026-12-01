@@ -23,7 +23,7 @@ import {
   type CompiledRule,
   type ProjectRule,
 } from "../../analyzers/project-rules.js";
-import { suggestionOf } from "../../analyzers/suggestion.js";
+import { outcomeOfAccepted, suggestionFor } from "../../analyzers/suggestion.js";
 import type { Tier0Outcome } from "../../analyzers/tier0-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import type { BatchItemResult } from "./batch-result.js";
@@ -63,7 +63,7 @@ const whereSchema = strictItem("A decide[] item's where", {
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
     .optional()
     .describe("For a member: the layer.type of the element its class is (application.dataobject), or none when the class has no element."),
-  suggestedBy: z.string().min(1).optional().describe("A regular expression on the name of the rule that made the card's Tier-0 or node-mapping suggestion (^node-mapping:, ^tier0_controller$). Tier 1's answers are hints on the card: take them with acceptTier1. Only cards with a suggestion match."),
+  suggestedBy: z.string().min(1).optional().describe("A regular expression on the name of the rule that made the card's Tier-0 or node-mapping suggestion (^node-mapping:, ^tier0_controller$, ^label-default: for a label's default type, low confidence). Tier 1's answers are hints on the card: take them with acceptTier1. Only cards with a suggestion match."),
   suggestedAs: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
     .optional()
@@ -271,12 +271,9 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
       if (!d) return s;
       if (d.decision.kind === "suggestion") {
         // Taking the card's own suggestion: the agent's decision, with what the suggestion said.
-        const suggested = suggestionOf(s.tier0);
+        const suggested = suggestionFor(s);
         if (!suggested || suggested.as === "narrow") return s;
-        const outcome: Tier0Outcome =
-          s.tier0?.kind === "decide"
-            ? { kind: "decide", layer: s.tier0.layer, type: s.tier0.type, rule: d.rule, confidence: "high" }
-            : { kind: "reject", rule: d.rule, confidence: "high" };
+        const outcome = outcomeOfAccepted(suggested, d.rule);
         return { ...s, acceptedFrom: suggested.rule, tier0: outcome };
       }
       const tier0: Tier0Outcome =

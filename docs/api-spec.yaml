@@ -556,8 +556,8 @@ components:
             - auto
             - agent
           description:
-            "Tier 1: auto (staged by stage mode) or agent (the agent accepted
-            the band with acceptTier1)"
+            "Tier 1: agent (the agent accepted the band with acceptTier1); auto
+            only in changesets an earlier CLI staged in stage mode"
       required:
         - by
       description:
@@ -2692,10 +2692,11 @@ paths:
                           type: string
                           description:
                             "Staged changesets only: evidence that something is still writing
-                            into it (its lock held by a write, or another process staged
-                            into it in the last 30 s). A snapshot at the time of the read:
-                            it ages out. Same string as GET /api/changesets/:id. Warn
-                            before Apply, never block it."
+                            into it (its lock held by a write, or another
+                            process staged into it in the last 30 s). A snapshot
+                            at the time of the read: it ages out. Same string as
+                            GET /api/changesets/:id. Warn before Apply, never
+                            block it."
                       required:
                         - name
                         - status
@@ -3215,18 +3216,6 @@ paths:
                     required:
                       - label
                       - kind
-                  verdict:
-                    type: string
-                    enum:
-                      - match
-                      - probable-match
-                      - diverges
-                      - incomplete
-                      - unverifiable
-                      - empty-plan
-                  verdictText:
-                    type: string
-                    description: The verdict as a sentence for a person
                   summary:
                     type: object
                     properties:
@@ -3725,8 +3714,6 @@ paths:
                   - asBuiltChangeset
                   - planned
                   - against
-                  - verdict
-                  - verdictText
                   - summary
                   - elements
                   - relationships

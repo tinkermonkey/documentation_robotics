@@ -25,13 +25,15 @@ import crypto from "node:crypto";
  * toKebabCase("HTTPServer")          // "http-server"
  * toKebabCase("Vector3DPoint")       // "vector3d-point"
  * toKebabCase("APIs")                // "apis"
+ * toKebabCase("SQLite Advocate Repository") // "sqlite-advocate-repository"
+ * toKebabCase("iOS App")             // "ios-app"
  */
 export function toKebabCase(text: string): string {
   return kebabCase(text, TODAY);
 }
 
 /** The kebab-case rules {@link toKebabCase} applies today. */
-const TODAY: KebabRules = { digitBreak: true, camelDotBreak: true, acronymBreak: true };
+const TODAY: KebabRules = { digitBreak: true, camelDotBreak: true, acronymBreak: true, brandWords: true };
 
 /** The kebab-case rules that came later, switchable so an earlier release's ids can be derived. */
 interface KebabRules {
@@ -41,6 +43,12 @@ interface KebabRules {
   camelDotBreak?: boolean;
   /** A run of capitals ends before its last capital when a lowercase letter follows (CLI 0.8.0). */
   acronymBreak?: boolean;
+  /**
+   * A word that starts with a two-letter acronym and goes on in lowercase is one word ("SQLite",
+   * "UIKit"), and a lone lowercase letter before an acronym is part of it ("iOS"): no word break
+   * inside either (CLI 0.11.0, #1518). Through 0.10.x they were "sq-lite" and "i-os".
+   */
+  brandWords?: boolean;
 }
 
 /**
@@ -64,7 +72,11 @@ function kebabCase(text: string, rules: KebabRules): string {
   // Replace spaces and underscores with hyphens
   result = result.replace(/[\s_]+/g, "-");
 
-  // Insert hyphen before capital letters (for camelCase/PascalCase)
+  // Insert hyphen before capital letters (for camelCase/PascalCase). A lone lowercase letter that
+  // starts a word and is followed by an acronym is part of it ("iOS", "iOSApp" → ios-app, not
+  // i-os-app); the placeholder below keeps the two together and is dropped with the other
+  // characters a slug does not keep.
+  if (rules.brandWords) result = result.replace(/(^|[^A-Za-z0-9])([a-z])(?=[A-Z]{2})/g, "$1$2\u0000");
   result = result.replace(/([a-z])([A-Z])/g, "$1-$2");
 
   // A digit ends a word when a capitalised word follows it, as a lowercase letter does:
@@ -77,7 +89,16 @@ function kebabCase(text: string, rules: KebabRules): string {
   // "Vector3DPoint" is vector3d-point, like "Vector3D Point" (#1184). A plural acronym stays whole
   // ("URLs", "APIs", "getIDsFor"). Mixed-case brand words split as camelCase does: "OAuth" is
   // o-auth, as "GitHub" is git-hub.
-  if (rules.acronymBreak) result = result.replace(/([A-Z])(?=[A-Z][a-z])(?![A-Z]s(?![a-z]))/g, "$1-");
+  // A word that starts with just two capitals and then goes on is one word, whose capitals we
+  // cannot tell from an acronym and a word ("SQLite", "UIKit", "NSString" against "UIView"): it is
+  // not split, so "SQLite Advocate Repository" is sqlite-advocate-repository (#1518). An acronym of
+  // three or more capitals ("HTTPServer", "XMLParser") still ends before the word it is followed by.
+  if (rules.acronymBreak) {
+    result = result.replace(/([A-Z])(?=[A-Z][a-z])(?![A-Z]s(?![a-z]))/g, (capital: string, _group: string, offset: number, whole: string) => {
+      if (rules.brandWords && /(^|[^A-Za-z0-9\u0000])[A-Z]{2}$/.test(whole.slice(Math.max(0, offset - 2), offset + 1))) return capital;
+      return `${capital}-`;
+    });
+  }
 
   // Convert to lowercase
   result = result.toLowerCase();
@@ -230,9 +251,10 @@ function cutSlug(slug: string): string {
  * | `extract-0.4` | 0.4.0 | codebase_extract | dots, slashes and braces as word breaks, the root route; no cut |
  * | `extract-0.5` | 0.5.0–0.6.0 | codebase_extract | as 0.4.0, cut past 100 characters with a hash of the uncut slug |
  * | `derive-0.7` | 0.7.x | all three ({@link deriveElementId}) | as `extract-0.5`, a word break after a digit before a capitalised word, the `n-` prefix; no acronym break |
+ * | `derive-0.8` | 0.8.0–0.10.x | all three | as `derive-0.7`, plus an acronym ends before a capitalised word; a two-letter start ("SQLite") and a lone lowercase letter ("iOS") were split too |
  *
  * None before 0.7.0 breaks a word after a digit or prefixes a leading digit; none before 0.8.0
- * ends an acronym before a capitalised word ("HTTPServer" was `httpserver`). The
+ * ends an acronym before a capitalised word ("HTTPServer" was `httpserver`). CLI 0.11.0 stopped splitting "SQLite" and "iOS" (`derive-0.8` keeps the old ids findable). The
  * analyzer's suggested names (cbm-analyzer) were names, turned into ids by `dr add`.
  *
  * Not listed: the Python CLI and the TypeScript CLI before 0.1.4 kept dots and other characters
@@ -255,6 +277,9 @@ export const EARLIER_ID_RULES: ReadonlyArray<{ rule: string; slug: (name: string
     },
   },
   { rule: "derive-0.7", slug: (name) => deriveSlug(name, { digitBreak: true, camelDotBreak: true }).slug },
+  // 0.8.0 to 0.10.x: as derive-0.7, and an acronym ends before a capitalised word, wherever it
+  // starts ("SQLite" was sq-lite, "iOS" was i-os).
+  { rule: "derive-0.8", slug: (name) => deriveSlug(name, { digitBreak: true, camelDotBreak: true, acronymBreak: true }).slug },
 ];
 
 /** What extraction kebab-cases for a name: a root route as `<method> root`, and dots, slashes and braces as spaces. */

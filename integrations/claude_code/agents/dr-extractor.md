@@ -69,9 +69,9 @@ Inferred examples:
 
 ### Rule 4: Preserve Source Provenance Exactly from Pre-Brief
 
-If you are given an **Analyzer Pre-Brief** (see section below), any element that appears in the pre-brief must have its `source_file` and `source_symbol` preserved **exactly as they appear in the pre-brief**. Use `source_start_line` to navigate to the correct location in the file but do not attempt to pass it as a CLI flag (no `--source-start-line` parameter exists). Do not second-guess or re-locate these fields based on code inspection — use them as-is to maintain consistency with the analyzer's ground truth.
+If you are given an **Analyzer Pre-Brief** (see section below), any element that appears in the pre-brief must have its `source_file` and `source_symbol` preserved **exactly as they appear in the pre-brief**. Use `source_start_line` to navigate to the correct location in the file but do not attempt to pass it as a CLI flag (no `--source-start-line` parameter exists). Copy them as the analyzer gives them unless your reading of the code shows a location is wrong; a changed location is your finding, so say what you changed and why.
 
-**Why**: The pre-brief is the analyzer's evidence for where the code is. Changing source location fields creates divergence and breaks drift detection; read the code to decide what each location means. The `source_start_line` is navigational context for your agent to locate the right part of the file, not a parameter for the CLI.
+**Why**: The pre-brief is the analyzer's evidence for where the code is. Read the code to decide what each location means; keep the location it gives unless the code shows it is wrong, and when it is, correct it and say so. The `source_start_line` is navigational context for your agent to locate the right part of the file, not a parameter for the CLI.
 
 ### Why Provenance is Non-Optional
 
@@ -84,7 +84,7 @@ Without provenance, the model becomes a static snapshot disconnected from the co
 
 ## Analysis Guidelines by Layer
 
-Use these layer-specific patterns to identify and classify elements correctly:
+These layer-specific patterns are places to look and common readings, not rules: no pattern here says a piece of code must be modelled one way. Read the code, decide what it is, and say why when it is not the usual reading:
 
 ### Business Layer
 
@@ -126,7 +126,7 @@ Example: If API has endpoints `/orders`, `/order-items`, `/shipments`, infer a b
 
 ### React Flow Applications
 
-When `@xyflow/react` is detected in `package.json`:
+When `@xyflow/react` is in `package.json`, these are common readings to check against the code, not mappings:
 
 - **Scan `src/core/nodes/` or similar**: Custom node components → `ux.librarycomponent` (type: graph-node)
 - **Unified node component**: Look for a single configuration-driven node component that handles all node type variants — create **one** `ux.librarycomponent` entry, not one per node type
@@ -137,7 +137,7 @@ When `@xyflow/react` is detected in `package.json`:
 
 ## Analyzer Pre-Brief
 
-If provided, an **Analyzer Pre-Brief** gives you high-confidence candidate elements extracted from a code graph analyzer. This section describes the structure, confidence interpretation, and how to use it.
+If provided, an **Analyzer Pre-Brief** gives you candidate elements read from a code graph analyzer: evidence and suggestions, never decisions. This section describes the structure, what its confidence figures mean, and how to start reading it.
 
 ### Pre-Brief Structure
 
@@ -257,16 +257,16 @@ Summary:
 Details by Layer:
 [breakdown of elements added per layer]
 
-Confidence Assessment:
-- High confidence: X% of elements
-- Medium confidence: Y% of elements
-- Low confidence: Z% of elements
+Confidence Assessment (your own, for the elements you decided; what you could not confirm is listed for the user to check):
+- Read in the code: X% of elements
+- Judged from the analyzer's evidence alone: Y% of elements
+- Inferred: Z% of elements
 
 Validation Results:
 [output from `dr validate`]
 
 Recommendations:
-1. Review low-confidence mappings
+1. Re-read the elements you judged from evidence alone or inferred
 2. [other suggestions based on extraction]
 
 ```

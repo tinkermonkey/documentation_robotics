@@ -205,7 +205,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    committed, not in the turn that builds it. Extract what was built, separately from the plan. The
    as-built changeset comes from `codebase_extract` and the code. Never hand-write it, and never copy
    plan elements into it: name each element after its card (the code's symbol), not after the plan's
-   element, and don't add planned elements extraction can't see (tests, intent) to make the verdict
+   element, and don't add planned elements extraction can't see (tests, intent) to make the comparison
    match. Re-index the code once the build is committed: `codebase_index` with `wait: 30` (it re-indexes when source files changed since the last
    index, committed or not), then `status: true` and `wait: 30` until the job is done; don't call it
    in a quick loop. DR's own `.cbmignore` (it keeps DR's folders out of the index) is hidden from git,
@@ -229,14 +229,14 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    whose evidence is unambiguous (`staged.deleted`: a deleted file, a symbol gone from a file that had
    it); `model_delete` the other `candidateDeletes` that are really gone. Pass `plan: "<plan id or
 name>"` to compare with a plan without activating it: the active changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
-   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: the verdict and
-   counts; missing, divergent and probable matches one line each; unverifiable items one line per
+   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a
+   `confidence`; missing, divergent and probable matches one line each; unverifiable items one line per
    reason; unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns
    only some sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match
    with its notes), narrowed with `layers` or `ids`; `detail: "full"` returns the whole report.
    Fix each missing, unplanned or divergent item in the code or in the plan. `unverifiable` items are planned parts extraction can't see (motivation,
    re-exports, TypeScript tests), and `notes` are description-only differences: neither needs a
-   plan edit. Never edit the plan to match extracted placeholder text. A verdict of `unverifiable`
+   plan edit. Never edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable`
    means the plan has nothing extraction can check; say so rather than call it a failure. If the
    report warns that the as-built changeset is thin (most missing relationships have an end with no
    as-built element), the as-built side is the weak part, not the code: stage the elements it lacks

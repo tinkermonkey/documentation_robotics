@@ -22,6 +22,7 @@ import type { LayerVerifyEntry, LayerVerifyReport } from "../../analyzers/types.
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
 import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import type { Model } from "../../core/model.js";
+import { codebaseVerifyInterpret } from "../../core/verify-interpret.js";
 import {
   routeHandlerContradictions,
   type ContradictedByHandler,
@@ -84,7 +85,7 @@ export const VERIFY_SCOPE =
   "configuration artifact; system software sourced to a dependency manifest against what the manifest lists), and test cases " +
   "and their tests relationships against the testing layer. status gives each layer's result first: in_step (compared, nothing " +
   "differs), drifted (the buckets say what) or not_checked (nothing could be compared; not_checked under the layer says why and " +
-  "what would make it checkable). A layer that was not checked is not in step. The model's tests links the code graph can't confirm are listed under the testing layer's relationships.tests_to_check, each with its reason: not drift, no gap_accept, and they don't count against status; check each in the code (tests_to_check_note says how). not_indexed is a parse gap, not drift. It says " +
+  "what would make it checkable). A layer that was not checked is not in step. The model's tests links the code graph can't confirm are listed under the testing layer's relationships.tests_to_check, each with its reason: not drift, no gap_accept, and they don't count against status; check each in the code (tests_to_check_note says how). A layer's suggested_to_check lists symbols a Tier 0 rule or the node mapping suggests are elements the model has none for, each with its suggestion, source and confidence: a suggestion is not a decision, so it is never a gap or drift and doesn't count against status; read the code and decide. not_indexed is a parse gap, not drift. It says " +
   "nothing about the other layers, or about elements of other types in these.";
 
 /** Said when the code serves no routes the analyzer can read: a library's operations are not drift. */
@@ -121,6 +122,7 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
     in_model_only: lean(pager.list("in_model_only", layer.buckets.in_model_only)),
     not_indexed: lean(pager.list("not_indexed", layer.buckets.not_indexed)),
     ...(layer.buckets.ignored ? { ignored: lean(pager.list("ignored", layer.buckets.ignored)) } : {}),
+    ...(layer.buckets.suggested_to_check ? { suggested_to_check: lean(pager.list("suggested_to_check", layer.buckets.suggested_to_check)) } : {}),
   };
   const notChecked = layer.not_checked?.map((group, i) => ({ ...group, ids: pager.list(`not_checked[${i}].ids`, group.ids) }));
   const relationships = layer.relationships
@@ -157,6 +159,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           layers_verified: [],
           layers_not_verified: notVerified,
           scope: VERIFY_SCOPE,
+          interpret: codebaseVerifyInterpret(),
         });
       }
 
@@ -285,6 +288,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         ...(acceptedGaps ? { acceptedGaps } : {}),
         ...(notVerifiedAll.length > 0 ? { layers_not_verified: notVerifiedAll } : {}),
         scope: VERIFY_SCOPE,
+        // Counted over every list, not this page: the totals the layers' own statuses hold.
+        interpret: codebaseVerifyInterpret({ layers, buckets: report.buckets }),
         ...(apiVerified && routesInCode === 0 ? { note: NO_ROUTES_NOTE } : {}),
         ...(index.state === "fresh-with-uncommitted-edits"
           ? { warning: `This report may miss uncommitted edits: ${index.reason}. Call codebase_index with wait: 30 to re-index them.` }
@@ -345,10 +350,11 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "against data-store collections; compose services, Kubernetes objects, images and launched programs against technology " +
     "elements (system software sourced to a dependency manifest against what it lists); test cases and their tests " +
     "relationships against the testing layer. layers (default all of api, data-store, technology, testing) picks which. " +
+    "Every answer carries `interpret`: what each list is, where it came from (a symbol a Tier 0 rule suggests is an element is under suggested_to_check, with suggested_by naming the rule: never a gap or drift), that the judgement is yours, and how to start. " +
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
     "Read status first: each layer is in_step (compared, nothing differs), drifted, or not_checked (nothing could be " +
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +
-    "layers has buckets: matched, in_graph_only (in the code, not the model), in_model_only (in the model, not found in the " +
+    "layers has buckets: matched, in_graph_only (in the code, not the model), suggested_to_check (when a rule suggests a symbol is an element the model lacks), in_model_only (in the model, not found in the " +
     "code: read the code to confirm it is drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +
     "would make each group checkable, and a summary; the top-level buckets are the API layer's. Every list is a page: " +
     "limit entries (default: as many as fit about 40 KB) from offset. Statuses, coverage and counts are always over everything; " +

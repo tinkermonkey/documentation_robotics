@@ -245,7 +245,7 @@ dr analyzer index         # Index your code
 
 ## Step 3: Extract Architecture Model with `/dr-map`
 
-**What this does:** Analyzes your codebase and automatically generates DR model elements across the relevant layers. Uses pre-briefs from the analyzer if available.
+**What this does:** The agent reads your codebase and builds DR model elements across the relevant layers from what it reads. It uses pre-briefs from the analyzer, if available, as evidence and suggestions; it decides each element.
 
 ### 3a: Start the Extraction
 
@@ -318,7 +318,7 @@ Detected Analyzer (Status):
   → Endpoints summary available
   → Services summary available
   → Datastores summary available
-  → Extraction will cross-reference these for high-confidence mappings
+  → The agent reads these as evidence and suggestions, and decides each
 
 Estimated extraction:
 - Business services: ~5
@@ -896,7 +896,7 @@ The end-to-end workflow:
 
 1. **Initialize** — Create fresh model
 2. **Analyze** — Setup and index code analyzer
-3. **Extract** — Run `/dr-map` to automatically build model from code
+3. **Extract** — Run `/dr-map`: the agent reads the code, with the analyzer's evidence, and builds the model from it
 4. **Verify** — Run `/dr-verify` to cross-reference against code
 5. **Reconcile** — Address gaps and drift discovered during verification
 6. **Validate** — Confirm final model integrity and completeness

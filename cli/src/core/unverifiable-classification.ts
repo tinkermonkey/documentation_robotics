@@ -4,7 +4,7 @@
  *
  * "Missing" means the code isn't there. Four cases leave an unpaired planned element that the
  * tools can't judge either way, so they go on the unverifiable list with a reason, for the agent
- * to check by reading the code. None counts toward the verdict:
+ * to check by reading the code. None is counted in the summary categories:
  *
  * - `exists-unchanged`: a planned add whose source reference names a file and symbol the code
  *   declares. The code is there; the range didn't change it, so extraction staged no card (#1371);

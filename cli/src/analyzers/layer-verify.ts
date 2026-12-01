@@ -13,6 +13,10 @@
  *                  code comes from (a `.sql` file for a collection; a compose or Kubernetes
  *                  manifest and its `Kind/name` symbol for a node or service), that extraction
  *                  could produce, and that no symbol matches
+ *   suggested_to_check
+ *                  a symbol a Tier 0 rule or the node mapping suggests is an element of a checked
+ *                  type, with no model element paired: a suggestion, never a decision, so never
+ *                  a gap or drift (#1579). in_graph_only holds only what a kept project rule decided
  *   not_indexed    the same, when the analyzer didn't index its file or parsed it only in part
  *                  and the file still names it: a parse gap, not drift (check_index_coverage)
  *   ignored        in the code only or in the model only, but a rule in .dr-verify-ignore.yaml
@@ -43,7 +47,8 @@ import { TEST_PATH } from "./cards/routes.js";
 import { TEST_CASE_LABEL } from "./cards/test-cases.js";
 import type { CardGraph } from "./cards/types.js";
 import { acceptedGapView, findAcceptedGap } from "../core/accepted-gaps.js";
-import { decisionKey, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
+import { decisionKey, extractedElementId, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
+import { suggestionOf } from "./suggestion.js";
 import { applyProjectRules, isProjectRule, projectRuleName, type CompiledRule } from "./project-rules.js";
 import type { LayerVerifyEntry, LayerVerifyRelationship, LayerVerifyReport, VerifyRejections, VerifyRules } from "./types.js";
 import { IgnoreFileLoader, type IgnoreRule } from "./verify-ignore.js";
@@ -417,9 +422,9 @@ export async function verifyLayers(input: LayerVerifyInput): Promise<LayerVerify
   const plan = async (extraction: ExtractionGraph): Promise<Planned> => {
     const rules = input.rules ?? [];
     const applied = rules.length ? applyProjectRules(extraction, rules, { ownerTypeOf: ownerTypeResolver(input.model, extraction.project) }) : null;
-    // Verify only compares: what Tier 0 and the node mapping suggest is read as if decided, and nothing is staged.
+    // Verify only compares, and only the agent's decisions (a kept project rule) are planned as decisions:
+    // what Tier 0 and the node mapping suggest is evidence for the agent to check, listed with its source (#1579).
     const planned = planElements(applied?.extraction ?? extraction, input.model, {
-      suggestionsAsDecisions: true,
       fileExists: input.fileExists,
       ...(input.notElements ? { notElements: input.notElements } : {}),
     });
@@ -501,6 +506,12 @@ async function verifyLayer(
         entry = { id, type: `${layerOf}.${typeOf}`, name: add?.name ?? element?.name ?? s.card.name, files: [], symbol: s.card.name };
         const t = s.tier0;
         if (element && t?.kind === "decide" && `${t.layer}.${t.type}` !== entry.type) entry.code_type = `${t.layer}.${t.type}`;
+        // A type a rule suggests that differs from the model's is evidence, with the suggestion and its source: the agent reads the code and decides.
+        const suggestion = suggestionOf(t);
+        if (suggestion && entry.code_type) {
+          entry.suggested_by = suggestion.rule;
+          entry.suggestion = { as: suggestion.as, rule: suggestion.rule, source: suggestion.source, confidence: suggestion.confidence };
+        }
         target.set(id, entry);
       }
       const file = s.card.file_path;
@@ -530,6 +541,39 @@ async function verifyLayer(
         symbol,
         reason: recorded ? REJECTED_REASON : `${RULE_REASON} (${ruled!.rule}${ruled!.reason ? `: ${ruled!.reason}` : ""})`,
       });
+    }
+  }
+
+  // Symbols a Tier 0 rule or the node mapping suggests are elements of a checked type, with no model element
+  // paired: a suggestion is not the agent's decision, so these are evidence to check, never a gap or drift (#1579).
+  const suggested = new Map<string, LayerVerifyEntry>();
+  if (planned) {
+    for (const s of planned.extraction.symbols) {
+      const suggestion = s.tier0?.kind === "decide" ? suggestionOf(s.tier0) : null;
+      if (!suggestion || planned.plan.elementOf.has(s.qualifiedName)) continue;
+      const cut = suggestion.as.indexOf(".");
+      const [suggestedLayer, suggestedType] = [suggestion.as.slice(0, cut), suggestion.as.slice(cut + 1)];
+      if (!checked(suggestedLayer, suggestedType)) continue;
+      const symbol = sourceSymbolOf(s);
+      // Recorded as not an element, or kept out by a rule: listed under ignored with why, not here.
+      if (input.notElements?.has(decisionKey(s.card.file_path, symbol)) || planned.ruled.has(s.qualifiedName)) continue;
+      const id = extractedElementId(suggestedLayer, suggestedType, symbol);
+      let entry = suggested.get(id);
+      if (!entry) {
+        entry = {
+          id,
+          type: suggestion.as,
+          name: s.card.name,
+          files: [],
+          symbol: s.card.name,
+          suggested_by: suggestion.rule,
+          suggestion: { as: suggestion.as, rule: suggestion.rule, source: suggestion.source, confidence: suggestion.confidence },
+          reason: `${suggestion.rule} suggests it is a ${suggestion.as} (${suggestion.confidence} confidence) and the model has no element for it. A suggestion, not a decision: read the code, then model it or record it as not an element.`,
+        };
+        suggested.set(id, entry);
+      }
+      const file = s.card.file_path;
+      if (file && !entry.files.includes(file)) entry.files.push(file);
     }
   }
 
@@ -613,6 +657,7 @@ async function verifyLayer(
     });
   const inGraphOnly = unlessIgnored([...inCode.values()], "route");
   const inModelOnly = unlessIgnored(inModel, "element");
+  const suggestedToCheck = unlessIgnored([...suggested.values()], "route");
 
   // The testing layer also compares the matched test cases' tests relationships.
   const rels = layer === "testing" && planned ? testsRelationships(planned, matched, input) : null;
@@ -629,6 +674,7 @@ async function verifyLayer(
         ignoredInModel: inModel.length - inModelOnly.length,
         // The model's `tests` links the code graph can't confirm are not differences: they are for
         // the agent to check (#1413), listed under relationships.tests_to_check.
+        suggestedToCheck: suggestedToCheck.length,
         ...(rels ? { relationshipDifferences: rels.in_graph_only.length, testsToCheck: rels.tests_to_check.length } : {}),
       },
       check.nouns
@@ -641,6 +687,7 @@ async function verifyLayer(
       in_model_only: inModelOnly,
       not_indexed: notIndexed,
       ...(ignored.length ? { ignored } : {}),
+      ...(suggestedToCheck.length ? { suggested_to_check: suggestedToCheck } : {}),
     },
     summary: {
       matched_count: matched.size,
@@ -650,6 +697,7 @@ async function verifyLayer(
       elements_without_source_ref: withoutSource,
       elements_not_checked: notChecked,
       ...(ignored.length ? { ignored_count: ignored.length } : {}),
+      ...(suggestedToCheck.length ? { suggested_to_check_count: suggestedToCheck.length } : {}),
     },
   };
 

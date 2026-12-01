@@ -10,6 +10,7 @@
  */
 
 import type { Plan, PlannedElementChange } from "./changeset-verify.js";
+import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
 export interface CodeSite {
   file: string;
@@ -61,6 +62,8 @@ export interface CodeEvidenceReport {
     relationships: { direct: number; throughCalls: number; none: number; notChecked: number };
   };
   note: string;
+  /** What the lookups are, that the judgement is the agent's, and how to start (verify-interpret.ts). */
+  interpret: VerifyInterpret;
 }
 
 export const CODE_EVIDENCE_NOTE =
@@ -88,6 +91,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
     relationshipsNotChecked: [],
     summary: { elements: { found: 0, elsewhere: 0, absent: 0, notChecked: 0 }, relationships: { direct: 0, throughCalls: 0, none: 0, notChecked: 0 } },
     note: CODE_EVIDENCE_NOTE,
+    interpret: { rule: "", evidence: [], start: [] },
   };
 
   const lookups: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
@@ -141,5 +145,6 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
       report.summary.relationships.none++;
     }
   });
+  report.interpret = codeEvidenceInterpret(report);
   return report;
 }

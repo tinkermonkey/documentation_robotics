@@ -531,7 +531,7 @@ with the lines it lacks (a folder you negate with ! is your choice).`
    */
   analyzer
     .command("endpoints")
-    .description("List discovered API endpoints from indexed project")
+    .description("List the API endpoint candidates the analyzer found in the indexed project (suggestions: read the code, then decide)")
     .option("--name <n>", "Analyzer name (defaults to active from session.json)")
     .option("--json", "Output as JSON")
     .addHelpText(
@@ -639,6 +639,11 @@ Examples:
 
         console.log(ansis.dim("─".repeat(135)));
         console.log(ansis.dim(`Total: ${endpoints.length} endpoint(s)`));
+        console.log(
+          ansis.dim(
+            "These are candidates from the analyzer's mapping rules; layer, type and confidence are suggestions. Read the code behind each, then decide (codebase_extract)."
+          )
+        );
         console.log("");
       } catch (error) {
         if (error instanceof CLIError || error instanceof ModelNotFoundError) throw error;
@@ -658,7 +663,7 @@ Examples:
    */
   analyzer
     .command("services")
-    .description("Query for services/components in the indexed project")
+    .description("List the service and component candidates the analyzer's mapping rules suggest (suggestions: read the code, then decide)")
     .option("--name <n>", "Analyzer name (defaults to active from session.json)")
     .option("--layer <layer>", "Filter by layer (e.g., 'application')")
     .option("--json", "Output as JSON")
@@ -764,6 +769,11 @@ Examples:
 
         console.log(ansis.dim("─".repeat(120)));
         console.log(ansis.dim(`Total: ${services.length} service(s)`));
+        console.log(
+          ansis.dim(
+            "These are candidates from the analyzer's mapping rules; layer, type and confidence are suggestions. Read the code behind each, then decide (codebase_extract)."
+          )
+        );
         console.log("");
       } catch (error) {
         if (error instanceof CLIError || error instanceof ModelNotFoundError) throw error;
@@ -783,7 +793,7 @@ Examples:
    */
   analyzer
     .command("datastores")
-    .description("Query for datastores/databases inferred from code analysis")
+    .description("List the datastore candidates the analyzer inferred from imports (suggestions: read the code, then decide)")
     .option("--name <n>", "Analyzer name (defaults to active from session.json)")
     .option("--json", "Output as JSON")
     .addHelpText(
@@ -867,6 +877,11 @@ Examples:
         }
 
         console.log(ansis.dim(`Total: ${datastores.length} datastore(s)`));
+        console.log(
+          ansis.dim(
+            "These are candidates from the analyzer's mapping rules; layer, type and confidence are suggestions. Read the code behind each, then decide (codebase_extract)."
+          )
+        );
         console.log("");
       } catch (error) {
         if (error instanceof CLIError || error instanceof ModelNotFoundError) throw error;
@@ -1196,7 +1211,7 @@ Examples:
    */
   analyzer
     .command("verify")
-    .description("Verify that graph-discovered routes align with model endpoints")
+    .description("Compare graph-discovered routes with model endpoints as evidence (leads to read in the code, not verdicts)")
     .option("--name <n>", "Analyzer name (defaults to active from session.json)")
     .option("--layer <layer>", "Layer(s) to verify (can be used multiple times)", (value, previous: string[] | undefined) => {
       return previous ? [...previous, value] : [value];

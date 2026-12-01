@@ -42,7 +42,7 @@ import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
-import { isAgentDecision, suggestionOf, type Suggestion } from "./suggestion.js";
+import { isAgentDecision, suggestionFor, type Suggestion } from "./suggestion.js";
 
 /** Edges that say a file refers to a type: it names it, imports it, or calls it (a constructor). */
 const REFERENCE_EDGES: ReadonlySet<string> = new Set(["USAGE", "IMPORTS", "CALLS"]);
@@ -229,13 +229,12 @@ export interface UndecidedCard {
   decorators?: string[];
   /** The types Tier 0 allows (`layer.type`, or `layer.*` for any type in the layer); empty when open. */
   candidates: string[];
-  /** The analyzer's default type for the label, when Tier 0 left it open. */
-  hint?: string;
   /**
-   * Where `hint` comes from, so the card never shows a type with no source: `label-default:<Label>`
-   * is the analyzer's default type for that CBM label. A starting point to check, not a rule's
-   * suggestion: bulk acceptance (`decide` with `as: "suggestion"`) does not take it.
+   * Only beside a Tier-0 suggestion of "not an element": the node mapping's default type for the label, which the
+   * suggestion outranks. A card Tier 0 has no outcome for carries that default as its `suggestion` instead (rule
+   * `label-default:<Label>`, confidence `low`, #1581). `hintFrom` says where `hint` comes from.
    */
+  hint?: string;
   hintFrom?: string;
   /** With `clusters`: the cross-file component candidate the symbol is in (evidence, not a decision). */
   cluster?: ClusterEvidence;
@@ -294,6 +293,17 @@ export interface UndecidedCard {
   };
 }
 
+/** One symbol (or decision record) a layer-scoped run left out. */
+export interface LeftOutByLayers {
+  symbol: string;
+  file: string | null;
+  label: string;
+  /** The layer(s) the symbol belongs to, by what says so: the type it was decided or suggested as. */
+  layers: string[];
+  /** Why the scope left it out, in a sentence. */
+  why: string;
+}
+
 export interface ElementPlan {
   adds: PlannedElement[];
   updates: PlannedUpdate[];
@@ -314,6 +324,8 @@ export interface ElementPlan {
   skipped: number;
   /** Decided into a layer outside `layers`. */
   outsideLayers: number;
+  /** Each symbol or record `layers` left out, with why: the count above, itemised for the agent to check (never a silent drop). */
+  leftOutByLayers: LeftOutByLayers[];
   retyped: Retyped[];
   undecided: UndecidedCard[];
   candidateDeletes: CandidateDelete[];
@@ -382,12 +394,6 @@ export interface PlanOptions {
    * decision is neither staged nor carded; one that has an element is matched as usual.
    */
   notElements?: ReadonlySet<string>;
-  /**
-   * Read-only comparison (codebase_verify): plan what Tier 0 and the node mapping suggest as if
-   * decided, to compare with the model. Never staged. Without it only the agent's decisions are
-   * planned and the rest are cards that carry a suggestion (#1492).
-   */
-  suggestionsAsDecisions?: boolean;
 }
 
 /**
@@ -874,7 +880,7 @@ function cardOf(
 
 /** Plan the element changes. Relationships are planned after the adds are validated ({@link planRelationships}). */
 export function planElements(extraction: ExtractionGraph, existing: ChangesetGraph, options: PlanOptions): ElementPlan {
-  const { project, config } = extraction;
+  const { project } = extraction;
   const layers = options.layers?.length ? new Set(options.layers) : null;
   const index = indexExisting(existing);
   // Taken: every existing id, and the id each existing element's name derives today. An element
@@ -891,6 +897,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     rejected: 0,
     skipped: 0,
     outsideLayers: 0,
+    leftOutByLayers: [],
     retyped: [],
     undecided: [],
     candidateDeletes: [],
@@ -900,6 +907,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     tally: { recorded: 0, modelled: 0, outsideLayers: 0, ruleNone: 0, ruleStaged: 0, suggested: 0, open: 0, untouched: 0 },
   };
   const tally = (b: TallyBucket) => plan.tally[b]++;
+  // A symbol the run's layers leave out: counted, itemised with why (listed under outsideLayers), never silent.
+  const leaveOut = (s: ExtractedSymbol, layerNames: string[], why: string) => {
+    plan.outsideLayers++;
+    tally("outsideLayers");
+    plan.leftOutByLayers.push({ symbol: sourceSymbolOf(s), file: s.card.file_path, label: s.card.label, layers: layerNames, why });
+  };
   // With a range whose changed lines are known, a test case the range didn't change is left alone:
   // its file changed, but it didn't (#1364). Without the lines every test case of a changed file is the range's.
   const rangeLines = options.changes?.hunks && !options.changes.hunksError ? options.changes : null;
@@ -1029,8 +1042,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const { card } = s;
     // Only the agent's decision (a project rule, a decide item, an accepted Tier 1 answer) is planned as one;
     // any other outcome is a suggestion (#1492).
-    const tier0 = (options.suggestionsAsDecisions && s.tier0?.kind !== "narrow") || isAgentDecision(s.tier0) ? s.tier0 : null;
-    const suggestion = tier0 ? null : suggestionOf(s.tier0);
+    const tier0 = isAgentDecision(s.tier0) ? s.tier0 : null;
+    const suggestion = tier0 ? null : suggestionFor(s);
     const file = card.file_path;
     const symbol = sourceSymbolOf(s);
     // What a matched or ambiguous symbol is compared with: the decision, else the suggested type.
@@ -1049,8 +1062,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const ambiguous = !match && tier0?.kind !== "reject" && !(suggestion?.as === "none") ? ambiguousWith.get(s) : undefined;
     if (ambiguous) {
       if (decided && !inLayers(decided.layer, layers)) {
-        plan.outsideLayers++;
-        tally("outsideLayers");
+        leaveOut(s, [decided.layer], `its name matches an element another symbol matched, and ${decided.layer}.${decided.type} (${decided.rule}) is in a layer this run does not cover`);
         continue;
       }
       plan.undecided.push(
@@ -1074,7 +1086,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       matched.add(match.id);
       plan.elementOf.set(s.qualifiedName, match.id);
       // What the code says about an element the model has is staged only when the agent decided the symbol;
-      // otherwise it is a suggested update (#1492). Verify reads suggestions as decisions.
+      // otherwise it is a suggested update (#1492).
       const staged = !!tier0 || !!s.acceptedUpdate;
       // The agent's rule that decided it, so the run reports what it covered.
       const decidedBy = isProjectRule(tier0?.rule) ? tier0!.rule : s.acceptedUpdate;
@@ -1114,8 +1126,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         continue;
       }
       if (!inLayers(decided.layer, layers)) {
-        plan.outsideLayers++;
-        tally("outsideLayers");
+        leaveOut(s, [decided.layer], `its element is ${match.id} and ${decided.rule} gives ${decided.layer}.${decided.type}, in a layer this run does not cover`);
         continue;
       }
       if (untouchedTest(s)) {
@@ -1135,8 +1146,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     // A project rule may say a route nothing handles is not an element; otherwise it is a card.
     if (s.unhandled && tier0?.kind !== "reject") {
       if (layers && !layers.has("api")) {
-        plan.outsideLayers++;
-        tally("outsideLayers");
+        leaveOut(s, ["api"], "a route nothing handles is an api.operation candidate, and the api layer is not one this run covers");
         continue;
       }
       plan.undecided.push(
@@ -1158,23 +1168,38 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         tally("untouched");
         continue;
       }
-      const hint = config.labelDefaults[card.label];
+      const hint = s.labelDefault;
       const layerOf = (type: string) => type.split(".")[0];
       const suggestedLayers = suggestion ? (suggestion.candidates ?? [suggestion.as]).filter((a) => a !== "none").map(layerOf) : [];
-      // A card with no element suggestion belongs to the layers its label's default type is in; one with none is outside a layer-scoped run.
-      const relevant = layers ? (suggestedLayers.length ? suggestedLayers.some((l) => layers.has(l)) : !!hint && layers.has(layerOf(hint))) : true;
+      // A card whose suggestion is in the run's layers belongs to it. One whose suggestion is elsewhere, or that nothing
+      // suggests a type for, is left out of a layer-scoped run, itemised with why so the agent can check it (#1581).
+      const relevant = layers ? suggestedLayers.some((l) => layers.has(l)) : true;
       if (!relevant) {
-        plan.outsideLayers++;
-        tally("outsideLayers");
+        const from = suggestion?.source === "label-default" ? `its label's default type (${suggestion.as}, ${suggestion.rule})` : suggestion ? `${suggestion.rule}'s suggestion (${suggestion.as === "narrow" ? (suggestion.candidates ?? []).join(", ") : suggestion.as})` : "";
+        leaveOut(
+          s,
+          [...new Set(suggestedLayers)],
+          suggestion
+            ? `${from} is in a layer this run does not cover. It was neither kept nor dropped on that: run without layers, or name its layer, to see its card.`
+            : `No rule or default says which layer this ${card.label} belongs to, so a layer-scoped run cannot tell whether it is in scope. Run without layers to see its card.`
+        );
         continue;
       }
       if (!suggestion) {
-        plan.undecided.push(
-          cardFor(s, "no-rule", `No Tier-0 rule covers this ${card.label}: decide whether it is a model element, and which.`, {
-            ...(hint ? { hint, hintFrom: `label-default:${card.label}` } : {}),
-          })
-        );
+        plan.undecided.push(cardFor(s, "no-rule", `No Tier-0 rule or node-mapping default covers this ${card.label}: decide whether it is a model element, and which.`));
         tally("open");
+      } else if (suggestion.source === "label-default") {
+        // No rule covers it: the node mapping's default type for its label is the card's suggestion, low confidence. The card
+        // stays a no-rule card (Tier 1 is asked about it); nothing is staged until the agent decides.
+        plan.undecided.push(
+          cardFor(
+            s,
+            "no-rule",
+            `No Tier-0 rule covers this ${card.label}. Its label's default type is ${suggestion.as} (${suggestion.rule}, low confidence: a default for every ${card.label}, not a reading of this one). A suggestion, not a decision: read the code, then decide whether it is a model element, and which.`,
+            { suggestion }
+          )
+        );
+        tally("suggested");
       } else if (suggestion.as === "narrow") {
         plan.undecided.push(
           cardFor(s, "narrowed", `Rule ${suggestion.rule} narrows it to these types; choosing needs judgment.`, {
@@ -1211,8 +1236,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
 
     // Decided, and not modelled yet: an add.
     if (!inLayers(tier0.layer, layers)) {
-      plan.outsideLayers++;
-        tally("outsideLayers");
+      leaveOut(s, [tier0.layer], `${tier0.rule} decides ${tier0.layer}.${tier0.type}, in a layer this run does not cover`);
       continue;
     }
     // A test case of a changed file that the range didn't change: not this range's to stage.
@@ -1294,6 +1318,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     plan.tally.open += decisions.cards.length;
     plan.skipped += decisions.skipped;
     plan.outsideLayers += decisions.outsideLayers;
+    plan.leftOutByLayers.push(...decisions.leftOut);
     const listed = new Set(plan.candidateDeletes.map((d) => d.id));
     plan.candidateDeletes.push(...decisions.candidateDeletes.filter((d) => !listed.has(d.id)));
     plan.candidateDeletes.sort((a, b) => a.id.localeCompare(b.id));

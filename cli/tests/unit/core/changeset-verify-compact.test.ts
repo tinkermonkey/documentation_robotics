@@ -114,10 +114,12 @@ describe("compactVerifyReport", () => {
   const { plan, builtSide } = fixture();
   const report = verifyChangeset(plan, builtSide);
 
-  it("keeps the verdict and counts, and lists missing, divergent and probable matches one line each", () => {
+  it("keeps the counts and confidence, carries no verdict, and lists missing, divergent and probable matches one line each", () => {
     const compact = compactVerifyReport(report) as CompactVerifyReport;
     expect(compact.detail).toBe("compact");
-    expect(compact.verdict).toBe(report.verdict);
+    expect(compact).not.toHaveProperty("verdict");
+    expect(compact).not.toHaveProperty("verdictText");
+    expect(compact).not.toHaveProperty("verdictDeprecated");
     expect(compact.summary).toEqual(report.summary);
     expect((compact as any).elements).toBeUndefined();
     expect((compact as any).relationships).toBeUndefined();
@@ -168,7 +170,7 @@ describe("compactVerifyReport", () => {
     expect(compact.page).toMatchObject({ limit: VERIFY_LIST_LIMIT, offset: 0, nextOffset: VERIFY_LIST_LIMIT });
     expect(compact.page.totals).toMatchObject({ missing: VERIFY_LIST_LIMIT + 5, divergent: 0, probable: 0, unverifiable: 0 });
     expect(compact.more).toContain(`call changeset_verify again with the same arguments and offset: ${VERIFY_LIST_LIMIT}`);
-    // The verdict and counts are over the whole plan, not the page.
+    // The counts are over the whole plan, not the page.
     expect(compact.summary.elements.missing).toBe(VERIFY_LIST_LIMIT + 5);
   });
 
@@ -190,7 +192,6 @@ describe("compactVerifyReport", () => {
     while (offset !== undefined) {
       const page = compactVerifyReport(report, { offset }) as CompactVerifyReport;
       expect(page.summary.elements.missing).toBe(total);
-      expect(page.verdict).toBe("incomplete");
       lines.push(...page.missing);
       expect(page.page.totals.missing).toBe(total);
       offset = page.page.nextOffset;
@@ -266,16 +267,17 @@ describe("compactVerifyReport", () => {
   });
 
   it("returns the report unchanged with detail: full", () => {
-    const full = compactVerifyReport(report, { detail: "full" }) as typeof report & { confidence: unknown; verdictDeprecated: string };
+    const full = compactVerifyReport(report, { detail: "full" }) as typeof report & { confidence: unknown };
     expect(full).toMatchObject({ ...report });
     expect(full.confidence).toBeDefined();
-    expect(full.verdictDeprecated).toContain("deprecated");
+    expect(full).not.toHaveProperty("verdict");
+    expect(full).not.toHaveProperty("verdictDeprecated");
   });
 
   it("returns only the named sections, narrowed by layers or ids", () => {
     const unplanned = compactVerifyReport(report, { sections: ["unplanned"], limit: 200 }) as VerifySectionsReport;
     expect(unplanned.sections).toEqual(["unplanned"]);
-    expect(unplanned.verdict).toBe(report.verdict);
+    expect(unplanned).not.toHaveProperty("verdict");
     expect(unplanned.unplanned!.elements).toHaveLength(129);
     expect((unplanned as any).missing).toBeUndefined();
 
@@ -294,12 +296,12 @@ describe("compactVerifyReport", () => {
     expect(one.probable!.elements.map((m) => m.built)).toEqual(["application.applicationfunction.Function7"]);
   });
 
-  it("narrows the compact report's verdict and counts to layers and ids, with the whole plan beside them (#1346)", () => {
+  it("narrows the compact report's counts to layers and ids, with the whole plan beside them (#1346)", () => {
     const compact = compactVerifyReport(report, { layers: ["api"] }) as CompactVerifyReport;
     expect(compact.detail).toBe("compact");
     expect(compact.subset?.planned.elements).toBe(8);
     expect(compact.summary.elements.planned).toBe(8);
     expect(compact.wholePlan?.summary.elements.planned).toBe(16);
-    expect(compact.verdictText).toContain("wholePlan");
+    expect(compact.notes[0]).toContain("wholePlan");
   });
 });

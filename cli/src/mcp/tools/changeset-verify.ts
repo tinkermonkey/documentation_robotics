@@ -98,7 +98,7 @@ const inputSchema = {
     .enum(["compact", "full"])
     .optional()
     .describe(
-      "compact (default): the verdict and counts; missing, divergent and probable matches one line each; source " +
+      "compact (default): the counts and confidence; missing, divergent and probable matches one line each; source " +
         "references; the warning; unverifiable items one line per reason; unplanned changes counted per type. full: " +
         "the whole report (every match with its notes and unverifiable fields, every unplanned item)."
     ),
@@ -106,7 +106,7 @@ const inputSchema = {
     .array(z.enum(VERIFY_SECTIONS))
     .optional()
     .describe(
-      "Return only these sections, each in full (elements and relationships), under the verdict and counts. " +
+      "Return only these sections, each in full (elements and relationships), under the counts. " +
         '["unplanned"] lists the unplanned items the compact report counts; ["matched"] every match with its notes; ' +
         '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt. ' +
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
@@ -117,14 +117,14 @@ const inputSchema = {
     .optional()
     .describe(
       "Only the items touching elements in these layers (canonical layer names): a match by its " +
-        "planned or built element, a relationship by either end. Combines with ids (either keeps an item). The verdict and " +
+        "planned or built element, a relationship by either end. Combines with ids (either keeps an item). The " +
         "counts are computed over those items, with the whole plan's in wholePlan (subset says what the numbers cover)."
     ),
   ids: z
     .array(z.string())
     .optional()
     .describe(
-      "Only the items touching these element ids. The verdict and counts are computed over them (a slice of a big plan reads as " +
+      "Only the items touching these element ids. The counts are computed over them (a slice of a big plan reads as " +
         "complete when its own elements are), with the whole plan's in wholePlan."
     ),
   milestone: milestoneField,
@@ -136,7 +136,7 @@ const inputSchema = {
     .describe(
       `The most entries to return from each list: lines of the compact report (default ${VERIFY_LIST_LIMIT}) or items of a section ` +
         `(default ${VERIFY_SECTION_PAGE_SIZE}), fewer when the default would make the answer larger than about ${VERIFY_RESULT_TARGET / 1000} KB (page.limit says what was used); ` +
-        "any size is accepted and taken as given. A page size, not a cut-off: the verdict and summary counts are " +
+        "any size is accepted and taken as given. A page size, not a cut-off: the summary counts are " +
         "over everything, and page.totals gives every list's true length."
     ),
   offset: z
@@ -227,7 +227,7 @@ export function fitVerifyReport(
     sized:
       `Lists are pages of ${limit} entries here, not the default ${defaultLimit}, to keep this answer near ${VERIFY_RESULT_TARGET / 1000} KB` +
       (over ? " (even so it is larger: its fixed parts alone are)" : "") +
-      ". The verdict and counts are over everything; page.totals gives each list's length and more names the call for the next page. limit takes any size.",
+      ". The counts are over everything; page.totals gives each list's length and more names the call for the next page. limit takes any size.",
   });
   let low = 1;
   let high = defaultLimit - 1;
@@ -323,15 +323,16 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
 export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
   name: "changeset_verify",
   description:
-    "Evidence for the agent to judge, with a `confidence` that says how far it goes (the one-word `verdict` is deprecated and will be removed). Compare a planned changeset (changeset) with what was built (against): the as-built changeset, made from " +
+    "Every answer carries `interpret`: what each list is, where each pairing or suggestion came from, that the judgement is yours, and how to start. " +
+    "Evidence for the agent to judge, with a `confidence` that says how far it goes (there is no one-word verdict: you judge). Compare a planned changeset (changeset) with what was built (against): the as-built changeset, made from " +
     "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
     "ignoring case and separators, then by source file; relationships match through those element matches. The " +
-    "verdict counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +
+    "summary counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +
     "re-exports, planned JavaScript and TypeScript test cases, a service or operation the code may register by a name " +
-    "string such as an MCP tool (text evidence: the verdict names it and is at best probable-match until you confirm " +
-    "it), relationships no code edge maps to; not part of the verdict, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
+    "string such as an MCP tool (text evidence: a note names it until you confirm " +
+    "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), and planned deletions that still exist. Description differences are notes on a match, not divergence: " +
-    "don't edit the plan to match extracted text. By default the result is compact: the verdict and counts; missing, " +
+    "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); unverifiable items one line " +
     "per reason; unplanned changes counted per type; the warning (set when most of the as-built side was not staged " +
     "by extraction, from its own record); extraction's as-built share in counts; and sourceReferences. " +
@@ -343,15 +344,17 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; or detail: \"full\" " +
     "for the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
     `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${VERIFY_RESULT_TARGET / 1000} KB (sized says so). ` +
-    "A plan applied before its build (committed, or its adds already in the base unchanged) is said first in verdictText: those " +
+    "A plan applied before its build (committed, or its adds already in the base unchanged) is said first in the notes: those " +
     "elements are not matched with themselves (alreadyInBase) but looked for among the as-built changeset's new elements and source " +
-    "references, and are unverifiable when none names them. A plan that changes only descriptions is never a match: the verdict " +
-    "says \"Not checked\" and descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files). " +
-    "With ids, layers or milestone (the elements scheduled for it and what the plan has that realizes, serves or composes them), the verdict and counts cover that subset, labelled, and wholePlan holds the whole plan's. " +
+    "references, and are unverifiable when none names them. A plan that changes only descriptions is never a clean pass: the notes " +
+    "say \"Not checked\" and descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files). " +
+    "With ids, layers or milestone (the elements scheduled for it and what the plan has that realizes, serves or composes them), the counts cover that subset, labelled, and wholePlan holds the whole plan's. " +
+    "A missing planned element whose source symbol a built element of the same type names in another file carries movedCandidates (same symbol, same type, moved from X to Y): " +
+    "evidence the code may have moved, never a match; the element still counts as missing until you read the code and decide. " +
     "The report compares two records; it is not the check. Verify means the as-built accounts for every change in the diff, settled by reading the code: " +
     "say what you checked, added or corrected, and could not settle. " +
     "With against: {code: true} there is nothing to compare with an as-built changeset: the plan is read against the code graph as it is now " +
-    "(needs the code indexed), so a plan that already landed can be checked. The result is evidence, not a verdict: per planned element whether " +
+    "(needs the code indexed), so a plan that already landed can be checked. The result is evidence, never a ruling: per planned element whether " +
     "its symbol is in the code (in its file, or elsewhere: it may have moved), per link whether the code calls from one end to the other " +
     "(directly, or through other symbols, with the path); you read it and decide. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",

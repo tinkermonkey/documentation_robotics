@@ -1,0 +1,88 @@
+{
+  "format": "context-studio-bundle",
+  "version": 1,
+  "source": "c4",
+  "taxonomy": {
+    "identifier": "c4",
+    "title": "C4",
+    "description": "The C4 model's building blocks for describing a software system's architecture: people, software systems, containers and components, and the uses relation between them.",
+    "vision": "C4 is Simon Brown's model for describing software architecture as a set of maps at four levels of zoom: context, containers, components and code. Each level names the same few kinds of thing, so a diagram needs no legend. A person is a human user of the system. A software system is the thing being described and delivers value to its users; an external system is one it depends on or serves but does not own. A container is a separately running or deployable unit inside a software system, such as a web app, an API service or a database, and a component is a grouping of related code inside a container behind a well-defined interface. Elements are joined by one relation, uses, which says what depends on what. A container and a component name the technology they are built with. A C4 view is a way to read an architecture, not the architecture itself: taxonomies for other models map onto these kinds, and this one holds only the target they map to. See https://c4model.com."
+  },
+  "schemes": [
+    {
+      "identifier": "c4_elements",
+      "title": "Elements",
+      "description": "The kinds of element a C4 diagram draws."
+    }
+  ],
+  "predicates": [
+    {
+      "identifier": "uses",
+      "title": "uses",
+      "description": "The source depends on the target to do its work: a person uses a system, a container calls another container, a component reads a database."
+    }
+  ],
+  "classes": [
+    {
+      "identifier": "c4_person",
+      "scheme": "c4_elements",
+      "title": "Person",
+      "description": "A human user of the software system, such as a customer, an operator or an administrator, named by the role they play and not as an individual."
+    },
+    {
+      "identifier": "c4_software_system",
+      "scheme": "c4_elements",
+      "title": "Software system",
+      "description": "The system being described: the highest level of abstraction, delivering value to its users and made of containers. What a team builds, owns and is accountable for."
+    },
+    {
+      "identifier": "c4_external_system",
+      "scheme": "c4_elements",
+      "title": "External system",
+      "description": "A software system outside the one being described that it depends on or that depends on it, which the team does not own, such as a payment provider or an identity service."
+    },
+    {
+      "identifier": "c4_container",
+      "scheme": "c4_elements",
+      "title": "Container",
+      "description": "A separately running or deployable unit inside the software system that executes code or stores data, such as a web application, a mobile app, an API service or a database.",
+      "attributes": [
+        {
+          "identifier": "technology",
+          "title": "Technology",
+          "datatype": "string",
+          "description": "The technology the container is built with or runs on, such as Spring Boot, React app or PostgreSQL."
+        },
+        {
+          "identifier": "shape",
+          "title": "Shape",
+          "datatype": "string",
+          "description": "How a diagram draws the container when it is not a plain box: datastore for a container that holds data, drawn as a cylinder.",
+          "allowed_values": ["datastore"]
+        }
+      ]
+    },
+    {
+      "identifier": "c4_component",
+      "scheme": "c4_elements",
+      "title": "Component",
+      "description": "A grouping of related code inside a container, such as a service, a controller or a module, behind a well-defined interface.",
+      "attributes": [
+        {
+          "identifier": "technology",
+          "title": "Technology",
+          "datatype": "string",
+          "description": "The technology the component is built with, such as Spring MVC controller or React hook."
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "identifier": "c4_uses",
+      "title": "uses",
+      "description": "Any C4 element uses another: a person uses a software system, a container calls another container, a component reads a database. It is the only relation between elements, so it has no domain or range.",
+      "predicate": "uses"
+    }
+  ]
+}

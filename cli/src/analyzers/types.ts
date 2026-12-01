@@ -531,14 +531,18 @@ export interface NotIndexedEntry extends ModelOnlyEntry {
 export interface LayerVerifyEntry {
   /** The model element's id; for in_graph_only, the id extraction would give it. */
   id: string;
-  /** `layer.type`: the model's type, or for in_graph_only the type extraction decides. */
+  /** `layer.type`: the model's type, or for in_graph_only the type a Tier 0 rule suggests (`suggested_by`): a suggestion, never a decision. */
   type: string;
   name: string;
   /** Files the code declares it in (matched, in_graph_only) or the model sources it to. */
   files: string[];
   symbol?: string;
-  /** For matched: the type extraction decides, when it differs from the model's. */
+  /** For matched: the type a Tier 0 rule suggests (`suggested_by`), when it differs from the model's. Evidence, not drift. */
   code_type?: string;
+  /** For suggested_to_check and a matched entry with `code_type`: the rule that suggested the type. Read the code, then decide. */
+  suggested_by?: string;
+  /** For suggested_to_check and a matched entry with `code_type`: the suggestion, its source and how confident the rule is. */
+  suggestion?: { as: string; rule: string; source: string; confidence: string };
   /** For in_model_only, not_indexed and ignored: why. */
   reason?: string;
 }
@@ -555,7 +559,7 @@ export interface LayerVerifyRelationship {
   gap?: { decidedBy: string; decidedAt: string; changeset: string };
 }
 
-export type LayerVerifyBucket = "matched" | "in_graph_only" | "in_model_only" | "not_indexed" | "ignored";
+export type LayerVerifyBucket = "matched" | "in_graph_only" | "in_model_only" | "not_indexed" | "ignored" | "suggested_to_check";
 
 /**
  * What a layer's check can say. `not_checked` is never folded into `in_step`: a layer none of whose
@@ -607,7 +611,15 @@ export interface LayerVerifyReport {
   /** What the check compares. */
   checks: string;
   /** `ignored` (what .dr-verify-ignore.yaml covers) is present only when a rule covered something. */
-  buckets: Record<Exclude<LayerVerifyBucket, "ignored">, LayerVerifyEntry[]> & { ignored?: LayerVerifyEntry[] };
+  buckets: Record<Exclude<LayerVerifyBucket, "ignored" | "suggested_to_check">, LayerVerifyEntry[]> & {
+    ignored?: LayerVerifyEntry[];
+    /**
+     * Symbols in the code that a Tier 0 rule or the node mapping suggests are elements the model has
+     * no element for (#1579): the rule's suggestion, never the agent's decision, so never a gap or
+     * drift and never counted against the status. Each carries `suggested_by` and `suggestion`. Absent when none.
+     */
+    suggested_to_check?: LayerVerifyEntry[];
+  };
   /** For the testing layer: the matched test cases' tests relationships. */
   relationships?: {
     matched: LayerVerifyRelationship[];
@@ -639,6 +651,8 @@ export interface LayerVerifyReport {
     elements_not_checked: number;
     /** In the code only or the model only, but covered by .dr-verify-ignore.yaml. */
     ignored_count?: number;
+    /** Symbols a rule suggests are elements the model lacks: for the agent to check, not a gap (see `buckets.suggested_to_check`). */
+    suggested_to_check_count?: number;
     relationships?: { matched_count: number; gap_count: number; drift_count: number; tests_to_check_count?: number };
   };
 }

@@ -82,7 +82,7 @@ describe("changeset_verify", () => {
     expect(report.elements.missing.map((m: any) => m.planned)).toEqual([FUNCTION]);
     expect(report.elements.unplanned.map((u: any) => u.id)).toEqual(["application.applicationfunction.export-order-csv"]);
     expect(report.elements.matched.map((m: any) => m.planned)).toEqual([OPERATION]);
-    expect(report.verdict).toBe("incomplete");
+    expect(report).not.toHaveProperty("verdict");
   });
 
   it("matches through a rename that only changes case and separators", async () => {
@@ -90,7 +90,7 @@ describe("changeset_verify", () => {
     await stagePlan("as-built", "exportorders");
 
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { changeset: "as-built" }, rootPath }));
-    expect(report.verdict).toBe("probable-match");
+    expect(report).not.toHaveProperty("verdict");
     expect(report.relationships.matched).toHaveLength(2);
     expect(report.relationships.matched.every((m: any) => m.match === "probable")).toBe(true);
   });
@@ -124,7 +124,7 @@ describe("changeset_verify", () => {
     expect(report.relationships.unplanned).toEqual([
       { source: FUNCTION, predicate: "depends-on", target: VALIDATE, change: "present" },
     ]);
-    expect(report.verdict).toBe("diverges");
+    expect(report).not.toHaveProperty("verdict");
     expect(report.notes.join(" ")).toContain("base model");
   });
 
@@ -132,7 +132,7 @@ describe("changeset_verify", () => {
     await stagePlan("plan");
     await stagePlan("as-built");
     const before = await ok(await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { base: true }, rootPath }));
-    expect(before.verdict).toBe("incomplete");
+    expect(before).not.toHaveProperty("verdict");
     await loadModel(rootPath); // the server holds a cached model from here on
 
     // The human commits the as-built changeset with the CLI, in another process.
@@ -144,7 +144,7 @@ describe("changeset_verify", () => {
     const after = await ok(await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { base: true }, rootPath }));
     expect(after.elements.missing).toHaveLength(0);
     expect(after.relationships.missing).toHaveLength(0);
-    expect(after.verdict).toBe("match");
+    expect(after).not.toHaveProperty("verdict");
   });
 
   it("defaults the plan to the active changeset", async () => {
@@ -260,7 +260,7 @@ describe("changeset_verify compact result (#1152)", () => {
     const compact = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, rootPath }));
     expect(compact.detail).toBe("compact");
     expect(compact.plannedChangeset.name).toBe("plan");
-    expect(compact.verdict).toBe("incomplete");
+    expect(compact).not.toHaveProperty("verdict");
     expect(compact.summary.elements).toMatchObject({ planned: 2, matched: 1, missing: 1, unplanned: 1 });
     expect(compact.elements).toBeUndefined();
     expect(compact.missing[0]).toContain(`${FUNCTION} (add): not found in the build by id, name or source file`);
@@ -278,7 +278,7 @@ describe("changeset_verify compact result (#1152)", () => {
     await stagePlan("plan");
     await stagePlan("as-built", "exportorders");
     const compact = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, rootPath }));
-    expect(compact.verdict).toBe("probable-match");
+    expect(compact).not.toHaveProperty("verdict");
     expect(compact.probable).toEqual([
       `${FUNCTION} → application.applicationfunction.exportorders: same layer and type, name matches ignoring case and separators ("export-orders" ~ "exportorders")`,
     ]);
@@ -354,7 +354,7 @@ describe("changeset_verify and changeset_adopt_source_references argument names 
       await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, detail: "full", rootPath })
     );
     expect(older.plannedChangeset.name).toBe("plan");
-    expect(older.verdict).toBe("match");
+    expect(older).not.toHaveProperty("verdict");
     expect(older).toEqual(canonical);
 
     // Both names with the same value is the same call.
@@ -366,7 +366,7 @@ describe("changeset_verify and changeset_adopt_source_references argument names 
         rootPath,
       })
     );
-    expect(both.verdict).toBe("match");
+    expect(both).not.toHaveProperty("verdict");
   });
 
   it("refuses a call that names the plan twice with different values", async () => {
@@ -443,11 +443,12 @@ describe("dr changeset verify", () => {
       console.log = original;
     }
     const report = JSON.parse(lines.join("\n"));
-    expect(report.verdict).toBe("match");
+    expect(report).not.toHaveProperty("verdict");
 
     // CI terminals get colour (GitHub Actions), which puts escape codes between ✓ and the id.
     const text = formatVerifyReport(report).replace(/\u001b\[[0-9;]*m/g, "");
-    expect(text).toContain("match: The build matches the plan.");
+    expect(text).toContain("Confidence:");
+    expect(text).not.toContain("deprecated");
     expect(text).toContain(`✓ ${OPERATION}`);
   });
 });

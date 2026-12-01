@@ -7,8 +7,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **`changeset_verify` no longer returns a one-word verdict (#1579):** the `verdict` and `verdictText` fields are removed
+  from the MCP tool (compact, `sections`, `detail: "full"`, `wholePlan` and the milestone-scoped report), from
+  `dr changeset verify --json` and its text, and from the viewer API's `GET /api/changesets/:id/verification` response
+  (`docs/api-spec.yaml`), along with `verdictDeprecated`. The report keeps the evidence (`matched`, `missing`,
+  `unverifiable`, `unplanned`, `divergent`, `movedCandidates`, the counts in `summary`) and the `interpret` block, and `confidence`
+  says how far it goes. What the verdict sentence used to say that the lists don't (a plan applied before its build, a
+  symbol found only in a file's text, a match resting on elements extraction didn't stage, files not searched, what a
+  description-only plan leaves unchecked, a slice's scope) is now in `notes`. Anything that read `verdict` or
+  `verdictText` must read the lists, `confidence` and `notes` instead; the viewer's plan-comparison bar is one such
+  reader.
+- **`codebase_verify` no longer treats Tier 0 suggestions as decisions (#1579):** for the data-store, technology and testing
+  layers, a symbol that a Tier 0 rule or the node mapping suggests is an element, and that the model has none paired with,
+  is no longer in `in_graph_only` (a gap that drifted the layer). It is listed under the new `suggested_to_check` bucket with
+  its suggestion (`suggested_by`, `suggestion.as`, `.source`, `.confidence`) and does not count against `status`;
+  `summary.suggested_to_check_count` counts it. `in_graph_only` holds what the agent decided (a kept project rule). A
+  matched element whose type differs from a suggestion still carries `code_type`, now with `suggested_by` and `suggestion`.
+  `planElements` loses the `suggestionsAsDecisions` option: it plans only the agent's decisions.
+
+### Fixed
+
+- **An id no longer splits a name inside an acronym word (#1518):** `dr add`, `model_add` and extraction derive
+  `sqlite-advocate-repository` from "SQLite Advocate Repository" (it was `sq-lite-...`), and `ios-app` from "iOS App"
+  (it was `i-os-app`). A word that starts with two capitals and goes on in lowercase ("SQLite", "UIKit") stays whole; an
+  acronym of three or more ("HTTPServer") still ends before the next word. Elements made under 0.8.0 to 0.10.x keep their
+  ids: adding the same name again is still refused, naming the element (`derive-0.8` in `EARLIER_ID_RULES`).
+
 ### Added
 
+- **A label's default type is a suggestion on the card, and the layers a run leaves out are listed (#1581):** a card no
+  Tier 0 rule covers used to carry `hint` and `hintFrom: label-default:<Label>`, which no `decide` could take, counted as
+  `withoutSuggestion`, and in a layer-scoped run decided whether the card was kept. It is now the card's `suggestion`
+  (rule `label-default:<Label>`, source `label-default`, confidence `low`: "every Class is X" is the coarsest evidence
+  there is, below a Tier 0 rule's `medium` and the node mapping's `high`), counted with the suggestions. A sweep
+  (`where` by files, `suggestedBy: "."`, a type) never takes it; a card id does, and so does `suggestedBy` naming
+  `label-default` or `confidence: low`, as the agent's own decision. `hint` and `hintFrom` remain only beside a Tier 0
+  suggestion of "not an element". In a layer-scoped run, what the layers left out is listed under `outsideLayers` (each
+  symbol with its layer and why; `list: "outsideLayers"` reads it whole), so nothing is kept or dropped silently.
+- **Every verify output tells the agent how to interpret it (#1565):** `changeset_verify` (compact, sections, full and
+  `against: {code: true}`), `codebase_verify` and the JSON, text and markdown of `dr changeset verify` and
+  `dr analyzer verify` now carry an `interpret` block, as `codebase_extract` does: what each list is, where each pairing
+  or suggestion came from, that the judgement is the agent's, and how to start. `codebase_verify` entries that read a Tier 0
+  suggestion as the type to compare with now name the rule (`suggested_by`). `dr changeset verify` prints possible moves
+  (`movedCandidates`, #1531) in its text output, as the tool does. A test fails when a verify output has no `interpret`.
+
+- **Agent-facing wording sweep (#1565):** the `dr analyzer endpoints`, `services` and `datastores` commands, `/dr-verify`,
+  `/dr-analyzer`, `/dr-map`, `/dr-sync`, the extractor agent, the Copilot architect agent and the quick-start docs no
+  longer read as rules for how code is modelled or as a verdict ("high-confidence mappings", "automatically generates",
+  "matched (good)", "you're done"); they say what is evidence or a suggestion and how to start reading it.
+
+- **`changeset_verify` offers a moved function as a candidate (#1531):** a planned element still missing, whose source
+  symbol a built element of the same layer and type names in another file (`readInstalledCli` moved to
+  `utils/running-code.ts`), now carries `movedCandidates` with the evidence (same symbol, same type, moved from X to Y).
+  It is evidence for the agent, never a match: nothing is paired, the element and its links still count as missing until
+  the agent reads the code and decides, and the missing links name the end that may have moved.
+
+- **The `dr` plugin tells the agent when its tools cannot start (#1552):** a cloud container has no `dr` or
+  `codebase-memory-mcp`, so the MCP server never started and the tools were simply absent. A SessionStart hook now
+  names the missing program and the install command (`npm install -g @documentation-robotics/cli codebase-memory-mcp`),
+  and says nothing when both are on `PATH`. The CLI README and `MCP_SERVER.md` document what a repo needs in a cloud
+  environment: the setup script, and the plugin enabled in `.claude/settings.json`.
 - **`cs-decisions-to-spec` lands a proposal's layer-description edits (#1542):** an export's `layer_changes` (a scheme
   operation on a layer) set the layer file's description, either as the whole new text or as exact `{old, new}` text
   edits. Each edit must match exactly once, and a stale or ambiguous one is refused with the other changes, so a lander no

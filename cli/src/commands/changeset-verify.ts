@@ -9,7 +9,14 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { confidenceOf, TESTS_LINKS_TO_CHECK_NOTE, verifyChangesetInModel, type VerifyReport } from "../core/changeset-verify.js";
+import {
+  confidenceOf,
+  movedCandidateText,
+  TESTS_LINKS_TO_CHECK_NOTE,
+  verifyChangesetInModel,
+  type VerifyReport,
+} from "../core/changeset-verify.js";
+import { changesetVerifyInterpret } from "../core/verify-interpret.js";
 import type { Changeset } from "../core/changeset.js";
 import {
   adoptVerifiedSourceReferences,
@@ -112,7 +119,14 @@ export async function changesetVerifyCommand(
     }
 
     if (json) {
-      console.log(JSON.stringify(report, null, 2));
+      // The MCP tool's full report carries these beside the evidence; so does this one.
+      console.log(
+        JSON.stringify(
+          { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) },
+          null,
+          2
+        )
+      );
     } else {
       console.log(formatVerifyReport(report));
     }
@@ -154,20 +168,9 @@ const value = (v: unknown) => (v === undefined || v === null ? "(none)" : JSON.s
 /** Human-readable rendering of a verify report. */
 export function formatVerifyReport(report: VerifyReport): string {
   const lines: string[] = [];
-  const verdictColor =
-    report.verdict === "match"
-      ? ansis.green
-      : report.verdict === "probable-match"
-        ? ansis.cyan
-        : report.verdict === "diverges"
-          ? ansis.yellow
-          : report.verdict === "incomplete"
-            ? ansis.red
-            : ansis.dim;
   const unverifiable = (n: number) => (n > 0 ? `, ${n} unverifiable` : "");
 
   lines.push(ansis.bold(`Verify: ${report.planned.label}  vs  ${report.against.label}`));
-  lines.push(verdictColor(`${report.verdict}: ${report.verdictText} (deprecated: read the evidence below)`));
   const confidence = confidenceOf(report);
   lines.push(ansis.dim(`Confidence: ${confidence.level}${confidence.because.length ? ` (${confidence.because.join("; ")})` : ""}`));
   const e = report.summary.elements;
@@ -198,6 +201,9 @@ export function formatVerifyReport(report: VerifyReport): string {
     );
   }
   if (report.warning) lines.push(ansis.yellow(`Warning: ${report.warning}`));
+  const interpret = changesetVerifyInterpret(report);
+  lines.push("", ansis.bold("How to read this"), ansis.dim(`  ${interpret.rule}`));
+  interpret.start.forEach((step, i) => lines.push(ansis.dim(`  ${i + 1}. ${step}`)));
 
   const section = (title: string, items: string[]) => {
     if (items.length === 0) return;
@@ -212,6 +218,9 @@ export function formatVerifyReport(report: VerifyReport): string {
       (m) =>
         `${ansis.red("-")} ${m.planned} (${m.op}): ${m.reason}` +
         (m.candidates ? `\n      candidates: ${m.candidates.join(", ")}` : "") +
+        (m.movedCandidates?.length
+          ? `\n      possibly moved (evidence, not a match; confirm in the code): ${m.movedCandidates.map(movedCandidateText).join("; ")}`
+          : "") +
         (m.fields ? m.fields.map((f) => `\n      ${f.field}: planned ${value(f.planned)}, built ${value(f.built)}`).join("") : "")
     )
   );

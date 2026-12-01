@@ -174,7 +174,9 @@ describe("verifyChangeset against an as-built changeset", () => {
   it("matches an identical build exactly", async () => {
     const changes = [addEl(FN), addEl(OP), addRel(OP, "realizes", FN)];
     const report = verifyChangeset(planFromChangeset(changeset("plan", changes)), await asBuilt(changes));
-    expect(report.verdict).toBe("match");
+    // The report is evidence only: no one-word verdict and no sentence summarising it (#1579).
+    expect(report).not.toHaveProperty("verdict");
+    expect(report).not.toHaveProperty("verdictText");
     expect(report.elements.matched.map((m) => m.match)).toEqual(["exact", "exact"]);
     expect(report.relationships.matched).toHaveLength(1);
     expect(report.summary.elements).toMatchObject({ planned: 2, matched: 2, missing: 0, unplanned: 0, probable: 0 });
@@ -193,7 +195,6 @@ describe("verifyChangeset against an as-built changeset", () => {
     ]);
     const report = verifyChangeset(plan, built);
 
-    expect(report.verdict).toBe("incomplete");
     expect(report.elements.missing.map((m) => m.planned)).toEqual([OP]);
     expect(report.elements.unplanned.map((u) => u.id)).toEqual(["data-model.objectschema.order-export"]);
     expect(report.elements.divergent).toHaveLength(1);
@@ -207,7 +208,7 @@ describe("verifyChangeset against an as-built changeset", () => {
     expect(report.elements.divergent[0].takeBuilt).toEqual([
       { field: "attributes.kind", tool: "model_update", arguments: { id: FN, attributePatch: { kind: "stream" } } },
     ]);
-    expect(report.verdictText).toContain("1 planned element missing");
+    expect(report.summary.elements).toMatchObject({ planned: 2, matched: 1, divergent: 1, missing: 1, unplanned: 1 });
   });
 
   it("D1: a description-only difference is a note on a match, not a divergence", async () => {
@@ -215,8 +216,8 @@ describe("verifyChangeset against an as-built changeset", () => {
     // Extraction writes placeholder text when the code has no docstring.
     const built = await asBuilt([addEl(FN, { description: "Function exportOrders in src/export.ts." })]);
     const report = verifyChangeset(plan, built);
-    expect(report.verdict).toBe("match");
     expect(report.elements.divergent).toEqual([]);
+    expect(report.elements.missing).toEqual([]);
     expect(report.elements.matched[0].notes).toEqual([
       { field: "description", planned: "Exports orders as CSV for finance.", built: "Function exportOrders in src/export.ts." },
     ]);
@@ -272,7 +273,6 @@ describe("verifyChangeset against an as-built changeset", () => {
 
     const stale = await asBuilt([addEl(SVC, { description: "Old text", attributes: { deprecated: true, kind: "x" } })]);
     const report = verifyChangeset(plan, stale);
-    expect(report.verdict).toBe("incomplete");
     expect(report.elements.missing).toHaveLength(1);
     expect(report.elements.missing[0].fields?.map((f) => f.field).sort()).toEqual(["attributes.deprecated", "description"]);
     expect(report.elements.missing[0].fields?.every((f) => f.planned === null)).toBe(true);
@@ -284,14 +284,15 @@ describe("verifyChangeset against an as-built changeset", () => {
     expect(partial.elements.divergent[0].fields).toEqual([{ field: "description", planned: null, built: "Old text" }]);
 
     const done = await asBuilt([addEl(SVC, { attributes: { kind: "x" } })]);
-    expect(verifyChangeset(plan, done).verdict).toBe("match");
+    const clean = verifyChangeset(plan, done);
+    expect(clean.summary.elements).toMatchObject({ missing: 0, divergent: 0, unplanned: 0 });
   });
 
   it("matches a renamed element as probable, never exact, and says why", async () => {
     const plan = planFromChangeset(changeset("plan", [addEl(FN, { name: "Export Orders" })]));
     const built = await asBuilt([addEl("application.applicationfunction.exportorders", { name: "exportOrders" })]);
     const report = verifyChangeset(plan, built);
-    expect(report.verdict).toBe("probable-match");
+    expect(report.summary.elements).toMatchObject({ matched: 1, probable: 1, missing: 0 });
     expect(report.elements.matched).toHaveLength(1);
     expect(report.elements.matched[0]).toMatchObject({
       planned: FN,
@@ -300,7 +301,6 @@ describe("verifyChangeset against an as-built changeset", () => {
     });
     expect(report.elements.matched[0].reason).toContain("ignoring case and separators");
     expect(report.elements.unplanned).toHaveLength(0);
-    expect(report.verdictText).toContain("probable");
   });
 
   it("matches the same name built as another type as probable, with the type as a divergence", async () => {
@@ -457,7 +457,7 @@ describe("relationship matching", () => {
       { field: "direction", tool: "relationship_add", arguments: { source: SVC, target: FN, predicate: "serves" } },
     ]);
     expect(report.relationships.unplanned).toHaveLength(0);
-    expect(report.verdict).toBe("diverges");
+    expect(report.relationships.divergent.length).toBeGreaterThan(0);
   });
 
   it("never lets the fallback take a built relationship another planned one matches exactly", async () => {
@@ -469,7 +469,6 @@ describe("relationship matching", () => {
     expect(report.relationships.matched.map((m) => m.planned.predicate)).toEqual(["uses"]);
     expect(report.relationships.divergent).toHaveLength(0);
     expect(report.relationships.missing.map((m) => m.planned.predicate)).toEqual(["serves"]);
-    expect(report.verdict).toBe("incomplete");
   });
 
   it("lists a planned tests link the build doesn't show for the agent to check, not as missing (#1413)", async () => {
@@ -496,23 +495,22 @@ describe("relationship matching", () => {
     expect(report.elements.deletionsToCheck).toEqual([{ planned: SVC, built: SVC }]);
     expect(report.summary.relationships.suggestedToCheck).toBe(1);
     expect(report.summary.elements.suggestedToCheck).toBe(1);
-    expect(report.verdict).not.toBe("incomplete");
-    expect(report.verdictText).toContain("suggested by extraction and not yet decided");
+    expect(report.summary.relationships.missing).toBe(0);
 
     // A layer filter keeps the suggested items in the slice, counted and listed.
     const slice = narrowVerifyReport(report, { layers: ["application"] });
     expect(slice.relationships.suggestedToCheck).toHaveLength(1);
     expect(slice.elements.deletionsToCheck).toHaveLength(1);
     expect(slice.summary.relationships.suggestedToCheck).toBe(1);
-    expect(slice.verdict).not.toBe("empty-plan");
+    expect(slice.summary.relationships.planned).toBe(1);
   });
 
   it("a plan of only tests links to check is not read as an exact match (#1413)", async () => {
     const plan = planFromChangeset(changeset("plan", [addEl(FN), addEl(SVC), addRel(FN, "tests", SVC)]));
     const report = verifyChangeset(plan, await asBuilt([addEl(FN), addEl(SVC)]));
     expect(report.relationships.missing).toHaveLength(0);
-    expect(report.verdictText).toContain("tests link");
-    expect(report.verdictText).not.toBe("The build matches the plan.");
+    expect(report.summary.relationships.testsToCheck).toBe(1);
+    expect(confidenceOf(report).level).not.toBe("high");
   });
 
   it("without the build's changes, a pre-existing relationship is a candidate, not the build's version", () => {
@@ -525,7 +523,6 @@ describe("relationship matching", () => {
       plan,
       builtFromSnapshot({ label: "base-like", elements, relationships: [{ source: FN, predicate: "uses", target: SVC }] })
     );
-    expect(report.verdict).toBe("incomplete");
     expect(report.relationships.divergent).toHaveLength(0);
     expect(report.relationships.missing).toHaveLength(1);
     expect(report.relationships.missing[0].candidates).toEqual([{ source: FN, predicate: "uses", target: SVC }]);
@@ -575,7 +572,7 @@ describe("snapshot built side (extraction-shaped input)", () => {
     const relationships = [{ source: FN, predicate: "realizes", target: SVC }];
 
     const world = verifyChangeset(plan, builtFromSnapshot({ label: "extraction", elements, relationships }));
-    expect(world.verdict).toBe("match");
+    expect(world.summary.elements).toMatchObject({ missing: 0, divergent: 0 });
     expect(world.elements.unplanned).toHaveLength(0);
 
     const diff = verifyChangeset(
@@ -586,12 +583,13 @@ describe("snapshot built side (extraction-shaped input)", () => {
     expect(diff.against.kind).toBe("snapshot");
   });
 
-  it("returns an empty-plan verdict for a plan with no changes", () => {
+  it("counts nothing planned for a plan with no changes", () => {
     const report = verifyChangeset(
       planFromChangeset(changeset("plan", [])),
       builtFromSnapshot({ label: "x", elements: [], relationships: [] })
     );
-    expect(report.verdict).toBe("empty-plan");
+    expect(report.summary.elements.planned).toBe(0);
+    expect(report.summary.relationships.planned).toBe(0);
   });
 });
 
@@ -609,7 +607,6 @@ describe("dogfood regressions", () => {
     expect(report.elements.divergent[0].fields).toEqual([
       { field: "description", planned: "Renders the graph, with a layered layout", built: "Renders the graph in layers" },
     ]);
-    expect(report.verdict).toBe("diverges");
 
     // The build did not touch the field at all: that is still missing.
     const untouched = await asBuilt([updEl(OP, {}, { description: "Renders the graph" })]);
@@ -778,27 +775,26 @@ describe("unverifiable planned changes (D1)", () => {
   };
   const GOAL = "motivation.goal.faster-checkout";
 
-  it("leaves what extraction can't see out of the verdict, and still reports what it can see as missing", async () => {
+  it("counts what extraction can't see in no other category, and still reports what it can see as missing", async () => {
     const plan = planFromChangeset(
       changeset("plan", [addEl(GOAL), addEl(FN), addEl(SVC), addRel(FN, "realizes", GOAL), addRel(FN, "serves", SVC)])
     );
 
     const matched = verifyChangeset(plan, await asBuilt([addEl(FN), addEl(SVC), addRel(FN, "serves", SVC)]), { observability: appOnly });
-    expect(matched.verdict).toBe("match");
     expect(matched.elements.unverifiable).toEqual([
       { planned: GOAL, layer: "motivation", type: "goal", name: "faster-checkout", op: "add", reason: "no motivation rule" },
     ]);
     expect(matched.relationships.unverifiable.map((u) => u.planned.predicate)).toEqual(["realizes"]);
     expect(matched.summary.elements).toMatchObject({ planned: 3, matched: 2, missing: 0, unverifiable: 1 });
-    expect(matched.verdictText).toContain("1 planned element and 1 planned relationship can't be seen by extraction");
+    expect(confidenceOf(matched).because.join(" ")).toContain("2 planned change(s) extraction can't see");
 
     const partial = verifyChangeset(plan, await asBuilt([addEl(FN)]), { observability: appOnly });
-    expect(partial.verdict).toBe("incomplete");
     expect(partial.elements.missing.map((m) => m.planned)).toEqual([SVC]);
     expect(partial.relationships.missing.map((m) => m.planned.predicate)).toEqual(["serves"]);
 
     // Without the check (a hand-written as-built side), everything planned counts.
-    expect(verifyChangeset(plan, await asBuilt([addEl(FN), addEl(SVC), addRel(FN, "serves", SVC)])).verdict).toBe("incomplete");
+    const unobserved = verifyChangeset(plan, await asBuilt([addEl(FN), addEl(SVC), addRel(FN, "serves", SVC)]));
+    expect(unobserved.elements.missing.map((m) => m.planned)).toEqual([GOAL]);
   });
 
   it("matches an unobservable element the build does have, as usual", async () => {
@@ -816,7 +812,6 @@ describe("unverifiable planned changes (D1)", () => {
     const report = verifyChangeset(plan, await asBuilt(base), { observability: appOnly });
     expect(report.elements.unverifiable.map((u) => u.planned)).toEqual([GOAL]);
     expect(report.elements.deletionsNotDone).toEqual([{ planned: FN, built: FN }]);
-    expect(report.verdict).toBe("incomplete");
   });
 
   it("compares an operation's path whatever its parameters are named, and its method ignoring case", async () => {
@@ -830,7 +825,7 @@ describe("unverifiable planned changes (D1)", () => {
     ]) {
       const report = verifyChangeset(planFromChangeset(changeset("plan", [op(path, method)])), built);
       expect(report.elements.divergent).toEqual([]);
-      expect(report.verdict).toBe("match");
+      expect(report.elements.missing).toEqual([]);
     }
     const other = verifyChangeset(planFromChangeset(changeset("plan", [op("/owners/{}/visits", "GET")])), built);
     expect(other.elements.divergent[0].fields.map((f) => f.field)).toEqual(["attributes.http_path"]);
@@ -839,8 +834,8 @@ describe("unverifiable planned changes (D1)", () => {
   it("says so when nothing in the plan can be checked", async () => {
     const plan = planFromChangeset(changeset("plan", [addEl(GOAL)]));
     const report = verifyChangeset(plan, await asBuilt([]), { observability: appOnly });
-    expect(report.verdict).toBe("unverifiable");
-    expect(report.verdictText).toContain("Nothing in the plan can be checked");
+    expect(report.summary.elements).toMatchObject({ planned: 1, matched: 0, missing: 0, unverifiable: 1 });
+    expect(report).not.toHaveProperty("verdict");
   });
 });
 
@@ -862,7 +857,6 @@ describe("values extraction made up are not compared (#1349)", () => {
     expect(report.elements.divergent).toEqual([]);
     expect(report.elements.matched).toHaveLength(1);
     expect(report.elements.matched[0].unverifiableFields?.map((f) => f.field)).toEqual(["attributes.operationId", "attributes.summary"]);
-    expect(report.verdict).toBe("match");
   });
 
   it("compares a field the build has since changed from the placeholder", async () => {
@@ -889,7 +883,7 @@ describe("symbol evidence and source-reference hints (#1429, #1253)", () => {
     expect(report.elements.unverifiable[0]).toMatchObject({ planned: SCHEMA, declaredSymbol: { symbol: "parse_text_edits", line: 12 } });
     expect(report.relationships.missing).toHaveLength(0);
     expect(report.relationships.unverifiable).toHaveLength(1);
-    expect(report.verdict).not.toBe("incomplete");
+    expect(report.summary.elements.missing).toBe(0);
   });
 
   it("still reports it missing when the build has no such symbol", async () => {
@@ -953,7 +947,7 @@ describe("applyCallPaths (#1464)", () => {
       expect.objectContaining({ planned: { source: A, predicate: "depends-on", target: B }, path: ["src/a.ts#indexFirst", "src/a.ts#closure", "src/b.ts#settle"] }),
     ]);
     expect(report.summary.relationships).toMatchObject({ planned: 2, missing: 1, callPathsToCheck: 1 });
-    expect(report.verdictText).toContain("callPathsToCheck");
+    expect(report).not.toHaveProperty("verdictText");
     const compact = compactVerifyReport(report as never);
     expect(compact.callPathsToCheck?.[0]).toContain("src/a.ts#closure");
     expect(compact.callPathsToCheckNote).toContain("Not missing");

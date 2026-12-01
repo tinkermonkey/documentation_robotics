@@ -199,6 +199,11 @@ export interface ExtractedSymbol {
   facts: CardFacts;
   /** The Tier-0 outcome, or a node-mapping decision (`rule: "node-mapping:<label>"`), or null. */
   tier0: Tier0Outcome | null;
+  /**
+   * `layer.type`: the node mapping's default type for the symbol's label, set whatever else covers it. With no
+   * Tier-0 rule or node-mapping decision it is the card's low-confidence suggestion (`label-default:<Label>`); never a decision.
+   */
+  labelDefault?: string;
   /** For a route: its path with the parameters named where the code names them (`/owners/{ownerId}`). */
   routePath?: string;
   /**
@@ -579,6 +584,7 @@ export async function collectExtraction(
       tier0,
       ...(route ? { routePath: namedRoutePath(route.path, routeNames.get(node.qualified_name), card.source) } : {}),
       ...(unhandled ? { unhandled: true as const } : {}),
+      ...(!unhandled && config.labelDefaults[card.label] ? { labelDefault: config.labelDefaults[card.label] } : {}),
       ...(docs.length ? { docs } : {}),
     });
   }

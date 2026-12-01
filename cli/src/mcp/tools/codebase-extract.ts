@@ -310,6 +310,7 @@ const RUN_LISTS = [
   "retiredDecisions",
   "suggestedUpdates",
   "rules",
+  "outsideLayers",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
@@ -1062,6 +1063,7 @@ function undecidedSection(
     items.flatMap((c) => [
       ...(c.candidates ?? []),
       ...(c.hint ? [c.hint] : []),
+      ...(c.suggestion && c.suggestion.as !== "none" && c.suggestion.as !== "narrow" ? [c.suggestion.as] : []),
       ...(c.tier1?.layer && c.tier1.type ? [`${c.tier1.layer}.${c.tier1.type}`] : []),
     ])
   );
@@ -1683,6 +1685,7 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
     start: [
       "Read each card's code and evidence (signature, decorators, callers and callees, docs, cluster), then its suggestion.",
       "Accept suggestions you agree with in bulk, as your decision: decide: [{where: {suggestedBy: \"<rule>\"} or {suggestedAs: \"<layer.type>\", confidence: \"high\"} or files, as: \"suggestion\", reason}] (preview: true first), or one card: {card, as: \"suggestion\", reason}.",
+      "A suggestion from label-default:<Label> (source label-default, confidence low) is only the node mapping's default type for every symbol of that label. A sweep never takes it, not by files, not by suggestedBy \".\", not by a type: take it on a card (card, as: \"suggestion\") or by asking for it (suggestedBy naming label-default, or confidence: low), after reading the code.",
       "Decide the rest yourself: decide with as: <layer.type> or none for a stated rule, model_add for one element, reject for one that is not.",
       "What a tool cannot see or confirm is yours to check in the code; it is never counted as missing.",
     ],
@@ -4668,6 +4671,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         keepList("suggestedLinks", suggestedLinks.map(suggestedLinkItem));
         keepList("deleted", stagedDeletes);
         keepList("retyped", plan.retyped);
+        keepList("outsideLayers", plan.leftOutByLayers);
         keepList("updated", updatedList);
         keepList("suggestedUpdates", suggestedUpdatesList);
         keepList("impacted", impactedList);
@@ -5128,7 +5132,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const outsideNote =
           layers && plan.outsideLayers
             ? ` This is for the layer(s) asked for (${layers.join(", ")}) only: ${plan.outsideLayers} symbol(s) belong to other layers and were left out ` +
-              "(unchanged.outsideLayers), so it says nothing about the rest of the model. A run without layers shows them (a changeset keeps its run's layers, so name another one if this run has one)."
+              "(unchanged.outsideLayers, each with why in outsideLayers: none was kept or dropped on a guess, check them), so it says nothing about the rest of the model. A run without layers shows them (a changeset keeps its run's layers, so name another one if this run has one)."
             : "";
         const baseMessage = !hasWork
           ? verifyMode && !changeset
@@ -5381,7 +5385,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 "or the file was renamed (file-renamed; replacedBy names the element at the new path). Each has its evidence. Read the code, then acceptDeletes (by evidence, files or ids) for the ones that are really gone, " +
                 "or model_delete one. An element that stays and still references a suggested delete blocks it (detail says so). staged.deleted lists the ones you accepted.",
             },
-            ...(plan.retyped.length ? { retyped: capped(plan.retyped, fit.listLimit, "retyped") } : {}),
+            ...(plan.leftOutByLayers.length
+              ? {
+                  outsideLayers: {
+                    ...capped(plan.leftOutByLayers, fit.listLimit, "outsideLayers"),
+                    note:
+                      "What the layers asked for left out, each with the layer(s) it belongs to by what says so and why it was left out. " +
+                      "None was decided, kept or dropped for you: a card a rule or its label's default (label-default, low confidence) puts in another layer, a symbol nothing places in a layer, an element another layer's rule types. " +
+                      "Check them (run without layers, or name their layer) before reading this run as the whole picture.",
+                  },
+                }
+              : {}),
             ...notElementsResult(decisions, plan.skipped, recordedNow, cleared, fit.listLimit, args.verbose),
             ...notRelationshipsResult(decisions, relationshipsSkipped, recordedRelationshipsNow, 0, fit.listLimit, args.verbose),
             ...(range?.long ? { range } : {}),

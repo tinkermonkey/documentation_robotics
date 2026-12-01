@@ -184,9 +184,9 @@ dr analyzer index
 ## Key Concepts in 30 Seconds
 
 - **Source Provenance:** Every extracted element includes `source_file`, `source_symbol`, `source_provenance` — the link back to code
-- **Pre-Briefs:** Analyzer provides summaries of endpoints, services, datastores that `/dr-map` uses for high-confidence extraction
-- **Three Buckets:** Verification shows **matched** (good), **graph-only** (gaps), **model-only** (drift)
-- **Interactive Reconciliation:** `/dr-verify` prompts you to add gaps or remove drift one by one
+- **Pre-Briefs:** Analyzer provides summaries of endpoints, services, datastores that `/dr-map` reads as evidence (and suggestions) when it extracts
+- **Three Buckets:** Verification lists **matched** (pairings to check), **graph-only** (possible gaps) and **model-only** (possible drift): leads the agent reads the code to judge
+- **Interactive Reconciliation:** `/dr-verify` walks you through each lead, one by one, and you add or remove only what the code confirms
 - **Dual-Root Architecture:** Your model (metadata) and codebase (source code) can be in different directories. Configure via `codebase_path` in `manifest.yaml` if needed (relative to the directory that contains `documentation-robotics/`).
 
 ---

@@ -44,6 +44,34 @@ The server serves the project the session has open: it asks Claude Code for its 
 
 The plugin also ships the `dr:dr-architect` and `dr:dr-advisor` agents, with tool lists that use those names. See [Agents in the plugin](README.md#agents-in-the-plugin).
 
+### In a cloud environment
+
+A cloud container has neither program, so the plugin's MCP server cannot start and the `dr` tools are absent. A repo that uses DR from the cloud needs two things:
+
+1. The environment's setup script installs both programs (`codebase-memory-mcp` is needed for `codebase_index`, `codebase_extract` and `codebase_verify`):
+
+   ```bash
+   npm install -g @documentation-robotics/cli codebase-memory-mcp
+   ```
+
+2. The repo's `.claude/settings.json` registers and enables the plugin:
+
+   ```json
+   {
+     "extraKnownMarketplaces": {
+       "documentation-robotics": {
+         "source": {
+           "source": "github",
+           "repo": "tinkermonkey/documentation_robotics"
+         }
+       }
+     },
+     "enabledPlugins": { "dr@documentation-robotics": true }
+   }
+   ```
+
+When `dr` or `codebase-memory-mcp` is not on `PATH`, the plugin's SessionStart hook tells the agent which one is missing and the install command, so the tools are not just silently gone. The hook prints nothing when both are installed.
+
 ### Registering the server by hand
 
 Without the plugin, add the server to a project's `.mcp.json` (or your user-scope MCP config). Name it `dr`, so its tools are `mcp__dr__<tool>`, which the `dr-architect` agent and DrBot expect:
