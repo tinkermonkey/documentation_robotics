@@ -33,6 +33,7 @@ import { followClientRoots, resetProjectRoot } from "../../../src/mcp/project-ro
 import { registeredToolNames } from "../../../src/mcp/tool-registry.js";
 import { drMcpAllowedTools } from "../../../src/coding-agents/drbot-mcp.js";
 import { resetGlobalOptions, setGlobalOptions } from "../../../src/utils/globals.js";
+import { expectInterpretBlock } from "../../helpers/interpret.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
 const NEW_HEAD = "2222222222222222222222222222222222222222";
@@ -415,6 +416,7 @@ describe("codebase_verify", () => {
     expect(report.analyzer).toBe("cbm");
     // Every layer with a check, by default.
     expect(report.layers_verified).toEqual(["api", "data-store", "technology", "testing"]);
+    expectInterpretBlock(report, "codebase_verify");
     expect(report.buckets.matched.map((m: any) => m.source_symbol)).toEqual(["getUsers"]);
     expect(report.buckets.in_graph_only.map((g: any) => g.http_path)).toEqual(["/orders"]);
     expect(report.summary.matched_count).toBe(1);
@@ -567,6 +569,8 @@ describe("codebase_verify", () => {
 
     const none = ok(await createCodebaseVerifyHandler(h.deps)({ layers: ["ux"], rootPath }));
     expect(none.layers_verified).toEqual([]);
+    expectInterpretBlock(none, "codebase_verify with no layer it can check");
+    expectInterpretBlock(compared, "codebase_verify with a layer compared");
   });
 
   it("review: keeps the analyzer's failed layers beside the unsupported ones, and doesn't call a failed layer verified", async () => {

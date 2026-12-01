@@ -531,14 +531,16 @@ export interface NotIndexedEntry extends ModelOnlyEntry {
 export interface LayerVerifyEntry {
   /** The model element's id; for in_graph_only, the id extraction would give it. */
   id: string;
-  /** `layer.type`: the model's type, or for in_graph_only the type extraction decides. */
+  /** `layer.type`: the model's type, or for in_graph_only the type a Tier 0 rule suggests (`suggested_by`): a suggestion, never a decision. */
   type: string;
   name: string;
   /** Files the code declares it in (matched, in_graph_only) or the model sources it to. */
   files: string[];
   symbol?: string;
-  /** For matched: the type extraction decides, when it differs from the model's. */
+  /** For matched: the type a Tier 0 rule suggests (`suggested_by`), when it differs from the model's. */
   code_type?: string;
+  /** For in_graph_only and a matched entry with `code_type`: the Tier 0 rule that suggested the type. Read the code, then decide. */
+  suggested_by?: string;
   /** For in_model_only, not_indexed and ignored: why. */
   reason?: string;
 }

@@ -22,6 +22,7 @@ import type { LayerVerifyEntry, LayerVerifyReport } from "../../analyzers/types.
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
 import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import type { Model } from "../../core/model.js";
+import { codebaseVerifyInterpret } from "../../core/verify-interpret.js";
 import {
   routeHandlerContradictions,
   type ContradictedByHandler,
@@ -157,6 +158,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           layers_verified: [],
           layers_not_verified: notVerified,
           scope: VERIFY_SCOPE,
+          interpret: codebaseVerifyInterpret(),
         });
       }
 
@@ -285,6 +287,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         ...(acceptedGaps ? { acceptedGaps } : {}),
         ...(notVerifiedAll.length > 0 ? { layers_not_verified: notVerifiedAll } : {}),
         scope: VERIFY_SCOPE,
+        // Counted over every list, not this page: the totals the layers' own statuses hold.
+        interpret: codebaseVerifyInterpret({ layers, buckets: report.buckets }),
         ...(apiVerified && routesInCode === 0 ? { note: NO_ROUTES_NOTE } : {}),
         ...(index.state === "fresh-with-uncommitted-edits"
           ? { warning: `This report may miss uncommitted edits: ${index.reason}. Call codebase_index with wait: 30 to re-index them.` }
@@ -345,6 +349,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "against data-store collections; compose services, Kubernetes objects, images and launched programs against technology " +
     "elements (system software sourced to a dependency manifest against what it lists); test cases and their tests " +
     "relationships against the testing layer. layers (default all of api, data-store, technology, testing) picks which. " +
+    "Every answer carries `interpret`: what each list is, where it came from (the type on an in_graph_only entry is a Tier 0 suggestion, suggested_by names the rule), that the judgement is yours, and how to start. " +
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
     "Read status first: each layer is in_step (compared, nothing differs), drifted, or not_checked (nothing could be " +
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +

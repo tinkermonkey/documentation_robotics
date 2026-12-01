@@ -323,6 +323,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
 export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
   name: "changeset_verify",
   description:
+    "Every answer carries `interpret`: what each list is, where each pairing or suggestion came from, that the judgement is yours, and how to start. " +
     "Evidence for the agent to judge, with a `confidence` that says how far it goes (the one-word `verdict` is deprecated and will be removed). Compare a planned changeset (changeset) with what was built (against): the as-built changeset, made from " +
     "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
     "ignoring case and separators, then by source file; relationships match through those element matches. The " +

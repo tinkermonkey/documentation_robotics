@@ -501,6 +501,8 @@ async function verifyLayer(
         entry = { id, type: `${layerOf}.${typeOf}`, name: add?.name ?? element?.name ?? s.card.name, files: [], symbol: s.card.name };
         const t = s.tier0;
         if (element && t?.kind === "decide" && `${t.layer}.${t.type}` !== entry.type) entry.code_type = `${t.layer}.${t.type}`;
+        // Verify reads a rule's suggestion as the type to compare with, so the entry names the rule: the agent reads the code and decides.
+        if (t?.kind === "decide" && (add || entry.code_type)) entry.suggested_by = t.rule;
         target.set(id, entry);
       }
       const file = s.card.file_path;

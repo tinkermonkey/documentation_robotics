@@ -59,6 +59,7 @@ import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT } from "./changeset-bri
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { readFileSync } from "node:fs";
+import { changesetVerifyInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
 /**
  * Attribute fields whose expected progress is not a divergence: a plan says `status: planned`, the
@@ -915,6 +916,8 @@ export interface VerifyHeader {
   confidence: VerifyConfidence;
   /** The verdict is deprecated: see VERDICT_DEPRECATED_NOTE. */
   verdictDeprecated: string;
+  /** What the evidence is, where it came from, that the judgement is the agent's, and how to start (verify-interpret.ts). */
+  interpret: VerifyInterpret;
   summary: VerifyReport["summary"];
   alreadyInBase?: VerifyReport["alreadyInBase"];
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
@@ -1129,6 +1132,7 @@ function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name
     verdictText: report.verdictText,
     confidence: confidenceOf(report),
     verdictDeprecated: VERDICT_DEPRECATED_NOTE,
+    interpret: changesetVerifyInterpret(report),
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
     ...(report.descriptionOnly
@@ -1347,7 +1351,9 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
   const filtered = Object.keys(filter).length > 0;
   // ids and layers narrow the verdict and counts too, not only the lists (#1346).
   const report = filtered ? narrowVerifyReport(whole, filter) : whole;
-  if (options.detail === "full") return { ...report, confidence: confidenceOf(report), verdictDeprecated: VERDICT_DEPRECATED_NOTE };
+  if (options.detail === "full") {
+    return { ...report, confidence: confidenceOf(report), verdictDeprecated: VERDICT_DEPRECATED_NOTE, interpret: changesetVerifyInterpret(report) };
+  }
   if (options.sections && options.sections.length > 0) {
     return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset });
   }

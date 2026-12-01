@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Every verify output tells the agent how to interpret it (#1565):** `changeset_verify` (compact, sections, full and
+  `against: {code: true}`), `codebase_verify` and the JSON, text and markdown of `dr changeset verify` and
+  `dr analyzer verify` now carry an `interpret` block, as `codebase_extract` does: what each list is, where each pairing
+  or suggestion came from, that the judgement is the agent's, and how to start. `codebase_verify` entries that read a Tier 0
+  suggestion as the type to compare with now name the rule (`suggested_by`). `dr changeset verify` prints possible moves
+  (`movedCandidates`, #1531) in its text output, as the tool does. A test fails when a verify output has no `interpret`.
+
+- **Agent-facing wording sweep (#1565):** the `dr analyzer endpoints`, `services` and `datastores` commands, `/dr-verify`,
+  `/dr-analyzer`, `/dr-map`, `/dr-sync`, the extractor agent, the Copilot architect agent and the quick-start docs no
+  longer read as rules for how code is modelled or as a verdict ("high-confidence mappings", "automatically generates",
+  "matched (good)", "you're done"); they say what is evidence or a suggestion and how to start reading it.
+
 - **`changeset_verify` offers a moved function as a candidate (#1531):** a planned element still missing, whose source
   symbol a built element of the same layer and type names in another file (`readInstalledCli` moved to
   `utils/running-code.ts`), now carries `movedCandidates` with the evidence (same symbol, same type, moved from X to Y).
