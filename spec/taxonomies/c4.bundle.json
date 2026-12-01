@@ -1,0 +1,97 @@
+{
+  "format": "context-studio-bundle",
+  "version": 1,
+  "source": "c4",
+  "taxonomy": {
+    "identifier": "c4",
+    "title": "C4 model",
+    "description": "The C4 model for visualising software architecture: the people and software systems in play, the containers a system is made of, and the components inside a container, joined by what uses what.",
+    "vision": "# C4 model\n\nThe C4 model is Simon Brown's way of describing a software system as a hierarchy of abstractions, so that people can talk about its architecture at the level that suits them (see https://c4model.com). This taxonomy holds the C4 vocabulary as data, so that other taxonomies, the DR spec first among them, can be mapped onto it.\n\n## What it holds\n\n- **Person**: a human user of the software system, such as an actor, role or persona.\n- **Software system**: the highest level of abstraction: something that delivers value to its users. It is the thing being described.\n- **External system**: a software system that lies outside the scope of the one being described, which the described system uses or that uses it.\n- **Container**: something that must be running for the software system to work: an application, a data store, a file system or a script. It is not a Docker container. It may carry the technology it is built with and a shape that tells a data store from an application.\n- **Component**: a grouping of related functionality behind a well-defined interface, inside a container. It is not separately deployable. It may carry its technology.\n- **uses**: the one relation. Any element may use any other, and a person uses what they interact with.\n\n## What it leaves out\n\nThe C4 diagrams (system context, container, component and code), their layout and styling are not part of the taxonomy. The code level is left to existing notations. Only the elements and what uses what are kept, because that is what a mapping from another model has to place.\n\n## How to judge a change\n\nA change belongs here when it makes the taxonomy closer to Simon Brown's C4 model as published. What a given source model does with C4 is that model's mapping, kept with the source and not here."
+  },
+  "schemes": [
+    {
+      "identifier": "c4_elements",
+      "title": "Elements",
+      "description": "The kinds of element a C4 model is drawn from."
+    }
+  ],
+  "predicates": [
+    {
+      "identifier": "uses",
+      "title": "uses",
+      "description": "The source element depends on the target element, calls it or needs it to do its work."
+    }
+  ],
+  "classes": [
+    {
+      "identifier": "c4_person",
+      "scheme": "c4_elements",
+      "title": "Person",
+      "description": "A human user of the software system: an actor, role or persona. Use External system instead for a non-human party outside the system, and Software system for the system being described."
+    },
+    {
+      "identifier": "c4_software_system",
+      "scheme": "c4_elements",
+      "title": "Software system",
+      "description": "The highest level of abstraction: something that delivers value to its users, whether people or other systems, and the thing being described. Use Container instead for a part of the system that must run for it to work, and External system for a software system outside the scope being described."
+    },
+    {
+      "identifier": "c4_external_system",
+      "scheme": "c4_elements",
+      "title": "External system",
+      "description": "A software system outside the scope of the one being described, which it uses or that uses it, such as an email service or a payment provider. Use Software system instead for the system being described, and Person for a human user."
+    },
+    {
+      "identifier": "c4_container",
+      "scheme": "c4_elements",
+      "title": "Container",
+      "description": "Something that must be running for the software system to work: a web or mobile application, a server-side service, a database, a file system or a script. Not a Docker container. Use Component instead for a grouping of functionality inside one container, and Software system for the whole.",
+      "attributes": [
+        {
+          "identifier": "technology",
+          "title": "Technology",
+          "datatype": "string",
+          "description": "What the container is built with or runs on, such as \"Java and Spring Boot\" or \"PostgreSQL\"."
+        },
+        {
+          "identifier": "shape",
+          "title": "Shape",
+          "datatype": "string",
+          "description": "How the container is drawn, where that tells it apart from an application: \"datastore\" for a database or other store of data, otherwise left empty."
+        }
+      ]
+    },
+    {
+      "identifier": "c4_component",
+      "scheme": "c4_elements",
+      "title": "Component",
+      "description": "A grouping of related functionality behind a well-defined interface, inside a container: a service, a controller or a repository, say. Not separately deployable. Use Container instead for something that runs on its own.",
+      "attributes": [
+        {
+          "identifier": "technology",
+          "title": "Technology",
+          "datatype": "string",
+          "description": "What the component is built with, such as \"Spring MVC controller\"."
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "identifier": "c4_uses",
+      "title": "uses",
+      "description": "One C4 element uses another: a person uses a system, a container calls another container, a component reads a data store. C4 allows any element to use any other, so the relation has no domain or range.",
+      "predicate": "uses",
+      "domain": null,
+      "range": null,
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false
+    }
+  ]
+}

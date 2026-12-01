@@ -1,0 +1,20 @@
+id: changeset-1796146907391-a8qr8bn30
+name: c4-taxonomy-bundle
+description: |-
+  Ship the C4 vocabulary as a Context Studio bundle in the spec (`spec/taxonomies/c4.bundle.json`), the target taxonomy the C4 mapping (#1398, #1400) will point at.
+
+  **In scope:** `product.feature.c4-taxonomy-bundle`.
+
+  **Done when:** the bundle imports into Context Studio as a proposal and the feature is in the model.
+created: 2026-12-01T17:41:47.666Z
+modified: 2026-12-01T17:42:11.327Z
+status: staged
+baseSnapshot: v2:sha256:9944077c367efa77970996b093baec2df2e1a1deb80c2fd6c708bcd00874f565
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 2
+  modifications: 0
+  deletions: 0
+lastSequence: 1

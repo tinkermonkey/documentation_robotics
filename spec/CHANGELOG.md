@@ -7,6 +7,14 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Added
+
+- **The C4 taxonomy as a Context Studio bundle** (`spec/taxonomies/c4.bundle.json`, #1572). The C4
+  model's vocabulary as data: person, software system, external system, container and component, a
+  `technology` attribute on containers and components, a `shape` attribute on containers, the `uses`
+  relation, and a vision citing Simon Brown's C4 model. It is the target the C4 mapping of the spec
+  will point at. It changes no schema, layer or relationship type.
+
 ## [0.17.0] - 2026-12-01
 
 Context Studio proposals 4caa31c2, c735a1a9, 39e95bb6, 566cf720, 69d781f5, 4adb47b4, 6bf85a7b,
