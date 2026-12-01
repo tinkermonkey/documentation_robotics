@@ -3423,7 +3423,7 @@ application.applicationfunction.needs-attributes-card:
   type: applicationfunction
   layer_id: application
   name: needsAttributesCard
-  description: A decided add whose attributes don't validate (a required one the code can't give), handed to the agent with what Tier 0 decided instead of being staged invalid.
+  description: A decided add whose attributes don't validate (a required one the code can't give), handed to the agent with what Tier 0 decided instead of being staged invalid, and any value Tier 0 suggests for the open attribute as proposed.suggestedAttributes.
   source_reference:
     provenance: extracted
     locations:
@@ -29449,6 +29449,22 @@ application.applicationfunction.metadata-status-counts:
     created_at: 2026-11-28T17:31:35.689Z
     updated_at: 2026-11-28T17:31:35.689Z
     version: 1
+application.applicationfunction.suggest-attributes:
+  id: 59556f12-b1c0-4bbc-9ea8-46f51f8ae246
+  path: application.applicationfunction.suggest-attributes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suggestAttributes
+  description: "What Tier 0 suggests for the required attributes it left open on a decided type (a system software card's softwareType): shown on the card as proposed.suggestedAttributes with evidence and confidence, never set on the element. The agent decides."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: suggestAttributes
+  metadata:
+    created_at: 2026-12-01T12:47:45.156Z
+    updated_at: 2026-12-01T12:47:45.156Z
 application.applicationfunction.nearest-predicate:
   id: ae10e08a-773c-4457-889b-09a502765ec1
   path: application.applicationfunction.nearest-predicate

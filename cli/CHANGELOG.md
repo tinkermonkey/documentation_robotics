@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A system software card suggests its `softwareType` (#1179):** the needs-attributes card for a launched program or a
+  manifest dependency carries `proposed.suggestedAttributes` (`language-runtime` for node or bun, `container-runtime`
+  for docker, `library` for a manifest dependency, else `developer-tool`), each with its evidence and confidence. It is
+  a suggestion only: the element stays unstaged until the agent supplies the value.
+
 ## [0.10.0] - 2026-12-01
 
 **Specification Support:** v0.17.0

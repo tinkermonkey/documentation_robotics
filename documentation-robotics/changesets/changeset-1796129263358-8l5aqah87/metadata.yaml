@@ -1,0 +1,15 @@
+id: changeset-1796129263358-8l5aqah87
+name: suggest-software-type-1179
+description: "Tier 0's needs-attributes card for system software carries a suggested softwareType (#1179). In scope: suggestAttributes, its test. Done when the model holds the function, its test and the dependency from needsAttributesCard."
+created: 2026-12-01T12:47:43.484Z
+modified: 2026-12-01T12:48:12.625Z
+status: committed
+baseSnapshot: v2:sha256:0f1eaa02598301b5b02d65aa55938c40efcca93b42d5e3c75d69feccbc37e287
+origin:
+  kind: cli
+purpose: plan
+stats:
+  additions: 4
+  modifications: 1
+  deletions: 0
+lastSequence: 4

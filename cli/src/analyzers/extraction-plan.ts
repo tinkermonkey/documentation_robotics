@@ -266,7 +266,15 @@ export interface UndecidedCard {
    * For needs-attributes: the element Tier 0 decided, with the attributes it could derive. model_add
    * with `name` gives the element `id`.
    */
-  proposed?: { layer: string; type: string; name: string; id: string; attributes: Record<string, unknown> };
+  proposed?: {
+    layer: string;
+    type: string;
+    name: string;
+    id: string;
+    attributes: Record<string, unknown>;
+    /** Values Tier 0 suggests for the attributes it left open: a starting point for the agent to check, never set on the element. */
+    suggestedAttributes?: AttributeSuggestion[];
+  };
   /** Doc sections that mention the symbol or name its file: evidence for its description. */
   docs?: DocEvidence[];
   /** For a decision-record card: what the record says (cards/docs.ts). */
@@ -514,6 +522,41 @@ export function describeDocstring(doc: string | null): string | undefined {
   return text.length > 280 ? `${text.slice(0, 277)}...` : text;
 }
 
+/** A value Tier 0 suggests for a required attribute it can't read from the code. A suggestion, never applied (#1492). */
+export interface AttributeSuggestion {
+  attribute: string;
+  value: string;
+  confidence: "medium" | "low";
+  /** What it was read from, so the agent can weigh it. */
+  evidence: string;
+}
+
+/** Programs that run other code: a launched one is a language runtime. */
+const LANGUAGE_RUNTIMES = new Set(["node", "nodejs", "bun", "deno", "python", "python3", "ruby", "java", "php", "dotnet"]);
+const CONTAINER_RUNTIMES = new Set(["docker", "podman", "containerd", "nerdctl"]);
+const DEPENDENCY_MANIFEST_FILE =
+  /(^|\/)(package\.json|composer\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|go\.mod|Cargo\.toml|Gemfile|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj)$/i;
+
+/**
+ * What Tier 0 suggests for the required attributes it left open on a decided type, to show on the
+ * card (`proposed.suggestedAttributes`). The agent reads the code and chooses: nothing here is set
+ * on the element, so the add stays a needs-attributes card until the agent supplies the value.
+ */
+export function suggestAttributes(layer: string, type: string, s: ExtractedSymbol): AttributeSuggestion[] {
+  if (`${layer}.${type}` !== "technology.systemsoftware") return [];
+  const suggest = (value: string, confidence: "medium" | "low", evidence: string): AttributeSuggestion[] => [
+    { attribute: "softwareType", value, confidence, evidence },
+  ];
+  // A dependency a manifest lists is a library the code uses (frameworks too: the spec has no finer value).
+  if (s.card.file_path && DEPENDENCY_MANIFEST_FILE.test(s.card.file_path))
+    return suggest("library", "medium", `listed in ${s.card.file_path}`);
+  if (s.card.label !== "Process") return [];
+  const program = s.card.name.replace(/\.(exe|cmd)$/i, "").split(/[\\/]/).pop()!.toLowerCase();
+  if (LANGUAGE_RUNTIMES.has(program)) return suggest("language-runtime", "medium", `the code launches ${program}, a language runtime`);
+  if (CONTAINER_RUNTIMES.has(program)) return suggest("container-runtime", "medium", `the code launches ${program}, a container runtime`);
+  return suggest("developer-tool", "low", `the code launches ${program} as a command-line program; check it is not a service the system depends on (a database, a broker)`);
+}
+
 /**
  * Attributes the code gives for a decided type: `facts` are read from the code and compared on a
  * re-run; `defaults` fill a type's required attributes on an add only, so a value someone set by
@@ -598,7 +641,7 @@ export function deriveAttributes(
     }
     // Infrastructure: what the label says for sure. A technology service's serviceType, system
     // software's softwareType and a chart's artifactType are not in the graph, so those adds go to
-    // the agent as needs-attributes cards.
+    // the agent as needs-attributes cards; suggestAttributes puts a suggested value on the card.
     case "data-store.collection":
       return { facts: {}, defaults: s.card.label === "Table" ? { collectionType: "TABLE" } : {} };
     case "technology.artifact":
@@ -1273,16 +1316,28 @@ export function needsAttributesCard(
   hunks?: Map<string, LineRanges>,
   seeds?: Pick<CodeChanges, "seeds" | "lineRuleFiles">
 ): UndecidedCard {
+  const suggestedAttributes = suggestAttributes(add.layer, add.type, add.symbol).filter((a) => !(a.attribute in add.attributes));
   return cardOf(
     add.symbol,
     "needs-attributes",
     `Rule ${add.rule} decided ${add.layer}.${add.type}, but its attributes don't validate: ${errors
       .map((e) => e.replace(/^Element '[^']*':\s*/, ""))
-      .join("; ")}. Stage it with valid attributes (model_add with proposed.name gives it proposed.id), or reject it if it is not an element.`,
+      .join("; ")}. Stage it with valid attributes (model_add with proposed.name gives it proposed.id), or reject it if it is not an element.${
+      suggestedAttributes.length
+        ? ` Tier 0 suggests ${suggestedAttributes.map((a) => `${a.attribute}=${a.value} (${a.evidence})`).join("; ")}: a suggestion, read the code and decide.`
+        : ""
+    }`,
     {
       candidates: [`${add.layer}.${add.type}`],
       rule: add.rule,
-      proposed: { layer: add.layer, type: add.type, name: modelAddName(add.name) ?? add.name, id: add.id, attributes: add.attributes },
+      proposed: {
+        layer: add.layer,
+        type: add.type,
+        name: modelAddName(add.name) ?? add.name,
+        id: add.id,
+        attributes: add.attributes,
+        ...(suggestedAttributes.length ? { suggestedAttributes } : {}),
+      },
     },
     hunks,
     seeds
