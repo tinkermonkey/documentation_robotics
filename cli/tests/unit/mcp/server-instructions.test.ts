@@ -22,12 +22,12 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(named.filter((name) => !registered.has(name))).toEqual([]);
   });
 
-  it("lands a change when the user asks, with git and the PR as the gate (#1419)", () => {
-    expect(SERVER_INSTRUCTIONS).toContain("changeset_commit when the user asks");
+  it("lands a change with the code that builds it, with git and the PR as the gate (#1419, #1449)", () => {
+    expect(SERVER_INSTRUCTIONS).toContain("changeset_commit, with the code that builds it");
     expect(SERVER_INSTRUCTIONS).toContain("git and the PR are the gate");
     expect(SERVER_INSTRUCTIONS).toContain("changesets: [...] lands several in order");
     expect(SERVER_INSTRUCTIONS).toContain("filesToCommit");
-    expect(SERVER_INSTRUCTIONS).toContain("Never land on your own initiative");
+    expect(SERVER_INSTRUCTIONS).not.toContain("Never land on your own initiative");
     expect(SERVER_INSTRUCTIONS).not.toContain("confirmToken");
     expect(SERVER_INSTRUCTIONS).not.toContain("in a dialog");
   });
@@ -36,11 +36,13 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).toContain("Start with project_status");
   });
 
-  it("has the agent confirm the model's name, bootstrap or grow, and the changeset's name and intent", () => {
+  it("has the agent confirm the model's name and bootstrap or grow, but create changesets without asking (#1449)", () => {
     expect(SERVER_INSTRUCTIONS).toContain("Confirm with the user");
     expect(SERVER_INSTRUCTIONS).toContain("the model's name (project_init)");
     expect(SERVER_INSTRUCTIONS).toContain("bootstrap the model from the code now or grow it with each change");
-    expect(SERVER_INSTRUCTIONS).toContain("a changeset's name and intent (changeset_create)");
+    expect(SERVER_INSTRUCTIONS).toContain("A changeset is a communication tool, not a gate");
+    expect(SERVER_INSTRUCTIONS).toContain("without asking for any change planned or discussed");
+    expect(SERVER_INSTRUCTIONS).not.toContain("a changeset's name and intent (changeset_create)");
   });
 
   it("waits on the index with wait: 30 rather than polling in a loop", () => {

@@ -268,6 +268,12 @@ Read before upgrading:
 
 ### Changed
 
+- **Changesets are not a gate in the server instructions or the `/dr-plan` guidance (#1449):** the dr MCP server's
+  instructions, the `changeset_create` description, `/dr-plan`, the `dr_change_planning` skills (Claude Code and GitHub
+  Copilot) and the `dr-architect` agent say to create a changeset for any change being planned or discussed that none
+  describes, without asking, with a name and intent taken from what was asked (a human can rename it); keep it accurate
+  as the change moves; and land it with the code that builds it once the build is verified. Confirming the model's name
+  and bootstrap-or-grow before `project_init` is unchanged, and so is discarding only when the user asks.
 - **`changeset_verify` reports `confidence` beside the verdict, and the verdict is deprecated (#1537):** the
   report names how far its evidence goes (`high`, `medium`, `low`, with the reasons: probable matches, items
   extraction can't see, items listed to check, a warning). `verdict` and `verdictText` still come, flagged by

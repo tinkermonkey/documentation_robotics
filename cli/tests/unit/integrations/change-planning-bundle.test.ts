@@ -76,8 +76,10 @@ describe("change-planning integration", () => {
         expect(text).not.toContain("dr visualize");
       });
 
-      it("confirms the changeset's name and intent before creating it (D4)", () => {
-        expect(text).toMatch(/confirm both\s+with the human\s+before/);
+      it("creates the changeset without asking, from what was asked (D4, #1449)", () => {
+        expect(text).toMatch(/without asking/);
+        expect(text).toMatch(/communication tool, not a gate/);
+        expect(text).not.toMatch(/confirm both\s+with the (?:human|user)/);
         // The intent is markdown, in a shape the skill shows (#1210), and is passed as intent (#1433)
         expect(text).toContain("**Done when**");
         expect(text).toMatch(/`intent`/);

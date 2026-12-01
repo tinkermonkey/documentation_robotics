@@ -1330,7 +1330,7 @@ to one model instead. Registering the server by hand is in
 
 Then `/dr-plan <change>` runs the loop:
 
-1. Confirm the change's name and intent with the human, then `changeset_create` with them.
+1. `changeset_create` with a name and intent taken from what was asked, without asking first (a human can rename it); keep it accurate as the change moves.
 2. `model_search` for what exists; `spec_type` for what a new element must carry and may connect to.
 3. Stage elements and relationships across every layer the change reaches.
 4. `changeset_brief`, then `changeset_impact` for anything the brief's reach or gaps question.

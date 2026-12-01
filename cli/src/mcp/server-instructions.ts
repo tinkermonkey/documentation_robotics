@@ -4,16 +4,16 @@
  * map of how the tools fit together. Claude Code caps it at 4096 characters; a test holds it
  * under that and checks that every tool named here exists.
  */
-export const SERVER_INSTRUCTIONS = `Documentation Robotics (DR) keeps the project's architecture model in documentation-robotics/ (layers linked by typed relationships). The base model describes the code as built; a planned change lives in a changeset until it lands. Never tell the user to run dr for what a tool does.
+export const SERVER_INSTRUCTIONS = `Documentation Robotics (DR) keeps the project's architecture model in documentation-robotics/ (layers linked by typed relationships). Never tell the user to run dr for what a tool does.
 
 Start with project_status (task: plan, review or reconcile): it ends with nextStep, the tool to call next (and nextStep.also). Call it after each step.
 
-Confirm with the user, and wait, before you create: the model's name (project_init); whether to bootstrap the model from the code now or grow it with each change; a changeset's name and intent (changeset_create).
+Confirm with the user, and wait, before you create: the model's name (project_init); whether to bootstrap the model from the code now or grow it with each change. A changeset is a communication tool, not a gate: create one (changeset_create) without asking for any change planned or discussed, named from what was asked, and keep it accurate.
 
 Behind on spec: project_upgrade previews; apply: true only when the user approves. Read: model_search, model_show, model_trace, model_list. spec_type: a type's attributes and relationships.
 
 Plan a change (the /dr-plan workflow):
-1. changeset_create opens a changeset and makes it active. While one is active, writes stage into it and reads show the model as the plan leaves it. Wire several at once: model_add with elements: [...] (and relationships), relationship_add with relationships: [...].
+1. changeset_create opens and activates a changeset. While one is active, writes stage into it and reads show the model as the plan leaves it. Wire several at once: model_add with elements: [...] (and relationships), relationship_add with relationships: [...].
 2. Check types with spec_type; link every new element to what it serves, realizes or depends on.
 3. Pressure-test with changeset_brief (list unwired links with sections: ["unwired"], unwiredLayers: [...]) and changeset_impact. changeset_overlaps compares plans. Revise with changeset_update and changeset_unstage (changes: [...] for several). changeset_deactivate sets a plan aside; changeset_activate resumes it. A link that doesn't apply: gap_accept with the reason.
 4. Review: give the user review_open's url. They comment there; read with annotation_list, answer with annotation_reply.
@@ -24,4 +24,4 @@ Code: codebase_index indexes in the background. Call it with wait: 30, then with
 
 Model the code: codebase_extract is a head start, and you interpret. Rules only suggest: cards carry evidence and any suggestion; nothing is staged until you decide (with intent it makes a changeset even if it stages nothing). Read the code behind the cards, then accept the suggestions you agree with in bulk (decide, as: "suggestion"; keep: true records a rule). model_add the rest and what no card shows (sourceFile, sourceSymbol, sourceProvenance: "extracted"). Run it again for suggested links (acceptLinks) and deletes (acceptDeletes). Ask the user about cards you can't place, in one short list. Bootstrap: omit since.
 
-Land a change with changeset_commit when the user asks; git and the PR are the gate. changeset_commit_preview is the read-only dry run; changesets: [...] lands several in order (dependsOn first). The result lists overlaps and filesToCommit. A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (review_open), never the dr CLI. Never land on your own initiative. changeset_discard deletes staged work for good; use it only when the user asks.`;
+Land a change with changeset_commit, with the code that builds it, once verified; git and the PR are the gate. changeset_commit_preview is the read-only dry run; changesets: [...] lands several in order. The result lists overlaps and filesToCommit. A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (review_open), never the dr CLI. changeset_discard deletes staged work for good; use it only when the user asks.`;
