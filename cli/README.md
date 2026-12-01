@@ -917,6 +917,16 @@ rm -rf node_modules package-lock.json
 npm install
 ```
 
+### "Bun's postinstall script was not run"
+
+`npm run build`, `npm test` and the other test scripts repair this themselves. If you call `bun` directly, run the one-line fix from `cli/`:
+
+```bash
+npm rebuild bun
+```
+
+This happens in a worktree installed with `--ignore-scripts`: the local `bun` package has no binary and shadows a working global bun.
+
 ### Chat Not Working
 
 Ensure at least one AI CLI tool is installed and authenticated:
