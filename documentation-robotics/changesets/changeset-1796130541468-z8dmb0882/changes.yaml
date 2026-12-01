@@ -1,0 +1,97 @@
+- type: add
+  elementId: application.applicationfunction.nearest-predicate
+  layerName: application
+  after:
+    id: ae10e08a-773c-4457-889b-09a502765ec1
+    path: application.applicationfunction.nearest-predicate
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: nearestPredicate
+    description: "The catalog predicate a name not in the catalog most likely meant (influences for influence, delivers-value for delivers): the name with a plural added or removed, its first hyphen segment, then a near spelling. relationship_add's refusal offers it as a did-you-mean (#1328)."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/relationship-staging.ts
+          symbol: nearestPredicate
+    metadata:
+      created_at: 2026-12-01T13:09:03.502Z
+      updated_at: 2026-12-01T13:09:03.502Z
+      version: 1
+  timestamp: 2026-12-01T13:09:03.514Z
+  sequenceNumber: 0
+- type: update
+  elementId: application.applicationfunction.validate-relationship-combination
+  layerName: application
+  before:
+    id: 889b4f96-c157-4033-a3c5-77ead6369652
+    path: application.applicationfunction.validate-relationship-combination
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: validateRelationshipCombination
+    description: Checks a source type, predicate and target type against the catalog; a refusal names the predicates allowed between the two types in both directions.
+    source_reference: &a1
+      provenance: extracted
+      locations:
+        - file: cli/src/core/relationship-staging.ts
+          symbol: validateRelationshipCombination
+    metadata: &a2
+      created_at: 2026-11-20T15:04:44.845Z
+      updated_at: 2026-11-20T15:04:44.845Z
+      version: 1
+  after:
+    id: 889b4f96-c157-4033-a3c5-77ead6369652
+    path: application.applicationfunction.validate-relationship-combination
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: validateRelationshipCombination
+    description: Checks a source type, predicate and target type against the catalog; a refusal names the predicates allowed between the two types in both directions, and, for a predicate the catalog doesn't have, the nearest one that it does (nearestPredicate).
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-01T13:09:12.328Z
+  sequenceNumber: 1
+- type: update
+  elementId: application.applicationfunction.fit-verify-report
+  layerName: application
+  before:
+    id: 52abaa68-055a-426b-9013-c0f1d7759374
+    path: application.applicationfunction.fit-verify-report
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: fitVerifyReport
+    description: changeset_verify's compact or sections answer at the most entries per list that keep it near 40 KB when no limit is given, with page.totals and the call for the next page.
+    source_reference: &a3
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/changeset-verify.ts
+          symbol: fitVerifyReport
+    metadata: &a4
+      created_at: 2026-11-25T16:10:29.154Z
+      updated_at: 2026-11-25T16:10:29.154Z
+      version: 1
+  after:
+    id: 52abaa68-055a-426b-9013-c0f1d7759374
+    path: application.applicationfunction.fit-verify-report
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: fitVerifyReport
+    description: changeset_verify's compact or sections answer at the most entries per list that keep it near 40 KB when no limit is given (measured with its sized note included), with page.totals and the call for the next page.
+    source_reference: *a3
+    metadata: *a4
+  timestamp: 2026-12-01T13:09:14.913Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: application.applicationfunction.validate-relationship-combination::depends-on::application.applicationfunction.nearest-predicate
+  layerName: application
+  after:
+    source: application.applicationfunction.validate-relationship-combination
+    target: application.applicationfunction.nearest-predicate
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-01T13:09:27.904Z
+  sequenceNumber: 3

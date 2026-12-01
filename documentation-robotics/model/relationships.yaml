@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-11-29T11:24:12.407Z
+# Last updated: 2026-12-01T13:09:54.453Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -74952,4 +74952,9 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: application.applicationfunction.validate-relationship-combination
+  target: application.applicationfunction.nearest-predicate
+  predicate: depends-on
+  layer: application
   category: structural

@@ -56,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **changeset_verify keeps its answer near 40 KB with its `sized` note counted:** the page size was chosen from the report alone, so the note pushed an answer that just fit over the target.
 - **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists
   one an accepted gap says is absent (#1469):** a test case wired to the element its file is named after (the
   link extraction proposes from the file name) used to turn from "in the code only" into "to check" the moment
