@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A refused link names the predicate it was close to (#1328):** when `relationship_add` is given a predicate the
+  catalog doesn't have (`influences`, `delivers-value`, `satisfy`), the refusal adds `Did you mean "influence"?` to
+  its suggestions. A unit test now checks every predicate named in the layer descriptions against the catalog, so the
+  prose can't point an agent at a link the catalog refuses.
 - **Extraction lists markdown files that read like decision records but have no record (#1303):** a file with a
   `Decision` heading beside Status, Context or Consequences, which codebase-memory made no `ADR` node of, is listed
   under `documentation.decisionCandidates` for the agent to read. DR makes nothing from it.
