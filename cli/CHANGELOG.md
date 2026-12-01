@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A system software card suggests its `softwareType` (#1179):** the needs-attributes card for a launched program or a
+  manifest dependency carries `proposed.suggestedAttributes` (`language-runtime` for node or bun, `container-runtime`
+  for docker, `library` for a manifest dependency, else `developer-tool`), each with its evidence and confidence. It is
+  a suggestion only: the element stays unstaged until the agent supplies the value.
 - **Extraction lists markdown files that read like decision records but have no record (#1303):** a file with a
   `Decision` heading beside Status, Context or Consequences, which codebase-memory made no `ADR` node of, is listed
   under `documentation.decisionCandidates` for the agent to read. DR makes nothing from it.
