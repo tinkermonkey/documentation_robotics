@@ -532,7 +532,7 @@ export interface AttributeSuggestion {
 }
 
 /** Programs that run other code: a launched one is a language runtime. */
-const LANGUAGE_RUNTIMES = new Set(["node", "nodejs", "bun", "deno", "python", "python3", "ruby", "java", "php", "dotnet", "go"]);
+const LANGUAGE_RUNTIMES = new Set(["node", "nodejs", "bun", "deno", "python", "python3", "ruby", "java", "php", "dotnet"]);
 const CONTAINER_RUNTIMES = new Set(["docker", "podman", "containerd", "nerdctl"]);
 const DEPENDENCY_MANIFEST_FILE =
   /(^|\/)(package\.json|composer\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|go\.mod|Cargo\.toml|Gemfile|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj)$/i;
