@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The `dr` plugin tells the agent when its tools cannot start (#1552):** a cloud container has no `dr` or
+  `codebase-memory-mcp`, so the MCP server never started and the tools were simply absent. A SessionStart hook now
+  names the missing program and the install command (`npm install -g @documentation-robotics/cli codebase-memory-mcp`),
+  and says nothing when both are on `PATH`. The CLI README and `MCP_SERVER.md` document what a repo needs in a cloud
+  environment: the setup script, and the plugin enabled in `.claude/settings.json`.
 - **`cs-decisions-to-spec` lands a proposal's layer-description edits (#1542):** an export's `layer_changes` (a scheme
   operation on a layer) set the layer file's description, either as the whole new text or as exact `{old, new}` text
   edits. Each edit must match exactly once, and a stale or ambiguous one is refused with the other changes, so a lander no
