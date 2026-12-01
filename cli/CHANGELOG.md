@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`stillWriting` on the changeset list (#1515):** each staged entry of `GET /api/changesets` carries the same
+  `stillWriting` string as the detail read (absent otherwise), so the viewer's inbox and nav tree can warn before Apply.
+  It is a snapshot: the evidence ages out after 30 s.
 - **A system software card suggests its `softwareType` (#1179):** the needs-attributes card for a launched program or a
   manifest dependency carries `proposed.suggestedAttributes` (`language-runtime` for node or bun, `container-runtime`
   for docker, `library` for a manifest dependency, else `developer-tool`), each with its evidence and confidence. It is

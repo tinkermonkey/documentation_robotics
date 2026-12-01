@@ -599,6 +599,11 @@ export const ChangesetMetadataSchema = z.object({
   drift: ChangesetDriftSummarySchema,
   revision: z.number().int().optional().describe('The changeset\'s nextSequenceNumber'),
   review: ChangesetReviewCountsSchema.optional(),
+  stillWriting: z.string().optional().describe(
+    'Staged changesets only: evidence that something is still writing into it (its lock held by a write, or another ' +
+      'process staged into it in the last 30 s). A snapshot at the time of the read: it ages out. Same string as ' +
+      'GET /api/changesets/:id. Warn before Apply, never block it.'
+  ),
 });
 
 export const ChangesetsListSchema = z.object({
