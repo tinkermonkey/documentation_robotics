@@ -317,7 +317,7 @@ dr mcp --http
 
 **Which checkout**: each MCP session serves its own checkout, resolved through the farm's project registry: `DR_MCP_ROOT_PATH` when set, else the first of the client's MCP roots inside a registered project's checkout, else the first root (whose repository is then registered in the farm). Tool calls can still pass `rootPath`. Every tool result names the `project` and `checkout` it ran in. Nothing changes a process's working directory, so sessions in different checkouts never see each other's model.
 
-**Configuring an MCP client**: in Claude Code, install the `dr` plugin (see [MCP_SERVER.md](../integrations/claude_code/docs/MCP_SERVER.md)). Other clients point at the `dr` binary:
+**Configuring an MCP client**: in Claude Code, install the `dr` plugin (see [MCP_SERVER.md](../integrations/claude_code/docs/MCP_SERVER.md)). In a cloud environment, the setup script must install `@documentation-robotics/cli` and `codebase-memory-mcp` and the repo's `.claude/settings.json` must enable the plugin; the plugin's session-start hook tells the agent when either program is missing (see [In a cloud environment](../integrations/claude_code/docs/MCP_SERVER.md#in-a-cloud-environment)). Other clients point at the `dr` binary:
 
 ```json
 {

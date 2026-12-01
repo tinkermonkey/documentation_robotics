@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The `dr` plugin tells the agent when its tools cannot start (#1552):** a cloud container has no `dr` or
+  `codebase-memory-mcp`, so the MCP server never started and the tools were simply absent. A SessionStart hook now
+  names the missing program and the install command (`npm install -g @documentation-robotics/cli codebase-memory-mcp`),
+  and says nothing when both are on `PATH`. The CLI README and `MCP_SERVER.md` document what a repo needs in a cloud
+  environment: the setup script, and the plugin enabled in `.claude/settings.json`.
 - **`stillWriting` on the changeset list (#1515):** each staged entry of `GET /api/changesets` carries the same
   `stillWriting` string as the detail read (absent otherwise), so the viewer's inbox and nav tree can warn before Apply.
   It is a snapshot: the evidence ages out after 30 s.
