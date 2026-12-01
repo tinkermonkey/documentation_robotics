@@ -17,6 +17,7 @@ import {
   type AttributeChange,
   type CsRecord,
   type NodeChange,
+  type LayerChange,
   type SpecChange,
   type SpecChanges,
 } from "../../../scripts/spec-enrich/cs-decisions-to-spec.js";
@@ -999,6 +1000,45 @@ describe("cs-decisions-to-spec.ts", () => {
       const result = check(doc(change("update", id, { strength: "high" })));
       expect(result.problems).toEqual([]);
       expect(result.notes.join()).toMatch(/names no source revision/);
+    });
+  });
+
+  describe("layer descriptions (scheme operations)", () => {
+    const layerFile = () => path.join(spec, "layers", "01-motivation.layer.json");
+    const text = "Why the system exists. Principles are reached through goals. Stakeholders drive it.";
+    const layers = (...layer_changes: LayerChange[]): SpecChanges => ({ ...doc(), layer_changes });
+    const edit = (edits: Array<{ old: string; new: string }>, seq = 1): LayerChange => ({ seq, op: "update", layer_id: "motivation", edits });
+
+    beforeEach(() => {
+      fs.mkdirSync(path.join(spec, "layers"), { recursive: true });
+      fs.writeFileSync(layerFile(), JSON.stringify({ id: "motivation", number: 1, name: "Motivation Layer", description: text, node_types: ["a"] }, null, 2));
+    });
+
+    it("applies exact text edits in order and leaves the other keys alone", () => {
+      const changes = layers(edit([{ old: "through goals", new: "through requirements" }, { old: "requirements.", new: "requirements, never directly." }]));
+      const plan = planSpecChanges(changes, spec);
+      applyPlan(changes, plan, path.join(repo, "record.json"));
+      const layer = read(layerFile());
+      expect(layer.description).toBe("Why the system exists. Principles are reached through requirements, never directly. Stakeholders drive it.");
+      expect(Object.keys(layer)).toEqual(["id", "number", "name", "description", "node_types"]);
+      expect(plan.summary).toContain("update layer motivation description (2 text edits)");
+    });
+
+    it("replaces the whole description, refusing one edited since the proposal", () => {
+      const whole = (previous: string): SpecChanges => layers({ seq: 1, op: "update", layer_id: "motivation", previous_description: previous, set: { description: "New." } });
+      applyPlan(whole(text), planSpecChanges(whole(text), spec), path.join(repo, "record.json"));
+      expect(read(layerFile()).description).toBe("New.");
+      expect(() => planSpecChanges(whole(text), spec)).toThrow(/not the one the proposal changed/);
+    });
+
+    it("refuses a stale, an ambiguous and an unknown-layer edit, writing nothing", () => {
+      const bad = layers(edit([{ old: "no such text", new: "x" }]), { ...edit([{ old: "s", new: "S" }]), seq: 2 }, { ...edit([{ old: "a", new: "b" }]), seq: 3, layer_id: "nope" });
+      expect(() => planSpecChanges(bad, spec)).toThrow(/nothing written[\s\S]*is not in the motivation description[\s\S]*occurs \d+ times[\s\S]*'nope' is not a layer/);
+      expect(read(layerFile()).description).toBe(text);
+    });
+
+    it("sees a later edit's text as the earlier one left it", () => {
+      expect(() => planSpecChanges(layers(edit([{ old: "Stakeholders", new: "People" }]), { ...edit([{ old: "Stakeholders drive", new: "x" }]), seq: 2 }), spec)).toThrow(/is not in the motivation description/);
     });
   });
 });

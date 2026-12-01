@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`cs-decisions-to-spec` lands a proposal's layer-description edits (#1542):** an export's `layer_changes` (a scheme
+  operation on a layer) set the layer file's description, either as the whole new text or as exact `{old, new}` text
+  edits. Each edit must match exactly once, and a stale or ambiguous one is refused with the other changes, so a lander no
+  longer hand-writes a script for the Motivation, Product, Application or Technology prose.
 - **A system software card suggests its `softwareType` (#1179):** the needs-attributes card for a launched program or a
   manifest dependency carries `proposed.suggestedAttributes` (`language-runtime` for node or bun, `container-runtime`
   for docker, `library` for a manifest dependency, else `developer-tool`), each with its evidence and confidence. It is
