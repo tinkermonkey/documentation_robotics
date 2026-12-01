@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   operation on a layer) set the layer file's description, either as the whole new text or as exact `{old, new}` text
   edits. Each edit must match exactly once, and a stale or ambiguous one is refused with the other changes, so a lander no
   longer hand-writes a script for the Motivation, Product, Application or Technology prose.
+- **A fresh worktree builds and tests without a manual bun fix (#1517):** `npm run build`, `npm test` and the test
+  scripts that call bun first run `scripts/ensure-bun.js`, which runs the `bun` package's postinstall when its binary
+  was never fetched (an `--ignore-scripts` install). The README troubleshooting names `npm rebuild bun` for direct
+  `bun` calls.
 - **A system software card suggests its `softwareType` (#1179):** the needs-attributes card for a launched program or a
   manifest dependency carries `proposed.suggestedAttributes` (`language-runtime` for node or bun, `container-runtime`
   for docker, `library` for a manifest dependency, else `developer-tool`), each with its evidence and confidence. It is
