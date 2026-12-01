@@ -1,0 +1,23 @@
+- type: add
+  elementId: technology.artifact.c4-taxonomy-bundle
+  layerName: technology
+  after:
+    id: a51462ad-7afe-4b06-b199-e842ef26e224
+    path: technology.artifact.c4-taxonomy-bundle
+    spec_node_id: technology.artifact
+    type: artifact
+    layer_id: technology
+    name: C4 taxonomy bundle
+    description: "The C4 taxonomy as a Context Studio bundle: person, software system, external system, container and component, the technology and shape attributes and the uses relation, with a vision citing Simon Brown's C4 model. The target DR's C4 mapping points at; imported into a workspace through a reviewed proposal."
+    attributes:
+      artifactType: file
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/mappings/c4/c4.bundle.json
+    metadata:
+      created_at: 2026-12-01T17:40:32.871Z
+      updated_at: 2026-12-01T17:40:32.871Z
+      version: 1
+  timestamp: 2026-12-01T17:40:32.881Z
+  sequenceNumber: 0

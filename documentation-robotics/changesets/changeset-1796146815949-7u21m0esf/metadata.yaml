@@ -1,0 +1,20 @@
+id: changeset-1796146815949-7u21m0esf
+name: c4-taxonomy-bundle
+description: |-
+  Add the C4 taxonomy to the repo as a Context Studio bundle, the target DR's C4 mapping (#1551) points at; from Context Studio's side it is user data (#1572, context-studio#1755).
+
+  **In scope:** `technology.artifact.c4-taxonomy-bundle` (`spec/mappings/c4/c4.bundle.json`).
+
+  **Done when:** the bundle imports into a Context Studio workspace and `list_taxonomies` shows C4 with person, software system, external system, container and component, the `technology` and `shape` attributes and the `uses` relation.
+created: 2026-12-01T17:40:17.086Z
+modified: 2026-12-01T17:46:28.368Z
+status: committed
+baseSnapshot: v2:sha256:9944077c367efa77970996b093baec2df2e1a1deb80c2fd6c708bcd00874f565
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 1
+  modifications: 0
+  deletions: 0
+lastSequence: 0
