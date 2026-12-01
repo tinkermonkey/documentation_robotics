@@ -348,7 +348,7 @@ api.operation.get-api-projects-project-checkouts-checkout-changesets:
   type: operation
   layer_id: api
   name: GET /api/projects/{project}/checkouts/{checkout}/changesets
-  description: The checkout's changesets with drift. Token required; 404 for a project or checkout the registry does not list.
+  description: The checkout's changesets with drift; a staged changeset carries stillWriting when something is writing into it (#1515). Token required; 404 for a project or checkout the registry does not list.
   attributes:
     operationId: listCheckoutChangesets
     summary: The checkout's changesets with drift
