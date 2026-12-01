@@ -12,9 +12,12 @@ import type { Tier0Outcome } from "./tier0-rules.js";
 /** The prefix of the rule name on a decision a project rule or a decide item made (`project:not-product-code`). */
 export const PROJECT_RULE_PREFIX = "project:";
 
+/** The prefix of the rule name on a label-default suggestion (`label-default:Class`). */
+export const LABEL_DEFAULT_PREFIX = "label-default:";
+
 export type SuggestionConfidence = "high" | "medium" | "low";
 
-export type SuggestionSource = "tier0" | "node-mapping" | "tier1" | "route" | "edge-mapping" | "inferred" | "evidence";
+export type SuggestionSource = "tier0" | "node-mapping" | "tier1" | "label-default" | "route" | "edge-mapping" | "inferred" | "evidence";
 
 export interface Suggestion {
   /** `layer.type` for an element, `none` for "not an element"; for a relationship, its predicate. */
@@ -37,6 +40,7 @@ export function isAgentDecision(outcome: Pick<Tier0Outcome, "rule"> | null | und
 function sourceOf(rule: string): SuggestionSource {
   if (rule.startsWith("node-mapping:")) return "node-mapping";
   if (rule.startsWith("tier1:")) return "tier1";
+  if (rule.startsWith(LABEL_DEFAULT_PREFIX)) return "label-default";
   return "tier0";
 }
 
@@ -47,4 +51,33 @@ export function suggestionOf(outcome: Tier0Outcome | null | undefined): Suggesti
   if (outcome.kind === "decide") return { as: `${outcome.layer}.${outcome.type}`, ...base };
   if (outcome.kind === "reject") return { as: "none", ...base };
   return { as: "narrow", candidates: outcome.candidates.map((c) => `${c.layer}.${c.type ?? "*"}`), ...base };
+}
+
+/**
+ * The suggestion a card with no Tier-0 or node-mapping outcome carries from its CBM label's default type in
+ * the node mapping (`label-default:<Label>`). Always `low`: "every Class is X" is the coarsest evidence DR has
+ * (a Tier-0 rule that matched the symbol is `medium` unless it says otherwise, a node mapping that decides is
+ * `high`), so a bulk accept by confidence never takes it by accident; the agent takes it on purpose, as its own
+ * decision, with `decide` `as: "suggestion"` and `suggestedBy: "^label-default:"`.
+ */
+export function labelDefaultSuggestion(type: string, label: string): Suggestion {
+  return {
+    as: type,
+    rule: `${LABEL_DEFAULT_PREFIX}${label}`,
+    confidence: "low",
+    source: "label-default",
+    evidence: `the node mapping's default type for every ${label}`,
+  };
+}
+
+/** What a symbol suggests: its Tier-0 or node-mapping outcome, else its label's default type; null when neither. */
+export function suggestionFor(s: { tier0: Tier0Outcome | null | undefined; labelDefault?: string; card: { label: string } }): Suggestion | null {
+  return suggestionOf(s.tier0) ?? (!s.tier0 && s.labelDefault ? labelDefaultSuggestion(s.labelDefault, s.card.label) : null);
+}
+
+/** The outcome the agent's decision to take a suggestion makes: the suggestion's type, or none. Not for a narrowing. */
+export function outcomeOfAccepted(suggested: Suggestion, rule: string): Tier0Outcome {
+  if (suggested.as === "none") return { kind: "reject", rule, confidence: "high" };
+  const dot = suggested.as.indexOf(".");
+  return { kind: "decide", layer: suggested.as.slice(0, dot), type: suggested.as.slice(dot + 1), rule, confidence: "high" };
 }

@@ -143,13 +143,85 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
   }, SLOW);
 
-  it("a card's default type names where it came from, so no card shows a type with no source", async () => {
+  it("a card's label default is a low-confidence suggestion with its source, counted with the suggestions (#1581)", async () => {
     const h = harness(springProject());
     const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, verbose: true }));
-    const hinted = (r.undecided.items as any[]).filter((c) => c.hint);
-    expect(hinted.length).toBeGreaterThan(0);
-    for (const c of hinted) expect(c.hintFrom).toBe(`label-default:${c.label}`);
-    for (const c of r.undecided.items as any[]) if (!c.hint) expect(c.hintFrom).toBeUndefined();
+    const cards = r.undecided.items as any[];
+    const defaulted = cards.filter((c) => c.suggestion?.source === "label-default");
+    expect(defaulted.length).toBeGreaterThan(0);
+    for (const c of defaulted) {
+      expect(c.kind).toBe("no-rule");
+      expect(c.suggestion).toMatchObject({ rule: `label-default:${c.label}`, confidence: "low", source: "label-default" });
+      expect(c.reason).toContain("A suggestion, not a decision");
+      expect(c.hint).toBeUndefined();
+    }
+    // Counted as suggestions: only a card with no suggestion at all is withoutSuggestion.
+    const sg = r.interpret.suggestions;
+    expect(sg.bySource["label-default"]).toBe(defaulted.length);
+    expect(sg.byRule["label-default:Class"]).toBeGreaterThan(0);
+    expect(sg.withoutSuggestion).toBe(cards.filter((c) => !c.suggestion && !c.tier1).length);
+    expect(sg.elements + sg.notElements + sg.narrowed + sg.withoutSuggestion).toBe(cards.length);
+    // Nothing is staged for it.
+    expect(r.staged.adds).toBe(0);
+    expect(await stagedChangesets()).toBe(0);
+  }, SLOW);
+
+  it("a sweep never takes a label default; a card, suggestedBy naming it or confidence low does, as the agent's decision (#1581)", async () => {
+    const h = harness(springProject());
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath, pageSize: 200 }));
+    const defaulted = (first.undecided.items as any[]).filter((c) => c.suggestion?.source === "label-default");
+    expect(defaulted.length).toBeGreaterThan(0);
+    const wouldStage = async (where: Record<string, unknown>) => {
+      const r = ok(await handler({ rootPath, preview: true, decide: [{ where, as: "suggestion", reason: "read the code" }] }));
+      return Object.values(r.wouldStage?.byLayer ?? {}).reduce((n: number, l: any) => n + l.adds, 0);
+    };
+    // Sweeps (by file, every suggestion, a type, other bands) stage no label default: the same as accepting nothing here.
+    const sweptBy = await wouldStage({ files: "src/" });
+    expect(await wouldStage({ suggestedBy: "." })).toBe(sweptBy);
+    expect(await wouldStage({ confidence: ["high", "medium"] })).toBe(await wouldStage({ confidence: ["high", "medium"], files: "src/" }));
+    // Asked for by name it takes them all.
+    expect(await wouldStage({ suggestedBy: "^label-default:" })).toBe(defaulted.length);
+    expect(await wouldStage({ confidence: "low" })).toBe(defaulted.length);
+    // Taken: staged as the agent's decision, its origin says which suggestion it took.
+    const taken = ok(await handler({ rootPath, decide: [{ where: { suggestedBy: "^label-default:" }, as: "suggestion", reason: "read the code: these are components" }] }));
+    expect(taken.staged.adds).toBe(defaulted.length);
+    const staged = await new StagingAreaManager(rootPath, await Model.load(rootPath)).load(taken.changeset.id);
+    const adds = staged!.changes.filter((c) => c.type === "add" && !c.elementId.includes("::"));
+    for (const a of adds) expect(a.origin).toMatchObject({ by: "agent", suggestedBy: expect.stringMatching(/^label-default:/) });
+    // One card, by its id, is the agent's decision too.
+    const h2 = harness(springProject());
+    const one = ok(await createCodebaseExtractHandler(h2.deps)({ rootPath, changeset: "one", decide: [{ card: defaulted[0].cardId, as: "suggestion", reason: "read the code: it is" }] }));
+    expect(one.staged.adds).toBe(1);
+  }, SLOW);
+
+  it("a layer-scoped run lists what the layers left out and why, instead of deciding keep or drop (#1581)", async () => {
+    const h = harness(springProject());
+    const handler = createCodebaseExtractHandler(h.deps);
+    // A layer none of the defaults is in leaves their cards out, listed with why.
+    const scoped = ok(await handler({ rootPath, layers: ["motivation"], pageSize: 200 }));
+    expect(scoped.undecided.total).toBe(0);
+    const left = scoped.outsideLayers;
+    expect(left.total).toBe(scoped.unchanged.outsideLayers);
+    expect(left.items.length).toBe(left.total);
+    const classCard = left.items.find((i: any) => i.symbol === "Helpers");
+    expect(classCard).toMatchObject({ label: "Class", layers: ["application"] });
+    expect(classCard.why).toContain("label-default:Class");
+    expect(classCard.why).toContain("neither kept nor dropped");
+    // Every other card the layers left out is listed the same way, with the rule that put it in another layer.
+    const owner = left.items.find((i: any) => i.symbol === "Owner");
+    expect(owner).toMatchObject({ layers: ["data-model"] });
+    expect(owner.why).toContain("tier0_persistent_entity");
+    for (const i of left.items) expect(i.why.length).toBeGreaterThan(20);
+    expect(left.note).toContain("None was decided");
+    expect(scoped.message).toContain("unchanged.outsideLayers");
+    // The layer a default is in shows its card, with the suggestion, and does not list it as left out.
+    const app = ok(await handler({ rootPath, layers: ["application"], pageSize: 200 }));
+    expect((app.undecided.items as any[]).some((c) => c.symbol === "Helpers" && c.suggestion?.source === "label-default")).toBe(true);
+    expect(app.outsideLayers.items.some((i: any) => i.symbol === "Helpers")).toBe(false);
+    // The list is reachable whole from the run's record.
+    const listed = ok(await handler({ rootPath, list: "outsideLayers" }));
+    expect(JSON.stringify(listed)).toContain("Owner");
   }, SLOW);
 
   it("a since run stages nothing the agent did not decide either", async () => {
@@ -190,7 +262,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     const h = harness(springProject());
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath, pageSize: 200 }));
-    const none = (first.undecided.items as any[]).find((c) => c.kind === "no-rule")!;
+    const none = (first.undecided.items as any[]).find((c) => c.kind === "narrowed")!;
     const withSuggestion = (first.undecided.items as any[]).find((c) => c.kind === "suggested" && c.suggestion.as !== "none")!;
     const r = ok(
       await handler({ rootPath, pageSize: 200, decide: [{ card: withSuggestion.cardId, as: "suggestion", reason: "read the code: it is" }, { card: none.cardId, as: "suggestion", reason: "nothing to take" }], verbose: true })

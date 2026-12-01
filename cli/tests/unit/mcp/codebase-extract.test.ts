@@ -540,8 +540,13 @@ describe("codebase_extract", () => {
     );
     const second = ok(await handler({ page: 2, pageSize: 1, rootPath }));
     expect(second.undecided.items).toHaveLength(1);
-    expect(second.undecided.items[0]).toMatchObject({ kind: "no-rule", label: "Class", symbol: "Helpers", hint: "application.applicationcomponent" });
-    // A no-rule card's hint names a type too.
+    expect(second.undecided.items[0]).toMatchObject({
+      kind: "no-rule",
+      label: "Class",
+      symbol: "Helpers",
+      suggestion: { as: "application.applicationcomponent", rule: "label-default:Class", confidence: "low", source: "label-default" },
+    });
+    // A no-rule card's label-default suggestion names a type too.
     expect(second.undecided.requiredAttributes).toEqual({
       "application.applicationcomponent": { type: "one of [generic, external, internal, service-component]" },
     });
