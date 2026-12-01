@@ -601,7 +601,7 @@ describe("codebase_extract", () => {
     // states none), so it is not compared: unverifiable, never divergent (#1349).
     expect(report.elements.divergent).toEqual([]);
     expect(report.elements.matched[0].unverifiableFields).toEqual([{ field: "attributes.summary", planned: "Show an owner", built: "GET /owners/{ownerId}" }]);
-    expect(report.verdict).toBe("diverges");
+    expect(report).not.toHaveProperty("verdict");
     // What the build has that the plan didn't: the handler, the interface and the test.
     expect(report.summary.elements.unplanned).toBe(3);
   });

@@ -283,7 +283,7 @@ export interface UnverifiableElement {
   fields?: FieldDifference[];
   /**
    * Set when it is unverifiable only because a code file's text may register it by name: where,
-   * and by which string. Evidence from text, not from the code graph: the verdict names the
+   * and by which string. Evidence from text, not from the code graph: a note names the
    * element, and a clean match never rests on it.
    */
   registeredByName?: RegisteredByName;
@@ -332,7 +332,7 @@ export interface MissingRelationship {
 /**
  * A planned relationship the build has no direct link for, whose ends are both matched and have a
  * call path between their code symbols that no element names (an inner closure, a private helper,
- * a dynamic import, a method on an instance) (#1464). Evidence for the agent, not a verdict: the
+ * a dynamic import, a method on an instance) (#1464). Evidence for the agent, not a ruling: the
  * path is shown so the agent can read it and decide whether the link is real.
  */
 export interface CallPathRelationship extends MissingRelationship {
@@ -365,7 +365,7 @@ export interface CategoryCounts {
   divergent: number;
   unplanned: number;
   deletionsNotDone: number;
-  /** Planned changes extraction can't see; not part of the verdict. */
+  /** Planned changes extraction can't see; counted in no other category. */
   unverifiable: number;
   /** Relationships only: planned `tests` links to check (#1413), counted in none of the other categories. */
   testsToCheck?: number;
@@ -375,7 +375,7 @@ export interface CategoryCounts {
   callPathsToCheck?: number;
   /**
    * Of `unverifiable`, the planned elements a code file may register by name: missing unless it
-   * does. Present only when there are some; the verdict text leads with them.
+   * does. Present only when there are some; a note leads with them.
    */
   missingUnlessRegisteredByName?: number;
 }
@@ -391,12 +391,7 @@ export interface VerifyConfidence {
   because: string[];
 }
 
-/** Said beside every verdict: it is kept for now, and the evidence is what to read. */
-export const VERDICT_DEPRECATED_NOTE =
-  "verdict and verdictText are deprecated and will be removed: they summarise the evidence in one word, and the agent is the judge. " +
-  "Read the evidence lists (missing, divergent, probable, unverifiable and the to-check lists) and confidence, which says how far that evidence goes.";
-
-export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction">): VerifyConfidence {
+export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction" | "alreadyInBase"> & { elements?: Pick<VerifyReport["elements"], "matched" | "divergent"> }): VerifyConfidence {
   const { elements: e, relationships: r } = report.summary;
   const because: string[] = [];
   let low = false;
@@ -405,6 +400,9 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
     because.push(report.warning);
   }
   if (report.extraction && !report.extraction.applied) because.push(`extraction's blind spots were not applied: ${report.extraction.reason}`);
+  if (report.alreadyInBase) because.push("the plan was applied before it was built (alreadyInBase): its matches may be the plan matching itself");
+  const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
+  if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
   const unverifiable = e.unverifiable + r.unverifiable;
   if (unverifiable > 0) because.push(`${unverifiable} planned change(s) extraction can't see: read them in the code`);
   const probable = e.probable + r.probable;
@@ -413,8 +411,6 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   if (toCheck > 0) because.push(`${toCheck} item(s) listed for the agent to check, counted in no other category`);
   return { level: low ? "low" : because.length > 0 ? "medium" : "high", because };
 }
-
-export type Verdict = "match" | "probable-match" | "diverges" | "incomplete" | "unverifiable" | "empty-plan";
 
 /** How much of the as-built side came from extraction, and how much was added by hand. */
 export interface AsBuiltShare {
@@ -643,7 +639,7 @@ export interface DescriptionOnlyElement {
 
 /**
  * What verify could check for a plan that changes only descriptions. A description is prose: nothing
- * in the code says whether it is right, so the verdict is never a match. What can be checked is that
+ * in the code says whether it is right, so it is never a clean match. What can be checked is that
  * the element's code changed in the range and still holds the symbol it names.
  */
 export interface DescriptionOnlyCheck {
@@ -660,8 +656,6 @@ export interface DescriptionOnlyCheck {
 export interface VerifyReport {
   planned: { label: string; elements: number; relationships: number };
   against: { label: string; kind: BuiltSide["kind"] };
-  verdict: Verdict;
-  verdictText: string;
   summary: { elements: CategoryCounts; relationships: CategoryCounts };
   elements: {
     matched: ElementMatch[];
@@ -681,7 +675,7 @@ export interface VerifyReport {
     unplanned: UnplannedRelationship[];
     deletionsNotDone: RelationshipDeletionNotDone[];
     /**
-     * Planned `tests` links the build doesn't show (#1413): not missing, not part of the verdict, and
+     * Planned `tests` links the build doesn't show (#1413): not missing, and
      * not accepted away. For the agent to check (see TESTS_LINKS_TO_CHECK_NOTE). Absent when none.
      */
     testsToCheck?: MissingRelationship[];
@@ -702,11 +696,11 @@ export interface VerifyReport {
   /** For a plan that changes only descriptions: what could be checked (#1383). */
   descriptionOnly?: DescriptionOnlyCheck;
   /**
-   * Set when the report was narrowed with ids or layers (#1346): `verdict`, `verdictText` and `summary`
-   * then cover only the items the filter keeps, and `wholePlan` holds the whole plan's.
+   * Set when the report was narrowed with ids or layers (#1346): `summary` then covers only the items
+   * the filter keeps, and `wholePlan` holds the whole plan's counts.
    */
   subset?: SubsetScope;
-  wholePlan?: { verdict: Verdict; verdictText: string; summary: VerifyReport["summary"] };
+  wholePlan?: { summary: VerifyReport["summary"] };
   /**
    * Set when the comparison says little about the code: more than half of the as-built side was not
    * staged by extraction (added by the agent, or copied from the plan), or the as-built changeset
@@ -795,7 +789,7 @@ export interface VerifyOptions {
   matchBySource?: boolean;
   /**
    * When the built side came from extraction: what extraction can see. A planned change it can't
-   * see that the build lacks is reported as unverifiable, not missing, and left out of the verdict.
+   * see that the build lacks is reported as unverifiable, not missing, and counted in no other category.
    */
   observability?: ObservabilityCheck;
   /**
@@ -821,7 +815,7 @@ export interface VerifyOptions {
 // descriptions, repeated), and every unplanned element and relationship. An as-built changeset
 // carries the branch's test cases, so on a modest plan that is well over 100 KB, more than an
 // agent's client takes in one result. The compact report keeps what closing the loop reads: the
-// verdict and counts; missing, divergent and probable matches one line each; source references;
+// counts; missing, divergent and probable matches one line each; source references;
 // the warning; and unplanned changes counted per type. It follows the compact brief
 // (changeset-brief-compact.ts): `sections` returns only the sections it names, in full, under a
 // small header, `layers` and `ids` narrow them, and `detail: "full"` returns the report unchanged.
@@ -905,24 +899,20 @@ export interface CompactExtraction {
   };
 }
 
-/** The header every compact form starts with: what was compared, the verdict and the counts. */
+/** The header every compact form starts with: what was compared, the counts and how far the evidence goes. */
 export interface VerifyHeader {
   plannedChangeset?: { id: string; name: string };
   planned: VerifyReport["planned"];
   against: VerifyReport["against"];
-  verdict: Verdict;
-  verdictText: string;
   /** How far the evidence below goes (see VerifyConfidence). */
   confidence: VerifyConfidence;
-  /** The verdict is deprecated: see VERDICT_DEPRECATED_NOTE. */
-  verdictDeprecated: string;
   /** What the evidence is, where it came from, that the judgement is the agent's, and how to start (verify-interpret.ts). */
   interpret: VerifyInterpret;
   summary: VerifyReport["summary"];
   alreadyInBase?: VerifyReport["alreadyInBase"];
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
   descriptionOnly?: Omit<DescriptionOnlyCheck, "elements" | "withoutSourceReference"> & { withoutSourceReference: number };
-  /** With ids or layers: the verdict and summary above are over this subset; wholePlan has the whole plan's. */
+  /** With ids or layers: the summary above is over this subset; wholePlan has the whole plan's. */
   subset?: SubsetScope;
   wholePlan?: VerifyReport["wholePlan"];
 }
@@ -957,7 +947,7 @@ export interface CompactVerifyReport extends VerifyHeader {
   probable: string[];
   /** Planned deletions that still exist: the element's id, or the relationship. */
   deletionsNotDone?: string[];
-  /** Planned changes extraction can't see, one line per reason (not part of the verdict; no plan edit needed). */
+  /** Planned changes extraction can't see, one line per reason (no plan edit needed). */
   unverifiable: string[];
   /** Planned tests links the build doesn't show, for the agent to check (testsToCheckNote says how). Absent when none. */
   testsToCheck?: string[];
@@ -1040,7 +1030,7 @@ export interface CompactVerifyOptions {
   layers?: string[];
   /** With sections: only items touching these element ids. */
   ids?: string[];
-  /** Only items touching the elements in a milestone's scope (#1389); the verdict and counts are over them. */
+  /** Only items touching the elements in a milestone's scope (#1389); the counts are over them. */
   milestone?: VerifyFilter["milestone"];
   /**
    * The most lines (compact, default VERIFY_LIST_LIMIT) or items (sections, default
@@ -1097,7 +1087,7 @@ function nextPageSentence(pager: PagedLists): string {
   if (Object.keys(pager.pages).length === 0) return "";
   const next = pager.nextOffset;
   return (
-    `Lists are pages of ${pager.limit} from ${pager.offset}; the verdict and summary counts are over everything. ` +
+    `Lists are pages of ${pager.limit} from ${pager.offset}; the summary counts are over everything. ` +
     `Not whole here: ${pager.describe()}. ` +
     (next !== undefined
       ? `For the next page call changeset_verify again with the same arguments and offset: ${next}; limit takes any size, for more at once. `
@@ -1128,10 +1118,7 @@ function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name
     ...(report.plannedChangeset ? { plannedChangeset: report.plannedChangeset } : {}),
     planned: report.planned,
     against: report.against,
-    verdict: report.verdict,
-    verdictText: report.verdictText,
     confidence: confidenceOf(report),
-    verdictDeprecated: VERDICT_DEPRECATED_NOTE,
     interpret: changesetVerifyInterpret(report),
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
@@ -1161,9 +1148,9 @@ function filterKeeper(filter: VerifyFilter | undefined) {
 }
 
 /**
- * The report narrowed to the items `filter` keeps (#1346). The verdict, its text and the summary are
- * computed over those items, never the whole plan's: a slice of a big plan reads as complete when
- * its own elements are. The whole plan's verdict and counts stay beside them in `wholePlan`, and
+ * The report narrowed to the items `filter` keeps (#1346). The summary is computed over those items,
+ * never the whole plan's: a slice of a big plan reads as complete when its own elements are. The
+ * whole plan's counts stay beside them in `wholePlan`, and
  * `subset` says what the numbers cover. A report the filter doesn't narrow is returned as it is.
  */
 export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: VerifyFilter | undefined): R {
@@ -1220,38 +1207,35 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
     filter.layers?.length ? `layer${filter.layers.length === 1 ? "" : "s"} ${filter.layers.join(", ")}` : "",
   ].filter(Boolean);
   const scope = parts.join(" and ");
-  let { verdict, text } = decideVerdict({ summary } as VerifyReport);
+  // What the slice's counts leave out, said beside them. Evidence for the agent, not a ruling on the slice.
+  const sliceNotes: string[] = [];
   if (report.descriptionOnly && report.summary.elements.unverifiable === report.summary.elements.planned && elements.unverifiable.length === planned.elements && planned.elements > 0) {
-    text = descriptionOnlyText(narrowDescriptionOnly(report.descriptionOnly, keep, planned.elements));
-  } else if (verdict === "empty-plan") {
-    text = `No planned change touches the ${scope} given: check the ids and layers.`;
-  } else if (report.alreadyInBase && elements.unverifiable.some((u) => u.reason === ALREADY_IN_BASE_REASON)) {
-    if (verdict === "match") verdict = "probable-match";
-    text = `${elements.unverifiable.filter((u) => u.reason === ALREADY_IN_BASE_REASON).length} of these planned element(s) are already in the base unchanged by the build and are not matched with themselves. ${text}`;
+    sliceNotes.push(descriptionOnlyText(narrowDescriptionOnly(report.descriptionOnly, keep, planned.elements)));
   }
-  // A downgrade made after the comparison (a committed plan, a text-found symbol, an element the agent
-  // staged, an accepted gap) lives in the whole verdict, not in the lists: a slice is never cleaner
-  // than the whole plan was made by one.
-  const wholeSays = decideVerdict({ summary: report.summary } as VerifyReport).verdict;
-  const downgraded = report.verdict !== wholeSays && ["probable-match", "unverifiable", "diverges"].includes(report.verdict);
-  if (downgraded && (verdict === "match" || (verdict === "probable-match" && report.verdict !== "probable-match"))) {
-    verdict = report.verdict;
-    text += ` The whole plan's verdict was lowered after the comparison (${report.verdict}): it may rest on items in this slice (see wholePlan.verdictText).`;
+  if (planned.elements + planned.relationships === 0) {
+    sliceNotes.push(
+      elements.unplanned.length > 0 || relationships.unplanned.length > 0
+        ? `No planned change touches the ${scope} given, but ${elements.unplanned.length} unplanned element change(s) and ${relationships.unplanned.length} unplanned relationship(s) do.`
+        : `No planned change touches the ${scope} given: check the ids and layers.`
+    );
   }
+  const baseKept = elements.unverifiable.filter((u) => u.reason === ALREADY_IN_BASE_REASON).length;
+  if (report.alreadyInBase && baseKept > 0) {
+    sliceNotes.push(`${baseKept} of these planned element(s) are already in the base unchanged by the build and are not matched with themselves.`);
+  }
+  // Notes the comparison made after the lists were built (a committed plan, a symbol found only in a
+  // file's text, an element the agent staged, an accepted gap) are on the whole report, not on the slice's lists.
+  if (report.notes.length > 0) sliceNotes.push("The whole plan's notes (notes) may concern items in this slice.");
   const keptBase = {
     elements: elements.unverifiable.filter((u) => u.reason === ALREADY_IN_BASE_REASON).length,
     relationships: relationships.unverifiable.filter((u) => u.reason === REL_ALREADY_IN_BASE_REASON).length,
   };
-  if (verdict === "empty-plan" && (elements.unplanned.length > 0 || relationships.unplanned.length > 0)) {
-    text = `No planned change touches the ${scope} given, but ${elements.unplanned.length} unplanned element change(s) and ${relationships.unplanned.length} unplanned relationship(s) do.`;
-  }
   const kept = {
     ...report,
     ...(report.alreadyInBase
       ? { alreadyInBase: { ...keptBase, planCommitted: report.alreadyInBase.planCommitted } }
       : {}),
-    verdict,
-    verdictText: `For the ${scope} given (${planned.elements} planned elements, ${planned.relationships} planned relationships): ${text} The whole plan's verdict and counts are in wholePlan.`,
+    notes: [`For the ${scope} given (${planned.elements} planned elements, ${planned.relationships} planned relationships). The whole plan's counts are in wholePlan.`, ...sliceNotes, ...report.notes],
     summary,
     elements,
     relationships,
@@ -1259,10 +1243,10 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
       filter: shownFilter(filter),
       planned,
       note:
-        `verdict, verdictText and summary are over the ${planned.elements} planned elements and ${planned.relationships} relationships the filter keeps, ` +
+        `summary is over the ${planned.elements} planned elements and ${planned.relationships} relationships the filter keeps, ` +
         "with the unplanned changes touching them; wholePlan has the whole plan's, which a slice's completeness does not speak for.",
     },
-    wholePlan: { verdict: report.verdict, verdictText: report.verdictText, summary: report.summary },
+    wholePlan: { summary: report.summary },
     ...(report.sourceReferences
       ? {
           sourceReferences: {
@@ -1349,10 +1333,10 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     ...(options.milestone ? { milestone: options.milestone } : {}),
   };
   const filtered = Object.keys(filter).length > 0;
-  // ids and layers narrow the verdict and counts too, not only the lists (#1346).
+  // ids and layers narrow the counts too, not only the lists (#1346).
   const report = filtered ? narrowVerifyReport(whole, filter) : whole;
   if (options.detail === "full") {
-    return { ...report, confidence: confidenceOf(report), verdictDeprecated: VERDICT_DEPRECATED_NOTE, interpret: changesetVerifyInterpret(report) };
+    return { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) };
   }
   if (options.sections && options.sections.length > 0) {
     return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset });
@@ -1970,7 +1954,7 @@ export function checkDescriptionOnlyPlan(
   return { elements, withoutSourceReference, rangeKnown: evidence.rangeKnown, counts, attention };
 }
 
-/** The verdict text of a plan that changes only descriptions: what is not checked, and what was. */
+/** What a plan that changes only descriptions leaves unchecked, and what was checked. */
 function descriptionOnlyText(check: DescriptionOnlyCheck): string {
   const c = check.counts;
   const checked: string[] = [];
@@ -2006,8 +1990,6 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   const report: VerifyReport = {
     planned: { label: plan.label, elements: plan.elements.length, relationships: plan.relationships.length },
     against: { label: built.label, kind: built.kind },
-    verdict: "match",
-    verdictText: "",
     summary: { elements: emptyCounts(), relationships: emptyCounts() },
     elements: { matched: [], divergent: [], missing: [], unverifiable: [], unplanned: [], deletionsNotDone: [] },
     relationships: { matched: [], divergent: [], missing: [], unverifiable: [], unplanned: [], deletionsNotDone: [] },
@@ -2512,9 +2494,6 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   if (baseElements > 0 || alreadyInBaseRelationships > 0) {
     report.alreadyInBase = { elements: baseElements, relationships: alreadyInBaseRelationships, planCommitted: false };
   }
-  const { verdict, text } = decideVerdict(report);
-  report.verdict = verdict;
-  report.verdictText = text;
   return report;
 }
 
@@ -2557,7 +2536,7 @@ export type CallPathFinder = (pairs: Array<{ from: { file: string; symbol: strin
  * A planned link the build has no direct link for, whose ends are both matched to elements that name
  * code, may still be real: the code reaches one end from the other through symbols no element names
  * (#1464). Each such link leaves `missing` for `callPathsToCheck`, with the path, and the summary and
- * verdict are worked out again. Only evidence: the agent reads the path and decides.
+ * counts are worked out again. Only evidence: the agent reads the path and decides.
  */
 export async function applyCallPaths(report: VerifyReport, plan: Plan, built: BuiltSide, find: CallPathFinder): Promise<number> {
   const missing = report.relationships.missing;
@@ -2591,9 +2570,6 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
     ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
     callPathsToCheck: list.length,
   };
-  const { verdict, text } = decideVerdict(report);
-  report.verdict = verdict;
-  report.verdictText = text;
   return found.size;
 }
 
@@ -2745,7 +2721,7 @@ export async function verifyChangesetInModel(
           const hit = verdict.observable ? byName.get(element.id) : undefined;
           if (!hit) return verdict;
           // Asked only for a planned element no as-built element matched: it is reported as
-          // unverifiable, and named in the verdict so that a match never rests on it.
+          // unverifiable, and named in a note so that a match never rests on it.
           mayBeRegistered.set(element.id, hit);
           return {
             observable: false,
@@ -2803,15 +2779,14 @@ export async function verifyChangesetInModel(
     }
   }
   if (descriptionOnly && observability && report.summary.elements.unverifiable === report.summary.elements.planned) {
-    // Nothing the plan changes can be read from the code: say that, and what could be checked, never a verdict that reads like a pass.
+    // Nothing the plan changes can be read from the code: say that, and what could be checked, never a clean pass.
     const check = checkDescriptionOnlyPlan(plan, {
       buildFiles,
       changedFiles: changedBuildFiles,
       rangeKnown: "changeset" in options.against && !!options.against.changeset.scope?.since && !unsearched,
     });
     report.descriptionOnly = check;
-    report.verdictText =
-      report.verdict === "unverifiable" ? descriptionOnlyText(check) : `${descriptionOnlyText(check)} Also: ${report.verdictText}`;
+    report.notes.push(descriptionOnlyText(check));
   }
   // A plan applied before its build is in the base the build is read against (#1307): said first, and never a clean match.
   const committed = planned.status === "committed";
@@ -2843,14 +2818,11 @@ export async function verifyChangesetInModel(
       bits.push(
         `${trivial} of ${totalMatches} matches are against elements the as-built changeset didn't change (updates and deletes already in the base) and say nothing about the build.`
       );
-      if (trivial === totalMatches && report.verdict === "probable-match") report.verdict = "unverifiable";
     }
     if (committed && !("changeset" in options.against)) {
       bits.push("Compared with the base, the plan is compared with itself: its matches say nothing about the build.");
-      if (report.verdict === "match" || report.verdict === "probable-match") report.verdict = "unverifiable";
     }
-    if (report.verdict === "match") report.verdict = "probable-match";
-    report.verdictText = `${bits.join(" ")} ${report.verdictText}`;
+    report.notes.push(...bits);
   }
   if (unindexedFiles.length > 0) {
     extraction.unindexedFiles = unindexedFiles;
@@ -2863,37 +2835,32 @@ export async function verifyChangesetInModel(
   }
   report.notes.push(...notes);
   // "May be registered by name" is read from a file's text. It keeps the element out of "missing",
-  // and it is never grounds for a clean match: the verdict names each one to confirm.
+  // and it is never grounds for a clean match: a note names each one to confirm.
   const registered = report.elements.unverifiable.filter((u) => mayBeRegistered.has(u.planned));
   for (const u of registered) u.registeredByName = mayBeRegistered.get(u.planned);
   if (registered.length > 0) {
     // Never a headline of "missing: 0" with these behind it: they are missing unless the code
-    // registers them by name, and the verdict leads with them.
+    // registers them by name, and a note says so.
     report.summary.elements.missingUnlessRegisteredByName = registered.length;
-    if (report.verdict === "match") report.verdict = "probable-match";
     const lead =
       `${registered.length} planned ${registered.length === 1 ? "element is" : "elements are"} missing unless the code registers ` +
       `${registered.length === 1 ? "it" : "them"} by name (${registered
         .map((u) => `${u.planned}: "${u.registeredByName!.string}" at ${u.registeredByName!.file}:${u.registeredByName!.line}`)
         .join("; ")}): confirm each in its file, since extraction can't show it.`;
-    const rest = report.verdictText
-      .replace(/^The build matches what extraction can see of the plan\./, "Apart from that, the build matches what extraction can see of the plan.")
-      .replace(/^Everything extraction can see was found\./, "Apart from that, everything extraction can see was found.")
-      .replace(/^Everything planned was found\./, "Apart from that, everything planned was found.");
-    report.verdictText = `${lead} ${rest}`;
+    report.notes.push(lead);
   }
   // "The build holds the symbol" is read from a file's text: never grounds for a clean match.
   const declaredHits = report.elements.unverifiable.filter((u) => u.declaredSymbol);
   if (declaredHits.length > 0) {
-    if (report.verdict === "match" || report.verdict === "unverifiable") report.verdict = "probable-match";
-    report.verdictText =
+    report.notes.push(
       `${declaredHits.length} planned ${declaredHits.length === 1 ? "element is" : "elements are"} found only as a symbol in a file's text, with no element extraction staged for ` +
-      `${declaredHits.length === 1 ? "it" : "them"} (${declaredHits.map((u) => `${u.planned}: ${u.declaredSymbol!.file}#${u.declaredSymbol!.symbol}`).join("; ")}): confirm each in the code. ${report.verdictText}`;
+      `${declaredHits.length === 1 ? "it" : "them"} (${declaredHits.map((u) => `${u.planned}: ${u.declaredSymbol!.file}#${u.declaredSymbol!.symbol}`).join("; ")}): confirm each in the code.`
+    );
   }
   // A missing element was looked for in the build's files too. When not all of them were searched,
-  // "missing" may be "registered by name in a file that was not read": the verdict says so.
+  // "missing" may be "registered by name in a file that was not read": a note says so.
   if (unsearched && report.elements.missing.some((m) => m.op === "add")) {
-    report.verdictText += ` Not every file of the build was searched for the missing elements: ${unsearched}`;
+    report.notes.push(`Not every file of the build was searched for the missing elements: ${unsearched}`);
   }
   if ("changeset" in options.against) {
     // Said with the as-built share's warning below (an as-built changeset always has a share).
@@ -2928,17 +2895,16 @@ export async function verifyChangesetInModel(
     }
     if (warning) {
       report.warning = warning;
-      report.verdictText += ` But ${warning.charAt(0).toLowerCase()}${warning.slice(1)}`;
     }
     if (onAgent.length > 0 && share.record !== "not-found") {
       // Against extraction, a match that rests on elements it didn't stage, or that were edited after
       // it, is not clean. (Without a record the comparison isn't against extraction at all: the
       // extraction note and the warning say so.)
-      if (report.verdict === "match") report.verdict = "probable-match";
-      report.verdictText +=
-        ` ${onAgent.length} of the matches ${onAgent.length === 1 ? "rests" : "rest"} on elements extraction didn't stage` +
+      report.notes.push(
+        `${onAgent.length} of the matches ${onAgent.length === 1 ? "rests" : "rest"} on elements extraction didn't stage` +
         (onEdited.length > 0 ? ` or that were edited after it (${onEdited.length})` : "") +
-        " (builtByAgent): confirm them in the code.";
+        " (builtByAgent): confirm them in the code."
+      );
     }
   }
   const gaps = sourceReferenceGaps(plan, built, report);
@@ -3082,8 +3048,7 @@ export function unreferencedPlannedAdds(plan: Plan, report: VerifyReport, built?
 }
 
 /**
- * Reports the plan's accepted gaps the build contradicts. One the plan staged, or one a relationship
- * the build added contradicts, counts like a divergent element: a match is no longer one. A gap
+ * Reports the plan's accepted gaps the build contradicts, as evidence in acceptedGaps and a note. A gap
  * inherited from the base that an older relationship contradicts is a note only (see
  * accepted-gaps-verify.ts).
  */
@@ -3096,7 +3061,7 @@ async function addAcceptedGapsCheck(model: Model, planned: Changeset, built: Bui
   if (old > 0) {
     report.notes.push(
       `${old} accepted gap(s) the plan's elements inherit from the base are contradicted by a relationship the build ` +
-        "didn't add (acceptedGaps.preexisting): an older inconsistency, not part of the verdict. Reopen the gap " +
+        "didn't add (acceptedGaps.preexisting): an older inconsistency, not part of the plan's changes. Reopen the gap " +
         "(gap_reopen) or delete the relationship if one of them is wrong."
     );
   }
@@ -3107,14 +3072,6 @@ async function addAcceptedGapsCheck(model: Model, planned: Changeset, built: Bui
       "relationship the plan decided was deliberately absent. Either the decision is stale (gap_reopen it in the plan) " +
       "or the code drifted from the plan."
   );
-  const contradicts = `the build contradicts ${n} accepted gap${n === 1 ? "" : "s"} in the plan (acceptedGaps.contradicted)`;
-  if (report.verdict === "match" || report.verdict === "probable-match") {
-    // The verdict text said the build matches; say why it no longer does, ahead of the rest.
-    report.verdict = "diverges";
-    report.verdictText = `The build diverges from the plan: ${contradicts}. Apart from that: ${report.verdictText}`;
-  } else {
-    report.verdictText += ` Also, ${contradicts}.`;
-  }
 }
 
 /** The extraction rule for a built side that came from extraction, from the analyzer's mapping. */
@@ -3734,76 +3691,6 @@ function countCategories(
     unplanned: section.unplanned.length,
     deletionsNotDone: section.deletionsNotDone.length,
     unverifiable: section.unverifiable.length,
-  };
-}
-
-function decideVerdict(report: VerifyReport): { verdict: Verdict; text: string } {
-  const e = report.summary.elements;
-  const r = report.summary.relationships;
-  if (e.planned === 0 && r.planned === 0) {
-    return { verdict: "empty-plan", text: "The plan has no changes to verify." };
-  }
-
-  const parts: string[] = [];
-  const say = (n: number, what: string) => {
-    if (n > 0) parts.push(`${n} ${what}`);
-  };
-  say(e.missing, plural(e.missing, "planned element", "planned elements") + " missing");
-  say(r.missing, plural(r.missing, "planned relationship", "planned relationships") + " missing");
-  say(e.deletionsNotDone + r.deletionsNotDone, "planned deletion(s) not done");
-  say(e.divergent, plural(e.divergent, "element differs", "elements differ"));
-  say(r.divergent, plural(r.divergent, "relationship differs", "relationships differ"));
-  say(e.unplanned, plural(e.unplanned, "unplanned element change", "unplanned element changes"));
-  say(r.unplanned, plural(r.unplanned, "unplanned relationship", "unplanned relationships"));
-
-  const probable = e.probable + r.probable;
-  const probableText = probable > 0 ? ` ${probable} match(es) are probable, not exact; confirm them.` : "";
-  const unverifiable = e.unverifiable + r.unverifiable;
-  const unverifiableText =
-    unverifiable > 0
-      ? ` ${[
-          e.unverifiable > 0 ? `${e.unverifiable} planned ${plural(e.unverifiable, "element", "elements")}` : "",
-          r.unverifiable > 0 ? `${r.unverifiable} planned ${plural(r.unverifiable, "relationship", "relationships")}` : "",
-        ]
-          .filter(Boolean)
-          .join(" and ")} can't be seen by extraction (unverifiable, not counted): check them in the code or the review.`
-      : "";
-
-  const suggestedToCheck = (r.suggestedToCheck ?? 0) + (e.suggestedToCheck ?? 0);
-  const suggestedText =
-    suggestedToCheck > 0
-      ? ` ${suggestedToCheck} planned ${plural(suggestedToCheck, "link or deletion", "links and deletions")} the build doesn't show ${plural(suggestedToCheck, "is", "are")} suggested by extraction and not yet decided (suggestedToCheck): check ${plural(suggestedToCheck, "it", "them")} in the code, then accept or reject the suggestion; not counted as missing or not done.`
-      : "";
-  const callPaths = r.callPathsToCheck ?? 0;
-  const toCheck = (r.testsToCheck ?? 0) + suggestedToCheck + callPaths;
-  const testsToCheck = r.testsToCheck ?? 0;
-  const toCheckText =
-    (testsToCheck > 0 ? ` ${testsToCheck} planned tests ${plural(testsToCheck, "link", "links")} the build doesn't show to check (testsToCheck says how): not counted as missing.` : "") + suggestedText +
-    (callPaths > 0
-      ? ` ${callPaths} planned ${plural(callPaths, "link", "links")} the build doesn't show directly ${plural(callPaths, "has", "have")} a call path between ${plural(callPaths, "its ends", "their ends")} (callPathsToCheck gives the path): read ${plural(callPaths, "it", "them")} in the code; not counted as missing.`
-      : "");
-
-  if (e.planned + r.planned === unverifiable + toCheck && e.unplanned + r.unplanned === 0 && unverifiable > 0) {
-    return {
-      verdict: "unverifiable",
-      text: `Nothing in the plan can be checked against extracted code.${unverifiableText}${toCheckText}`,
-    };
-  }
-  if (e.missing + r.missing + e.deletionsNotDone + r.deletionsNotDone > 0) {
-    return { verdict: "incomplete", text: `The build is incomplete: ${parts.join(", ")}.${probableText}${unverifiableText}${toCheckText}` };
-  }
-  if (e.divergent + r.divergent + e.unplanned + r.unplanned > 0) {
-    return { verdict: "diverges", text: `The build diverges from the plan: ${parts.join(", ")}.${probableText}${unverifiableText}${toCheckText}` };
-  }
-  const scope = unverifiable > 0 ? "Everything extraction can see was found." : "Everything planned was found.";
-  if (probable > 0) {
-    return { verdict: "probable-match", text: `${scope}${probableText}${unverifiableText}${toCheckText}` };
-  }
-  return {
-    verdict: "match",
-    text:
-      (unverifiable > 0 || toCheck > 0 ? `The build matches what extraction can see of the plan.${unverifiableText}` : "The build matches the plan.") +
-      toCheckText,
   };
 }
 

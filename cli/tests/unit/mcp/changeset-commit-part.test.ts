@@ -251,7 +251,7 @@ describe("changeset_verify and changeset_adopt_source_references with milestone 
     const scoped = parse(await call("changeset_verify", { changeset: "roadmap", against: { base: true }, milestone: M1 }));
     expect(scoped.subset.filter.milestone).toEqual({ milestones: [M1], elementCount: 2 });
     expect(scoped.subset.planned.elements).toBe(2);
-    expect(scoped.verdictText).toContain(`milestone ${M1}`);
+    expect(scoped.notes.join(" ")).toContain(`milestone ${M1}`);
     expect(scoped.summary.elements.planned).toBe(2);
     expect(scoped.wholePlan.summary.elements.planned).toBe(whole.summary.elements.planned);
     expect(whole.summary.elements.planned).toBeGreaterThan(2);

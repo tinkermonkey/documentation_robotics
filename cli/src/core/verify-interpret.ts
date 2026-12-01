@@ -88,8 +88,8 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
   }
   return {
     rule:
-      "You judge whether the build matches the plan; DR compares two records and reports evidence. Nothing here edited the plan, treated an item as built or missing for you, or ruled the build complete: " +
-      "verdict and verdictText are a deprecated one-word summary of the lists, not a ruling, and confidence says how far the evidence goes.",
+      "You judge whether the build matches the plan; DR compares two records and reports evidence. Nothing here edited the plan, treated an item as built or missing for you, or ruled the build complete. " +
+      "There is no one-word verdict: the lists and counts are the evidence, and confidence says how far it goes.",
     evidence,
     start: [
       "Read confidence.because first: it says what limits the evidence (a thin as-built side, extraction's blind spots, probable matches).",
@@ -145,6 +145,7 @@ interface VerifyBuckets {
   matched: Counted;
   in_graph_only: Counted;
   in_model_only: Counted;
+  suggested_to_check?: Counted;
 }
 export interface CodebaseVerifyInterpretInput {
   layers?: Array<{ layer: string; status: string; buckets: VerifyBuckets }>;
@@ -160,11 +161,12 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
   const inCode = total((b) => b.in_graph_only);
   const inModel = total((b) => b.in_model_only);
   const matched = total((b) => b.matched);
+  const suggested = total((b) => b.suggested_to_check ?? []);
   const notChecked = layers.filter((l) => l.status === "not_checked").length;
   return {
     rule:
       "You judge whether the model and the code agree; DR compares what the analyzer found with what the model holds and lists the differences as evidence. in_step and drifted summarise the lists, they do not rule. " +
-      "The types and ids on in_graph_only entries are what Tier 0 rules suggest (suggested_by names the rule), not decisions; nothing was staged, edited or accepted for you.",
+      "A symbol a Tier 0 rule or the node mapping suggests is an element is listed under suggested_to_check with its suggestion, source and confidence, never as a gap or drift; a matched element whose type differs from a suggestion carries it too. In the other layers in_graph_only holds only what your own decision (a kept project rule) says is an element. Nothing was staged, edited or accepted for you.",
     evidence: [
       {
         what: "matched",
@@ -173,8 +175,13 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
       },
       {
         what: "in_graph_only",
-        from: "the analyzer found it in the code and the model has no element paired with it; its type is the one a Tier 0 rule suggests (suggested_by). It may be a gap, an element under another name, or not an element",
+        from: "the analyzer found it in the code and the model has no element paired with it: an HTTP route the analyzer read (API layer), or, in the other layers, what your own decision (a kept project rule) says is an element. It may be a gap, an element under another name, or not an element",
         count: inCode,
+      },
+      {
+        what: "suggested_to_check",
+        from: "the analyzer found a symbol a Tier 0 rule or the node mapping suggests is an element and the model has none paired with it; each entry names the suggestion (suggested_by, suggestion.source, suggestion.confidence). A suggestion is not a decision: it is never a gap or drift",
+        count: suggested,
       },
       {
         what: "in_model_only",
@@ -189,7 +196,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
     ],
     start: [
       "Read status first, then each layer's not_checked: a layer that was not checked is not in step.",
-      "Take in_graph_only: read the code for each entry. Model it (model_add, or codebase_extract and decide), or record it as not an element, as your own decision.",
+      "Take suggested_to_check and in_graph_only: read the code for each entry. Model it (model_add, or codebase_extract and decide), or record it as not an element, as your own decision.",
       "Take in_model_only: read the code at its source file. Is the element drifted, moved, renamed, or in code the analyzer cannot see? Fix the model only on what you read.",
       "Check what the analyzer cannot see or confirm (not_checked, not_indexed, tests_to_check) in the code yourself.",
     ],

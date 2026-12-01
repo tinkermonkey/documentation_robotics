@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **`changeset_verify` no longer returns a one-word verdict (#1579):** the `verdict` and `verdictText` fields are removed
+  from the MCP tool (compact, `sections`, `detail: "full"`, `wholePlan` and the milestone-scoped report), from
+  `dr changeset verify --json` and its text, and from the viewer API's `GET /api/changesets/:id/verification` response
+  (`docs/api-spec.yaml`), along with `verdictDeprecated`. The report keeps the evidence (`matched`, `missing`,
+  `unverifiable`, `unplanned`, `divergent`, `movedCandidates`, the counts in `summary`) and the `interpret` block, and `confidence`
+  says how far it goes. What the verdict sentence used to say that the lists don't (a plan applied before its build, a
+  symbol found only in a file's text, a match resting on elements extraction didn't stage, files not searched, what a
+  description-only plan leaves unchecked, a slice's scope) is now in `notes`. Anything that read `verdict` or
+  `verdictText` must read the lists, `confidence` and `notes` instead; the viewer's plan-comparison bar is one such
+  reader.
+- **`codebase_verify` no longer treats Tier 0 suggestions as decisions (#1579):** for the data-store, technology and testing
+  layers, a symbol that a Tier 0 rule or the node mapping suggests is an element, and that the model has none paired with,
+  is no longer in `in_graph_only` (a gap that drifted the layer). It is listed under the new `suggested_to_check` bucket with
+  its suggestion (`suggested_by`, `suggestion.as`, `.source`, `.confidence`) and does not count against `status`;
+  `summary.suggested_to_check_count` counts it. `in_graph_only` holds what the agent decided (a kept project rule). A
+  matched element whose type differs from a suggestion still carries `code_type`, now with `suggested_by` and `suggestion`.
+  `planElements` loses the `suggestionsAsDecisions` option: it plans only the agent's decisions.
+
 ### Fixed
 
 - **An id no longer splits a name inside an acronym word (#1518):** `dr add`, `model_add` and extraction derive

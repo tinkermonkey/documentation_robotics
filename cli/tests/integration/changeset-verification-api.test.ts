@@ -92,7 +92,7 @@ describe("changeset verification API", () => {
       expect.objectContaining({ planned: { source: NEW, predicate: "uses", target: OTHER } })
     );
     expect(body.summary.elements.planned).toBe(2);
-    expect(typeof body.verdictText).toBe("string");
+    expect(body).not.toHaveProperty("verdictText");
   });
 
   it("answers 404 for an unknown plan or as-built changeset, and 400 when against is missing or the plan itself", async () => {

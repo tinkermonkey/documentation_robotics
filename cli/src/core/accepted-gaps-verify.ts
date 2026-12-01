@@ -40,7 +40,7 @@ export interface AcceptedGapsCheck {
   checked: number;
   /**
    * Gaps the build contradicts because of this plan: the gap was staged in it, or the build added
-   * the contradicting relationship. These make the verdict `diverges`.
+   * the contradicting relationship. They are listed as evidence (acceptedGaps.contradicted) and in a note.
    */
   contradicted: ContradictedGap[];
   /**

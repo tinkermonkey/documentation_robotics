@@ -156,8 +156,8 @@ dr analyzer verify --layer api --json
 ```
 
 **Read the `interpret` block first** (it opens the report's JSON the same way it opens `codebase_verify`): what each list
-is, where its entries came from (the type on a graph-only entry is what a Tier 0 rule suggests, `suggested_by` names
-the rule), that the judgement is yours, and how to start. Then **parse the JSON output** — the `VerifyReport` structure:
+is, where its entries came from (in the other layers a symbol a Tier 0 rule suggests is an element is under `suggested_to_check`, with `suggested_by` naming
+the rule; never a gap or drift), that the judgement is yours, and how to start. Then **parse the JSON output** — the `VerifyReport` structure:
 
 - `summary`: matched_count, gap_count, drift_count, ignored_count, total_graph_entries, total_model_entries
 - `buckets.matched`: array of matched entries

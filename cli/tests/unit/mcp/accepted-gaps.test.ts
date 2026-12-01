@@ -642,8 +642,8 @@ describe("changeset_verify", () => {
       builtElement: FUNCTION,
       evidence: { source: OPERATION, predicate: "realizes", target: FUNCTION },
     });
-    expect(report.verdict).toBe("diverges");
-    expect(report.verdictText).toContain("accepted gap");
+    expect(report).not.toHaveProperty("verdict");
+    expect(report.notes.join(" ")).toContain("accepted gap");
   }, 120_000);
 
   /** Lands the gap in the base, then plans and builds a description-only edit of the function. */
@@ -673,8 +673,8 @@ describe("changeset_verify", () => {
     expect(report.acceptedGaps.contradicted).toEqual([]);
     expect(report.acceptedGaps.preexisting).toHaveLength(1);
     expect(report.acceptedGaps.preexisting[0].evidence).toEqual({ source: OPERATION, predicate: "realizes", target: FUNCTION });
-    expect(report.verdict).not.toBe("diverges");
-    expect(report.verdictText).not.toContain("accepted gap");
+    expect(report).not.toHaveProperty("verdict");
+    expect(report.notes.join(" ")).not.toContain("contradicted by the build");
     expect(report.notes.some((n: string) => n.includes("acceptedGaps.preexisting"))).toBe(true);
   }, 180_000);
 
@@ -682,8 +682,8 @@ describe("changeset_verify", () => {
     const report = await editDescriptionOverBaseGap(true);
     expect(report.acceptedGaps.contradicted).toHaveLength(1);
     expect(report.acceptedGaps.preexisting).toBeUndefined();
-    expect(report.verdict).toBe("diverges");
-    expect(report.verdictText).toContain("the build contradicts 1 accepted gap in the plan");
+    expect(report).not.toHaveProperty("verdict");
+    expect(report.notes.join(" ")).toContain("1 accepted gap(s) in the plan are contradicted by the build");
   }, 180_000);
 
   it("finds nothing to report when the build leaves the gap open", async () => {
@@ -692,6 +692,6 @@ describe("changeset_verify", () => {
     await buildAsBuilt(false);
     const report = parse(await changesetVerifyHandler({ detail: "full", changeset: "export-orders", against: { changeset: "as-built" }, rootPath }));
     expect(report.acceptedGaps).toEqual({ checked: 1, contradicted: [] });
-    expect(report.verdict).not.toBe("diverges");
+    expect(report).not.toHaveProperty("verdict");
   }, 120_000);
 });

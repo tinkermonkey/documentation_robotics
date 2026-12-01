@@ -202,8 +202,8 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
       await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "add-graph-degree-utils-as-built" }, rootPath })
     );
 
-    expect(report.verdict).toBe("match");
-    expect(report.verdictText).toContain("can't be seen by extraction");
+    expect(report).not.toHaveProperty("verdict");
+    expect(report.summary.elements.unverifiable).toBeGreaterThan(0);
     expect(report.extraction.applied).toBe(true);
     expect(report.extraction.analyzer).toBe("cbm");
 
@@ -267,7 +267,7 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
     });
 
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "partial-build" }, rootPath }));
-    expect(report.verdict).toBe("incomplete");
+    expect(report).not.toHaveProperty("verdict");
     expect(report.elements.missing.map((m: any) => m.planned).sort()).toEqual([DATA, FUNCTION].sort());
     expect(report.relationships.missing.map((m: any) => m.planned.predicate)).toEqual(["accesses"]);
     expect(report.elements.unverifiable).toHaveLength(3);
@@ -300,7 +300,7 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
     expect(report.extraction.applied).toBe(false);
     expect(report.elements.unverifiable).toEqual([]);
     expect(report.elements.missing.map((m: any) => m.planned)).toContain(REQUIREMENT);
-    expect(report.verdict).toBe("incomplete");
+    expect(report).not.toHaveProperty("verdict");
   });
 
   it("does not apply the rule against the base model", async () => {
@@ -431,7 +431,7 @@ describe("changeset_verify review fixes (PR 1057)", () => {
     // The planned tests link is for the agent to check, not missing (#1413).
     expect(report.relationships.missing).toHaveLength(4);
     expect(report.relationships.testsToCheck).toHaveLength(1);
-    expect(report.verdict).toBe("incomplete");
+    expect(report).not.toHaveProperty("verdict");
   });
 
   it("risk 5: planned updates to fields extraction never writes are unverifiable, per field; code fields still count", async () => {
@@ -590,7 +590,7 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
 
     expect(report.warning).toContain("2 of the 2 as-built elements were not staged by extraction");
     expect(report.warning).toContain("Extraction's blind spots were still applied");
-    expect(report.verdictText).toContain("not staged by extraction");
+    expect(report.notes.join(" ")).toContain("rest on elements extraction didn't stage (builtByAgent)");
     expect(report.elements.matched.length).toBeGreaterThan(0);
     expect(report.elements.matched.every((m: any) => m.builtByAgent === true)).toBe(true);
     expect(formatVerifyReport(report)).toContain("Warning: 2 of the 2 as-built elements");
@@ -693,7 +693,7 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     expect(op.reason).toContain("http_method and http_path");
     expect(op.reason).toContain("sourceFile and sourceSymbol");
     expect(report.relationships.unverifiable.map((u: any) => u.planned.predicate)).toEqual(["realizes"]);
-    expect(report.verdict).toBe("diverges"); // the build's other extracted elements are unplanned
+    expect(report).not.toHaveProperty("verdict"); // the build's other extracted elements are unplanned
     expect(report.summary.elements).toMatchObject({ matched: 1, missing: 0, unverifiable: 1 });
   });
 
@@ -890,8 +890,8 @@ describe("changeset_verify PR 1066 review", () => {
       ]);
       const match = report.elements.matched.find((m: any) => m.planned === OWNERS);
       expect(match).toMatchObject({ builtByAgent: true, editedAfterExtraction: [{ field: "attributes.http_path", extracted: "/owners", now: "/owners/all" }] });
-      expect(report.verdict).toBe("probable-match");
-      expect(report.verdictText).toContain("edited after it");
+      expect(report).not.toHaveProperty("verdict");
+      expect(report.notes.join(" ")).toContain("edited after it");
       expect(report.warning).toContain("or were edited after it (1)");
     });
 
@@ -906,13 +906,13 @@ describe("changeset_verify PR 1066 review", () => {
       expect(report.extraction.asBuilt.editedAfterExtraction).toEqual([
         { id: OWNERS, edits: [{ field: "attributes.http_path", extracted: "/owners/list", now: "/owners/all" }] },
       ]);
-      expect(report.verdict).toBe("probable-match");
+      expect(report).not.toHaveProperty("verdict");
 
       // The value extraction wrote is no edit.
       await writeExtractionRecord(id, { updated: [{ id: OWNERS, fields: ["attributes.http_path"], values: { "attributes.http_path": "/owners/all" } }] });
       const clean = await ok(await changesetVerifyHandler({ detail: "full", changeset: "path-plan", against: { changeset: "wrong-value" }, rootPath }));
       expect(clean.extraction.asBuilt.editedAfterExtraction).toBeUndefined();
-      expect(clean.verdict).toBe("match");
+      expect(clean).not.toHaveProperty("verdict");
     });
 
     it("a field extraction updated on its own add is checked against the value it wrote", async () => {
@@ -931,7 +931,7 @@ describe("changeset_verify PR 1066 review", () => {
         { id: OWNERS, edits: [{ field: "attributes.http_path", extracted: "/owners", now: "/owners/all" }] },
       ]);
       expect(report.elements.matched.find((m: any) => m.planned === OWNERS).builtByAgent).toBe(true);
-      expect(report.verdict).not.toBe("match");
+      expect(report).not.toHaveProperty("verdict");
     });
   });
 
@@ -1097,7 +1097,7 @@ describe("a thin as-built changeset is said to be the weak part (#1162)", () => 
     expect(report.warning).toContain("3 of the 3 missing planned relationships have an end with no as-built element");
     expect(report.warning).toContain("plan's granularity");
     expect(report.warning).toContain("One file can back several elements");
-    expect(report.verdictText).toContain("the as-built changeset is thin");
+    expect(report.warning).toContain("the as-built changeset is thin");
     expect(report.warning).not.toContain(" dr ");
   });
 

@@ -231,7 +231,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    _Read._ Read the diff (`git diff <since>...HEAD`) and the code it touches, not only the cards. The
    as-built changeset is your reading of what was built, made from the cards and the code. Never copy plan
    elements into it, and name each element after its card (the code's symbol), not the plan's element;
-   don't add what the code doesn't show (tests, intent) to make the verdict match.
+   don't add what the code doesn't show (tests, intent) to make the comparison match.
    - Decide the cards. Accept the suggestions you agree with in bulk (`decide` with `as: "suggestion"`),
      `model_add` the other cards that are model elements (`sourceFile` and `sourceSymbol` from the card,
      `sourceProvenance: "extracted"`), and ask the developer about the cards you can't place, in one short
@@ -259,7 +259,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
    _Compare._ Pass `plan: "<plan id or name>"` to compare with a plan without activating it: the active
    changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
-   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence` (the verdict is deprecated; read the evidence);
+   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence`;
    missing, divergent and probable matches one line each; unverifiable items one line per reason;
    unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns only some
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
@@ -268,7 +268,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
    re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
    drifted, and never accepted away. `notes` are description-only differences and need no plan edit; never
-   edit the plan to match extracted placeholder text. A verdict of `unverifiable` means the plan has nothing
+   edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable` means the plan has nothing
    the tools can check: check it yourself and say so, rather than call it a pass or a failure. If the report
    warns that the as-built changeset is thin (most missing relationships have an end with no as-built
    element), the as-built side is the weak part, not the code: stage the elements it lacks from the code,

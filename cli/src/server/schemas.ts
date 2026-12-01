@@ -855,8 +855,6 @@ export const ChangesetVerificationSchema = z.object({
   asBuiltChangeset: z.object({ id: z.string(), name: z.string() }).describe('The changeset it was compared with'),
   planned: z.object({ label: z.string(), elements: z.number().int(), relationships: z.number().int() }),
   against: z.object({ label: z.string(), kind: z.enum(['changeset', 'base', 'snapshot'] as const) }),
-  verdict: z.enum(['match', 'probable-match', 'diverges', 'incomplete', 'unverifiable', 'empty-plan'] as const),
-  verdictText: z.string().describe('The verdict as a sentence for a person'),
   summary: z.object({ elements: VerificationCountsSchema, relationships: VerificationCountsSchema }),
   elements: z.object({
     matched: z.array(ElementMatchSchema).describe('Built as planned (match exact) or probably (match probable)'),

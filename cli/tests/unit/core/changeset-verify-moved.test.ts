@@ -91,7 +91,7 @@ describe("verifyChangeset, a symbol moved to another file (#1531)", () => {
     expect(report.relationships.missing).toHaveLength(1);
     expect(report.relationships.missing[0].reason).toContain("may have moved");
     expect(report.relationships.missing[0].reason).toContain(MOVED);
-    expect(report.verdict).not.toBe("match");
+    expect(report.summary.elements.missing).toBe(1);
     expect(report.notes.join("\n")).toContain("may have moved to another file");
   });
 

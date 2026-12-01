@@ -246,6 +246,7 @@ function formatLayersMarkdown(lines: string[], report: VerifyReport): void {
     lines.push(`| Without a source | ${summary.elements_without_source_ref} |`);
     lines.push("");
     table("In code only", buckets.in_graph_only);
+    table("Suggested by a rule, to check (not a gap or drift)", buckets.suggested_to_check ?? []);
     table("In model only (drift)", buckets.in_model_only);
     table("Not indexed (parse gaps, not drift)", buckets.not_indexed);
     table("Ignored", buckets.ignored);
@@ -537,6 +538,7 @@ function formatLayersText(lines: string[], report: VerifyReport): void {
       }
     };
     list("In code only", buckets.in_graph_only);
+    list("Suggested by a rule, to check (not a gap or drift)", buckets.suggested_to_check ?? []);
     list("In model only (drift)", buckets.in_model_only);
     list("Not indexed (parse gaps, not drift)", buckets.not_indexed);
     list("Ignored", buckets.ignored ?? []);

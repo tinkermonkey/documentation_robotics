@@ -57,8 +57,9 @@ describe("changeset_verify carries interpret in every form", () => {
 
     const compact = await ok(await changesetVerifyHandler(args));
     expectInterpretBlock(compact, "compact");
-    // The block names the pairing, and the one-word verdict is not a ruling.
-    expect(compact.interpret.rule).toContain("deprecated");
+    // The block names the pairing, and there is no one-word verdict to rule.
+    expect(compact.interpret.rule).toContain("no one-word verdict");
+    expect(compact).not.toHaveProperty("verdict");
     expect(compact.interpret.evidence.map((e: any) => e.what).join(" ")).toContain("matched");
 
     expectInterpretBlock(await ok(await changesetVerifyHandler({ ...args, sections: ["matched"] })), "sections");
