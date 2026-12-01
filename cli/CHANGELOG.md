@@ -56,6 +56,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`changeset_verify` sized results stay within their 40 KB target (#1554, #1553):** the page-size search measured a
+  page without the `sized` note added afterwards, so a page that just fit came out over. The verify tool tests now run
+  in the CI smoke suite.
 - **changeset_verify keeps its answer near 40 KB with its `sized` note counted:** the page size was chosen from the report alone, so the note pushed an answer that just fit over the target.
 - **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists
   one an accepted gap says is absent (#1469):** a test case wired to the element its file is named after (the
