@@ -1597,6 +1597,8 @@ export class VisualizationServer {
         : undefined;
       for (const [id, changeset] of entries) {
         const { purpose, verifies } = await purposeOf(this.context.rootPath, changeset);
+        // A snapshot (#1515): the evidence ages out after 30 s; a lock file and one record per staged changeset.
+        const stillWriting = changeset.status === "staged" ? await manager.writeActivityWarning(changeset) : undefined;
         changesets[id] = {
           name: changeset.name,
           ...(changeset.description ? { description: changeset.description } : {}),
@@ -1610,6 +1612,7 @@ export class VisualizationServer {
           drift: await driftStatus(manager, this.driftSubject(changeset, purpose, verifies), { base }),
           revision: reviewRevision(changeset),
           review: reviewCounts(changeset, changeset.review, await this.blockedDeletes(changeset)),
+          ...(stillWriting ? { stillWriting } : {}),
         };
       }
 

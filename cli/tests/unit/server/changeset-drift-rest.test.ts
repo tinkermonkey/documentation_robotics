@@ -110,8 +110,9 @@ describe("write activity on the changeset read, shown before Apply (#1437)", () 
     const id = await planAdding("export-orders", service(SERVICE));
     // Nothing recorded: no warning.
     await clearChangesetWrites(rootPath, id);
-    const { detail } = await api();
+    const { list, detail } = await api();
     expect((await detail(id)).stillWriting).toBeUndefined();
+    expect((await list())[id]).not.toHaveProperty("stillWriting");
 
     // An agent stages into it over MCP (the central process serves MCP and the viewer alike):
     // the viewer's read, before Apply, names the session.
@@ -120,6 +121,8 @@ describe("write activity on the changeset read, shown before Apply (#1437)", () 
       manager.stage(id, { type: "add", elementId: OTHER_GOAL, layerName: "motivation", after: goal(OTHER_GOAL, "Lower costs") })
     );
     expect((await detail(id)).stillWriting).toContain("An agent's MCP session (agent-1) staged into 'export-orders'");
+    // The list carries the same string (#1515).
+    expect((await list())[id].stillWriting).toBe((await detail(id)).stillWriting);
 
     // A write holding the changeset's lock now.
     await clearChangesetWrites(rootPath, id);
@@ -127,6 +130,7 @@ describe("write activity on the changeset read, shown before Apply (#1437)", () 
     await lock.acquire();
     try {
       expect((await detail(id)).stillWriting).toContain("Something is writing into 'export-orders' now");
+      expect((await list())[id].stillWriting).toContain("Something is writing into 'export-orders' now");
     } finally {
       await lock.release();
     }

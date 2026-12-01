@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   operation on a layer) set the layer file's description, either as the whole new text or as exact `{old, new}` text
   edits. Each edit must match exactly once, and a stale or ambiguous one is refused with the other changes, so a lander no
   longer hand-writes a script for the Motivation, Product, Application or Technology prose.
+- **`stillWriting` on the changeset list (#1515):** each staged entry of `GET /api/changesets` carries the same
+  `stillWriting` string as the detail read (absent otherwise), so the viewer's inbox and nav tree can warn before Apply.
+  It is a snapshot: the evidence ages out after 30 s.
 - **A fresh worktree builds and tests without a manual bun fix (#1517):** `npm run build`, `npm test` and the test
   scripts that call bun first run `scripts/ensure-bun.js`, which runs the `bun` package's postinstall when its binary
   was never fetched (an `--ignore-scripts` install). The README troubleshooting names `npm rebuild bun` for direct
