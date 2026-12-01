@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A refused link names the predicate it was close to (#1328):** when `relationship_add` is given a predicate the
+  catalog doesn't have (`influences`, `delivers-value`, `satisfy`), the refusal adds `Did you mean "influence"?` to
+  its suggestions. A unit test now checks every predicate named in the layer descriptions against the catalog, so the
+  prose can't point an agent at a link the catalog refuses.
 - **Extraction lists markdown files that read like decision records but have no record (#1303):** a file with a
   `Decision` heading beside Status, Context or Consequences, which codebase-memory made no `ADR` node of, is listed
   under `documentation.decisionCandidates` for the agent to read. DR makes nothing from it.
@@ -52,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **changeset_verify keeps its answer near 40 KB with its `sized` note counted:** the page size was chosen from the report alone, so the note pushed an answer that just fit over the target.
 - **`codebase_verify` matches a `tests` link the file-name rule infers once the model has it (#1468), and lists
   one an accepted gap says is absent (#1469):** a test case wired to the element its file is named after (the
   link extraction proposes from the file name) used to turn from "in the code only" into "to check" the moment

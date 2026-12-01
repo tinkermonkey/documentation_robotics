@@ -27,6 +27,7 @@ import {
   getValidRelationships,
   getValidPredicatesForSource,
   getValidDestinationsForSourceAndPredicate,
+  RELATIONSHIPS_BY_PREDICATE,
 } from "../generated/relationship-index.js";
 import { normalizeNodeType } from "../generated/node-types.js";
 import { findSimilar } from "../utils/errors.js";
@@ -218,6 +219,30 @@ export function predicatesBetweenLine(source: string, target: string): string {
 }
 
 /**
+ * The catalog predicate a name not in the catalog most likely meant: `influences` for `influence`,
+ * `delivers-value` for `delivers`, `satisfy` for `satisfies`. Matches the name with a plural `s`/`es`
+ * added or removed, then its first hyphen segment, then a near spelling. Undefined when nothing is close.
+ */
+export function nearestPredicate(name: string, known: Iterable<string> = RELATIONSHIPS_BY_PREDICATE.keys()): string | undefined {
+  const predicates = [...known];
+  const lower = name.trim().toLowerCase();
+  if (!lower || predicates.includes(name)) return undefined;
+  const forms = (word: string) => [
+    word,
+    `${word}s`,
+    `${word}es`,
+    word.replace(/ies$/, "y"),
+    word.replace(/(es|s)$/, ""),
+    word.replace(/y$/, "ies"),
+  ];
+  const head = lower.split("-")[0];
+  for (const form of [...forms(lower), ...(head !== lower ? forms(head) : [])]) {
+    if (predicates.includes(form)) return form;
+  }
+  return findSimilar(lower, predicates, 2)[0];
+}
+
+/**
  * Validate a relationship combination using schema-driven registry
  * @returns {valid, suggestions} where suggestions are provided if invalid
  */
@@ -255,6 +280,16 @@ export function validateRelationshipCombination(
   // Generate helpful suggestions. First what the catalog allows between these two types, in
   // either direction, so the agent can pick a predicate in the same turn (#1354).
   const suggestions: string[] = [predicatesBetweenLine(sourceSpecNodeId, destSpecNodeId)];
+  // A predicate the catalog doesn't have at all: say which one it has that reads the same. Placed
+  // after the predicates line, which stays first.
+  if (predicate && !RELATIONSHIPS_BY_PREDICATE.has(predicate)) {
+    const nearest = nearestPredicate(predicate);
+    suggestions.push(
+      nearest
+        ? `"${predicate}" is not a catalog predicate. Did you mean "${nearest}"?`
+        : `"${predicate}" is not a catalog predicate. Use spec_type to see what the catalog allows`
+    );
+  }
   const validPredicates = getValidPredicatesForSource(sourceSpecNodeId);
 
   if (validPredicates.length > 0) {
