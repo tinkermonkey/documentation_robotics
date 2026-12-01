@@ -37,6 +37,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Planning guidance reads verify as evidence, and the server instructions point at `interpret` (#1580):** the
+  `dr_change_planning` skills, `/dr-plan`, `/dr-verify`, the three `dr-architect` copies and the quick-start and
+  walkthrough examples no longer say "verified" or "complete" as a result: they say to read the verify evidence against
+  the code, decide, and report what was checked and couldn't be settled. The dr server instructions now say every
+  `codebase_extract`, `codebase_verify` and `changeset_verify` answer carries `interpret` and to read it first (other
+  wording tightened to stay under the 4096-character cap). `codebase_verify` also lists a symbol only its label's default
+  type covers (a technology `Resource` or `Process` no rule reaches) under `suggested_to_check`, source `label-default`,
+  low confidence, never as a gap.
 - **A label's default type is a suggestion on the card, and the layers a run leaves out are listed (#1581):** a card no
   Tier 0 rule covers used to carry `hint` and `hintFrom: label-default:<Label>`, which no `decide` could take, counted as
   `withoutSuggestion`, and in a layer-scoped run decided whether the card was kept. It is now the card's `suggestion`

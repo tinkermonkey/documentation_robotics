@@ -404,7 +404,7 @@ List each one with evidence: the triple, the two elements, and where the evidenc
 **After processing all buckets, summarize:**
 
 ```
-Verification Complete
+Verification Summary
 ====================================================
 
 Summary (what I read and decided, not what a count implies):
@@ -446,9 +446,9 @@ You: Generating verification report...
      ✓ Report written to: verify.json
 
      Summary:
-     - Matched: X
-     - Gaps: Y
-     - Drift: Z
+     - Paired: X
+     - Graph-only leads: Y
+     - Model-only leads: Z
 
      View report: cat verify.json | jq
 ```
@@ -514,7 +514,7 @@ Troubleshooting:
 
 ## Example Interactions
 
-### Example 1: Clean Verification
+### Example 1: Reading the Evidence
 
 ```
 User: /dr-verify
@@ -526,8 +526,9 @@ You: Checking analyzer status...
 
      Running verification...
 
-     Verified 45 graph routes against 40 model operations.
-     35 matched, 8 graph-only (suspected gaps), 2 model-only (possible drift).
+     Compared 45 graph routes with 40 model operations.
+     35 paired, 8 graph-only (leads: possible gaps), 2 model-only (leads: possible drift).
+     I will read the code behind each lead before calling it a gap or drift.
 
      Verifying against base model (no active changeset).
 
@@ -536,7 +537,7 @@ You: Checking analyzer status...
      ✓ api.operation.get-order (GET /api/v1/orders/{id})
      ... and 33 more
 
-     Graph-Only Routes (8 suspected gaps):
+     Graph-Only Routes (8 leads to read):
      ⚠ POST /api/v1/orders/bulk-create
         Source: src/routes/orders.ts:bulkCreate
         Add this operation? [a] Add [i] Ignore [s] Skip
@@ -546,10 +547,10 @@ You: Checking analyzer status...
         Source: src/legacy/endpoints.ts:oldEndpoint
         Options: [s] Show [q] Query [r] Remove [u] Update [i] Ignore [n] Next
 
-     Verification Complete
+     Verification Summary
      ====================================================
      Next Steps:
-     1. Review gaps: /dr-map ./src --layers api
+     1. Read the 8 graph-only leads in the code, then model the ones you judge are operations: /dr-map ./src --layers api
      2. Validate model: /dr-validate --strict
      3. Full report: /dr-verify --output verify.json
 ```

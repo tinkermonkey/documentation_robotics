@@ -538,6 +538,20 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     expect(technology.buckets.suggested_to_check!.map((e) => e.id)).not.toContain("technology.node.service-db");
   });
 
+  it("lists a symbol only its label's default type covers under suggested_to_check, low confidence, never as a gap (#1580, #1581)", async () => {
+    // A Resource kind no Tier-0 rule covers: the node mapping's default type for every Resource is all there is.
+    const graph = fakeGraph([{ label: "Resource", name: "yml::core/Widget/-/spinner", cbm_name: "Widget/spinner", qualified_name: `${P}.k8s.web.yml::core/Widget/-/spinner`, file_path: "k8s/web.yml" } as FakeNode]);
+    const [technology] = await verify(["technology"], new Map(), { graph });
+    const entry = technology.buckets.suggested_to_check!.find((e) => e.suggestion?.source === "label-default");
+    expect(entry).toBeDefined();
+    expect(entry!.suggestion).toMatchObject({ as: "technology.node", rule: "label-default:Resource", source: "label-default", confidence: "low" });
+    expect(entry!.suggested_by).toBe("label-default:Resource");
+    expect(entry!.reason).toContain("a default for every Resource, not a reading of this one");
+    expect(entry!.reason).toContain("A suggestion, not a decision");
+    expect(technology.buckets.in_graph_only.map((e) => e.id)).not.toContain(entry!.id);
+    expect(technology.summary.gap_count).toBe(0);
+  });
+
   it("a matched element whose type differs from a suggestion carries the suggestion as evidence, not as drift (#1579)", async () => {
     await add("technology", "artifact", "Service db", { artifactType: "configuration" }, "compose.yml", "Service/db");
     const [technology] = await verify(["technology"]);

@@ -1290,7 +1290,7 @@ Would you like me to address these patterns?
 **After extraction:**
 
 ```
-✓ Extraction complete (35 elements created in changeset)
+✓ Extraction staged 35 elements in the changeset (I read the code behind them; cards I could not place: 4)
 
 Next steps:
 1. Review changeset: dr changeset diff

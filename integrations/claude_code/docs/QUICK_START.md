@@ -238,12 +238,12 @@ Next: /dr-verify
 ### After `/dr-verify`
 
 ```
-Verified 45 graph routes against 40 model operations.
-35 matched ✓, 8 graph-only ⚠, 2 model-only ?
+Compared 45 graph routes with 40 model operations.
+35 paired ✓, 8 graph-only leads ⚠, 2 model-only leads ?
 
-[Interactive prompts for each gap/drift]
+[Interactive prompts: read the code behind each lead, then decide]
 
-Verification Complete
+Verification Summary
 Next Steps: dr validate --strict
 ```
 

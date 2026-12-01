@@ -79,7 +79,7 @@ In short:
    model was last reconciled with: any other `since` makes a verification record. A bootstrap and a
    reconcile work the same way: extraction first, then your own reading of the code.
 8. **Land**: the PR carries the plan, not the as-built changeset, and a person approves it there.
-   Land it with the code that builds it, once the build is verified: `changeset_commit` (no dialog, no token: git and the PR
+   Land it with the code that builds it, once you have read the verify evidence against the code and settled it: `changeset_commit` (no dialog, no token: git and the PR
    are the gate; `changesets: [...]` lands several in order). Then commit its `filesToCommit`, the
    changeset folder among them, with the code. `changeset_commit_preview` is the read-only dry run.
    A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (`review_open`);

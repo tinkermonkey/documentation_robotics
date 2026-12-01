@@ -48,7 +48,7 @@ import { TEST_CASE_LABEL } from "./cards/test-cases.js";
 import type { CardGraph } from "./cards/types.js";
 import { acceptedGapView, findAcceptedGap } from "../core/accepted-gaps.js";
 import { decisionKey, extractedElementId, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
-import { suggestionOf } from "./suggestion.js";
+import { suggestionFor, suggestionOf } from "./suggestion.js";
 import { applyProjectRules, isProjectRule, projectRuleName, type CompiledRule } from "./project-rules.js";
 import type { LayerVerifyEntry, LayerVerifyRelationship, LayerVerifyReport, VerifyRejections, VerifyRules } from "./types.js";
 import { IgnoreFileLoader, type IgnoreRule } from "./verify-ignore.js";
@@ -549,8 +549,9 @@ async function verifyLayer(
   const suggested = new Map<string, LayerVerifyEntry>();
   if (planned) {
     for (const s of planned.extraction.symbols) {
-      const suggestion = s.tier0?.kind === "decide" ? suggestionOf(s.tier0) : null;
-      if (!suggestion || planned.plan.elementOf.has(s.qualifiedName)) continue;
+      // A rule's or the node mapping's type, or, for a symbol none covers, its label's default type (low confidence, #1581).
+      const suggestion = s.tier0 ? (s.tier0.kind === "decide" ? suggestionOf(s.tier0) : null) : suggestionFor(s);
+      if (!suggestion || suggestion.as === "none" || suggestion.as === "narrow" || planned.plan.elementOf.has(s.qualifiedName)) continue;
       const cut = suggestion.as.indexOf(".");
       const [suggestedLayer, suggestedType] = [suggestion.as.slice(0, cut), suggestion.as.slice(cut + 1)];
       if (!checked(suggestedLayer, suggestedType)) continue;
@@ -568,7 +569,10 @@ async function verifyLayer(
           symbol: s.card.name,
           suggested_by: suggestion.rule,
           suggestion: { as: suggestion.as, rule: suggestion.rule, source: suggestion.source, confidence: suggestion.confidence },
-          reason: `${suggestion.rule} suggests it is a ${suggestion.as} (${suggestion.confidence} confidence) and the model has no element for it. A suggestion, not a decision: read the code, then model it or record it as not an element.`,
+          reason:
+            suggestion.source === "label-default"
+              ? `${s.card.label} defaults to ${suggestion.as} in the node mapping (${suggestion.rule}, low confidence: a default for every ${s.card.label}, not a reading of this one) and the model has no element for it. A suggestion, not a decision: read the code, then model it or record it as not an element.`
+              : `${suggestion.rule} suggests it is a ${suggestion.as} (${suggestion.confidence} confidence) and the model has no element for it. A suggestion, not a decision: read the code, then model it or record it as not an element.`,
         };
         suggested.set(id, entry);
       }
