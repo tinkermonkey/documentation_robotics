@@ -33,7 +33,7 @@ import { RELATIONSHIPS_BY_PREDICATE } from "../generated/relationship-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { extractedSymbolOf, type ExtractedSymbol, type ExtractionGraph } from "./cards/extract.js";
 import type { Visibility } from "./cards/visibility.js";
-import { PROJECT_RULE_PREFIX, isAgentDecision, suggestionOf, type Suggestion } from "./suggestion.js";
+import { PROJECT_RULE_PREFIX, isAgentDecision, outcomeOfAccepted, suggestionFor, type Suggestion } from "./suggestion.js";
 import { declarationOf, type Tier0Outcome } from "./tier0-rules.js";
 
 export const PROJECT_RULES_FILE = "extraction-rules.yaml";
@@ -505,7 +505,7 @@ export interface AppliedRules {
 
 /** What a rule is asked about a symbol. */
 export function subjectOf(s: ExtractedSymbol, ownerType?: string): RuleSubject {
-  const suggestion = suggestionOf(s.tier0);
+  const suggestion = suggestionFor(s);
   return {
     file: s.card.file_path,
     label: s.card.label,
@@ -517,6 +517,19 @@ export function subjectOf(s: ExtractedSymbol, ownerType?: string): RuleSubject {
     ...(ownerType !== undefined ? { ownerType } : {}),
     ...(suggestion ? { suggestion } : {}),
   };
+}
+
+/**
+ * Whether a rule asks for label-default suggestions on purpose: it names the rule (`suggestedBy` with `label-default`)
+ * or the low band (`confidence` with `low`). `suggestedBy: "."`, a type or a place does not: a label's default type
+ * ("every Class is X") is the coarsest suggestion there is and is taken by name, not in a sweep (#1581).
+ */
+function namesLabelDefault(r: CompiledRule): boolean {
+  const w = r.rule.where;
+  if (!w) return false;
+  const by = typeof w.suggestedBy === "string" && w.suggestedBy.includes("label-default");
+  const conf = w.confidence !== undefined && [w.confidence].flat().includes("low");
+  return by || conf;
 }
 
 /**
@@ -555,7 +568,7 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     }
     // A typed rule or an accepted suggestion decides a symbol no one has decided; a route nothing handles is never typed by rule.
     if (isAgentDecision(s.tier0) || s.unhandled) return s;
-    const suggested = suggestionOf(s.tier0);
+    const suggested = suggestionFor(s);
     const takes = !!suggested && suggested.as !== "narrow";
     // The first matching rule that has something to decide: an `as: suggestion` rule has nothing to take from a symbol with no
     // type suggestion, so it stays in line for the element the symbol already has (a suggested update) and the next rule goes on.
@@ -563,7 +576,8 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     let typed: CompiledRule | undefined;
     for (const r of decidingRules) {
       if (!r.matches(subject)) continue;
-      if (r.decision.kind === "suggestion" && !takes) {
+      // A label's default type (low confidence) is taken by a rule that asks for it by name, or by a card: never in a sweep (#1581).
+      if (r.decision.kind === "suggestion" && (!takes || (suggested?.source === "label-default" && !namesLabelDefault(r)))) {
         accepting ??= r;
         continue;
       }
@@ -578,9 +592,7 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
         untouched.set(typed.rule.name, (untouched.get(typed.rule.name) ?? 0) + 1);
         return s;
       }
-      if (suggested.as === "none") return { ...s, acceptedFrom: suggested.rule, tier0: { kind: "reject", rule: asRule(typed.rule.name), confidence: "high" } satisfies Tier0Outcome };
-      const outcome = s.tier0 as Extract<Tier0Outcome, { kind: "decide" }>;
-      return { ...s, acceptedFrom: suggested.rule, tier0: { kind: "decide", layer: outcome.layer, type: outcome.type, rule: asRule(typed.rule.name), confidence: "high" } satisfies Tier0Outcome };
+      return { ...s, acceptedFrom: suggested.rule, tier0: outcomeOfAccepted(suggested, asRule(typed.rule.name)) };
     }
     if (typed.decision.kind !== "type") return s;
     if (context.changed && !context.changed(s)) {

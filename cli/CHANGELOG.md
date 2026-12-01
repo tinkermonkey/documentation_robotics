@@ -17,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A label's default type is a suggestion on the card, and the layers a run leaves out are listed (#1581):** a card no
+  Tier 0 rule covers used to carry `hint` and `hintFrom: label-default:<Label>`, which no `decide` could take, counted as
+  `withoutSuggestion`, and in a layer-scoped run decided whether the card was kept. It is now the card's `suggestion`
+  (rule `label-default:<Label>`, source `label-default`, confidence `low`: "every Class is X" is the coarsest evidence
+  there is, below a Tier 0 rule's `medium` and the node mapping's `high`), counted with the suggestions. A sweep
+  (`where` by files, `suggestedBy: "."`, a type) never takes it; a card id does, and so does `suggestedBy` naming
+  `label-default` or `confidence: low`, as the agent's own decision. `hint` and `hintFrom` remain only beside a Tier 0
+  suggestion of "not an element". In a layer-scoped run, what the layers left out is listed under `outsideLayers` (each
+  symbol with its layer and why; `list: "outsideLayers"` reads it whole), so nothing is kept or dropped silently.
 - **Every verify output tells the agent how to interpret it (#1565):** `changeset_verify` (compact, sections, full and
   `against: {code: true}`), `codebase_verify` and the JSON, text and markdown of `dr changeset verify` and
   `dr analyzer verify` now carry an `interpret` block, as `codebase_extract` does: what each list is, where each pairing

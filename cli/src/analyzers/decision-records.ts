@@ -14,7 +14,7 @@ import type { GraphElement } from "../core/changeset-graph.js";
 import { cardId } from "./cards/build.js";
 import type { DecisionRecord } from "./cards/docs.js";
 import { shortQualifiedName } from "./cards/extract.js";
-import type { CandidateDelete, CodeChanges, UndecidedCard } from "./extraction-plan.js";
+import type { CandidateDelete, CodeChanges, LeftOutByLayers, UndecidedCard } from "./extraction-plan.js";
 
 /**
  * Records under test, fixture or vendored paths are a fixture's or a dependency's decisions, not
@@ -43,6 +43,8 @@ export interface DecisionPlan {
   skipped: number;
   /** Records left out because `layers` leaves out the motivation layer. */
   outsideLayers: number;
+  /** Those records, itemised with why. */
+  leftOut: LeftOutByLayers[];
   /** Retired records in the run's scope (every one without `since`). */
   retired: RetiredDecision[];
   candidateDeletes: CandidateDelete[];
@@ -91,7 +93,7 @@ function evidenceOf(r: DecisionRecord): NonNullable<UndecidedCard["decision"]> {
 }
 
 export function planDecisionRecords(records: DecisionRecord[], live: GraphElement[], project: string, options: DecisionPlanOptions): DecisionPlan {
-  const plan: DecisionPlan = { cards: [], modelled: 0, skipped: 0, outsideLayers: 0, retired: [], candidateDeletes: [] };
+  const plan: DecisionPlan = { cards: [], modelled: 0, skipped: 0, outsideLayers: 0, leftOut: [], retired: [], candidateDeletes: [] };
   if (!records.length) return plan;
   const { layers, changes } = options;
   const changed = (file: string) => !changes || changes.changed.has(file);
@@ -141,6 +143,7 @@ export function planDecisionRecords(records: DecisionRecord[], live: GraphElemen
     }
     if (!motivation) {
       plan.outsideLayers++;
+      plan.leftOut.push({ symbol: r.id, file: r.file, label: "ADR", layers: ["motivation"], why: "a decision record is a motivation element candidate, and the motivation layer is not one this run covers" });
       continue;
     }
     if (options.rejected(r.file, r.id)) {
