@@ -689,8 +689,9 @@ describe("changeset_discard (bug 13, #1173)", () => {
 });
 
 describe("changeset_create description", () => {
-  it("asks the agent to confirm the name and intent, and no longer says changesets are never committed over MCP", () => {
-    expect(changesetCreateTool.description).toContain("confirm both with them");
+  it("tells the agent to create without asking, and no longer says changesets are never committed over MCP", () => {
+    expect(changesetCreateTool.description).toContain("without asking");
+    expect(changesetCreateTool.description).not.toContain("confirm both with them");
     expect(changesetCreateTool.description).not.toContain("never committed over MCP");
     expect(changesetCreateTool.description).toContain("changeset_commit");
   });

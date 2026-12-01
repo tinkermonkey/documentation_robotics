@@ -12,11 +12,12 @@ Plan `$ARGUMENTS` as a staged DR changeset instead of a prose plan.
 Follow the `dr_change_planning` skill for this change.
 In short:
 
-1. **Frame**: start with `project_status` with `task: "plan"`. Propose a kebab-case name and the
-   change's intent, and confirm both with the human before `changeset_create` takes them as `name`
-   and `intent` (or `changeset_activate` an existing one). Write the intent as markdown: one or two
+1. **Frame**: start with `project_status` with `task: "plan"`. Create a changeset without asking
+   (it is a communication tool, not a gate): `changeset_create` with a kebab-case `name` and the
+   change's `intent` taken from what was asked, which a human can rename (or `changeset_activate`
+   an existing one), and keep it accurate as the change moves. Write the intent as markdown: one or two
    sentences of intent, an **In scope** list naming the elements or areas (ids in code spans), and a
-   **Done when** line. Wait for their answer. Find or stage the goal, requirement or feature it serves.
+   **Done when** line. Find or stage the goal, requirement or feature it serves.
    With no model yet, confirm the model's name before `project_init`, and ask whether to bootstrap
    it from the code or let it grow with each change.
 2. **Orient**: `model_search`, `model_show`, `model_trace` for what exists; `spec_type` for each
@@ -78,11 +79,11 @@ In short:
    model was last reconciled with: any other `since` makes a verification record. A bootstrap and a
    reconcile work the same way: extraction first, then your own reading of the code.
 8. **Land**: the PR carries the plan, not the as-built changeset, and a person approves it there.
-   When the user asks you to land it, call `changeset_commit` (no dialog, no token: git and the PR
+   Land it with the code that builds it, once the build is verified: `changeset_commit` (no dialog, no token: git and the PR
    are the gate; `changesets: [...]` lands several in order). Then commit its `filesToCommit`, the
    changeset folder among them, with the code. `changeset_commit_preview` is the read-only dry run.
    A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (`review_open`);
-   never point them to the `dr` CLI. Never land unasked, and never apply or discard the plan yourself.
+   never point them to the `dr` CLI. Never discard the plan yourself.
 
 If the `dr` MCP tools are not available, say so and point the user to
 `integrations/claude_code/docs/MCP_SERVER.md`.

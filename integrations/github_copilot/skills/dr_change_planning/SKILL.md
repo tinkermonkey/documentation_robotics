@@ -90,17 +90,18 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   get no card. A card's `docs` are doc sections that mention its code: write its description from
   them, and use them as evidence for features and requirements. `documentation.describe` lists
   staged elements with no description that the docs describe.
-- You never land or discard the plan on your own. Land it (`changeset_commit`) only when the
-  human asks you to; git and the PR are the gate, so there is no dialog or token. Apply is not an
-  MCP tool. Discard only when they agree.
+- Land the plan with the code that builds it, once the build is verified (`changeset_commit`);
+  git and the PR are the gate, so there is no dialog or token. Apply is not an MCP tool. Never
+  discard the plan on your own: discard only when the human agrees.
 
 ## The loop
 
 1. **Frame.** `project_status` with `task: "plan"` (code drift is then information, not the step),
    then `changeset_list`: if a changeset for this change exists, `changeset_activate` it and
-   continue. Otherwise propose a short kebab-case `name` and the change's `intent`, and confirm both
-   with the human before you call `changeset_create` with them (the intent is stored as the
-   changeset's description; `description` is accepted for it too). Write the intent as markdown,
+   continue. Otherwise create one without asking: a changeset is a communication tool, not a gate.
+   Call `changeset_create` with a short kebab-case `name` and the change's `intent`, both taken from
+   what was asked (a human can rename it), and keep it accurate with `changeset_update` as the change
+   moves (the intent is stored as the changeset's description; `description` is accepted for it too). Write the intent as markdown,
    which the viewer and `dr changeset show` keep as written, in this shape:
 
    ```markdown
@@ -306,7 +307,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    blind spots applied.
 
 8. **Land.** The PR carries the code and the staged plan, and a person approves the plan there, not the
-   as-built changeset. When they ask you to land it, call `changeset_commit` with its name (`changesets:
+   as-built changeset. Land it with the code that builds it, once the build is verified: call `changeset_commit` with its name (`changesets:
 [...]` lands several in order and stops at the first refusal). No dialog and no token:
    `changeset_commit_preview` is the read-only dry run, if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so

@@ -94,9 +94,10 @@ export const changesetCreateTool: McpToolDefinition<typeof createInputSchema> = 
   description:
     "Start planning a change: create a changeset carrying the change's intent and (by default) activate it, " +
     "so model_add / model_update / model_delete / relationship_add / relationship_delete stage into it instead " +
-    "of writing the model. Before calling it, propose the changeset's name and intent to the user and confirm both " +
-    "with them. The intent is markdown, stored as the changeset's description (description is accepted for it too). Landing it is the user's call: changeset_commit lands it when they ask " +
-    "(git and the PR are the gate), or they commit it in the viewer. The result lists plans staged in the project's other checkouts (worktrees) and warns when " +
+    "of writing the model. Call it for any change being planned or discussed that no changeset describes, without asking: " +
+    "take the name and intent from what was asked (a human can rename it) and keep it accurate with changeset_update as the change moves. " +
+    "The intent is markdown, stored as the changeset's description (description is accepted for it too). Land it with the code that builds it: changeset_commit " +
+    "(git and the PR are the gate), or the human applies it in the viewer. The result lists plans staged in the project's other checkouts (worktrees) and warns when " +
     "one looks like the same work (siblingPlans, siblingWarning); when the farm can't list them it says so. dependsOn names staged " +
     "changesets this one builds on: their staged elements resolve as targets for its writes and reads, and it lands only after they have.",
   inputSchema: createInputSchema,
