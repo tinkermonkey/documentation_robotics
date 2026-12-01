@@ -348,6 +348,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "references, and are unverifiable when none names them. A plan that changes only descriptions is never a match: the verdict " +
     "says \"Not checked\" and descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files). " +
     "With ids, layers or milestone (the elements scheduled for it and what the plan has that realizes, serves or composes them), the verdict and counts cover that subset, labelled, and wholePlan holds the whole plan's. " +
+    "A missing planned element whose source symbol a built element of the same type names in another file carries movedCandidates (same symbol, same type, moved from X to Y): " +
+    "evidence the code may have moved, never a match; the element still counts as missing until you read the code and decide. " +
     "The report compares two records; it is not the check. Verify means the as-built accounts for every change in the diff, settled by reading the code: " +
     "say what you checked, added or corrected, and could not settle. " +
     "With against: {code: true} there is nothing to compare with an as-built changeset: the plan is read against the code graph as it is now " +
