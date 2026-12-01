@@ -70,7 +70,7 @@ async function createServer(
   }
 
   // The tests launch the chat directly; the helper skips probing the real CLIs.
-  const t = await startTestFarmServer(rootPath, { server: { withChangesets: !options.readOnly } });
+  const t = await startTestFarmServer(rootPath, { watch: false, server: { withChangesets: !options.readOnly } });
   const server = t.server;
   farms.set(server, { t, ctx: await t.context() });
   (server as any).drBot._testClaudeCmdOverride = ["node", mockClaude];
