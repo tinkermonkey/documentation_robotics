@@ -1497,6 +1497,39 @@ Step 1 of "Fine-tune Clef on approved changesets": a reproducible training set, 
 
 **Not enough for a useful fine-tune.** 171 examples over two layers (no security, technology, api, ux ...), one codebase and the planner's own naming do not teach 13 layers and the `none` decision, and the viewer, the only other repo with changeset adds that have cards, is held out. What is missing: cards for the other repos (index heimdall and today's documentation_robotics with codebase-memory-mcp and add them as corpora), Tier-1 or agent-staged changesets that people review with Keep and Drop (the `none` side has no examples at all), and more repos. Until then the viewer review flow is the source: every Keep and Drop a person records on a Tier-1 or extraction suggestion becomes an example the next run picks up.
 
+## 19. The re-run on the settled catalog: Clef's suggestions today (2026-12-01)
+
+The paid run section 17 planned was made on 2026-12-01 (maintainer's go-ahead, #1566). Same
+configuration as section 14 (`--kind-narrow --tier0 --qset dr-qset-2`, so the numbers stay comparable),
+run `clef@cbm012-kind-tier0-qset2-spec016`, asked against the bundled catalog of spec 0.17.0. The 1,442
+scored cards cost **$1.64** (dr-cli $0.27, fastapi $0.12, petclinic $0.09, viewer $0.20, jaeger-ui $0.21,
+miniflux $0.27, eshop $0.29, umami $0.18); no card failed. Report:
+`data/held-out@clef@cbm012-kind-tier0-qset2-spec016@viewer+jaeger-ui+miniflux+eshop+umami.md`.
+
+What this measures is how good Clef's suggestions are as a starting point on a card, not how well a
+rule or model labels on its own: an agent reads the card and decides (the founding rule, #1492).
+
+| five held-out corpora, pooled    | section 14 (spec 0.13.0 text) | today (spec 0.17.0)           |
+| -------------------------------- | ----------------------------- | ----------------------------- |
+| layer accuracy of the suggestion | 84.2%                         | 83.7%                         |
+| type accuracy, end to end        | 80.4%                         | 80.6%                         |
+| accept suggestions right         | 148 of 165, 89.7% (84.1-93.5) | 158 of 174, 90.8% (85.6-94.3) |
+| not-element suggestions right    | 203 of 207, 98.1% (95.1-99.2) | 229 of 244, 93.9% (90.1-96.2) |
+
+- **The accept suggestions held up** (a point better; jaeger-ui's 3 accept suggestions became 11).
+- **Clef now suggests "not an element" for 37 more cards, and 15 of the 244 are wrong** (4 of 207
+  before). Per corpus: umami 29 of 37 (78.4%, was 24 of 24), viewer 43 of 48 (89.6%, was 93.3%), the
+  other three at 98% or better. Under the old hide-mode targets the not-element band no longer clears
+  its floor in every corpus; as suggestions this means an agent should look harder at a "not an
+  element" suggestion on a card from a React or hook-heavy codebase than the section 15 number said.
+  The agent decides in any case; nothing is hidden by the figure.
+- The pooled verdict table in the report is the old thresholds machinery (suggest/hide/stage modes
+  predate the founding rule) and is kept only for comparison with sections 12 to 15.
+
+**Not done.** The suggestion quality as "agent with suggestions against agent without" (#1499) needs
+an agent run on both arms over the same cards, a paid Claude run that was not part of the approved
+Clef spend. It is planned with Haiku (about $3 for both arms) in #1593, for CLI 0.12.0.
+
 ## Limits
 
 - **In-sample and fragile.** The thresholds are fitted on three corpora, where fastapi alone decides
@@ -1564,3 +1597,5 @@ $0.42). The scoring made no model calls.
 
 Section 17: no model calls (the held-out replay, the Tier-0 report and `rerun-plan.ts` read committed
 predictions). The paid re-run is estimated at $1.7 to $2.2 and is not made.
+
+Section 19 (approved, about $2): the Clef re-run on the settled catalog, **$1.64** (1,442 asked cards).
