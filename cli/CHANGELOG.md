@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   matched element whose type differs from a suggestion still carries `code_type`, now with `suggested_by` and `suggestion`.
   `planElements` loses the `suggestionsAsDecisions` option: it plans only the agent's decisions.
 
+### Changed
+
+- **Bundled viewer 0.18.0 (viewer#672):** the plan-comparison bar reads the report's `confidence` and `notes`, not the removed `verdict` and `verdictText`, so plan vs as built keeps working against this release's verification route.
+
 ### Fixed
 
 - **An id no longer splits a name inside an acronym word (#1518):** `dr add`, `model_add` and extraction derive
