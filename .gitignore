@@ -107,3 +107,6 @@ site/assets/
 
 # Scratch reports and one-off analysis output
 .scratch/
+
+# Claude Code per-machine settings (permissions, local paths)
+.claude/settings.local.json
