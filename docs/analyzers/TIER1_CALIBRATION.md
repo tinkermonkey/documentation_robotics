@@ -1526,9 +1526,9 @@ rule or model labels on its own: an agent reads the card and decides (the foundi
 - The pooled verdict table in the report is the old thresholds machinery (suggest/hide/stage modes
   predate the founding rule) and is kept only for comparison with sections 12 to 15.
 
-**Not done.** #1566 also asks for the suggestion quality reported as "agent with suggestions against
-agent without" (#1499). That needs an agent run on both arms over the same cards, which is a paid
-Claude run and was not part of the approved Clef spend.
+**Not done.** The suggestion quality as "agent with suggestions against agent without" (#1499) needs
+an agent run on both arms over the same cards, a paid Claude run that was not part of the approved
+Clef spend. It is planned with Haiku (about $3 for both arms) in #1593, for CLI 0.12.0.
 
 ## Limits
 
