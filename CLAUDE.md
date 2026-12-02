@@ -1,5 +1,7 @@
 # CLAUDE.md - AI Assistant Guide
 
+The rules an agent needs before any change. **`docs/CODEBASE.md` is the detailed reference** (cross-model references, CLI architecture, export formats, key files, the relationship audit, changesets, test fixtures, spec validation): read its section for the area you're changing first.
+
 ## Project Overview
 
 **Documentation Robotics** is a toolkit for managing federated architecture data models across 13 interconnected layers.
@@ -158,95 +160,7 @@ See `cli/README.md` for complete setup and usage documentation.
 
 ### 6. Cross-Model References
 
-**Overview**: Documentation Robotics supports **federated architecture models**. Your primary model defines the canonical 13-layer architecture. External models (microservices, subdomain architectures, etc.) can be declared in your model's manifest and referenced via **qualified paths**.
-
-**Model Declarations**:
-
-- External models are declared in `documentation-robotics/model/manifest.yaml` under a `models:` section
-- Each model declaration is an object with optional `url` and `role` fields:
-  - `url` (optional): Git repository URL for documentation (e.g., `https://github.com/org/auth-service.git`)
-  - `role` (optional): Informational role descriptor (e.g., `shared` for shared infrastructure)
-
-**Model Declaration Format**:
-
-```yaml
-models:
-  auth-service:
-    url: "https://github.com/org/auth-service.git"
-  payment-service:
-    url: "https://github.com/org/payment-service.git"
-  shared-infra:
-    url: "https://github.com/org/shared-infra.git"
-    role: "shared"
-```
-
-**Minimal Declarations**:
-
-If you want to declare a model without metadata, use an empty object:
-
-```yaml
-models:
-  auth-service: {}
-  payment-service: {}
-```
-
-- Declaring a model signals intent to reference elements from it; references will be validated during conformance checks
-
-**Qualified Path Syntax**:
-
-- **Format**: `@{model-name}/{layer}.{type}.{name}`
-- **Example**: `@auth-service/api.operation.authenticate`
-- **Components**:
-  - `@` — Qualifier prefix (indicates cross-model reference)
-  - `{model-name}` — The external model name (matches declared model in manifest)
-  - `/` — Separator
-  - `{layer}.{type}.{name}` — Standard unqualified element path in the external model
-- **Unqualified references** remain unchanged: `motivation.goal.increase-revenue`
-
-**Critical Rule: Elements Never Use Qualified Paths for Their Own Identity**:
-
-- **Only references use qualified paths** — The `path` and `id` fields of elements are always unqualified
-- ✅ **Correct**: An auth-service element uses `api.operation.authenticate` as its local `path`
-- ✅ **Correct**: Your model references it as `@auth-service/api.operation.authenticate`
-- ❌ **Incorrect**: An element's `path` is never `@auth-service/api.operation.authenticate`
-- This ensures each model owns and manages its own element identities without external dependencies
-
-**Validation Modes**:
-
-- **Local validation (default)**: Validates references within your model only. External model declarations are checked, but references to external models are only validated if the external model can be resolved on disk
-- **Composed validation** (optional): Full validation including resolution of all declared external models via configured paths
-  - Use `--model-path {modelName}=/path/to/model` to specify external model locations
-  - Enables validation that external references point to existing elements
-  - Useful for multi-team federated architecture work
-
-**Validation Examples**:
-
-```typescript
-// Local validation (default) - validates your model's structure
-await validator.validateModel(model);
-
-// Composed validation - requires external model paths
-const composedValidator = new ComposedReferenceValidator({
-  "auth-service": "/path/to/auth-service",
-  "payment-service": "/path/to/payment-service"
-});
-await composedValidator.validateModel(model);
-```
-
-**Relationship Handling**:
-
-- **References field**: Can contain qualified paths (e.g., `@auth-service/api.operation.authenticate`)
-- **Relationships**: Intra-layer relationships within a model use unqualified paths only
-- Cross-model element references always use the reference field, never relationships
-- Example:
-
-  ```yaml
-  # Element in your model
-  - path: api.operation.create-user
-    references:
-      - target: @auth-service/api.operation.authenticate
-        relationship: 'consumes'
-  ```
+Models can reference elements in other models with qualified paths, `@{model-name}/{layer}.{type}.{name}` (for example `@auth-service/api.operation.authenticate`), after declaring the model under `models:` in `documentation-robotics/model/manifest.yaml`. An element's own `path` and `id` are never qualified: only references are. Declarations, validation modes and examples: `docs/CODEBASE.md` "Cross-Model References".
 
 ## The 13-Layer Architecture Model
 
@@ -268,42 +182,9 @@ Federated architecture model spanning 13 interconnected layers:
 
 **Key Principle:** Relationships are directed by their predicate (`realizes`, `serves`, `accesses`, ...), and most cross-layer relationships run from implementation layers toward intent layers because `realizes`, `satisfies` and `supports` point that way. Together they form a traceability graph from code to motivation; layer numbers themselves impose no direction.
 
-## Architecture Overview
-
-### Core Domain (`core/`)
-
-- **Model** - Complete architecture model across all layers
-- **Layer** - Container for elements within a layer
-- **Element** - Individual architecture items
-- **Reference Registry** - Tracks cross-layer references
-- **Relationship Registry** - Tracks intra-layer relationships
-
-### Validation Pipeline (`validators/`)
-
-1. **Schema Validation** - JSON schema compliance
-2. **Naming Validation** - Naming convention enforcement
-3. **Reference Validation** - Cross-layer reference integrity
-4. **Semantic Validation** - Business rule validation
-
-### Export System (`export/`)
-
-- **ArchiMate** - Layers 1, 2, 5, 6
-- **OpenAPI** - Layer 7 (API)
-- **JSON Schema** - Layer 8 (Data Model)
-- **PlantUML** - Visual diagrams
-- **Markdown** - Documentation
-
-### Data Storage
-
-- **Filesystem-based** (no database)
-- **Base model** in `documentation-robotics/model/` directory
-  - Manifest: `documentation-robotics/model/manifest.yaml`
-  - Layers: `documentation-robotics/model/{layer-number}_{layer-name}/`
-- **Changesets** in `documentation-robotics/changesets/` directory
-  - Each changeset: `{changeset-id}/metadata.yaml` and `changes.yaml`
-- **Spec-version model migrations** (e.g. layer renumbering) are handled by `dr upgrade`, driven by `cli/src/core/migration-registry.ts` — see `MigrationRegistry` for the version-to-version migration path and `cli/src/commands/upgrade.ts` for the CLI flow
-
 ## Common Pitfalls
+
+Direction of cross-layer references and export format support: `docs/CODEBASE.md`.
 
 ### 1. Schema Synchronization
 
@@ -323,13 +204,7 @@ This applies to any change in:
 
 Do NOT manually edit files in `spec/dist/` or `cli/src/schemas/bundled/` — they are auto-generated.
 
-### 2. Cross-Layer References
-
-- Direction follows the predicate, not the layer numbers; use the predicate whose semantics match (an API operation `realizes` an application function, as the catalog declares; an object schema `maps-to` a data-store collection)
-- Always validate references exist before creating
-- Use the reference registry, don't manually check
-
-### 3. Element IDs
+### 2. Element IDs
 
 - **Must** follow `{layer}.{elementType}.{kebab-case}` convention
 - Element type segment uses **lowercase**: `goal`, `service`, `endpoint`, `component`, etc. (not PascalCase in the ID itself)
@@ -341,29 +216,7 @@ Do NOT manually edit files in `spec/dist/` or `cli/src/schemas/bundled/` — the
 - Example: `api-endpoint-create-order` (❌ Incorrect - wrong format)
 - Example: `motivation.Goal.customer-satisfaction` (❌ Incorrect - type segment should be lowercase)
 
-### 4. Export Format Compatibility
-
-**Standard-Specific Exporters:**
-
-- **ArchiMate** (layers 1, 2, 5, 6): Exports Motivation, Business, Application, and Technology layers in standard ArchiMate 3.2 XML format
-- **OpenAPI** (layer 7): Exports API layer in OpenAPI 3.0 specification format
-- **JSON Schema** (layer 8): Exports Data Model layer in JSON Schema Draft 7 format
-- **Product Layer** (layer 3): Does NOT participate in ArchiMate, OpenAPI, or JSON Schema export since none of these standards cover product-management concepts (personas, capabilities, features, milestones, workflows)
-
-**Generic Exporters:**
-
-- **Markdown** (all 13 layers): Exports comprehensive markdown documentation including Product layer
-- **PlantUML** (all 13 layers): Generates PlantUML diagrams for all layers including Product
-- **Mermaid** (all 13 layers): Generates Mermaid diagrams with all layer visualizations
-- **GraphML** (all 13 layers): Exports graph format compatible with visualization tools
-
-**Layer Color Scheme:**
-Product layer uses color `E6FFD9` (light green) for consistent visualization across all generic exporters.
-
-**Export Validation:**
-All exporters validate layer support before exporting. Attempting to export unsupported layers to standard-specific formats will raise an error.
-
-### 5. Version Bumps
+### 3. Version Bumps
 
 - **Never** manually edit version numbers
 - Use `/dr-release-prep` command for proper release preparation
@@ -388,108 +241,6 @@ All exporters validate layer support before exporting. Attempting to export unsu
 6. Run `cd cli && npm run build` to sync to `cli/src/schemas/bundled/`
 7. Commit both `spec/dist/` and the edited spec source files
 8. Update validators and tests as needed
-
-### Key Files
-
-- `cli/src/cli.ts` - CLI entry point, command routing
-- `cli/src/core/model.ts` - Central model management
-- `cli/src/core/reference-registry.ts` - Reference tracking
-- `cli/src/core/relationship-registry.ts` - Relationship tracking
-- `cli/src/validators/semantic.ts` - Business rule validation
-- `cli/src/core/virtual-projection.ts` - Virtual projection engine
-- `cli/src/core/staged-changeset-storage.ts` - Changeset persistence
-- `cli/src/core/drift-detector.ts` - Drift detection logic
-- `spec/schemas/base/spec-node.schema.json` - Base schema for all node types
-- `cli/scripts/generate-spec-instances.ts` - Generates spec layer/node/predicate instances
-- `scripts/generate-layer-docs.ts` - Generates markdown docs from spec instances
-
-### Schema and Validation
-
-Key files: `cli/src/commands/schema.ts`, `cli/src/commands/conformance.ts`
-
-For command reference, see `integrations/claude_code/`.
-
-### Relationship Audit
-
-Audit intra-layer relationships across all 13 layers for coverage, semantic duplicates, gaps, and balance.
-
-**Key Features:**
-
-- Deterministic coverage measurement (isolation %, density, predicate utilization)
-- Semantic duplicate detection using predicate categories
-- Gap analysis with layer-specific templates (ArchiMate, OpenAPI, NIST SP 800-53, etc.)
-- Balance assessment with node type classification (structural, behavioral, enumeration, reference)
-- Optional AI-assisted evaluation for low-coverage elements
-- Before/after differential analysis
-
-**Usage:**
-
-```bash
-# Run full audit (text output to console)
-npm run audit:relationships
-
-# Audit specific layer only
-npm run audit:relationships -- --layer api
-
-# JSON output for CI/CD integration
-npm run audit:relationships -- --format json --output audit.json
-
-# Quality gate mode (exit 1 if quality issues found)
-npm run audit:relationships -- --threshold
-
-# Markdown report generation
-npm run audit:relationships -- --format markdown --output report.md
-
-# Verbose output with detailed analysis
-npm run audit:relationships -- --verbose
-
-# Combine flags
-npm run audit:relationships -- --layer security --format json --output security-audit.json --threshold
-```
-
-**Output:**
-
-The audit command outputs directly to console (text format) or to the specified file (JSON/Markdown formats). Output includes:
-
-- Coverage metrics (isolation %, density, predicate utilization)
-- Duplicate relationship candidates
-- Gap analysis (missing relationships)
-- Balance assessment (relationship density per node type)
-- Connectivity analysis (graph structure, components, chains)
-
-**Output Formats:**
-
-- **text** - Human-readable colored output (default)
-- **json** - Machine-parseable for automation
-- **markdown** - Documentation-ready reports
-
-**Quality Thresholds:**
-
-- Isolation: ≤ 20% isolated node types
-- Density: ≥ 1.5 relationships per node type
-- High-Priority Gaps: ≤ 10 gaps
-- Duplicates: ≤ 5 duplicate candidates
-
-**Exit Codes:**
-
-- `0` - Success (no issues or below thresholds)
-- `1` - Quality issues detected (with `--threshold` flag)
-- `2` - Script execution error
-
-**Files:**
-
-- Entry Point: `cli/scripts/relationship-audit.ts`
-- Analysis: `cli/src/audit/analysis/`
-- Reports: `cli/src/audit/reports/`
-- Pipeline: `cli/src/audit/pipeline/`
-- Graph: `cli/src/audit/graph/`
-- AI: `cli/src/audit/ai/`
-
-### Changeset Implementation
-
-Key files: `cli/src/commands/changeset.ts`, `cli/src/core/staged-changeset-storage.ts`, `cli/src/core/staging-area.ts`
-
-See `docs/STAGING_GUIDE.md` for architecture details. For command reference, see `integrations/claude_code/commands/dr-changeset.md`.
 
 ### Testing
 
@@ -527,65 +278,6 @@ When running automated repair cycles, use these exact commands. Do not substitut
 **Do not run `npm run test` (the full regression suite) or `npm run test:all` during repair cycles.** Those commands overlap with the separate `unit` and `integration` test types and waste time re-running tests that have already passed.
 
 The `cli-compatibility` cycle runs `cli-validation/test-suite/` — a golden-data test suite that executes real CLI commands against known test projects and validates the filesystem output. This is the true regression check: did we break existing CLI behavior?
-
-### Golden Copy Test Initialization
-
-Tests use a shared golden copy pattern for fast, isolated test directories:
-
-```typescript
-import { createTestWorkdir } from "../helpers/golden-copy.js";
-
-const workdir = await createTestWorkdir(); // Cloned from golden copy
-// ... use workdir.path, call workdir.cleanup in afterEach
-```
-
-- **Baseline source**: `cli-validation/test-project/baseline/` — edit this to add test data
-- **Golden copy helper**: `cli/tests/helpers/golden-copy.ts`
-- **Auto-initialized**: Via `cli/tests/setup.ts` (preloaded by Bun)
-
-### Specification Validation Strategy
-
-**Validation Layers** (Pre-commit + CI):
-
-1. **Pre-commit Hooks** (Local Developer Workflow)
-   - **Markdown Linting**: Pre-commit lints all layer documentation and schema-related markdown files
-   - **TypeScript Type Checking**: Pre-commit validates CLI TypeScript code for type safety
-   - **File Integrity**: Pre-commit checks for trailing whitespace, CRLF line endings, and other basic file hygiene
-   - **Purpose**: Catch structural issues early before committing broken specs
-   - **Note**: JSON Schema syntax validation is performed in CI (see below) rather than pre-commit for reliability
-
-2. **CI Pipeline Validation** (`.github/workflows/cli-tests.yml` - `spec-validation` job)
-   - **Schema Syntax Validation**: All 354 node schemas + 252 relationship schemas validated for valid JSON
-   - **Markdown Validation**: Layer specifications markdown linting
-   - **Cross-validation**: CLI schema bundling checked against spec schema source
-   - **Purpose**: Ensure specs remain valid throughout development, prevent broken commits from reaching main
-
-**Key Points**:
-
-- **Pre-commit prevents broken local commits** — catches file format/syntax errors
-- **CI validates spec correctness** — runs comprehensive schema validation on all PRs/merges
-- **Removed hooks**: `validate-markdown-specs`, `validate-relationship-catalog`, and `check-jsonschema` were pre-commit hooks that had reliability issues; their validation is now performed by the CI pipeline's `spec-validation` job for more comprehensive and maintainable validation
-- **Why moved to CI**:
-  - Custom validation logic is fragile when maintained in pre-commit hooks
-  - Schema validation needs to check 606 files; better suited for CI where it runs on all PRs
-  - Single source of truth (CI) is easier to debug and maintain
-  - Developers get better feedback with CI logs than pre-commit errors
-- **If you modify specs**: Changes are validated automatically when you push to PR; no need for manual validation
-- **If validation fails**: Check the CI logs in the `spec-validation` job for detailed error messages
-
-## Standards
-
-- **ArchiMate 3.2** - Layers 1, 2, 5, 6
-- **OpenAPI 3.0** - Layer 7
-- **JSON Schema Draft 7** - Layer 8
-- **OpenTelemetry** - Layer 12
-
-## Design Philosophy
-
-1. **Separation of Concerns** - Clear boundaries between commands, core logic, validators
-2. **Standards Compliance** - Leverage industry standards (ArchiMate, OpenAPI, JSON Schema)
-3. **Testability** - Comprehensive test coverage
-4. **User Experience** - Clear errors, helpful output
 
 ## Documentation References
 
