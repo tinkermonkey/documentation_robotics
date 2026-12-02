@@ -108,6 +108,7 @@ This release moves extraction and verification onto the agent's own interpretati
   describes, without asking, with a name and intent taken from what was asked (a human can rename it); keep it accurate
   as the change moves; and land it with the code that builds it once the build is verified. Confirming the model's name
   and bootstrap-or-grow before `project_init` is unchanged, and so is discarding only when the user asks.
+- **C4 taxonomy bundle for Context Studio (#1573):** `spec/mappings/c4/c4.bundle.json` adds the C4 model's terms as a Context Studio bundle, for mapping DR spec types to C4 concepts. No spec change.
 
 ## [0.10.0] - 2026-12-01
 
