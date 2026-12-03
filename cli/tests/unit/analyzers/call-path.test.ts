@@ -101,3 +101,25 @@ describe("findSymbol (#1465)", () => {
     expect(await findSymbol(g, { file: "src/old.ts", symbol: "gone" })).toEqual({ exact: null, elsewhere: [] });
   });
 });
+
+describe("a symbol with a quote in its name (#1597)", () => {
+  it("escapes the quote with a backslash, the only form CBM's Cypher parser takes", async () => {
+    const seen: string[] = [];
+    const g: CardGraph = {
+      project: "p",
+      async search() {
+        return [];
+      },
+      async snippet() {
+        return null;
+      },
+      async rows(cypher) {
+        seen.push(cypher);
+        return [];
+      },
+    };
+    await findSymbol(g, { file: "tests/a.test.ts", symbol: "reports what the model's two newest snapshots say" });
+    expect(seen[0]).toContain("n.name = 'reports what the model\\'s two newest snapshots say'");
+    expect(seen[0]).not.toContain("''");
+  });
+});

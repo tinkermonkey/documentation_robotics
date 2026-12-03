@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T19:35:39.299Z
+updated: 2026-12-03T19:41:02.904Z
 project:
   name: dr-codebase
   description: ""
@@ -50,9 +50,9 @@ layers:
     path: documentation-robotics/model/05_application/
     enabled: true
     elements:
-      applicationcomponent: 111
+      applicationcomponent: 112
       applicationevent: 2
-      applicationfunction: 1796
+      applicationfunction: 1814
       applicationinterface: 4
       applicationservice: 122
       dataobject: 13
@@ -82,9 +82,9 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1034
+      objectschema: 1090
       schemacomposition: 35
-      schemadefinition: 77
+      schemadefinition: 78
   data-store:
     order: 9
     name: Data store
@@ -120,10 +120,18 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2981
+      testcasesketch: 3093
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
   - name: extraction-stops-staging-what-model-has
     committed_at: 2026-12-03T19:35:39.293Z
     action: committed
+  - name: extract-9ff79c8..6318a3e
+    committed_at: 2026-12-03T19:41:02.813Z
+    action: committed
+reconciled:
+  changeset: extract-9ff79c8..6318a3e
+  changeset_id: changeset-1796325479400-yssdnzjk5
+  landed_at: 2026-12-03T19:41:02.813Z
+  code_commit: 6318a3edc1cb3add867744755f534ef956238064

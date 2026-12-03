@@ -30446,3 +30446,307 @@ application.applicationfunction.scoped-replacements:
     created_at: 2026-12-03T19:33:17.969Z
     updated_at: 2026-12-03T19:33:17.969Z
     version: 1
+application.applicationfunction.access-of:
+  id: 9a78d11f-7e7b-41f8-be17-ffd24cc62f6e
+  path: application.applicationfunction.access-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: accessOf
+  description: "Read access of a line: a write call wins (a script that writes also reads its own output)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: accessOf
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.file-kind:
+  id: 72d674ee-281f-4d5c-b0a4-7d706bd89a88
+  path: application.applicationfunction.file-kind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileKind
+  description: "The extension, or the file's name when it has none (`Makefile`): the kind of file."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: fileKind
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.bundled-spec-version:
+  id: 66e60e0a-a4c5-4524-9b5b-976c741fdfde
+  path: application.applicationfunction.bundled-spec-version
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: bundledSpecVersion
+  description: The bundled spec's version, or null when it can't be read (recorded, not keyed).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: bundledSpecVersion
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.entry-key:
+  id: 41779e3d-6b1f-49db-bcdb-172d45d520e9
+  path: application.applicationfunction.entry-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: entryKey
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: entryKey
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.read-snapshots:
+  id: 64b50bd5-3df7-42df-a6f5-baff8d4e3aa1
+  path: application.applicationfunction.read-snapshots
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readSnapshots
+  description: The newest `n` snapshots, oldest first. A file that can't be read or isn't a snapshot is skipped.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: readSnapshots
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.snapshot-dir:
+  id: 7ec4aac0-b991-4858-a83b-c5a067ae3fd8
+  path: application.applicationfunction.snapshot-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: snapshotDir
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: snapshotDir
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.state-of:
+  id: 4a8a3ffa-eb66-4da8-8d40-0ace6506b574
+  path: application.applicationfunction.state-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stateOf
+  description: "The hash of what the cascade read about a symbol: its card when the report has one."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: stateOf
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.landing-file-names:
+  id: 7202c563-9e82-4fed-a023-be56f743e255
+  path: application.applicationfunction.landing-file-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingFileNames
+  description: The names of the landing files on disk, to tell which entries already have one without a check each.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landings.ts
+        symbol: landingFileNames
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.named-by:
+  id: c6073a73-c8bc-410b-a0af-51c3c1080c9e
+  path: application.applicationfunction.named-by
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: namedBy
+  description: The node types and predicates the rules name.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/audit.ts
+        symbol: namedBy
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.render-audit:
+  id: 0a4cfb9a-e9a3-4466-9c85-f2a5aef0e0b3
+  path: application.applicationfunction.render-audit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renderAudit
+  description: The audit as text, for a person or an agent.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/audit.ts
+        symbol: renderAudit
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.ancestors-of:
+  id: 89c2a7a4-ea63-4f57-9b21-cf12ceb474ea
+  path: application.applicationfunction.ancestors-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ancestorsOf
+  description: "`id`, then each ancestor up to the root."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/engine.ts
+        symbol: ancestorsOf
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.list-mapping-ids:
+  id: 910dbad6-3e72-4f4a-afbb-dc2b4b34bbc4
+  path: application.applicationfunction.list-mapping-ids
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: listMappingIds
+  description: The ids of the mappings this CLI carries.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/load.ts
+        symbol: listMappingIds
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.dotted-id-of:
+  id: 2dd828cf-bea7-4ba6-88d8-dd4673cc141d
+  path: application.applicationfunction.dotted-id-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: dottedIdOf
+  description: "The DR dotted id of a node: its `path`, else `layer.type.kebab-name`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/sources.ts
+        symbol: dottedIdOf
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.graph-from-dr-payload:
+  id: 4d97ee58-7923-42d5-9713-ce53df20dc84
+  path: application.applicationfunction.graph-from-dr-payload
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: graphFromDrPayload
+  description: A DR model payload as a neutral graph. A node's type is `layer.type` and it is keyed by its dotted id; a link endpoint is resolved from a UUID or a dotted id to the node's id. A link whose end names no node keeps its raw endpoint, and the engine lists it in `unresolvedLinks`.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/sources.ts
+        symbol: graphFromDrPayload
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.update-element:
+  id: 038130f4-1ba4-4f64-b48b-146c4b43154a
+  path: application.applicationfunction.update-element
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: updateElement
+  description: Validates and applies one update to the loaded model; throws a CLIError saying what is wrong.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-update.ts
+        symbol: updateElement
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.unstaged-not-listed-note:
+  id: 5e353763-95d8-46b3-92f7-8f465cb75342
+  path: application.applicationfunction.unstaged-not-listed-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unstagedNotListedNote
+  description: "The sentence a result adds when some removed changes are counted, not listed: the exact call that lists every one of them. `revision` is the changeset's revision before the write, `removed` how many changes the write removed in all."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/unstage-report.ts
+        symbol: unstagedNotListedNote
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+application.applicationfunction.find-call-path:
+  id: ac49c44d-e593-46a6-b95a-e884b0449915
+  path: application.applicationfunction.find-call-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findCallPath
+  description: Finds the shortest path of calls in the code graph between two code symbols, through symbols no model element names, by breadth-first reads of CALLS edges a few hops deep. A path is evidence for the agent to read, never a verdict.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: findCallPath
+  metadata:
+    created_at: 2026-12-03T19:38:34.799Z
+    updated_at: 2026-12-03T19:38:34.799Z
+    version: 1
+application.applicationfunction.find-symbol:
+  id: 6430498e-63ce-43d2-9b4e-cb1f23c7486c
+  path: application.applicationfunction.find-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findSymbol
+  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Escapes a quote in a symbol's name for CBM's Cypher parser (#1597)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: findSymbol
+  metadata:
+    created_at: 2026-12-03T19:38:34.799Z
+    updated_at: 2026-12-03T19:38:34.799Z
+    version: 1

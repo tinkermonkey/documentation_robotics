@@ -29,7 +29,8 @@ interface NodeRef {
   end: number | null;
 }
 
-const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "''")}'`;
+/** A Cypher string literal. CBM's parser escapes a quote with a backslash; a doubled quote ends the string (#1597). */
+const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 const asNumber = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 function toRef(row: unknown[]): NodeRef | null {
