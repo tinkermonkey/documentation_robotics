@@ -329,6 +329,12 @@ export interface ElementPlan {
   retyped: Retyped[];
   undecided: UndecidedCard[];
   candidateDeletes: CandidateDelete[];
+  /**
+   * A `since` run only: the model's elements sourced to files the range didn't change. The run
+   * judges no code outside the range, so these are not candidate deletes (and not in step): drift
+   * there is what codebase_verify reports, for the agent to check.
+   */
+  outsideRange: number;
   /** Symbol (full qualified name) -> the element it is: an add or a match. */
   elementOf: Map<string, string>;
   /** Descriptions this run writes from docstrings, by element id (adds and updates). */
@@ -540,8 +546,39 @@ export interface AttributeSuggestion {
 /** Programs that run other code: a launched one is a language runtime. */
 const LANGUAGE_RUNTIMES = new Set(["node", "nodejs", "bun", "deno", "python", "python3", "ruby", "java", "php", "dotnet"]);
 const CONTAINER_RUNTIMES = new Set(["docker", "podman", "containerd", "nerdctl"]);
-const DEPENDENCY_MANIFEST_FILE =
+/**
+ * A dependency manifest: where a system software element that is a library or a runtime, not a
+ * launched program, is declared (`package.json` with `dependencies.react` as its symbol).
+ * Extraction makes no element from a manifest, so verify and a reconcile's candidate deletes read
+ * it from the model's side only: the manifest still lists the dependency, or it doesn't.
+ */
+export const DEPENDENCY_MANIFEST_FILE =
   /(^|\/)(package\.json|composer\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|go\.mod|Cargo\.toml|Gemfile|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj)$/i;
+/** The sections of a manifest a dependency's symbol may start with (`devDependencies.vite`). */
+const MANIFEST_SECTION = /^(?:[\w-]*dependencies|require(?:-dev)?|packages?|tool\.poetry(?:\.[\w-]+)*|project(?:\.[\w-]+)*)\./i;
+
+/**
+ * Whether a manifest lists the dependency a symbol names (`dependencies.react`, `react`): by key
+ * in a JSON manifest's dependency sections, else by name in the file's text. Null when the file
+ * can't be read or the symbol names nothing to look for.
+ */
+export function manifestLists(file: string, text: string | null | undefined, symbol: string | undefined): boolean | null {
+  if (text === null || text === undefined || !symbol) return null;
+  const name = symbol.replace(MANIFEST_SECTION, "");
+  if (!name) return null;
+  if (/\.json$/i.test(file)) {
+    try {
+      const json = JSON.parse(text) as Record<string, unknown>;
+      const sections = Object.entries(json).filter(([key, value]) => /dependencies$|^require(-dev)?$|^engines$/i.test(key) && value && typeof value === "object");
+      return sections.some(([, deps]) => Object.prototype.hasOwnProperty.call(deps, name));
+    } catch {
+      return null;
+    }
+  }
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^\\w$-])${escaped}($|[^\\w$-])`, "i").test(text);
+}
+
 
 /**
  * What Tier 0 suggests for the required attributes it left open on a decided type, to show on the
@@ -901,6 +938,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     retyped: [],
     undecided: [],
     candidateDeletes: [],
+    outsideRange: 0,
     elementOf: new Map(),
     descriptions: {},
     byRule: new Map(),
@@ -1307,7 +1345,9 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     plan.elementOf.set(s.qualifiedName, id);
   }
 
-  plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers);
+  const outside = { count: 0 };
+  plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
+  plan.outsideRange = outside.count;
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
   if (extraction.decisions?.length) {
@@ -1588,7 +1628,8 @@ function candidateDeletes(
   matched: Set<string>,
   adds: PlannedElement[],
   options: PlanOptions,
-  layers: Set<string> | null
+  layers: Set<string> | null,
+  outside: { count: number }
 ): CandidateDelete[] {
   const routes = new Set(extraction.routes.map(routeKey).filter((k): k is string => !!k));
   const fileSymbols = new Map(Object.entries(extraction.fileSymbols).map(([f, s]) => [f, new Set(s)]));
@@ -1607,11 +1648,13 @@ function candidateDeletes(
     // extracted element's, as a hand-written symbol may be prose that names no title.
     const titled = e.layer === "testing" && e.sourceReference?.provenance === "extracted" ? testFiles : undefined;
     for (const loc of locations) {
-      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles);
+      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e);
       if (verdict) gone ??= verdict;
       else present = true;
     }
     if (gone && !present) out.push({ id: e.id, layer: e.layer, type: e.type, ...gone });
+    // With a range, code in files it didn't touch is not judged: counted, so the run says so.
+    else if (options.changes && locations.every((l) => !options.changes!.changed.has(l.file) && !options.changes!.deleted.has(l.file))) outside.count++;
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -1630,7 +1673,8 @@ function judgeLocation(
   routes: Set<string>,
   addAt: Map<string, string>,
   titledFiles?: Set<string>,
-  suiteTitles?: Map<string, Set<string>>
+  suiteTitles?: Map<string, Set<string>>,
+  element?: GraphElement
 ): Omit<CandidateDelete, "id" | "layer" | "type"> | null {
   const base = { file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) };
   const changes = options.changes;
@@ -1646,6 +1690,17 @@ function judgeLocation(
     if (!changes.changed.has(loc.file)) return null;
   } else if (!options.fileExists(loc.file)) {
     return { ...base, evidence: "file-missing", detail: `${loc.file} does not exist in the codebase` };
+  }
+  // Verify's own checks of what extraction makes no element from, so a reconcile proposes what verify
+  // reports (#1557): a dependency the manifest no longer lists, and an operation an API description
+  // no longer declares. Evidence for the agent, who decides.
+  if (element) {
+    if (element.layer === "technology" && element.type === "systemsoftware" && DEPENDENCY_MANIFEST_FILE.test(loc.file)) {
+      if (manifestLists(loc.file, options.fileText?.(loc.file), loc.symbol) !== false) return null;
+      return { ...base, evidence: "symbol-missing", detail: `${loc.file} doesn't list ${loc.symbol} any more` };
+    }
+    const declared = declaredRouteOf(element, loc, routes);
+    if (declared) return { ...base, evidence: "symbol-missing", detail: `the API description ${loc.file} doesn't declare ${declared} any more` };
   }
   if (!loc.symbol) return null;
   // A sketch named for a describe block (its title is the suite's, with no test of that title).
@@ -1690,6 +1745,23 @@ function judgeLocation(
     return { ...base, evidence: "symbol-missing", baseChecked: true, detail: `${loc.file} had ${loc.symbol} at the start of the range and doesn't now (not among its symbols, and the name is not in the file)` };
   }
   return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file)` };
+}
+
+/**
+ * For an api operation sourced to an API description (YAML or JSON) by something other than its
+ * route (`paths./owners.get`): its `METHOD /path` when no route in the graph is that, else null.
+ * The description's routes are among the graph's (CBM reads them from the OpenAPI file), so a
+ * missing one means the description no longer declares it. A path item, the info block or the
+ * document element isn't an operation and is never judged here (#1556).
+ */
+function declaredRouteOf(element: GraphElement, loc: { file: string; symbol?: string }, routes: Set<string>): string | null {
+  if (element.layer !== "api" || element.type !== "operation" || !/\.(ya?ml|json)$/i.test(loc.file)) return null;
+  if (loc.symbol && routeKey(loc.symbol)) return null; // judged as a route below
+  const method = element.attributes?.http_method;
+  const path = element.attributes?.http_path;
+  if (typeof method !== "string" || typeof path !== "string") return null;
+  const key = `${method.toUpperCase()} ${normPath(path)}`;
+  return routes.has(key) ? null : `${method.toUpperCase()} ${path}`;
 }
 
 /** `GET /owners/{}`, `__route__GET__/owners/{}` or `GET /owners/{id}` -> `GET /owners/{}`; null for a non-route. */

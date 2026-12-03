@@ -47,7 +47,9 @@ import { TEST_PATH } from "./cards/routes.js";
 import { TEST_CASE_LABEL } from "./cards/test-cases.js";
 import type { CardGraph } from "./cards/types.js";
 import { acceptedGapView, findAcceptedGap } from "../core/accepted-gaps.js";
-import { decisionKey, extractedElementId, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
+import { DEPENDENCY_MANIFEST_FILE, decisionKey, extractedElementId, manifestLists, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
+
+export { manifestLists };
 import { suggestionFor, suggestionOf } from "./suggestion.js";
 import { applyProjectRules, isProjectRule, projectRuleName, type CompiledRule } from "./project-rules.js";
 import type { LayerVerifyEntry, LayerVerifyRelationship, LayerVerifyReport, VerifyRejections, VerifyRules } from "./types.js";
@@ -96,39 +98,7 @@ const NO_SOURCE = {
   to_check: "set the element's source file and symbol",
 };
 
-/**
- * A dependency manifest: where a system software element that is a library or a runtime, not a
- * launched program, is declared (`package.json` with `dependencies.react` as its symbol).
- * Extraction makes no element from a manifest, so this is read here, from the model's side only:
- * the manifest still lists the dependency, or it doesn't.
- */
-const DEPENDENCY_MANIFEST =
-  /(^|\/)(package\.json|composer\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|go\.mod|Cargo\.toml|Gemfile|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj)$/i;
-const dependencyManifest = (l: Location) => DEPENDENCY_MANIFEST.test(l.file);
-/** The sections of a manifest a dependency's symbol may start with (`devDependencies.vite`). */
-const MANIFEST_SECTION = /^(?:[\w-]*dependencies|require(?:-dev)?|packages?|tool\.poetry(?:\.[\w-]+)*|project(?:\.[\w-]+)*)\./i;
-
-/**
- * Whether a manifest lists the dependency a symbol names (`dependencies.react`, `react`): by key
- * in a JSON manifest's dependency sections, else by name in the file's text. Null when the file
- * can't be read or the symbol names nothing to look for.
- */
-export function manifestLists(file: string, text: string | null | undefined, symbol: string | undefined): boolean | null {
-  if (text === null || text === undefined || !symbol) return null;
-  const name = symbol.replace(MANIFEST_SECTION, "");
-  if (!name) return null;
-  if (/\.json$/i.test(file)) {
-    try {
-      const json = JSON.parse(text) as Record<string, unknown>;
-      const sections = Object.entries(json).filter(([key, value]) => /dependencies$|^require(-dev)?$|^engines$/i.test(key) && value && typeof value === "object");
-      return sections.some(([, deps]) => Object.prototype.hasOwnProperty.call(deps, name));
-    } catch {
-      return null;
-    }
-  }
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^\\w$-])${escaped}($|[^\\w$-])`, "i").test(text);
-}
+const dependencyManifest = (l: Location) => DEPENDENCY_MANIFEST_FILE.test(l.file);
 
 export const LAYER_CHECKS: Readonly<Record<string, LayerCheck>> = Object.freeze({
   "data-store": {

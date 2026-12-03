@@ -79,6 +79,14 @@ This release moves extraction and verification onto the agent's own interpretati
 
 ### Fixed
 
+- **`codebase_verify` no longer reports API path items, info and document elements as drift (#1556):** the api check compares
+  routes with operations, so an element of another type is listed under `not_checked` for the agent to check against the
+  API description, whatever its source reference says.
+- **A reconcile `codebase_extract` proposes the drift verify reports (#1557):** over a range that changed an API description,
+  an operation it no longer declares (matched by its `http_method` and `http_path` when its symbol isn't a route), and a
+  dependency a changed manifest no longer lists, are candidate deletes with evidence. A `since` run also says how many
+  modelled elements sit in files the range didn't change (`outsideRange`, and a next step): it judges none of them, and
+  `codebase_verify` is where drift there shows.
 - **An id no longer splits a name inside an acronym word (#1518):** `dr add`, `model_add` and extraction derive
   `sqlite-advocate-repository` from "SQLite Advocate Repository" (it was `sq-lite-...`), and `ios-app` from "iOS App"
   (it was `i-os-app`). A word that starts with two capitals and goes on in lowercase ("SQLite", "UIKit") stays whole; an

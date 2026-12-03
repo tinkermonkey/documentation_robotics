@@ -468,6 +468,19 @@ export class VerifyEngine {
         literal: pathLiteral(String(attrs?.http_path ?? routeKey(symbol)?.replace(/^[A-Z]+ /, "") ?? "")),
       });
 
+      // The comparison is between routes and operations. A path item, the info block or the
+      // document element isn't a route: its source reference (`paths./health`, `info`, `openapi`)
+      // names a place in the description, which this check doesn't read, so nothing here can call
+      // it drift. It is listed for the agent to check against the description (#1556).
+      if (String(element.type) !== "operation") {
+        notChecked.push({
+          id: dotted(element),
+          reason: "an API element that is not an operation (a path item, the info block, the document): routes are compared with operations only, so the check can't say whether the API description still declares it",
+          to_check: "nothing to change in the model: check by hand that the API description still declares it, where its source reference points",
+        });
+        continue;
+      }
+
       if (!firstLocation) {
         // No source reference: nothing ties it to a file, so it can't be found or shown gone.
         elementsWithoutSourceRef++;

@@ -1603,6 +1603,14 @@ function suggestionSteps(s: {
   return steps;
 }
 
+/** Why a since run's candidate deletes and codebase_verify's drift can differ: the run judges only the files the range changed. */
+function outsideRangeStep(count: number, since: string): string {
+  return (
+    `${count} modelled element(s) are sourced to files the range since ${since} did not change. A range run judges only the code it changed, so none of them is a candidate delete here, and that is not a finding that they are in step: ` +
+    "codebase_verify (all layers) judges the whole model and lists any that drifted, for you to check in the code."
+  );
+}
+
 function helpersStep(h: SharedHelpers): string {
   return (
     `${h.helpers.length} function(s) or component(s) each realize more than ${h.sharedBy} services (sharedHelpers: ${h.links} links, ${h.staging} suggested by this run). ` +
@@ -1696,7 +1704,7 @@ function nextSteps(
   changeset: { id: string; name: string },
   previous: { id: string; name: string } | null,
   undecidedPages: number,
-  plan: Pick<ElementPlan, "candidateDeletes" | "retyped">,
+  plan: Pick<ElementPlan, "candidateDeletes" | "outsideRange" | "retyped">,
   changedCards = 0,
   since?: string,
   readOn?: string,
@@ -1738,6 +1746,7 @@ function nextSteps(
         "reference-never-matched means the element's reference was wrong before the range: the range removed nothing, so fix or delete the element without blaming the range."
     );
   }
+  if (since && plan.outsideRange > 0) steps.push(outsideRangeStep(plan.outsideRange, since));
   if (plan.retyped.length) {
     steps.push("retyped lists elements whose type a rule now suggests differently. Leave them unless you read the code and the suggestion is right; changing a type means adding the new element and deleting the old.");
   }
@@ -1770,7 +1779,7 @@ function pendingSteps(
   name: string,
   active: { id: string; name: string } | null,
   undecidedPages: number,
-  plan: Pick<ElementPlan, "candidateDeletes">,
+  plan: Pick<ElementPlan, "candidateDeletes" | "outsideRange">,
   changedCards: number,
   since?: string,
   readOn?: string,
@@ -1813,6 +1822,7 @@ function pendingSteps(
         "reference-never-matched means the element's reference was wrong before the range: the range removed nothing."
     );
   }
+  if (since && plan.outsideRange > 0) steps.push(outsideRangeStep(plan.outsideRange, since));
   if (verify) {
     steps.push(
       `Then call changeset_verify with changeset: "${active!.id}" and against: {changeset: "${name}"}.`,
