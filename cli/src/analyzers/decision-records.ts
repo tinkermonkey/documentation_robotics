@@ -2,7 +2,7 @@
  * Architecture decision records in the extraction plan.
  *
  * A record CBM indexes (an `ADR` node, cards/docs.ts) states intent, which the rules never decide:
- * each active record becomes a `decision-record` card for the calling agent (Tier 2) to propose a
+ * each active record becomes a `decision-record` card for the calling agent to propose a
  * motivation principle, constraint or assessment from, with the record as its source reference
  * (file and record id). A record that is superseded, deprecated or rejected is retired: it gets no
  * card, and an element sourced only from retired records (every location one) is a candidate

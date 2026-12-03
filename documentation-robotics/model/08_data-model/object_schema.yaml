@@ -19177,3 +19177,21 @@ data-model.objectschema.checkout-code:
     created_at: 2026-12-03T15:47:52.296Z
     updated_at: 2026-12-03T15:47:52.296Z
     version: 1
+data-model.objectschema.codebase-query-args:
+  id: a69b6702-fe66-4e33-8acd-66126d1758d0
+  path: data-model.objectschema.codebase-query-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodebaseQueryArgs
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-query.ts
+        symbol: CodebaseQueryArgs
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1

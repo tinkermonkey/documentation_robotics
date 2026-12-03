@@ -27411,7 +27411,7 @@ application.applicationfunction.changeset-show-view:
   type: applicationfunction
   layer_id: application
   name: changesetShowView
-  description: "One changeset as changeset_show answers it: its head, purpose and review, counts over all its changes per operation and per layer, and a page of the changes (narrowed by layers, types and operations) as lines, objects or whole changes. changeset_show and dr changeset show --json both return it."
+  description: "One changeset as changeset_show answers it: its head, purpose and review, counts over all its changes per operation and per layer, and a page of the changes (narrowed by layers, types, operations and sourceFile) as lines, objects, whole changes or just element ids. changeset_show and dr changeset show --json both return it."
   source_reference:
     provenance: manual
     locations:
@@ -30192,4 +30192,173 @@ application.applicationfunction.audit-mapping:
   metadata:
     created_at: 2026-12-03T16:00:09.032Z
     updated_at: 2026-12-03T16:00:09.032Z
+    version: 1
+application.applicationfunction.snapshot-of:
+  id: 8226877c-aa7f-49f9-a6df-b49e385be32c
+  path: application.applicationfunction.snapshot-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: snapshotOf
+  description: "The snapshot of a classify report: per symbol Tier 0's outcome, Tier 1's band and type, and a hash of the card's state."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: snapshotOf
+  metadata:
+    created_at: 2026-12-03T17:14:03.143Z
+    updated_at: 2026-12-03T17:14:03.143Z
+    version: 1
+application.applicationfunction.record-snapshot:
+  id: 03b22d9f-1829-45b3-8f14-944da82b7d78
+  path: application.applicationfunction.record-snapshot
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordSnapshot
+  description: Write a suggestion snapshot under .dr/analyzers/<analyzer>/snapshots and keep the newest ten.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: recordSnapshot
+  metadata:
+    created_at: 2026-12-03T17:14:03.143Z
+    updated_at: 2026-12-03T17:14:03.143Z
+    version: 1
+application.applicationfunction.compare-snapshots:
+  id: 80d5dc45-aab9-4240-8923-f85f27e8483d
+  path: application.applicationfunction.compare-snapshots
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compareSnapshots
+  description: "Compare two suggestion snapshots: the symbols whose suggested type or band moved, new and gone symbols, and what differs besides the code. Probabilities inside a band are not drift."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: compareSnapshots
+  metadata:
+    created_at: 2026-12-03T17:14:03.143Z
+    updated_at: 2026-12-03T17:14:03.143Z
+    version: 1
+application.applicationfunction.suggestion-drift-for:
+  id: 6fd5278d-4b43-4c0d-b863-79b2163ec0be
+  path: application.applicationfunction.suggestion-drift-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suggestionDriftFor
+  description: "The comparison dr farm sync and codebase_verify report: the two newest snapshots compared, or not_checked with why and what would make it checkable."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+        symbol: suggestionDriftFor
+  metadata:
+    created_at: 2026-12-03T17:14:03.143Z
+    updated_at: 2026-12-03T17:14:03.143Z
+application.applicationfunction.layer-for-result:
+  id: 1ec64af7-01b3-4e65-89a8-6a5e472394f8
+  path: application.applicationfunction.layer-for-result
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: layerForResult
+  description: "What codebase_verify's layers carries for a layer: the API layer's entry keeps status, coverage and summary and points at the top-level buckets, which are its lists, instead of repeating them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: layerForResult
+  metadata:
+    created_at: 2026-12-03T17:02:11.953Z
+    updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.source-files-of:
+  id: 06a974fe-0c4e-4fba-9365-b32b5e463816
+  path: application.applicationfunction.source-files-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sourceFilesOf
+  description: The files a staged element change's snapshot is sourced to; changeset_show's sourceFile filter reads it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-show-view.ts
+        symbol: sourceFilesOf
+  metadata:
+    created_at: 2026-12-03T17:02:11.953Z
+    updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.gap-section-line:
+  id: 4ed27a8b-9d6f-4377-8384-f037f602ca67
+  path: application.applicationfunction.gap-section-line
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gapSectionLine
+  description: "A gap as the brief's gaps section lists it: a peer-pattern gap drops the clause every one repeats."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: gapSectionLine
+  metadata:
+    created_at: 2026-12-03T17:02:11.953Z
+    updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.find-content-folders:
+  id: 7498e2fe-4010-4dcc-895d-2de685281366
+  path: application.applicationfunction.find-content-folders
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findContentFolders
+  description: Finds the content folders source code names by path, with the referencing code (reads, writes or only names), what each folder holds and a suggested FILE_STORE database; lists source files it could not read.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: findContentFolders
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1
+application.applicationfunction.group-content-changes:
+  id: ffb45ed4-e0b5-41fa-9257-4d8c9c5c19be
+  path: application.applicationfunction.group-content-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: groupContentChanges
+  description: Groups the files a range changed that no card reads under the content folder they sit in, or their own folder, with the code that names that folder.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: groupContentChanges
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1
+application.applicationfunction.read-codebase-files:
+  id: 9da32c68-7301-4d08-a50d-33d7f582f4b8
+  path: application.applicationfunction.read-codebase-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readCodebaseFiles
+  description: The codebase's files (git's list of tracked and untracked, not ignored) and a reader for their text, for the store candidate reader.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/codebase-files.ts
+        symbol: readCodebaseFiles
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
     version: 1

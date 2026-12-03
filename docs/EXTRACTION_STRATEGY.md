@@ -115,7 +115,7 @@ data-store, APM and security, not only application and API.
   edge between modelled candidates, a `noul` per candidate predicate. Probabilities
   above a threshold go straight into a changeset, a middle band escalates, the rest is
   dropped.
-- **Tier 2, Claude.** Only for the escalated band, for naming and describing elements,
+- **The calling agent (formerly "Tier 2").** Not an escalation band: it interprets every card (#1492, #1600), for naming and describing elements,
   for writing the changeset, and for the layers the AST cannot see (business,
   motivation, product), inferred from the classified lower layers.
 
@@ -704,14 +704,17 @@ Worth re-measuring with membership gold, or if CBM lists component members.
   0.11.0. Catalog changes since then come in as Context Studio proposals (#1121).
 - **Extraction (track B), step by step:**
   - B1, re-measure on 0.12.1: done (#1001).
-  - B2, clean-ups: half done. `codebase_verify` and `dr analyzer endpoints` drop `external` routes
-    (#1088); `evidence_fields` still name properties CBM never sets.
+  - B2, clean-ups: done. `codebase_verify` and `dr analyzer endpoints` drop `external` routes
+    (#1088); `evidence_fields` name only properties CBM sets (#1598, kept honest by a test against
+    the recorded CBM vocabulary).
   - B3, catalog additions: the review is done (#1004). `INHERITS` → `specializes` is mapped
     (#1061), and so is compose `DEPENDS_ON` (`technology.node depends-on technology.node`, with B4
     in #1107). `OVERRIDE`, `EMITS`, `CONTAINS_FOLDER`, `CONNECTS_TO` and production `HTTP_CALLS` are
-    still traversal-only, although every triple they need is in the catalog. Production
-    `HTTP_CALLS` can now use `api.operation serves application.applicationfunction` (#1121) as well
-    as `serves application.applicationcomponent` (#1004).
+    mapped (#1599), as suggestions with the edge as evidence. Production `HTTP_CALLS` uses
+    `api.operation serves application.applicationfunction` (#1121) and `serves
+application.applicationcomponent` (#1004); `Channel` became a hint-only node mapping with
+    cards, so `EMITS` has ends to resolve. `Folder` stays unmapped (a directory is often only a
+    place files live): `CONTAINS_FOLDER` links two elements the agent modelled as directory components.
   - B4, infrastructure: done (#1107, issue #1081); see "Infrastructure from CBM nodes" above.
   - B5, held-out corpus: done 2026-11-16 (Tier 1 rollout PR 8). The viewer codebase
     (`classify-eval/data/viewer`, 300 cards at 607ca095, labelled with `label.ts`) scores below the
@@ -728,11 +731,17 @@ Worth re-measuring with membership gold, or if CBM lists component members.
     to end on the viewer, and agreement between the two is no better a gate than Clef's bands; the
     viewer's 9 accept-band misses are all TypeScript interfaces and wait on the maintainer's rulings.
   - B7: changeset staging is done as the `codebase_extract` MCP tool (#1055), which also deprecated
-    `/dr-map` in its favour. Tier 2 is the calling agent, which places the cards Tier 0 leaves
-    open. Cache and drift for `dr farm sync` and `dr verify` are not built.
-- **Measurements.** Edges: 51% precision, 47% recall (74 produced, 38 identical to gold, 81
-  gold-typed; `cli/scripts/classify-eval/data/edges-report.md`, regenerated with the call-edge gate
-  in #1109), against the #1001 baseline of 42% and 38%. The rise is the `INHERITS` mapping and the
+    `/dr-map` in its favour. The calling agent interprets every card (#1492); `/dr-map` now drives
+    the cascade (#1600). Cache and drift (#1601, 2026-12-03): Tier 1's answers were already cached by rendered state; a full `dr analyzer classify` now records a snapshot of the suggestions, and `dr farm sync`, `codebase_verify` and `classify` list the symbols whose suggestion moved between the last two as leads for the agent.
+- **Measurements.** Edges: 47% precision, 46% recall (76 produced, 36 identical to gold, 79
+  gold-typed; `cli/scripts/classify-eval/data/edges-report.md`, regenerated 2026-12-03 with the
+  call-edge gate), against the #1001 baseline of 42% and 38%. The earlier 51% and 47% (74 produced,
+  38 identical, 81 gold-typed) predate the 2026-11-16 gold relabel; the 2026-12-03 run with the
+  mapping before and after #1598 and #1599 (PR 1666) gives the same totals, because the new edges
+  (`OVERRIDE`, `EMITS`, `CONTAINS_FOLDER`, `CONNECTS_TO`, production `HTTP_CALLS`) join no two
+  labelled cards of these corpora: they number 7, 0, 145, 3 and 134 (test calls included) in the whole graphs, and
+  their ends (folders, channels, other repositories' symbols) are not in the sampled cards or
+  the gold. What they suggest on a full run is for the agent to judge; no gold covers it yet. The fastapi and petclinic edges were re-read from their live indexes on 2026-12-03 (unchanged); dr-cli's scratch index no longer exists, so its edges are the 2026-11-12 extraction. The rise is the `INHERITS` mapping and the
   catalog changes since #1001, not the gate. Node classification has not been re-measured since
   track A finished: the last classify-eval runs are #1001's (`cbm012-kind-*`, 2026-11-05), before
   most layers' rules landed. Re-running it on the settled catalog is Phase 1's deliverable number,
@@ -811,13 +820,13 @@ Order, smallest first so the method settles before the large layers:
    type gain on petclinic from the data-model enrichment, Tier 0's gain intact, and edges
    unchanged within noise ("Re-measured on CBM 0.12.1" above). These runs are the baseline.
 2. **Clean-ups with no behaviour change** (inventory step 4): drop `external` routes (done
-   2026-11-12, #1088), point `evidence_fields` at properties CBM sets (not done).
+   2026-11-12, #1088), point `evidence_fields` at properties CBM sets (done 2026-12-03, #1598).
 3. **Catalog additions.** Review done 2026-11-06 (#1004): 8 landed (3 reversed into `serves`), 2
    rejected by the application rules, 1 already in from #1002. `INHERITS` (#1061) and compose
-   `DEPENDS_ON` (#1107) are mapped. Still to do: map `OVERRIDE`, `EMITS` (function level only),
-   `CONTAINS_FOLDER`, production `HTTP_CALLS` and `CONNECTS_TO` onto the accepted triples in
-   `spec/analyzers/cbm/edge-mapping.json` (`HTTP_CALLS` and `CONNECTS_TO` reversed), then
-   re-run the edge report against the #1001 baseline. Production `HTTP_CALLS` has
+   `DEPENDS_ON` (#1107) are mapped. `OVERRIDE`, `EMITS` (function level only),
+   `CONTAINS_FOLDER`, production `HTTP_CALLS` and `CONNECTS_TO` are mapped onto the accepted triples
+   in `spec/analyzers/cbm/edge-mapping.json` (`HTTP_CALLS` and `CONNECTS_TO` reversed, #1599);
+   re-running the edge report against the #1001 baseline is still to do. Production `HTTP_CALLS` has
    `api.operation serves application.applicationfunction` since #1121.
 4. **Infrastructure** (inventory step 9): `Table`, `Image`, `Resource` by kind and `Process`, with
    their edges; gold labels for the new nodes first. Unblocked 2026-11-06 (A6, #1013). Done
@@ -830,8 +839,8 @@ Order, smallest first so the method settles before the large layers:
 6. **Tier 1: Clef behind the per-project opt-in** (cascade build step 3). Built 2026-11-13 to
    2026-11-16 (rollout PRs 1-8 of [TIER1_DESIGN.md](analyzers/TIER1_DESIGN.md)), with stage mode for
    held-out verified models (none yet: Clef stays in suggest mode).
-7. **Changeset staging and edges** (build step 4; done 2026-11-09 as the `codebase_extract` MCP tool), **Tier 2 and the `/dr-map` switch** (step 5),
-   **cache and drift for `dr farm sync` and `dr verify`** (step 6).
+7. **Changeset staging and edges** (build step 4; done 2026-11-09 as the `codebase_extract` MCP tool), **the agent as interpreter and the `/dr-map` switch** (step 5, done 2026-12-03, #1600),
+   **cache and drift for `dr farm sync` and `dr verify`** (step 6, done 2026-12-03, #1601).
 
 JavaScript and TypeScript test cases (closed 2026-11-12, #1083): they are anonymous `it()`
 callbacks with no CBM node, so extraction reads each test file's text with the TypeScript parser and

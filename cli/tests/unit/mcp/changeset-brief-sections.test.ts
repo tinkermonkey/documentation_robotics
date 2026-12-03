@@ -811,6 +811,20 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     expect(gapLines([gap(0)], { group: true })).toEqual([`${gap(0).element}: peer-pattern: ${gap(0).detail}`]);
   });
 
+  it("lists a peer-pattern gap in the gaps section without the clause every one repeats (#1587)", async () => {
+    await planLarge(3);
+    const full = await fullBrief();
+    const gap = {
+      kind: "peer-pattern" as const,
+      element: "application.applicationfunction.step-0",
+      detail: "3 of 4 existing application.applicationfunction elements wired like this one have --accesses--> data-model.objectschema; this one has none.",
+      examples: [],
+      connection: { direction: "out" as const, predicate: "accesses", otherType: "data-model.objectschema" },
+    };
+    const out: any = briefSections({ ...full, gaps: [gap] }, ["gaps"], {});
+    expect(out.gaps).toEqual(["application.applicationfunction.step-0: peer-pattern: 3 of 4 peers have --accesses--> data-model.objectschema"]);
+  });
+
   it("describes the paging arguments and their defaults", () => {
     expect(changesetBriefTool.description).toContain("page gives each list's true total");
     expect(changesetBriefTool.description).toContain("hubThreshold relationships (default 15)");

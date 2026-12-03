@@ -266,6 +266,12 @@ Key files: `cli/src/commands/changeset.ts`, `cli/src/core/staged-changeset-stora
 
 See `docs/STAGING_GUIDE.md` for architecture details. For command reference, see `integrations/claude_code/commands/dr-changeset.md`.
 
+## Store Candidates (files that are not code)
+
+Key files: `cli/src/analyzers/cards/store-candidates.ts`, `cli/src/analyzers/codebase-files.ts`, `codebase_extract` (`contentChanges`, `storeCandidates`).
+
+Extraction reads cards from declarations, so it reads nothing from fixtures, sample projects or data files. A run therefore also lists, for the agent to check and never as drift: with `since`, the non-source files the range changed (`contentChanges`, by folder, with the code and tests that name each folder), and the folders of checked-in files that source code names by path (`storeCandidates`: what the folder holds, the code that reads, writes or only names it, what the reader could not see under `check`, and a suggested FILE_STORE `database` with a `collection` per kind of file). Both follow the founding rule: evidence and a suggestion, nothing staged, the agent decides. Both are pageable with `list:`.
+
 ## Golden Copy Test Initialization
 
 Tests use a shared golden copy pattern for fast, isolated test directories:

@@ -18,6 +18,8 @@ import { StagingAreaManager } from "./staging-area.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { FarmProject } from "./farm-manifest.js";
 import { resolveMainCheckout } from "./project-registry.js";
+import { suggestionDriftFor, type SuggestionDriftResult } from "../analyzers/suggestion-drift.js";
+import { readSession } from "../analyzers/session-state.js";
 
 /**
  * Options for sync operation
@@ -68,6 +70,8 @@ export interface SyncResult {
   changeCount: number; // Total staged changes
   notes: string[];
   dryRun?: boolean; // True if this was a dry run (no state changed)
+  /** What the cascade suggested then and now, or why that wasn't checked: leads for the agent, never staged (#1601). */
+  suggestionDrift?: SuggestionDriftResult;
 }
 
 /**
@@ -478,6 +482,7 @@ export class FarmSyncEngine {
         changeCount: 0,
         notes,
         dryRun: options.dryRun,
+        suggestionDrift: await this.suggestionDrift(),
       };
     }
 
@@ -515,6 +520,7 @@ export class FarmSyncEngine {
         changeCount: 0,
         notes,
         dryRun: options.dryRun,
+        suggestionDrift: await this.suggestionDrift(),
       };
     }
 
@@ -615,6 +621,22 @@ export class FarmSyncEngine {
       changeCount,
       notes,
       dryRun: options.dryRun,
+      suggestionDrift: await this.suggestionDrift(),
     };
+  }
+
+  /**
+   * What the cascade suggested at the last two full classify runs of the model's project (CASCADE_DESIGN.md
+   * section 7, #1601): leads for the agent, never staged. Without two recorded runs, or an analyzer, it says
+   * so (`not_checked`) rather than reporting no drift.
+   */
+  private async suggestionDrift(): Promise<SuggestionDriftResult | undefined> {
+    if (!this.model) return undefined;
+    try {
+      const analyzer = (await readSession(this.model.rootPath))?.active_analyzer ?? "cbm";
+      return await suggestionDriftFor(this.model.rootPath, analyzer);
+    } catch (error) {
+      return { state: "not_checked", reason: `The suggestion snapshots could not be read: ${getErrorMessage(error)}`, resolve: "Run `dr analyzer classify` to record a snapshot." };
+    }
   }
 }

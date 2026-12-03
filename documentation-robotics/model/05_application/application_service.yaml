@@ -2241,3 +2241,21 @@ application.applicationservice.mapping-coverage-audit:
     created_at: 2026-12-03T16:00:09.032Z
     updated_at: 2026-12-03T16:00:09.032Z
     version: 1
+application.applicationservice.create-codebase-query-handler:
+  id: 94f0d965-3bde-4c14-8a80-b44c86ed067e
+  path: application.applicationservice.create-codebase-query-handler
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: createCodebaseQueryHandler
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-query.ts
+        symbol: createCodebaseQueryHandler
+  metadata:
+    created_at: 2026-12-03T17:32:01.104Z
+    updated_at: 2026-12-03T17:32:01.104Z
+    version: 1

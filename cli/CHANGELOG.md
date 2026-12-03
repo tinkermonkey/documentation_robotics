@@ -7,8 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`/dr-map` runs the cascade, with the agent as interpreter (#1600):** the command no longer collects analyzer
+  pre-briefs and launches a separate extraction agent. It drives `codebase_index` and `codebase_extract` and has the
+  calling agent decide every card (suggestions from the rules, the node mapping and Tier 1 accepted in bulk as its own
+  decision), name the elements, infer the business, motivation and product layers from the code and the documentation
+  evidence, accept or reject the suggested links and deletes, and list what the tools could not confirm for checking.
+  There is no escalation band and no "Tier 2" any more in the command, the guides or the mapping notes; the quick start,
+  walkthrough and analyzer guides say the same.
+
 ### Added
 
+- **`codebase_query` asks the code graph through the dr MCP server (#1343):** agents reach the code graph only through DR,
+  never through the analyzer's own server, so the analyzer behind it stays replaceable. `cypher` runs a read-only graph
+  query on the project's own index (the project name is resolved for you) and returns rows as arrays; `view: schema` lists
+  the node labels and edge types the graph holds, with counts; `view: components` and `view: clusters` give the analyzer's
+  component candidates and call-graph communities. Answers are pages (`limit`, `offset`) with the true total in `page.total`
+  and the next offset, never cut off, and need a fresh index like `codebase_verify`. The server instructions, the
+  `dr_codebase_memory` skill, the change-modeling tool table and the assess-eval runbook point agents to it.
+- **Suggestion drift for `dr farm sync` and `codebase_verify` (#1601):** a full `dr analyzer classify` records a snapshot of what
+  the cascade suggested for each symbol (Tier 0's rule outcome, Tier 1's band and type, a hash of the card) under
+  `.dr/analyzers/<analyzer>/snapshots/`, and `dr analyzer classify`, `dr farm sync` and `codebase_verify` compare the two
+  newest: the symbols whose suggested type moved, new ones and gone ones, and what differs besides the code (spec version,
+  rules, Tier 1 answering in one run only). Probabilities inside a band are not drift. It is a lead for the agent to read, never
+  staged or accepted; with fewer than two snapshots it says `not_checked` and why, not "no drift". Tier 1's answer cache,
+  keyed by rendered state, already made a rerun ask only about changed cards.
+- **A content-only change shows up in extraction (#1196):** files a `since` range changed that no card reads (fixtures,
+  sample projects, data files) come back from `codebase_extract` as `contentChanges`, grouped by folder, with the code and
+  tests that name each folder. Folders of checked-in files that code names by path come back as `storeCandidates`: what
+  the folder holds, the code that reads, writes or only names it, and a suggested FILE_STORE `database` with a
+  `collection` per kind of file. Both are evidence for the agent to check, never drift, and nothing is staged for them.
+  `dr_change_planning` says how to plan a content-only change, and `dr_09_dataset_layer` how to model checked-in files.
+- **`changeset_show` lists ids, and filters by source file (#1587):** `detail: "ids"` returns only the element id of each
+  matching change (500 a page), and `sourceFile` keeps the element changes sourced to a file or folder, so the ids of a
+  bulk of adds from one folder are one small call.
+- **The remaining CBM edges suggest relationships (#1599):** `OVERRIDE` (function specializes function), `EMITS`
+  (function triggers event), `CONTAINS_FOLDER` (component composes component), `CONNECTS_TO` (the Service serves the
+  workload, or one compose service depends on another) and production `HTTP_CALLS` (the operation serves its caller) map
+  onto existing catalog triples, each with the edge as evidence for the agent to weigh. `Channel` is a hint for an
+  application event and now gets cards; `Folder` stays unmapped, so `CONTAINS_FOLDER` links only directories the agent
+  modelled as components.
+- **`evidence_fields` name only properties CBM sets (#1598):** a test checks the node mapping against a recorded vocabulary
+  of CBM 0.12.1's properties.
 - **Spec mappings are bundled (#1398):** `npm run build` copies the compiled mappings (`spec/dist/mappings/`, C4 first)
   into `src/schemas/bundled/mappings/`, ready for the mapping engine.
 - **`model_update` renames an id with `newId` (#1594):** the element is added under the new id with its attributes, description
@@ -30,6 +71,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Compact answers hold to their stated size (#1587):** `changeset_unstage`'s list form lists 25 lines in all, not 25 per
+  item (the rest are counted, with the call that lists them); `codebase_verify`'s `layers` entry for the API layer no longer
+  repeats the top-level buckets that are its lists; `model_trace` pages 100 ids per list, not 200 (a service's trace was
+  112 KB); the `changeset_brief` gaps section lists a peer-pattern gap without the clause every one repeats.
 - **The dr server serves the checkout the agent session runs in (#1584).** The `dr mcp` bridge sends its working directory,
   and a session with no `DR_MCP_ROOT_PATH` and no client roots serves that checkout instead of the main one, so a worktree
   session reads and writes its own model and active changeset. Every tool answer carries a `warning` when it read another

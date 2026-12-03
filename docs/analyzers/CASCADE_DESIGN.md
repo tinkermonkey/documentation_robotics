@@ -17,7 +17,7 @@ Read the rest of this document with that in mind (the bullets say what the rule 
 
 - Tier 0 "decides", "rejects" and "narrows" below are the rule's **suggestion** (with the rule named on the card), not an outcome.
 - Tier 1's probabilities and bands are a **suggestion with a confidence**. Cards in the "accept" band are suggested, not staged; cards in the "not an element" band are suggested as such, not dropped or hidden.
-- Tier 2, the calling agent, is not a fallback for what the other tiers could not settle: it is the decision-maker for every card.
+- The calling agent (formerly Tier 2) is not a fallback for what the other tiers could not settle: it is the decision-maker for every card.
 - Edges mapped from `edge-mapping.json` are suggested relationships.
 
 **Where the code follows this.** Elements follow the rule since CLI 0.10.0 ([#1492](https://github.com/tinkermonkey/documentation_robotics/issues/1492)): Tier 0 rules and the node mapping put a suggestion (the rule, its confidence, its source) on the card, Tier 1 never stages or hides (stage and hide modes are gone; its answers are hints, and `acceptTier1` is the agent's own decision), and a bootstrap or `since` run stages an element only for an agent decision: a `decide` item (`as: "suggestion"` accepts the suggestions it covers in bulk), a project rule or `model_add`. The agent's own rules (`decide` with `keep: true`) are listed on every run so it re-checks them. No rule reads CommonJS or Electron: the unexported-JavaScript-function reject and the `ipcMain` card collector are gone. What extraction would refresh on an element the model already has is a suggested update (`suggestedUpdates`), staged only when the agent accepts it. Relationships, `tests` links and candidate deletes are the relationship side of #1492 and have their own change; where the text below says a tier "stages" or "drops" an element, read "suggests". The measurements below (held-out bands, stage and hide mode) describe how far a suggestion can be trusted, not what the code does with it.
@@ -28,25 +28,26 @@ Read the rest of this document with that in mind (the bullets say what the rule 
 candidate symbol, and runs three tiers over the cards. Tier 0 applies deterministic rules from
 `spec/analyzers/cbm/extraction-heuristics.json`: a rule either decides the element type outright
 or narrows the choices. Tier 1 asks a decision model (Clef today, Jev when a key is available) the
-remaining questions and gets calibrated probabilities. Cards above the acceptance threshold become
-proposed elements, cards in the middle band go to Tier 2, the rest are dropped. Tier 2 is Claude:
-it decides the escalated cards, names and describes every accepted element, and infers the
-business, motivation and product layers that code symbols cannot show. Edges between accepted
+remaining questions and gets calibrated probabilities. Cards above the acceptance threshold are suggested as
+elements, cards in the middle band carry no suggestion, and the rest are suggested as not elements:
+nothing is dropped. The calling coding agent (formerly "Tier 2") is the interpreter of every card: it decides each one, names and
+describes every accepted element, and infers the business, motivation and product layers that code
+symbols cannot show. Edges between accepted
 elements are mapped from `edge-mapping.json`. The output is a changeset, never a direct write to
 the model.
 
 ## What exists on 2026-10-29
 
-| Piece                            | Where                                                                   | State                                                                                                                                          |
-| -------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node, edge and heuristic mapping | `spec/analyzers/cbm/*.json`, compiled to `spec/dist/analyzers/cbm.json` | Made truthful (inventory step 1); `Interface` family mapped (step 2); `DEFINES_METHOD`, `IMPORTS` mapped (step 3)                              |
-| Tier-0 rule engine               | `cli/src/analyzers/tier0-rules.ts`                                      | Built, unit-tested; 19 rules as data in `extraction-heuristics.json` (inventory steps 2 and 4); measured in the strategy doc's Phase 2 results |
-| Catalog guard                    | `cli/tests/unit/analyzers/cbm-mapping-catalog.test.ts`                  | Every mapped type and every relationship-creating edge must exist in the catalog; every CBM label is mapped or listed                          |
-| Card builder                     | `cli/src/analyzers/cards/`                                              | Built (2026-11-04); the harness's `cards.ts` and `facts.ts` import it and keep only the sampling                                               |
-| Tier-0 classification command    | `dr analyzer classify --tier0-only`                                     | Built (2026-11-04): every candidate symbol, rule outcomes and facts, no network                                                                |
-| Tier-1 questions and Clef client | `cli/scripts/classify-eval/backends/clef.ts`, `lib/spec.ts`             | Harness only                                                                                                                                   |
-| Changeset staging and edges      | `codebase_extract` (`cli/src/analyzers/extraction-plan.ts`)             | Built (2026-11-09): Tier-0 decisions and their mapped edges, staged into an as-built changeset; the rest to the agent                          |
-| Tier 2                           | none                                                                    | Not built: the calling agent decides the cards `codebase_extract` returns                                                                      |
+| Piece                            | Where                                                                   | State                                                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node, edge and heuristic mapping | `spec/analyzers/cbm/*.json`, compiled to `spec/dist/analyzers/cbm.json` | Made truthful (inventory step 1); `Interface` family mapped (step 2); `DEFINES_METHOD`, `IMPORTS` mapped (step 3)                                           |
+| Tier-0 rule engine               | `cli/src/analyzers/tier0-rules.ts`                                      | Built, unit-tested; 19 rules as data in `extraction-heuristics.json` (inventory steps 2 and 4); measured in the strategy doc's Phase 2 results              |
+| Catalog guard                    | `cli/tests/unit/analyzers/cbm-mapping-catalog.test.ts`                  | Every mapped type and every relationship-creating edge must exist in the catalog; every CBM label is mapped or listed                                       |
+| Card builder                     | `cli/src/analyzers/cards/`                                              | Built (2026-11-04); the harness's `cards.ts` and `facts.ts` import it and keep only the sampling                                                            |
+| Tier-0 classification command    | `dr analyzer classify --tier0-only`                                     | Built (2026-11-04): every candidate symbol, rule outcomes and facts, no network                                                                             |
+| Tier-1 questions and Clef client | `cli/scripts/classify-eval/backends/clef.ts`, `lib/spec.ts`             | Harness only                                                                                                                                                |
+| Changeset staging and edges      | `codebase_extract` (`cli/src/analyzers/extraction-plan.ts`)             | Built (2026-11-09): Tier-0 decisions and their mapped edges, staged into an as-built changeset; the rest to the agent                                       |
+| The calling agent (was Tier 2)   | `/dr-map`, `codebase_extract`                                           | Built (2026-12-03, #1600): `/dr-map` drives the cascade through the MCP tools; the agent decides every card, names the elements and infers the upper layers |
 
 ## Components
 
@@ -95,7 +96,7 @@ framework-convention location of the file (shared UI library, file-based routing
 generated code, test code). Placement and decorators are what the ux and Spring/FastAPI results
 showed the classifier cannot infer reliably from source text alone. Measured on 2026-10-29, these
 facts help when Tier 0 turns them into decisions or narrowings and do nothing when they are only
-rendered into the state, so the card carries them mainly for the rules, for Tier 2, and for review.
+rendered into the state, so the card carries them mainly for the rules, for the agent, and for review.
 
 ### 2. Tier 0: rules (`cli/src/analyzers/tier0-rules.ts`)
 
@@ -143,7 +144,7 @@ Implementation design (2026-11-13, draft): [TIER1_DESIGN.md](TIER1_DESIGN.md).
   definitions, and per type the definition plus its evidence lines. Whether the sibling sentences
   ("Use X instead when ...") belong in the criteria was measured on 2026-10-29: without them type
   confidence rises (0.42 to 0.51 on dr-cli) but dr-cli type accuracy falls 3.5 points, so they stay
-  for now; they also go to Tier 2 from `x-dr-distinguish`.
+  for now; they also go to the agent from `x-dr-distinguish`.
 - **The question set is versioned** (`qset` id in the output), like a model. Changing a question's
   wording, the criteria mode or the rule file is a new version.
 - **Bands.** Accept when the layer probability is at least 0.6 (Phase 0: 92-97% precision on
@@ -152,23 +153,26 @@ Implementation design (2026-11-13, draft): [TIER1_DESIGN.md](TIER1_DESIGN.md).
   A type-level threshold is not usable with the current enriched criteria (mean type probability
   fell to 0.12-0.23); revisit once the criteria experiment settles.
 
-### 4. Tier 2: Claude (`cli/src/analyzers/classifier/claude.ts`)
+### 4. The calling agent (formerly "Tier 2")
 
-Messages API with the Batch API for bulk runs and prompt caching for the spec reference; not the
-`claude` CLI shell-out the audit uses. Three jobs, each its own prompt:
+There is no Tier 2 call and no escalation band. The coding agent configured for the project (Claude
+Code, GitHub Copilot) interprets every card, which is what DR is for; the Messages API shell-out this
+section once planned is not built and not wanted (#1492, #1600). Its three jobs:
 
-1. **Decide escalated cards**, given the card, the Tier-1 probabilities and the full criteria
-   including the sibling distinctions.
-2. **Name and describe** every accepted element (kebab-case id fragment, name, one-sentence
-   description), in batches grouped by file so related symbols are named consistently.
+1. **Decide the cards**, reading the code behind them, with each card's evidence, the rule and
+   Tier 1 suggestions, and the spec's criteria (`spec_type`) to hand. It may accept suggestions in
+   bulk (`decide` with `as: "suggestion"`) as its own decision.
+2. **Name and describe** every element (kebab-case id fragment, name, one-sentence description),
+   consistently across a file's neighbours.
 3. **Infer the upper layers** (business, motivation, product) from the accepted lower-layer
-   elements and the repository's README and docs, with the evidence each inference rests on.
+   elements, the repository's README and docs and the documentation evidence CBM indexes, with the
+   evidence each inference rests on (since 2026-11-12, #1085: a `decision-record` card per active
+   architecture decision record, for a motivation principle, constraint or assessment, and on every
+   card up to two doc sections that mention its code). See "Documentation evidence" in
+   [CBM_MAPPING_INVENTORY.md](CBM_MAPPING_INVENTORY.md).
 
-Until it is built, the calling agent is Tier 2, and `codebase_extract` hands it the documentation
-evidence CBM indexes (since 2026-11-12, #1085): a `decision-record` card per active architecture
-decision record, for a motivation principle, constraint or assessment, and on every card up to two
-doc sections that mention its code, for its description and for the upper layers. See "Documentation
-evidence" in [CBM_MAPPING_INVENTORY.md](CBM_MAPPING_INVENTORY.md).
+What a tool cannot see or confirm is listed for the agent to check, never counted as missing or
+drifted.
 
 ### 5. Edges
 
@@ -217,18 +221,37 @@ and apply are the existing `dr changeset` flow.
 
 ### 7. Determinism, caching and drift
 
-Each decision is keyed by `(rendered-state hash, qset, spec version, model id)` and cached under
-`.analyzer/cache/`. A rerun at a new commit only asks about cards whose hash changed. `dr farm sync`
-and `dr verify` compare a symbol's decision across runs: a changed layer or type, or a probability
-moving across a band boundary, is drift worth reporting; a change in the last digit is not.
+Built 2026-12-03 (#1601). Two things are kept, and neither decides anything.
+
+- **The cache** is Tier 1's: each answer is keyed by (rendered-state hash, question set, model, criteria
+  digest) under `.dr/analyzers/<analyzer>/tier1-cache/` (`classifier/cache.ts`), so a rerun at a new
+  commit only asks about cards whose state changed. Tier 0 is deterministic and costs nothing to rerun.
+- **The snapshot** is what the cascade suggested in one full `dr analyzer classify` run: per symbol,
+  Tier 0's outcome (kind, rule, layer and type or the narrowed candidates), Tier 1's band, layer and
+  type, and a hash of the card's state, stamped with the codebase commit, spec version, card version
+  and rule count. Snapshots are under `.dr/analyzers/<analyzer>/snapshots/` (the newest ten kept;
+  `analyzers/suggestion-drift.ts`).
+
+`dr analyzer classify` (after a full run), `dr farm sync` and `codebase_verify` compare the two newest
+snapshots and list the symbols whose suggestion moved: a changed layer or type, a rule that changed
+its outcome, or Tier 1 changing band. A probability moving inside a band, or the last digit of one, is
+not drift. Symbols in one run only are listed as new or gone, a card that changed with the same
+suggestion is counted, and the comparison says what differs besides the code (`basis`: spec version,
+card version, rule count, Tier 1 answering in one run only). It is a lead for the agent to read in
+the code: nothing is staged, rejected or accepted from it. With fewer than two snapshots, or two of
+different projects, the answer is `not_checked` with why and what would make it checkable, never "no
+drift".
 
 ### 8. `/dr-map` and `/dr-sync`
 
-The skills keep their role as the conversational front end. Step 3 of `/dr-map`, which today
-collects `dr analyzer endpoints/services/datastores` pre-briefs, calls `dr analyzer classify --json`
-instead and treats accepted elements as given, so Claude Code spends its effort on the escalated
-band, naming review and the upper layers. `/dr-sync` uses the cache to classify only changed
-symbols.
+`/dr-map` is the conversational front end of the cascade (done 2026-12-03, #1600). It no longer
+collects `dr analyzer endpoints/services/datastores` pre-briefs or launches a separate extraction
+agent. It runs `codebase_index`, then `codebase_extract` (all cards, or `since` the commit the model
+was last reconciled with), and the calling agent decides every card, names the elements, infers the
+upper layers from the code and documentation evidence, then accepts or rejects the suggested links
+and deletes, validates and verifies, and reports what the tools could not confirm. Skills, server
+instructions, tool descriptions and CLI output all say the same: the cascade suggests, the agent
+interprets. `/dr-sync` reads the suggestion drift `dr farm sync` and `codebase_verify` report (#1601).
 
 ### 9. Learning from review
 
@@ -238,11 +261,11 @@ and Context Studio's review-queue decisions on the spec itself, are the training
 
 ## Cost (from the harness, per card)
 
-| Path                    | Cost     | Latency (median) |
-| ----------------------- | -------- | ---------------- |
-| Tier 0 decided          | $0       | 0                |
-| Tier 1 Clef, two stages | ~$0.0015 | ~0.7-1.3 s       |
-| Tier 2 Sonnet, per card | ~$0.008  | ~1.6 s           |
+| Path                                                            | Cost     | Latency (median) |
+| --------------------------------------------------------------- | -------- | ---------------- |
+| Tier 0 decided                                                  | $0       | 0                |
+| Tier 1 Clef, two stages                                         | ~$0.0015 | ~0.7-1.3 s       |
+| Agent baseline (Sonnet, measured in the harness; not a DR call) | ~$0.008  | ~1.6 s           |
 
 A 3,000-symbol repository with a quarter of its cards decided by rules and a tenth escalated
 costs on the order of $3 in Clef plus $2-3 in Claude, before naming and upper-layer inference.
@@ -250,7 +273,7 @@ costs on the order of $3 in Clef plus $2-3 in Claude, before naming and upper-la
 ## Decisions (maintainer, 2026-10-29)
 
 1. **Sending code to a third-party model is opt-in per project.** Without a configured
-   decision-model backend, `dr analyzer classify` runs Tier 0 only and escalates everything else.
+   decision-model backend, `dr analyzer classify` runs Tier 0 only and leaves everything else to the agent.
    Enabling a backend is an explicit project setting that names the provider which will receive
    card text, and the command says so when it runs. Cloudflare credentials in the environment are
    not enough on their own.
@@ -271,7 +294,7 @@ boundaries and `Module` handling), `detect_changes` (incremental `/dr-sync`; sin
 already seeds `codebase_extract`'s `since` cards and flags impacted callers), the cross-repository
 edges (`CROSS_HTTP_CALLS` and siblings, which correspond to DR's `@model/...` references),
 similarity edges (duplicate detection), documentation `Section` and `MENTIONS` edges (evidence for
-Tier 2's upper layers; read by `codebase_extract` since #1085, with `ADR` nodes), and the infrastructure pass (`Resource`, `Image`, `Chart`). On CBM 0.12.1
+the agent's upper layers; read by `codebase_extract` since #1085, with `ADR` nodes), and the infrastructure pass (`Resource`, `Image`, `Chart`). On CBM 0.12.1
 the fastapi and petclinic corpora already produce `Resource`, `Image`, `DEPLOYS` and `INFRA_MAPS`,
 so what it still needs is gold labels for those nodes, not a new corpus.
 
@@ -281,7 +304,7 @@ they are optional evidence. `codebase_extract` with `clusters: true` starts `sys
 building cards (CBM answers `pending` first and computes it in the background), polls for it
 afterwards for at most 20 s and never past the run's budget, and goes on without it when it is still
 pending or unavailable. A card in a cross-file component candidate carries it (`cluster`), the
-largest candidates come back as component proposals for the agent (Tier 2) to name or dismiss, and
+largest candidates come back as component proposals for the agent to name or dismiss, and
 no Tier-0 decision changes (`cli/src/analyzers/cards/clusters.ts`).
 
 ## Build order
@@ -294,5 +317,5 @@ no Tier-0 decision changes (`cli/src/analyzers/cards/clusters.ts`).
    [TIER1_DESIGN.md](TIER1_DESIGN.md).
 4. Done (2026-11-09). Changeset staging and the mapped edges: the `codebase_extract` MCP tool
    (docs/CHANGE_MODELING.md, "What `codebase_extract` stages"), with Tier 1 left as a seam.
-5. Tier 2 (escalation, naming, upper layers) and the `/dr-map` switch.
-6. Cache and drift comparison for `dr farm sync` and `dr verify`.
+5. Done (2026-12-03, #1600). The agent as interpreter (naming, the upper layers; no escalation band) and the `/dr-map` switch.
+6. Done (2026-12-03, #1601). The suggestion snapshot and drift comparison for `dr farm sync`, `codebase_verify` and `dr analyzer classify`; Tier 1's cache was already built.

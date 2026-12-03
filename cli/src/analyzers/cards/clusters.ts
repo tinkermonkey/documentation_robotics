@@ -15,7 +15,7 @@
  *
  * Neither decides anything. A card gets the cross-file component it is in (a single-file component
  * says no more than the card's file does), and multi-file interaction communities are offered as
- * component proposals for the agent (Tier 2) to name or dismiss. Tier-0 decisions are never changed.
+ * component proposals for the agent to name or dismiss. Tier-0 decisions are never changed.
  * Measured on the three eval corpora (docs/EXTRACTION_STRATEGY.md, "Architecture clusters"), the
  * evidence did not improve component typing, so extraction asks for it only when the caller does.
  */

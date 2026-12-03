@@ -34,15 +34,15 @@ dr analyzer index         # Wait for indexing
 ### 1️⃣ Extract: `/dr-map <path>`
 
 ```bash
-/dr-map ./src --tech "Python FastAPI"
+/dr-map ./src
 ```
 
-**What it does:** Analyzes your codebase and extracts an architecture model.
+**What it does:** Reads your codebase into cards with evidence and suggestions; the agent decides each one and stages the model in a changeset for you to review.
 
 **Options:**
 
 - `--layers <layers>` — Specific layers (e.g., `api,application,data-model`)
-- `--tech <stack>` — Technology hints (helps with detection)
+- `--since <ref>` — Only what changed since a git ref
 
 **Output:** Model elements across all relevant layers with source provenance.
 
@@ -89,7 +89,7 @@ dr validate --strict
 ### Path A: New Project (Empty Model)
 
 ```
-Initialize → Discover Analyzer → Index → Extract (Recipe Mode) → Verify → Done
+Initialize → Discover Analyzer → Index → Map → Verify → Done
 ```
 
 **Time:** ~15-20 minutes
@@ -119,7 +119,7 @@ Extract Specific Layers → Verify → Reconcile → Done
 | **Initialize** | `dr init <name>`       | 30s  | Creates empty model                                                                                                  |
 | **Discover**   | `dr analyzer discover` | 2m   | Detects and selects the installed analyzer (install it first: `npm install -g codebase-memory-mcp`, 0.12.1 or later) |
 | **Index**      | `dr analyzer index`    | 1-2m | Scans codebase & builds graph                                                                                        |
-| **Extract**    | `/dr-map <path>`       | 2-5m | Generates model from code                                                                                            |
+| **Extract**    | `/dr-map <path>`       | 2-5m | Maps code into the model                                                                                             |
 | **Verify**     | `/dr-verify`           | 1-2m | Cross-checks against code                                                                                            |
 | **Reconcile**  | Interactive prompts    | 2-5m | Fix gaps and drift                                                                                                   |
 | **Validate**   | `dr validate --strict` | 30s  | Final integrity check                                                                                                |
@@ -173,18 +173,18 @@ dr analyzer index         # (if not already indexed)
 dr init my-project
 dr analyzer discover
 dr analyzer index
-/dr-map ./src            # Choose Recipe Mode when prompted
+/dr-map ./src
 /dr-verify               # Answer prompts interactively
 ```
 
-**Pro tip:** Recipe Mode walks you through all 13 layers with checkpoints. Most thorough approach.
+**Pro tip:** A first map asks you only about the cards the agent cannot place; the rest is decided in bulk and reported.
 
 ---
 
 ## Key Concepts in 30 Seconds
 
 - **Source Provenance:** Every extracted element includes `source_file`, `source_symbol`, `source_provenance` — the link back to code
-- **Pre-Briefs:** Analyzer provides summaries of endpoints, services, datastores that `/dr-map` reads as evidence (and suggestions) when it extracts
+- **Cards:** `/dr-map` reads the analyzer's graph into cards with evidence and suggestions, which the agent interprets
 - **Three Buckets:** Verification lists **matched** (pairings to check), **graph-only** (possible gaps) and **model-only** (possible drift): leads the agent reads the code to judge
 - **Interactive Reconciliation:** `/dr-verify` walks you through each lead, one by one, and you add or remove only what the code confirms
 - **Dual-Root Architecture:** Your model (metadata) and codebase (source code) can be in different directories. Configure via `codebase_path` in `manifest.yaml` if needed (relative to the directory that contains `documentation-robotics/`).
@@ -275,8 +275,8 @@ Ready for export/sharing
 
 ## Pro Tips
 
-1. **Start with Recipe Mode** if extracting everything — ensures proper layer order
-2. **Use `--tech` flag** when extracting — helps detector recognize your stack
+1. **Map in one pass** — the agent decides every card, then infers the upper layers from what it accepted
+2. **Review the changeset in the viewer** before landing it
 3. **Always run `/dr-verify`** after `/dr-map` — catches gaps and drift immediately
 4. **Use Interactive Prompts** — `/dr-verify` offers pre-populated `dr add` commands
 5. **Commit `source_provenance`** — Makes `/dr-sync` work later when code changes

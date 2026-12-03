@@ -29,6 +29,7 @@ import { Model } from "../core/model.js";
 import { ComposedReferenceValidator } from "../validators/composed-reference-validator.js";
 import { ValidationFormatter } from "../validators/validation-formatter.js";
 import { FarmSyncEngine } from "../core/farm-sync-engine.js";
+import type { SuggestionDriftResult } from "../analyzers/suggestion-drift.js";
 import { FarmSyncState, FarmSyncStateNotFoundError } from "../core/farm-sync-state.js";
 
 interface FarmSyncResultEntry {
@@ -48,6 +49,8 @@ interface FarmSyncResultEntry {
   /** Set when the farm git repository could not be checked; changes were saved but not committed */
   git_warning?: string;
   message?: string;
+  /** What the cascade suggested then and now, or why that wasn't checked: leads for the agent, never staged */
+  suggestion_drift?: SuggestionDriftResult;
 }
 
 interface ProjectStatus {
@@ -1608,6 +1611,7 @@ export async function farmSyncCommand(options: {
             ambiguities: result.ambiguities.length,
             commits_before: result.commitsBefore,
             commits_after: result.commitsAfter,
+            ...(result.suggestionDrift ? { suggestion_drift: result.suggestionDrift } : {}),
           };
 
           // Auto-commit if requested and changes were staged
@@ -1703,6 +1707,16 @@ export async function farmSyncCommand(options: {
             }
             for (const note of result.notes) {
               console.log(`    ${note}`);
+            }
+            const sd = result.suggestionDrift;
+            if (sd?.state === "compared") {
+              const c = sd.drift.counts;
+              handleInfo(
+                `  Suggestions: ${c.suggestionChanged} moved, ${c.added} new, ${c.removed} gone since the last full classify run (leads for the agent to read; --format json lists them)`
+              );
+              for (const b of sd.drift.basis) console.log(`    basis: ${b}`);
+            } else if (sd) {
+              handleInfo(`  Suggestions: not checked. ${sd.reason}`);
             }
           }
         } catch (error) {

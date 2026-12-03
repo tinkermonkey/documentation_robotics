@@ -53314,3 +53314,257 @@ testing.testcasesketch.api-check-elements-that-are-not-operations-1556-lists-a-p
     created_at: 2026-12-03T16:09:49.383Z
     updated_at: 2026-12-03T16:09:49.383Z
     version: 1
+testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets:
+  id: 09edd338-d61e-4725-b782-9349039cdef3
+  path: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm node mapping evidence_fields > names only properties CBM sets
+  description: Each label's evidence_fields must be inside the properties CBM 0.12.1 sets, from the recorded get_graph_schema vocabulary.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-mapping-properties.test.ts
+        symbol: cbm node mapping evidence_fields > names only properties CBM sets
+  metadata:
+    created_at: 2026-12-03T16:43:03.737Z
+    updated_at: 2026-12-03T16:43:03.737Z
+    version: 1
+testing.testcasesketch.a-label-the-node-mapping-hints-at-gets-cards-builds-channel-cards-so-emits-has-an-event-to-point-at:
+  id: 9368a217-cb02-4764-967b-363b8fd46e48
+  path: testing.testcasesketch.a-label-the-node-mapping-hints-at-gets-cards-builds-channel-cards-so-emits-has-an-event-to-point-at
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a label the node mapping hints at gets cards > builds Channel cards, so EMITS has an event to point at
+  description: Channel is a card label and has a node mapping hint.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-mapping-properties.test.ts
+        symbol: a label the node mapping hints at gets cards > builds Channel cards, so EMITS has an event to point at
+  metadata:
+    created_at: 2026-12-03T16:43:03.738Z
+    updated_at: 2026-12-03T16:43:03.738Z
+    version: 1
+testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86:
+  id: 8e488e9a-05e1-491f-99ca-52fbafebb4de
+  path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact answers hold to their stated size (#1587) > changeset_unstage's list form lists UNSTAGE_LINES lines in all, not per item
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/compact-reads.test.ts
+        symbol: compact answers hold to their stated size (#1587) > changeset_unstage's list form lists UNSTAGE_LINES lines in all, not per item
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84:
+  id: a8d4403c-cd95-4625-8646-3352071b0bde
+  path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact answers hold to their stated size (#1587) > changeset_show lists the ids of the adds from a source file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/compact-reads.test.ts
+        symbol: compact answers hold to their stated size (#1587) > changeset_show lists the ids of the adds from a source file
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8:
+  id: 553986cd-27ec-4a22-b676-b7b40d2b9af5
+  path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact answers hold to their stated size (#1587) > codebase_verify's layers entry for the API layer points at the top-level buckets
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/compact-reads.test.ts
+        symbol: compact answers hold to their stated size (#1587) > codebase_verify's layers entry for the API layer points at the top-level buckets
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90:
+  id: ddbb58c0-7fb0-4706-91f2-ae1389b10d34
+  path: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > lists a peer-pattern gap in the gaps section without the clause every one repeats (#1587)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-sections.test.ts
+        symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > lists a peer-pattern gap in the gaps section without the clause every one repeats (#1587)"
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total:
+  id: cb364c11-65e6-42f6-9613-484597b9d923
+  path: testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > runs a cypher query and returns every row of a short result with its true total
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > runs a cypher query and returns every row of a short result with its true total
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list:
+  id: 4b589bd4-7eb3-4fb4-a0d3-e210f2ba54c0
+  path: testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > pages a long result: true total, next offset, and the pages together are the whole list"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > pages a long result: true total, next offset, and the pages together are the whole list"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly:
+  id: 25121e5c-fa7c-46d2-9cd2-172a3a8c18d3
+  path: testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > view: schema lists labels and edge types with counts, labels read plainly"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > view: schema lists labels and edge types with counts, labels read plainly"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone:
+  id: 5ba39957-7e51-406b-8134-d0aa2352e1b1
+  path: testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > view: components pages the analyzer's component candidates and asks the aspect alone"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > view: components pages the analyzer's component candidates and asks the aspect alone"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects:
+  id: 39e91fbe-a833-4505-9d44-daa33e66404f
+  path: testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > view: clusters returns the communities as objects"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > view: clusters returns the communities as objects"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view:
+  id: 634be9f1-63b8-4f80-a7ef-aa1d23dae04d
+  path: testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > refuses both or neither of cypher and view
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > refuses both or neither of cypher and view
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query:
+  id: 2ebdb6af-fe6a-4e0c-a5d1-249de65e8553
+  path: testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > says to index when there is no index, and doesn't query
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > says to index when there is no index, and doesn't query
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view:
+  id: 0b7a1f11-91b2-4f93-b356-d1aa1c794ef7
+  path: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > says what failed, and what to ask instead, when the analyzer can't answer a view
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > says what failed, and what to ask instead, when the analyzer can't answer a view
+  metadata:
+    created_at: 2026-12-03T17:34:24.470Z
+    updated_at: 2026-12-03T17:34:24.470Z
+    version: 1

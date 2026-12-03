@@ -1,0 +1,20 @@
+id: changeset-1796317184207-q5wu91xqo
+name: dr-map-on-the-cascade
+description: |-
+  `/dr-map` drives the extraction cascade with the agent as interpreter (#1600): it no longer collects analyzer pre-briefs for a separate extraction agent.
+
+  **In scope:** `product.feature.agent-driven-extraction` is no longer deprecated; it is the `/dr-map` command on `codebase_extract`.
+
+  **Done when:** the feature describes the current command and its status is active.
+created: 2026-12-03T16:59:44.253Z
+modified: 2026-12-03T17:00:08.521Z
+status: committed
+baseSnapshot: v2:sha256:fede3da8b7d1cfefe5be2f0bdb1a642a8a3b25b7a24270e405f671e154b2ec1f
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 0
+  modifications: 1
+  deletions: 0
+lastSequence: 0

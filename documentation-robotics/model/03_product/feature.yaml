@@ -365,11 +365,11 @@ product.feature.agent-driven-extraction:
   type: feature
   layer_id: product
   name: Agent-driven extraction
-  description: "Deprecated by extraction to a changeset: /dr-map and the dr-extractor agent read code and run the dr CLI through Bash."
+  description: "/dr-map: maps a codebase into the model by driving the extraction cascade (codebase_index, codebase_extract) through the dr MCP server. The cascade suggests; the calling agent interprets every card, names the elements, infers the upper layers and lists what the tools could not confirm. Stages an as-built changeset, never the base model."
   attributes:
     priority: medium
-    status: deprecated
-    documentation: Deprecated by extraction to a changeset, which stages its output for review instead of writing the model.
+    status: delivered
+    documentation: "The /dr-map command drives the cascade: cards with evidence and suggestions, decided by the agent (founding rule, #1492), staged in a changeset for review."
   source_reference:
     provenance: manual
     locations:
@@ -489,7 +489,7 @@ product.feature.extraction-to-a-changeset:
   attributes:
     priority: high
     status: delivered
-    documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others. intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
+    documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others, and lists the non-source files the range changed (contentChanges) and the folders code names as files it uses (storeCandidates) for the agent to check, never as drift (see Store candidates). intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
   source_reference:
     provenance: manual
     locations:
@@ -870,4 +870,60 @@ product.feature.spec-mappings:
   metadata:
     created_at: 2026-12-03T15:15:22.805Z
     updated_at: 2026-12-03T15:15:22.805Z
+    version: 1
+product.feature.suggestion-drift:
+  id: 9ef080ec-b998-4863-befe-7c78ea4a66c4
+  path: product.feature.suggestion-drift
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Suggestion drift
+  description: What the cascade suggested for each symbol is recorded by a full dr analyzer classify run; dr farm sync, codebase_verify and dr analyzer classify compare the two newest records and list the symbols whose suggestion moved, as leads for the agent to read. Nothing is staged or accepted from it, and without two records it says not_checked, never no drift.
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: Tier 1's answers are cached by rendered state, so a rerun asks only about changed cards; the snapshot compares suggestions across runs (CASCADE_DESIGN.md section 7).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+  metadata:
+    created_at: 2026-12-03T17:14:03.142Z
+    updated_at: 2026-12-03T17:14:03.142Z
+    version: 1
+product.feature.store-candidates:
+  id: 762ec027-91a0-4a23-a0c5-14368a65a729
+  path: product.feature.store-candidates
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Store candidates
+  description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; and the folders of checked-in files that source code names by path as storeCandidates, each with what the folder holds, the code that reads, writes or only names it, what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
+  attributes:
+    priority: medium
+    status: delivered
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1
+product.feature.code-graph-query:
+  id: b719f321-8583-4866-be5b-ede159c93839
+  path: product.feature.code-graph-query
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Code graph query
+  description: "MCP: codebase_query. The agent asks the code graph only through the dr MCP server, never the analyzer's own server (the analyzer behind it is meant to be replaceable). cypher: a read-only graph query (routes, ADRs, file-to-file imports, callers, counts); view: schema lists the labels and edge types with counts; view: components and view: clusters give the analyzer's component candidates and call-graph communities. Rows are paged with the true total and the next offset; what the graph shows is evidence to check against the code (#1343)."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: codebase_query needs a fresh index like codebase_verify and says to call codebase_index when it has none. The dr server instructions, the dr_codebase_memory skill and the assess-eval runbook point agents to it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-query.ts
+        symbol: codebaseQueryTool
+  metadata:
+    created_at: 2026-12-03T17:32:01.103Z
+    updated_at: 2026-12-03T17:32:01.103Z
     version: 1

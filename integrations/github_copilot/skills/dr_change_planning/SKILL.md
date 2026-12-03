@@ -338,6 +338,18 @@ say what you checked, what you added or corrected, and what you couldn't settle.
 or confirm is listed for you to check: it is never counted as missing or as drift, and never accepted away.
 Landing the as-built changeset is the human's call, after you have read the diff against it.
 
+## A change that only edits content
+
+A change that edits no code (a fixture, a sample project, data files) still has a plan. Run
+`codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder, with the code and
+tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
+with a suggested FILE_STORE `database` and a `collection` per kind of file. These are evidence, not drift,
+and nothing is staged: read the code that names the folder, then `model_add` the database and collections
+you agree with and link the tests and scripts that access them, so `changeset_impact` shows what the change
+touches and a later content change starts from the model. When the folder is not worth modelling, the plan
+is the changeset's intent plus an annotation (`annotation_create`) on each test or script it affects, saying
+the change is content-only; landing it records that.
+
 ## Tolerance
 
 Tools report odd input and carry on instead of failing. Read the report each time:

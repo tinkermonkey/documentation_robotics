@@ -1,0 +1,209 @@
+/**
+ * codebase_query — ask the code graph a question, through DR (#1343).
+ *
+ * The agent reaches the code graph only through the dr MCP server: the analyzer behind it
+ * (codebase-memory-mcp today) is not registered for the agent, because the role it plays is meant
+ * to be generic and replaceable. This tool queries the project's own index on the agent's behalf,
+ * with the analyzer's project name resolved, and answers as paged JSON rows.
+ *
+ * One tool, three ways to ask:
+ * - `cypher`: a read-only graph query (routes, ADRs, file-to-file imports, callers, anything the
+ *   graph holds). Rows come back as arrays under `columns`.
+ * - `view: "schema"`: what the graph holds (node labels and edge types with their counts), so a
+ *   query can be written without guessing.
+ * - `view: "components"` / `"clusters"`: how the analyzer groups the code (component candidates
+ *   and call-graph communities), the architecture the review questions ask about.
+ *
+ * Lists are pages, never cut-offs: `page.total` is the true length, `page.nextOffset` the next
+ * call. What the graph says is evidence for the agent to read against the code, never a verdict.
+ * Read-only; it needs a usable index (the same rule as codebase_verify) and says so when it has none.
+ */
+
+import { z } from "zod";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { pageOf, type ListPage } from "../../core/list-page.js";
+import { ArchitectureRequest, LOUVAIN_ASPECT, SYSTEM_STRUCTURE_ASPECT } from "../../analyzers/cards/clusters.js";
+import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { analyzerNotFoundError, canonicalRoots, defaultCodebaseToolDeps, requireFreshIndex, type CodebaseToolDeps } from "./codebase-shared.js";
+
+/** Entries returned by default. A page size, never a cut-off: `page` gives the true total and the next offset. */
+export const QUERY_PAGE_SIZE = 200;
+/** How long an architecture view waits for the analyzer to compute it (ms). */
+export const ARCHITECTURE_WAIT_MS = 40_000;
+
+const VIEWS = ["schema", "components", "clusters"] as const;
+
+const LABELS_QUERY = "MATCH (n) RETURN labels(n) AS label, count(*) AS n";
+const EDGES_QUERY = "MATCH ()-[r]->() RETURN type(r) AS edge, count(*) AS n";
+
+const inputSchema = {
+  cypher: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "A read-only graph query, for example `MATCH (r:Route) RETURN r.name AS route, r.qualified_name AS qn`. Give every returned " +
+        "value an `AS` alias (some words, such as from and to, are reserved). Without LIMIT every row comes back, as pages. Not with view."
+    ),
+  view: z
+    .enum(VIEWS)
+    .optional()
+    .describe(
+      "schema: the node labels and edge types the graph holds, with counts. components: the analyzer's component candidates " +
+        "(declared modules and communities of files that call and use each other). clusters: communities over the call graph, with " +
+        "member counts and top symbols. Not with cypher."
+    ),
+  limit: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(`The most rows (or components, clusters) to return (default ${QUERY_PAGE_SIZE}; any size is accepted). A page size, not a cut-off: page.total is the true length.`),
+  offset: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe("Skip this many: repeat the call with the same arguments and the result's page.nextOffset for the next page."),
+  rootPath: rootPathSchema,
+};
+
+export type CodebaseQueryArgs = z.infer<z.ZodObject<typeof inputSchema>>;
+
+const EVIDENCE =
+  "What the graph holds is evidence, not a verdict: read the code behind a row before you model from it, and treat what the graph " +
+  "doesn't show as unchecked, not absent.";
+
+function moreSentence(page: ListPage): string | undefined {
+  if (page.nextOffset === undefined) return undefined;
+  return (
+    `Showing ${page.returned} of ${page.total} from ${page.offset}. For the next page call codebase_query again with the same arguments and offset: ${page.nextOffset}` +
+    "; limit takes any size, for more at once."
+  );
+}
+
+type QueryResult = { columns: string[]; rows: unknown[][] };
+
+function asQueryResult(raw: unknown): QueryResult {
+  const r = raw as { columns?: unknown; rows?: unknown } | null;
+  if (!r || !Array.isArray(r.columns) || !Array.isArray(r.rows)) {
+    throw new CLIError("The analyzer's query returned no columns and rows", ErrorCategory.SYSTEM);
+  }
+  return { columns: r.columns as string[], rows: r.rows as unknown[][] };
+}
+
+/** `["Route"]` as CBM writes a labels cell, read as `Route` (other cells are left as they are). */
+function plainLabel(cell: unknown): unknown {
+  if (typeof cell !== "string" || !cell.startsWith("[")) return cell;
+  try {
+    const parsed = JSON.parse(cell) as unknown;
+    return Array.isArray(parsed) ? parsed.join(", ") : cell;
+  } catch {
+    return cell;
+  }
+}
+
+export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+  return async function codebaseQueryHandler(args: CodebaseQueryArgs): Promise<CallToolResult> {
+    return runTool(async () => {
+      if ((args.cypher === undefined) === (args.view === undefined)) {
+        throw new CLIError("Give exactly one of cypher or view", ErrorCategory.USER, [
+          "cypher: a read-only graph query, e.g. MATCH (r:Route) RETURN r.name AS route",
+          `view: ${VIEWS.join(", ")}`,
+        ]);
+      }
+      const model = await loadModel(args.rootPath);
+      const { projectRoot, codebaseRoot } = await canonicalRoots(model);
+      const { analyzer, index } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_query", { uncommittedEdits: true });
+      const backend = await deps.getAnalyzer(analyzer);
+      if (!backend) throw analyzerNotFoundError(analyzer);
+      const warning =
+        index.state === "fresh-with-uncommitted-edits"
+          ? `This answer may miss uncommitted edits: ${index.reason}. Call codebase_index with wait: 30 to re-index them.`
+          : undefined;
+      const paging = { limit: args.limit, offset: args.offset };
+
+      if (args.cypher !== undefined) {
+        const { columns, rows } = asQueryResult(await backend.query(projectRoot, args.cypher, { codebaseRoot }));
+        const { items, page } = pageOf(rows, paging, QUERY_PAGE_SIZE);
+        const more = moreSentence(page);
+        return jsonResult({ analyzer, query: args.cypher, columns, rows: items, page, ...(more ? { more } : {}), ...(warning ? { warning } : {}), evidence: EVIDENCE }, { compact: true });
+      }
+
+      if (args.view === "schema") {
+        const labels = asQueryResult(await backend.query(projectRoot, LABELS_QUERY, { codebaseRoot }));
+        const edges = asQueryResult(await backend.query(projectRoot, EDGES_QUERY, { codebaseRoot }));
+        const byCount = (a: unknown[], b: unknown[]) => Number(b[1]) - Number(a[1]);
+        const nodeLabels = labels.rows.map((r) => [plainLabel(r[0]), r[1]]).sort(byCount);
+        const edgeTypes = [...edges.rows].sort(byCount);
+        return jsonResult(
+          {
+            analyzer,
+            view: "schema",
+            node_labels: { columns: ["label", "count"], rows: nodeLabels, total: nodeLabels.length },
+            edge_types: { columns: ["edge", "count"], rows: edgeTypes, total: edgeTypes.length },
+            next: "Query a label with cypher, for example MATCH (n:Route) RETURN n.name AS name, n.file_path AS file. Node properties include name, qualified_name and file_path.",
+            ...(warning ? { warning } : {}),
+            evidence: EVIDENCE,
+          },
+          { compact: true }
+        );
+      }
+
+      // components / clusters: the analyzer's own groupings, computed in the background.
+      const aspect = args.view === "components" ? SYSTEM_STRUCTURE_ASPECT : LOUVAIN_ASPECT;
+      if (!backend.withCodeGraph) throw new CLIError(`The ${analyzer} analyzer has no architecture view`, ErrorCategory.USER);
+      const outcome = await backend.withCodeGraph(
+        projectRoot,
+        async (graph) => {
+          if (!graph.architecture) throw new CLIError(`The ${analyzer} analyzer has no architecture view`, ErrorCategory.USER);
+          return new ArchitectureRequest((a) => graph.architecture!(a), aspect, { maxWaitMs: ARCHITECTURE_WAIT_MS }).result();
+        },
+        { codebaseRoot }
+      );
+      if (outcome.status !== "ready") {
+        throw new CLIError(
+          outcome.status === "pending" ? `The analyzer is still computing ${args.view}: ${outcome.reason}` : `The analyzer can't answer ${args.view}: ${outcome.reason}`,
+          ErrorCategory.USER,
+          outcome.status === "pending"
+            ? ["Call codebase_query again with the same arguments in a minute: the analyzer keeps computing."]
+            : [
+                "The analyzer's answer for this view may be too large for a big codebase: ask view: clusters, or cypher over Folder, Package and IMPORTS (for example MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst), instead.",
+              ]
+        );
+      }
+      const result = outcome.result as Record<string, unknown>;
+      let entries: unknown[];
+      let shape: Record<string, unknown> = {};
+      if (args.view === "components") {
+        entries = Array.isArray(result.components) ? result.components : [];
+        if (result.totals) shape = { analyzer_totals: result.totals };
+      } else {
+        const table = (result.clusters ?? {}) as { cols?: unknown; rows?: unknown };
+        const cols = Array.isArray(table.cols) ? (table.cols as unknown[]).map(String) : [];
+        const rows = Array.isArray(table.rows) ? (table.rows as unknown[][]) : [];
+        entries = rows.map((row) => Object.fromEntries(cols.map((c, i) => [c, row[i]])));
+      }
+      const { items, page } = pageOf(entries, paging, QUERY_PAGE_SIZE);
+      const more = moreSentence(page);
+      return jsonResult({ analyzer, view: args.view, [args.view!]: items, page, ...shape, ...(more ? { more } : {}), ...(warning ? { warning } : {}), evidence: EVIDENCE }, { compact: true });
+    });
+  };
+}
+
+export const codebaseQueryHandler = createCodebaseQueryHandler();
+
+export const codebaseQueryTool: McpToolDefinition<typeof inputSchema> = {
+  name: "codebase_query",
+  description:
+    "Ask the code graph a question, through DR (the code graph is reached only here, never through the analyzer's own server). " +
+    "cypher: a read-only graph query returning rows (routes: MATCH (r:Route) RETURN r.name AS route, r.qualified_name AS qn; ADRs: MATCH (a:ADR) RETURN a.name AS name, a.file_path AS file; " +
+    "files that import files: MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst; counts: MATCH (r:Route) RETURN count(*) AS n; " +
+    "callers: MATCH (a)-[:CALLS]->(b) WHERE b.name = 'x' RETURN a.qualified_name AS caller, a.file_path AS file). " +
+    "view: schema (the labels and edge types the graph holds, with counts: start here when unsure what to ask), components (component candidates) or clusters (call-graph communities). " +
+    "Needs a fresh index (codebase_index). Lists are pages with the true total (page.total) and the next offset, never cut off. " +
+    "What the graph shows is evidence to check against the code, not a verdict; read-only.",
+  inputSchema,
+  handler: codebaseQueryHandler,
+};

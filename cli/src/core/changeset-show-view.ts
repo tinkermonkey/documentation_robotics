@@ -15,7 +15,15 @@ import { elementFilter, unknownFilterNote } from "./element-filter.js";
 import { nextPageHint, pageOf } from "./paging.js";
 
 /** Changes listed per page by default, per detail: about 20 KB of lines, objects or snapshots. */
-export const SHOW_LIMITS = { compact: 200, summary: 100, full: 25 } as const;
+export const SHOW_LIMITS = { compact: 200, summary: 100, full: 25, ids: 500 } as const;
+
+/** The files an element change's snapshot is sourced to (its source reference's locations). */
+function sourceFilesOf(change: Change | StagedChange): string[] {
+  const snapshot = (change.after ?? change.before) as Record<string, unknown> | undefined;
+  const ref = (snapshot?.source_reference ?? snapshot?.sourceReference) as { locations?: Array<{ file?: unknown }> } | undefined;
+  const files = (ref?.locations ?? []).map((l) => l.file).filter((f): f is string => typeof f === "string");
+  return files;
+}
 
 /** Changes per operation, for each layer that has any, in the order layers first appear. */
 function countsByLayer(entries: ChangeSummaryEntry[]): Record<string, Record<string, number>> {
@@ -32,7 +40,8 @@ function countsByLayer(entries: ChangeSummaryEntry[]): Record<string, Record<str
  * call's arguments (the changeset, rootPath) are named again in the next-page hint.
  */
 export interface ChangesetShowViewArgs {
-  detail?: "compact" | "summary" | "full";
+  detail?: "compact" | "summary" | "full" | "ids";
+  sourceFile?: string;
   layers?: string[];
   types?: string[];
   operations?: string[];
@@ -86,14 +95,25 @@ export async function changesetShowView(
     const type = entry.elementType ?? entry.elementId?.split(".")[1] ?? "";
     return filter.keepsLayerType(entry.layer, type);
   });
-  const narrowed = filter.active || !!operations;
+  // sourceFile: only element changes whose snapshot is sourced to a file that is this path or under it.
+  const sourceFile = args.sourceFile?.replace(/\/+$/, "");
+  const inSourceFile = (change: Change | StagedChange) =>
+    sourceFilesOf(change).some((f) => f === sourceFile || f.startsWith(`${sourceFile}/`));
+  const bySource = sourceFile ? kept.filter((r) => inSourceFile(r.change)) : kept;
+  const narrowed = filter.active || !!operations || !!sourceFile;
 
-  const { items, page } = pageOf(kept, { limit: args.limit, offset: args.offset }, SHOW_LIMITS[detail]);
+  const { items, page } = pageOf(bySource, { limit: args.limit, offset: args.offset }, SHOW_LIMITS[detail]);
   const notes: string[] = [];
   const unknown = unknownFilterNote(filter);
   if (unknown) notes.push(unknown);
   const next = nextPageHint("changeset_show", narrowed ? "matching changes" : "changes", page, { ...args });
   if (next) notes.push(next);
+  if (detail === "ids") {
+    notes.push(
+      "ids lists the element ids the matching changes name (a relationship change names its source and target " +
+        "instead, as source--predicate-->target), nothing else; detail: compact, summary or full gives each change."
+    );
+  }
   if (detail === "compact") {
     notes.push(
       'One line per change. detail: "summary" gives each as an object, detail: "full" with its before and after ' +
@@ -113,7 +133,7 @@ export async function changesetShowView(
     totals,
     byLayer,
     ...(narrowed
-      ? { filter: { ...filter.applied, ...(operations ? { operations: [...operations] } : {}) }, matched: kept.length }
+      ? { filter: { ...filter.applied, ...(operations ? { operations: [...operations] } : {}), ...(sourceFile ? { sourceFile } : {}) }, matched: bySource.length }
       : {}),
   };
   const tail = { page, ...(notes.length > 0 ? { more: notes.join(" ") } : {}) };
@@ -134,7 +154,10 @@ export async function changesetShowView(
     detail,
     ...reviewFields,
     ...counts,
-    changes: detail === "summary" ? items.map((r) => r.entry) : items.map((r) => changeLine(r.entry)),
+    changes:
+      detail === "ids"
+        ? items.map((r) => r.entry.elementId ?? `${r.entry.source}--${r.entry.predicate}-->${r.entry.target}`)
+        : detail === "summary" ? items.map((r) => r.entry) : items.map((r) => changeLine(r.entry)),
     ...tail,
   };
 }

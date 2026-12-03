@@ -196,6 +196,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
     ],
     start: [
       "Read status first, then each layer's not_checked: a layer that was not checked is not in step.",
+      "Read suggestionDrift: symbols whose suggestion moved between the last two full classify runs are leads, and not_checked says why it could not compare (it never means no drift). Read the code before you act on either.",
       "Take suggested_to_check and in_graph_only: read the code for each entry. Model it (model_add, or codebase_extract and decide), or record it as not an element, as your own decision.",
       "Take in_model_only: read the code at its source file. Is the element drifted, moved, renamed, or in code the analyzer cannot see? Fix the model only on what you read.",
       "Check what the analyzer cannot see or confirm (not_checked, not_indexed, tests_to_check) in the code yourself.",

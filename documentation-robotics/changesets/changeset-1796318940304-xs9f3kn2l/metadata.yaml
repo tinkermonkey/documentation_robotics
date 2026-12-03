@@ -1,0 +1,24 @@
+id: changeset-1796318940304-xs9f3kn2l
+name: content-only-changes-and-store-candidates
+description: |-
+  Make a content-only change visible to extraction and to /dr-plan (#1196): files a `since` range changed that no card reads are listed for the agent to check, and folders that code names by path are offered as store candidates with evidence and a suggested FILE_STORE database. Nothing is staged for the agent; no spec change.
+
+  **In scope**
+
+  - `product.feature.store-candidates` and the reader that realizes it (`application.applicationcomponent.store-candidate-reader`)
+  - the databases DR keeps as files, spelled `FILE_STORE` (`data-store.database.dr-user-state`, `checkout-dr-state`, `farm-root`)
+  - `product.feature.extraction-to-a-changeset` says extraction lists contentChanges and storeCandidates
+
+  **Done when** a change that only edits fixture files shows its folder and the tests that name it in the `since` result, and the model has the elements for the reader.
+created: 2026-12-03T17:29:00.360Z
+modified: 2026-12-03T17:31:39.414Z
+status: committed
+baseSnapshot: v2:sha256:9ecc3fb2c999e064d810eb612201b4a9c40ae629be8b830ebee51b6faa02fbc5
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 16
+  modifications: 4
+  deletions: 0
+lastSequence: 19
