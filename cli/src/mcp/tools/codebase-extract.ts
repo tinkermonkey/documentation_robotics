@@ -72,6 +72,8 @@ import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkK
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { codeChangesSince, inDirs, scopeChanges, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
+import { findContentFolders, groupContentChanges, type ContentChangeGroup, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
+import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
@@ -311,6 +313,8 @@ const RUN_LISTS = [
   "suggestedUpdates",
   "rules",
   "outsideLayers",
+  "storeCandidates",
+  "contentChanges",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
@@ -816,6 +820,18 @@ function page<T>(items: T[], pageNumber: number, pageSize: number) {
 function listCall(name: RunListName, nextOffset: number): string {
   return `Call codebase_extract with list: "${name}" and offset: ${nextOffset} for the rest (nothing is extracted or staged).`;
 }
+
+/** What a run says about the non-source files a range changed (#1196). */
+const CONTENT_CHANGES_NOTE =
+  "Files this range changed that extraction reads no card from (fixtures, sample projects, data files), grouped by folder. They are not drift and nothing was staged for them: " +
+  "check them against the model. A folder that is a store candidate says which code names it (referencedBy) and how many of those are tests; a plan for a content-only change can " +
+  "model_update the folder's collection (or model_add it from storeCandidates) and let changeset_impact show what depends on it.";
+
+/** What a run says about store candidates: evidence and a suggestion, the agent decides (#1196, #1492). */
+const STORE_CANDIDATES_NOTE =
+  "Folders of checked-in files that source code names by path, with the code that names them (reads, writes or only names) and what the folder holds. Each carries a suggestion " +
+  "(a FILE_STORE database in the data-store layer, a collection per kind of file) and nothing was staged: you decide whether a folder is state the code uses as files, from the code. " +
+  "Read a few referencing files, then model_add the elements you agree with and link the code and tests that access them; skip a folder that is only named. What the reader could not see is in each candidate's check.";
 
 /**
  * A list of the response at its default length: its true total, the items shown, and, when it is
@@ -4693,6 +4709,27 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               }
             : {};
 
+        // Files the range changed that no card reads (fixtures, data files) and the folders code names
+        // as files it uses: listed for the agent to check, never drift and never staged (#1196).
+        let storeCandidates: StoreCandidate[] = [];
+        let contentChanges: ContentChangeGroup[] = [];
+        let storeReadError: string | undefined;
+        let storeUnreadable = 0;
+        let storeNotReached = 0;
+        if (!narrowing && !exactFiles && Date.now() < deadline) {
+          const sources = (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot);
+          storeReadError = sources.error;
+          if (!layers || layers.includes("data-store")) {
+            const found = findContentFolders(sources, rangeChanges?.changed, deadline);
+            storeCandidates = found.candidates;
+            storeUnreadable = found.unreadable.length;
+            storeNotReached = found.notReached;
+          }
+          if (rangeChanges && inCodeScope) {
+            const notRead = (f: string) => !inCodeScope!(f);
+            contentChanges = groupContentChanges([...rangeChanges.changed].filter(notRead), [...rangeChanges.deleted.keys()].filter(notRead), storeCandidates);
+          }
+        }
         // The run's lists in full, so one the response shortens is reachable with list: <name>.
         const updatedList = stagedUpdates.map((u) => ({ id: u.id, fields: Object.keys(u.fields) }));
         // What the code says that the model's elements don't yet: suggestions with their evidence, staged only for an agent decision (#1492).
@@ -4723,6 +4760,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         keepList("contradictedGaps", contradictedGaps);
         keepList("declaredSpecNotStaged", notInDeclaredSpec);
         keepList("retiredDecisions", plan.decisions?.retired ?? []);
+        keepList("storeCandidates", storeCandidates);
+        keepList("contentChanges", contentChanges);
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
           keepList(`ruleDecided:${r.rule.name}`, [
@@ -5091,7 +5130,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           await declareExtractionPurpose(manager, changeset, record);
           // Waiting cards this changeset now holds.
           if (pending?.changesetName === changeset.name) await rm(pendingPath, { force: true });
-        } else if (undecided.length || plan.candidateDeletes.length || suggestedLinks.length || plan.suggestedUpdates.length) {
+        } else if (undecided.length || plan.candidateDeletes.length || suggestedLinks.length || plan.suggestedUpdates.length || storeCandidates.length || contentChanges.length) {
           const record: StoredCards = {
             changesetId: "",
             changesetName: name,
@@ -5195,7 +5234,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
               `to stage any, first call changeset_create with name: "${name}".`
             : undefined;
-        const message = baseMessage && !hasWork ? `${baseMessage}${outsideNote}` : baseMessage;
+        const contentNote = contentChanges.length
+          ? ` The range also changed ${contentChanges.reduce((n, g) => n + g.changed + g.deleted, 0)} file(s) extraction reads no card from, in ${contentChanges.length} folder(s) (contentChanges): ` +
+            "not drift, listed for you to check; a plan for them starts from storeCandidates or the model's elements for those folders."
+          : "";
+        const message = baseMessage ? `${baseMessage}${!hasWork ? outsideNote : ""}${contentNote}` : baseMessage;
         const interpret = interpretBlock(
           undecided,
           // Every rule the agent kept, including one that decided nothing this run: it may no longer match the code.
@@ -5250,6 +5293,25 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   }
                 : {}),
             },
+            ...(contentChanges.length
+              ? {
+                  contentChanges: {
+                    ...capped(contentChanges, fit.listLimit, "contentChanges"),
+                    note: CONTENT_CHANGES_NOTE,
+                  },
+                }
+              : {}),
+            ...(storeCandidates.length || storeReadError
+              ? {
+                  storeCandidates: {
+                    ...capped(storeCandidates, fit.listLimit, "storeCandidates"),
+                    ...(storeUnreadable ? { sourceFilesNotRead: storeUnreadable } : {}),
+                    ...(storeNotReached ? { sourceFilesNotReached: `${storeNotReached} source file(s) were not read: the run's time budget ran out first, so this list may be missing folders. Call codebase_extract again.` } : {}),
+                    ...(storeReadError ? { error: `The codebase's files could not be listed (${storeReadError}), so no store candidates were looked for.` } : {}),
+                    note: STORE_CANDIDATES_NOTE,
+                  },
+                }
+              : {}),
             ...(detection?.method === "detect_changes"
               ? {
                   impacted: impactedRepeated
@@ -5596,6 +5658,9 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "no as-built element yet, with the cards that could be them. " +
     "With since, scope.changedSymbols says how changed symbols were found (the analyzer's detect_changes, or git's changed " +
     "lines, with why), and impacted lists existing elements whose code calls changed code: review hints, never staged. " +
+    "Extraction reads no card from files that are not code (fixtures, sample projects, data files): with since, the ones the range changed come back as contentChanges, grouped by folder, and folders that code names by path " +
+    "come back as storeCandidates, each with the code that names it, what the folder holds and a suggested FILE_STORE database. Both are evidence for you to check, never drift, and nothing is staged for them: " +
+    "decide from the code whether a folder is state the code uses as files, then model_add it and link the code and tests that access it. " +
     "Code that is not an element goes in reject (with a reason): a card, or a symbol or element it staged, which is then " +
     "unstaged; or files (a path or glob) for every undecided card in them, except what an element or the plan names, what except lists, and, " +
     "with decide in the call, what decide decided. keep: true writes a reject as a rule instead of this checkout's record (not for a files item that left out " +

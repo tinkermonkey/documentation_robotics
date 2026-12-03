@@ -437,6 +437,35 @@ describe("codebase_extract", () => {
     expect(changeset.changes.map((c) => c.elementId)).toEqual([SCHEMA]);
   });
 
+  it("lists changed non-source files and the folders code names, never as drift or staged (#1196)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = {
+      "integration/three-act/act1.layer.json": "{}",
+      "integration/three-act/act2.layer.json": "{}",
+      "tests/three-act.test.ts": 'readFileSync("integration/three-act/act1.layer.json")',
+    };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(["integration/three-act/act1.layer.json", "integration/three-act/act2.layer.json"]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.staged.adds).toBe(0);
+    expect(result.contentChanges.items).toEqual([
+      expect.objectContaining({ folder: "integration/three-act", changed: 2, deleted: 0, referencedBy: expect.objectContaining({ tests: 1 }) }),
+    ]);
+    expect(result.storeCandidates.items[0]).toMatchObject({
+      kind: "content-folder",
+      folder: "integration/three-act",
+      changedInRange: { files: 2 },
+      suggestion: { type: "database", attributes: { paradigm: "FILE_STORE" } },
+    });
+    expect(result.message).toContain("contentChanges");
+    expect(result.message).toContain("not drift");
+    // Read in full from the run's record.
+    const listed = ok(await createCodebaseExtractHandler(h.deps)({ list: "contentChanges", rootPath }));
+    expect(listed.total).toBe(1);
+    expect(result.changeset).toBeNull();
+  });
+
   it("stages the delete of an element whose file was deleted in the range, marked with its origin, and keeps weaker evidence as a hint (#1375)", async () => {
     await indexed();
     await addToBase({
