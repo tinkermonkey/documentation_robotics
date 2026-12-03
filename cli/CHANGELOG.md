@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Spec mappings are bundled (#1398):** `npm run build` copies the compiled mappings (`spec/dist/mappings/`, C4 first)
+  into `src/schemas/bundled/mappings/`, ready for the mapping engine.
+
 ## [0.11.0] - 2026-12-02
 
 This release moves extraction and verification onto the agent's own interpretation: verify returns evidence and an `interpret` block instead of a verdict, Tier 0 mappings are suggestions listed for the agent to check, and the planning guidance, server instructions and bundled viewer 0.18.0 say the same.

@@ -7,6 +7,13 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Added
+
+- **Spec mappings** (`spec/mappings/`, #1398): a format for reading the spec as another vocabulary
+  (`spec/schemas/base/spec-mapping.schema.json`), and the C4 mapping, ported from the viewer's rules with its
+  UI-component rules for the ux layer. `npm run build:spec` compiles mappings into `spec/dist/mappings/` and stops when
+  a rule names a node type, predicate, attribute or guard value the spec doesn't have. Nothing in the layers changes.
+
 ## [0.17.0] - 2026-12-01
 
 Context Studio proposals 4caa31c2, c735a1a9, 39e95bb6, 566cf720, 69d781f5, 4adb47b4, 6bf85a7b,

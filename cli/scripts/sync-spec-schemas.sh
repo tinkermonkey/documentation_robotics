@@ -44,6 +44,11 @@ if [ -d "$SPEC_DIST/analyzers" ]; then
   cp -r "$SPEC_DIST/analyzers" "$BUNDLED_DIR/"
 fi
 
+# Copy mappings directory if it exists
+if [ -d "$SPEC_DIST/mappings" ]; then
+  cp -r "$SPEC_DIST/mappings" "$BUNDLED_DIR/"
+fi
+
 bundled_count=$(find "$BUNDLED_DIR" -name '*.json' | wc -l | tr -d ' ')
 echo "Copied $bundled_count compiled spec files to bundled/"
 
