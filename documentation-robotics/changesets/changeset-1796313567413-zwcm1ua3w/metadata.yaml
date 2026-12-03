@@ -7,13 +7,14 @@ description: |-
 
   **Done when:** each element is tied to `cli/src/mapping/` and wired to the feature.
 created: 2026-12-03T15:59:27.474Z
-modified: 2026-12-03T15:59:27.475Z
-status: staged
+modified: 2026-12-03T16:00:22.713Z
+status: committed
 baseSnapshot: v2:sha256:9ef1a7089019afde80774bebfac98fe2b174d60a0eacf8086c82cf37fd5cc70d
 origin:
   kind: plan
 purpose: plan
 stats:
-  additions: 0
+  additions: 10
   modifications: 0
   deletions: 0
+lastSequence: 9

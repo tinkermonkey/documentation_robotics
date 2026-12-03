@@ -1,1 +1,171 @@
-[]
+- type: add
+  elementId: application.applicationservice.mapping-context-studio-exchange
+  layerName: application
+  after:
+    id: c63f79c5-3c2a-4f43-93d6-9229d3a612a5
+    path: application.applicationservice.mapping-context-studio-exchange
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Mapping Context Studio exchange
+    description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. What the bundle has no place for stays in the file; what could not be carried is listed.
+    attributes:
+      serviceType: synchronous
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/context-studio.ts
+          symbol: toBundleMapping
+    metadata:
+      created_at: 2026-12-03T16:00:09.032Z
+      updated_at: 2026-12-03T16:00:09.032Z
+      version: 1
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.mapping-to-bundle
+  layerName: application
+  after:
+    id: 0126fc56-62f7-4d3c-a0a2-d4456999f387
+    path: application.applicationfunction.mapping-to-bundle
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: Mapping to bundle
+    description: A mapping file as a bundle mappings entry in Context Studio's terms.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/context-studio.ts
+          symbol: toBundleMapping
+    metadata:
+      created_at: 2026-12-03T16:00:09.032Z
+      updated_at: 2026-12-03T16:00:09.032Z
+      version: 1
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.mapping-from-bundle
+  layerName: application
+  after:
+    id: b490eb2e-11a0-4e84-b4af-88b0e30ab5a6
+    path: application.applicationfunction.mapping-from-bundle
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: Mapping from bundle
+    description: A bundle mappings entry applied onto the existing mapping file, keeping structure, shapes and mapping curation.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/context-studio.ts
+          symbol: fromBundleMapping
+    metadata:
+      created_at: 2026-12-03T16:00:09.032Z
+      updated_at: 2026-12-03T16:00:09.032Z
+      version: 1
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationservice.mapping-coverage-audit
+  layerName: application
+  after:
+    id: 294d0bc5-ec2e-48ee-aeb3-33d6ade2fd7a
+    path: application.applicationservice.mapping-coverage-audit
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Mapping coverage audit
+    description: Reports the node types and predicates no rule names, the rules that fire on none of the given models, and the element rules an earlier rule shadows. Evidence for the maintainer, never a verdict.
+    attributes:
+      serviceType: synchronous
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/audit.ts
+          symbol: auditMapping
+    metadata:
+      created_at: 2026-12-03T16:00:09.032Z
+      updated_at: 2026-12-03T16:00:09.032Z
+      version: 1
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 3
+- type: add
+  elementId: application.applicationfunction.audit-mapping
+  layerName: application
+  after:
+    id: 325c2c37-bcd2-4281-9ded-0418b7c1d6da
+    path: application.applicationfunction.audit-mapping
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: Audit mapping
+    description: Computes the coverage audit of a mapping against the spec's names and the engine's fired counts.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/audit.ts
+          symbol: auditMapping
+    metadata:
+      created_at: 2026-12-03T16:00:09.032Z
+      updated_at: 2026-12-03T16:00:09.032Z
+      version: 1
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: application.applicationservice.mapping-context-studio-exchange::realizes::product.feature.spec-mappings
+  layerName: application
+  after:
+    source: application.applicationservice.mapping-context-studio-exchange
+    target: product.feature.spec-mappings
+    predicate: realizes
+    layer: application
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: application.applicationservice.mapping-coverage-audit::realizes::product.feature.spec-mappings
+  layerName: application
+  after:
+    source: application.applicationservice.mapping-coverage-audit
+    target: product.feature.spec-mappings
+    predicate: realizes
+    layer: application
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: application.applicationfunction.mapping-to-bundle::realizes::application.applicationservice.mapping-context-studio-exchange
+  layerName: application
+  after:
+    source: application.applicationfunction.mapping-to-bundle
+    target: application.applicationservice.mapping-context-studio-exchange
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: application.applicationfunction.mapping-from-bundle::realizes::application.applicationservice.mapping-context-studio-exchange
+  layerName: application
+  after:
+    source: application.applicationfunction.mapping-from-bundle
+    target: application.applicationservice.mapping-context-studio-exchange
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: application.applicationfunction.audit-mapping::realizes::application.applicationservice.mapping-coverage-audit
+  layerName: application
+  after:
+    source: application.applicationfunction.audit-mapping
+    target: application.applicationservice.mapping-coverage-audit
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T16:00:09.096Z
+  sequenceNumber: 9
