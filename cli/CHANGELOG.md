@@ -16,7 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   add (an element the changeset itself adds is re-staged under the new id). The id must keep the element's layer and type.
   Other elements' attributes that mention the old id are listed in the result, not rewritten. A name change that leaves the
   id behind now warns, with the `newId` that would match.
-
 - **Spec mapping engine (#1399):** `applyMapping(mapping, graph)` in `src/mapping/` reads a typed graph through a spec
   mapping and returns the mapped graph, deterministic to the byte, with what each element was made from, how often each
   rule fired and what no rule placed. Helpers build the graph from a DR model (with the active changeset projected) or a
