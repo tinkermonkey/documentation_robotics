@@ -799,6 +799,27 @@ describe("FarmSyncEngine", () => {
     expect(result2.commitsBefore.length).toBe(8); // Should be 8-char truncated
     expect(result2.commitsAfter).toBeDefined();
     expect(result2.commitsAfter.length).toBe(8); // Should be 8-char truncated
+    // No suggestion snapshots are recorded: the sync says it did not check, never "no drift" (#1601).
+    expect(result2.suggestionDrift?.state).toBe("not_checked");
+  });
+
+  it("reports what the cascade suggested then and now, from the model's two newest snapshots", async () => {
+    const { Model } = await import("../../src/core/model.js");
+    const { recordSnapshot, snapshotOf } = await import("../../src/analyzers/suggestion-drift.js");
+    const model = await Model.init(modelDir, { name: "test-model", version: "0.1.0", specVersion: "0.9.0", created: new Date().toISOString() });
+    const facts = { decorators: [], decorator_names: [], file_importers: 0, methods: 0, usage_files: 0 };
+    const symbol = (type: string) =>
+      ({ card_id: "c", label: "Class", name: "A", qualified_name: "A", file_path: "a.ts", start_line: 1, end_line: 2, tier0: { kind: "decide", layer: "application", type, rule: "r", confidence: "high" }, facts }) as never;
+    const base = { analyzer: "cbm", project: "p", card_version: 1, rules: 1 };
+    await recordSnapshot(model.rootPath, snapshotOf({ ...base, results: [symbol("applicationservice")] }, { id: "1" }));
+    await recordSnapshot(model.rootPath, snapshotOf({ ...base, results: [symbol("applicationcomponent")] }, { id: "2" }));
+
+    const engine = new FarmSyncEngine(farmDir, model);
+    const project = farmManifest.getProject("test-project")!;
+    const result = await engine.syncProject(project, { verbose: false });
+    const drift = result.suggestionDrift;
+    expect(drift?.state).toBe("compared");
+    if (drift?.state === "compared") expect(drift.drift.changed.map((c) => c.key)).toEqual(["Class:A"]);
   });
 
   it("should throw error when git fetch fails with auth error", async () => {

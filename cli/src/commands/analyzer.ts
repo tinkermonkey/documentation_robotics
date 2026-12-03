@@ -47,6 +47,8 @@ import { Model } from "../core/model.js";
 import type { SessionState, AnalyzerStatus, IndexMeta } from "../analyzers/types.js";
 import type { ClassifyReport } from "../analyzers/cards/classify.js";
 import { classifyReportWithTier1, preSendNotice, tier1ForClassify, type Tier1ClassifyReport } from "../analyzers/classifier/index.js";
+import { bundledSpecVersion, compareSnapshots, readSnapshots, recordSnapshot, snapshotOf, type SuggestionDrift } from "../analyzers/suggestion-drift.js";
+import { gitHead } from "../analyzers/cross-model.js";
 import { tier1Commands } from "./analyzer-tier1.js";
 
 /**
@@ -1432,20 +1434,37 @@ Examples:
           filePattern: options.file,
           exclude,
           limit,
-          includeCards: !!options.cards || tier1?.state === "ready",
+          // The cards: Tier 1 reads them, and a full run's snapshot hashes them (stripped below unless --cards).
+          includeCards: true,
           onProgress: progress("symbols"),
         });
+        const full = !labels && options.file === undefined && !exclude && limit === undefined;
+        // The snapshot of what the cascade suggested, for the comparison `dr farm sync` and codebase_verify report.
+        let drift: SuggestionDrift | undefined;
+        let snapshotNote: string | undefined;
+        if (full) {
+          try {
+            const { snapshots } = await readSnapshots(projectRoot, analyzerName, 1);
+            const snap = snapshotOf(tier0, { commit: gitHead(model.codebaseRoot), specVersion: await bundledSpecVersion() });
+            await recordSnapshot(projectRoot, snap);
+            const last = snapshots[0];
+            if (last && last.project === snap.project) drift = compareSnapshots(last, snap);
+          } catch (e) {
+            snapshotNote = `The suggestions were not recorded for comparison: ${e instanceof Error ? e.message : String(e)}`;
+          }
+        }
+        const lean = (r: ClassifyReport): ClassifyReport => (options.cards ? r : { ...r, results: r.results.map(({ card: _card, ...rest }) => rest) });
         const report: ClassifyReport | Tier1ClassifyReport = !tier1
-          ? tier0
+          ? lean(tier0)
           : tier1.state === "ready"
             ? await classifyReportWithTier1(tier0, tier1, {
                 projectRoot,
-                full: !labels && options.file === undefined && !exclude && limit === undefined,
+                full,
                 includeCards: !!options.cards,
                 onBeforeSend: (cards) => process.stderr.write(`${preSendNotice(tier1, cards)}\n`),
                 onProgress: progress("Tier-1 cards"),
               })
-            : { ...tier0, mode: "tier0", tier1: tier1.block };
+            : { ...lean(tier0), mode: "tier0", tier1: tier1.block };
 
         if (options.output) {
           const outputPath = path.resolve(options.output);
@@ -1453,7 +1472,7 @@ Examples:
           if (!jsonMode) console.log(ansis.green(`✓ Report written to ${outputPath}`));
         }
         if (jsonMode) {
-          console.log(JSON.stringify(report, null, 2));
+          console.log(JSON.stringify({ ...report, ...(drift ? { suggestion_drift: drift } : {}), ...(snapshotNote ? { snapshot_note: snapshotNote } : {}) }, null, 2));
           return;
         }
 
@@ -1483,6 +1502,8 @@ Examples:
         }
         console.log(ansis.dim("─".repeat(60)));
         if ("tier1" in report) printTier1Block(report);
+        if (drift) printDrift(drift);
+        if (snapshotNote) console.log(ansis.yellow(snapshotNote));
         console.log(ansis.dim("Per-symbol outcomes: --json or --output <file>"));
         console.log("");
       } catch (error) {
@@ -1499,6 +1520,18 @@ Examples:
     });
 
   tier1Commands(analyzer, program);
+}
+
+/** What moved since the last full run's suggestions: leads for the agent, nothing is applied (#1601). */
+function printDrift(d: SuggestionDrift): void {
+  const c = d.counts;
+  console.log(ansis.bold(`Suggestions since the last full run (${d.from.commit?.slice(0, 8) ?? d.from.id}):`));
+  console.log(`  ${c.suggestionChanged} moved, ${c.stateChangedSameSuggestion} changed with the same suggestion, ${c.unchanged} unchanged, ${c.added} new, ${c.removed} gone`);
+  for (const b of d.basis) console.log(ansis.yellow(`  basis: ${b}`));
+  for (const e of d.changed.slice(0, 10)) console.log(`  ${e.key}: ${e.before} -> ${e.after}`);
+  if (d.page.changed.total > Math.min(10, d.changed.length)) console.log(ansis.dim(`  ... ${d.page.changed.total - Math.min(10, d.changed.length)} more in --json (suggestion_drift)`));
+  console.log(ansis.dim(`  ${d.note}`));
+  console.log(ansis.dim("─".repeat(60)));
 }
 
 /** The Tier-1 part of `dr analyzer classify`'s text output: the bands, the spend and the notice. */

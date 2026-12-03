@@ -18,6 +18,7 @@ import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { splitVerifyLayers, VERIFIABLE_LAYERS } from "../../analyzers/active-analyzer.js";
 import { apiLayerReport } from "../../analyzers/verify-engine.js";
+import { suggestionDriftFor } from "../../analyzers/suggestion-drift.js";
 import type { LayerVerifyEntry, LayerVerifyReport } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
 import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -182,6 +183,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       // by a rule or a recorded rejection. Routes an API description declares are not served ones.
       const routesInCode = report.summary.total_graph_entries - report.buckets.matched.filter((m) => m.declared_in).length - report.buckets.in_graph_only.filter((g) => g.declared_in).length;
       const acceptedGaps = await acceptedGapsInRoutes(model, report.buckets.matched);
+      // What the cascade suggested then and now (two recorded snapshots), or why it can't say: leads, never gaps.
+      const suggestionDrift = await suggestionDriftFor(projectRoot, analyzer, args.limit ? { limit: args.limit } : {});
       const apiVerified = verifiable.includes("api") && !failed.has("api");
       // Each layer's result first: in step, drifted, or not checked. A layer whose check failed,
       // or that has no check, was not checked.
@@ -286,6 +289,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ? { layers_verified: report.layers_verified.filter((l) => !failed.has(l) && !layers.some((x) => x.layer === l && x.status === "not_checked")) }
           : {}),
         ...(acceptedGaps ? { acceptedGaps } : {}),
+        suggestionDrift,
         ...(notVerifiedAll.length > 0 ? { layers_not_verified: notVerifiedAll } : {}),
         scope: VERIFY_SCOPE,
         // Counted over every list, not this page: the totals the layers' own statuses hold.
@@ -351,6 +355,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "elements (system software sourced to a dependency manifest against what it lists); test cases and their tests " +
     "relationships against the testing layer. layers (default all of api, data-store, technology, testing) picks which. " +
     "Every answer carries `interpret`: what each list is, where it came from (a symbol a Tier 0 rule suggests is an element is under suggested_to_check, with suggested_by naming the rule: never a gap or drift), that the judgement is yours, and how to start. " +
+    "suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
     "Read status first: each layer is in_step (compared, nothing differs), drifted, or not_checked (nothing could be " +
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +

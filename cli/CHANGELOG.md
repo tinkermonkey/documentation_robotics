@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Suggestion drift for `dr farm sync` and `codebase_verify` (#1601):** a full `dr analyzer classify` records a snapshot of what
+  the cascade suggested for each symbol (Tier 0's rule outcome, Tier 1's band and type, a hash of the card) under
+  `.dr/analyzers/<analyzer>/snapshots/`, and `dr analyzer classify`, `dr farm sync` and `codebase_verify` compare the two
+  newest: the symbols whose suggested type moved, new ones and gone ones, and what differs besides the code (spec version,
+  rules, Tier 1 answering in one run only). Probabilities inside a band are not drift. It is a lead for the agent to read, never
+  staged or accepted; with fewer than two snapshots it says `not_checked` and why, not "no drift". Tier 1's answer cache,
+  keyed by rendered state, already made a rerun ask only about changed cards.
 - **The remaining CBM edges suggest relationships (#1599):** `OVERRIDE` (function specializes function), `EMITS`
   (function triggers event), `CONTAINS_FOLDER` (component composes component), `CONNECTS_TO` (the Service serves the
   workload, or one compose service depends on another) and production `HTTP_CALLS` (the operation serves its caller) map

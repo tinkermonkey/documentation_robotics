@@ -417,6 +417,9 @@ describe("codebase_verify", () => {
     // Every layer with a check, by default.
     expect(report.layers_verified).toEqual(["api", "data-store", "technology", "testing"]);
     expectInterpretBlock(report, "codebase_verify");
+    // No suggestion snapshots recorded: says so, never "no drift".
+    expect(report.suggestionDrift.state).toBe("not_checked");
+    expect(report.suggestionDrift.reason).toContain("suggestion snapshot");
     expect(report.buckets.matched.map((m: any) => m.source_symbol)).toEqual(["getUsers"]);
     expect(report.buckets.in_graph_only.map((g: any) => g.http_path)).toEqual(["/orders"]);
     expect(report.summary.matched_count).toBe(1);
