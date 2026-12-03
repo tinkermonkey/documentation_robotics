@@ -203,6 +203,13 @@ describe("MCP on the central process", () => {
     expect(JSON.stringify(await call(main, "changeset_list"))).not.toContain("cwd-plan");
   }, 30_000);
 
+  it("keeps the default checkout for a bridge started in a folder no project owns (#1584)", async () => {
+    const plain = await connect({ bridged: true, cwd: tmp });
+    const info = await call(plain, "model_info");
+    expect([info.project, info.checkout]).toEqual(["alpha", "main"]);
+    expect(info.warning).toBeUndefined();
+  }, 30_000);
+
   it("warns when a call reads another checkout than the session's working directory (#1584)", async () => {
     const roots = await connect({ bridged: true, cwd: feature, roots: [alpha] });
     const info = await call(roots, "model_info");

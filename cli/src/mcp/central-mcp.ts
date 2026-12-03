@@ -218,7 +218,10 @@ export class CentralMcpEndpoint {
         return jsonRpcError(400, -32600, `Invalid ${MCP_CWD_HEADER} header`);
       }
     }
-    const fallback = pinnedRoot ? undefined : callerCwd ?? (await this.options.fallbackRoot?.().catch(() => undefined));
+    // The caller's folder is served only when the registry knows a checkout there; a session started in a
+    // folder no project owns keeps the process's default checkout, as before.
+    const cwdKnown = callerCwd && this.resolver ? await this.resolver.resolve(callerCwd, { register: false }).catch(() => null) : null;
+    const fallback = pinnedRoot ? undefined : cwdKnown ? callerCwd : await this.options.fallbackRoot?.().catch(() => undefined);
     const session = new McpSession({
       resolver: this.resolver,
       pinnedRoot,
