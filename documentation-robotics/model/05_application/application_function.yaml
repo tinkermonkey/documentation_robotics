@@ -30210,3 +30210,54 @@ application.applicationfunction.gap-section-line:
     created_at: 2026-12-03T17:02:11.953Z
     updated_at: 2026-12-03T17:02:11.953Z
     version: 1
+application.applicationfunction.find-content-folders:
+  id: 7498e2fe-4010-4dcc-895d-2de685281366
+  path: application.applicationfunction.find-content-folders
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findContentFolders
+  description: Finds the content folders source code names by path, with the referencing code (reads, writes or only names), what each folder holds and a suggested FILE_STORE database; lists source files it could not read.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: findContentFolders
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1
+application.applicationfunction.group-content-changes:
+  id: ffb45ed4-e0b5-41fa-9257-4d8c9c5c19be
+  path: application.applicationfunction.group-content-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: groupContentChanges
+  description: Groups the files a range changed that no card reads under the content folder they sit in, or their own folder, with the code that names that folder.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: groupContentChanges
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1
+application.applicationfunction.read-codebase-files:
+  id: 9da32c68-7301-4d08-a50d-33d7f582f4b8
+  path: application.applicationfunction.read-codebase-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readCodebaseFiles
+  description: The codebase's files (git's list of tracked and untracked, not ignored) and a reader for their text, for the store candidate reader.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/codebase-files.ts
+        symbol: readCodebaseFiles
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1

@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T17:15:45.931Z
+# Last updated: 2026-12-03T17:31:39.196Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81522,4 +81522,61 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: product.feature.store-candidates
+  target: product.softwarecapability.model-extraction
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.store-candidates
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.store-candidates
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.store-candidates
+  target: product.feature.extraction-to-a-changeset
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.store-candidates
+  target: motivation.requirement.extraction-stages-only-what-an-agent-decided
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: application.applicationcomponent.store-candidate-reader
+  target: application.applicationfunction.find-content-folders
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.store-candidate-reader
+  target: application.applicationfunction.group-content-changes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-content-folders
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.group-content-changes
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-codebase-files
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationservice.create-codebase-extract-handler
+  target: product.feature.store-candidates
+  predicate: realizes
+  layer: application
+  targetLayer: product
   category: structural

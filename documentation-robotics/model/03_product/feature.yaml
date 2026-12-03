@@ -489,7 +489,7 @@ product.feature.extraction-to-a-changeset:
   attributes:
     priority: high
     status: delivered
-    documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others. intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
+    documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others, and lists the non-source files the range changed (contentChanges) and the folders code names as files it uses (storeCandidates) for the agent to check, never as drift (see Store candidates). intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
   source_reference:
     provenance: manual
     locations:
@@ -890,4 +890,19 @@ product.feature.suggestion-drift:
   metadata:
     created_at: 2026-12-03T17:14:03.142Z
     updated_at: 2026-12-03T17:14:03.142Z
+    version: 1
+product.feature.store-candidates:
+  id: 762ec027-91a0-4a23-a0c5-14368a65a729
+  path: product.feature.store-candidates
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Store candidates
+  description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; and the folders of checked-in files that source code names by path as storeCandidates, each with what the folder holds, the code that reads, writes or only names it, what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
+  attributes:
+    priority: medium
+    status: delivered
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
     version: 1
