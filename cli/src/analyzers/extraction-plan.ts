@@ -1470,7 +1470,7 @@ export function isTier1Rule(rule: string | undefined): boolean {
  * The cards Tier 1 is asked about, from a first planning pass: those Tier 0 narrowed (`narrowed`)
  * or left open (`no-rule`). Not the other kinds: `needs-attributes` (Tier 0 decided the type),
  * `ambiguous` (a matching question), `unhandled-route` (the node mapping fixes the type) and
- * `decision-record` (documentation, Tier 2's). A symbol with an element never becomes a card, so
+ * `decision-record` (documentation, for the agent's upper layers). A symbol with an element never becomes a card, so
  * Tier 1 is never asked about one.
  */
 export function tier1Askable(cards: readonly UndecidedCard[]): UndecidedCard[] {

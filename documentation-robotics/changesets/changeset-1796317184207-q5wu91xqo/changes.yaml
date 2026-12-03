@@ -1,0 +1,39 @@
+- type: update
+  elementId: product.feature.agent-driven-extraction
+  layerName: product
+  before:
+    id: 5ec92f81-0034-49d8-9b49-113668210b32
+    path: product.feature.agent-driven-extraction
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Agent-driven extraction
+    description: "Deprecated by extraction to a changeset: /dr-map and the dr-extractor agent read code and run the dr CLI through Bash."
+    attributes:
+      priority: medium
+      status: deprecated
+      documentation: Deprecated by extraction to a changeset, which stages its output for review instead of writing the model.
+    source_reference: &a1
+      provenance: manual
+      locations:
+        - file: integrations/claude_code/commands/dr-map.md
+    metadata: &a2
+      created_at: 2026-11-09T21:54:58.196Z
+      updated_at: 2026-11-09T21:54:58.196Z
+      version: 1
+  after:
+    id: 5ec92f81-0034-49d8-9b49-113668210b32
+    path: product.feature.agent-driven-extraction
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Agent-driven extraction
+    description: "/dr-map: maps a codebase into the model by driving the extraction cascade (codebase_index, codebase_extract) through the dr MCP server. The cascade suggests; the calling agent interprets every card, names the elements, infers the upper layers and lists what the tools could not confirm. Stages an as-built changeset, never the base model."
+    attributes:
+      priority: medium
+      status: delivered
+      documentation: "The /dr-map command drives the cascade: cards with evidence and suggestions, decided by the agent (founding rule, #1492), staged in a changeset for review."
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-03T16:59:53.431Z
+  sequenceNumber: 0

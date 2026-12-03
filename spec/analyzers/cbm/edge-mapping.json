@@ -801,7 +801,7 @@
       "usage": "traversal_only",
       "dr_scope": "intra-layer",
       "direction": "forward",
-      "implementation_note": "Evidence for descriptions and for Tier 2's upper-layer inference.",
+      "implementation_note": "Evidence for descriptions and for the agent's upper-layer inference.",
       "conditions": {
         "usage_detail": "documentation"
       }
@@ -814,7 +814,7 @@
       "usage": "traversal_only",
       "dr_scope": "intra-layer",
       "direction": "forward",
-      "implementation_note": "Evidence for descriptions and for Tier 2's upper-layer inference.",
+      "implementation_note": "Evidence for descriptions and for the agent's upper-layer inference.",
       "conditions": {
         "usage_detail": "documentation"
       }
@@ -853,7 +853,7 @@
       "usage": "traversal_only",
       "dr_scope": "intra-layer",
       "direction": "forward",
-      "implementation_note": "New in CBM 0.12.0 (src/pipeline/pass_diagrams.c): links DiagramElement nodes. A diagram states what someone drew, not what the code does: evidence for Tier 2's upper-layer inference at most.",
+      "implementation_note": "New in CBM 0.12.0 (src/pipeline/pass_diagrams.c): links DiagramElement nodes. A diagram states what someone drew, not what the code does: evidence for the agent's upper-layer inference at most.",
       "conditions": {
         "usage_detail": "documentation"
       }

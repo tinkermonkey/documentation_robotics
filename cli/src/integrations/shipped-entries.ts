@@ -59,7 +59,7 @@ export const SHIPPED_ENTRIES: Readonly<
     },
     commands: {
       "dr-analyzer.md": {
-        "": ["3c16b282a7548974","6392e78ce8b6bc74","a9bf71d2aacf00c8","b8cf540093b73a6c","e1157d789602674b","f16a0801d5eef77d"],
+        "": ["1389e15abf04b93b","3c16b282a7548974","6392e78ce8b6bc74","a9bf71d2aacf00c8","b8cf540093b73a6c","e1157d789602674b","f16a0801d5eef77d"],
       },
       "dr-changeset.md": {
         "": ["105e9964dacad3d7","2597e67a9faa1bf2","299fbd0f04ace2cf","50062aa826be982d","5a679f719dca51e1","5bae1064b3e861fa","6c2ff15e224cbd84","6dcb7cc69f9895d6","8258d3c5beb0fa57","8b9b0560f7553444","a36fcd36dc5b8686","bf73a4151b83fd48","cd86b340813f2585","d501d73770fc3e0c","f2c13ab8797fe84c","fc1247d7658d56c4","ff3d7894ada65fc4"],
@@ -80,7 +80,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["1478d3b03f9e38e4","9ca5772d38d653ce","c8f4bb829e698449"],
       },
       "dr-map.md": {
-        "": ["18840f14599275a7","1ee233b9b06832b0","38ac7c5dfb825082","3ad869f159b42adb","4e816e9972a8f69d","5e26ce6deb09af20","6059d220f7cefe5b","79b8ba56b99602c4","7f5964dd1eacede2","9eec7a5fc761f9d4","9fc510634c777ee8","af4d0e45f28be851","bf5a0e0396add77c","c37aee65fbc22d3f","cc5b6e2ea59a07ed","e73f24d2874a4e7c","e762a8a0454264ed","f60c6e97ddfc54d7"],
+        "": ["18840f14599275a7","1ee233b9b06832b0","38ac7c5dfb825082","3ad869f159b42adb","4e816e9972a8f69d","5e26ce6deb09af20","6059d220f7cefe5b","79b8ba56b99602c4","7f5964dd1eacede2","9eec7a5fc761f9d4","9fc510634c777ee8","a8615af01b1b8056","af4d0e45f28be851","bf5a0e0396add77c","c37aee65fbc22d3f","cc5b6e2ea59a07ed","e73f24d2874a4e7c","e762a8a0454264ed","f60c6e97ddfc54d7"],
       },
       "dr-model.md": {
         "": ["4bee75e26ab46420","4d65a3eb510bb9f6","6dffdbade2b9f7fd","8cade6c235392537","9486419add07f290","a3bbcd476403b837","afcb23bfdc710d59","bc3cfdeefbf52fe3","e9af5d4a3a153336","f3f58993c55ece07"],

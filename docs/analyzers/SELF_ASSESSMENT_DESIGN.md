@@ -14,8 +14,8 @@ more of the work than this page first assumed.
 
 ## What this is for
 
-Extraction today is Tier 0 (rules), Tier 1 (a decision model, opt-in) and Tier 2 (the calling
-agent places the cards the tiers left open). Nothing afterwards looks at the model as a whole.
+Extraction today is Tier 0 (rules), Tier 1 (a decision model, opt-in) and the calling
+agent, which interprets every card. Nothing afterwards looks at the model as a whole.
 The maintainer has been doing that by hand, with one question to the agent: "There are no
 connections between the data model layer and the data store layer, is that expected?" That
 question reliably produces an accurate review and real corrections.
@@ -366,7 +366,7 @@ Provisional, the maintainer's to set, and fixed before experiment 4's first paid
 Not designed here. The shape that follows from today's tools: the ledger is one deterministic
 MCP tool that returns ranked rows and the free finders' findings under a budget parameter (never
 the whole element list), `project_status` points to it after a bootstrap, and the calling agent
-does the judging, as it is Tier 2 today. That would ship the manual question as a tool that asks
+does the judging, as it does today. That would ship the manual question as a tool that asks
 it. Whether any judging moves into the CLI depends on experiment 7.
 
 ## Decisions needed
