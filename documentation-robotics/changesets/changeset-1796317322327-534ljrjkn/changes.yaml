@@ -1,0 +1,295 @@
+- type: add
+  elementId: application.applicationfunction.layer-for-result
+  layerName: application
+  after:
+    id: 1ec64af7-01b3-4e65-89a8-6a5e472394f8
+    path: application.applicationfunction.layer-for-result
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: layerForResult
+    description: "What codebase_verify's layers carries for a layer: the API layer's entry keeps status, coverage and summary and points at the top-level buckets, which are its lists, instead of repeating them."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-verify.ts
+          symbol: layerForResult
+    metadata:
+      created_at: 2026-12-03T17:02:11.953Z
+      updated_at: 2026-12-03T17:02:11.953Z
+      version: 1
+  timestamp: 2026-12-03T17:02:11.969Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.source-files-of
+  layerName: application
+  after:
+    id: 06a974fe-0c4e-4fba-9365-b32b5e463816
+    path: application.applicationfunction.source-files-of
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: sourceFilesOf
+    description: The files a staged element change's snapshot is sourced to; changeset_show's sourceFile filter reads it.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/changeset-show-view.ts
+          symbol: sourceFilesOf
+    metadata:
+      created_at: 2026-12-03T17:02:11.953Z
+      updated_at: 2026-12-03T17:02:11.953Z
+      version: 1
+  timestamp: 2026-12-03T17:02:11.969Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.gap-section-line
+  layerName: application
+  after:
+    id: 4ed27a8b-9d6f-4377-8384-f037f602ca67
+    path: application.applicationfunction.gap-section-line
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: gapSectionLine
+    description: "A gap as the brief's gaps section lists it: a peer-pattern gap drops the clause every one repeats."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/changeset-brief-compact.ts
+          symbol: gapSectionLine
+    metadata:
+      created_at: 2026-12-03T17:02:11.953Z
+      updated_at: 2026-12-03T17:02:11.953Z
+      version: 1
+  timestamp: 2026-12-03T17:02:11.969Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: application.applicationfunction.layer-for-result::realizes::application.applicationservice.create-codebase-verify-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.layer-for-result
+    target: application.applicationservice.create-codebase-verify-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:02:11.969Z
+  sequenceNumber: 3
+- type: relationship-add
+  elementId: application.applicationfunction.changeset-show-view::depends-on::application.applicationfunction.source-files-of
+  layerName: application
+  after:
+    source: application.applicationfunction.changeset-show-view
+    target: application.applicationfunction.source-files-of
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:02:23.131Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: application.applicationfunction.brief-sections::depends-on::application.applicationfunction.gap-section-line
+  layerName: application
+  after:
+    source: application.applicationfunction.brief-sections
+    target: application.applicationfunction.gap-section-line
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:02:23.131Z
+  sequenceNumber: 5
+- type: update
+  elementId: application.applicationfunction.changeset-show-view
+  layerName: application
+  before:
+    id: 039c268c-9c75-4e70-ae65-027867a82b08
+    path: application.applicationfunction.changeset-show-view
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: changesetShowView
+    description: "One changeset as changeset_show answers it: its head, purpose and review, counts over all its changes per operation and per layer, and a page of the changes (narrowed by layers, types and operations) as lines, objects or whole changes. changeset_show and dr changeset show --json both return it."
+    source_reference: &a1
+      provenance: manual
+      locations:
+        - file: cli/src/core/changeset-show-view.ts
+          symbol: changesetShowView
+    metadata: &a2
+      created_at: 2026-11-25T17:31:11.426Z
+      updated_at: 2026-11-25T17:31:11.426Z
+      version: 1
+  after:
+    id: 039c268c-9c75-4e70-ae65-027867a82b08
+    path: application.applicationfunction.changeset-show-view
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: changesetShowView
+    description: "One changeset as changeset_show answers it: its head, purpose and review, counts over all its changes per operation and per layer, and a page of the changes (narrowed by layers, types, operations and sourceFile) as lines, objects, whole changes or just element ids. changeset_show and dr changeset show --json both return it."
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-03T17:02:25.899Z
+  sequenceNumber: 6
+- type: add
+  elementId: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86
+  layerName: testing
+  after:
+    id: 8e488e9a-05e1-491f-99ca-52fbafebb4de
+    path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: compact answers hold to their stated size (#1587) > changeset_unstage's list form lists UNSTAGE_LINES lines in all, not per item
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/compact-reads.test.ts
+          symbol: compact answers hold to their stated size (#1587) > changeset_unstage's list form lists UNSTAGE_LINES lines in all, not per item
+    metadata:
+      created_at: 2026-12-03T17:02:42.520Z
+      updated_at: 2026-12-03T17:02:42.520Z
+      version: 1
+  timestamp: 2026-12-03T17:02:42.527Z
+  sequenceNumber: 7
+- type: add
+  elementId: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84
+  layerName: testing
+  after:
+    id: a8d4403c-cd95-4625-8646-3352071b0bde
+    path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: compact answers hold to their stated size (#1587) > changeset_show lists the ids of the adds from a source file
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/compact-reads.test.ts
+          symbol: compact answers hold to their stated size (#1587) > changeset_show lists the ids of the adds from a source file
+    metadata:
+      created_at: 2026-12-03T17:02:42.520Z
+      updated_at: 2026-12-03T17:02:42.520Z
+      version: 1
+  timestamp: 2026-12-03T17:02:42.527Z
+  sequenceNumber: 8
+- type: add
+  elementId: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8
+  layerName: testing
+  after:
+    id: 553986cd-27ec-4a22-b676-b7b40d2b9af5
+    path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: compact answers hold to their stated size (#1587) > codebase_verify's layers entry for the API layer points at the top-level buckets
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/compact-reads.test.ts
+          symbol: compact answers hold to their stated size (#1587) > codebase_verify's layers entry for the API layer points at the top-level buckets
+    metadata:
+      created_at: 2026-12-03T17:02:42.520Z
+      updated_at: 2026-12-03T17:02:42.520Z
+      version: 1
+  timestamp: 2026-12-03T17:02:42.527Z
+  sequenceNumber: 9
+- type: add
+  elementId: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90
+  layerName: testing
+  after:
+    id: ddbb58c0-7fb0-4706-91f2-ae1389b10d34
+    path: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > lists a peer-pattern gap in the gaps section without the clause every one repeats (#1587)"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/changeset-brief-sections.test.ts
+          symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > lists a peer-pattern gap in the gaps section without the clause every one repeats (#1587)"
+    metadata:
+      created_at: 2026-12-03T17:02:42.520Z
+      updated_at: 2026-12-03T17:02:42.520Z
+      version: 1
+  timestamp: 2026-12-03T17:02:42.527Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: application.applicationfunction.layer-for-result::accesses::data-model.objectschema.layer-verify-report
+  layerName: application
+  after:
+    source: application.applicationfunction.layer-for-result
+    target: data-model.objectschema.layer-verify-report
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T17:03:02.052Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: application.applicationfunction.gap-section-line::accesses::data-model.objectschema.brief-gap
+  layerName: application
+  after:
+    source: application.applicationfunction.gap-section-line
+    target: data-model.objectschema.brief-gap
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T17:03:02.052Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86::tests::application.applicationfunction.unstaged-report
+  layerName: testing
+  after:
+    source: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86
+    target: application.applicationfunction.unstaged-report
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:03:02.052Z
+  sequenceNumber: 13
+- type: relationship-add
+  elementId: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84::tests::application.applicationfunction.changeset-show-view
+  layerName: testing
+  after:
+    source: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84
+    target: application.applicationfunction.changeset-show-view
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:03:02.052Z
+  sequenceNumber: 14
+- type: relationship-add
+  elementId: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8::tests::application.applicationfunction.layer-for-result
+  layerName: testing
+  after:
+    source: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8
+    target: application.applicationfunction.layer-for-result
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:03:02.052Z
+  sequenceNumber: 15
+- type: relationship-add
+  elementId: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90::tests::application.applicationfunction.gap-section-line
+  layerName: testing
+  after:
+    source: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90
+    target: application.applicationfunction.gap-section-line
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:03:02.052Z
+  sequenceNumber: 16

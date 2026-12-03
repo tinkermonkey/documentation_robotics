@@ -27,7 +27,7 @@ const OPERATIONS = ["add", "update", "delete", "relationship-add", "relationship
 const inputSchema = {
   ...changesetArgFields("Changeset ID or name. Required."),
   detail: z
-    .enum(["compact", "summary", "full"])
+    .enum(["compact", "summary", "full", "ids"])
     .optional()
     .describe(
       '"compact" (default): one line per change, "#sequence operation id (changed fields)" for an element and ' +
@@ -36,7 +36,8 @@ const inputSchema = {
         "operation, layer, element id and type or relationship source/predicate/target, and for updates the changed " +
         `field names such as attributes.summary), ${SHOW_LIMITS.summary} a page. "full": every change with its before/after ` +
         `snapshots and the changeset's stats and base snapshot, ${SHOW_LIMITS.full} a page. totals and byLayer count the ` +
-        "whole changeset in every form."
+        "whole changeset in every form. \"ids\": only the element id of each matching change (a relationship change " +
+        `as source--predicate-->target), ${SHOW_LIMITS.ids} a page: to read the ids of a bulk of adds.`
     ),
   layers: z
     .array(z.string())
@@ -53,13 +54,20 @@ const inputSchema = {
     .array(z.enum(OPERATIONS))
     .optional()
     .describe("Only these operations (add, update, delete, relationship-add, relationship-delete)."),
+  sourceFile: z
+    .string()
+    .optional()
+    .describe(
+      "Only the element changes sourced to this file, or to a folder (a path under it, e.g. " +
+        '"cli/src/mcp/tools"). With operations: ["add"] and detail: "ids" it lists the ids of the adds from that code.'
+    ),
   limit: z
     .number()
     .int()
     .positive()
     .optional()
     .describe(
-      `The most changes to list in one call (default ${SHOW_LIMITS.compact} compact, ${SHOW_LIMITS.summary} summary, ` +
+      `The most changes to list in one call (default ${SHOW_LIMITS.compact} compact, ${SHOW_LIMITS.ids} ids, ${SHOW_LIMITS.summary} summary, ` +
         `${SHOW_LIMITS.full} full). A page size, not a cut-off: page.total is the true count and page.nextOffset the next page.`
     ),
   offset: z
@@ -88,7 +96,7 @@ export async function changesetShowHandler(args: ChangesetShowArgs): Promise<Cal
     }
 
     const view = await changesetShowView(manager, changeset, args);
-    return jsonResult(view, { compact: (args.detail ?? "compact") === "compact" });
+    return jsonResult(view, { compact: (args.detail ?? "compact") === "compact" || args.detail === "ids" });
   });
 }
 
@@ -99,7 +107,7 @@ export const changesetShowTool: McpToolDefinition<typeof inputSchema> = {
     'default (one line per change: "#sequence operation id (changed fields)" or "#sequence operation source ' +
     '--predicate--> target"). detail: "summary" gives one object per change (operation, element or relationship, ' +
     'changed fields); detail: "full" every change with its before/after snapshots. layers, types and operations ' +
-    "narrow the changes listed; every form is a page (limit, offset) with page.total the true count and more " +
+    "narrow the changes listed (sourceFile too: only those sourced to a file or folder; detail: \"ids\" lists just their ids); every form is a page (limit, offset) with page.total the true count and more " +
     "naming the next call. Includes its purpose (plan, chat, bootstrap, reconcile, verification or upgrade-record, " +
     "with verifies and scope for a verification record) and the actions its state allows (commit, discard; a " +
     "verification record or an upgrade record is never committed). An upgrade record (written by project_upgrade " +

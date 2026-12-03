@@ -261,6 +261,19 @@ export function acceptedGapLine(g: Pick<BriefAcceptedGap, "element" | "predicate
   return `${g.element}: accepted: ${triple}: ${g.reason}${marks.length > 0 ? ` (${marks.join("; ")})` : ""}`;
 }
 
+/**
+ * A gap as the gaps section lists it, one per gap. A peer-pattern gap drops the sentence every one of
+ * its kind repeats (the type and "wired like this one ... this one has none"): the type is in the id,
+ * so 139 of them are not 139 copies of the same clause (#1587). The full form has the whole detail.
+ */
+function gapSectionLine(g: BriefGap): string {
+  const ratio = g.detail.match(/^(\d+ of \d+)/)?.[1];
+  if (g.kind !== "peer-pattern" || !g.connection || !ratio) return gapLine(g);
+  const { direction, predicate, otherType } = g.connection;
+  const connection = direction === "out" ? `--${predicate}--> ${otherType}` : `${otherType} --${predicate}--> it`;
+  return `${g.element}: peer-pattern: ${ratio} peers have ${connection}`;
+}
+
 /** The `layer.type` of an element id, or the id when it is not one. */
 const typeOfId = (id: string): string => {
   const parts = id.split(".");
@@ -1316,7 +1329,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         const kept = brief.gaps.filter((g) => keep(g.element));
         if (full) out.gaps = kept;
         else {
-          list(name, kept.map(gapLine), (page) => page, () => ({
+          list(name, kept.map(gapSectionLine), (page) => page, () => ({
             byKind: countBy(kept.map((g) => g.kind)),
             byType: countBy(kept.map((g) => typeOfId(g.element))),
           }));
