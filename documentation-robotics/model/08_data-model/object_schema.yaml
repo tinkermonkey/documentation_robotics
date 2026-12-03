@@ -17688,7 +17688,7 @@ data-model.objectschema.mcp-result-checkout:
   type: objectschema
   layer_id: data-model
   name: McpResultCheckout
-  description: "What every MCP tool result names: the checkout the call resolved to. 3A adds it to every result."
+  description: "What every MCP tool result names: the checkout the call resolved to and its branch, and a warning when that is not the checkout the session's working directory is in (#1584)."
   attributes:
     type: object
   source_reference:
@@ -19157,4 +19157,23 @@ data-model.objectschema.left-out-by-layers:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.checkout-code:
+  id: e93c34e1-5696-4f06-a50c-aaa852484bb9
+  path: data-model.objectschema.checkout-code
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckoutCode
+  description: "The cli/ code of the served checkout when that checkout is the dr repository: its folder, the version in cli/package.json and the last commit that touched cli/src or cli/package.json (#1588)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: CheckoutCode
+  metadata:
+    created_at: 2026-12-03T15:47:52.296Z
+    updated_at: 2026-12-03T15:47:52.296Z
     version: 1
