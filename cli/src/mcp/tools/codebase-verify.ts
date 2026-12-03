@@ -225,6 +225,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const fixed =
         compactJson({ ...report, buckets: undefined, layers: undefined, scope: VERIFY_SCOPE }).length +
         layers.reduce((n, l) => n + l.status_text.length + 300, 0) +
+        compactJson(suggestionDrift).length +
         800;
       const sizeOf = (p: ReturnType<typeof pageAt>) => fixed + compactJson([p.paged.map((x) => layerForResult(x.layer)), p.buckets]).length;
       // Without a limit, the page is as large as fits the size target at this offset (a later page
