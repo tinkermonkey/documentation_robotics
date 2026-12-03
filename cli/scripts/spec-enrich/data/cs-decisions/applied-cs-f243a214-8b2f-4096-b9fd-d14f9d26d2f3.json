@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-f243a214-8b2f-4096-b9fd-d14f9d26d2f3",
+  "select": {
+    "proposal_id": "f243a214-8b2f-4096-b9fd-d14f9d26d2f3",
+    "title": "Risks: a risk named as a possible adverse outcome is a Driver, its rating or analysis is an Assessment; and ApplicationFunction vs SoftwareCapability (DR #1547)"
+  },
+  "applied_at": "2026-12-03T20:30:43.644Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

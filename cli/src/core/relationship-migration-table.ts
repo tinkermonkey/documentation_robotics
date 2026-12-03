@@ -64,7 +64,10 @@ export const RELATIONSHIP_REWRITE_TABLE: RelationshipRewriteTable = {
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-566cf720-1c51-4470-b55c-5d03f6de1266.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-69d781f5-4da0-4427-9d00-15a1c450f14c.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-4adb47b4-e8ff-4224-b9a8-ccf65d14810f.json",
-    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-a40a7f89-837b-4f81-9371-406b28d04455.json"
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-a40a7f89-837b-4f81-9371-406b28d04455.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-eb33a4aa-92c5-4410-903d-59481b427b17.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-ee7ecad5-1543-454c-921a-f9b8d5170203.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-f243a214-8b2f-4096-b9fd-d14f9d26d2f3.json"
   ],
   "predicateRenames": {
     "consumes": "accesses",

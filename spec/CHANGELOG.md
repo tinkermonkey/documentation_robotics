@@ -16,6 +16,14 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 - **Mappings can run either way round (#1399):** `source.vocabulary` may name a taxonomy instead of `dr-spec`, and
   `target.vocabulary: "dr-spec"` makes the target's kinds node types and its relations predicates, checked against the
   spec on every build.
+- **Pilot rulings (Context Studio eb33a4aa, ee7ecad5, f243a214; #1545, #1546, #1547).** Five relationship types:
+  `application.applicationcomponent depends-on technology.artifact` for the files a component needs at run time, and
+  `technology.systemsoftware`, `node`, `device` and `technologyservice` `serves application.applicationcollaboration`
+  for a platform under a whole collaboration. `ux.statetransition.trigger` gains `keydown`, `message`, `timer`,
+  `complete`, `error` and `device-change`, and `technology.communicationnetwork.networkType` gains `bus` and
+  `loopback`; both stay optional enums, so existing values remain valid. The Driver, Assessment, ApplicationFunction
+  and SoftwareCapability descriptions now say a risk named as a possible adverse outcome is a Driver and its rating is
+  an Assessment, and when behaviour is an ApplicationFunction rather than a SoftwareCapability.
 
 ## [0.17.0] - 2026-12-01
 
