@@ -149,9 +149,9 @@ export function formatAdoptionReport(result: VerifiedAdoptionReport): string {
   if (result.skipped && result.skipped.length > 0) {
     lines.push("", ansis.bold("Not copied"));
     for (const s of result.skipped) lines.push(`  ${ansis.yellow("-")} ${s.planned}: ${s.reason}`);
-    if (result.missing?.some((g) => g.match === "probable" && !g.builtByAgent)) {
+    if (result.missing?.some((g) => g.match === "probable" || g.builtByAgent)) {
       lines.push(
-        ansis.dim("  Confirm a probable match in the code, then pass its planned id: --adopt-source-references --ids <id,id>")
+        ansis.dim("  Confirm a probable match, or an element the agent staged, in the code, then pass its planned id: --adopt-source-references --ids <id,id>")
       );
     }
   }
@@ -317,18 +317,16 @@ export function formatVerifyReport(report: VerifyReport): string {
           `${g.builtByAgent ? ansis.dim("?") : ansis.cyan("→")} ${g.planned}` +
           `${g.built !== g.planned ? ` → ${g.built}` : ""}` +
           `${g.match === "probable" ? ansis.cyan(` [probable${g.matchReason ? `: ${g.matchReason}` : ""}]`) : ""}` +
-          `${g.builtByAgent ? ansis.dim(" [not staged by extraction: not copied]") : ""}: ` +
+          `${g.builtByAgent ? ansis.dim(" [not staged by extraction: copied when confirmed in --ids]") : ""}: ` +
           g.missing.map((l) => (l.symbol ? `${l.file}#${l.symbol}` : l.file)).join(", ")
       )
     );
-    if (sourceReferences.missing.some((g) => !g.builtByAgent)) {
-      lines.push(
-        ansis.dim(
-          "  Copy them onto the plan before it lands: rerun with --adopt-source-references (exact matches; " +
-            "add --ids <id,id> for probable matches you confirmed in the code)."
-        )
-      );
-    }
+    lines.push(
+      ansis.dim(
+        "  Copy them onto the plan before it lands: rerun with --adopt-source-references (exact matches; " +
+          "add --ids <id,id> for probable matches and elements the agent staged that you confirmed in the code)."
+      )
+    );
   }
   if (sourceReferences?.unreferenced?.length) {
     section(

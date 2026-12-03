@@ -191,8 +191,17 @@ export interface CandidateDelete {
   baseChecked?: boolean;
   evidence: "file-deleted" | "file-renamed" | "file-missing" | "symbol-missing" | "reference-never-matched" | "decision-superseded";
   detail: string;
-  /** The element this run stages for the same symbol at the file's new path, after a rename. */
+  /** The element this run stages for the same symbol at the file's new path, after a rename; or, for a route the code no longer has, the element of the route that looks like its replacement (`replacedByRoute`). */
   replacedBy?: string;
+  /**
+   * A route the code no longer has, with a route in the code that is it with segments added (scope
+   * parameters: `/proposals` became `/projects/{}/proposals`): that route. Evidence for the agent, who
+   * decides whether it is the same operation and moves the element's relationships before deleting it
+   * (#1559); a path match is a suggestion, never a rule.
+   */
+  replacedByRoute?: string;
+  /** The same when several routes look like it equally (their most direct ones): none is named as the replacement. */
+  replacementCandidates?: string[];
 }
 
 export interface Retyped {
@@ -1078,6 +1087,24 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     tryLookups(s, lookups);
   }
 
+  // A route whose handler is an element the model already names is that element's route: the model names an
+  // operation by its handler function (`list_proposals`), and the route is what that handler serves. Matched, not
+  // staged as a second operation (#1561). The element must be an api.operation whose method and path (when it has
+  // them) are the route's, and the route has nothing closer; the handler keeps its own match and its own card.
+  const bySymbolName = new Map(symbols.map((x) => [x.qualifiedName, x]));
+  for (const s of symbols) {
+    const route = parseRouteName(s.card.name);
+    if (!route || matchOf.has(s) || !s.handlerQualifiedName) continue;
+    const owner = matchOf.get(bySymbolName.get(s.handlerQualifiedName)!);
+    if (!owner || owner.layer !== "api" || owner.type !== "operation") continue;
+    const method = owner.attributes?.http_method;
+    const p = owner.attributes?.http_path;
+    if (typeof method === "string" && method.toUpperCase() !== route.method.toUpperCase()) continue;
+    if (typeof p === "string" && normPath(p) !== normPath(s.routePath ?? route.path)) continue;
+    matchOf.set(s, owner);
+    ambiguousWith.delete(s);
+  }
+
   for (const s of symbols) {
     const { card } = s;
     // Only the agent's decision (a project rule, a decide item, an accepted Tier 1 answer) is planned as one;
@@ -1637,6 +1664,21 @@ function candidateDeletes(
   for (const a of adds) for (const l of a.sourceReference?.locations ?? []) addAt.set(`${l.file}#${l.symbol ?? ""}`, a.id);
   const testFiles = new Set(extraction.testFiles ?? []);
   const suiteTitles = new Map(Object.entries(extraction.testSuiteTitles ?? {}).map(([f, t]) => [f, new Set(t)]));
+  // The element each served route has: staged by this run, else one the model already names it by.
+  const routeElement = new Map<string, string>();
+  for (const a of adds) for (const l of a.sourceReference?.locations ?? []) if (l.symbol && routeKey(l.symbol)) routeElement.set(routeKey(l.symbol)!, a.id);
+  const replacements = (old: string, own: string): Partial<CandidateDelete> => {
+    const found = scopedReplacements(old, [...routes]);
+    const elementOf = (route: string) => {
+      const id = routeElement.get(route) ?? index.byRouteSymbolAnyFile.get(route)?.find((e) => e.id !== own)?.id;
+      return id && id !== own ? id : undefined;
+    };
+    if (found.length === 1) {
+      const id = elementOf(found[0]);
+      return { replacedByRoute: found[0], ...(id ? { replacedBy: id } : {}) };
+    }
+    return found.length > 1 ? { replacementCandidates: found } : {};
+  };
   const out: CandidateDelete[] = [];
   for (const e of index.live) {
     if (matched.has(e.id) || !inLayers(e.layer, layers)) continue;
@@ -1648,7 +1690,7 @@ function candidateDeletes(
     // extracted element's, as a hand-written symbol may be prose that names no title.
     const titled = e.layer === "testing" && e.sourceReference?.provenance === "extracted" ? testFiles : undefined;
     for (const loc of locations) {
-      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e);
+      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e, replacements);
       if (verdict) gone ??= verdict;
       else present = true;
     }
@@ -1674,7 +1716,8 @@ function judgeLocation(
   addAt: Map<string, string>,
   titledFiles?: Set<string>,
   suiteTitles?: Map<string, Set<string>>,
-  element?: GraphElement
+  element?: GraphElement,
+  replacements?: (oldRoute: string, ownId: string) => Partial<CandidateDelete>
 ): Omit<CandidateDelete, "id" | "layer" | "type"> | null {
   const base = { file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) };
   const changes = options.changes;
@@ -1709,7 +1752,14 @@ function judgeLocation(
   }
   const route = routeKey(loc.symbol);
   if (route) {
-    return routes.has(route) ? null : { ...base, evidence: "symbol-missing", detail: `the code has no route ${loc.symbol}` };
+    if (routes.has(route)) return null;
+    const replacement = element ? (replacements?.(route, element.id) ?? {}) : {};
+    const hint = replacement.replacedByRoute
+      ? `; the code has ${replacement.replacedByRoute}, which is it with segments added: if it is the same operation, move this element's relationships onto the element for it before deleting`
+      : replacement.replacementCandidates
+        ? `; the code has routes that are it with segments added (${replacement.replacementCandidates.join(", ")}): if one is the same operation, move this element's relationships onto its element before deleting`
+        : "";
+    return { ...base, evidence: "symbol-missing", detail: `the code has no route ${loc.symbol}${hint}`, ...replacement };
   }
   // Only a name the code could declare can be checked; prose ("the layout loop") can't, except a
   // test title in a test file whose titles were all read.
@@ -1762,6 +1812,33 @@ function declaredRouteOf(element: GraphElement, loc: { file: string; symbol?: st
   if (typeof method !== "string" || typeof path !== "string") return null;
   const key = `${method.toUpperCase()} ${normPath(path)}`;
   return routes.has(key) ? null : `${method.toUpperCase()} ${path}`;
+}
+
+/**
+ * The served routes that look like `old` with segments added: same method, every segment of `old` in
+ * order among theirs (the last one too), more segments than `old` has. Only the ones with the fewest
+ * added segments are returned, so `/proposals` is a closer match for `/projects/{}/proposals` than for
+ * `/projects/{}/checkouts/{}/proposals`. Evidence for a candidate delete, never a decision (#1559).
+ */
+export function scopedReplacements(old: string, served: readonly string[]): string[] {
+  const split = (key: string) => {
+    const at = key.indexOf(" ");
+    return { method: key.slice(0, at), segments: key.slice(at + 1).split("/").filter(Boolean) };
+  };
+  const from = split(old);
+  const found: Array<{ key: string; extra: number }> = [];
+  for (const spelling of new Set(served)) {
+    const key = routeKey(spelling);
+    if (!key || key === old) continue;
+    const to = split(key);
+    if (to.method !== from.method || to.segments.length <= from.segments.length || !from.segments.length) continue;
+    if (to.segments[to.segments.length - 1] !== from.segments[from.segments.length - 1]) continue;
+    let next = 0;
+    for (const segment of to.segments) if (next < from.segments.length && segment === from.segments[next]) next++;
+    if (next === from.segments.length) found.push({ key, extra: to.segments.length - from.segments.length });
+  }
+  const least = Math.min(...found.map((f) => f.extra));
+  return [...new Set(found.filter((f) => f.extra === least).map((f) => f.key))].sort();
 }
 
 /** `GET /owners/{}`, `__route__GET__/owners/{}` or `GET /owners/{id}` -> `GET /owners/{}`; null for a non-route. */
