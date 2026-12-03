@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Applicationcollaboration aggregates Uxapplication",
+  "description": "The collaboration, such as a software system, counts the user-facing client among the parts it owns, while the client keeps its own identity and may also belong to other collaborations. A ux application is a C4 container, so this is how a web, mobile or desktop front end is placed inside its system.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "application.applicationcollaboration.aggregates.ux.uxapplication"
+    },
+    "source_spec_node_id": {
+      "const": "application.applicationcollaboration"
+    },
+    "source_layer": {
+      "const": "application"
+    },
+    "destination_spec_node_id": {
+      "const": "ux.uxapplication"
+    },
+    "destination_layer": {
+      "const": "ux"
+    },
+    "predicate": {
+      "const": "aggregates"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "A repository or architecture document that lists the clients of a system (a web app, an Electron app, a mobile app) beside its services, such as the apps folder of a monorepo."
+  ]
+}

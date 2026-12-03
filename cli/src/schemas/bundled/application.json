@@ -27,7 +27,7 @@
     "applicationcollaboration": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ApplicationCollaboration",
-      "description": "An active structure element that names a grouping of two or more application components (or nested collaborations) which jointly perform collective behaviour. It is a logical or configured grouping of independently deployable parts, not a deployable unit or behaviour in its own right. Use ApplicationComponent instead when the symbol is a single modular, deployable unit, even if it internally composes sub-modules or calls other services. Use ApplicationInteraction instead when the symbol describes the joint behaviour itself, such as a message exchange, saga step sequence or protocol between components, rather than the group of participants. Use ApplicationProcess instead when the symbol is an ordered sequence of steps that achieves a result, even if those steps span several components. Use ApplicationService instead when the symbol is the externally exposed functionality the group offers rather than the group of participating components.",
+      "description": "An active structure element that names a grouping of one or more application components (or nested collaborations) which jointly perform collective behaviour. A software system in the C4 sense is such a grouping: the collaboration names the system and aggregates the containers it owns (runnable-unit application components, a ux application, a database). Anything the collaboration does not aggregate is not part of the system; a system the model only calls on is an application component of kind external instead. It is a logical or configured grouping of independently deployable parts, not a deployable unit or behaviour in its own right. Use ApplicationComponent instead when the symbol is a single modular, deployable unit, even if it internally composes sub-modules or calls other services. Use ApplicationInteraction instead when the symbol describes the joint behaviour itself, such as a message exchange, saga step sequence or protocol between components, rather than the group of participants. Use ApplicationProcess instead when the symbol is an ordered sequence of steps that achieves a result, even if those steps span several components. Use ApplicationService instead when the symbol is the externally exposed functionality the group offers rather than the group of participating components.",
       "allOf": [
         {
           "$ref": "urn:dr:spec:base:spec-node"
@@ -100,8 +100,14 @@
             },
             "type": {
               "type": "string",
-              "enum": ["generic", "external", "internal", "service-component"],
-              "description": "Classification of the application component kind."
+              "enum": [
+                "generic",
+                "external",
+                "internal",
+                "service-component",
+                "runnable-unit"
+              ],
+              "description": "Classification of the application component kind. A runnable-unit is a component that is started and run as a unit of its own, such as a CLI, a batch job or a worker; the C4 mapping reads it to place the component as a container. An external component is one the system calls on but does not own, such as a third-party service or another project's tool; it realizes the application service and API document of what the system consumes."
             },
             "properties": {
               "type": "object",
@@ -587,6 +593,36 @@
       "description": "The collaboration counts the component as one of its participating members, while the component stays independently deployable and may also belong to other collaborations.",
       "evidence": [
         "A docker-compose file, Helm umbrella chart, or architecture document lists the component as a member service of the named collaboration, for example among the declared participants of a saga."
+      ]
+    },
+    "application.applicationcollaboration.aggregates.data-store.database": {
+      "id": "application.applicationcollaboration.aggregates.data-store.database",
+      "source_spec_node_id": "application.applicationcollaboration",
+      "source_layer": "application",
+      "destination_spec_node_id": "data-store.database",
+      "destination_layer": "data-store",
+      "predicate": "aggregates",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The collaboration, such as a software system, counts the database among the parts it owns. A database no collaboration aggregates is owned by someone else, such as a store another project maintains that this system only reads.",
+      "evidence": [
+        "A database, file store or cache that the system creates, migrates or seeds itself, as opposed to one it only connects to with a connection string."
+      ]
+    },
+    "application.applicationcollaboration.aggregates.ux.uxapplication": {
+      "id": "application.applicationcollaboration.aggregates.ux.uxapplication",
+      "source_spec_node_id": "application.applicationcollaboration",
+      "source_layer": "application",
+      "destination_spec_node_id": "ux.uxapplication",
+      "destination_layer": "ux",
+      "predicate": "aggregates",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The collaboration, such as a software system, counts the user-facing client among the parts it owns, while the client keeps its own identity and may also belong to other collaborations. A ux application is a C4 container, so this is how a web, mobile or desktop front end is placed inside its system.",
+      "evidence": [
+        "A repository or architecture document that lists the clients of a system (a web app, an Electron app, a mobile app) beside its services, such as the apps folder of a monorepo."
       ]
     },
     "application.applicationcollaboration.assigned-to.application.applicationinteraction": {

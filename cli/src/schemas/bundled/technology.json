@@ -193,9 +193,10 @@
                 "network-device",
                 "storage",
                 "mobile",
-                "embedded"
+                "embedded",
+                "peripheral"
               ],
-              "description": "Physical hardware category of the device, per ArchiMate 3.2 Technology Layer device classification."
+              "description": "Physical hardware category of the device, per ArchiMate 3.2 Technology Layer device classification. peripheral is hardware attached to another device that supplies input or output for it, such as a MIDI or DJ controller, a display or a projector; use embedded instead for a board that runs its own firmware as the system's computer."
             },
             "properties": {
               "type": "object",
@@ -678,17 +679,7 @@
             },
             "protocol": {
               "type": "string",
-              "enum": [
-                "http",
-                "https",
-                "grpc",
-                "amqp",
-                "mqtt",
-                "tcp",
-                "udp",
-                "websocket"
-              ],
-              "description": "Communication protocol exposed at this interface, per ArchiMate 3.2 TechnologyInterface element."
+              "description": "The named protocol the endpoint speaks, spelled as its own documentation does: http, https, grpc, amqp, mqtt, tcp, udp, websocket, and any other such as MIDI, MCP or RPC. The set is open and the values already in use stay valid. Name the highest-level protocol that is itself a protocol; leave the transport beneath it to the interface's own address."
             },
             "properties": {
               "type": "object",
@@ -1268,6 +1259,21 @@
       "required": false,
       "description": "The artifact is part of the system software's installation, such as its configuration or plugin files."
     },
+    "technology.systemsoftware.composes.technology.systemsoftware": {
+      "id": "technology.systemsoftware.composes.technology.systemsoftware",
+      "source_spec_node_id": "technology.systemsoftware",
+      "source_layer": "technology",
+      "destination_spec_node_id": "technology.systemsoftware",
+      "destination_layer": "technology",
+      "predicate": "composes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The platform software includes the other piece as a part that ships with it and is not installed on its own, such as Core MIDI or Core ML as parts of macOS, or the V8 engine inside a Node.js runtime. Use depends-on instead when the other software is a separate product that must be installed beside it.",
+      "evidence": [
+        "A platform whose documentation lists frameworks, engines or services that are part of it and cannot be installed separately, such as Apple's system frameworks inside macOS."
+      ]
+    },
     "technology.systemsoftware.depends-on.technology.device": {
       "id": "technology.systemsoftware.depends-on.technology.device",
       "source_spec_node_id": "technology.systemsoftware",
@@ -1783,6 +1789,21 @@
       "strength": "medium",
       "required": false,
       "description": "The technology process meets the requirement, for example a release pipeline meeting a trusted-publishing requirement."
+    },
+    "technology.technologyprocess.serves.application.applicationfunction": {
+      "id": "technology.technologyprocess.serves.application.applicationfunction",
+      "source_spec_node_id": "technology.technologyprocess",
+      "source_layer": "technology",
+      "destination_spec_node_id": "application.applicationfunction",
+      "destination_layer": "application",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The function relies on the steps of this technology process to do its work: a start function that runs a provisioning or deploy script, a backup function that runs a backup job. Use technology.technologyservice serves application.applicationfunction instead when the infrastructure offers a named, reusable capability the function consumes and the process is only how that service is realized.",
+      "evidence": [
+        "An application handler or command that spawns a shell script, CI job or provisioning routine and waits for it, such as an app's Start action that runs a script to start a machine, open the firewall and start services."
+      ]
     },
     "technology.technologyprocess.triggers.technology.technologyevent": {
       "id": "technology.technologyprocess.triggers.technology.technologyevent",

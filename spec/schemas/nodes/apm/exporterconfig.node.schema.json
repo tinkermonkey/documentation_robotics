@@ -28,9 +28,10 @@
             "zipkin",
             "prometheus",
             "stdout",
-            "logging"
+            "logging",
+            "file"
           ],
-          "description": "The type of exporter"
+          "description": "The type of exporter. file writes telemetry to a file on disk, such as an OTLP JSON file exporter or a log file, and takes that path as its endpoint."
         },
         "enabled": {
           "type": "boolean",

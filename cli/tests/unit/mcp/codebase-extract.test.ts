@@ -580,7 +580,7 @@ describe("codebase_extract", () => {
     expect(narrowed.reason).toContain("choosing needs judgment");
     // What each candidate type requires, once per page, so the model_add below needs no refusal first (#1153).
     expect(listed.undecided.requiredAttributes).toEqual({
-      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component]" },
+      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component, runnable-unit]" },
       "application.applicationservice": { serviceType: "one of [synchronous, asynchronous, event-driven, batch]" },
     });
     expect(listed.next).toContain("page: 2");
@@ -608,7 +608,7 @@ describe("codebase_extract", () => {
     });
     // A no-rule card's label-default suggestion names a type too.
     expect(second.undecided.requiredAttributes).toEqual({
-      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component]" },
+      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component, runnable-unit]" },
     });
     const firstAgain = ok(await handler({ page: 1, pageSize: 1, rootPath }));
     // Page 1 again re-runs, and the decided card is gone: it is modelled now.

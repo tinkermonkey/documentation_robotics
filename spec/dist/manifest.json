@@ -27,28 +27,28 @@
       "number": 4,
       "name": "Security Layer",
       "nodeTypeCount": 29,
-      "relationshipCount": 103
+      "relationshipCount": 104
     },
     {
       "id": "application",
       "number": 5,
       "name": "Application Layer",
       "nodeTypeCount": 10,
-      "relationshipCount": 98
+      "relationshipCount": 100
     },
     {
       "id": "technology",
       "number": 6,
       "name": "Technology Layer",
       "nodeTypeCount": 13,
-      "relationshipCount": 105
+      "relationshipCount": 107
     },
     {
       "id": "api",
       "number": 7,
       "name": "API Layer",
-      "nodeTypeCount": 27,
-      "relationshipCount": 97
+      "nodeTypeCount": 29,
+      "relationshipCount": 102
     },
     {
       "id": "data-model",
@@ -69,14 +69,14 @@
       "number": 10,
       "name": "UX Layer",
       "nodeTypeCount": 23,
-      "relationshipCount": 102
+      "relationshipCount": 104
     },
     {
       "id": "navigation",
       "number": 11,
       "name": "Navigation Layer",
       "nodeTypeCount": 11,
-      "relationshipCount": 73
+      "relationshipCount": 74
     },
     {
       "id": "apm",
@@ -90,11 +90,11 @@
       "number": 13,
       "name": "Testing Layer",
       "nodeTypeCount": 17,
-      "relationshipCount": 105
+      "relationshipCount": 106
     }
   ],
   "totals": {
-    "nodeTypes": 195,
-    "relationships": 1035
+    "nodeTypes": 197,
+    "relationships": 1049
   }
 }

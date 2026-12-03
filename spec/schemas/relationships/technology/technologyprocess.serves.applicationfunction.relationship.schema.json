@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Technologyprocess serves Applicationfunction",
+  "description": "The function relies on the steps of this technology process to do its work: a start function that runs a provisioning or deploy script, a backup function that runs a backup job. Use technology.technologyservice serves application.applicationfunction instead when the infrastructure offers a named, reusable capability the function consumes and the process is only how that service is realized.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "technology.technologyprocess.serves.application.applicationfunction"
+    },
+    "source_spec_node_id": {
+      "const": "technology.technologyprocess"
+    },
+    "source_layer": {
+      "const": "technology"
+    },
+    "destination_spec_node_id": {
+      "const": "application.applicationfunction"
+    },
+    "destination_layer": {
+      "const": "application"
+    },
+    "predicate": {
+      "const": "serves"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "An application handler or command that spawns a shell script, CI job or provisioning routine and waits for it, such as an app's Start action that runs a script to start a machine, open the firewall and start services."
+  ]
+}

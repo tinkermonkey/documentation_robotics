@@ -29,8 +29,8 @@ describe("SchemaValidator: missing required attributes", () => {
     const result = await validator.validateElement(element, "application");
     const missing = result.errors.find((e) => e.message.includes("missing required property 'type'"));
     expect(missing).toBeDefined();
-    expect(missing!.message).toContain("one of [generic, external, internal, service-component]");
-    expect(missing!.fixSuggestion).toBe("Add required field: type, one of [generic, external, internal, service-component]");
+    expect(missing!.message).toContain("one of [generic, external, internal, service-component, runnable-unit]");
+    expect(missing!.fixSuggestion).toBe("Add required field: type, one of [generic, external, internal, service-component, runnable-unit]");
   });
 
   it("gives the default when the schema has one, and nothing extra when it says neither", () => {

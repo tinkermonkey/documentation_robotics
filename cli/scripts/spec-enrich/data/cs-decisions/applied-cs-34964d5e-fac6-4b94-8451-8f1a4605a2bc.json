@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-34964d5e-fac6-4b94-8451-8f1a4605a2bc",
+  "select": {
+    "proposal_id": "34964d5e-fac6-4b94-8451-8f1a4605a2bc",
+    "title": "Provided or consumed API: say how it is read from the model, through who realizes the service (DR #1550, gap 3)"
+  },
+  "applied_at": "2026-12-03T21:16:00.594Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

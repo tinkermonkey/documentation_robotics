@@ -26,8 +26,14 @@
         },
         "type": {
           "type": "string",
-          "enum": ["generic", "external", "internal", "service-component"],
-          "description": "Classification of the application component kind."
+          "enum": [
+            "generic",
+            "external",
+            "internal",
+            "service-component",
+            "runnable-unit"
+          ],
+          "description": "Classification of the application component kind. A runnable-unit is a component that is started and run as a unit of its own, such as a CLI, a batch job or a worker; the C4 mapping reads it to place the component as a container. An external component is one the system calls on but does not own, such as a third-party service or another project's tool; it realizes the application service and API document of what the system consumes."
         },
         "properties": {
           "type": "object",

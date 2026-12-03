@@ -1,0 +1,41 @@
+{
+  "backend": "context-studio",
+  "record": "cs-a92dc36e-a5aa-4aa8-ab21-820abbdbaae3",
+  "select": {
+    "proposal_id": "a92dc36e-a5aa-4aa8-ab21-820abbdbaae3",
+    "title": "Ownership: a software system is an application collaboration that aggregates the containers it owns (DR #1550, gap 1)"
+  },
+  "applied_at": "2026-12-03T21:15:42.036Z",
+  "counts": {
+    "rename": 0,
+    "create": 2,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationcollaboration.aggregates.ux.uxapplication",
+      "to": "application.applicationcollaboration.aggregates.ux.uxapplication",
+      "p": 0.65,
+      "claims": [],
+      "note": "Context Studio proposal a92dc36e-a5aa-4aa8-ab21-820abbdbaae3 seq 2 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationcollaboration.aggregates.uxapplication.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationcollaboration.aggregates.data-store.database",
+      "to": "application.applicationcollaboration.aggregates.data-store.database",
+      "p": 0.65,
+      "claims": [],
+      "note": "Context Studio proposal a92dc36e-a5aa-4aa8-ab21-820abbdbaae3 seq 3 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationcollaboration.aggregates.database.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

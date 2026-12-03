@@ -24,6 +24,26 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
   `loopback`; both stay optional enums, so existing values remain valid. The Driver, Assessment, ApplicationFunction
   and SoftwareCapability descriptions now say a risk named as a possible adverse outcome is a Driver and its rating is
   an Assessment, and when behaviour is an ApplicationFunction rather than a SoftwareCapability.
+- **Dogfood gaps from two models (Context Studio a92dc36e, 54b5c5e8, 34964d5e, eb917ddd, c04e6a72, b1571a42,
+  31f05f78, c5c9aeeb, 8e49243f; #1548, #1549, #1550, #1312).** New relationship types:
+  `application.applicationcollaboration` aggregates `ux.uxapplication` and `data-store.database`;
+  `ux.uxapplication aggregates application.applicationcomponent`; `technology.technologyprocess serves
+  application.applicationfunction`; `ux.subview composes ux.actioncomponent`; `security.securitymodel aggregates
+  security.countermeasure`; `technology.systemsoftware composes technology.systemsoftware`; and
+  `navigation.navigationgraph aggregates navigation.contextvariable`, and
+  `testing.testcoveragemodel aggregates testing.contextvariation`. `ApplicationComponent.type` gains `runnable-unit`, which the C4 mapping reads as a container.
+  `security.role.level`, `role.inheritsFrom`, `authenticationconfig.sessionTimeout` and the OTel
+  `droppedAttributesCount` on a resource or scope stop being required, so models without those values validate. The descriptions of the OpenAPI document links, `ApplicationCollaboration` and
+  `TestCaseSketch` say how a provided or consumed API is read, who owns a container, and that every test is modelled.
+- **API layer: `api.asyncapidocument` and `api.channel` (Context Studio ed030a37, 45d8bb82; #1546),** two new node types
+  for message surfaces that are not HTTP (OSC, IPC, WebSocket, SSE), adapting the root and channel objects of
+  AsyncAPI 3.0 and sitting beside OpenAPIDocument and Operation. A channel carries `address`, `direction` and `exchange`
+  and references the `api.schema` of its payload. Five relationship types link them to channels, schemas, application
+  interfaces, services and components. Everything is additive.
+- **Enumeration values the dogfood models lacked (Context Studio c30f4c90; #1548, #1549).**
+  `technology.technologyinterface.protocol` is open, like the application interface's; `technology.device.deviceType`
+  gains `peripheral`, `ux.uxapplication.channel` gains `desktop`, `apm.exporterconfig.type` gains `file`,
+  `security.authenticationconfig.provider` gains `token`, and `navigation.route` gains an optional `path`.
 
 ## [0.17.0] - 2026-12-01
 

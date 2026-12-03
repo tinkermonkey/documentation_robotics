@@ -32,9 +32,10 @@
             "network-device",
             "storage",
             "mobile",
-            "embedded"
+            "embedded",
+            "peripheral"
           ],
-          "description": "Physical hardware category of the device, per ArchiMate 3.2 Technology Layer device classification."
+          "description": "Physical hardware category of the device, per ArchiMate 3.2 Technology Layer device classification. peripheral is hardware attached to another device that supplies input or output for it, such as a MIDI or DJ controller, a display or a projector; use embedded instead for a board that runs its own firmware as the system's computer."
         },
         "properties": {
           "type": "object",

@@ -36,6 +36,10 @@
         "source": {
           "type": "object",
           "description": "Source code reference"
+        },
+        "path": {
+          "type": "string",
+          "description": "The URL path pattern the route matches, as written in the route table or implied by the file location, with parameters in the source's own syntax: '/users/:id', '/library/[slug]', '*'. Set it for every route; the element name is a kebab-case label and cannot carry the path."
         }
       },
       "required": ["type"],
