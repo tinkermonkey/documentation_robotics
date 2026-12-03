@@ -211,7 +211,7 @@
       "dr_layer": "application",
       "dr_element_type": "applicationcomponent",
       "confidence": "medium",
-      "description": "Class maps to application component",
+      "description": "Class maps to application component. A class that extends a UI framework's component base (React.Component, PureComponent) is a UI component, modelled once in the ux layer (ux.librarycomponent, ux.view or ux.librarysubview) and never also as an application component: base_classes on the card shows it, and the agent decides.",
       "source_reference": {
         "provenance": "extracted",
         "file": {
