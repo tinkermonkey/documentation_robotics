@@ -78,10 +78,10 @@ describe("MCP on the central process", () => {
 
   /** An MCP session; `roots` are what the client answers roots/list with. */
   async function connect(
-    options: { roots?: string[]; pin?: string; env?: Record<string, string>; token?: string; bridged?: boolean } = {}
+    options: { roots?: string[]; pin?: string; env?: Record<string, string>; token?: string; bridged?: boolean; cwd?: string } = {}
   ): Promise<Session> {
     const headers: Record<string, string> = options.bridged
-      ? bridgeHeaders(options.token ?? TOKEN, {})
+      ? bridgeHeaders(options.token ?? TOKEN, {}, options.cwd)
       : { Authorization: `Bearer ${options.token ?? TOKEN}` };
     if (options.pin) headers[MCP_ROOT_PATH_HEADER] = encodeURIComponent(options.pin);
     if (options.env) headers[MCP_SESSION_ENV_HEADER] = encodeSessionEnv(options.env);
@@ -190,6 +190,33 @@ describe("MCP on the central process", () => {
     const info = await call(plain, "model_info");
     expect([info.project, info.checkout]).toEqual(["alpha", "main"]);
   });
+
+  it("serves a bridge's working directory, a worktree, to a client without roots (#1584)", async () => {
+    const plain = await connect({ bridged: true, cwd: feature });
+    const info = await call(plain, "model_info");
+    expect([info.project, info.checkout]).toEqual(["alpha", "feature"]);
+    expect(info.warning).toBeUndefined();
+    const created = await call(plain, "changeset_create", { name: "cwd-plan" });
+    expect(created.checkout).toBe("feature");
+    // The plan is in the worktree's .dr/, not the main checkout's.
+    const main = await connect({ bridged: true, cwd: alpha });
+    expect(JSON.stringify(await call(main, "changeset_list"))).not.toContain("cwd-plan");
+  }, 30_000);
+
+  it("warns when a call reads another checkout than the session's working directory (#1584)", async () => {
+    const roots = await connect({ bridged: true, cwd: feature, roots: [alpha] });
+    const info = await call(roots, "model_info");
+    expect([info.project, info.checkout]).toEqual(["alpha", "main"]);
+    expect(info.warning).toContain(`working directory ${feature} is checkout feature`);
+    expect(info.warning).toContain(`rootPath: "${feature}"`);
+    // A call that names the worktree reads it, with no warning.
+    const named = await call(roots, "model_info", { rootPath: feature });
+    expect(named.checkout).toBe("feature");
+    expect(named.warning).toBeUndefined();
+    // project_status names its checkout itself; the warning is still said.
+    const status = await call(roots, "project_status");
+    expect(status.warning).toContain("working directory");
+  }, 30_000);
 
   it("registers the repository of a root no project owns", async () => {
     const gamma = await modelRepo(path.join(tmp, "gamma"));

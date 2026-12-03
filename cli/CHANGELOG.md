@@ -19,6 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The dr server serves the checkout the agent session runs in (#1584).** The `dr mcp` bridge sends its working directory,
+  and a session with no `DR_MCP_ROOT_PATH` and no client roots serves that checkout instead of the main one, so a worktree
+  session reads and writes its own model and active changeset. Every tool answer carries a `warning` when it read another
+  checkout than the working directory (through the client's roots or a `rootPath`), naming that checkout, its branch and the
+  `rootPath` to pass.
+- **`project_status` says when the dr server is older than the checkout's own code (#1588).** In the dr repository, when the
+  server is the installed CLI and the checkout's `cli/` has a newer version or a commit after the server started,
+  `server.status` is `behind-checkout` (with the checkout's version and last `cli/` commit, and what to do) instead of
+  `current`; the same notes follow `nextStep`. Otherwise `current` carries the checkout's `checkoutCode`.
 - **`model_add` takes `relationships` alone inline (#1558),** as it did from a `file`: both forms accept relationships between
   elements the model already has.
 - **`relationship_add` refuses a link that takes a slot the spec's cardinality limits (#1563),** such as a second `composes`

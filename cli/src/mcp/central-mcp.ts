@@ -9,7 +9,8 @@
  * 2. its client's roots, asked for on the session's first tool call and again after the client
  *    says they changed (the first root inside a registered checkout, else the first root, which
  *    the registry registers);
- * 3. the process's default checkout.
+ * 3. the working directory of the `dr mcp` bridge (`X-DR-MCP-Cwd`: where the agent session was started),
+ *    else the process's default checkout.
  *
  * The `X-DR-MCP-Session-Env` header carries the bridge's DR_CHAT_MODE, DR_CHAT_PROJECT_ROOT,
  * DR_CHANGESET_ONLY and DR_CHANGESET_ORIGIN (core/session-env.ts), so DrBot's limits hold in the
@@ -34,6 +35,12 @@ import { McpToolRegistry } from "./tool-registry.js";
 
 /** The header the bridge sends DR_MCP_ROOT_PATH in (URI-encoded). */
 export const MCP_ROOT_PATH_HEADER = "x-dr-mcp-root-path";
+/**
+ * The header the bridge sends its own working directory in (URI-encoded): the folder the agent session was
+ * started in. A session with no pinned root and no client roots serves the checkout it is in, not the
+ * central process's default (#1584).
+ */
+export const MCP_CWD_HEADER = "x-dr-mcp-cwd";
 /** The header the bridge sends its session environment in (base64url JSON of SESSION_ENV_KEYS). */
 export const MCP_SESSION_ENV_HEADER = "x-dr-mcp-session-env";
 /**
@@ -202,11 +209,21 @@ export class CentralMcpEndpoint {
         return jsonRpcError(400, -32600, `Invalid ${MCP_ROOT_PATH_HEADER} header`);
       }
     }
-    const fallback = pinnedRoot ? undefined : await this.options.fallbackRoot?.().catch(() => undefined);
+    let callerCwd: string | undefined;
+    const cwdHeader = request.headers.get(MCP_CWD_HEADER);
+    if (cwdHeader) {
+      try {
+        callerCwd = decodeURIComponent(cwdHeader);
+      } catch {
+        return jsonRpcError(400, -32600, `Invalid ${MCP_CWD_HEADER} header`);
+      }
+    }
+    const fallback = pinnedRoot ? undefined : callerCwd ?? (await this.options.fallbackRoot?.().catch(() => undefined));
     const session = new McpSession({
       resolver: this.resolver,
       pinnedRoot,
       fallback,
+      callerCwd,
       env: decodeSessionEnv(request.headers.get(MCP_SESSION_ENV_HEADER)),
       log: this.log,
     });

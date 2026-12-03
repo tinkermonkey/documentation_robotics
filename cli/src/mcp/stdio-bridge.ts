@@ -31,7 +31,7 @@ import { pickSessionEnv } from "../core/session-env.js";
 import type { EnsureCentralServer, EnsuredCentralServer } from "../server/central-mcp-contract.js";
 import { MCP_ROOT_PATH_ENV } from "../server/central-mcp-contract.js";
 import { getErrorMessage } from "../utils/errors.js";
-import { encodeSessionEnv, MCP_BRIDGE_HEADER, MCP_ROOT_PATH_HEADER, MCP_SESSION_ENV_HEADER } from "./central-mcp.js";
+import { encodeSessionEnv, MCP_BRIDGE_HEADER, MCP_CWD_HEADER, MCP_ROOT_PATH_HEADER, MCP_SESSION_ENV_HEADER } from "./central-mcp.js";
 
 export interface McpStdioBridgeOptions {
   /** Finds or starts the central process. Default: `ensureCentralServer`. */
@@ -44,9 +44,11 @@ export interface McpStdioBridgeOptions {
 }
 
 /** The headers a bridge session sends with every request to `/mcp`. */
-export function bridgeHeaders(token: string, env: NodeJS.ProcessEnv): Record<string, string> {
+export function bridgeHeaders(token: string, env: NodeJS.ProcessEnv, cwd: string = process.cwd()): Record<string, string> {
   // Marked as the bridge's: it replays the session after a restart, so the session doesn't hold the process.
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, [MCP_BRIDGE_HEADER]: "1" };
+  // Where the agent session runs: the checkout a session serves when nothing pins it and its client names no roots.
+  if (cwd) headers[MCP_CWD_HEADER] = encodeURIComponent(cwd);
   const pinned = env[MCP_ROOT_PATH_ENV]?.trim();
   if (pinned) headers[MCP_ROOT_PATH_HEADER] = encodeURIComponent(pinned);
   const sessionEnv = pickSessionEnv(env);
@@ -75,7 +77,7 @@ export async function runMcpStdioBridge(options: McpStdioBridgeOptions = {}): Pr
     return ensured;
   };
 
-  const bridge = new Bridge(await connect(), env, connect, log);
+  const bridge = new Bridge(await connect(), env, connect, log, options.cwd ?? process.cwd());
   const stdin = options.stdin ?? process.stdin;
   const stdio = new StdioServerTransport(stdin, options.stdout);
   // The client ends the session by closing stdin, or (after a grace period) with a signal: either
@@ -109,7 +111,8 @@ class Bridge {
     private ensured: EnsuredCentralServer,
     private readonly env: NodeJS.ProcessEnv,
     private readonly reconnect: () => Promise<EnsuredCentralServer>,
-    private readonly log: (message: string) => void
+    private readonly log: (message: string) => void,
+    private readonly cwd: string
   ) {}
 
   async run(stdio: StdioServerTransport): Promise<void> {
@@ -133,7 +136,7 @@ class Bridge {
   private async openUpstream(): Promise<void> {
     const url = new URL(`http://127.0.0.1:${this.ensured.record.port}/mcp`);
     const upstream = new StreamableHTTPClientTransport(url, {
-      requestInit: { headers: bridgeHeaders(this.ensured.token, this.env) },
+      requestInit: { headers: bridgeHeaders(this.ensured.token, this.env, this.cwd) },
     });
     upstream.onmessage = (message) => this.fromUpstream(message);
     upstream.onerror = (error) => {

@@ -67,7 +67,11 @@ export type EnsureCentralServer = (options?: EnsureCentralServerOptions) => Prom
  * `main` is the farm's key for a project's primary folder, whatever branch that folder has checked
  * out). `branch` is null when the checkout is detached; absent when the caller doesn't know it.
  */
-export type McpResultCheckout = CheckoutRef & { branch?: string | null };
+export type McpResultCheckout = CheckoutRef & {
+  branch?: string | null;
+  /** Set when the checkout read is not the one the agent session's working directory is in (#1584). */
+  warning?: string;
+};
 
 /**
  * Identifies a DrBot conversation in the central process. The same conversation id in another
