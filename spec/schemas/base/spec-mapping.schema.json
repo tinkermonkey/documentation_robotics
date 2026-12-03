@@ -1,0 +1,446 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "spec-mapping.schema.json",
+  "title": "SpecMapping",
+  "description": "A mapping from the DR spec to another spec or ontology: one JSON file of rules, in six kinds, that a deterministic engine reads to turn a model into the target's elements and relationships. The rules name DR spec ids (node types as 'layer.type', predicates) and the target's own kinds, which the file declares. A rule is a suggestion about how one thing reads in the target; the mapping is the common case, never the last word. Every rule can carry the curation fields of SSSOM (the Simple Standard for Sharing Ontological Mappings) so a person's review is recorded beside it. See spec/mappings/README.md.",
+  "type": "object",
+  "required": ["format", "version", "id", "title", "source", "target", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": {
+      "const": "dr-spec-mapping",
+      "description": "Identifies the file as a spec mapping."
+    },
+    "version": {
+      "const": 1,
+      "description": "The version of this format. A mapping's own revisions are tracked with the spec (the compiled file carries the spec version), not here."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The mapping's identifier, also its directory name under spec/mappings/ (for example 'c4')."
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "description": {
+      "type": "string",
+      "description": "What the mapping reads the DR spec as, and what it leaves out."
+    },
+    "source": {
+      "type": "object",
+      "description": "The vocabulary the rules name on the reading side. Only 'dr-spec' is defined: node types are 'layer.type' ids, predicates are DR predicates, attributes are those of the node type's schema, all checked against the spec on every build.",
+      "required": ["vocabulary"],
+      "additionalProperties": false,
+      "properties": {
+        "vocabulary": { "const": "dr-spec" }
+      }
+    },
+    "target": { "$ref": "#/definitions/target" },
+    "curation": {
+      "$ref": "#/definitions/curation",
+      "description": "Curation fields that hold for every rule without its own."
+    },
+    "options": {
+      "type": "object",
+      "description": "How the rules are applied.",
+      "additionalProperties": false,
+      "properties": {
+        "fold_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many links a fold may travel from a target element (a path item under an operation that a service references is 2)."
+        },
+        "merge_by_name": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "description": "Target kinds whose elements with the same name (case and surrounding space ignored) are one element, whatever their DR type. Each is a kind id declared in target.kinds."
+        }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "description": "Target structure the DR model doesn't hold and the mapping therefore adds: a root element, which kinds sit directly under it, and where an element with no owner goes. Nothing is invented silently: a stand-in is flagged synthetic and an issue says why it exists.",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "object",
+          "description": "A synthetic element standing for the whole (the C4 software system), named by the caller.",
+          "required": ["kind", "id", "name"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string" },
+            "id": { "type": "string", "minLength": 1 },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name when the caller gives none."
+            }
+          }
+        },
+        "under_root": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "description": "Kinds whose elements are children of the root."
+        },
+        "orphans": {
+          "type": "object",
+          "description": "Where elements of one kind that nothing owns go.",
+          "required": ["kind", "home_kind", "stand_in", "unassigned"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string" },
+            "home_kind": {
+              "type": "string",
+              "description": "The kind that holds them. One element of it (shaped elements aside) takes them all; with none a stand-in is made; with several they go to the unassigned element and an issue says so."
+            },
+            "home_excludes_shape": {
+              "type": "string",
+              "description": "Elements of home_kind with this shape are not candidates (a database is not where application components live)."
+            },
+            "stand_in": {
+              "type": "object",
+              "description": "The home made when the model has none. It is named for the root.",
+              "required": ["id"],
+              "additionalProperties": false,
+              "properties": { "id": { "type": "string", "minLength": 1 } }
+            },
+            "unassigned": {
+              "type": "object",
+              "description": "The home made when the model has several and nothing says which.",
+              "required": ["id", "name"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "name": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "description": "The rules, in the order the engine applies them: elements, identities, containment, folds, relationships, derived.",
+      "additionalProperties": false,
+      "properties": {
+        "elements": {
+          "type": "array",
+          "description": "A node type (plus an attribute guard) becomes a target kind. First match wins, so a guarded rule goes before the unguarded rule for its type.",
+          "items": { "$ref": "#/definitions/elementRule" }
+        },
+        "identities": {
+          "type": "array",
+          "description": "Two target elements of one kind that a predicate joins are one thing; the link's target end survives.",
+          "items": { "$ref": "#/definitions/identityRule" }
+        },
+        "containment": {
+          "type": "array",
+          "description": "Which element is inside which. Applied in order; strict rules first so shared ones can use the tree they build.",
+          "items": { "$ref": "#/definitions/containmentRule" }
+        },
+        "folds": {
+          "type": "array",
+          "description": "A node that is not a target element attaches to the target element it tests, realizes, accesses and so on.",
+          "items": { "$ref": "#/definitions/foldRule" }
+        },
+        "relationships": {
+          "type": "array",
+          "description": "Which predicates become target relationships, and which way they run. A predicate with no rule draws none.",
+          "items": { "$ref": "#/definitions/relationshipRule" }
+        },
+        "derived": {
+          "type": "array",
+          "description": "Relationships the model holds only as a two-link path through a node that is not a target element.",
+          "items": { "$ref": "#/definitions/derivedRule" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "curation": {
+      "type": "object",
+      "description": "Who decided a rule and on what grounds, with the field names and meanings of SSSOM (https://mapping-commons.github.io/sssom/). Everything is optional; none of it changes what a rule does.",
+      "additionalProperties": false,
+      "properties": {
+        "justification": {
+          "type": "string",
+          "pattern": "^semapv:[A-Za-z]+$",
+          "description": "An SSSOM mapping justification from the Semantic Mapping Vocabulary, for example 'semapv:ManualMappingCuration'."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "SSSOM confidence."
+        },
+        "author": { "type": "string", "description": "Who proposed the rule." },
+        "reviewer": { "type": "string", "description": "Who reviewed it." },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "When the rule was decided, YYYY-MM-DD."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Why the rule is as it is."
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "description": "The vocabulary the mapping reads into, declared so the rules can be checked and the target is not implied by a string. Kinds and relations are the ids the rules use; 'class' and 'property' point at the same terms in the Context Studio taxonomy that owns the target, when one does.",
+      "required": ["vocabulary", "kinds", "relations"],
+      "additionalProperties": false,
+      "properties": {
+        "vocabulary": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The target's identifier, for example 'c4'. A Context Studio taxonomy of that identifier owns the target terms when one exists."
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "title": { "type": "string", "minLength": 1 },
+              "class": {
+                "type": "string",
+                "description": "The identifier of the taxonomy class this kind is (for example 'c4_person')."
+              }
+            }
+          }
+        },
+        "relations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "title": { "type": "string", "minLength": 1 },
+              "property": {
+                "type": "string",
+                "description": "The identifier of the taxonomy property this relation is (for example 'c4_uses')."
+              }
+            }
+          }
+        },
+        "shapes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "description": "Shapes an element rule may give a box ('datastore'): a hint to the reader of the target graph, not a kind."
+        }
+      }
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "description": "Stable and unique across the mapping, so a change proposed in Context Studio and an audit finding name the rule the same way."
+    },
+    "specType": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*\\.[a-z][a-z0-9-]*$",
+      "description": "A spec node type id, 'layer.type' (for example 'application.applicationcomponent')."
+    },
+    "predicate": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*$",
+      "description": "A DR predicate (for example 'composes')."
+    },
+    "guard": {
+      "type": "object",
+      "description": "A test on one attribute of a node: its value is (or is not) one of the listed values. An element that doesn't carry the attribute satisfies no guard.",
+      "required": ["attribute"],
+      "additionalProperties": false,
+      "minProperties": 2,
+      "properties": {
+        "attribute": { "type": "string", "minLength": 1 },
+        "in": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "not_in": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "elementRule": {
+      "type": "object",
+      "required": ["id", "type", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "type": { "$ref": "#/definitions/specType" },
+        "kind": {
+          "type": "string",
+          "description": "A kind declared in target.kinds."
+        },
+        "when": { "$ref": "#/definitions/guard" },
+        "match": {
+          "enum": [
+            "skos:exactMatch",
+            "skos:closeMatch",
+            "skos:broadMatch",
+            "skos:narrowMatch",
+            "skos:relatedMatch"
+          ],
+          "description": "How close the type is to the kind, as a SKOS mapping property, when someone has judged it."
+        },
+        "shape": {
+          "type": "string",
+          "description": "A shape declared in target.shapes."
+        },
+        "technology_from": {
+          "type": "string",
+          "description": "The attribute whose value is the element's technology line."
+        },
+        "technology_suffix": {
+          "type": "string",
+          "description": "Appended to that value (\"web\" becomes \"web app\")."
+        },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "identityRule": {
+      "type": "object",
+      "required": ["id", "predicate", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "predicate": { "$ref": "#/definitions/predicate" },
+        "kind": { "type": "string" },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "containmentRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "predicate",
+        "source_type",
+        "target_type",
+        "parent",
+        "mode",
+        "parent_kind",
+        "child_kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "predicate": { "$ref": "#/definitions/predicate" },
+        "source_type": { "$ref": "#/definitions/specType" },
+        "target_type": { "$ref": "#/definitions/specType" },
+        "parent": {
+          "enum": ["source", "target"],
+          "description": "Which end of the link is the parent."
+        },
+        "mode": {
+          "enum": ["strict", "shared"],
+          "description": "strict: the first parent claimed wins (composition has one owner). shared: an element claimed by several parents goes to their nearest common ancestor, or to the element the orphans rule names when they share none."
+        },
+        "parent_kind": {
+          "type": "string",
+          "description": "Both ends must be elements of these kinds for the rule to apply."
+        },
+        "child_kind": { "type": "string" },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "foldRule": {
+      "type": "object",
+      "required": ["id", "predicate", "folded"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "predicate": { "$ref": "#/definitions/predicate" },
+        "folded": {
+          "enum": ["source", "target"],
+          "description": "The end that is folded onto the target element(s) the other end stands for."
+        },
+        "types": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/specType" },
+          "description": "Only fold nodes of these types (any type when unset)."
+        },
+        "technology": {
+          "type": "boolean",
+          "description": "The folded node's name goes on the element's technology line, and nothing folds through it."
+        },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "relationshipRule": {
+      "type": "object",
+      "required": ["id", "predicate", "direction"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "predicate": { "$ref": "#/definitions/predicate" },
+        "direction": {
+          "enum": ["keep", "flip"],
+          "description": "keep: the relationship runs source to target as the model has it. flip: the model reads provider to consumer ('A serves B') and the target reads the other way, so it runs B to A."
+        },
+        "label": {
+          "type": "string",
+          "description": "The relationship's label; the predicate's name when unset."
+        },
+        "relation": {
+          "type": "string",
+          "description": "A relation declared in target.relations."
+        },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "derivedLeg": {
+      "type": "object",
+      "description": "One link of a derived rule, as seen from the node in the middle.",
+      "required": ["predicate", "via_end"],
+      "additionalProperties": false,
+      "properties": {
+        "predicate": { "$ref": "#/definitions/predicate" },
+        "via_end": {
+          "enum": ["source", "target"],
+          "description": "Which end of the link the middle node is."
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "The other end must stand for a target element of one of these kinds (any when unset)."
+        }
+      }
+    },
+    "derivedRule": {
+      "type": "object",
+      "required": ["id", "via", "from", "to", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "via": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/specType" },
+          "description": "Node types of the node in the middle."
+        },
+        "from": { "$ref": "#/definitions/derivedLeg" },
+        "to": { "$ref": "#/definitions/derivedLeg" },
+        "label": { "type": "string" },
+        "relation": {
+          "type": "string",
+          "description": "A relation declared in target.relations."
+        },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    }
+  }
+}

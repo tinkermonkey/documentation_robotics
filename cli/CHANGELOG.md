@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Spec mappings are bundled (#1398):** `npm run build` copies the compiled mappings (`spec/dist/mappings/`, C4 first)
+  into `src/schemas/bundled/mappings/`, ready for the mapping engine.
 - **`model_update` renames an id with `newId` (#1594):** the element is added under the new id with its attributes, description
   and source reference, its relationships move to it and the old id goes, staged in the active changeset as a delete and an
   add (an element the changeset itself adds is re-staged under the new id). The id must keep the element's layer and type.

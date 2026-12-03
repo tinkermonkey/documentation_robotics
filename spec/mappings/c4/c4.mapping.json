@@ -1,0 +1,468 @@
+{
+  "$schema": "../../schemas/base/spec-mapping.schema.json",
+  "format": "dr-spec-mapping",
+  "version": 1,
+  "id": "c4",
+  "title": "C4",
+  "description": "How a DR model reads as a C4 model (Simon Brown, https://c4model.com): people, the software system, external systems, containers and components, and the relationships between them. It draws Context, Container and Component diagrams, so the technology layer has no element rules: system software shows as a box's technology line (a fold), and nodes, devices and artifacts wait for a Deployment diagram. Ported without a change in behaviour from the viewer's c4Rules.ts (viewer 0.18.0).",
+  "source": {
+    "vocabulary": "dr-spec"
+  },
+  "target": {
+    "vocabulary": "c4",
+    "kinds": [
+      {
+        "id": "person",
+        "title": "Person",
+        "class": "c4_person"
+      },
+      {
+        "id": "system",
+        "title": "Software system",
+        "class": "c4_software_system"
+      },
+      {
+        "id": "external-system",
+        "title": "External system",
+        "class": "c4_external_system"
+      },
+      {
+        "id": "container",
+        "title": "Container",
+        "class": "c4_container"
+      },
+      {
+        "id": "component",
+        "title": "Component",
+        "class": "c4_component"
+      }
+    ],
+    "relations": [
+      {
+        "id": "uses",
+        "title": "uses",
+        "property": "c4_uses"
+      }
+    ],
+    "shapes": ["datastore"]
+  },
+  "curation": {
+    "justification": "semapv:ManualMappingCuration",
+    "author": "tinkermonkey",
+    "comment": "Ported from documentation_robotics_viewer src/apps/embedded/data/c4/c4Rules.ts, where the rules were first written and reviewed."
+  },
+  "options": {
+    "fold_depth": 2,
+    "merge_by_name": ["person", "external-system"]
+  },
+  "structure": {
+    "root": {
+      "kind": "system",
+      "id": "system",
+      "name": "Software system"
+    },
+    "under_root": ["container"],
+    "orphans": {
+      "kind": "component",
+      "home_kind": "container",
+      "home_excludes_shape": "datastore",
+      "stand_in": {
+        "id": "container:app"
+      },
+      "unassigned": {
+        "id": "container:unassigned",
+        "name": "Unassigned"
+      }
+    }
+  },
+  "rules": {
+    "elements": [
+      {
+        "id": "element.product-persona",
+        "type": "product.persona",
+        "kind": "person"
+      },
+      {
+        "id": "element.business-businessrole",
+        "type": "business.businessrole",
+        "kind": "person"
+      },
+      {
+        "id": "element.business-businessactor",
+        "type": "business.businessactor",
+        "kind": "person"
+      },
+      {
+        "id": "element.security-actor-human",
+        "type": "security.actor",
+        "kind": "person",
+        "when": {
+          "attribute": "type",
+          "in": ["human"]
+        }
+      },
+      {
+        "id": "element.security-actor-not-human",
+        "type": "security.actor",
+        "kind": "external-system",
+        "when": {
+          "attribute": "type",
+          "not_in": ["human"]
+        }
+      },
+      {
+        "id": "element.motivation-stakeholder-system-external",
+        "type": "motivation.stakeholder",
+        "kind": "external-system",
+        "when": {
+          "attribute": "type",
+          "in": ["system", "external"]
+        }
+      },
+      {
+        "id": "element.application-applicationcomponent-external",
+        "type": "application.applicationcomponent",
+        "kind": "external-system",
+        "when": {
+          "attribute": "type",
+          "in": ["external"]
+        }
+      },
+      {
+        "id": "element.ux-uxapplication",
+        "type": "ux.uxapplication",
+        "kind": "container",
+        "technology_from": "channel",
+        "technology_suffix": " app"
+      },
+      {
+        "id": "element.data-store-database",
+        "type": "data-store.database",
+        "kind": "container",
+        "shape": "datastore",
+        "technology_from": "engine"
+      },
+      {
+        "id": "element.application-applicationcomponent",
+        "type": "application.applicationcomponent",
+        "kind": "component"
+      },
+      {
+        "id": "element.application-applicationservice",
+        "type": "application.applicationservice",
+        "kind": "component"
+      },
+      {
+        "id": "element.application-applicationfunction",
+        "type": "application.applicationfunction",
+        "kind": "component"
+      },
+      {
+        "id": "element.application-applicationprocess",
+        "type": "application.applicationprocess",
+        "kind": "component"
+      },
+      {
+        "id": "element.ux-view",
+        "type": "ux.view",
+        "kind": "component",
+        "curation": {
+          "comment": "Front-end components live in the ux layer (spec 0.16: a UI component is a library component, not also an application component), so they are components too."
+        }
+      },
+      {
+        "id": "element.ux-subview",
+        "type": "ux.subview",
+        "kind": "component",
+        "curation": {
+          "comment": "Front-end components live in the ux layer (spec 0.16: a UI component is a library component, not also an application component), so they are components too."
+        }
+      },
+      {
+        "id": "element.ux-librarycomponent",
+        "type": "ux.librarycomponent",
+        "kind": "component",
+        "curation": {
+          "comment": "Front-end components live in the ux layer (spec 0.16: a UI component is a library component, not also an application component), so they are components too."
+        }
+      }
+    ],
+    "identities": [
+      {
+        "id": "identity.references-person",
+        "predicate": "references",
+        "kind": "person"
+      }
+    ],
+    "containment": [
+      {
+        "id": "containment.application-applicationcomponent-composes-application-applicationcomponent",
+        "predicate": "composes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationcomponent",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.ux-librarycomponent-composes-ux-librarycomponent",
+        "predicate": "composes",
+        "source_type": "ux.librarycomponent",
+        "target_type": "ux.librarycomponent",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationcomponent-assigned-to-application-applicationfunction",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationfunction",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationcomponent-assigned-to-application-applicationprocess",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationprocess",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationcomponent-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.ux-view-composes-ux-subview",
+        "predicate": "composes",
+        "source_type": "ux.view",
+        "target_type": "ux.subview",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component",
+        "curation": {
+          "comment": "A sub-view several views compose (a page shared by two views) goes to what holds them all."
+        }
+      },
+      {
+        "id": "containment.application-applicationfunction-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationfunction",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationprocess-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationprocess",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      }
+    ],
+    "folds": [
+      {
+        "id": "fold.serves-source",
+        "predicate": "serves",
+        "folded": "source",
+        "types": ["technology.systemsoftware"],
+        "technology": true
+      },
+      {
+        "id": "fold.tests-source",
+        "predicate": "tests",
+        "folded": "source"
+      },
+      {
+        "id": "fold.covers-source",
+        "predicate": "covers",
+        "folded": "source"
+      },
+      {
+        "id": "fold.monitors-source",
+        "predicate": "monitors",
+        "folded": "source"
+      },
+      {
+        "id": "fold.references-source",
+        "predicate": "references",
+        "folded": "source"
+      },
+      {
+        "id": "fold.maps-to-source",
+        "predicate": "maps-to",
+        "folded": "source"
+      },
+      {
+        "id": "fold.depends-on-source",
+        "predicate": "depends-on",
+        "folded": "source"
+      },
+      {
+        "id": "fold.realizes-target",
+        "predicate": "realizes",
+        "folded": "target"
+      },
+      {
+        "id": "fold.satisfies-target",
+        "predicate": "satisfies",
+        "folded": "target"
+      },
+      {
+        "id": "fold.accesses-target",
+        "predicate": "accesses",
+        "folded": "target"
+      },
+      {
+        "id": "fold.requires-target",
+        "predicate": "requires",
+        "folded": "target"
+      },
+      {
+        "id": "fold.composes-target",
+        "predicate": "composes",
+        "folded": "target"
+      },
+      {
+        "id": "fold.aggregates-target",
+        "predicate": "aggregates",
+        "folded": "target"
+      }
+    ],
+    "relationships": [
+      {
+        "id": "relationship.uses",
+        "predicate": "uses",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.depends-on",
+        "predicate": "depends-on",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.accesses",
+        "predicate": "accesses",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.requires",
+        "predicate": "requires",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.references",
+        "predicate": "references",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.triggers",
+        "predicate": "triggers",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.flows-to",
+        "predicate": "flows-to",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.navigates-to",
+        "predicate": "navigates-to",
+        "direction": "keep",
+        "relation": "uses"
+      },
+      {
+        "id": "relationship.serves",
+        "predicate": "serves",
+        "direction": "flip",
+        "label": "uses",
+        "relation": "uses"
+      }
+    ],
+    "derived": [
+      {
+        "id": "derived.person-uses-what-realizes-their-feature",
+        "via": ["product.feature"],
+        "from": {
+          "predicate": "serves",
+          "via_end": "source",
+          "kinds": ["person"]
+        },
+        "to": {
+          "predicate": "realizes",
+          "via_end": "target",
+          "kinds": ["container", "component"]
+        },
+        "label": "uses",
+        "relation": "uses",
+        "curation": {
+          "comment": "A feature serves a persona; whatever realizes the feature is what they use."
+        }
+      },
+      {
+        "id": "derived.reads-and-writes-the-database-of-a-collection",
+        "via": ["data-store.collection"],
+        "from": {
+          "predicate": "accesses",
+          "via_end": "target",
+          "kinds": ["container", "component"]
+        },
+        "to": {
+          "predicate": "composes",
+          "via_end": "target",
+          "kinds": ["container"]
+        },
+        "label": "reads/writes",
+        "relation": "uses",
+        "curation": {
+          "comment": "A component accesses a collection; the database composing it is the container it reads and writes."
+        }
+      },
+      {
+        "id": "derived.depends-on-the-external-system-behind-a-requirement",
+        "via": ["motivation.requirement", "motivation.constraint"],
+        "from": {
+          "predicate": "satisfies",
+          "via_end": "target",
+          "kinds": ["container", "component"]
+        },
+        "to": {
+          "predicate": "associated-with",
+          "via_end": "target",
+          "kinds": ["external-system"]
+        },
+        "label": "depends on",
+        "relation": "uses",
+        "curation": {
+          "comment": "An element satisfies a requirement or constraint that an external system is associated with."
+        }
+      }
+    ]
+  }
+}

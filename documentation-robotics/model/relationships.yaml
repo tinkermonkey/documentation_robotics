@@ -81264,3 +81264,41 @@
   predicate: realizes
   layer: application
   category: structural
+- source: product.feature.spec-mappings
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.feature.spec-type-lookup
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: application.applicationservice.spec-mapping-build
+  target: product.feature.spec-mappings
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationfunction.check-mapping-conformance
+  target: application.applicationservice.spec-mapping-build
+  predicate: realizes
+  layer: application
+  category: structural
+- source: product.feature.spec-mappings
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: data-model.jsonschema.spec-mapping-format
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: data-model
+  targetLayer: motivation
+  category: structural

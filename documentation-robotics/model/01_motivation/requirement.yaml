@@ -561,3 +561,18 @@ motivation.requirement.agent-facing-text-states-the-rule:
     created_at: 2026-11-28T17:22:39.237Z
     updated_at: 2026-11-28T17:22:39.237Z
     version: 1
+motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines:
+  id: d3eaf89f-c4c5-4b95-a063-d3a56a549664
+  path: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A spec mapping names only what the spec defines
+  description: A node type, predicate, attribute or guard value a mapping rule names must exist in the spec; a spec change that orphans a rule fails the build that compiles it, so a mapping cannot drift behind the spec.
+  attributes:
+    priority: high
+    requirementType: quality
+  metadata:
+    created_at: 2026-12-03T15:15:51.577Z
+    updated_at: 2026-12-03T15:15:51.577Z
+    version: 1

@@ -1,0 +1,10 @@
+{
+  "specVersion": "0.17.0",
+  "mappings": [
+    {
+      "id": "c4",
+      "title": "C4",
+      "target": "c4"
+    }
+  ]
+}

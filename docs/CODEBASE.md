@@ -171,6 +171,10 @@ All exporters validate layer support before exporting. Attempting to export unsu
 - `cli/scripts/generate-spec-instances.ts` - Generates spec layer/node/predicate instances
 - `scripts/generate-layer-docs.ts` - Generates markdown docs from spec instances
 
+## Spec Mappings
+
+A spec mapping reads a DR model in another vocabulary (C4 first). Format, files and the conformance check: `spec/mappings/README.md`. Key files: `spec/schemas/base/spec-mapping.schema.json`, `spec/mappings/c4/c4.mapping.json`, `spec/scripts/lib/mapping-conformance.ts` (run by `npm run build:spec`), compiled to `spec/dist/mappings/` and bundled to `cli/src/schemas/bundled/mappings/`.
+
 ## Schema and Validation
 
 Key files: `cli/src/commands/schema.ts`, `cli/src/commands/conformance.ts`

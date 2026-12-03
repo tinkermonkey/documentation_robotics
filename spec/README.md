@@ -46,6 +46,7 @@ spec/
 │   │   ├── predicate-catalog.schema.json    # Predicate catalog schema
 │   │   ├── predicates.json                  # Semantic predicate definitions (47 predicates)
 │   │   ├── attribute-spec.schema.json       # AttributeSpec for relationship attributes
+│   │   ├── spec-mapping.schema.json         # Format of a spec mapping (spec/mappings/)
 │   │   └── source-references.schema.json    # Source code location tracking
 │   ├── nodes/                       # Per-type node schemas (.node.schema.json)
 │   │   ├── motivation/                  # Per-layer subdirectories
@@ -58,6 +59,9 @@ spec/
 │       ├── ...                          # 13 layers total
 │       └── testing/
 │
+├── mappings/                   # Mappings that read the spec as another vocabulary (C4 first); see mappings/README.md
+│   └── c4/                          # c4.mapping.json (rules) and c4.bundle.json (target taxonomy)
+│
 ├── browser/                    # Generated layer reports (human-readable markdown)
 │   ├── 01-motivation-layer-report.md
 │   ├── ...                         # One report per layer
@@ -66,7 +70,8 @@ spec/
 └── dist/                       # Compiled spec (auto-generated, committed)
     ├── manifest.json               # Index of all layers
     ├── base.json                   # All base schemas + predicates consolidated
-    └── {layer}.json                # One per layer: nodeSchemas + relationshipSchemas
+    ├── {layer}.json                # One per layer: nodeSchemas + relationshipSchemas
+    └── mappings/                   # Compiled spec mappings: manifest.json + {id}.json
 ```
 
 ## Schema-Driven Documentation Model
