@@ -53352,3 +53352,75 @@ testing.testcasesketch.a-label-the-node-mapping-hints-at-gets-cards-builds-chann
     created_at: 2026-12-03T16:43:03.738Z
     updated_at: 2026-12-03T16:43:03.738Z
     version: 1
+testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86:
+  id: 8e488e9a-05e1-491f-99ca-52fbafebb4de
+  path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact answers hold to their stated size (#1587) > changeset_unstage's list form lists UNSTAGE_LINES lines in all, not per item
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/compact-reads.test.ts
+        symbol: compact answers hold to their stated size (#1587) > changeset_unstage's list form lists UNSTAGE_LINES lines in all, not per item
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84:
+  id: a8d4403c-cd95-4625-8646-3352071b0bde
+  path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact answers hold to their stated size (#1587) > changeset_show lists the ids of the adds from a source file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/compact-reads.test.ts
+        symbol: compact answers hold to their stated size (#1587) > changeset_show lists the ids of the adds from a source file
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8:
+  id: 553986cd-27ec-4a22-b676-b7b40d2b9af5
+  path: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact answers hold to their stated size (#1587) > codebase_verify's layers entry for the API layer points at the top-level buckets
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/compact-reads.test.ts
+        symbol: compact answers hold to their stated size (#1587) > codebase_verify's layers entry for the API layer points at the top-level buckets
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90:
+  id: ddbb58c0-7fb0-4706-91f2-ae1389b10d34
+  path: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > lists a peer-pattern gap in the gaps section without the clause every one repeats (#1587)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-sections.test.ts
+        symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > lists a peer-pattern gap in the gaps section without the clause every one repeats (#1587)"
+  metadata:
+    created_at: 2026-12-03T17:02:42.520Z
+    updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
