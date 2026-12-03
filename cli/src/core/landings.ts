@@ -62,6 +62,15 @@ export async function readLandings(rootPath: string): Promise<LandingRecord[]> {
   return records;
 }
 
+/** The names of the landing files on disk, to tell which entries already have one without a check each. */
+export async function landingFileNames(rootPath: string): Promise<Set<string>> {
+  try {
+    return new Set(await fs.readdir(landingsDir(rootPath)));
+  } catch {
+    return new Set();
+  }
+}
+
 /**
  * Write the landing file for an entry unless it has one. The path of a file written is added to
  * `created`, so a rolled-back landing removes it.
@@ -72,17 +81,20 @@ export async function writeLanding(
   rootPath: string,
   entry: ChangesetHistoryEntry,
   reconciled?: ReconciledStamp,
-  created?: Set<string>
+  created?: Set<string>,
+  existing?: Set<string>
 ): Promise<boolean> {
   const dir = landingsDir(rootPath);
-  const file = path.join(dir, landingFileName(entry));
+  const name = landingFileName(entry);
+  const file = path.join(dir, name);
+  if (existing?.has(name)) return false;
   try {
     await fs.access(file);
     return false;
   } catch {
     // not there yet
   }
-  if (created) {
+  if (created && !(existing && existing.size > 0)) {
     try {
       await fs.access(dir);
     } catch {
@@ -100,5 +112,6 @@ export async function writeLanding(
     })
   );
   created?.add(path.resolve(file));
+  existing?.add(name);
   return true;
 }

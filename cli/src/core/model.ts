@@ -21,7 +21,7 @@ import { getNodeType } from "../generated/node-types.js";
 import type { SpecNodeId } from "../generated/node-types.js";
 import type { ChangesetHistoryEntry, ManifestData, ModelOptions, ReconciledStamp } from "../types/index.js";
 import { readReconciledStamp } from "./reconciliation.js";
-import { readLandings, writeLanding } from "./landings.js";
+import { landingFileNames, readLandings, writeLanding } from "./landings.js";
 import { loadDependencyChain, changesWithDependencies } from "./changeset-dependencies.js";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -1008,10 +1008,11 @@ export class Model {
     this.manifest.changeset_history = onDisk.readable;
     const reconciled = this.manifest.reconciled;
     await ensureDir(`${this.rootPath}/documentation-robotics/model`);
+    const existingLandings = await landingFileNames(this.rootPath);
     for (const entry of onDisk.readable) {
       const carries =
         reconciled !== undefined && entry.action === "committed" && entry.name === reconciled.changeset && entry.committed_at === reconciled.landed_at;
-      await writeLanding(this.rootPath, entry, carries ? reconciled : undefined, this.createdPaths);
+      await writeLanding(this.rootPath, entry, carries ? reconciled : undefined, this.createdPaths, existingLandings);
     }
     const unreadable = onDisk.entries.filter((raw) => readChangesetHistoryEntry(raw) === null);
     if (unreadable.length > 0) {
