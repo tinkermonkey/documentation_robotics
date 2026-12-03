@@ -53314,3 +53314,41 @@ testing.testcasesketch.api-check-elements-that-are-not-operations-1556-lists-a-p
     created_at: 2026-12-03T16:09:49.383Z
     updated_at: 2026-12-03T16:09:49.383Z
     version: 1
+testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets:
+  id: 09edd338-d61e-4725-b782-9349039cdef3
+  path: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm node mapping evidence_fields > names only properties CBM sets
+  description: Each label's evidence_fields must be inside the properties CBM 0.12.1 sets, from the recorded get_graph_schema vocabulary.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-mapping-properties.test.ts
+        symbol: cbm node mapping evidence_fields > names only properties CBM sets
+  metadata:
+    created_at: 2026-12-03T16:43:03.737Z
+    updated_at: 2026-12-03T16:43:03.737Z
+    version: 1
+testing.testcasesketch.a-label-the-node-mapping-hints-at-gets-cards-builds-channel-cards-so-emits-has-an-event-to-point-at:
+  id: 9368a217-cb02-4764-967b-363b8fd46e48
+  path: testing.testcasesketch.a-label-the-node-mapping-hints-at-gets-cards-builds-channel-cards-so-emits-has-an-event-to-point-at
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a label the node mapping hints at gets cards > builds Channel cards, so EMITS has an event to point at
+  description: Channel is a card label and has a node mapping hint.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-mapping-properties.test.ts
+        symbol: a label the node mapping hints at gets cards > builds Channel cards, so EMITS has an event to point at
+  metadata:
+    created_at: 2026-12-03T16:43:03.738Z
+    updated_at: 2026-12-03T16:43:03.738Z
+    version: 1

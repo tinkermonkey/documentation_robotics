@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T16:00:22.511Z
+# Last updated: 2026-12-03T16:47:48.236Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81440,4 +81440,16 @@
   target: application.applicationservice.mapping-coverage-audit
   predicate: realizes
   layer: application
+  category: structural
+- source: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
+  target: application.applicationfunction.extraction-config-from
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-label-the-node-mapping-hints-at-gets-cards-builds-channel-cards-so-emits-has-an-event-to-point-at
+  target: application.applicationcomponent.card-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
