@@ -30261,3 +30261,20 @@ application.applicationfunction.read-codebase-files:
     created_at: 2026-12-03T17:29:19.819Z
     updated_at: 2026-12-03T17:29:19.819Z
     version: 1
+application.applicationfunction.scan-written-directories:
+  id: a753b28f-78c5-4dd5-af19-c1e7d6a9ad2d
+  path: application.applicationfunction.scan-written-directories
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: scanWrittenDirectories
+  description: Finds directories source code (not tests) writes, with the writers, the readers of the same directory, the lines that digest values near a writer (the key derivation) and eviction lines, and a suggested FILE_STORE database, collection and access pattern. Lists writes whose directory it cannot place.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: scanWrittenDirectories
+  metadata:
+    created_at: 2026-12-03T17:39:34.429Z
+    updated_at: 2026-12-03T17:39:34.429Z
+    version: 1

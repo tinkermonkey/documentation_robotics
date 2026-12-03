@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T17:31:39.196Z
+# Last updated: 2026-12-03T17:40:40.637Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81579,4 +81579,14 @@
   predicate: realizes
   layer: application
   targetLayer: product
+  category: structural
+- source: application.applicationcomponent.store-candidate-reader
+  target: application.applicationfunction.scan-written-directories
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural

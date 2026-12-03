@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T17:31:39.418Z
+updated: 2026-12-03T17:40:40.836Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 111
       applicationevent: 2
-      applicationfunction: 1785
+      applicationfunction: 1786
       applicationinterface: 4
       applicationservice: 121
       dataobject: 13
@@ -354,6 +354,9 @@ changeset_history:
     action: committed
   - name: content-only-changes-and-store-candidates
     committed_at: 2026-12-03T17:31:39.414Z
+    action: committed
+  - name: file-store-cache-candidates
+    committed_at: 2026-12-03T17:40:40.834Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd
