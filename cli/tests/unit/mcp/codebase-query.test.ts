@@ -1,0 +1,158 @@
+/**
+ * codebase_query (#1343): the agent asks the code graph through DR. The analyzer is faked; the
+ * index judgement, paging and result shapes are the real ones.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { mkdir, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { codebaseQueryTool, createCodebaseQueryHandler, QUERY_PAGE_SIZE } from "../../../src/mcp/tools/codebase-query.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { registeredToolNames } from "../../../src/mcp/tool-registry.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+
+const HEAD = "1111111111111111111111111111111111111111";
+const META = { git_head: HEAD, timestamp: "2026-11-09T12:00:00.000Z", node_count: 120, edge_count: 340 };
+
+const parse = (r: any) => JSON.parse(r.content[0].text);
+const ok = (r: any) => {
+  if (r.isError) throw new Error(r.content[0].text);
+  return parse(r);
+};
+
+let rootPath: string;
+const queries: string[] = [];
+const archCalls: Array<Record<string, unknown>> = [];
+
+function deps(answers: Record<string, { columns: string[]; rows: unknown[][] }>, architecture: Record<string, unknown> = {}): CodebaseToolDeps {
+  const backend = {
+    name: "cbm",
+    query: async (_root: string, q: string) => {
+      queries.push(q);
+      const a = answers[q];
+      if (!a) throw new Error(`unexpected query ${q}`);
+      return { ...a, total: a.rows.length };
+    },
+    withCodeGraph: async (_root: string, read: (g: any) => Promise<any>) =>
+      read({
+        project: "p",
+        architecture: async (args: Record<string, unknown>) => {
+          archCalls.push(args);
+          return architecture[(args.aspects as string[])[0]];
+        },
+      }),
+  } as unknown as AnalyzerBackend;
+  return {
+    getAnalyzer: async (n) => (n === "cbm" ? backend : undefined),
+    discover: async () => ({ found: [], selected: "cbm" }),
+    isAlive: () => false,
+    gitHead: () => HEAD,
+  };
+}
+
+beforeEach(async () => {
+  clearModelCache();
+  queries.length = 0;
+  archCalls.length = 0;
+  const dir = join(tmpdir(), `dr-mcp-query-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  await mkdir(dir, { recursive: true });
+  rootPath = await realpath(dir);
+  await Model.init(rootPath, { name: "Query Test Model", version: "0.1.0" });
+  await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, rootPath);
+  await writeIndexMeta(META, rootPath, "cbm");
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(rootPath, { recursive: true, force: true });
+});
+
+describe("codebase_query", () => {
+  it("is registered", () => {
+    expect(registeredToolNames()).toContain("codebase_query");
+    expect(codebaseQueryTool.description).toContain("never through the analyzer's own server");
+  });
+
+  it("runs a cypher query and returns every row of a short result with its true total", async () => {
+    const q = "MATCH (r:Route) RETURN r.name AS route";
+    const r = ok(await createCodebaseQueryHandler(deps({ [q]: { columns: ["route"], rows: [["/a"], ["/b"]] } }))({ cypher: q, rootPath }));
+    expect(r.columns).toEqual(["route"]);
+    expect(r.rows).toEqual([["/a"], ["/b"]]);
+    expect(r.page).toEqual({ total: 2, returned: 2, offset: 0 });
+    expect(r.more).toBeUndefined();
+    expect(r.evidence).toContain("not a verdict");
+  });
+
+  it("pages a long result: true total, next offset, and the pages together are the whole list", async () => {
+    const q = "MATCH (a)-[:IMPORTS]->(b) RETURN a.file_path AS src";
+    const rows = Array.from({ length: QUERY_PAGE_SIZE + 30 }, (_, i) => [`f${i}`]);
+    const h = createCodebaseQueryHandler(deps({ [q]: { columns: ["src"], rows } }));
+    const first = ok(await h({ cypher: q, rootPath }));
+    expect(first.rows).toHaveLength(QUERY_PAGE_SIZE);
+    expect(first.page).toEqual({ total: QUERY_PAGE_SIZE + 30, returned: QUERY_PAGE_SIZE, offset: 0, nextOffset: QUERY_PAGE_SIZE });
+    expect(first.more).toContain(`offset: ${QUERY_PAGE_SIZE}`);
+    const second = ok(await h({ cypher: q, offset: first.page.nextOffset, rootPath }));
+    expect(second.rows).toHaveLength(30);
+    expect(second.page.nextOffset).toBeUndefined();
+    expect([...first.rows, ...second.rows]).toEqual(rows);
+  });
+
+  it("view: schema lists labels and edge types with counts, labels read plainly", async () => {
+    const labels = "MATCH (n) RETURN labels(n) AS label, count(*) AS n";
+    const edges = "MATCH ()-[r]->() RETURN type(r) AS edge, count(*) AS n";
+    const r = ok(
+      await createCodebaseQueryHandler(
+        deps({
+          [labels]: { columns: ["label", "n"], rows: [['["File"]', "10"], ['["Route"]', "535"]] },
+          [edges]: { columns: ["edge", "n"], rows: [["CALLS", "5"], ["IMPORTS", "9"]] },
+        })
+      )({ view: "schema", rootPath })
+    );
+    expect(r.node_labels.rows).toEqual([["Route", "535"], ["File", "10"]]);
+    expect(r.edge_types.rows).toEqual([["IMPORTS", "9"], ["CALLS", "5"]]);
+    expect(r.next).toContain("cypher");
+  });
+
+  it("view: components pages the analyzer's component candidates and asks the aspect alone", async () => {
+    const components = Array.from({ length: 3 }, (_, i) => ({ id: `component-${i}`, label: `c${i}`, basis: "declared_module", member_count: i, file_count: 1, role: "non_test" }));
+    const r = ok(
+      await createCodebaseQueryHandler(deps({}, { system_structure: { status: "ready", result: { components, totals: { components: 3 } } } }))({
+        view: "components",
+        limit: 2,
+        rootPath,
+      })
+    );
+    expect(archCalls[0]).toEqual({ aspects: ["system_structure"] });
+    expect(r.components).toHaveLength(2);
+    expect(r.page).toEqual({ total: 3, returned: 2, offset: 0, nextOffset: 2 });
+    expect(r.analyzer_totals).toEqual({ components: 3 });
+  });
+
+  it("view: clusters returns the communities as objects", async () => {
+    const r = ok(
+      await createCodebaseQueryHandler(
+        deps({}, { clusters: { clusters: { cols: ["id", "label", "members"], rows: [[1, "auth", 40], [2, "ui", 12]] } } })
+      )({ view: "clusters", rootPath })
+    );
+    expect(r.clusters).toEqual([{ id: 1, label: "auth", members: 40 }, { id: 2, label: "ui", members: 12 }]);
+    expect(r.page.total).toBe(2);
+  });
+
+  it("refuses both or neither of cypher and view", async () => {
+    const h = createCodebaseQueryHandler(deps({}));
+    expect((await h({ rootPath })).isError).toBe(true);
+    expect((await h({ cypher: "MATCH (n) RETURN n", view: "schema", rootPath })).isError).toBe(true);
+    expect(queries).toHaveLength(0);
+  });
+
+  it("says to index when there is no index, and doesn't query", async () => {
+    await rm(join(rootPath, ".dr"), { recursive: true, force: true });
+    const r = await createCodebaseQueryHandler(deps({}))({ cypher: "MATCH (n) RETURN n", rootPath });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("codebase_index");
+    expect(queries).toHaveLength(0);
+  });
+});

@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`codebase_query` asks the code graph through the dr MCP server (#1343):** agents reach the code graph only through DR,
+  never through the analyzer's own server, so the analyzer behind it stays replaceable. `cypher` runs a read-only graph
+  query on the project's own index (the project name is resolved for you) and returns rows as arrays; `view: schema` lists
+  the node labels and edge types the graph holds, with counts; `view: components` and `view: clusters` give the analyzer's
+  component candidates and call-graph communities. Answers are pages (`limit`, `offset`) with the true total in `page.total`
+  and the next offset, never cut off, and need a fresh index like `codebase_verify`. The server instructions, the
+  `dr_codebase_memory` skill, the change-modeling tool table and the assess-eval runbook point agents to it.
 - **Suggestion drift for `dr farm sync` and `codebase_verify` (#1601):** a full `dr analyzer classify` records a snapshot of what
   the cascade suggested for each symbol (Tier 0's rule outcome, Tier 1's band and type, a hash of the card) under
   `.dr/analyzers/<analyzer>/snapshots/`, and `dr analyzer classify`, `dr farm sync` and `codebase_verify` compare the two
