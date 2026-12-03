@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T20:09:00.770Z
+# Last updated: 2026-12-03T20:16:41.306Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -84781,6 +84781,24 @@
   category: structural
 - source: testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it
   target: application.applicationfunction.viewer-url
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-with-test-sketches-1684-looks-a-sketch-up-by-file-and-title-among-the-cases-a528251e
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name
+  target: application.applicationfunction.find-symbol
   predicate: tests
   layer: testing
   targetLayer: application
