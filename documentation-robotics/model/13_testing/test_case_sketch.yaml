@@ -53568,3 +53568,75 @@ testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-w
     created_at: 2026-12-03T17:34:24.470Z
     updated_at: 2026-12-03T17:34:24.470Z
     version: 1
+testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3:
+  id: e0280bb0-e8e2-48ee-b782-de02e9cbe20f
+  path: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: migrateInterface maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/interface-protocol.test.ts
+        symbol: migrateInterface > maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+  metadata:
+    created_at: 2026-12-03T17:55:47.735Z
+    updated_at: 2026-12-03T17:55:47.735Z
+    version: 1
+testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check:
+  id: cbb390de-d352-4029-a229-3134eab287ed
+  path: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: migrateInterface gives every HTTP interface an interfaceType, marked as a default to check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/interface-protocol.test.ts
+        symbol: migrateInterface > writes HTTPS as HTTP and gives every HTTP interface an interfaceType, marked as a default to check
+  metadata:
+    created_at: 2026-12-03T17:55:47.736Z
+    updated_at: 2026-12-03T17:55:47.736Z
+    version: 1
+testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9:
+  id: e7b0a83e-26a3-43a8-8fa2-bf96a4dd17e6
+  path: testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query holds a page of big rows under the byte budget, with the true total and the next offset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > holds a page of big rows under the byte budget, with the true total and the next offset (#1676)
+  metadata:
+    created_at: 2026-12-03T17:55:47.736Z
+    updated_at: 2026-12-03T17:55:47.736Z
+    version: 1
+testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool:
+  id: b8e97235-ea8d-4762-b518-b02143df79da
+  path: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: DrBot lets the agent ask the code graph in every mode, as a read-only tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/coding-agents/drbot-mcp.test.ts
+        symbol: DrBot's dr MCP tool permissions > lets DrBot ask the code graph in every mode, as a read-only tool (#1677)
+  metadata:
+    created_at: 2026-12-03T17:55:47.736Z
+    updated_at: 2026-12-03T17:55:47.736Z
+    version: 1

@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T17:31:39.196Z
+# Last updated: 2026-12-03T17:56:39.729Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -73920,11 +73920,6 @@
   predicate: realizes
   layer: application
   category: structural
-- source: application.applicationfunction.migrate-interface-protocols
-  target: application.applicationfunction.migrated-interface-attributes
-  predicate: depends-on
-  layer: application
-  category: structural
 - source: application.applicationfunction.migration-registry-apply-migrations
   target: application.applicationfunction.migrate-interface-protocols
   predicate: depends-on
@@ -81656,6 +81651,65 @@
   category: structural
 - source: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view
   target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: application.applicationfunction.migrate-interface-protocols
+  target: application.applicationfunction.migrate-interface
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-interface-protocols
+  target: application.applicationfunction.summarize-interface-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.preview-interface-writes
+  target: application.applicationfunction.migrate-interface-protocols
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.scan-upgrades
+  target: application.applicationfunction.preview-interface-writes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationcomponent.migration-registry
+  target: application.applicationfunction.migrate-interface
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.migration-registry
+  target: application.applicationfunction.summarize-interface-changes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-within-budget
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+  target: application.applicationfunction.migrate-interface
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
+  target: application.applicationfunction.migrate-interface
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9
+  target: application.applicationfunction.page-within-budget
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool
+  target: application.applicationfunction.dr-bot-mcp-prompt
   predicate: tests
   layer: testing
   targetLayer: application
