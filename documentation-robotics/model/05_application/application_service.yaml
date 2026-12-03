@@ -2165,3 +2165,22 @@ application.applicationservice.changeset-overlaps-handler:
     created_at: 2026-11-28T13:33:42.094Z
     updated_at: 2026-11-28T13:33:42.094Z
     version: 1
+application.applicationservice.spec-mapping-build:
+  id: fa17db30-83d0-42a9-8256-fa7773713110
+  path: application.applicationservice.spec-mapping-build
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Spec mapping build
+  description: build-spec compiles each spec/mappings/{id}/{id}.mapping.json into spec/dist/mappings, after validating it against the format and checking it against the spec.
+  attributes:
+    serviceType: batch
+  source_reference:
+    provenance: manual
+    locations:
+      - file: spec/scripts/build-spec.ts
+        symbol: buildMappings
+  metadata:
+    created_at: 2026-12-03T15:15:44.607Z
+    updated_at: 2026-12-03T15:15:44.607Z
+    version: 1

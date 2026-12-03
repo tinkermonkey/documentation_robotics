@@ -1,5 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
+# Last updated: 2026-12-03T15:29:06.582Z
 # Last updated: 2026-12-03T15:19:23.204Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
@@ -81244,6 +81245,63 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.check-new-id
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationship-batch
+  target: application.applicationfunction.cardinality-conflict
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-extracted-cards
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.feature.spec-type-lookup
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: application.applicationservice.spec-mapping-build
+  target: product.feature.spec-mappings
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationfunction.check-mapping-conformance
+  target: application.applicationservice.spec-mapping-build
+  predicate: realizes
+  layer: application
+  category: structural
+- source: product.feature.spec-mappings
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: data-model.jsonschema.spec-mapping-format
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: data-model
+  targetLayer: motivation
 - source: application.applicationfunction.model-save-manifest
   target: application.applicationfunction.write-landing
   predicate: depends-on

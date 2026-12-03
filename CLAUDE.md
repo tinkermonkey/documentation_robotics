@@ -35,6 +35,7 @@ documentation_robotics/
 ├── spec/                        # SPECIFICATION (source of truth)
 │   ├── VERSION                  # Spec version number
 │   ├── layers/                  # 13 SpecLayer instance files (.layer.json)
+│   ├── mappings/                # Spec mappings (C4 first): rules that read the spec as another vocabulary
 │   ├── scripts/                 # Spec build tooling
 │   │   └── build-spec.ts        #   Compiles spec source → spec/dist/ (run: npm run build:spec)
 │   ├── dist/                    # COMPILED SPEC (committed, auto-generated)

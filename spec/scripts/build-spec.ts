@@ -10,6 +10,9 @@
  *   - {layer}.json (x13)                 — per-layer: metadata + nodeSchemas + relationshipSchemas
  *   - analyzers/manifest.json            — index of all compiled analyzers
  *   - analyzers/{analyzer_name}.json     — per-analyzer: compiled analyzer mappings
+ *   - mappings/manifest.json             — index of all compiled spec mappings
+ *   - mappings/{mapping_id}.json         — per-mapping: rules from spec/mappings/{id}/{id}.mapping.json,
+ *                                          checked against the spec just compiled
  *
  * $ref values are rewritten from relative filesystem paths to URN-style IDs:
  *   "../../base/spec-node.schema.json" → "urn:dr:spec:base:spec-node"
@@ -24,6 +27,7 @@ import Ajv from "ajv";
 import { default as ajvFormats } from "ajv-formats";
 import prettier from "prettier";
 import { relationshipFileNameProblems } from "./lib/relationship-file-name.js";
+import { buildSpecCatalog, checkMappingConformance, type MappingLike } from "./lib/mapping-conformance.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1017,6 +1021,79 @@ async function buildAnalyzers(predicates: unknown): Promise<AnalyzerManifestEntr
   return manifestEntries;
 }
 
+/**
+ * Discover, validate and compile the spec mappings in spec/mappings/{id}/{id}.mapping.json.
+ * A mapping that doesn't match the format, or names something the spec doesn't define, stops the build.
+ */
+async function buildMappings(
+  specVersion: string,
+  catalog: ReturnType<typeof buildSpecCatalog>
+): Promise<Array<{ id: string; title: string; target: string }>> {
+  const mappingsRootDir = path.join(SPEC_DIR, "mappings");
+  if (!fs.existsSync(mappingsRootDir)) {
+    console.log("  No mappings directory found — skipping mapping build");
+    return [];
+  }
+  const dirs = fs
+    .readdirSync(mappingsRootDir)
+    .filter((entry) => fs.statSync(path.join(mappingsRootDir, entry)).isDirectory())
+    .sort();
+  if (dirs.length === 0) return [];
+
+  const ajv = new Ajv({ strict: false });
+  ajvFormats(ajv);
+  const validateFormat = ajv.compile(
+    JSON.parse(fs.readFileSync(path.join(SCHEMAS_DIR, "base", "spec-mapping.schema.json"), "utf-8"))
+  );
+
+  const mappingsDistDir = path.join(DIST_DIR, "mappings");
+  fs.mkdirSync(mappingsDistDir, { recursive: true });
+
+  const entries: Array<{ id: string; title: string; target: string }> = [];
+  const failures: string[] = [];
+  for (const dir of dirs) {
+    const file = path.join(mappingsRootDir, dir, `${dir}.mapping.json`);
+    if (!fs.existsSync(file)) {
+      // A directory may hold only the target's taxonomy bundle (spec/mappings/c4/c4.bundle.json).
+      console.log(`  [SKIP] spec/mappings/${dir}: no ${dir}.mapping.json`);
+      continue;
+    }
+    let mapping: Record<string, unknown>;
+    try {
+      mapping = JSON.parse(fs.readFileSync(file, "utf-8"));
+    } catch (err: any) {
+      failures.push(`${dir}: ${dir}.mapping.json is not valid JSON: ${err.message}`);
+      continue;
+    }
+    if (!validateFormat(mapping)) {
+      failures.push(`${dir}: does not match spec-mapping.schema.json: ${formatAjvErrors(validateFormat.errors)}`);
+      continue;
+    }
+    if (mapping.id !== dir) {
+      failures.push(`${dir}: id '${String(mapping.id)}' must match the directory name`);
+      continue;
+    }
+    const problems = checkMappingConformance(mapping as unknown as MappingLike, catalog);
+    if (problems.length > 0) {
+      failures.push(...problems);
+      continue;
+    }
+    const { $schema: _schema, ...compiled } = mapping;
+    await writeJsonFile(path.join(mappingsDistDir, `${dir}.json`), { specVersion, ...compiled });
+    const target = (mapping.target as { vocabulary: string }).vocabulary;
+    console.log(`  [OK] spec/dist/mappings/${dir}.json`);
+    entries.push({ id: dir, title: String(mapping.title), target });
+  }
+
+  if (failures.length > 0) {
+    console.error(`\n[ERROR] Spec mappings that don't conform to the spec (spec/scripts/lib/mapping-conformance.ts):`);
+    for (const f of failures) console.error(`  - ${f}`);
+    console.error(`\nFix the mapping (or the spec change that orphaned it) and rebuild.`);
+    process.exit(1);
+  }
+  return entries;
+}
+
 async function build(validate: boolean = false): Promise<void> {
   console.log("Building spec distribution...");
 
@@ -1054,6 +1131,7 @@ async function build(validate: boolean = false): Promise<void> {
   let totalNodeTypes = 0;
   let totalRelationships = 0;
   const allSchemaPredicates = new Set<string>();
+  const layerOutputs: LayerDistFile[] = [];
 
   // Get layer files in order
   const layerFiles = fs
@@ -1085,6 +1163,7 @@ async function build(validate: boolean = false): Promise<void> {
     };
 
     await writeJsonFile(path.join(DIST_DIR, `${layerId}.json`), layerOutput);
+    layerOutputs.push(layerOutput);
     console.log(
       `  [OK] spec/dist/${layerId}.json (${nodeCount} node types, ${relCount} relationships)`
     );
@@ -1201,6 +1280,15 @@ async function build(validate: boolean = false): Promise<void> {
     const analyzersManifestPath = path.join(DIST_DIR, "analyzers", "manifest.json");
     await writeJsonFile(analyzersManifestPath, analyzerManifestOutput);
     console.log(`  [OK] spec/dist/analyzers/manifest.json (${analyzerManifestEntries.length} analyzers)`);
+  }
+
+  // Phase 7: Build spec mappings, checked against the spec compiled above
+  console.log("");
+  console.log("Building spec mappings...");
+  const mappingEntries = await buildMappings(specVersion, buildSpecCatalog(layerOutputs, predicateDict));
+  if (mappingEntries.length > 0) {
+    await writeJsonFile(path.join(DIST_DIR, "mappings", "manifest.json"), { specVersion, mappings: mappingEntries });
+    console.log(`  [OK] spec/dist/mappings/manifest.json (${mappingEntries.length} mappings)`);
   }
 
   console.log("");

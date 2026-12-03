@@ -282,6 +282,10 @@ export interface ExtractionGraph {
    * (cards/test-cases.ts): a test-case symbol a file in this list doesn't have is gone.
    */
   testFiles?: string[];
+  /** For each of those files: the titles of its cases alone, so a title that is only a suite's is not a test (#1589). */
+  testCaseTitles?: Record<string, string[]>;
+  /** And the titles of their suites alone (a `describe`). */
+  testSuiteTitles?: Record<string, string[]>;
   /** What reading the JS/TS test files found, when there were any. */
   testCases?: TestCaseStats;
   /** With `clusters`: whether the evidence came, and the component proposals. */
@@ -881,7 +885,7 @@ export async function collectExtraction(
     summary,
     ...(handPartial.length ? { handRoutesPartial: handPartial } : {}),
     ...(handRoutesError ? { handRoutesError } : {}),
-    ...(testCases ? { testFiles: testCases.filesRead } : {}),
+    ...(testCases ? { testFiles: testCases.filesRead, testCaseTitles: testCases.fileCases, testSuiteTitles: testCases.fileSuites } : {}),
     ...(testCases?.stats.files ? { testCases: testCases.stats } : {}),
     ...(clusters ? { clusters } : {}),
     ...(crossEdges ? { crossEdges } : {}),

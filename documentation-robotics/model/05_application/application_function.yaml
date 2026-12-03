@@ -2347,7 +2347,7 @@ application.applicationfunction.plan-relationship-batch:
   type: applicationfunction
   layer_id: application
   name: planRelationshipBatch
-  description: Checks a list of relationship adds against the projected graph and the catalog, without writing. An end that is not an exact id is read as the one element it names by name or by id without hyphens, among the call's own elements and the projection.
+  description: Checks a list of relationship adds against the projected graph and the catalog, without writing. An end that is not an exact id is read as the one element it names by name or by id without hyphens, among the call's own elements and the projection. An add that takes a slot the spec's cardinality limits (a second composes parent) is invalid, naming the holder (#1563).
   source_reference:
     provenance: extracted
     locations:
@@ -29856,6 +29856,89 @@ application.applicationfunction.kebab-case:
     created_at: 2026-12-01T21:03:01.112Z
     updated_at: 2026-12-01T21:03:01.112Z
     version: 1
+application.applicationfunction.rename-element-id:
+  id: 84028520-60e1-4428-b276-33f4f1988b8f
+  path: application.applicationfunction.rename-element-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renameElementId
+  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. Lists other elements whose attributes mention the old id."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-rename.ts
+        symbol: renameElementId
+  metadata:
+    created_at: 2026-12-03T15:26:14.126Z
+    updated_at: 2026-12-03T15:26:14.126Z
+    version: 1
+application.applicationfunction.check-new-id:
+  id: 7d135729-65c3-45dd-84e2-7be724dc3939
+  path: application.applicationfunction.check-new-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkNewId
+  description: Checks a model_update newId keeps the element's layer and type, is not taken, and is a valid id, before anything is staged.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-rename.ts
+        symbol: checkNewId
+  metadata:
+    created_at: 2026-12-03T15:26:14.126Z
+    updated_at: 2026-12-03T15:26:14.126Z
+    version: 1
+application.applicationfunction.cardinality-conflict:
+  id: 1acb4e74-ad2c-4424-82b8-0a5ced8f5a82
+  path: application.applicationfunction.cardinality-conflict
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardinalityConflict
+  description: "The relationship that already holds a slot the spec's cardinality limits (one-to-many: one parent per target; many-to-one: one per source), so relationship_add refuses a second at staging and names the holder."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationship-staging.ts
+        symbol: cardinalityConflict
+  metadata:
+    created_at: 2026-12-03T15:26:14.126Z
+    updated_at: 2026-12-03T15:26:14.126Z
+    version: 1
+application.applicationfunction.staged-extracted-cards:
+  id: 501588c8-64fc-4a43-accb-7474fe54b21b
+  path: application.applicationfunction.staged-extracted-cards
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stagedExtractedCards
+  description: The elements codebase_extract staged, as cards a reject with files can match by file, so a folder outside the model is rejected once. Elements staged by hand (no origin) are left out.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: stagedExtractedCards
+  metadata:
+    created_at: 2026-12-03T15:26:14.126Z
+    updated_at: 2026-12-03T15:26:14.126Z
+application.applicationfunction.check-mapping-conformance:
+  id: 90a68c41-902d-47d9-93b5-2e6b263e348f
+  path: application.applicationfunction.check-mapping-conformance
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Check mapping conformance
+  description: "Checks a spec mapping against the compiled spec: node types, predicates, relationships, attributes and guard values it names exist, rule ids are unique, and every target kind, relation and shape it uses is declared. Run by build-spec on every build."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/scripts/lib/mapping-conformance.ts
+        symbol: checkMappingConformance
+  metadata:
+    created_at: 2026-12-03T15:15:22.808Z
+    updated_at: 2026-12-03T15:15:22.808Z
 application.applicationfunction.landings-dir:
   id: 79d8eb5e-0a3e-4beb-aee5-450e61d30a70
   path: application.applicationfunction.landings-dir

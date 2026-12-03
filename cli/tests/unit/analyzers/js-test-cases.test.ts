@@ -435,6 +435,32 @@ describe("test cases through extraction and the plan", () => {
     expect(plan.rejected).toBe(4);
   });
 
+  it("lists a modelled sketch named for a describe block as gone: no test has that title (#1589)", async () => {
+    const { graph } = fixtureGraph();
+    const extraction = await collectExtraction(graph, CONFIG, "cbm", { sourceRoot: fixtureRoot() });
+    const sketch = (id: string, symbol: string) => ({
+      id,
+      layer: "testing",
+      type: "testcasesketch",
+      name: id,
+      attributes: {},
+      status: "unchanged",
+      sourceReference: { provenance: "extracted", locations: [{ file: TEST_FILE, symbol }] },
+    });
+    const model = {
+      elements: new Map([
+        ["testing.testcasesketch.suite", sketch("testing.testcasesketch.suite", "ModelLoader")],
+        ["testing.testcasesketch.case", sketch("testing.testcasesketch.case", "ModelLoader > when the cache is warm > reuses the cache")],
+        ["testing.testcasesketch.nothing", sketch("testing.testcasesketch.nothing", "ModelLoader > a test nobody wrote")],
+      ]),
+      getRelationship: () => undefined,
+    } as any;
+    const gone = planElements(extraction, model, { fileExists: () => true }).candidateDeletes;
+    expect(gone.map((d) => d.id)).toEqual(["testing.testcasesketch.nothing", "testing.testcasesketch.suite"]);
+    expect(gone.find((d) => d.id.endsWith(".suite"))!.detail).toContain("describe block titled ModelLoader");
+    expect(gone.find((d) => d.id.endsWith(".nothing"))!.detail).toContain("no test titled");
+  });
+
   it("classify --tier0-only counts the same test cards as extraction", async () => {
     const { graph } = fixtureGraph();
     const root = fixtureRoot();

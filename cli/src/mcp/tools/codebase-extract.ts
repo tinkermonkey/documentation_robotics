@@ -2236,6 +2236,26 @@ function changesetRejectables(changeset: Changeset | null, graph: ChangesetGraph
 }
 
 /**
+ * The extracted elements this extraction staged (not the unstaged ones), one per symbol they name,
+ * as cards a `reject` with `files` can match by file: the element id is the card id, which
+ * `cardsToReject` reads as the element to unstage. Only adds that carry an origin, which codebase_extract
+ * writes: an element the agent staged with model_add has none, and a files reject leaves it alone (#1461).
+ */
+function stagedExtractedCards(graph: ChangesetGraph | null, changeset: Changeset | null): UndecidedCard[] {
+  const fromExtraction = new Set(
+    ((changeset?.changes ?? []) as StagedChange[]).filter((c) => c.type === "add" && c.origin).map((c) => c.elementId)
+  );
+  const out: UndecidedCard[] = [];
+  for (const e of graph?.elements.values() ?? []) {
+    if (e.status !== "added" || e.sourceReference?.provenance !== "extracted" || !fromExtraction.has(e.id)) continue;
+    for (const l of e.sourceReference.locations ?? []) {
+      if (l.symbol) out.push({ cardId: e.id, file: normFile(l.file), symbol: l.symbol, label: e.name } as unknown as UndecidedCard);
+    }
+  }
+  return out;
+}
+
+/**
  * The other live elements of the graph that name a symbol (`file#symbol`), besides the one a reject
  * names by id: rejecting an element by its id unstages that element only, and the symbol stays an
  * element's when another still names it (#1255: a planned sketch pointed at the test the duplicate
@@ -3197,8 +3217,19 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             const active = activeId && activeId !== changeset?.id ? await manager.load(activeId) : null;
             if (active?.status === "staged") modelledKeys(await ChangesetGraph.build(model, active), modelled);
           }
-          const inFiles = filesReject(stored?.cards ?? [], filesNow, changesetLabel, (c) =>
-            c.planned ? "planned" : modelled?.has(decisionKey(normFile(c.file), c.symbol)) ? "modelled" : null
+          // Elements this extraction already staged in those files count too (#1589): a folder the
+          // model doesn't cover is rejected once, not unstaged element by element. They are the
+          // extraction's own, so "modelled" does not leave them out.
+          const stagedInFiles = filesNow.length ? stagedExtractedCards(graph, extractionChangeset) : [];
+          const stagedElementCards = new Set(stagedInFiles.map((c) => c.cardId));
+          const inFiles = filesReject([...(stored?.cards ?? []), ...stagedInFiles], filesNow, changesetLabel, (c) =>
+            stagedElementCards.has(c.cardId)
+              ? null
+              : c.planned
+                ? "planned"
+                : modelled?.has(decisionKey(normFile(c.file), c.symbol))
+                  ? "modelled"
+                  : null
           );
           for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
           // A card a decide item of this call names is decide's: the reject item says so and records nothing.
