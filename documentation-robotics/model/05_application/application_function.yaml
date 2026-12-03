@@ -29523,7 +29523,7 @@ application.applicationfunction.verify-against-code:
   type: applicationfunction
   layer_id: application
   name: verifyAgainstCode
-  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path, and reports the evidence with its interpret block. A test sketch is looked up by its test file and title among the test cases read from the file (a test case is not a graph node); what it can't confirm, and any link with a test sketch at an end, is listed as not checked for the agent, never as absent (#1684)."
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path, and reports the evidence with its interpret block."
   source_reference:
     provenance: extracted
     locations:
