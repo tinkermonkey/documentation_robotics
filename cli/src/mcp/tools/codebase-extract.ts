@@ -72,7 +72,7 @@ import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkK
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { codeChangesSince, inDirs, scopeChanges, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
-import { findContentFolders, groupContentChanges, type ContentChangeGroup, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
+import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
@@ -829,9 +829,11 @@ const CONTENT_CHANGES_NOTE =
 
 /** What a run says about store candidates: evidence and a suggestion, the agent decides (#1196, #1492). */
 const STORE_CANDIDATES_NOTE =
-  "Folders of checked-in files that source code names by path, with the code that names them (reads, writes or only names) and what the folder holds. Each carries a suggestion " +
-  "(a FILE_STORE database in the data-store layer, a collection per kind of file) and nothing was staged: you decide whether a folder is state the code uses as files, from the code. " +
-  "Read a few referencing files, then model_add the elements you agree with and link the code and tests that access them; skip a folder that is only named. What the reader could not see is in each candidate's check.";
+  "Two kinds. content-folder: folders of checked-in files that source code names by path, with the code that names them (reads, writes or only names) and what the folder holds. " +
+  "written-directory: directories the code writes (and, for an OS directory such as Electron's userData, where it starts), with the writers and readers, the lines that digest values near a writer (keyDerivation: " +
+  "how an entry is named, which decides whether a cache can move to another machine) and eviction lines. Each carries a suggestion (a FILE_STORE database in the data-store layer, a collection per kind of file or folder; " +
+  "for a written directory an access pattern on the writer, whose keyCondition you state from keyDerivation, and a retention policy when eviction code exists) and nothing was staged: you decide whether it is state the code keeps as files, from the code. " +
+  "Read the referencing or writing files, then model_add the elements you agree with and link the code and tests that access them; skip what is only named or is scratch space. What the reader could not see is in each candidate's check.";
 
 /**
  * A list of the response at its default length: its true total, the items shown, and, when it is
@@ -4716,18 +4718,23 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let storeReadError: string | undefined;
         let storeUnreadable = 0;
         let storeNotReached = 0;
+        let contentFolders: ContentFolderCandidate[] = [];
+        let unplacedWrites: CodeSite[] = [];
         if (!narrowing && !exactFiles && Date.now() < deadline) {
           const sources = (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot);
           storeReadError = sources.error;
           if (!layers || layers.includes("data-store")) {
             const found = findContentFolders(sources, rangeChanges?.changed, deadline);
-            storeCandidates = found.candidates;
+            const written = scanWrittenDirectories(sources, rangeChanges?.changed, deadline);
+            contentFolders = found.candidates;
+            storeCandidates = [...found.candidates, ...written.candidates];
+            unplacedWrites = written.unplaced;
             storeUnreadable = found.unreadable.length;
-            storeNotReached = found.notReached;
+            storeNotReached = Math.max(found.notReached, written.notReached);
           }
           if (rangeChanges && inCodeScope) {
             const notRead = (f: string) => !inCodeScope!(f);
-            contentChanges = groupContentChanges([...rangeChanges.changed].filter(notRead), [...rangeChanges.deleted.keys()].filter(notRead), storeCandidates);
+            contentChanges = groupContentChanges([...rangeChanges.changed].filter(notRead), [...rangeChanges.deleted.keys()].filter(notRead), contentFolders);
           }
         }
         // The run's lists in full, so one the response shortens is reachable with list: <name>.
@@ -5305,6 +5312,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   storeCandidates: {
                     ...capped(storeCandidates, fit.listLimit, "storeCandidates"),
+                    ...(unplacedWrites.length ? { unplacedWrites: { total: unplacedWrites.length, items: unplacedWrites.slice(0, 10), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
                     ...(storeUnreadable ? { sourceFilesNotRead: storeUnreadable } : {}),
                     ...(storeNotReached ? { sourceFilesNotReached: `${storeNotReached} source file(s) were not read: the run's time budget ran out first, so this list may be missing folders. Call codebase_extract again.` } : {}),
                     ...(storeReadError ? { error: `The codebase's files could not be listed (${storeReadError}), so no store candidates were looked for.` } : {}),
@@ -5659,7 +5667,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "With since, scope.changedSymbols says how changed symbols were found (the analyzer's detect_changes, or git's changed " +
     "lines, with why), and impacted lists existing elements whose code calls changed code: review hints, never staged. " +
     "Extraction reads no card from files that are not code (fixtures, sample projects, data files): with since, the ones the range changed come back as contentChanges, grouped by folder, and folders that code names by path " +
-    "come back as storeCandidates, each with the code that names it, what the folder holds and a suggested FILE_STORE database. Both are evidence for you to check, never drift, and nothing is staged for them: " +
+    "come back as storeCandidates, each with the code that names it, what the folder holds and a suggested FILE_STORE database, and so do directories the code writes (caches, settings folders), each with its writers, readers and the lines that digest values to name an entry (keyDerivation, for the access pattern's keyCondition). Both are evidence for you to check, never drift, and nothing is staged for them: " +
     "decide from the code whether a folder is state the code uses as files, then model_add it and link the code and tests that access it. " +
     "Code that is not an element goes in reject (with a reason): a card, or a symbol or element it staged, which is then " +
     "unstaged; or files (a path or glob) for every undecided card in them, except what an element or the plan names, what except lists, and, " +
