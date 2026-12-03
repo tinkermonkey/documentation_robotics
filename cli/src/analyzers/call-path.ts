@@ -41,6 +41,8 @@ function toRef(row: unknown[]): NodeRef | null {
 
 /** The last part of a symbol written `Class.method` or `Class#method`: CBM names a method by it. */
 function simpleName(symbol: string): string {
+  // A title (`describe > it`, prose) is not a qualified name: splitting it on a dot would search for its last word.
+  if (/\s/.test(symbol)) return symbol;
   return symbol.split(/[.#:/]/).filter(Boolean).pop() ?? symbol;
 }
 

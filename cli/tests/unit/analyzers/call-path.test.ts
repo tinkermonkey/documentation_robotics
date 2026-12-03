@@ -123,3 +123,25 @@ describe("a symbol with a quote in its name (#1597)", () => {
     expect(seen[0]).not.toContain("''");
   });
 });
+
+describe("a test title as a symbol (#1684)", () => {
+  it("is not split on a dot into a name", async () => {
+    const seen: string[] = [];
+    const g: CardGraph = {
+      project: "p",
+      async search() {
+        return [];
+      },
+      async snippet() {
+        return null;
+      },
+      async rows(cypher) {
+        seen.push(cypher);
+        return [];
+      },
+    };
+    await findSymbol(g, { file: "tests/a.test.ts", symbol: "plugin > ships hooks.json" });
+    expect(seen[0]).toContain("n.name = 'plugin > ships hooks.json'");
+    expect(seen.join("\n")).not.toContain("n.name = 'json'");
+  });
+});
