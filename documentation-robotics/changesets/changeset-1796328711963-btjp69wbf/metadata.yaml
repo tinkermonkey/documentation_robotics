@@ -1,0 +1,14 @@
+id: changeset-1796328711963-btjp69wbf
+name: tier1-ranking-targets
+description: Tier 1 suggestion quality is judged by ranking against the escalate band (RANKING_TARGETS), not by stage and hide precision targets (#1602)
+created: 2026-12-03T20:11:52.006Z
+modified: 2026-12-03T20:11:52.007Z
+status: staged
+baseSnapshot: v2:sha256:b85c5aba6b38803afe5e433f791ccc34371ffbe8a0d2c3947345e54e8e68bda0
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 0
+  modifications: 0
+  deletions: 0

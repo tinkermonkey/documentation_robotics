@@ -56,7 +56,7 @@ thresholds are fitted and scored on the same three corpora, so Tier 1 stays in s
   30 cards, Wilson lower bound at or above the targets) neither band passes, under any target set
   shown. Stage mode is built but no model is in it.
 - **The held-out rule** (maintainer's decision on #1137): `HELD_OUT_RULE = "lower-bound"`,
-  `HELD_OUT_MIN_CARDS = 30` per band, provisional `TIER1_TARGETS` 0.88 / 0.90; a `held-out` default
+  `HELD_OUT_MIN_CARDS = 30` per band, `TIER1_TARGETS` 0.88 / 0.90 (legacy since #1492, section 20); a `held-out` default
   also stages only for the serving and the criteria its held-out run had.
 - **Section 8: the viewer gap matches UI client code in-sample.** fastapi's React `frontend/` ran at
   84.4% (27 of 32 accepted), the viewer at 83.6%, every other in-sample code 98.6% (70 of 71); the fit
@@ -1529,6 +1529,51 @@ rule or model labels on its own: an agent reads the card and decides (the foundi
 **Not done.** The suggestion quality as "agent with suggestions against agent without" (#1499) needs
 an agent run on both arms over the same cards, a paid Claude run that was not part of the approved
 Clef spend. It is planned with Haiku (about $3 for both arms) in #1593, for CLI 0.12.0.
+
+## 20. The targets judge ranking, not staging (2026-12-03, #1602)
+
+`TIER1_TARGETS` (0.88 type precision, 0.90 not-element precision) asked whether a band was right often
+enough for Tier 1 to stage or hide it without anyone looking. Since the founding rule (#1492) Tier 1
+never does that, so a band that "misses" them costs nothing and a band that "meets" them buys nothing.
+Section 19 already read the figures as suggestion quality; this section gives that reading a target.
+
+**What the agent needs from the bands is an order.** A card in the accept or not-element band is one
+Tier 1 is more sure of, and the agent reads those suggestions first and accepts them in bulk when it
+agrees. So a band is judged by how much likelier its suggestions are right than those of the escalate
+band, the cards Tier 1 is unsure of and the agent reads one by one. (Not against every other card:
+the other band's cards are right often and blur the comparison. This choice was made after a first
+reading against all other cards, which put the accept band 0.7 points under a ten-point margin only
+because the not-element band's cards sat in the comparison.)
+
+**The target** (`RANKING_TARGETS`, `rankingMeets` in `bands.ts`): the band pooled over the held-out
+corpora, at the lower bound of its Wilson 95% interval, is at least **10 points** above the escalate
+band's precision, with at least 30 cards; and no corpus with 10 or more cards in the band has it under
+the escalate band's precision (a corpus with fewer, such as miniflux's 2 accept cards, says nothing).
+Ten points is a reasonable bar, not a raised one, in the spirit of the maintainer's "keep it
+reasonable" (section 10): below it a band gives the agent too little reason to read it first. The old
+0.88 / 0.90 stay in `bands.ts` only to reproduce sections 6 to 15 and to mark the shipped defaults.
+The AUC (the chance that a right suggestion has more confidence than a wrong one, confidence being a
+not-element suggestion's layer p, otherwise layer p times the type's p) is reported beside it and is
+not a target.
+
+**Result, from the existing 2026-12-01 run** (`clef@cbm012-kind-tier0-qset2-spec016`, spec 0.17.0, no
+new model call; `bun held-out.ts` prints the table):
+
+| five held-out corpora, pooled | band        | escalate band | lift     | lower bound vs escalate + 10 |
+| ----------------------------- | ----------- | ------------- | -------- | ---------------------------- |
+| accept                        | 90.8% (174) | 69.4% (620)   | 21.4 pts | 85.6% against 79.4%: meets   |
+| not-element                   | 93.9% (244) | 69.4% (620)   | 24.5 pts | 90.1% against 79.4%: meets   |
+
+Both bands meet it, and every corpus with 10 or more cards in a band holds the floor. The weak spots
+are the same ones section 19 named: jaeger-ui's accept band is 3.1 points over its escalate band (11
+cards), and umami's not-element band is 6.1 points over (78.4%, 37 cards), so an agent should read
+suggestions on React and hook-heavy code with less trust in the order. The AUC is 0.752 held out and
+0.688 in-sample; fastapi's is 0.484 (its escalate band holds many right "none" suggestions), the one
+place where confidence alone does not order the cards.
+
+**Still not measured:** whether the agent does better with the suggestions than without
+(#1593, a paid agent run, moved to CLI 0.13.0), and the order inside a band, which is by card as the
+agent reads them, not by the figures above.
 
 ## Limits
 

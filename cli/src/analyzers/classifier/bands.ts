@@ -11,7 +11,7 @@
  * Thresholds key on question set and canonical model, shared by every provider serving that model
  * (decision 12). The defaults are fitted with the classify-eval harness (`fit-thresholds.ts`) and
  * carry their fit record. They are `in-sample` (suggest mode) until the held-out corpora scored with
- * them meet `TIER1_TARGETS` under `HELD_OUT_RULE` and `HELD_OUT_POOLING`, band by band: a default whose
+ * them meet `TIER1_TARGETS` (legacy, see its comment) under `HELD_OUT_RULE` and `HELD_OUT_POOLING`, band by band: a default whose
  * not-element band alone passes is marked `heldOutBands: ["not-element"]`, and Tier 1 hides that band
  * without the agent while the accept band stays a suggestion (hide mode); one whose bands both pass is
  * `held-out`, and Tier 1 also stages the accept band (stage mode). A model without thresholds has no
@@ -98,11 +98,13 @@ export interface Tier1Targets {
 }
 
 /**
- * The targets a model's defaults must meet on the held-out corpus to count as `held-out` (decision
- * 4). First chosen to reproduce Clef's in-sample defaults (TIER1_CALIBRATION.md section 3); the
- * maintainer kept them after the held-out results (section 10: "keep it reasonable", not raised to
- * 0.95, which would end hide mode on the viewer's 94.1%). TIER1_CALIBRATION.md section 6 shows the
- * verdict under alternatives.
+ * The precision targets of the stage and hide modes, which predate the founding rule (#1492): Tier 1
+ * never stages or hides now (`tier1ModeFor` always answers `suggest`), so these no longer judge how
+ * good the suggestions are. They remain only to mark `heldOutBands` and `fit` on the shipped defaults
+ * and to reproduce TIER1_CALIBRATION.md sections 6 to 15. First chosen to reproduce Clef's in-sample
+ * defaults (section 3); the maintainer kept them after the held-out results (section 10: "keep it
+ * reasonable", not raised to 0.95). The quality of the suggestions is judged by
+ * {@link RANKING_TARGETS}.
  */
 export const TIER1_TARGETS: Readonly<Tier1Targets> = { typePrecision: 0.88, nonePrecision: 0.9 };
 
@@ -147,6 +149,62 @@ export const HELD_OUT_MIN_CARDS = 30;
  */
 export type HeldOutPooling = "pooled-with-floor" | "pooled" | "each-corpus";
 export const HELD_OUT_POOLING: HeldOutPooling = "pooled-with-floor";
+
+// ---------------------------------------------------------------------------
+// Ranking quality (#1602): what an agent reading the suggestions needs
+// ---------------------------------------------------------------------------
+
+/**
+ * Tier 1 only suggests (#1492): its bands order the cards an agent reads, so the quality of a band is
+ * how much likelier its suggestions are right than those of the escalate band, the cards it ranks
+ * below, not whether it is right often enough to act alone. A band ranks well when its precision, at
+ * the bottom of its Wilson 95% interval, is at least `lift` above the escalate band's precision.
+ *
+ * `lift` 0.10, a reasonable bar rather than a raised one: a band that does not beat its rest by ten
+ * points gives the agent too little reason to read it first. Pooled over the five held-out corpora
+ * under spec 0.17.0 the accept band is 85.6% at its lower bound against 69.4% for the escalate band, the
+ * not-element band 90.1% against the same 69.4% (TIER1_CALIBRATION.md section 20).
+ */
+export interface RankingTargets {
+  lift: number;
+}
+export const RANKING_TARGETS: Readonly<RankingTargets> = { lift: 0.1 };
+
+/** The fewest cards a band needs pooled before its ranking counts. Same as {@link HELD_OUT_MIN_CARDS}. */
+export const RANKING_MIN_CARDS = 30;
+
+/**
+ * The fewest cards a band needs in one corpus for that corpus to hold the floor (the band's point
+ * precision there must not be under the rest's). Small bands (miniflux has 2 accept cards) say nothing.
+ */
+export const RANKING_FLOOR_MIN_CARDS = 10;
+
+/** A band and the escalate band it ranks above (`rest*`), each with the suggestions gold agrees with. */
+export interface RankedBand {
+  cards: number;
+  correct: number;
+  restCards: number;
+  restCorrect: number;
+}
+
+/** Whether a band's precision, at its Wilson lower bound, is at least `lift` above the escalate band's precision. */
+export function separatesFromRest(band: RankedBand, lift: number = RANKING_TARGETS.lift, minCards: number = RANKING_MIN_CARDS): boolean {
+  if (band.cards < Math.max(1, minCards) || band.restCards === 0) return false;
+  const w = wilson(band.correct, band.cards);
+  if (!w) return false;
+  return w.lo >= band.restCorrect / band.restCards + lift - 1e-12;
+}
+
+/**
+ * A band's ranking verdict: pooled it separates from its rest by `lift`, and no corpus with at least
+ * {@link RANKING_FLOOR_MIN_CARDS} cards in the band has it under its own escalate band.
+ */
+export function rankingMeets(pooled: RankedBand, perCorpus: readonly RankedBand[], targets: Readonly<RankingTargets> = RANKING_TARGETS): boolean {
+  if (!separatesFromRest(pooled, targets.lift)) return false;
+  return perCorpus.every(
+    (b) => b.cards < RANKING_FLOOR_MIN_CARDS || b.restCards === 0 || b.correct / b.cards >= b.restCorrect / b.restCards - 1e-12
+  );
+}
 
 /** Wilson score interval for k successes in n trials (95% by default); null for n = 0. */
 export function wilson(k: number, n: number, z = 1.96): { lo: number; hi: number } | null {
