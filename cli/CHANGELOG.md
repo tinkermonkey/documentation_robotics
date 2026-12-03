@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`codebase_tests` clusters the model's test case sketches and links them to what they test (#1312, #1448):** a
+  codebase's tests reach the model as groups of a reviewable size, and none is dropped. The tool reads the test files the
+  sketches' source references name, follows each case's calls through the file's imports to the elements sourced from
+  that code, and suggests a coverage target per element (`testing.testcoveragetarget` composing its sketches and covering
+  the element) and the `tests` links from each sketch to the elements its case exercises. A case that exercises nothing
+  takes the subject its outermost `describe` points at; a suite or file with none is grouped by itself. It works on
+  sketches extraction made earlier and on elements added since (`elements:` narrows to them), without running
+  extraction again. Clusters and links are suggestions with evidence; `acceptClusters` and `acceptLinks` stage them as
+  the agent's own decision, and a sketch another coverage target already composes stays there. Lists are pages with
+  true totals, and what it could not read (calls on local variables, files that aren't JavaScript or TypeScript,
+  sketches with no source file) is counted for the agent to check.
+
 ### Fixed
 
 - **The 0.15.0 to 0.16.0 migration gives every interface an `interfaceType` and says only what it wrote (#1596):** an
