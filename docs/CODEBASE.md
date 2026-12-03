@@ -123,7 +123,8 @@ await composedValidator.validateModel(model);
 
 - **Filesystem-based** (no database)
 - **Base model** in `documentation-robotics/model/` directory
-  - Manifest: `documentation-robotics/model/manifest.yaml`
+  - Manifest: `documentation-robotics/model/manifest.yaml` (project, spec version and external model declarations only: nothing a landing changes, so branches that each land a changeset merge cleanly)
+  - Landings: `documentation-robotics/model/landings/`, one small file per landed changeset (its name, time, and the `reconciled` stamp when it made one); counts are worked out when read
   - Layers: `documentation-robotics/model/{layer-number}_{layer-name}/`
 - **Changesets** in `documentation-robotics/changesets/` directory
   - Each changeset: `{changeset-id}/metadata.yaml` and `changes.yaml`

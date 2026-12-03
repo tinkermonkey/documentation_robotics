@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`codebase_query` asks the code graph through the dr MCP server (#1343):** agents reach the code graph only through DR,
+  never through the analyzer's own server, so the analyzer behind it stays replaceable. `cypher` runs a read-only graph
+  query on the project's own index (the project name is resolved for you) and returns rows as arrays; `view: schema` lists
+  the node labels and edge types the graph holds, with counts; `view: components` and `view: clusters` give the analyzer's
+  component candidates and call-graph communities. Answers are pages (`limit`, `offset`) with the true total in `page.total`
+  and the next offset, never cut off, and need a fresh index like `codebase_verify`. The server instructions, the
+  `dr_codebase_memory` skill, the change-modeling tool table and the assess-eval runbook point agents to it.
 - **Suggestion drift for `dr farm sync` and `codebase_verify` (#1601):** a full `dr analyzer classify` records a snapshot of what
   the cascade suggested for each symbol (Tier 0's rule outcome, Tier 1's band and type, a hash of the card) under
   `.dr/analyzers/<analyzer>/snapshots/`, and `dr analyzer classify`, `dr farm sync` and `codebase_verify` compare the two
@@ -95,6 +102,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A test sketch named for a `describe` block is listed as a candidate delete (#1589):** a suite title is no longer taken as
   a test the sketch matches, so `candidateDeletes` says no test has that title. Only the test-case cards change here; the
   rest of the test-case work is #1312.
+- **Landings no longer rewrite `manifest.yaml` (#1619):** every landing used to change the manifest's changeset
+  history and per-type element counts, so open branches conflicted in it on each merge. The history is now one small
+  file per landed changeset in `documentation-robotics/model/landings/` (the `reconciled` stamp rides in the landing
+  that made it), the element counts are no longer stored (they are worked out when read), and the `updated` timestamp
+  is dropped (a model is as modified as its latest landing). `dr upgrade` and `project_upgrade` move an existing
+  model's history over without losing any entry; a save does the same. Two branches that each land a changeset now
+  merge with no conflict in `manifest.yaml`.
 
 ## [0.11.0] - 2026-12-02
 

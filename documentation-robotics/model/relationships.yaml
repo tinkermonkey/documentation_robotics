@@ -1,6 +1,9 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T17:40:40.637Z
+# Last updated: 2026-12-03T17:31:39.196Z
+# Last updated: 2026-12-03T16:00:22.511Z
+# Last updated: 2026-12-03T15:29:06.582Z
+# Last updated: 2026-12-03T15:19:23.204Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81301,6 +81304,30 @@
   predicate: satisfies
   layer: data-model
   targetLayer: motivation
+- source: application.applicationfunction.model-save-manifest
+  target: application.applicationfunction.write-landing
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-landing
+  target: application.applicationfunction.landing-file-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-landings
+  target: application.applicationfunction.landings-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.move-manifest-volatile-data
+  target: application.applicationfunction.model-save-manifest
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.manifest-volatile-data
+  target: application.applicationfunction.read-landings
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationservice.spec-mapping-engine
   target: product.feature.spec-mappings
@@ -81589,4 +81616,84 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationservice.create-codebase-query-handler
+  target: product.feature.code-graph-query
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.create-codebase-query-handler
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationinterface.central-server-mcp-endpoint
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: product.feature.code-graph-query
+  target: product.softwarecapability.model-extraction
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.code-graph-query
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.code-graph-query
+  target: product.feature.code-indexing
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural

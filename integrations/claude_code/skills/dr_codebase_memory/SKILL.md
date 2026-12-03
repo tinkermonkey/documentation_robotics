@@ -30,6 +30,24 @@ index reports (declarations, calls, routes); you read the code and decide what i
 and which spec patterns it fits. Anything the graph can't see or confirm is yours to check by reading
 the code: it is not counted as missing, and not accepted away.
 
+**In an MCP session, ask the graph with `codebase_query`.** The graph is reached only through the dr
+MCP server, never through the analyzer's own server (the analyzer behind it is meant to be
+replaceable, so DR resolves its project name and queries its index for you). Call `codebase_index`
+first if the index is not fresh, then:
+
+- `view: "schema"` lists the node labels and edge types the graph holds, with counts. Start here when
+  you are unsure what to ask.
+- `cypher` runs a read-only graph query and returns rows: routes
+  (`MATCH (r:Route) RETURN r.name AS route, r.qualified_name AS qn`), decision records
+  (`MATCH (a:ADR) RETURN a.name AS name, a.file_path AS file`), which files import which
+  (`MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst`), counts
+  (`MATCH (r:Route) RETURN count(*) AS n`) and callers. Give every returned value an `AS` alias.
+- `view: "components"` and `"clusters"` give the analyzer's own groupings of the code, for questions
+  about architecture.
+
+Lists are pages with the true total (`page.total`) and the next offset (`page.nextOffset`): repeat
+the call with it for the rest. The `dr analyzer` commands below are the same graph for a terminal.
+
 ---
 
 ## When to Activate

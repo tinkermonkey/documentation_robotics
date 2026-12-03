@@ -53424,3 +53424,147 @@ testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropp
     created_at: 2026-12-03T17:02:42.520Z
     updated_at: 2026-12-03T17:02:42.520Z
     version: 1
+testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total:
+  id: cb364c11-65e6-42f6-9613-484597b9d923
+  path: testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > runs a cypher query and returns every row of a short result with its true total
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > runs a cypher query and returns every row of a short result with its true total
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list:
+  id: 4b589bd4-7eb3-4fb4-a0d3-e210f2ba54c0
+  path: testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > pages a long result: true total, next offset, and the pages together are the whole list"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > pages a long result: true total, next offset, and the pages together are the whole list"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly:
+  id: 25121e5c-fa7c-46d2-9cd2-172a3a8c18d3
+  path: testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > view: schema lists labels and edge types with counts, labels read plainly"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > view: schema lists labels and edge types with counts, labels read plainly"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone:
+  id: 5ba39957-7e51-406b-8134-d0aa2352e1b1
+  path: testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > view: components pages the analyzer's component candidates and asks the aspect alone"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > view: components pages the analyzer's component candidates and asks the aspect alone"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects:
+  id: 39e91fbe-a833-4505-9d44-daa33e66404f
+  path: testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_query > view: clusters returns the communities as objects"
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: "codebase_query > view: clusters returns the communities as objects"
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view:
+  id: 634be9f1-63b8-4f80-a7ef-aa1d23dae04d
+  path: testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > refuses both or neither of cypher and view
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > refuses both or neither of cypher and view
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query:
+  id: 2ebdb6af-fe6a-4e0c-a5d1-249de65e8553
+  path: testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > says to index when there is no index, and doesn't query
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > says to index when there is no index, and doesn't query
+  metadata:
+    created_at: 2026-12-03T17:32:09.931Z
+    updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view:
+  id: 0b7a1f11-91b2-4f93-b356-d1aa1c794ef7
+  path: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > says what failed, and what to ask instead, when the analyzer can't answer a view
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > says what failed, and what to ask instead, when the analyzer can't answer a view
+  metadata:
+    created_at: 2026-12-03T17:34:24.470Z
+    updated_at: 2026-12-03T17:34:24.470Z
+    version: 1

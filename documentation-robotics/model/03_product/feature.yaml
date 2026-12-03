@@ -906,3 +906,24 @@ product.feature.store-candidates:
     created_at: 2026-12-03T17:29:19.819Z
     updated_at: 2026-12-03T17:29:19.819Z
     version: 1
+product.feature.code-graph-query:
+  id: b719f321-8583-4866-be5b-ede159c93839
+  path: product.feature.code-graph-query
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Code graph query
+  description: "MCP: codebase_query. The agent asks the code graph only through the dr MCP server, never the analyzer's own server (the analyzer behind it is meant to be replaceable). cypher: a read-only graph query (routes, ADRs, file-to-file imports, callers, counts); view: schema lists the labels and edge types with counts; view: components and view: clusters give the analyzer's component candidates and call-graph communities. Rows are paged with the true total and the next offset; what the graph shows is evidence to check against the code (#1343)."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: codebase_query needs a fresh index like codebase_verify and says to call codebase_index when it has none. The dr server instructions, the dr_codebase_memory skill and the assess-eval runbook point agents to it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-query.ts
+        symbol: codebaseQueryTool
+  metadata:
+    created_at: 2026-12-03T17:32:01.103Z
+    updated_at: 2026-12-03T17:32:01.103Z
+    version: 1
