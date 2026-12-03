@@ -149,7 +149,7 @@ async function serveInProcess(env: NodeJS.ProcessEnv = process.env): Promise<voi
     process.stderr.write(`[mcp] DR_MCP_ROOT_PATH=${pinnedRoot} is not usable (not a directory); serving from ${process.cwd()}\n`);
     pinnedRoot = undefined;
   }
-  const session = new McpSession({ pinnedRoot, fallback: process.cwd(), env: pickSessionEnv(env) });
+  const session = new McpSession({ pinnedRoot, fallback: process.cwd(), callerCwd: process.cwd(), env: pickSessionEnv(env) });
   const server = await createDrMcpServer(session, { eagerRoots: true });
   const transport = new StdioServerTransport();
   await server.connect(transport);

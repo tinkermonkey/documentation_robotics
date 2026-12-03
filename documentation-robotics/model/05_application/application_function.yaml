@@ -21490,7 +21490,7 @@ application.applicationfunction.collect-server:
   type: applicationfunction
   layer_id: application
   name: collectServer
-  description: "Whether this dr server process is the CLI that is installed: stale when the version on disk differs from the one it was built with, or the installed files were written after it started."
+  description: "Whether this dr server process is the CLI that is installed (stale when the version on disk differs from the one it was built with, or the installed files were written after it started) and, in the dr repository, whether it is behind the checkout's own cli/ code: a newer cli/package.json version or a cli/ commit after the server started gives behind-checkout (#1588)."
   source_reference:
     provenance: extracted
     locations:
@@ -24817,7 +24817,7 @@ application.applicationfunction.bridge-headers:
   type: applicationfunction
   layer_id: application
   name: bridgeHeaders
-  description: "The headers a bridge session sends with every request to /mcp: the token, the pinned root and session env, and x-dr-mcp-bridge, which marks the session as one the bridge replays after a restart."
+  description: "The headers a bridge session sends with every request to /mcp: the token, the pinned root and session env, x-dr-mcp-cwd (the folder the agent session runs in, which a session without a pinned root or client roots serves, #1584), and x-dr-mcp-bridge, which marks the session as one the bridge replays after a restart."
   source_reference:
     provenance: extracted
     locations:
@@ -24834,7 +24834,7 @@ application.applicationfunction.with-result-checkout:
   type: applicationfunction
   layer_id: application
   name: withResultCheckout
-  description: 'Names the checkout a call resolved to on its result: `project` and `checkout` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. A checkout the registry doesn''t know is n...'
+  description: 'Names the checkout a call resolved to on its result: `project`, `checkout` and `branch` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. Also carries the session''s `warning` when the call read another checkout than the session''s working directory, even when the tool names its checkout itself (#1584).'
   source_reference:
     provenance: extracted
     locations:
@@ -27071,7 +27071,7 @@ application.applicationfunction.mcp-session-checkout-for:
   type: applicationfunction
   layer_id: application
   name: McpSession checkoutFor
-  description: The checkout a tool call in this session runs in.
+  description: The checkout a tool call in this session runs in. When it is not the checkout the session's working directory (the bridge's cwd) is in, the answer carries a warning naming both and the rootPath to pass (#1584).
   source_reference:
     provenance: extracted
     locations:
@@ -30007,6 +30007,39 @@ application.applicationfunction.load-mapping:
   metadata:
     created_at: 2026-12-03T15:47:04.269Z
     updated_at: 2026-12-03T15:47:04.269Z
+application.applicationfunction.read-checkout-code:
+  id: d6b31674-5628-4bc7-9764-77e322233b8e
+  path: application.applicationfunction.read-checkout-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readCheckoutCode
+  description: Reads the served checkout's cli/ version and last cli commit when the checkout is the dr repository and this server process was not loaded from it; null for any other project (#1588).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: readCheckoutCode
+  metadata:
+    created_at: 2026-12-03T15:47:52.296Z
+    updated_at: 2026-12-03T15:47:52.296Z
+    version: 1
+application.applicationfunction.mcp-session-named-checkout:
+  id: 534d8229-aa6d-4543-9a71-01752ca7003e
+  path: application.applicationfunction.mcp-session-named-checkout
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSession namedCheckout
+  description: "The checkout a call reads: the one rootPath is in, else the session's root, with its branch read now."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/mcp-session.ts
+        symbol: McpSession.namedCheckout
+  metadata:
+    created_at: 2026-12-03T15:47:52.297Z
+    updated_at: 2026-12-03T15:47:52.297Z
     version: 1
 application.applicationfunction.mapping-to-bundle:
   id: 0126fc56-62f7-4d3c-a0a2-d4456999f387

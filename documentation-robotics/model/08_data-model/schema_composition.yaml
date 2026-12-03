@@ -565,7 +565,7 @@ data-model.schemacomposition.server-section:
   type: schemacomposition
   layer_id: data-model
   name: ServerSection
-  description: "project_status's server section: the dr server process that answered (its CLI version, pid and start time, so an agent can tell after the tools reconnect whether the process restarted) and whether it is the CLI installed now (current, stale with what changed and the restart, or unknown) (#1362, #1427)."
+  description: "project_status's server section: the dr server process that answered (its CLI version, pid and start time, so an agent can tell after the tools reconnect whether the process restarted) and whether it is the CLI installed now (current, stale with what changed and the restart, or unknown), or behind the checkout's own cli/ code when the checkout is the dr repository (behind-checkout, with checkoutCode) (#1362, #1427, #1588)."
   source_reference:
     provenance: extracted
     locations:

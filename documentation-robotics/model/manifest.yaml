@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1773
+      applicationfunction: 1775
       applicationinterface: 4
       applicationservice: 121
       dataobject: 13
@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1032
+      objectschema: 1033
       schemacomposition: 35
       schemadefinition: 77
   data-store:
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2956
+      testcasesketch: 2959
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -333,6 +333,9 @@ changeset_history:
     action: committed
   - name: spec-mapping-context-studio
     committed_at: 2026-12-03T16:00:22.710Z
+    action: committed
+  - name: server-finds-its-checkout
+    committed_at: 2026-12-03T15:48:46.198Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd

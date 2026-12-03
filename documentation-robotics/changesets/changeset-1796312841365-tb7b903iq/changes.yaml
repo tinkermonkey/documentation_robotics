@@ -1,0 +1,511 @@
+- type: add
+  elementId: data-model.objectschema.checkout-code
+  layerName: data-model
+  after:
+    id: e93c34e1-5696-4f06-a50c-aaa852484bb9
+    path: data-model.objectschema.checkout-code
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: CheckoutCode
+    description: "The cli/ code of the served checkout when that checkout is the dr repository: its folder, the version in cli/package.json and the last commit that touched cli/src or cli/package.json (#1588)."
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/project-status-collectors.ts
+          symbol: CheckoutCode
+    metadata:
+      created_at: 2026-12-03T15:47:52.296Z
+      updated_at: 2026-12-03T15:47:52.296Z
+      version: 1
+  timestamp: 2026-12-03T15:47:52.324Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.read-checkout-code
+  layerName: application
+  after:
+    id: d6b31674-5628-4bc7-9764-77e322233b8e
+    path: application.applicationfunction.read-checkout-code
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: readCheckoutCode
+    description: Reads the served checkout's cli/ version and last cli commit when the checkout is the dr repository and this server process was not loaded from it; null for any other project (#1588).
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/project-status-collectors.ts
+          symbol: readCheckoutCode
+    metadata:
+      created_at: 2026-12-03T15:47:52.296Z
+      updated_at: 2026-12-03T15:47:52.296Z
+      version: 1
+  timestamp: 2026-12-03T15:47:52.324Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.mcp-session-named-checkout
+  layerName: application
+  after:
+    id: 534d8229-aa6d-4543-9a71-01752ca7003e
+    path: application.applicationfunction.mcp-session-named-checkout
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: McpSession namedCheckout
+    description: "The checkout a call reads: the one rootPath is in, else the session's root, with its branch read now."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/mcp-session.ts
+          symbol: McpSession.namedCheckout
+    metadata:
+      created_at: 2026-12-03T15:47:52.297Z
+      updated_at: 2026-12-03T15:47:52.297Z
+      version: 1
+  timestamp: 2026-12-03T15:47:52.324Z
+  sequenceNumber: 2
+- type: add
+  elementId: testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584
+  layerName: testing
+  after:
+    id: a9f6d013-b5ea-4a8a-8dcf-155921630ab3
+    path: testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "central MCP: a bridge's working directory, a worktree, is served to a client without roots (#1584)"
+    description: A bridged session with cwd in a worktree and no roots reads and stages in that worktree, not the main checkout.
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/central-mcp.test.ts
+          symbol: serves a bridge's working directory, a worktree, to a client without roots (#1584)
+    metadata:
+      created_at: 2026-12-03T15:47:59.505Z
+      updated_at: 2026-12-03T15:47:59.505Z
+      version: 1
+  timestamp: 2026-12-03T15:47:59.521Z
+  sequenceNumber: 3
+- type: add
+  elementId: testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770
+  layerName: testing
+  after:
+    id: 3af8f8ce-0abb-4676-9371-93ae8d2fe5a7
+    path: testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "central MCP: a call that reads another checkout than the session's working directory carries a warning (#1584)"
+    description: The warning names the checkout read, its branch and the rootPath to pass; a rootPath naming the working directory has none; project_status carries it too.
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/central-mcp.test.ts
+          symbol: warns when a call reads another checkout than the session's working directory (#1584)
+    metadata:
+      created_at: 2026-12-03T15:47:59.506Z
+      updated_at: 2026-12-03T15:47:59.506Z
+      version: 1
+  timestamp: 2026-12-03T15:47:59.521Z
+  sequenceNumber: 4
+- type: add
+  elementId: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+  layerName: testing
+  after:
+    id: 6876440d-1d82-467d-baa1-6fe19d982b0b
+    path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "project_status: a dr server older than the checkout's own cli/ code says behind-checkout (#1588)"
+    description: A newer cli/package.json version or a cli/ commit after the server started gives server.status behind-checkout; the same version is current with checkoutCode; another project says nothing.
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/project-status-tool.test.ts
+          symbol: project_status > a dr server older than the checkout's own cli/ code (#1588)
+    metadata:
+      created_at: 2026-12-03T15:47:59.506Z
+      updated_at: 2026-12-03T15:47:59.506Z
+      version: 1
+  timestamp: 2026-12-03T15:47:59.521Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: application.applicationfunction.collect-server::depends-on::application.applicationfunction.read-checkout-code
+  layerName: application
+  after:
+    source: application.applicationfunction.collect-server
+    target: application.applicationfunction.read-checkout-code
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: application.applicationfunction.read-checkout-code::accesses::data-model.objectschema.checkout-code
+  layerName: application
+  after:
+    source: application.applicationfunction.read-checkout-code
+    target: data-model.objectschema.checkout-code
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: application.applicationfunction.read-checkout-code::accesses::data-model.objectschema.status-context
+  layerName: application
+  after:
+    source: application.applicationfunction.read-checkout-code
+    target: data-model.objectschema.status-context
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: application.applicationcomponent.mcp-session::assigned-to::application.applicationfunction.mcp-session-named-checkout
+  layerName: application
+  after:
+    source: application.applicationcomponent.mcp-session
+    target: application.applicationfunction.mcp-session-named-checkout
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 9
+- type: relationship-add
+  elementId: application.applicationfunction.mcp-session-checkout-for::depends-on::application.applicationfunction.mcp-session-named-checkout
+  layerName: application
+  after:
+    source: application.applicationfunction.mcp-session-checkout-for
+    target: application.applicationfunction.mcp-session-named-checkout
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584::tests::application.applicationfunction.bridge-headers
+  layerName: testing
+  after:
+    source: testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584
+    target: application.applicationfunction.bridge-headers
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584::tests::application.applicationfunction.mcp-session-checkout-for
+  layerName: testing
+  after:
+    source: testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584
+    target: application.applicationfunction.mcp-session-checkout-for
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770::tests::application.applicationfunction.mcp-session-checkout-for
+  layerName: testing
+  after:
+    source: testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770
+    target: application.applicationfunction.mcp-session-checkout-for
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 13
+- type: relationship-add
+  elementId: testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770::tests::application.applicationfunction.with-result-checkout
+  layerName: testing
+  after:
+    source: testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770
+    target: application.applicationfunction.with-result-checkout
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 14
+- type: relationship-add
+  elementId: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588::tests::application.applicationfunction.collect-server
+  layerName: testing
+  after:
+    source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+    target: application.applicationfunction.collect-server
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 15
+- type: relationship-add
+  elementId: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588::tests::application.applicationfunction.read-checkout-code
+  layerName: testing
+  after:
+    source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+    target: application.applicationfunction.read-checkout-code
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 16
+- type: relationship-add
+  elementId: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588::tests::application.applicationfunction.project-status
+  layerName: testing
+  after:
+    source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+    target: application.applicationfunction.project-status
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:48:14.791Z
+  sequenceNumber: 17
+- type: update
+  elementId: application.applicationfunction.collect-server
+  layerName: application
+  before:
+    id: a91b0437-8010-4377-b87a-76b6c99b5a43
+    path: application.applicationfunction.collect-server
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: collectServer
+    description: "Whether this dr server process is the CLI that is installed: stale when the version on disk differs from the one it was built with, or the installed files were written after it started."
+    source_reference: &a1
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/project-status-collectors.ts
+          symbol: collectServer
+    metadata: &a2
+      created_at: 2026-11-20T16:39:29.293Z
+      updated_at: 2026-11-20T16:39:29.293Z
+      version: 1
+  after:
+    id: a91b0437-8010-4377-b87a-76b6c99b5a43
+    path: application.applicationfunction.collect-server
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: collectServer
+    description: "Whether this dr server process is the CLI that is installed (stale when the version on disk differs from the one it was built with, or the installed files were written after it started) and, in the dr repository, whether it is behind the checkout's own cli/ code: a newer cli/package.json version or a cli/ commit after the server started gives behind-checkout (#1588)."
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-03T15:48:24.499Z
+  sequenceNumber: 18
+- type: update
+  elementId: data-model.schemacomposition.server-section
+  layerName: data-model
+  before:
+    id: a41d79ca-0f5e-47d7-a2c8-b52673af112b
+    path: data-model.schemacomposition.server-section
+    spec_node_id: data-model.schemacomposition
+    type: schemacomposition
+    layer_id: data-model
+    name: ServerSection
+    description: "project_status's server section: the dr server process that answered (its CLI version, pid and start time, so an agent can tell after the tools reconnect whether the process restarted) and whether it is the CLI installed now (current, stale with what changed and the restart, or unknown) (#1362, #1427)."
+    source_reference: &a3
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/project-status-collectors.ts
+          symbol: ServerSection
+    metadata: &a4
+      created_at: 2026-11-20T16:39:29.299Z
+      updated_at: 2026-11-20T16:39:29.299Z
+      version: 1
+  after:
+    id: a41d79ca-0f5e-47d7-a2c8-b52673af112b
+    path: data-model.schemacomposition.server-section
+    spec_node_id: data-model.schemacomposition
+    type: schemacomposition
+    layer_id: data-model
+    name: ServerSection
+    description: "project_status's server section: the dr server process that answered (its CLI version, pid and start time, so an agent can tell after the tools reconnect whether the process restarted) and whether it is the CLI installed now (current, stale with what changed and the restart, or unknown), or behind the checkout's own cli/ code when the checkout is the dr repository (behind-checkout, with checkoutCode) (#1362, #1427, #1588)."
+    source_reference: *a3
+    metadata: *a4
+  timestamp: 2026-12-03T15:48:24.568Z
+  sequenceNumber: 19
+- type: update
+  elementId: application.applicationfunction.bridge-headers
+  layerName: application
+  before:
+    id: 1cb8e6a8-dc5c-4f16-ad07-79e9f1a42753
+    path: application.applicationfunction.bridge-headers
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: bridgeHeaders
+    description: "The headers a bridge session sends with every request to /mcp: the token, the pinned root and session env, and x-dr-mcp-bridge, which marks the session as one the bridge replays after a restart."
+    source_reference: &a5
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/stdio-bridge.ts
+          symbol: bridgeHeaders
+    metadata: &a6
+      created_at: 2026-11-24T21:42:21.516Z
+      updated_at: 2026-11-24T21:42:21.516Z
+      version: 1
+  after:
+    id: 1cb8e6a8-dc5c-4f16-ad07-79e9f1a42753
+    path: application.applicationfunction.bridge-headers
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: bridgeHeaders
+    description: "The headers a bridge session sends with every request to /mcp: the token, the pinned root and session env, x-dr-mcp-cwd (the folder the agent session runs in, which a session without a pinned root or client roots serves, #1584), and x-dr-mcp-bridge, which marks the session as one the bridge replays after a restart."
+    source_reference: *a5
+    metadata: *a6
+  timestamp: 2026-12-03T15:48:24.590Z
+  sequenceNumber: 20
+- type: update
+  elementId: application.applicationfunction.mcp-session-checkout-for
+  layerName: application
+  before:
+    id: 083c2098-8225-4fc6-a103-381803fa33e2
+    path: application.applicationfunction.mcp-session-checkout-for
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: McpSession checkoutFor
+    description: The checkout a tool call in this session runs in.
+    source_reference: &a7
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/mcp-session.ts
+          symbol: McpSession.checkoutFor
+    metadata: &a8
+      created_at: 2026-11-24T21:43:21.601Z
+      updated_at: 2026-11-24T21:43:21.601Z
+      version: 1
+  after:
+    id: 083c2098-8225-4fc6-a103-381803fa33e2
+    path: application.applicationfunction.mcp-session-checkout-for
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: McpSession checkoutFor
+    description: The checkout a tool call in this session runs in. When it is not the checkout the session's working directory (the bridge's cwd) is in, the answer carries a warning naming both and the rootPath to pass (#1584).
+    source_reference: *a7
+    metadata: *a8
+  timestamp: 2026-12-03T15:48:24.630Z
+  sequenceNumber: 21
+- type: update
+  elementId: application.applicationfunction.with-result-checkout
+  layerName: application
+  before:
+    id: f0aab181-fad2-4535-99c7-325d2cb894fb
+    path: application.applicationfunction.with-result-checkout
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: withResultCheckout
+    description: 'Names the checkout a call resolved to on its result: `project` and `checkout` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. A checkout the registry doesn''t know is n...'
+    source_reference: &a9
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tool-registry.ts
+          symbol: withResultCheckout
+    metadata: &a10
+      created_at: 2026-11-24T21:42:21.516Z
+      updated_at: 2026-11-24T21:42:21.516Z
+      version: 1
+  after:
+    id: f0aab181-fad2-4535-99c7-325d2cb894fb
+    path: application.applicationfunction.with-result-checkout
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: withResultCheckout
+    description: 'Names the checkout a call resolved to on its result: `project`, `checkout` and `branch` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. Also carries the session''s `warning` when the call read another checkout than the session''s working directory, even when the tool names its checkout itself (#1584).'
+    source_reference: *a9
+    metadata: *a10
+  timestamp: 2026-12-03T15:48:24.665Z
+  sequenceNumber: 22
+- type: update
+  elementId: data-model.objectschema.mcp-result-checkout
+  layerName: data-model
+  before:
+    id: ca97a703-68d1-4af5-8b6f-34c68c2bf3ea
+    path: data-model.objectschema.mcp-result-checkout
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: McpResultCheckout
+    description: "What every MCP tool result names: the checkout the call resolved to. 3A adds it to every result."
+    attributes: &a11
+      type: object
+    source_reference: &a12
+      provenance: extracted
+      locations:
+        - file: cli/src/server/central-mcp-contract.ts
+          symbol: McpResultCheckout
+    metadata: &a13
+      created_at: 2026-11-24T21:42:21.516Z
+      updated_at: 2026-11-24T21:42:21.516Z
+      version: 1
+  after:
+    id: ca97a703-68d1-4af5-8b6f-34c68c2bf3ea
+    path: data-model.objectschema.mcp-result-checkout
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: McpResultCheckout
+    description: "What every MCP tool result names: the checkout the call resolved to and its branch, and a warning when that is not the checkout the session's working directory is in (#1584)."
+    attributes: *a11
+    source_reference: *a12
+    metadata: *a13
+  timestamp: 2026-12-03T15:48:24.704Z
+  sequenceNumber: 23
+- type: update
+  elementId: application.applicationcomponent.mcp-stdio-bridge
+  layerName: application
+  before:
+    id: 52f4d23b-c35e-4534-af59-0d45fbb6f173
+    path: application.applicationcomponent.mcp-stdio-bridge
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: McpStdioBridge
+    description: "dr mcp over stdio becomes a bridge: it finds the central process (starting it when absent or older than this CLI and idle), forwards MCP messages to its /mcp endpoint with the token, and passes the client's roots so tools resolve the session's checkout."
+    attributes: &a14
+      type: internal
+    source_reference: &a15
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/stdio-bridge.ts
+          symbol: runMcpStdioBridge
+    metadata: &a16
+      created_at: 2026-11-21T17:14:10.905Z
+      updated_at: 2026-11-21T17:14:10.905Z
+      version: 1
+  after:
+    id: 52f4d23b-c35e-4534-af59-0d45fbb6f173
+    path: application.applicationcomponent.mcp-stdio-bridge
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: McpStdioBridge
+    description: "dr mcp over stdio becomes a bridge: it finds the central process (starting it when absent or older than this CLI and idle), forwards MCP messages to its /mcp endpoint with the token, and passes the client's roots and its own working directory so tools resolve the session's checkout, a worktree included."
+    attributes: *a14
+    source_reference: *a15
+    metadata: *a16
+  timestamp: 2026-12-03T15:48:24.734Z
+  sequenceNumber: 24

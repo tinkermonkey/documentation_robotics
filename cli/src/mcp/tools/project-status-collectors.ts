@@ -249,6 +249,19 @@ interface ServerProcessInfo {
   startedAt: string;
 }
 
+/**
+ * The CLI code of the checkout being served, when that checkout is the dr repository itself (#1588):
+ * the server answering is the installed build, which can be older than the checkout's own code.
+ */
+export interface CheckoutCode {
+  /** The checkout's cli/ folder. */
+  path: string;
+  /** `version` in the checkout's cli/package.json. */
+  version: string;
+  /** The last commit on the checkout's HEAD that touched cli/src or cli/package.json; null when git can't say. */
+  lastChange: { sha: string; date: string; subject: string } | null;
+}
+
 export type ServerSection = ServerProcessInfo &
   (
     | {
@@ -262,6 +275,24 @@ export type ServerSection = ServerProcessInfo &
         comparedWith: string;
         /** When the build differs from the package.json it was loaded with (bumped without a rebuild): what to do. */
         note?: string;
+        /**
+         * Set when the served checkout is the dr repository and this process is not its code: the
+         * checkout's cli/ version and last change, which this process was not found to be older than.
+         */
+        checkoutCode?: CheckoutCode;
+      }
+    | {
+        /**
+         * The served checkout is the dr repository, and its cli/ code is ahead of this server: a
+         * newer version in cli/package.json, or a commit to cli/ after this process started. The
+         * tools answering here can differ from the checkout's (a removed field, a missing tool).
+         */
+        status: "behind-checkout";
+        version: string;
+        comparedWith: string;
+        checkoutCode: CheckoutCode;
+        /** What differs and what to do, in a sentence: shown as it is. */
+        note: string;
       }
     | {
         /**
@@ -298,6 +329,61 @@ export const RESTART_SERVER = RESTART_DR_PROCESS;
  * the dr tools reconnect whether it is still the same one (#1362).
  */
 export async function collectServer(ctx: StatusContext): Promise<ServerSection> {
+  const section = await collectInstalledServer(ctx);
+  if (section.status !== "current") return section;
+  const checkoutCode = await readCheckoutCode(ctx);
+  if (!checkoutCode) return section;
+  const startedAt = Date.parse(section.startedAt);
+  const newerVersion = compareVersions(checkoutCode.version, section.version) > 0;
+  const lastChange = checkoutCode.lastChange;
+  const newerCommit = lastChange !== null && Date.parse(lastChange.date) > startedAt;
+  if (!newerVersion && !newerCommit) return { ...section, checkoutCode };
+  const why = newerVersion
+    ? `this checkout's cli/ is ${checkoutCode.version}, this server ${section.version}`
+    : `this checkout's cli/ changed in ${lastChange!.sha.slice(0, 7)} (${lastChange!.date}), after this server started (${section.startedAt})`;
+  return {
+    status: "behind-checkout",
+    version: section.version,
+    comparedWith: section.comparedWith,
+    pid: section.pid,
+    startedAt: section.startedAt,
+    checkoutCode,
+    note:
+      `This dr server runs the CLI installed at ${section.comparedWith}, not this checkout's code, and it is behind it: ${why}. ` +
+      "Its tools can differ from the checkout's (a field removed or added, a tool missing). Install the checkout's build " +
+      `(npm run build in ${checkoutCode.path}, then install it globally) and restart the DR process (dr serve --stop), ` +
+      "or read with the tools of this build in mind.",
+  };
+}
+
+/**
+ * The cli/ code of the served checkout, when that checkout is the dr repository and this process
+ * was not loaded from it; null otherwise (any other project, or the server is that code).
+ */
+export async function readCheckoutCode(ctx: StatusContext): Promise<CheckoutCode | null> {
+  const root = ctx.projectRoot ?? ctx.root;
+  const cliDir = path.join(root, "cli");
+  const manifest = path.join(cliDir, "package.json");
+  if (!(await fileExists(manifest))) return null;
+  let version: string;
+  try {
+    const parsed = JSON.parse(await readFile(manifest)) as { name?: unknown; version?: unknown };
+    if (parsed.name !== "@documentation-robotics/cli" || typeof parsed.version !== "string") return null;
+    version = parsed.version;
+  } catch {
+    return null;
+  }
+  if ((await real(cliDir)) === (await real(PACKAGE_ROOT))) return null;
+  const log = await ctx.git(["log", "-1", "--format=%H%x09%cI%x09%s", "--", "cli/src", "cli/package.json"], root);
+  let lastChange: CheckoutCode["lastChange"] = null;
+  if (log.ok) {
+    const [sha, date, ...subject] = log.stdout.trim().split("\t");
+    if (sha && date) lastChange = { sha, date, subject: subject.join("\t") };
+  }
+  return { path: cliDir, version, lastChange };
+}
+
+async function collectInstalledServer(ctx: StatusContext): Promise<ServerSection> {
   const version = getCliVersion();
   const installed = await (ctx.installedCli ?? readInstalledCli)();
   const comparedWith = PACKAGE_ROOT;
