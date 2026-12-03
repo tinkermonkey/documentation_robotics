@@ -21,8 +21,11 @@ import { annotationDeleteHandler } from "../../src/mcp/tools/annotation-delete.j
 import { annotationGetHandler } from "../../src/mcp/tools/annotation-get.js";
 import { annotationListHandler } from "../../src/mcp/tools/annotation-list.js";
 import { annotationReplyHandler } from "../../src/mcp/tools/annotation-reply.js";
+import { changesetCreateHandler, changesetDeactivateHandler } from "../../src/mcp/tools/changeset-lifecycle.js";
 import { annotationUpdateHandler } from "../../src/mcp/tools/annotation-update.js";
 import { createFakeWs, waitFor } from "../unit/server/helpers.js";
+import path from "node:path";
+import { AnnotationStore } from "../../src/core/annotation-store.js";
 
 const BASE_ELEMENT = "motivation.goal.manage-tasks";
 const PLANNED_ELEMENT = "api.operation.planned-review-operation";
@@ -262,4 +265,115 @@ describe("viewer and MCP share annotations", () => {
     expect(unknown.status).toBe(404);
     expect((await unknown.json()).error).toBe("Element not found");
   }, 60000);
+
+  describe("with a changeset open (#1493)", () => {
+    async function stagePlan(name = "review-plan"): Promise<string> {
+      clearModelCache();
+      return parse(await changesetCreateHandler({ name, rootPath: dir })).id;
+    }
+
+    function patch(server: TestFarmServer, path: string, body: unknown): Promise<Response> {
+      return request(server, path, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    }
+
+    it("stages a viewer comment in the active changeset, with its replies, updates and delete", async () => {
+      const id = await stagePlan();
+      const { server, ws } = await startServer();
+
+      const created = await post(server, "/annotations", { elementId: BASE_ELEMENT, author: "Reviewer", content: "Staged comment" });
+      expect(created.status).toBe(201);
+      const annotation = await created.json();
+      expect(annotation).toMatchObject({ elementId: BASE_ELEMENT, staged: { changeset: "review-plan" } });
+
+      // In the changeset's folder, not the base store.
+      const staged = parse(await annotationListHandler({ rootPath: dir }));
+      expect(staged.annotations).toHaveLength(1);
+      expect(staged.annotations[0]).toMatchObject({ id: annotation.id, staged: { changeset: "review-plan" } });
+      expect(await new AnnotationStore(dir).list()).toHaveLength(0);
+      expect(await AnnotationStore.forChangeset(path.join(dir, "documentation-robotics", "changesets", id)).list()).toHaveLength(1);
+
+      // The reply, update and read all find it where it is.
+      const replied = await post(server, `/annotations/${annotation.id}/replies`, { author: "Reviewer", content: "More." });
+      expect(replied.status).toBe(201);
+      expect((await patch(server, `/annotations/${annotation.id}`, { resolved: true })).status).toBe(200);
+      const read = await (await request(server, `/annotations/${annotation.id}`)).json();
+      expect(read).toMatchObject({ resolved: true, staged: { changeset: "review-plan" } });
+      expect(read.replies).toHaveLength(1);
+      expect((await (await request(server, `/annotations/${annotation.id}/replies`)).json()).replies).toHaveLength(1);
+      const listed = await (await request(server, "/annotations")).json();
+      expect(listed.annotations.map((a: any) => a.id)).toEqual([annotation.id]);
+      expect(await new AnnotationStore(dir).list()).toHaveLength(0);
+
+      // Every broadcast names the changeset, and none repeats.
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      for (const type of ["annotation.added", "annotation.reply.added", "annotation.updated"]) {
+        const sent = ws.sent.filter((m) => m.type === type);
+        expect(sent).toHaveLength(1);
+        expect(sent[0]).toMatchObject({ annotationId: annotation.id, changeset: id });
+      }
+
+      expect((await request(server, `/annotations/${annotation.id}`, { method: "DELETE" })).status).toBe(204);
+      expect(ws.sent.find((m) => m.type === "annotation.deleted")).toMatchObject({ annotationId: annotation.id, changeset: id });
+      expect((await request(server, `/annotations/${annotation.id}`)).status).toBe(404);
+    }, 60000);
+
+    it("writes to the changeset the call names, and to the base when none is active", async () => {
+      const id = await stagePlan("named-plan");
+      await changesetDeactivateHandler({ rootPath: dir });
+      clearModelCache();
+      const { server } = await startServer();
+
+      // Nothing active: the base store, as before.
+      const base = await (await post(server, "/annotations", { elementId: BASE_ELEMENT, author: "R", content: "Base comment" })).json();
+      expect(base.staged).toBeUndefined();
+      expect(await new AnnotationStore(dir).list()).toHaveLength(1);
+
+      // Named: staged in that changeset by id or by name.
+      const byName = await post(server, "/annotations?changeset=named-plan", { elementId: BASE_ELEMENT, author: "R", content: "By name" });
+      expect(byName.status).toBe(201);
+      const byId = await post(server, `/annotations?changeset=${id}`, { elementId: BASE_ELEMENT, author: "R", content: "By id" });
+      expect((await byId.json()).staged).toEqual({ changeset: "named-plan" });
+      const stagedStore = AnnotationStore.forChangeset(path.join(dir, "documentation-robotics", "changesets", id));
+      expect(await stagedStore.list()).toHaveLength(2);
+
+      // The list with that changeset shows the base's and the staged ones; without, only the base's.
+      const withPlan = await (await request(server, "/annotations?changeset=named-plan")).json();
+      expect(withPlan.annotations).toHaveLength(3);
+      expect((await (await request(server, "/annotations")).json()).annotations).toHaveLength(1);
+
+      // A changeset that isn't there is a 404 and writes nothing.
+      const missing = await post(server, "/annotations?changeset=no-such-plan", { elementId: BASE_ELEMENT, author: "R", content: "Lost" });
+      expect(missing.status).toBe(404);
+      expect(await stagedStore.list()).toHaveLength(2);
+      expect(await new AnnotationStore(dir).list()).toHaveLength(1);
+    }, 60000);
+
+    it("broadcasts an annotation the agent stages through MCP, naming its changeset", async () => {
+      const id = await stagePlan();
+      const { server, ws } = await startServer();
+
+      const created = parse(
+        await annotationCreateHandler({ elementId: BASE_ELEMENT, content: "Agent note in the plan", author: "agent", rootPath: dir })
+      );
+      expect(created.staged).toEqual({ changeset: "review-plan" });
+      const added = await waitFor(() => ws.sent.find((m) => m.type === "annotation.added"));
+      expect(added).toMatchObject({ annotationId: created.id, elementId: BASE_ELEMENT, changeset: id });
+
+      const reply = parse(await annotationReplyHandler({ annotationId: created.id, author: "agent", content: "Follow-up", rootPath: dir }));
+      const replyAdded = await waitFor(() => ws.sent.find((m) => m.type === "annotation.reply.added"));
+      expect(replyAdded).toMatchObject({ annotationId: created.id, replyId: reply.id, changeset: id });
+
+      const served = await (await request(server, `/annotations/${created.id}`)).json();
+      expect(served).toMatchObject({ id: created.id, staged: { changeset: "review-plan" } });
+
+      await annotationDeleteHandler({ annotationId: created.id, rootPath: dir });
+      const deleted = await waitFor(() => ws.sent.find((m) => m.type === "annotation.deleted"));
+      expect(deleted).toMatchObject({ annotationId: created.id, changeset: id });
+      expect(ws.sent.filter((m) => m.type === "annotation.added")).toHaveLength(1);
+    }, 60000);
+  });
 });

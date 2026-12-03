@@ -14,13 +14,18 @@
  * first. The process is stopped only once its pid is confirmed (as `dr serve --stop` confirms it),
  * and never from inside itself.
  *
- * DrBot does not get this tool: it already lives in the viewer (coding-agents/drbot-mcp.ts).
+ * `createViewerLinkOpener` is the part every link tool shares: viewer_link (viewer-link.ts) hands out
+ * links to anything in the model through the same checkout resolution, process start and restart.
+ *
+ * DrBot does not get these tools: it already lives in the viewer (coding-agents/drbot-mcp.ts).
  */
 
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ServerRecord } from "../../core/checkout-types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import type { Model } from "../../core/model.js";
+import type { ViewerLinkTarget } from "../../server/viewer-link.js";
 import type { EnsureCentralServer } from "../../server/central-mcp-contract.js";
 import { serveCommand } from "../../commands/serve.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -80,8 +85,28 @@ function outdatedNotice(record: ServerRecord, cliVersion: string): string {
   );
 }
 
-/** Builds the review_open handler; tests inject the registry, the central process and the stop. */
-export function createReviewOpenHandler(overrides: Partial<ReviewOpenDeps> = {}) {
+/** What a link tool decides once the model is loaded: where the link points, and what to say about it. */
+export interface ResolvedLinkTarget {
+  target: ViewerLinkTarget;
+  /** Fields for the result, beside the link's own. */
+  details?: Record<string, unknown>;
+  /** What the human or the agent should know about this link. */
+  notice?: string;
+}
+
+/** The arguments every link tool takes for the process that serves the link. */
+export interface LinkOpenArgs {
+  restart?: boolean;
+  rootPath?: string;
+}
+
+/**
+ * Builds the opener the link tools share: it resolves the call's checkout through the registry
+ * (registering a repository no project owns yet), starts or finds the central process, honours
+ * `restart`, and returns the authenticated link `resolveTarget` chose. Tests inject the registry,
+ * the central process and the stop.
+ */
+export function createViewerLinkOpener(overrides: Partial<ReviewOpenDeps> = {}) {
   const deps: ReviewOpenDeps = { ...DEFAULT_DEPS, ...overrides };
 
   /** Stops the running central process for a restart; refuses to stop the one answering this call. */
@@ -94,18 +119,21 @@ export function createReviewOpenHandler(overrides: Partial<ReviewOpenDeps> = {})
       throw new CLIError(
         `restart: true can't replace the DR process from inside it: this MCP session is served by that process (pid ${running.record.pid}).`,
         ErrorCategory.USER,
-        ["Call review_open without restart for the link; the next dr MCP session replaces an older process once nothing is connected to it"]
+        ["Call this tool without restart for the link; the next dr MCP session replaces an older process once nothing is connected to it"]
       );
     }
     await deps.stopCentralServer(cwd);
     return { pid: running.record.pid, cliVersion: running.record.cliVersion };
   }
 
-  return async function reviewOpenHandler(args: ReviewOpenArgs): Promise<CallToolResult> {
+  return async function openViewerLink(
+    args: LinkOpenArgs,
+    resolveTarget: (model: Model, manager: StagingAreaManager) => Promise<ResolvedLinkTarget>
+  ): Promise<CallToolResult> {
     return runTool(async () => {
       const model = await loadModel(args.rootPath);
       const manager = new StagingAreaManager(model.rootPath, model);
-      const changeset = await resolveChangeset(manager, args.changeset, "changeset");
+      const resolved = await resolveTarget(model, manager);
 
       const session = await resolveSessionCheckout(model.rootPath, { register: true, deps });
       if (!session) {
@@ -115,7 +143,11 @@ export function createReviewOpenHandler(overrides: Partial<ReviewOpenDeps> = {})
 
       const replaced = args.restart === true ? await stopForRestart(model.rootPath) : null;
       const ensured = await deps.ensureCentralServer({ cwd: model.rootPath });
-      const { link, outdated } = centralLink(ensured, ref, { changeset: changeset.id }, deps.cliVersion);
+      const { link, outdated } = centralLink(ensured, ref, resolved.target, deps.cliVersion);
+      const notices = [
+        ensured.notice || outdated ? (ensured.notice ?? outdatedNotice(ensured.record, deps.cliVersion)) : undefined,
+        resolved.notice,
+      ].filter((n): n is string => Boolean(n));
 
       return jsonResult({
         url: link.url,
@@ -124,15 +156,28 @@ export function createReviewOpenHandler(overrides: Partial<ReviewOpenDeps> = {})
         checkout: ref.checkout,
         // `main` is the key of a project's primary folder, whatever branch it is on (#1422).
         branch: session.resolved.checkout.branch,
-        changesetId: changeset.id,
-        changesetName: changeset.name,
+        ...resolved.details,
         port: ensured.record.port,
         started: ensured.started,
         serverCliVersion: ensured.record.cliVersion,
         ...(outdated ? { outdated: true, cliVersion: deps.cliVersion } : {}),
-        ...(ensured.notice || outdated ? { notice: ensured.notice ?? outdatedNotice(ensured.record, deps.cliVersion) } : {}),
+        ...(notices.length > 0 ? { notice: notices.join(" ") } : {}),
         ...(replaced ? { replaced } : {}),
       });
+    });
+  };
+}
+
+/** Builds the review_open handler; tests inject the registry, the central process and the stop. */
+export function createReviewOpenHandler(overrides: Partial<ReviewOpenDeps> = {}) {
+  const open = createViewerLinkOpener(overrides);
+  return async function reviewOpenHandler(args: ReviewOpenArgs): Promise<CallToolResult> {
+    return open(args, async (_model, manager) => {
+      const changeset = await resolveChangeset(manager, args.changeset, "changeset");
+      return {
+        target: { changeset: changeset.id },
+        details: { changesetId: changeset.id, changesetName: changeset.name },
+      };
     });
   };
 }
@@ -143,7 +188,8 @@ export const reviewOpenTool: McpToolDefinition<typeof inputSchema> = {
   name: "review_open",
   description:
     "Get a link that opens a changeset (by id or name; default the active one) on the graph in the DR viewer, " +
-    "for the human to review. One central DR process serves every project and checkout; the link names this " +
+    "for the human to review. For a link to anything else in the model (an element, a layer, a diagram, a spec type, " +
+    "a relationship, an annotation, or the model itself) use viewer_link. One central DR process serves every project and checkout; the link names this " +
     "project and checkout, and review_open starts that process when none runs. When the running process is older than " +
     "this CLI and something is connected to it, it is kept: the result has outdated: true and a notice to relay, and " +
     "restart: true replaces it (ask the user first: it ends every DrBot chat in it). The token is in the link's " +
