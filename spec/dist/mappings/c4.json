@@ -402,7 +402,10 @@
         "predicate": "serves",
         "direction": "flip",
         "label": "uses",
-        "relation": "uses"
+        "relation": "uses",
+        "curation": {
+          "comment": "In DR, serves runs from the provider to the consumer; in C4, uses runs from the consumer to what it uses. So the edge is flipped and labelled uses."
+        }
       }
     ],
     "derived": [
