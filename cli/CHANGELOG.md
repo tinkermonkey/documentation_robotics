@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Context Studio bundle, and turn a mapping onto the spec into `model_add` / `relationship_add` shaped operations.
   A mapping can run either way round. The viewer API serves the model read through a mapping at
   `GET /api/projects/{project}/checkouts/{checkout}/mappings/{id}` (C4 is `c4`).
+- **Mappings exchange with Context Studio (#1400):** `src/mapping/context-studio.ts` translates a mapping file to and from the
+  `mappings` section of a Context Studio bundle, resolving names through the DR taxonomy's bundle; the C4 mapping round-trips
+  to the same file. `scripts/spec-mapping/context-studio.ts` runs `to-bundle`, `from-bundle` and `check`.
+- **Mapping coverage audit (#1400):** `scripts/spec-mapping/audit.ts` lists the node types and predicates no rule names,
+  the rules that fire on none of the given models and the element rules an earlier rule shadows.
 
 ### Changed
 
