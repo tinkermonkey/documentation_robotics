@@ -1,0 +1,373 @@
+- type: add
+  elementId: application.applicationfunction.migrate-interface
+  layerName: application
+  after:
+    id: dccae1c2-e2d2-478f-9d34-6d43785b3a95
+    path: application.applicationfunction.migrate-interface
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: migrateInterface
+    description: "One application interface as spec 0.16.0 has it: REST and HTTPS become HTTP, every interface with a protocol gets an interfaceType, and where an HTTP-family interface's name or description plainly says MCP, GraphQL or gRPC the protocol is that one, reported for a person to check. Defaulted and read values are flagged, never hidden."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/interface-protocol.ts
+          symbol: migrateInterface
+    metadata:
+      created_at: 2026-12-03T17:55:39.961Z
+      updated_at: 2026-12-03T17:55:39.961Z
+      version: 1
+  timestamp: 2026-12-03T17:55:39.976Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.summarize-interface-changes
+  layerName: application
+  after:
+    id: 50893916-489f-49f0-817f-7065a32a203f
+    path: application.applicationfunction.summarize-interface-changes
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: summarizeInterfaceChanges
+    description: The migration's summary line, claiming only what each change wrote or, in a preview, would write.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/migration-registry.ts
+          symbol: summarizeInterfaceChanges
+    metadata:
+      created_at: 2026-12-03T17:55:39.962Z
+      updated_at: 2026-12-03T17:55:39.962Z
+      version: 1
+  timestamp: 2026-12-03T17:55:39.976Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.preview-interface-writes
+  layerName: application
+  after:
+    id: 9802bc63-61f0-44c4-880b-eb4a56ed7e7f
+    path: application.applicationfunction.preview-interface-writes
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: previewInterfaceWrites
+    description: The attribute values the 0.15.0 to 0.16.0 step would write on each application interface, one line each, in the project_upgrade preview.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/upgrade-plan.ts
+          symbol: previewInterfaceWrites
+    metadata:
+      created_at: 2026-12-03T17:55:39.962Z
+      updated_at: 2026-12-03T17:55:39.962Z
+      version: 1
+  timestamp: 2026-12-03T17:55:39.976Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationfunction.page-within-budget
+  layerName: application
+  after:
+    id: 07161627-0cd3-4173-a566-8135b2a5f4bb
+    path: application.applicationfunction.page-within-budget
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: pageWithinBudget
+    description: The page of codebase_query rows the arguments ask for, shortened when its rows would serialize past 8 MB, with the true total and the next offset kept.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-query.ts
+          symbol: pageWithinBudget
+    metadata:
+      created_at: 2026-12-03T17:55:39.962Z
+      updated_at: 2026-12-03T17:55:39.962Z
+      version: 1
+  timestamp: 2026-12-03T17:55:39.976Z
+  sequenceNumber: 3
+- type: add
+  elementId: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+  layerName: testing
+  after:
+    id: e0280bb0-e8e2-48ee-b782-de02e9cbe20f
+    path: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: migrateInterface maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/core/interface-protocol.test.ts
+          symbol: migrateInterface > maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+    metadata:
+      created_at: 2026-12-03T17:55:47.735Z
+      updated_at: 2026-12-03T17:55:47.735Z
+      version: 1
+  timestamp: 2026-12-03T17:55:47.747Z
+  sequenceNumber: 4
+- type: add
+  elementId: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
+  layerName: testing
+  after:
+    id: cbb390de-d352-4029-a229-3134eab287ed
+    path: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: migrateInterface gives every HTTP interface an interfaceType, marked as a default to check
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/core/interface-protocol.test.ts
+          symbol: migrateInterface > writes HTTPS as HTTP and gives every HTTP interface an interfaceType, marked as a default to check
+    metadata:
+      created_at: 2026-12-03T17:55:47.736Z
+      updated_at: 2026-12-03T17:55:47.736Z
+      version: 1
+  timestamp: 2026-12-03T17:55:47.747Z
+  sequenceNumber: 5
+- type: add
+  elementId: testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9
+  layerName: testing
+  after:
+    id: e7b0a83e-26a3-43a8-8fa2-bf96a4dd17e6
+    path: testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_query holds a page of big rows under the byte budget, with the true total and the next offset
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: codebase_query > holds a page of big rows under the byte budget, with the true total and the next offset (#1676)
+    metadata:
+      created_at: 2026-12-03T17:55:47.736Z
+      updated_at: 2026-12-03T17:55:47.736Z
+      version: 1
+  timestamp: 2026-12-03T17:55:47.747Z
+  sequenceNumber: 6
+- type: add
+  elementId: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool
+  layerName: testing
+  after:
+    id: b8e97235-ea8d-4762-b518-b02143df79da
+    path: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: DrBot lets the agent ask the code graph in every mode, as a read-only tool
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/coding-agents/drbot-mcp.test.ts
+          symbol: DrBot's dr MCP tool permissions > lets DrBot ask the code graph in every mode, as a read-only tool (#1677)
+    metadata:
+      created_at: 2026-12-03T17:55:47.736Z
+      updated_at: 2026-12-03T17:55:47.736Z
+      version: 1
+  timestamp: 2026-12-03T17:55:47.747Z
+  sequenceNumber: 7
+- type: delete
+  elementId: application.applicationfunction.migrated-interface-attributes
+  layerName: application
+  before:
+    id: 2d6d927c-0aee-45d7-87a6-7ee4c39f4ffa
+    path: application.applicationfunction.migrated-interface-attributes
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: migratedInterfaceAttributes
+    description: "An application interface's attributes as spec 0.16.0 has them: protocol REST or HTTPS becomes HTTP, and interfaceType is set where the old protocol value says it (api for REST, gRPC, GraphQL, SOAP and WebSocket; message-channel for AMQP; none for HTTP or HTTPS, which may also serve pages). An interfaceType already set is kept. Null when nothing changes, so running it again changes nothing."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/interface-protocol.ts
+          symbol: migratedInterfaceAttributes
+    metadata:
+      created_at: 2026-11-26T00:59:19.289Z
+      updated_at: 2026-11-26T00:59:19.289Z
+      version: 1
+  timestamp: 2026-12-03T17:56:00.516Z
+  sequenceNumber: 8
+- type: relationship-delete
+  elementId: application.applicationfunction.migrate-interface-protocols::depends-on::application.applicationfunction.migrated-interface-attributes
+  layerName: application
+  before:
+    source: application.applicationfunction.migrate-interface-protocols
+    target: application.applicationfunction.migrated-interface-attributes
+    predicate: depends-on
+    layer: application
+  timestamp: 2026-12-03T17:56:00.528Z
+  sequenceNumber: 9
+- type: update
+  elementId: application.applicationfunction.migrate-interface-protocols
+  layerName: application
+  before:
+    id: fe283f2c-771f-493f-bae3-539f9db74beb
+    path: application.applicationfunction.migrate-interface-protocols
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: migrateInterfaceProtocols
+    description: "The 0.15.0 -> 0.16.0 migration step: rewrites each application interface in the model's application layer files with migratedInterfaceAttributes, and updates the loaded model to match. Returns the files written, the element ids changed (by path) and any errors. Not stamp-only, so migrationKind reports model."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/migration-registry.ts
+          symbol: migrateInterfaceProtocols
+    metadata: &a1
+      created_at: 2026-11-26T00:59:19.289Z
+      updated_at: 2026-11-26T00:59:19.289Z
+      version: 1
+  after:
+    id: fe283f2c-771f-493f-bae3-539f9db74beb
+    path: application.applicationfunction.migrate-interface-protocols
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: migrateInterfaceProtocols
+    description: "The 0.15.0 -> 0.16.0 migration step: rewrites each application interface in the model's application layer files with migrateInterface, and updates the loaded model to match. With dryRun it only lists what it would write. Returns the files written, the interfaces changed with the values written and what for a person to check, and any errors. Not stamp-only, so migrationKind reports model."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/migration-registry.ts
+          symbol: migrateInterfaceProtocols
+    metadata: *a1
+  timestamp: 2026-12-03T17:56:01.712Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: application.applicationfunction.migrate-interface-protocols::depends-on::application.applicationfunction.migrate-interface
+  layerName: application
+  after:
+    source: application.applicationfunction.migrate-interface-protocols
+    target: application.applicationfunction.migrate-interface
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: application.applicationfunction.migrate-interface-protocols::depends-on::application.applicationfunction.summarize-interface-changes
+  layerName: application
+  after:
+    source: application.applicationfunction.migrate-interface-protocols
+    target: application.applicationfunction.summarize-interface-changes
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: application.applicationfunction.preview-interface-writes::depends-on::application.applicationfunction.migrate-interface-protocols
+  layerName: application
+  after:
+    source: application.applicationfunction.preview-interface-writes
+    target: application.applicationfunction.migrate-interface-protocols
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 13
+- type: relationship-add
+  elementId: application.applicationfunction.scan-upgrades::depends-on::application.applicationfunction.preview-interface-writes
+  layerName: application
+  after:
+    source: application.applicationfunction.scan-upgrades
+    target: application.applicationfunction.preview-interface-writes
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 14
+- type: relationship-add
+  elementId: application.applicationcomponent.migration-registry::assigned-to::application.applicationfunction.migrate-interface
+  layerName: application
+  after:
+    source: application.applicationcomponent.migration-registry
+    target: application.applicationfunction.migrate-interface
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 15
+- type: relationship-add
+  elementId: application.applicationcomponent.migration-registry::assigned-to::application.applicationfunction.summarize-interface-changes
+  layerName: application
+  after:
+    source: application.applicationcomponent.migration-registry
+    target: application.applicationfunction.summarize-interface-changes
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 16
+- type: relationship-add
+  elementId: application.applicationfunction.page-within-budget::realizes::application.applicationservice.create-codebase-query-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.page-within-budget
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 17
+- type: relationship-add
+  elementId: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3::tests::application.applicationfunction.migrate-interface
+  layerName: testing
+  after:
+    source: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+    target: application.applicationfunction.migrate-interface
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 18
+- type: relationship-add
+  elementId: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check::tests::application.applicationfunction.migrate-interface
+  layerName: testing
+  after:
+    source: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
+    target: application.applicationfunction.migrate-interface
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 19
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9::tests::application.applicationfunction.page-within-budget
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9
+    target: application.applicationfunction.page-within-budget
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 20
+- type: relationship-add
+  elementId: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool::tests::application.applicationfunction.dr-bot-mcp-prompt
+  layerName: testing
+  after:
+    source: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool
+    target: application.applicationfunction.dr-bot-mcp-prompt
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:56:11.066Z
+  sequenceNumber: 21

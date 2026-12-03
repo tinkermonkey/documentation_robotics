@@ -10,6 +10,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Spec mapping round trip through Context Studio (#1400, #1551):** the C4 mapping was imported into Context Studio and a real rule change (a comment on the `serves` rule) went from proposal to `spec/mappings/c4` with no hand edit. `check` now compares content rather than bytes, and `from-bundle --write` keeps the file's key order and formatting, so a landing is a minimal diff.
+- **The Tier 1 quality targets judge ranking, not staging (#1602):** `RANKING_TARGETS` asks that a band's precision,
+  at the lower bound of its Wilson interval, is at least 10 points above that of the cards Tier 1 is unsure of
+  (`rankingMeets` in `bands.ts`), since Tier 1 only suggests and the agent decides. `held-out.ts` prints the ranking
+  table first and keeps the stage and hide verdict as a legacy table; `TIER1_TARGETS` stays only to reproduce the
+  earlier calibration. On the 2026-12-01 run both bands meet it (accept 21.4 points over, not-element 24.5).
+
+### Added
+
+- **`codebase_tests` clusters the model's test case sketches and links them to what they test (#1312, #1448):** a
+  codebase's tests reach the model as groups of a reviewable size, and none is dropped. The tool reads the test files the
+  sketches' source references name, follows each case's calls through the file's imports to the elements sourced from
+  that code, and suggests a coverage target per element (`testing.testcoveragetarget` composing its sketches and covering
+  the element) and the `tests` links from each sketch to the elements its case exercises. A case that exercises nothing
+  takes the subject its outermost `describe` points at; a suite or file with none is grouped by itself. It works on
+  sketches extraction made earlier and on elements added since (`elements:` narrows to them), without running
+  extraction again. Clusters and links are suggestions with evidence; `acceptClusters` and `acceptLinks` stage them as
+  the agent's own decision, and a sketch another coverage target already composes stays there. Lists are pages with
+  true totals, and what it could not read (calls on local variables, files that aren't JavaScript or TypeScript,
+  sketches with no source file) is counted for the agent to check.
+- **`viewer_link` hands the user a viewer link to anything (#1430):** one tool for the model, a layer, an element (with
+  `show: neighbourhood` or `trace`), the C4 diagram focused on an element, a spec type, a relationship, an annotation
+  thread or a changeset. Elements are named by dotted id, it needs no active changeset, and it starts the central
+  process like `review_open`. The server instructions and the planning skills tell agents to link rather than describe.
+  The viewer accepts the element, layer, spec type, changeset and diagram forms today; the `show`, `relationship` and
+  `annotation` parameters, and a dotted id as the diagram's `node` and `scope`, are for the viewer to accept next.
+- **The viewer server's `/api/annotations` routes take a `changeset` (#1493):** by id or name in the query, defaulting
+  to the active changeset. A comment made in the viewer while a changeset is open is staged in it, its replies, updates
+  and delete stay there, and `annotation.*` messages for a staged annotation carry the changeset's id. The server also
+  watches staged annotations, so ones the agent stages through MCP reach the viewer. With no changeset active the routes
+  write the base annotations as before.
+
+### Fixed
+
+- **`changeset_verify` against the code checks test sketches by test file and title (#1684):** a `testing.testcasesketch`'s
+  source symbol is a test's title (`describe > it`), which is not a node in the code graph, so every sketch read `absent`.
+  A sketch is now looked up among the test cases read from its JS/TS test file: `found` when a case has that title, and
+  otherwise listed in `elementsNotChecked` (the file was read and no case has the title, or it isn't a file the analyzer
+  reads for tests) for the agent to check, never as `absent`. A link with a sketch at one end is listed as not checked
+  too, since a test case has no graph node to find a call path from. A symbol with whitespace in it (a title, prose) is no
+  longer split on `.`, so `hooks.json` isn't searched as `json`.
+- **The 0.15.0 to 0.16.0 migration gives every interface an `interfaceType` and says only what it wrote (#1596):** an
+  application interface with a protocol now gets `interfaceType` (`api`, or `message-channel` for brokers; an HTTP
+  interface gets `api` as a default the result flags, since one that serves pages is `user-interface`). Where the name or
+  description of an HTTP, HTTPS or REST interface plainly says MCP, GraphQL or gRPC, the protocol is that one and the
+  result lists the interface to look at. The summary counts what was written, and the `project_upgrade` preview lists the
+  attribute values each interface would get.
+- **`codebase_query` holds an answer under 8 MB (#1676):** a page whose rows would serialize past 8 MB, under the 10 MB
+  the transport carries, comes back shorter, with the true total, the next offset and a sentence saying why. A view the
+  analyzer itself refuses as too large says it can't be paged and names `clusters` and `cypher` as ways to ask for less.
+- **`/dr-plan` and the planning skills say `changeset_commit_preview` needs `changeset` (#1576).** It has no fallback to the active changeset.
+- **DrBot can ask the code graph (#1677):** `codebase_query` is on its read-only allowlist and in the `dr-architect` agent's tools.
+
+### Changed
+
 - **`/dr-map` runs the cascade, with the agent as interpreter (#1600):** the command no longer collects analyzer
   pre-briefs and launches a separate extraction agent. It drives `codebase_index` and `codebase_extract` and has the
   calling agent decide every card (suggestions from the rules, the node mapping and Tier 1 accepted in bulk as its own
@@ -17,6 +71,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   evidence, accept or reject the suggested links and deletes, and list what the tools could not confirm for checking.
   There is no escalation band and no "Tier 2" any more in the command, the guides or the mapping notes; the quick start,
   walkthrough and analyzer guides say the same.
+
+### Fixed
+
+- **Extraction stops staging what the model already has (#1559, #1561, #1562):** a route whose handler the model already
+  names as an `api.operation` (with the same method and path) matches that operation instead of staging a second one. A
+  candidate delete for a route the code no longer has names the route that is it with segments added (`replacedByRoute`,
+  or `replacementCandidates` when several are as close), so its relationships can be moved before the delete. Adopting
+  source references now offers the references of elements the agent staged (a type no extraction rule makes), copying
+  them with provenance `manual` once their planned ids are confirmed in `ids`.
 
 ### Added
 

@@ -29,7 +29,8 @@ interface NodeRef {
   end: number | null;
 }
 
-const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "''")}'`;
+/** A Cypher string literal. CBM's parser escapes a quote with a backslash; a doubled quote ends the string (#1597). */
+const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 const asNumber = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 function toRef(row: unknown[]): NodeRef | null {
@@ -40,6 +41,8 @@ function toRef(row: unknown[]): NodeRef | null {
 
 /** The last part of a symbol written `Class.method` or `Class#method`: CBM names a method by it. */
 function simpleName(symbol: string): string {
+  // A title (`describe > it`, prose) is not a qualified name: splitting it on a dot would search for its last word.
+  if (/\s/.test(symbol)) return symbol;
   return symbol.split(/[.#:/]/).filter(Boolean).pop() ?? symbol;
 }
 

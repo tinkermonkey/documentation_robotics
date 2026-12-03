@@ -1,0 +1,15 @@
+id: changeset-1796320529214-go3qat32k
+name: guidance-and-migration-fixes
+description: "CLI 0.12.0 guidance and migration fixes (#1576, #1596, #1676, #1677): the 0.15.0 to 0.16.0 interface migration gives every interface an interfaceType and reports what it wrote, with a preview of the values; codebase_query holds a page under a byte budget; DrBot may call codebase_query; /dr-plan names the changeset argument of changeset_commit_preview."
+created: 2026-12-03T17:55:29.263Z
+modified: 2026-12-03T17:56:39.928Z
+status: committed
+baseSnapshot: v2:sha256:fd1fb369a8f94b4097f52d8faf54bbc5de7b6bbcee3a28aaff80d32ef2d365a0
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 19
+  modifications: 1
+  deletions: 2
+lastSequence: 21

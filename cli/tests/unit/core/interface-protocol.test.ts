@@ -4,39 +4,63 @@
  * recommends.
  */
 import { describe, it, expect } from "bun:test";
-import { migratedInterfaceAttributes, recommendedProtocol } from "@/core/interface-protocol";
+import { migrateInterface, recommendedProtocol } from "@/core/interface-protocol";
 
-describe("migratedInterfaceAttributes", () => {
+const attrsOf = (name: string | undefined, attributes: Record<string, unknown>, description?: string) =>
+  migrateInterface({ name, description }, attributes)?.attributes ?? null;
+
+describe("migrateInterface", () => {
   it("writes REST as HTTP and calls it an api", () => {
-    expect(migratedInterfaceAttributes({ protocol: "REST" })).toEqual({ protocol: "HTTP", interfaceType: "api" });
+    expect(attrsOf("x", { protocol: "REST" })).toEqual({ protocol: "HTTP", interfaceType: "api" });
   });
 
-  it("writes HTTPS as HTTP and leaves interfaceType for a person, as it leaves plain HTTP", () => {
-    expect(migratedInterfaceAttributes({ protocol: "HTTPS" })).toEqual({ protocol: "HTTP" });
-    expect(migratedInterfaceAttributes({ protocol: "HTTP" })).toBeNull();
+  it("writes HTTPS as HTTP and gives every HTTP interface an interfaceType, marked as a default to check", () => {
+    expect(attrsOf("x", { protocol: "HTTPS" })).toEqual({ protocol: "HTTP", interfaceType: "api" });
+    const plain = migrateInterface({ name: "x" }, { protocol: "HTTP" })!;
+    expect(plain.attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
+    expect(plain.interfaceTypeDefaulted).toBe(true);
+    expect(plain.protocolChanged).toBeUndefined();
   });
 
   it("sets interfaceType from the protocols that say it, keeping the protocol", () => {
-    for (const protocol of ["gRPC", "GraphQL", "SOAP", "WebSocket"]) {
-      expect(migratedInterfaceAttributes({ protocol })).toEqual({ protocol, interfaceType: "api" });
+    for (const protocol of ["gRPC", "GraphQL", "SOAP", "WebSocket", "MCP", "JSON-RPC"]) {
+      expect(attrsOf("x", { protocol })).toEqual({ protocol, interfaceType: "api" });
     }
-    expect(migratedInterfaceAttributes({ protocol: "AMQP" })).toEqual({ protocol: "AMQP", interfaceType: "message-channel" });
+    for (const protocol of ["AMQP", "Kafka", "MQTT", "NATS"]) {
+      expect(attrsOf("x", { protocol })).toEqual({ protocol, interfaceType: "message-channel" });
+    }
+    expect(migrateInterface({ name: "x" }, { protocol: "gRPC" })!.interfaceTypeDefaulted).toBeUndefined();
+  });
+
+  it("maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words", () => {
+    const mcp = migrateInterface({ name: "house-mcp", description: "MCP over streamable HTTP" }, { protocol: "HTTPS" })!;
+    expect(mcp.attributes).toEqual({ protocol: "MCP", interfaceType: "api" });
+    expect(mcp.protocolChanged).toEqual({ from: "HTTPS", to: "MCP" });
+    expect(mcp.protocolReadFrom).toContain("MCP");
+    expect(attrsOf("graphql-endpoint", { protocol: "REST" })).toEqual({ protocol: "GraphQL", interfaceType: "api" });
+    expect(attrsOf("x", { protocol: "HTTP", documentation: "Served over gRPC" })).toEqual({ protocol: "gRPC", interfaceType: "api", documentation: "Served over gRPC" });
+  });
+
+  it("leaves the protocol alone where the words name two protocols, or an interfaceType is already set", () => {
+    expect(attrsOf("mcp-and-graphql", { protocol: "HTTPS" })).toEqual({ protocol: "HTTP", interfaceType: "api" });
+    expect(attrsOf("house-mcp", { protocol: "HTTP", interfaceType: "api" })).toBeNull();
   });
 
   it("keeps an interfaceType already set and the other attributes, so running it again changes nothing", () => {
-    expect(migratedInterfaceAttributes({ protocol: "REST", interfaceType: "user-interface", version: "v2" })).toEqual({
+    expect(attrsOf("x", { protocol: "REST", interfaceType: "user-interface", version: "v2" })).toEqual({
       protocol: "HTTP",
       interfaceType: "user-interface",
       version: "v2",
     });
-    const once = migratedInterfaceAttributes({ protocol: "REST" })!;
-    expect(migratedInterfaceAttributes(once)).toBeNull();
+    const once = attrsOf("x", { protocol: "REST" })!;
+    expect(attrsOf("x", once)).toBeNull();
   });
 
-  it("changes nothing without a protocol, or for one 0.15.0 couldn't hold", () => {
-    expect(migratedInterfaceAttributes({})).toBeNull();
-    expect(migratedInterfaceAttributes({ interfaceType: "in-process" })).toBeNull();
-    expect(migratedInterfaceAttributes({ protocol: "MCP" })).toBeNull();
+  it("changes nothing without a protocol, or for one that needs nothing", () => {
+    expect(attrsOf("x", {})).toBeNull();
+    expect(attrsOf("x", { interfaceType: "in-process" })).toBeNull();
+    expect(attrsOf("x", { protocol: "MCP", interfaceType: "api" })).toBeNull();
+    expect(attrsOf("x", { protocol: "Thrift" })).toBeNull();
   });
 });
 

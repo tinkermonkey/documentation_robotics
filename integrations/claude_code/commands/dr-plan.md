@@ -42,7 +42,8 @@ In short:
    opens the plan on the graph in the viewer. The human comments there; read the comments with
    `annotation_list`, answer with `annotation_reply`, revise. Wait for agreement before building.
    The active changeset is per checkout (`.dr/active-changeset`), not shared through git: a reviewer
-   on the PR's branch finds the plan staged, not active, and opens it by name.
+   on the PR's branch finds the plan staged, not active, and opens it by name. Any time you point
+   at an element, layer or diagram, give a `viewer_link` url rather than describing it.
 6. **Build** from the brief: `changeset_brief` with `sections: ["changes"]` for each changed
    element's attributes and connections (for a large plan, one layer at a time with
    `layers: ["<layer>"]`, from the default brief's `byLayer`). Commit only the plan's own changeset directory
@@ -81,7 +82,7 @@ In short:
 8. **Land**: the PR carries the plan, not the as-built changeset, and a person approves it there.
    Land it with the code that builds it, once you have read the verify evidence against the code and settled it: `changeset_commit` (no dialog, no token: git and the PR
    are the gate; `changesets: [...]` lands several in order). Then commit its `filesToCommit`, the
-   changeset folder among them, with the code. `changeset_commit_preview` is the read-only dry run.
+   changeset folder among them, with the code. `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs the changeset to preview: pass its id or name; it previews one at a time, with no fallback to the active one).
    A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (`review_open`);
    never point them to the `dr` CLI. Never discard the plan yourself.
 

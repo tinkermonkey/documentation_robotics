@@ -744,7 +744,7 @@ export interface SourceReferenceGap {
    * added (a plan location naming only a file the as-built names with a symbol is replaced).
    */
   adopt: SourceReference;
-  /** The as-built element was not staged by extraction (see AsBuiltShare.agentAdded): its reference is no evidence, and it isn't copied. */
+  /** The as-built element was not staged by extraction (see AsBuiltShare.agentAdded): its reference is the agent's reading of the code, so it is copied only when the agent confirms it by planned id (#1562). */
   builtByAgent?: true;
 }
 
@@ -872,7 +872,7 @@ export interface CompactUnplanned {
 export interface CompactSourceReferences {
   /**
    * `planned: file#symbol, ... (exact)`, or `(probable: reason)` for one to confirm before it is
-   * copied; `(built by the agent: not copied)` for one that is never copied.
+   * copied; `(built by the agent: copied once you confirm it in ids)` for one the agent staged.
    */
   missing: string[];
   /**
@@ -1391,7 +1391,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     const lines = refs.missing.map(
       (g) =>
         `${g.planned}${g.built !== g.planned ? ` → ${g.built}` : ""}: ${where(g)} ` +
-        (g.builtByAgent ? "(built by the agent: not copied)" : g.match === "probable" ? `(probable: ${g.matchReason})` : "(exact)")
+        (g.builtByAgent ? "(built by the agent: copied once you confirm it in ids)" : g.match === "probable" ? `(probable: ${g.matchReason})` : "(exact)")
     );
     sourceReferences = {
       missing: cappedList(lines, "sourceReferences.missing", counts, pager),
@@ -2918,20 +2918,22 @@ export async function verifyChangesetInModel(
   }
   if (gaps.length > 0 || unreferenced.length > 0) {
     const copyable = gaps.filter((g) => !g.builtByAgent);
+    const byAgent = gaps.length - copyable.length;
     const probable = copyable.filter((g) => g.match === "probable").length;
+    const confirm = [
+      probable > 0 ? `the ${probable} probable one(s)` : "",
+      byAgent > 0 ? `the ${byAgent} the agent staged (builtByAgent: extraction didn't stage them, so the reference is the agent's reading of the code)` : "",
+    ].filter(Boolean);
     const missingNext =
       gaps.length === 0
         ? undefined
-        : copyable.length > 0
-          ? `${copyable.length} matched plan element(s) lack the source reference their as-built match has. Copy them onto ` +
-            "the plan before it lands with changeset_adopt_source_references (the same changeset and against), or the landed " +
-            "model can't tie those elements to the code and the next codebase_extract offers them again." +
-            (probable > 0
-              ? ` It copies exact matches only: confirm the ${probable} probable one(s) in the code, then pass their ` +
-                "planned ids in ids."
-              : "")
-          : "The as-built matches with source references the plan lacks were not staged by extraction (builtByAgent), so " +
-            "they are not copied: confirm each in the code and set sourceFile and sourceSymbol on the plan with model_update.";
+        : `${gaps.length} matched plan element(s) lack the source reference their as-built match has. Copy them onto ` +
+          "the plan before it lands with changeset_adopt_source_references (the same changeset and against), or the landed " +
+          "model can't tie those elements to the code and the next codebase_extract offers them again." +
+          (copyable.length > 0 ? " It copies exact matches by default." : "") +
+          (confirm.length > 0
+            ? ` Confirm ${confirm.join(" and ")} in the code, then pass their planned ids in ids (an agent-staged one is copied with provenance manual).`
+            : "");
     const unreferencedNext =
       unreferenced.length === 0
         ? undefined

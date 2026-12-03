@@ -1,0 +1,32 @@
+id: changeset-1796325479400-yssdnzjk5
+name: extract-9ff79c8..6318a3e
+description: Reconcile DR's own model to CLI 0.11.0 and spec 0.17.0 (#1597)
+created: 2026-12-03T19:17:59.447Z
+modified: 2026-12-03T19:41:02.816Z
+status: committed
+baseSnapshot: v2:sha256:4cfb060b97dbb94ab58b9e0f31121da709011c50bfd373d094f1ca92cb9c7f31
+origin:
+  kind: extract
+purpose: reconcile
+scope:
+  since: cli-v0.10.0
+  codeCommit: 6318a3edc1cb3add867744755f534ef956238064
+stats:
+  additions: 633
+  modifications: 2
+  deletions: 5
+lastSequence: 641
+unstaged:
+  - sequence: 640
+    removedAt: 641
+    change:
+      type: relationship-add
+      elementId: application.applicationcomponent.cbm-analyzer::assigned-to::application.applicationfunction.find-call-path
+      layerName: application
+      after:
+        source: application.applicationcomponent.cbm-analyzer
+        target: application.applicationfunction.find-call-path
+        predicate: assigned-to
+        layer: application
+        category: structural
+      timestamp: 2026-12-03T19:39:07.141Z

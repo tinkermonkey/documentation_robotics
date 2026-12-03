@@ -166,4 +166,10 @@ export interface ViewerLink {
   checkout: string;
   changeset?: string;
   element?: string;
+  /** The layer, or the layer of the spec type, the link opens. */
+  layer?: string;
+  /** The spec type the link opens, by dotted id. */
+  specType?: string;
+  /** The annotation thread the link opens, by id. */
+  annotation?: string;
 }

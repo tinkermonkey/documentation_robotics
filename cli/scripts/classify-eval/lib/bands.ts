@@ -9,7 +9,7 @@
 import path from "node:path";
 import { existsSync } from "node:fs";
 import { FILE_LABELS } from "../../../src/analyzers/cards/build.js";
-import { bandOf, wilson, type Thresholds } from "../../../src/analyzers/classifier/bands.js";
+import { bandOf, wilson, type RankedBand, type Thresholds } from "../../../src/analyzers/classifier/bands.js";
 import { NONE_OPTION } from "../../../src/analyzers/classifier/criteria.js";
 import { resolveModel } from "../../../src/analyzers/classifier/decision-model/registry.js";
 import { baseQsetOf } from "../../../src/analyzers/classifier/qset/index.js";
@@ -199,6 +199,48 @@ export function notElementPoint(cards: AskedCard[], tNone: number): NotElementPo
     if (c.goldNone) correct++;
   }
   return { tNone, asked: cards.length, hidden, correct };
+}
+
+/**
+ * Each band against the cards Tier 1 is unsure of (#1602): the end-to-end precision of a band's
+ * suggestions against that of the escalate band's top suggestions, the cards it ranks below. (Not
+ * against every other card: the other band's cards are right often and would blur the comparison.) A
+ * suggestion is right when layer and type match gold, a not-element suggestion when gold says `none`.
+ * With the AUC of a card's confidence for its suggestion being right (a not-element suggestion's layer p;
+ * otherwise layer p times the chosen type's p), which is described, never a target. Cards whose model
+ * call failed count in the escalate band, as Tier 1 treats them.
+ */
+export function rankingPoints(cards: AskedCard[], t: Thresholds): { accept: RankedBand; notElement: RankedBand; auc: number | null } {
+  const make = (): RankedBand => ({ cards: 0, correct: 0, restCards: 0, restCorrect: 0 });
+  const accept = make();
+  const notElement = make();
+  const escalate = { cards: 0, correct: 0 };
+  for (const c of cards) {
+    const band = bandFor(c, t);
+    const target = band === "accept" ? accept : band === "not-element" ? notElement : null;
+    if (target) {
+      target.cards++;
+      if (c.typeOk) target.correct++;
+    } else {
+      escalate.cards++;
+      if (c.typeOk) escalate.correct++;
+    }
+  }
+  for (const b of [accept, notElement]) {
+    b.restCards = escalate.cards;
+    b.restCorrect = escalate.correct;
+  }
+  const conf = (c: AskedCard) => (c.layer === NONE_OPTION ? c.layerP : c.layerP * (c.typeP ?? 1));
+  const answered = cards.filter((c) => !c.error);
+  const right = answered.filter((c) => c.typeOk).map(conf);
+  const wrong = answered.filter((c) => !c.typeOk).map(conf);
+  let auc: number | null = null;
+  if (right.length && wrong.length) {
+    let w = 0;
+    for (const r of right) for (const x of wrong) w += r > x ? 1 : r === x ? 0.5 : 0;
+    auc = w / (right.length * wrong.length);
+  }
+  return { accept, notElement, auc };
 }
 
 /**

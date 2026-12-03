@@ -2050,8 +2050,8 @@ export class CbmAnalyzer implements AnalyzerBackend {
     depth: number,
     codebaseRoot: string
   ): Promise<CallGraphNode[]> {
-    // Escape single quotes for Cypher string literals (ISO SQL-style doubling)
-    const safeQN = qualifiedName.replace(/'/g, "''");
+    // CBM's Cypher parser escapes a quote with a backslash; a doubled quote ends the string (#1597)
+    const safeQN = qualifiedName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const limit = Math.min(depth * 20, 100);
     const cypher = direction === "inbound"
       ? `MATCH (caller)-[:CALLS]->(target) WHERE target.qualified_name = '${safeQN}' OR target.name = '${safeQN}' RETURN caller.id AS id, caller.qualified_name AS qualified_name, caller.file_path AS file_path LIMIT ${limit}`

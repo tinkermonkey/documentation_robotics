@@ -1,0 +1,20 @@
+id: changeset-1796326392093-dwl7ffur4
+name: extraction-stops-staging-what-model-has
+description: |-
+  Extraction matches routes to operations the model already names by handler (#1561), candidate deletes for retired routes name the route that replaces them (#1559), and adopting source references offers agent-staged elements' references (#1562).
+
+  **In scope:** `scopedReplacements` in extraction-plan.ts.
+
+  **Done when:** the as-built extraction of this branch is verified against it.
+created: 2026-12-03T19:33:12.159Z
+modified: 2026-12-03T19:35:39.298Z
+status: committed
+baseSnapshot: v2:sha256:f38797a8eb59be3d25b1e9740fe94ef1e78b27cdfc3964693f372c0f4ee923ff
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 2
+  modifications: 0
+  deletions: 0
+lastSequence: 1

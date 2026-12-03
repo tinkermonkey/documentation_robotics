@@ -1,0 +1,847 @@
+- type: add
+  elementId: product.feature.test-clustering
+  layerName: product
+  after:
+    id: 265ab7b2-f0b3-428c-afcf-526ac7716568
+    path: product.feature.test-clustering
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Test clustering
+    description: "MCP: codebase_tests. Groups the test case sketches the model holds under coverage targets (a testing.testcoveragetarget per production element the tests exercise, else per describe or file) so a codebase's tests reach the model and the reviewer as groups, none dropped, and suggests the tests links from each sketch to the elements its case exercises, including elements added after extraction. Suggestions with evidence; the agent accepts them (#1312, #1448)."
+    attributes:
+      priority: high
+      status: delivered
+      documentation: The dr server instructions and the dr_codebase_memory skill point agents to it.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/codebase-tests.ts
+          symbol: codebaseTestsTool
+    metadata:
+      created_at: 2026-12-03T19:45:48.471Z
+      updated_at: 2026-12-03T19:45:48.471Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationservice.codebase-tests-handler
+  layerName: application
+  after:
+    id: 7b712e2b-187b-4df3-8b3a-f88ceece97bf
+    path: application.applicationservice.codebase-tests-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: codebaseTestsHandler
+    description: "The codebase_tests tool: reads the sketches' test files, returns clusters and links as paged suggestions, and stages the ones the agent accepts through model_add and relationship_add."
+    attributes:
+      serviceType: synchronous
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-tests.ts
+          symbol: codebaseTestsHandler
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.suggest-tests
+  layerName: application
+  after:
+    id: 78aa49e0-36d6-4356-87fd-b6390ca9acbe
+    path: application.applicationfunction.suggest-tests
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: suggestTests
+    description: "From the sketches, the elements and the parsed test files: the tests links each case's imports lead to, and the cluster each sketch belongs to (the element its case exercises, else its suite's, else the suite or file). Elements called from many test files are helpers, no case's subject."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/test-suggestions.ts
+          symbol: suggestTests
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationfunction.parse-js-imports
+  layerName: application
+  after:
+    id: 16524303-33e1-4f59-9d55-077b83f621c9
+    path: application.applicationfunction.parse-js-imports
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: parseJsImports
+    description: The names a JavaScript or TypeScript file imports, so a call in a test can be followed to its file.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/cards/js-tests.ts
+          symbol: parseJsImports
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 3
+- type: add
+  elementId: application.applicationfunction.call-names
+  layerName: application
+  after:
+    id: bbe52e92-88bd-4e9c-badd-e2dc018e6ed9
+    path: application.applicationfunction.call-names
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: callNames
+    description: "The name of each suite and case of a test file, made unique within it: the source symbol an extracted test case sketch carries."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/cards/test-cases.ts
+          symbol: callNames
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 4
+- type: add
+  elementId: data-model.objectschema.codebase-tests-args
+  layerName: data-model
+  after:
+    id: d6579fcd-a974-42e7-bf91-d74e2b2b47e4
+    path: data-model.objectschema.codebase-tests-args
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: CodebaseTestsArgs
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-tests.ts
+          symbol: CodebaseTestsArgs
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 5
+- type: add
+  elementId: data-model.objectschema.test-cluster-suggestion
+  layerName: data-model
+  after:
+    id: b889e387-ff9a-48d5-9b85-07b1b39631d6
+    path: data-model.objectschema.test-cluster-suggestion
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: TestClusterSuggestion
+    description: "A coverage target suggestion: a stable key, its subject element, its member sketches and how each was placed."
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/test-suggestions.ts
+          symbol: TestClusterSuggestion
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 6
+- type: add
+  elementId: data-model.objectschema.test-link-suggestion
+  layerName: data-model
+  after:
+    id: c0464e03-4e68-4f51-b5ae-ce8e5bca253e
+    path: data-model.objectschema.test-link-suggestion
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: TestLinkSuggestion
+    description: A suggested tests link from a sketch to an element, with the call, import and source it rests on.
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/test-suggestions.ts
+          symbol: TestLinkSuggestion
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 7
+- type: add
+  elementId: data-model.objectschema.js-import
+  layerName: data-model
+  after:
+    id: be1c4b71-74de-44ac-b7b7-b0988e1199ef
+    path: data-model.objectschema.js-import
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: JsImport
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/cards/js-tests.ts
+          symbol: JsImport
+    metadata:
+      created_at: 2026-12-03T19:45:48.472Z
+      updated_at: 2026-12-03T19:45:48.472Z
+      version: 1
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: product.feature.test-clustering::realizes::product.softwarecapability.model-extraction
+  layerName: product
+  after:
+    source: product.feature.test-clustering
+    target: product.softwarecapability.model-extraction
+    predicate: realizes
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 9
+- type: relationship-add
+  elementId: product.feature.test-clustering::serves::product.persona.project-maintainer
+  layerName: product
+  after:
+    source: product.feature.test-clustering
+    target: product.persona.project-maintainer
+    predicate: serves
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: application.applicationservice.codebase-tests-handler::realizes::product.feature.test-clustering
+  layerName: application
+  after:
+    source: application.applicationservice.codebase-tests-handler
+    target: product.feature.test-clustering
+    predicate: realizes
+    layer: application
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: application.applicationfunction.suggest-tests::realizes::application.applicationservice.codebase-tests-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.suggest-tests
+    target: application.applicationservice.codebase-tests-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: application.applicationfunction.parse-js-imports::realizes::application.applicationservice.codebase-tests-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.parse-js-imports
+    target: application.applicationservice.codebase-tests-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 13
+- type: relationship-add
+  elementId: application.applicationservice.codebase-tests-handler::accesses::data-model.objectschema.codebase-tests-args
+  layerName: application
+  after:
+    source: application.applicationservice.codebase-tests-handler
+    target: data-model.objectschema.codebase-tests-args
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 15
+- type: relationship-add
+  elementId: application.applicationfunction.suggest-tests::accesses::data-model.objectschema.test-cluster-suggestion
+  layerName: application
+  after:
+    source: application.applicationfunction.suggest-tests
+    target: data-model.objectschema.test-cluster-suggestion
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 16
+- type: relationship-add
+  elementId: application.applicationfunction.suggest-tests::accesses::data-model.objectschema.test-link-suggestion
+  layerName: application
+  after:
+    source: application.applicationfunction.suggest-tests
+    target: data-model.objectschema.test-link-suggestion
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 17
+- type: relationship-add
+  elementId: application.applicationfunction.parse-js-imports::accesses::data-model.objectschema.js-import
+  layerName: application
+  after:
+    source: application.applicationfunction.parse-js-imports
+    target: data-model.objectschema.js-import
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T19:45:48.484Z
+  sequenceNumber: 18
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-is-registered
+  layerName: testing
+  after:
+    id: e9d3ab3c-0129-4deb-b8b5-db6d2e00c185
+    path: testing.testcasesketch.codebase-tests-is-registered
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > is registered
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > is registered
+    metadata:
+      created_at: 2026-12-03T19:47:16.558Z
+      updated_at: 2026-12-03T19:47:16.558Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 19
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27
+  layerName: testing
+  after:
+    id: cfa1178e-e566-4f6f-89e1-fed4c3ec344a
+    path: testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > suggests the links each case's imports lead to, and groups every sketch with a source file
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > suggests the links each case's imports lead to, and groups every sketch with a source file
+    metadata:
+      created_at: 2026-12-03T19:47:16.558Z
+      updated_at: 2026-12-03T19:47:16.558Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 20
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
+  layerName: testing
+  after:
+    id: ef7b2be2-11f0-4920-9078-1f2bc4914014
+    path: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > puts a case with no call of its own under the subject its suite points at
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > puts a case with no call of its own under the subject its suite points at
+    metadata:
+      created_at: 2026-12-03T19:47:16.558Z
+      updated_at: 2026-12-03T19:47:16.558Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 21
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject
+  layerName: testing
+  after:
+    id: 344ff815-41d4-4821-b55b-c2cca13b729e
+    path: testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_tests > leaves out an element called from many test files: a shared helper is no case's subject"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: "codebase_tests > leaves out an element called from many test files: a shared helper is no case's subject"
+    metadata:
+      created_at: 2026-12-03T19:47:16.558Z
+      updated_at: 2026-12-03T19:47:16.558Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 22
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had
+  layerName: testing
+  after:
+    id: e567a2b1-86ac-4676-b3f6-5e4af43db0fb
+    path: testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > does not suggest a link the model has or had
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > does not suggest a link the model has or had
+    metadata:
+      created_at: 2026-12-03T19:47:16.558Z
+      updated_at: 2026-12-03T19:47:16.558Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 23
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files
+  layerName: testing
+  after:
+    id: 165d8a52-94e2-434e-ae5c-965227c0fbf6
+    path: testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > narrows to elements and to files
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > narrows to elements and to files
+    metadata:
+      created_at: 2026-12-03T19:47:16.558Z
+      updated_at: 2026-12-03T19:47:16.558Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 24
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+  layerName: testing
+  after:
+    id: d575863f-72e6-475b-8251-ef8a1b304ce8
+    path: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > pages the lists with true totals and opens one cluster
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > pages the lists with true totals and opens one cluster
+    metadata:
+      created_at: 2026-12-03T19:47:16.559Z
+      updated_at: 2026-12-03T19:47:16.559Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 25
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de
+  layerName: testing
+  after:
+    id: a8ee4276-968c-46b7-9394-80b944a8e3c6
+    path: testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > stages nothing until accepted, then a coverage target composing its sketches and covering the element
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > stages nothing until accepted, then a coverage target composing its sketches and covering the element
+    metadata:
+      created_at: 2026-12-03T19:47:16.559Z
+      updated_at: 2026-12-03T19:47:16.559Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 26
+- type: add
+  elementId: testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing
+  layerName: testing
+  after:
+    id: 01960aa1-de81-49d2-8a95-3fd7558f357a
+    path: testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_tests > refuses an accept item that names nothing
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: codebase_tests > refuses an accept item that names nothing
+    metadata:
+      created_at: 2026-12-03T19:47:16.559Z
+      updated_at: 2026-12-03T19:47:16.559Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 27
+- type: add
+  elementId: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
+  layerName: testing
+  after:
+    id: a558816a-d412-47ec-93bc-8e3f4d4d5041
+    path: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: test file readers > reads imports, leaving type-only ones out
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-tests.test.ts
+          symbol: test file readers > reads imports, leaving type-only ones out
+    metadata:
+      created_at: 2026-12-03T19:47:16.559Z
+      updated_at: 2026-12-03T19:47:16.559Z
+      version: 1
+  timestamp: 2026-12-03T19:47:16.593Z
+  sequenceNumber: 28
+- type: add
+  elementId: testing.testcoveragetarget.suggest-tests
+  layerName: testing
+  after:
+    id: 095bbb50-1e9e-48ee-b77e-fdb042cb2654
+    path: testing.testcoveragetarget.suggest-tests
+    spec_node_id: testing.testcoveragetarget
+    type: testcoveragetarget
+    layer_id: testing
+    name: suggestTests
+    description: Covers application.applicationfunction.suggest-tests.
+    attributes:
+      targetType: application-component
+    metadata:
+      created_at: 2026-12-03T19:47:34.202Z
+      updated_at: 2026-12-03T19:47:34.202Z
+      version: 1
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 29
+- type: add
+  elementId: testing.testcoveragetarget.codebase-tests-handler
+  layerName: testing
+  after:
+    id: d4c2c072-ff10-4add-9ccb-8341cc77f68a
+    path: testing.testcoveragetarget.codebase-tests-handler
+    spec_node_id: testing.testcoveragetarget
+    type: testcoveragetarget
+    layer_id: testing
+    name: codebaseTestsHandler
+    description: Covers application.applicationservice.codebase-tests-handler.
+    attributes:
+      targetType: application-component
+    metadata:
+      created_at: 2026-12-03T19:47:34.202Z
+      updated_at: 2026-12-03T19:47:34.202Z
+      version: 1
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 30
+- type: relationship-add
+  elementId: testing.testcoveragemodel.user-level-dr-coverage::composes::testing.testcoveragetarget.suggest-tests
+  layerName: testing
+  after:
+    source: testing.testcoveragemodel.user-level-dr-coverage
+    target: testing.testcoveragetarget.suggest-tests
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 31
+- type: relationship-add
+  elementId: testing.testcoveragetarget.suggest-tests::covers::application.applicationfunction.suggest-tests
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.suggest-tests
+    target: application.applicationfunction.suggest-tests
+    predicate: covers
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 32
+- type: relationship-add
+  elementId: testing.testcoveragetarget.suggest-tests::composes::testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.suggest-tests
+    target: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 33
+- type: relationship-add
+  elementId: testing.testcoveragetarget.suggest-tests::composes::testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.suggest-tests
+    target: testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 34
+- type: relationship-add
+  elementId: testing.testcoveragemodel.user-level-dr-coverage::composes::testing.testcoveragetarget.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcoveragemodel.user-level-dr-coverage
+    target: testing.testcoveragetarget.codebase-tests-handler
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 35
+- type: relationship-add
+  elementId: testing.testcoveragetarget.codebase-tests-handler::covers::application.applicationservice.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.codebase-tests-handler
+    target: application.applicationservice.codebase-tests-handler
+    predicate: covers
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 36
+- type: relationship-add
+  elementId: testing.testcoveragetarget.codebase-tests-handler::composes::testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.codebase-tests-handler
+    target: testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 37
+- type: relationship-add
+  elementId: testing.testcoveragetarget.codebase-tests-handler::composes::testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.codebase-tests-handler
+    target: testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 38
+- type: relationship-add
+  elementId: testing.testcoveragetarget.codebase-tests-handler::composes::testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.codebase-tests-handler
+    target: testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 39
+- type: relationship-add
+  elementId: testing.testcoveragetarget.codebase-tests-handler::composes::testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.codebase-tests-handler
+    target: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 40
+- type: relationship-add
+  elementId: testing.testcoveragetarget.codebase-tests-handler::composes::testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.codebase-tests-handler
+    target: testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 41
+- type: relationship-add
+  elementId: testing.testcoveragetarget.codebase-tests-handler::composes::testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing
+  layerName: testing
+  after:
+    source: testing.testcoveragetarget.codebase-tests-handler
+    target: testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing
+    predicate: composes
+    layer: testing
+    category: structural
+  timestamp: 2026-12-03T19:47:34.216Z
+  sequenceNumber: 42
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had::tests::application.applicationservice.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had
+    target: application.applicationservice.codebase-tests-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 43
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files::tests::application.applicationservice.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files
+    target: application.applicationservice.codebase-tests-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 44
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster::tests::application.applicationservice.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+    target: application.applicationservice.codebase-tests-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 45
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing::tests::application.applicationservice.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing
+    target: application.applicationservice.codebase-tests-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 46
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de::tests::application.applicationservice.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de
+    target: application.applicationservice.codebase-tests-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 47
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27::tests::application.applicationservice.codebase-tests-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27
+    target: application.applicationservice.codebase-tests-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 48
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject::tests::application.applicationfunction.suggest-tests
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject
+    target: application.applicationfunction.suggest-tests
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 49
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at::tests::application.applicationfunction.suggest-tests
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
+    target: application.applicationfunction.suggest-tests
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 50
+- type: relationship-add
+  elementId: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out::tests::application.applicationfunction.parse-js-imports
+  layerName: testing
+  after:
+    source: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
+    target: application.applicationfunction.parse-js-imports
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 51
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-tests-is-registered::tests::application.applicationfunction.registered-tool-names
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-tests-is-registered
+    target: application.applicationfunction.registered-tool-names
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:35.256Z
+  sequenceNumber: 52
+- type: relationship-add
+  elementId: application.applicationfunction.suggest-tests::depends-on::application.applicationfunction.call-names
+  layerName: application
+  after:
+    source: application.applicationfunction.suggest-tests
+    target: application.applicationfunction.call-names
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T19:47:59.108Z
+  sequenceNumber: 54

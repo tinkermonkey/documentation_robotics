@@ -12,7 +12,12 @@ import {
   heldOutVerdict,
   meetsTarget,
   modeOf,
+  RANKING_FLOOR_MIN_CARDS,
+  RANKING_MIN_CARDS,
+  RANKING_TARGETS,
+  rankingMeets,
   resolveModel,
+  separatesFromRest,
   thresholdsFor,
   TIER1_TARGETS,
   topOf,
@@ -282,6 +287,34 @@ describe("the held-out test (section 6)", () => {
     expect(verdictOf(record).pass).toBe(false);
     expect(verdictOf(record, TIER1_TARGETS, "within-interval").pass).toBe(false);
     expect(verdictOf(record, TIER1_TARGETS, "within-interval", 0).pass).toBe(true);
+  });
+
+  test("RANKING_TARGETS: a band's lower bound must be 10 points above the escalate band's precision (#1602)", () => {
+    expect(RANKING_TARGETS).toEqual({ lift: 0.1 });
+    expect(RANKING_MIN_CARDS).toBe(30);
+    expect(RANKING_FLOOR_MIN_CARDS).toBe(10);
+    // The five held-out corpora under spec 0.17.0: accept 158 of 174 against escalate 430 of 620 (69.4%), lower bound 85.6%.
+    expect(separatesFromRest({ cards: 174, correct: 158, restCards: 620, restCorrect: 430 })).toBe(true);
+    // Not-element 229 of 244 (lower bound 90.1%) against the same escalate band.
+    expect(separatesFromRest({ cards: 244, correct: 229, restCards: 620, restCorrect: 430 })).toBe(true);
+    // The same band against an escalate band that is itself right 85% of the time does not separate.
+    expect(separatesFromRest({ cards: 174, correct: 158, restCards: 620, restCorrect: 527 })).toBe(false);
+    // A band under the minimum, or with nothing to compare to, never does, however right.
+    expect(separatesFromRest({ cards: 29, correct: 29, restCards: 100, restCorrect: 10 })).toBe(false);
+    expect(separatesFromRest({ cards: 100, correct: 100, restCards: 0, restCorrect: 0 })).toBe(false);
+    // A looser lift moves the verdict without rescoring.
+    expect(separatesFromRest({ cards: 174, correct: 158, restCards: 620, restCorrect: 527 }, 0)).toBe(true);
+  });
+
+  test("rankingMeets: a corpus with a real band that ranks under its escalate band breaks the pooled pass", () => {
+    const pooled = { cards: 174, correct: 158, restCards: 620, restCorrect: 430 };
+    const fine = { cards: 63, correct: 59, restCards: 94, restCorrect: 64 };
+    // jaeger-ui's accept band (11 cards) is only just above its escalate band; miniflux's 2 cards say nothing.
+    const small = { cards: 2, correct: 1, restCards: 159, restCorrect: 109 };
+    expect(rankingMeets(pooled, [fine, small])).toBe(true);
+    const inverted = { cards: 40, correct: 24, restCards: 80, restCorrect: 60 };
+    expect(rankingMeets(pooled, [fine, inverted])).toBe(false);
+    expect(rankingMeets({ ...pooled, correct: 120 }, [fine])).toBe(false);
   });
 
   test("modeOf stages a held-out default, hides for a not-element band verified alone, and suggests otherwise", () => {
