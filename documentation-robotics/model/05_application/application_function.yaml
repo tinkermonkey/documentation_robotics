@@ -21770,11 +21770,11 @@ application.applicationfunction.manifest-lists:
   type: applicationfunction
   layer_id: application
   name: manifestLists
-  description: Whether a dependency manifest (package.json, requirements.txt, go.mod, ...) lists the dependency a system software element's symbol names.
+  description: Whether a dependency manifest (package.json, requirements.txt, go.mod, ...) lists the dependency a system software element's symbol names. Shared by codebase_verify and a reconcile's candidate deletes; layer-verify re-exports it.
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/layer-verify.ts
+      - file: cli/src/analyzers/extraction-plan.ts
         symbol: manifestLists
   metadata:
     created_at: 2026-11-20T18:09:28.172Z

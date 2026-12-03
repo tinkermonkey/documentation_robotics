@@ -1,0 +1,128 @@
+- type: update
+  elementId: application.applicationfunction.manifest-lists
+  layerName: application
+  before:
+    id: ae3d2c4e-b55b-4fad-a4c1-1f3fdb15b21d
+    path: application.applicationfunction.manifest-lists
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: manifestLists
+    description: Whether a dependency manifest (package.json, requirements.txt, go.mod, ...) lists the dependency a system software element's symbol names.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/layer-verify.ts
+          symbol: manifestLists
+    metadata: &a1
+      created_at: 2026-11-20T18:09:28.172Z
+      updated_at: 2026-11-20T18:09:28.172Z
+      version: 1
+  after:
+    id: ae3d2c4e-b55b-4fad-a4c1-1f3fdb15b21d
+    path: application.applicationfunction.manifest-lists
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: manifestLists
+    description: Whether a dependency manifest (package.json, requirements.txt, go.mod, ...) lists the dependency a system software element's symbol names. Shared by codebase_verify and a reconcile's candidate deletes; layer-verify re-exports it.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/extraction-plan.ts
+          symbol: manifestLists
+    metadata: *a1
+  timestamp: 2026-12-03T16:09:39.972Z
+  sequenceNumber: 0
+- type: add
+  elementId: testing.testcasesketch.candidate-deletes-for-what-extraction-makes-no-element-from-lists-an-operation-the-description-no-9aa9c6ce
+  layerName: testing
+  after:
+    id: a239e873-5f43-4c06-8f76-ee6b2f3aca0b
+    path: testing.testcasesketch.candidate-deletes-for-what-extraction-makes-no-element-from-lists-an-operation-the-description-no-9aa9c6ce
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: candidate deletes for what extraction makes no element from > lists an operation the description no longer declares and a dependency the manifest no longer lists
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/analyzers/reconcile-candidate-deletes.test.ts
+          symbol: candidate deletes for what extraction makes no element from > lists an operation the description no longer declares and a dependency the manifest no longer lists
+    metadata:
+      created_at: 2026-12-03T16:09:49.382Z
+      updated_at: 2026-12-03T16:09:49.382Z
+      version: 1
+  timestamp: 2026-12-03T16:09:49.400Z
+  sequenceNumber: 1
+- type: add
+  elementId: testing.testcasesketch.candidate-deletes-for-what-extraction-makes-no-element-from-judges-only-files-the-range-changed
+  layerName: testing
+  after:
+    id: 82093ee8-57c5-49a7-89ea-0e5cc7c857f6
+    path: testing.testcasesketch.candidate-deletes-for-what-extraction-makes-no-element-from-judges-only-files-the-range-changed
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: candidate deletes for what extraction makes no element from > judges only files the range changed
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/analyzers/reconcile-candidate-deletes.test.ts
+          symbol: candidate deletes for what extraction makes no element from > judges only files the range changed
+    metadata:
+      created_at: 2026-12-03T16:09:49.383Z
+      updated_at: 2026-12-03T16:09:49.383Z
+      version: 1
+  timestamp: 2026-12-03T16:09:49.400Z
+  sequenceNumber: 2
+- type: add
+  elementId: testing.testcasesketch.candidate-deletes-for-what-extraction-makes-no-element-from-judges-the-whole-model-without-a-range
+  layerName: testing
+  after:
+    id: ae26f594-25da-45e0-8b5b-6cb7bea08639
+    path: testing.testcasesketch.candidate-deletes-for-what-extraction-makes-no-element-from-judges-the-whole-model-without-a-range
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: candidate deletes for what extraction makes no element from > judges the whole model without a range
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/analyzers/reconcile-candidate-deletes.test.ts
+          symbol: candidate deletes for what extraction makes no element from > judges the whole model without a range
+    metadata:
+      created_at: 2026-12-03T16:09:49.383Z
+      updated_at: 2026-12-03T16:09:49.383Z
+      version: 1
+  timestamp: 2026-12-03T16:09:49.400Z
+  sequenceNumber: 3
+- type: add
+  elementId: testing.testcasesketch.api-check-elements-that-are-not-operations-1556-lists-a-path-item-the-info-block-and-the-document-e7f53d7d
+  layerName: testing
+  after:
+    id: 2dc56c71-9135-41c1-a93b-4b808a374a62
+    path: testing.testcasesketch.api-check-elements-that-are-not-operations-1556-lists-a-path-item-the-info-block-and-the-document-e7f53d7d
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "API check: elements that are not operations (#1556) > lists a path item, the info block and the document as not checked, never as drift"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/analyzers/verify-engine-honesty.test.ts
+          symbol: "API check: elements that are not operations (#1556) > lists a path item, the info block and the document as not checked, never as drift"
+    metadata:
+      created_at: 2026-12-03T16:09:49.383Z
+      updated_at: 2026-12-03T16:09:49.383Z
+      version: 1
+  timestamp: 2026-12-03T16:09:49.400Z
+  sequenceNumber: 4

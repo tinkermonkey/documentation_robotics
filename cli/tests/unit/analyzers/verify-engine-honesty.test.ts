@@ -20,6 +20,8 @@ interface Operation {
   path?: string;
   file?: string;
   symbol?: string;
+  /** The api element type; an operation unless given. */
+  type?: string;
 }
 
 async function writeModel(operations: Operation[]): Promise<void> {
@@ -31,8 +33,8 @@ async function writeModel(operations: Operation[]): Promise<void> {
       [
         `${op.name}:`,
         `  id: "uuid-${op.name}"`,
-        `  path: "api.operation.${op.name}"`,
-        `  type: "operation"`,
+        `  path: "api.${op.type ?? "operation"}.${op.name}"`,
+        `  type: "${op.type ?? "operation"}"`,
         `  name: "${op.name}"`,
         `  layer_id: "api"`,
         ...(op.file
@@ -64,6 +66,30 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
+});
+
+describe("API check: elements that are not operations (#1556)", () => {
+  it("lists a path item, the info block and the document as not checked, never as drift", async () => {
+    await writeModel([
+      { name: "get-health", method: "GET", path: "/health", file: "docs/api-spec.yaml", symbol: "GET /health" },
+      { name: "health", type: "pathitem", file: "docs/api-spec.yaml", symbol: "paths./health" },
+      { name: "info", type: "info", file: "docs/api-spec.yaml", symbol: "info" },
+      { name: "doc", type: "openapidocument", file: "docs/api-spec.yaml", symbol: "openapi" },
+    ]);
+    await file("docs/api-spec.yaml", "openapi: 3.0.0\n");
+
+    const report = await new VerifyEngine().computeReport(root, [], { changesetAware: false, layers: ["api"] }, "cbm", undefined, undefined, {
+      declaredRoutes: [declared("GET", "/health")],
+    });
+
+    expect(report.buckets.in_model_only).toEqual([]);
+    expect(report.buckets.matched.map((m) => m.path)).toEqual(["api.operation.get-health"]);
+    expect(report.summary).toMatchObject({ drift_count: 0, elements_not_checked: 3 });
+    expect(report.buckets.not_checked?.[0]).toMatchObject({
+      count: 3,
+      to_check: expect.stringContaining("check by hand that the API description still declares it"),
+    });
+  });
 });
 
 describe("API check on a frontend: routes described only by an OpenAPI file (#1180)", () => {
