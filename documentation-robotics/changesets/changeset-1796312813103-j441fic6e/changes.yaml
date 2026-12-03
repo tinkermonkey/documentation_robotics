@@ -1,0 +1,231 @@
+- type: add
+  elementId: application.applicationservice.spec-mapping-engine
+  layerName: application
+  after:
+    id: 5b7e821f-ee3b-4e7d-8cad-78ce599959da
+    path: application.applicationservice.spec-mapping-engine
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Spec mapping engine
+    description: "Reads a typed graph through a spec mapping and returns the mapped graph: deterministic to the byte, with what each element was made from, how often each rule fired and what no rule placed. Rules are suggestions; what they leave open is listed for an agent to decide."
+    attributes:
+      serviceType: synchronous
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/engine.ts
+          symbol: applyMapping
+    metadata:
+      created_at: 2026-12-03T15:47:04.269Z
+      updated_at: 2026-12-03T15:47:04.269Z
+      version: 1
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.graph-from-dr-model
+  layerName: application
+  after:
+    id: 6630a629-f29b-4f03-a54d-e515735e89bc
+    path: application.applicationfunction.graph-from-dr-model
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: Graph from DR model
+    description: Builds the engine's neutral graph from a DR model, with the active changeset projected; elements are keyed by dotted id.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/sources.ts
+          symbol: graphFromDrModel
+    metadata:
+      created_at: 2026-12-03T15:47:04.269Z
+      updated_at: 2026-12-03T15:47:04.269Z
+      version: 1
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.graph-from-bundle
+  layerName: application
+  after:
+    id: f9e3e346-10d9-4be7-8555-73d30af99f04
+    path: application.applicationfunction.graph-from-bundle
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: Graph from bundle
+    description: Builds the engine's neutral graph from a Context Studio bundle's individuals and relationships; lists what it could not read.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/sources.ts
+          symbol: graphFromBundle
+    metadata:
+      created_at: 2026-12-03T15:47:04.269Z
+      updated_at: 2026-12-03T15:47:04.269Z
+      version: 1
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationfunction.to-dr-operations
+  layerName: application
+  after:
+    id: 32cc5af7-ddf2-429c-ad8c-98d6c73270f9
+    path: application.applicationfunction.to-dr-operations
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: To DR operations
+    description: Turns a mapped graph whose target is the DR spec into model_add and relationship_add shaped operations, listing what could not be placed. Nothing is staged by it.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/targets.ts
+          symbol: toDrOperations
+    metadata:
+      created_at: 2026-12-03T15:47:04.269Z
+      updated_at: 2026-12-03T15:47:04.269Z
+      version: 1
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 3
+- type: add
+  elementId: application.applicationfunction.load-mapping
+  layerName: application
+  after:
+    id: d060911e-49fe-4ad6-97ac-f1e3ff202559
+    path: application.applicationfunction.load-mapping
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: Load mapping
+    description: Loads a compiled spec mapping from the bundled mappings directory by id.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/load.ts
+          symbol: loadMapping
+    metadata:
+      created_at: 2026-12-03T15:47:04.269Z
+      updated_at: 2026-12-03T15:47:04.269Z
+      version: 1
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 4
+- type: add
+  elementId: api.operation.get-model-through-a-mapping
+  layerName: api
+  after:
+    id: d1ec6dbd-435a-4be3-b711-28f6e0a82dbc
+    path: api.operation.get-model-through-a-mapping
+    spec_node_id: api.operation
+    type: operation
+    layer_id: api
+    name: Get model through a mapping
+    description: "The model, with the active changeset projected, read through a spec mapping (C4 is c4): mapped elements and relationships, what each was made from and what no rule placed."
+    attributes:
+      operationId: getMappedModel
+      summary: Get the model read through a spec mapping
+      tags: Model
+      http_method: GET
+      http_path: /api/projects/{project}/checkouts/{checkout}/mappings/{id}
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/server/server.ts
+    metadata:
+      created_at: 2026-12-03T15:47:04.269Z
+      updated_at: 2026-12-03T15:47:04.269Z
+      version: 1
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: application.applicationservice.spec-mapping-engine::realizes::product.feature.spec-mappings
+  layerName: application
+  after:
+    source: application.applicationservice.spec-mapping-engine
+    target: product.feature.spec-mappings
+    predicate: realizes
+    layer: application
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: api.operation.get-model-through-a-mapping::exposes::product.feature.spec-mappings
+  layerName: api
+  after:
+    source: api.operation.get-model-through-a-mapping
+    target: product.feature.spec-mappings
+    predicate: exposes
+    layer: api
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: api.operation.get-model-through-a-mapping::references::application.applicationservice.spec-mapping-engine
+  layerName: api
+  after:
+    source: api.operation.get-model-through-a-mapping
+    target: application.applicationservice.spec-mapping-engine
+    predicate: references
+    layer: api
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: application.applicationservice.spec-mapping-engine::satisfies::motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  layerName: application
+  after:
+    source: application.applicationservice.spec-mapping-engine
+    target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+    predicate: satisfies
+    layer: application
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-12-03T15:47:04.279Z
+  sequenceNumber: 9
+- type: relationship-add
+  elementId: application.applicationfunction.graph-from-dr-model::realizes::application.applicationservice.spec-mapping-engine
+  layerName: application
+  after:
+    source: application.applicationfunction.graph-from-dr-model
+    target: application.applicationservice.spec-mapping-engine
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T15:47:10.427Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: application.applicationfunction.graph-from-bundle::realizes::application.applicationservice.spec-mapping-engine
+  layerName: application
+  after:
+    source: application.applicationfunction.graph-from-bundle
+    target: application.applicationservice.spec-mapping-engine
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T15:47:10.427Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: application.applicationfunction.to-dr-operations::realizes::application.applicationservice.spec-mapping-engine
+  layerName: application
+  after:
+    source: application.applicationfunction.to-dr-operations
+    target: application.applicationservice.spec-mapping-engine
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T15:47:10.427Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: application.applicationfunction.load-mapping::realizes::application.applicationservice.spec-mapping-engine
+  layerName: application
+  after:
+    source: application.applicationfunction.load-mapping
+    target: application.applicationservice.spec-mapping-engine
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T15:47:10.427Z
+  sequenceNumber: 13

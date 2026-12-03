@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T15:29:06.582Z
+# Last updated: 2026-12-03T15:47:36.365Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81301,4 +81301,48 @@
   predicate: satisfies
   layer: data-model
   targetLayer: motivation
+  category: structural
+- source: application.applicationservice.spec-mapping-engine
+  target: product.feature.spec-mappings
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: api.operation.get-model-through-a-mapping
+  target: product.feature.spec-mappings
+  predicate: exposes
+  layer: api
+  targetLayer: product
+  category: structural
+- source: api.operation.get-model-through-a-mapping
+  target: application.applicationservice.spec-mapping-engine
+  predicate: references
+  layer: api
+  targetLayer: application
+  category: structural
+- source: application.applicationservice.spec-mapping-engine
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.graph-from-dr-model
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.graph-from-bundle
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.to-dr-operations
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-mapping
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
   category: structural
