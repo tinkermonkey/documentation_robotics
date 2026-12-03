@@ -795,7 +795,7 @@ describe("MigrationRegistry", () => {
       await rm(root, { recursive: true, force: true });
     });
 
-    function iface(name: string, attributes: Record<string, unknown>) {
+    function iface(name: string, attributes: Record<string, unknown>, description?: string) {
       const path = `application.applicationinterface.${name}`;
       return {
         [path]: {
@@ -805,12 +805,13 @@ describe("MigrationRegistry", () => {
           type: "applicationinterface",
           layer_id: "application",
           name,
+          ...(description ? { description } : {}),
           attributes,
         },
       };
     }
 
-    it("writes REST and HTTPS as HTTP, sets interfaceType where the old value says it, and runs again unchanged", async () => {
+    it("writes REST and HTTPS as HTTP, gives every interface an interfaceType, and runs again unchanged", async () => {
       const file = join(root, "documentation-robotics/model/05_application/application_interface.yaml");
       const { stringify, parse } = await import("yaml");
       await writeFile(
@@ -821,6 +822,7 @@ describe("MigrationRegistry", () => {
           ...iface("events", { protocol: "AMQP" }),
           ...iface("pages", { protocol: "REST", interfaceType: "user-interface" }),
           ...iface("mcp", { protocol: "MCP", interfaceType: "api" }),
+          ...iface("house-mcp", { protocol: "HTTPS" }, "The House MCP endpoint, MCP over streamable HTTP"),
         })
       );
       const model = new Model(root, new Manifest({ name: "m", version: "1.0.0", specVersion: "0.15.0" }));
@@ -829,9 +831,17 @@ describe("MigrationRegistry", () => {
       const result = await registry.applyMigrations(model, { fromVersion: "0.15.0", toVersion: "0.16.0" });
       expect(result.applied).toHaveLength(1);
       expect(result.applied[0].changes?.filesModified).toBe(1);
+      // The summary claims what was written: every interface typed, the words read named for a look
+      expect(result.applied[0].changes?.description).toContain("wrote interfaceType on 4");
+      expect(result.applied[0].changes?.description).toContain("a protocol read from the name or description on 1");
+      const details = result.applied[0].changes?.details as { applicationInterfaces: Array<{ id: string; writes: string; check?: string }> };
+      const housed = details.applicationInterfaces.find((i) => i.id.endsWith("house-mcp"))!;
+      expect(housed.writes).toBe("protocol: HTTPS -> MCP, interfaceType: api");
+      expect(housed.check).toContain("MCP");
       const after = parse(readFileSync(file, "utf8"));
       expect(after["application.applicationinterface.orders-api"].attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
-      expect(after["application.applicationinterface.site"].attributes).toEqual({ protocol: "HTTP" });
+      expect(after["application.applicationinterface.site"].attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
+      expect(after["application.applicationinterface.house-mcp"].attributes).toEqual({ protocol: "MCP", interfaceType: "api" });
       expect(after["application.applicationinterface.events"].attributes).toEqual({ protocol: "AMQP", interfaceType: "message-channel" });
       expect(after["application.applicationinterface.pages"].attributes).toEqual({ protocol: "HTTP", interfaceType: "user-interface" });
       expect(after["application.applicationinterface.mcp"].attributes).toEqual({ protocol: "MCP", interfaceType: "api" });

@@ -28279,23 +28279,6 @@ application.applicationfunction.recommended-protocol:
     created_at: 2026-11-26T00:59:19.289Z
     updated_at: 2026-11-26T00:59:19.289Z
     version: 1
-application.applicationfunction.migrated-interface-attributes:
-  id: 2d6d927c-0aee-45d7-87a6-7ee4c39f4ffa
-  path: application.applicationfunction.migrated-interface-attributes
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: migratedInterfaceAttributes
-  description: "An application interface's attributes as spec 0.16.0 has them: protocol REST or HTTPS becomes HTTP, and interfaceType is set where the old protocol value says it (api for REST, gRPC, GraphQL, SOAP and WebSocket; message-channel for AMQP; none for HTTP or HTTPS, which may also serve pages). An interfaceType already set is kept. Null when nothing changes, so running it again changes nothing."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/interface-protocol.ts
-        symbol: migratedInterfaceAttributes
-  metadata:
-    created_at: 2026-11-26T00:59:19.289Z
-    updated_at: 2026-11-26T00:59:19.289Z
-    version: 1
 application.applicationfunction.migrate-interface-protocols:
   id: fe283f2c-771f-493f-bae3-539f9db74beb
   path: application.applicationfunction.migrate-interface-protocols
@@ -28303,9 +28286,9 @@ application.applicationfunction.migrate-interface-protocols:
   type: applicationfunction
   layer_id: application
   name: migrateInterfaceProtocols
-  description: "The 0.15.0 -> 0.16.0 migration step: rewrites each application interface in the model's application layer files with migratedInterfaceAttributes, and updates the loaded model to match. Returns the files written, the element ids changed (by path) and any errors. Not stamp-only, so migrationKind reports model."
+  description: "The 0.15.0 -> 0.16.0 migration step: rewrites each application interface in the model's application layer files with migrateInterface, and updates the loaded model to match. With dryRun it only lists what it would write. Returns the files written, the interfaces changed with the values written and what for a person to check, and any errors. Not stamp-only, so migrationKind reports model."
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
       - file: cli/src/core/migration-registry.ts
         symbol: migrateInterfaceProtocols
@@ -30362,6 +30345,73 @@ application.applicationfunction.read-codebase-files:
     created_at: 2026-12-03T17:29:19.819Z
     updated_at: 2026-12-03T17:29:19.819Z
     version: 1
+application.applicationfunction.migrate-interface:
+  id: dccae1c2-e2d2-478f-9d34-6d43785b3a95
+  path: application.applicationfunction.migrate-interface
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: migrateInterface
+  description: "One application interface as spec 0.16.0 has it: REST and HTTPS become HTTP, every interface with a protocol gets an interfaceType, and where an HTTP-family interface's name or description plainly says MCP, GraphQL or gRPC the protocol is that one, reported for a person to check. Defaulted and read values are flagged, never hidden."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/interface-protocol.ts
+        symbol: migrateInterface
+  metadata:
+    created_at: 2026-12-03T17:55:39.961Z
+    updated_at: 2026-12-03T17:55:39.961Z
+    version: 1
+application.applicationfunction.summarize-interface-changes:
+  id: 50893916-489f-49f0-817f-7065a32a203f
+  path: application.applicationfunction.summarize-interface-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: summarizeInterfaceChanges
+  description: The migration's summary line, claiming only what each change wrote or, in a preview, would write.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/migration-registry.ts
+        symbol: summarizeInterfaceChanges
+  metadata:
+    created_at: 2026-12-03T17:55:39.962Z
+    updated_at: 2026-12-03T17:55:39.962Z
+    version: 1
+application.applicationfunction.preview-interface-writes:
+  id: 9802bc63-61f0-44c4-880b-eb4a56ed7e7f
+  path: application.applicationfunction.preview-interface-writes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: previewInterfaceWrites
+  description: The attribute values the 0.15.0 to 0.16.0 step would write on each application interface, one line each, in the project_upgrade preview.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/upgrade-plan.ts
+        symbol: previewInterfaceWrites
+  metadata:
+    created_at: 2026-12-03T17:55:39.962Z
+    updated_at: 2026-12-03T17:55:39.962Z
+    version: 1
+application.applicationfunction.page-within-budget:
+  id: 07161627-0cd3-4173-a566-8135b2a5f4bb
+  path: application.applicationfunction.page-within-budget
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pageWithinBudget
+  description: The page of codebase_query rows the arguments ask for, shortened when its rows would serialize past 8 MB, with the true total and the next offset kept.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-query.ts
+        symbol: pageWithinBudget
+  metadata:
+    created_at: 2026-12-03T17:55:39.962Z
+    updated_at: 2026-12-03T17:55:39.962Z
 application.applicationfunction.scan-written-directories:
   id: a753b28f-78c5-4dd5-af19-c1e7d6a9ad2d
   path: application.applicationfunction.scan-written-directories

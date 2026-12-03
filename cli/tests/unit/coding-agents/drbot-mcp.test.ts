@@ -83,6 +83,14 @@ describe("DrBot's dr MCP tool permissions", () => {
     expect(readSafe).not.toContain("mcp__dr__changeset_create");
   });
 
+  it("lets DrBot ask the code graph in every mode, as a read-only tool (#1677)", () => {
+    expect(DR_MCP_READ_TOOLS).toContain("codebase_query");
+    expect(BASE_MODEL_WRITE_TOOLS).not.toContain("codebase_query");
+    for (const mode of ["read-safe", "changesets"] as const) {
+      expect(drMcpAllowedTools(mode)).toContain("mcp__dr__codebase_query");
+    }
+  });
+
   it("adds changeset planning and staging tools in changeset mode, never commit or chat_launch", () => {
     const rules = drMcpAllowedTools("changesets");
     for (const tool of ["changeset_create", "spec_type", "model_add", "relationship_add", "changeset_brief"]) {

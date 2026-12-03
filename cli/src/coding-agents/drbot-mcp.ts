@@ -59,6 +59,8 @@ export const DR_MCP_READ_TOOLS: readonly string[] = Object.freeze([
   "annotation_get",
   "chat_status",
   "project_status",
+  // Asks the code graph through DR: read-only, answers paged with true totals (#1677).
+  "codebase_query",
 ]);
 
 /**
