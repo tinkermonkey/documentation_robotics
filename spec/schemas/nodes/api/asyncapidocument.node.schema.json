@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AsyncAPIDocument",
+  "description": "A root-level description of one message-based API surface: the set of channels an application receives messages on and sends them to, over a transport that is not HTTP request and response, such as an OSC address space over UDP, an Electron IPC bridge, a WebSocket, a server-sent event stream or a broker's topics. One instance exists per surface, or per AsyncAPI file where one exists, not per channel or message. It is the contract of an ApplicationInterface whose interfaceType is api or message-channel and whose protocol is not HTTP. Use OpenAPIDocument instead when the surface is HTTP paths and operations. Use Channel instead when the element is one address on the surface, not the whole surface. Use ApplicationInterface instead when the element is the access point a component owns, not the description of the messages that cross it.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node.schema.json"
+    }
+  ],
+  "properties": {
+    "spec_node_id": {
+      "const": "api.asyncapidocument"
+    },
+    "layer_id": {
+      "const": "api"
+    },
+    "type": {
+      "const": "asyncapidocument"
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "asyncapi": {
+          "type": "string",
+          "description": "The AsyncAPI Specification version the document conforms to, as a semantic version string (for example '3.0.0'). Set it only where an AsyncAPI file exists; a surface modelled from code, such as an IPC bridge, has none."
+        },
+        "protocol": {
+          "type": "string",
+          "description": "The named protocol the surface speaks, spelled as its own documentation does: OSC, IPC, WebSocket, SSE, MQTT, Kafka. The set is open. The same normalisation as ApplicationInterface.protocol applies: name the highest-level protocol, and leave transport such as UDP or TCP to the technology layer."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "x-dr-standard": "AsyncAPI 3.0 AsyncAPI Object (root document object), reduced to the surface and its channels; DR adds no servers, components or operations objects.",
+  "x-dr-evidence": [
+    "An asyncapi.yaml or asyncapi.json file whose top-level keys are 'asyncapi', 'info' and 'channels'.",
+    "A module that registers a program's whole IPC surface in one place, such as an Electron preload script that exposes channels through contextBridge, or a table of ipcMain handlers grouped by namespace.",
+    "A dispatcher or route table for a non-HTTP protocol, such as an OSC address router, a WebSocket message-type switch or a catalogue of the events an SSE endpoint emits."
+  ],
+  "x-dr-distinguish": {
+    "api.openapidocument": "the surface is HTTP paths and operations described in OpenAPI",
+    "api.channel": "the element is one address on the surface, not the whole surface",
+    "application.applicationinterface": "the element is the access point a component owns, not the description of the messages that cross it"
+  }
+}

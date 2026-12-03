@@ -26,17 +26,7 @@
         },
         "protocol": {
           "type": "string",
-          "enum": [
-            "http",
-            "https",
-            "grpc",
-            "amqp",
-            "mqtt",
-            "tcp",
-            "udp",
-            "websocket"
-          ],
-          "description": "Communication protocol exposed at this interface, per ArchiMate 3.2 TechnologyInterface element."
+          "description": "The named protocol the endpoint speaks, spelled as its own documentation does: http, https, grpc, amqp, mqtt, tcp, udp, websocket, and any other such as MIDI, MCP or RPC. The set is open and the values already in use stay valid. Name the highest-level protocol that is itself a protocol; leave the transport beneath it to the interface's own address."
         },
         "properties": {
           "type": "object",

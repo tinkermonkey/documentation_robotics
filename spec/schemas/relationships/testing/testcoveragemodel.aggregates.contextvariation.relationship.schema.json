@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Testcoveragemodel aggregates Contextvariation",
+  "description": "The coverage model counts the context variation among the contexts it is exercised under, where the same context is also used by other coverage models, such as a unit-on-a-fake-kernel or end-to-end context shared by every package's model in a monorepo. Use testing.testcoveragemodel composes testing.contextvariation instead when the context is defined for this model alone.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "testing.testcoveragemodel.aggregates.testing.contextvariation"
+    },
+    "source_spec_node_id": {
+      "const": "testing.testcoveragemodel"
+    },
+    "source_layer": {
+      "const": "testing"
+    },
+    "destination_spec_node_id": {
+      "const": "testing.contextvariation"
+    },
+    "destination_layer": {
+      "const": "testing"
+    },
+    "predicate": {
+      "const": "aggregates"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "A monorepo with one coverage specification per package or app that all run under the same few named test contexts, such as unit, integration and end-to-end configurations defined once in a shared test setup."
+  ]
+}

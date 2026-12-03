@@ -67,7 +67,19 @@ export const RELATIONSHIP_REWRITE_TABLE: RelationshipRewriteTable = {
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-a40a7f89-837b-4f81-9371-406b28d04455.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-eb33a4aa-92c5-4410-903d-59481b427b17.json",
     "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-ee7ecad5-1543-454c-921a-f9b8d5170203.json",
-    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-f243a214-8b2f-4096-b9fd-d14f9d26d2f3.json"
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-f243a214-8b2f-4096-b9fd-d14f9d26d2f3.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-a92dc36e-a5aa-4aa8-ab21-820abbdbaae3.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-54b5c5e8-6d76-4e83-b860-130f3e671b04.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-eb917ddd-f79c-45b3-8917-5b1e4be3fecc.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-b1571a42-de3f-4ded-9e38-cc1c3060d17c.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-31f05f78-ba6f-495e-9bad-24e28a4b2f27.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-c04e6a72-fa10-4e3b-ac80-a33142584bb0.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-c5c9aeeb-998e-48cc-a644-c8bb75f2f96a.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-34964d5e-fac6-4b94-8451-8f1a4605a2bc.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-8e49243f-b9f2-4113-a8eb-1c095e2883ce.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-ed030a37-b963-4012-8536-ecf2fd558d27.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-45d8bb82-0529-4760-990c-b53dad449209.json",
+    "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-c30f4c90-c4c6-445d-82c2-cce02c149436.json"
   ],
   "predicateRenames": {
     "consumes": "accesses",
@@ -5424,13 +5436,6 @@ export const RELATIONSHIP_REWRITE_TABLE: RelationshipRewriteTable = {
     "testing.testcasesketch.validates.testing.testcoveragetarget": {
       "to": "testing.testcoveragetarget.composes.testing.testcasesketch",
       "swap": true,
-      "records": [
-        "testing-principles"
-      ]
-    },
-    "testing.testcoveragemodel.aggregates.testing.contextvariation": {
-      "to": "testing.testcoveragemodel.composes.testing.contextvariation",
-      "swap": false,
       "records": [
         "testing-principles"
       ]

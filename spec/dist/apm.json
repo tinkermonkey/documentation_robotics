@@ -212,9 +212,10 @@
                 "zipkin",
                 "prometheus",
                 "stdout",
-                "logging"
+                "logging",
+                "file"
               ],
-              "description": "The type of exporter"
+              "description": "The type of exporter. file writes telemetry to a file on disk, such as an OTLP JSON file exporter or a log file, and takes that path as its endpoint."
             },
             "enabled": {
               "type": "boolean",
@@ -351,7 +352,7 @@
             },
             "droppedAttributesCount": {
               "type": "integer",
-              "description": "Non-negative integer count of scope attributes discarded because of attribute limits; set to 0 when modelling a scope definition rather than observed runtime data."
+              "description": "Non-negative integer count of scope attributes discarded because of attribute limits. Set it only for an observed runtime scope; leave it out when modelling a scope definition."
             },
             "attributes": {
               "type": "object",
@@ -359,7 +360,6 @@
               "additionalProperties": true
             }
           },
-          "required": ["droppedAttributesCount"],
           "additionalProperties": false
         }
       },
@@ -721,7 +721,7 @@
             },
             "droppedAttributesCount": {
               "type": "integer",
-              "description": "Non-negative integer count of resource attributes discarded because of attribute limits or invalid values; set it to 0 when all attributes were retained."
+              "description": "Non-negative integer count of resource attributes discarded because of attribute limits or invalid values. Set it only for an observed runtime resource; leave it out when modelling the resource definition."
             },
             "serviceName": {
               "type": "string",
@@ -741,7 +741,6 @@
               "additionalProperties": true
             }
           },
-          "required": ["droppedAttributesCount"],
           "additionalProperties": false
         }
       },

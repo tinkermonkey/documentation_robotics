@@ -1,0 +1,61 @@
+{
+  "backend": "context-studio",
+  "record": "cs-c04e6a72-fa10-4e3b-ac80-a33142584bb0",
+  "select": {
+    "proposal_id": "c04e6a72-fa10-4e3b-ac80-a33142584bb0",
+    "title": "Composition gaps from two dogfood models: a sub-view composes its buttons, a security model aggregates its countermeasures, system software composes system software, a navigation graph aggregates its context variables (DR #1548, #1549)"
+  },
+  "applied_at": "2026-12-03T21:15:44.107Z",
+  "counts": {
+    "rename": 0,
+    "create": 4,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.subview.composes.ux.actioncomponent",
+      "to": "ux.subview.composes.ux.actioncomponent",
+      "p": 0.8,
+      "claims": [],
+      "note": "Context Studio proposal c04e6a72-fa10-4e3b-ac80-a33142584bb0 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/ux/subview.composes.actioncomponent.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "security.securitymodel.aggregates.security.countermeasure",
+      "to": "security.securitymodel.aggregates.security.countermeasure",
+      "p": 0.75,
+      "claims": [],
+      "note": "Context Studio proposal c04e6a72-fa10-4e3b-ac80-a33142584bb0 seq 2 (create)",
+      "file_written": "spec/schemas/relationships/security/securitymodel.aggregates.countermeasure.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.systemsoftware.composes.technology.systemsoftware",
+      "to": "technology.systemsoftware.composes.technology.systemsoftware",
+      "p": 0.7,
+      "claims": [],
+      "note": "Context Studio proposal c04e6a72-fa10-4e3b-ac80-a33142584bb0 seq 3 (create)",
+      "file_written": "spec/schemas/relationships/technology/systemsoftware.composes.systemsoftware.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "navigation.navigationgraph.aggregates.navigation.contextvariable",
+      "to": "navigation.navigationgraph.aggregates.navigation.contextvariable",
+      "p": 0.7,
+      "claims": [],
+      "note": "Context Studio proposal c04e6a72-fa10-4e3b-ac80-a33142584bb0 seq 4 (create)",
+      "file_written": "spec/schemas/relationships/navigation/navigationgraph.aggregates.contextvariable.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

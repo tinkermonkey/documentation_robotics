@@ -30,7 +30,7 @@
         },
         "droppedAttributesCount": {
           "type": "integer",
-          "description": "Non-negative integer count of scope attributes discarded because of attribute limits; set to 0 when modelling a scope definition rather than observed runtime data."
+          "description": "Non-negative integer count of scope attributes discarded because of attribute limits. Set it only for an observed runtime scope; leave it out when modelling a scope definition."
         },
         "attributes": {
           "type": "object",
@@ -38,7 +38,6 @@
           "additionalProperties": true
         }
       },
-      "required": ["droppedAttributesCount"],
       "additionalProperties": false
     }
   },

@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Applicationcollaboration aggregates Database",
+  "description": "The collaboration, such as a software system, counts the database among the parts it owns. A database no collaboration aggregates is owned by someone else, such as a store another project maintains that this system only reads.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "application.applicationcollaboration.aggregates.data-store.database"
+    },
+    "source_spec_node_id": {
+      "const": "application.applicationcollaboration"
+    },
+    "source_layer": {
+      "const": "application"
+    },
+    "destination_spec_node_id": {
+      "const": "data-store.database"
+    },
+    "destination_layer": {
+      "const": "data-store"
+    },
+    "predicate": {
+      "const": "aggregates"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "A database, file store or cache that the system creates, migrates or seeds itself, as opposed to one it only connects to with a connection string."
+  ]
+}

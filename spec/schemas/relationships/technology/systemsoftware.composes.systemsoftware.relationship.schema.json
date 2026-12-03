@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Systemsoftware composes Systemsoftware",
+  "description": "The platform software includes the other piece as a part that ships with it and is not installed on its own, such as Core MIDI or Core ML as parts of macOS, or the V8 engine inside a Node.js runtime. Use depends-on instead when the other software is a separate product that must be installed beside it.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "technology.systemsoftware.composes.technology.systemsoftware"
+    },
+    "source_spec_node_id": {
+      "const": "technology.systemsoftware"
+    },
+    "source_layer": {
+      "const": "technology"
+    },
+    "destination_spec_node_id": {
+      "const": "technology.systemsoftware"
+    },
+    "destination_layer": {
+      "const": "technology"
+    },
+    "predicate": {
+      "const": "composes"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "A platform whose documentation lists frameworks, engines or services that are part of it and cannot be installed separately, such as Apple's system frameworks inside macOS."
+  ]
+}

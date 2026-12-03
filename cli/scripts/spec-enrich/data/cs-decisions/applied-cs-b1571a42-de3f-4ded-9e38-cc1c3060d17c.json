@@ -1,0 +1,31 @@
+{
+  "backend": "context-studio",
+  "record": "cs-b1571a42-de3f-4ded-9e38-cc1c3060d17c",
+  "select": {
+    "proposal_id": "b1571a42-de3f-4ded-9e38-cc1c3060d17c",
+    "title": "One test context can serve several coverage models: testcoveragemodel aggregates contextvariation (DR #1549)"
+  },
+  "applied_at": "2026-12-03T21:15:43.391Z",
+  "counts": {
+    "rename": 0,
+    "create": 1,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "testing.testcoveragemodel.aggregates.testing.contextvariation",
+      "to": "testing.testcoveragemodel.aggregates.testing.contextvariation",
+      "p": 0.7,
+      "claims": [],
+      "note": "Context Studio proposal b1571a42-de3f-4ded-9e38-cc1c3060d17c seq 1 (create)",
+      "file_written": "spec/schemas/relationships/testing/testcoveragemodel.aggregates.contextvariation.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

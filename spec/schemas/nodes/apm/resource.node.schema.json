@@ -26,7 +26,7 @@
         },
         "droppedAttributesCount": {
           "type": "integer",
-          "description": "Non-negative integer count of resource attributes discarded because of attribute limits or invalid values; set it to 0 when all attributes were retained."
+          "description": "Non-negative integer count of resource attributes discarded because of attribute limits or invalid values. Set it only for an observed runtime resource; leave it out when modelling the resource definition."
         },
         "serviceName": {
           "type": "string",
@@ -46,7 +46,6 @@
           "additionalProperties": true
         }
       },
-      "required": ["droppedAttributesCount"],
       "additionalProperties": false
     }
   },

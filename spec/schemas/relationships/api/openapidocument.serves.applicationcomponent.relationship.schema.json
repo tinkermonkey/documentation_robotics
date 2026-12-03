@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Openapidocument serves Applicationcomponent",
-  "description": "The component consumes the API the document describes, such as a generated client.",
+  "description": "The component consumes the API the document describes, such as a generated client. When the document realizes a service of an external component, this is an outgoing call to that system; when the system owns the service, it is a call between the system's own parts.",
   "allOf": [
     {
       "$ref": "../../base/spec-node-relationship.schema.json"
