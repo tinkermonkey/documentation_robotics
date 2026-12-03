@@ -1,0 +1,20 @@
+id: changeset-1796330103467-8mcdxfic3
+name: c4-mapping-round-trip
+description: |-
+  Records the C4 mapping round trip through Context Studio (#1400, #1551): the exchange service now has a script that checks Context Studio and the mapping file by content and lands a decided proposal as a minimal diff.
+
+  **In scope:** `application.applicationservice.mapping-context-studio-exchange`.
+
+  **Done when:** the element names the script beside the translation.
+created: 2026-12-03T20:35:03.524Z
+modified: 2026-12-03T20:35:30.188Z
+status: committed
+baseSnapshot: v2:sha256:f38797a8eb59be3d25b1e9740fe94ef1e78b27cdfc3964693f372c0f4ee923ff
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 0
+  modifications: 1
+  deletions: 0
+lastSequence: 0
