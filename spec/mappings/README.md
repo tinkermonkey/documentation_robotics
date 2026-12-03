@@ -64,7 +64,9 @@ Every rule has an `id`, stable and unique in the mapping, so a Context Studio pr
 | `relationships` | Which predicates become target relationships, `keep` (as the model has it) or `flip` (the model reads provider to consumer, the target the other way), with a `label` and the target `relation`.                                                                                              |
 | `derived`       | A relationship the model holds only as a two-link path through a node that is not a target element (`via`): each element at the far end of the `from` leg gets one to each at the far end of the `to` leg.                                                                                    |
 
-The engine that applies them (a pure function, mapping and graph in, target graph out) is the CLI's; this directory defines what it reads.
+The engine that applies them is the CLI's (`cli/src/mapping/`): a pure function, `applyMapping(mapping, graph)`, from a mapping and a typed graph to the mapped graph, the same to the byte for the same graph in any order. It reports how often each rule fired, what each element was made from and what no rule placed. Nothing is dropped silently, and what the rules leave open is listed for an agent or a person to decide.
+
+A mapping can run either way round. `source.vocabulary: "dr-spec"` reads a DR model (C4 is one); any other identifier names a taxonomy whose individuals are read onto `target.vocabulary: "dr-spec"`, where each kind is a node type (`business.businessprocess`) and each relation a predicate. The engine has a helper for each end: `graphFromDrModel` (the model with the active changeset projected), `graphFromBundle` (a Context Studio bundle) and `toDrOperations` (elements and relationships shaped for `model_add` and `relationship_add`, for an agent to stage). The viewer reads the C4 graph from `GET /api/projects/{project}/checkouts/{checkout}/mappings/c4`.
 
 ### Curation
 

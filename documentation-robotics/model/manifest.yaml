@@ -52,9 +52,9 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1768
+      applicationfunction: 1772
       applicationinterface: 4
-      applicationservice: 118
+      applicationservice: 119
       dataobject: 13
       message: 1
   technology:
@@ -74,7 +74,7 @@ layers:
     path: documentation-robotics/model/07_api/
     enabled: true
     elements:
-      operation: 30
+      operation: 31
   data-model:
     order: 8
     name: Data model
@@ -327,6 +327,9 @@ changeset_history:
     action: committed
   - name: model-write-tools-refuse-and-merge
     committed_at: 2026-12-03T15:29:06.780Z
+    action: committed
+  - name: spec-mapping-engine
+    committed_at: 2026-12-03T15:47:36.945Z
     action: committed
   - name: server-finds-its-checkout
     committed_at: 2026-12-03T15:48:46.198Z

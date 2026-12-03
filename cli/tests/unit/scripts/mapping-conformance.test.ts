@@ -184,3 +184,42 @@ describe("the conformance check", () => {
     expect(problems.every((p) => p.includes("ux.view"))).toBe(true);
   });
 });
+
+describe("a mapping the other way round (a taxonomy onto the spec)", () => {
+  const ajv = new Ajv({ strict: false });
+  const validate = ajv.compile(readJson("schemas", "base", "spec-mapping.schema.json"));
+  const reverse = (): any => ({
+    format: "dr-spec-mapping",
+    version: 1,
+    id: "value-stream",
+    title: "Value stream onto DR",
+    source: { vocabulary: "value-stream" },
+    target: {
+      vocabulary: "dr-spec",
+      kinds: [{ id: "business.businessprocess", title: "Business process" }],
+      relations: [{ id: "realizes", title: "realizes" }],
+    },
+    rules: {
+      elements: [{ id: "element.stage", type: "vs.stage", kind: "business.businessprocess" }],
+      relationships: [{ id: "relationship.delivers", predicate: "vs.delivers", direction: "keep", relation: "realizes" }],
+    },
+  });
+
+  it("is a valid mapping whose source rules name the taxonomy, not the spec", () => {
+    expect(validate(reverse())).toBe(true);
+    expect(checkMappingConformance(reverse() as MappingLike, catalog)).toEqual([]);
+  });
+
+  it("checks the target's kinds and relations against the spec instead", () => {
+    const bad = reverse();
+    bad.target.kinds[0].id = "business.nothing";
+    bad.rules.elements[0].kind = "business.nothing";
+    bad.target.relations[0].id = "not-a-predicate";
+    bad.rules.relationships[0].relation = "not-a-predicate";
+    const problems = checkMappingConformance(bad as MappingLike, catalog);
+    expect(problems).toEqual([
+      expect.stringContaining("the spec has no node type business.nothing"),
+      expect.stringContaining("the spec has no predicate not-a-predicate"),
+    ]);
+  });
+});

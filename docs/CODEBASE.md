@@ -175,6 +175,8 @@ All exporters validate layer support before exporting. Attempting to export unsu
 
 A spec mapping reads a DR model in another vocabulary (C4 first). Format, files and the conformance check: `spec/mappings/README.md`. Key files: `spec/schemas/base/spec-mapping.schema.json`, `spec/mappings/c4/c4.mapping.json`, `spec/scripts/lib/mapping-conformance.ts` (run by `npm run build:spec`), compiled to `spec/dist/mappings/` and bundled to `cli/src/schemas/bundled/mappings/`.
 
+The engine is `cli/src/mapping/`: `applyMapping(mapping, graph)` (`engine.ts`), the graph builders (`sources.ts`: `graphFromDrModel`, `graphFromDrPayload`, `graphFromBundle`), `toDrOperations` (`targets.ts`) and `loadMapping` (`load.ts`). It is a pure function, the same to the byte for the same graph in any order, and lists what no rule placed. The viewer API serves a model read through a mapping at `GET /api/projects/{project}/checkouts/{checkout}/mappings/{id}`. Tests: `cli/tests/unit/mapping/` (the viewer's C4 reference cases, ported, and a taxonomy-to-DR case) and `cli/tests/performance/mapping-engine.test.ts`.
+
 ## Schema and Validation
 
 Key files: `cli/src/commands/schema.ts`, `cli/src/commands/conformance.ts`

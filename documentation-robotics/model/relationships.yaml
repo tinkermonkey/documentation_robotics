@@ -81302,6 +81302,49 @@
   layer: data-model
   targetLayer: motivation
   category: structural
+- source: application.applicationservice.spec-mapping-engine
+  target: product.feature.spec-mappings
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: api.operation.get-model-through-a-mapping
+  target: product.feature.spec-mappings
+  predicate: exposes
+  layer: api
+  targetLayer: product
+  category: structural
+- source: api.operation.get-model-through-a-mapping
+  target: application.applicationservice.spec-mapping-engine
+  predicate: references
+  layer: api
+  targetLayer: application
+  category: structural
+- source: application.applicationservice.spec-mapping-engine
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.graph-from-dr-model
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.graph-from-bundle
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.to-dr-operations
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-mapping
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
 - source: application.applicationfunction.collect-server
   target: application.applicationfunction.read-checkout-code
   predicate: depends-on

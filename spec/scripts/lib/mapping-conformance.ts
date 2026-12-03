@@ -79,7 +79,9 @@ interface Leg {
 
 export interface MappingLike {
   id: string;
+  source: { vocabulary: string };
   target: {
+    vocabulary: string;
     kinds: { id: string }[];
     relations: { id: string }[];
     shapes?: string[];
@@ -123,12 +125,25 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
   const relations = new Set(mapping.target.relations.map((r) => r.id));
   const shapes = new Set(mapping.target.shapes ?? []);
 
+  // A rule names the spec only on the reading side of a dr-spec mapping. The other way round, the rules
+  // name a taxonomy's terms (not checked here) and the target's kinds and relations are spec ids.
+  const readsSpec = mapping.source.vocabulary === 'dr-spec';
   const checkType = (rule: string, type: string) => {
-    if (!catalog.types.has(type)) at(rule, `the spec has no node type ${type}`);
+    if (readsSpec && !catalog.types.has(type)) at(rule, `the spec has no node type ${type}`);
   };
   const checkPredicate = (rule: string, predicate: string) => {
-    if (!catalog.predicates.has(predicate)) at(rule, `the spec has no predicate ${predicate}`);
+    if (readsSpec && !catalog.predicates.has(predicate)) at(rule, `the spec has no predicate ${predicate}`);
   };
+  if (mapping.target.vocabulary === 'dr-spec') {
+    for (const kind of mapping.target.kinds) {
+      if (!catalog.types.has(kind.id)) at(`target.kinds.${kind.id}`, `the spec has no node type ${kind.id}`);
+    }
+    for (const relation of mapping.target.relations) {
+      if (!catalog.predicates.has(relation.id)) {
+        at(`target.relations.${relation.id}`, `the spec has no predicate ${relation.id}`);
+      }
+    }
+  }
   const checkKind = (rule: string, kind: string | undefined) => {
     if (kind !== undefined && !kinds.has(kind)) at(rule, `target kind ${kind} is not declared in target.kinds`);
   };
@@ -151,8 +166,8 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
     if (rule.shape !== undefined && !shapes.has(rule.shape)) {
       at(rule.id, `shape ${rule.shape} is not declared in target.shapes`);
     }
-    const attributes = catalog.types.get(rule.type);
-    if (!attributes) continue; // the missing type is already reported
+    const attributes = readsSpec ? catalog.types.get(rule.type) : undefined;
+    if (!attributes) continue; // a missing type is already reported; a taxonomy class has no spec attributes
     if (rule.technology_from !== undefined && !attributes.has(rule.technology_from)) {
       at(rule.id, `${rule.type} has no attribute ${rule.technology_from} to take the technology line from`);
     }
@@ -178,7 +193,7 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
 
   for (const rule of mapping.rules.containment ?? []) {
     const triple = `${rule.source_type}|${rule.predicate}|${rule.target_type}`;
-    if (!catalog.relationships.has(triple)) {
+    if (readsSpec && !catalog.relationships.has(triple)) {
       at(rule.id, `the spec has no relationship ${rule.source_type} ${rule.predicate} ${rule.target_type}`);
     }
     checkKind(rule.id, rule.parent_kind);

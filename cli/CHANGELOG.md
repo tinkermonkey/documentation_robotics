@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   add (an element the changeset itself adds is re-staged under the new id). The id must keep the element's layer and type.
   Other elements' attributes that mention the old id are listed in the result, not rewritten. A name change that leaves the
   id behind now warns, with the `newId` that would match.
+- **Spec mapping engine (#1399):** `applyMapping(mapping, graph)` in `src/mapping/` reads a typed graph through a spec
+  mapping and returns the mapped graph, deterministic to the byte, with what each element was made from, how often each
+  rule fired and what no rule placed. Helpers build the graph from a DR model (with the active changeset projected) or a
+  Context Studio bundle, and turn a mapping onto the spec into `model_add` / `relationship_add` shaped operations.
+  A mapping can run either way round. The viewer API serves the model read through a mapping at
+  `GET /api/projects/{project}/checkouts/{checkout}/mappings/{id}` (C4 is `c4`).
 
 ### Changed
 
@@ -371,7 +377,7 @@ Read before upgrading:
   per-layer completeness checks), `dr_codebase_memory`, the architect, advisor and extractor agents, the
   deprecated `/dr-map`, `/dr-sync` and `/dr-verify`, the `codebase_extract`, `changeset_verify` and
   `codebase_verify` descriptions, `project_status`'s as-built and unreferenced-file steps, `dr analyzer
-  classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
+classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
   reports: read the code for what none shows). The copies `dr upgrade` installs refresh on the next upgrade.
 
 - **The central process logs what a farm listing cost (#1436):** each farm scan logs one line (failed scans too) with its time, how
@@ -390,7 +396,7 @@ Read before upgrading:
   `candidateDeletes`. The agent accepts them in bulk as its own decision with `acceptLinks` (by `edge`,
   `predicate`, `files`, `source`, `target`, `minConfidence`, `keys` or `all`) and `acceptDeletes` (by
   `evidence`, `files`, `ids` or `all`); what it accepts is staged with origin `{by: agent, suggestedBy:
-  edge:CALLS}` (or `candidate-delete:file-deleted`). `reject` works on a suggested link as before, and
+edge:CALLS}` (or `candidate-delete:file-deleted`). `reject` works on a suggested link as before, and
   `changeset_verify` lists a planned link or deletion extraction suggested and nobody decided under
   `suggestedToCheck`, not as missing or not done.
 
