@@ -5,7 +5,7 @@ The protocol for track C of
 model reviewed with the question bank (`questions.json`, explained in
 [REVIEW_QUESTION_BANK.md](../../../docs/analyzers/REVIEW_QUESTION_BANK.md)), then reviewed openly,
 then judged by the maintainer. Any MCP-capable coding agent can follow it: everything it needs is
-the dr MCP server, the codebase-memory MCP server, the source, and the files named here.
+the dr MCP server (its `codebase_query` tool is the only way to the code graph), the source, and the files named here.
 
 `<model>` below is the short name used with `--models` (for example `heimdall`). The files under
 `data/<model>/` name the repository's elements and files and stay local (`data/.gitignore`).
@@ -45,7 +45,9 @@ can see it.
    2. Check that it applies. `witnesses.md` says "Applies", "Does not apply", or "Applies if the
       code shows it: …". For the last, check the code. If the question does not apply, log
       `not-applicable` and move on.
-   3. Run the code witnesses: the CBM query, compared with the model.
+   3. Run the code witnesses: the graph query (`codebase_query`: `view: "schema"` to see what the graph
+      holds, `cypher` for routes, ADRs and imports, `view: "clusters"` and `"components"` for architecture),
+      compared with the model. Page through a long answer with `page.nextOffset`.
    4. For every fired witness item, every code-witness difference, every ledger row assigned to the
       question and every P0 card in its group, find the evidence and decide.
       - Stage what is missing: `model_add` for elements and `relationship_add` for relationships,

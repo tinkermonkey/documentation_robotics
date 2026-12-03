@@ -22,6 +22,7 @@
  * Codebase tools: codebase_index (starts a background index and returns at once; poll with
  * status: true), codebase_verify (the code against the model's api, data-store, technology and testing layers). Neither writes the model.
  * codebase_extract reads the code into cards with evidence and suggestions; the agent decides, and what it decides is staged in an as-built changeset (never the base).
+ * codebase_query asks the code graph (a read-only graph query, the graph's schema, the analyzer's components and clusters) through DR: the agent never reaches the analyzer's own server.
  * tier1_status says whether Tier 1 is on for the checkout, and its spend; probe: true tests it.
  * Annotation tools: annotation_list, annotation_get, annotation_create,
  * annotation_update, annotation_delete, annotation_reply (via AnnotationStore),
@@ -78,7 +79,7 @@ import {
 import { changesetDiscardTool, changesetUnstageTool, changesetUpdateTool } from "./tools/index.js";
 import { changesetAdoptSourceReferencesTool, changesetVerifyTool } from "./tools/index.js";
 import { projectInitTool, projectUpgradeTool } from "./tools/index.js";
-import { codebaseIndexTool, codebaseVerifyTool } from "./tools/index.js";
+import { codebaseIndexTool, codebaseQueryTool, codebaseVerifyTool } from "./tools/index.js";
 import { changesetCommitTool, changesetCommitPreviewTool } from "./tools/index.js";
 import { reviewOpenTool } from "./tools/index.js";
 import { projectStatusTool } from "./tools/index.js";
@@ -147,6 +148,7 @@ const MODEL_TOOLS: McpToolDefinition[] = [
   gapAcceptTool,
   gapReopenTool,
   tier1StatusTool,
+  codebaseQueryTool,
 ];
 
 /** Names of every tool the registry registers. */

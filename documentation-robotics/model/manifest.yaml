@@ -355,6 +355,9 @@ changeset_history:
   - name: content-only-changes-and-store-candidates
     committed_at: 2026-12-03T17:31:39.414Z
     action: committed
+  - name: codebase-query-through-dr
+    committed_at: 2026-12-03T17:36:06.729Z
+    action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd
   changeset_id: changeset-1796158788648-wz6fqgi0c

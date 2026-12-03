@@ -1,0 +1,420 @@
+- type: add
+  elementId: product.feature.code-graph-query
+  layerName: product
+  after:
+    id: b719f321-8583-4866-be5b-ede159c93839
+    path: product.feature.code-graph-query
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Code graph query
+    description: "MCP: codebase_query. The agent asks the code graph only through the dr MCP server, never the analyzer's own server (the analyzer behind it is meant to be replaceable). cypher: a read-only graph query (routes, ADRs, file-to-file imports, callers, counts); view: schema lists the labels and edge types with counts; view: components and view: clusters give the analyzer's component candidates and call-graph communities. Rows are paged with the true total and the next offset; what the graph shows is evidence to check against the code (#1343)."
+    attributes:
+      priority: high
+      status: delivered
+      documentation: codebase_query needs a fresh index like codebase_verify and says to call codebase_index when it has none. The dr server instructions, the dr_codebase_memory skill and the assess-eval runbook point agents to it.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/codebase-query.ts
+          symbol: codebaseQueryTool
+    metadata:
+      created_at: 2026-12-03T17:32:01.103Z
+      updated_at: 2026-12-03T17:32:01.103Z
+      version: 1
+  timestamp: 2026-12-03T17:32:01.114Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationservice.create-codebase-query-handler
+  layerName: application
+  after:
+    id: 94f0d965-3bde-4c14-8a80-b44c86ed067e
+    path: application.applicationservice.create-codebase-query-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: createCodebaseQueryHandler
+    attributes:
+      serviceType: synchronous
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-query.ts
+          symbol: createCodebaseQueryHandler
+    metadata:
+      created_at: 2026-12-03T17:32:01.104Z
+      updated_at: 2026-12-03T17:32:01.104Z
+      version: 1
+  timestamp: 2026-12-03T17:32:01.114Z
+  sequenceNumber: 1
+- type: add
+  elementId: data-model.objectschema.codebase-query-args
+  layerName: data-model
+  after:
+    id: a69b6702-fe66-4e33-8acd-66126d1758d0
+    path: data-model.objectschema.codebase-query-args
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: CodebaseQueryArgs
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-query.ts
+          symbol: CodebaseQueryArgs
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 2
+- type: add
+  elementId: testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total
+  layerName: testing
+  after:
+    id: cb364c11-65e6-42f6-9613-484597b9d923
+    path: testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_query > runs a cypher query and returns every row of a short result with its true total
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: codebase_query > runs a cypher query and returns every row of a short result with its true total
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 3
+- type: add
+  elementId: testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list
+  layerName: testing
+  after:
+    id: 4b589bd4-7eb3-4fb4-a0d3-e210f2ba54c0
+    path: testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_query > pages a long result: true total, next offset, and the pages together are the whole list"
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: "codebase_query > pages a long result: true total, next offset, and the pages together are the whole list"
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 4
+- type: add
+  elementId: testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly
+  layerName: testing
+  after:
+    id: 25121e5c-fa7c-46d2-9cd2-172a3a8c18d3
+    path: testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_query > view: schema lists labels and edge types with counts, labels read plainly"
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: "codebase_query > view: schema lists labels and edge types with counts, labels read plainly"
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 5
+- type: add
+  elementId: testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone
+  layerName: testing
+  after:
+    id: 5ba39957-7e51-406b-8134-d0aa2352e1b1
+    path: testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_query > view: components pages the analyzer's component candidates and asks the aspect alone"
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: "codebase_query > view: components pages the analyzer's component candidates and asks the aspect alone"
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 6
+- type: add
+  elementId: testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects
+  layerName: testing
+  after:
+    id: 39e91fbe-a833-4505-9d44-daa33e66404f
+    path: testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "codebase_query > view: clusters returns the communities as objects"
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: "codebase_query > view: clusters returns the communities as objects"
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 7
+- type: add
+  elementId: testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view
+  layerName: testing
+  after:
+    id: 634be9f1-63b8-4f80-a7ef-aa1d23dae04d
+    path: testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_query > refuses both or neither of cypher and view
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: codebase_query > refuses both or neither of cypher and view
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 8
+- type: add
+  elementId: testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query
+  layerName: testing
+  after:
+    id: 2ebdb6af-fe6a-4e0c-a5d1-249de65e8553
+    path: testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_query > says to index when there is no index, and doesn't query
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: codebase_query > says to index when there is no index, and doesn't query
+    metadata:
+      created_at: 2026-12-03T17:32:09.931Z
+      updated_at: 2026-12-03T17:32:09.931Z
+      version: 1
+  timestamp: 2026-12-03T17:32:09.945Z
+  sequenceNumber: 9
+- type: relationship-add
+  elementId: application.applicationservice.create-codebase-query-handler::realizes::product.feature.code-graph-query
+  layerName: application
+  after:
+    source: application.applicationservice.create-codebase-query-handler
+    target: product.feature.code-graph-query
+    predicate: realizes
+    layer: application
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: application.applicationservice.create-codebase-query-handler::accesses::data-model.objectschema.codebase-tool-deps
+  layerName: application
+  after:
+    source: application.applicationservice.create-codebase-query-handler
+    target: data-model.objectschema.codebase-tool-deps
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: application.applicationinterface.central-server-mcp-endpoint::assigned-to::application.applicationservice.create-codebase-query-handler
+  layerName: application
+  after:
+    source: application.applicationinterface.central-server-mcp-endpoint
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: product.feature.code-graph-query::realizes::product.softwarecapability.model-extraction
+  layerName: product
+  after:
+    source: product.feature.code-graph-query
+    target: product.softwarecapability.model-extraction
+    predicate: realizes
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 13
+- type: relationship-add
+  elementId: product.feature.code-graph-query::serves::product.persona.project-maintainer
+  layerName: product
+  after:
+    source: product.feature.code-graph-query
+    target: product.persona.project-maintainer
+    predicate: serves
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 14
+- type: relationship-add
+  elementId: product.feature.code-graph-query::depends-on::product.feature.code-indexing
+  layerName: product
+  after:
+    source: product.feature.code-graph-query
+    target: product.feature.code-indexing
+    predicate: depends-on
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 15
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-of-a-short-result-with-its-true-total
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 16
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 17
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-view-schema-lists-labels-and-edge-types-with-counts-labels-read-plainly
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 18
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-view-components-pages-the-analyzers-component-candidates-and-asks-the-aspect-alone
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 19
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-view-clusters-returns-the-communities-as-objects
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 20
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-refuses-both-or-neither-of-cypher-and-view
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 21
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:32:17.621Z
+  sequenceNumber: 22
+- type: add
+  elementId: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view
+  layerName: testing
+  after:
+    id: 0b7a1f11-91b2-4f93-b356-d1aa1c794ef7
+    path: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: codebase_query > says what failed, and what to ask instead, when the analyzer can't answer a view
+    attributes:
+      status: implemented
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/codebase-query.test.ts
+          symbol: codebase_query > says what failed, and what to ask instead, when the analyzer can't answer a view
+    metadata:
+      created_at: 2026-12-03T17:34:24.470Z
+      updated_at: 2026-12-03T17:34:24.470Z
+      version: 1
+  timestamp: 2026-12-03T17:34:24.485Z
+  sequenceNumber: 23
+- type: relationship-add
+  elementId: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view::tests::application.applicationservice.create-codebase-query-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-when-the-analyzer-cant-answer-a-view
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T17:34:29.906Z
+  sequenceNumber: 24
