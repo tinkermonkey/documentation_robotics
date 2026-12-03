@@ -1,0 +1,1269 @@
+{
+  "format": "context-studio-bundle",
+  "version": 2,
+  "source": "dr_spec",
+  "predicates": [
+    {
+      "identifier": "accesses"
+    },
+    {
+      "identifier": "aggregates"
+    },
+    {
+      "identifier": "applies"
+    },
+    {
+      "identifier": "archives-to"
+    },
+    {
+      "identifier": "assigned-to"
+    },
+    {
+      "identifier": "associated-with"
+    },
+    {
+      "identifier": "authenticates"
+    },
+    {
+      "identifier": "authorizes"
+    },
+    {
+      "identifier": "binds-to"
+    },
+    {
+      "identifier": "cascades-to"
+    },
+    {
+      "identifier": "composes"
+    },
+    {
+      "identifier": "connects"
+    },
+    {
+      "identifier": "constrained-by"
+    },
+    {
+      "identifier": "constrains"
+    },
+    {
+      "identifier": "covers"
+    },
+    {
+      "identifier": "delivers"
+    },
+    {
+      "identifier": "depends-on"
+    },
+    {
+      "identifier": "derives-from"
+    },
+    {
+      "identifier": "evaluates"
+    },
+    {
+      "identifier": "exposes"
+    },
+    {
+      "identifier": "extends"
+    },
+    {
+      "identifier": "federates"
+    },
+    {
+      "identifier": "flows-to"
+    },
+    {
+      "identifier": "generates"
+    },
+    {
+      "identifier": "governed-by"
+    },
+    {
+      "identifier": "governs"
+    },
+    {
+      "identifier": "influence"
+    },
+    {
+      "identifier": "lazy-loads"
+    },
+    {
+      "identifier": "manages"
+    },
+    {
+      "identifier": "mandates"
+    },
+    {
+      "identifier": "maps-to"
+    },
+    {
+      "identifier": "measures"
+    },
+    {
+      "identifier": "measures-outcome"
+    },
+    {
+      "identifier": "migrates"
+    },
+    {
+      "identifier": "mitigates"
+    },
+    {
+      "identifier": "monitors"
+    },
+    {
+      "identifier": "navigates-to"
+    },
+    {
+      "identifier": "owns"
+    },
+    {
+      "identifier": "precedes"
+    },
+    {
+      "identifier": "protects"
+    },
+    {
+      "identifier": "provides"
+    },
+    {
+      "identifier": "realizes"
+    },
+    {
+      "identifier": "references"
+    },
+    {
+      "identifier": "references-table"
+    },
+    {
+      "identifier": "replicates"
+    },
+    {
+      "identifier": "requires"
+    },
+    {
+      "identifier": "satisfies"
+    },
+    {
+      "identifier": "scheduled-for"
+    },
+    {
+      "identifier": "serves"
+    },
+    {
+      "identifier": "specializes"
+    },
+    {
+      "identifier": "supports"
+    },
+    {
+      "identifier": "targets"
+    },
+    {
+      "identifier": "tests"
+    },
+    {
+      "identifier": "traces"
+    },
+    {
+      "identifier": "triggers"
+    },
+    {
+      "identifier": "uses"
+    },
+    {
+      "identifier": "validates"
+    }
+  ],
+  "classes": [
+    {
+      "identifier": "application_applicationcomponent",
+      "scheme": "application",
+      "title": "ApplicationComponent",
+      "description": "An active structural application element that encapsulates a cohesive set of app",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationcomponent"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text narrative describing the compo"
+        },
+        {
+          "identifier": "type",
+          "title": "type",
+          "datatype": "string",
+          "description": "Classification of the application compon",
+          "required": true,
+          "allowed_values": [
+            "generic",
+            "external",
+            "internal",
+            "service-component",
+            "runnable-unit"
+          ]
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        }
+      ]
+    },
+    {
+      "identifier": "application_applicationfunction",
+      "scheme": "application",
+      "title": "ApplicationFunction",
+      "description": "A unit of automated behavior performed by a single application component, groupe",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationfunction"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text description of what the functi"
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        }
+      ]
+    },
+    {
+      "identifier": "application_applicationprocess",
+      "scheme": "application",
+      "title": "ApplicationProcess",
+      "description": "An internal behaviour element of an application component consisting of a fixed,",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationprocess"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text description of the process: it"
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        }
+      ]
+    },
+    {
+      "identifier": "application_applicationservice",
+      "scheme": "application",
+      "title": "ApplicationService",
+      "description": "An externally visible unit of application behavior that a component, function, p",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationservice"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text description of what the servic"
+        },
+        {
+          "identifier": "service_type",
+          "title": "serviceType",
+          "datatype": "string",
+          "description": "Classification of how the service expose",
+          "required": true,
+          "allowed_values": [
+            "synchronous",
+            "asynchronous",
+            "event-driven",
+            "batch"
+          ]
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        }
+      ]
+    },
+    {
+      "identifier": "business_businessactor",
+      "scheme": "business",
+      "title": "BusinessActor",
+      "description": "An active structure element denoting a specific, nameable organizational entity ",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "business.businessactor"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text description of the organizatio"
+        }
+      ]
+    },
+    {
+      "identifier": "business_businessrole",
+      "scheme": "business",
+      "title": "BusinessRole",
+      "description": "An active structure element naming a responsibility position in the organization",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "business.businessrole"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text description of the role's resp"
+        }
+      ]
+    },
+    {
+      "identifier": "data_store_collection",
+      "scheme": "data_store",
+      "title": "Collection",
+      "description": "A named, persistent container that directly stores base records, documents, key-",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "data-store.collection"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "collection_type",
+          "title": "collectionType",
+          "datatype": "string",
+          "description": "The paradigm-specific type of this colle",
+          "allowed_values": [
+            "TABLE",
+            "COLLECTION",
+            "COLUMN_FAMILY",
+            "BUCKET",
+            "HASH",
+            "SORTED_SET",
+            "STREAM",
+            "VECTOR_COLLECTION",
+            "MEASUREMENT",
+            "HYPERTABLE",
+            "NODE_LABEL",
+            "EDGE_TYPE",
+            "SEARCH_INDEX"
+          ]
+        },
+        {
+          "identifier": "partition_key",
+          "title": "partitionKey",
+          "datatype": "string",
+          "description": "Primary partition key field name(s). Use"
+        },
+        {
+          "identifier": "clustering_keys",
+          "title": "clusteringKeys",
+          "datatype": "string",
+          "description": "Clustering or sort key field name(s) tha"
+        },
+        {
+          "identifier": "ttl_default",
+          "title": "ttlDefault",
+          "datatype": "integer",
+          "description": "Default time-to-live in seconds for entr"
+        },
+        {
+          "identifier": "validation_schema",
+          "title": "validationSchema",
+          "datatype": "string",
+          "description": "Reference to a schema definition that va"
+        },
+        {
+          "identifier": "x_source_reference",
+          "title": "x-source-reference",
+          "datatype": "string",
+          "description": "Source code reference using OpenAPI x- e"
+        }
+      ]
+    },
+    {
+      "identifier": "data_store_database",
+      "scheme": "data_store",
+      "title": "Database",
+      "description": "A named, independently addressable data store deployment, typically a database o",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "data-store.database"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "engine",
+          "title": "engine",
+          "datatype": "string",
+          "description": "Database engine name (e.g., 'PostgreSQL'",
+          "required": true
+        },
+        {
+          "identifier": "paradigm",
+          "title": "paradigm",
+          "datatype": "string",
+          "description": "Primary data model paradigm. RELATIONAL:",
+          "required": true,
+          "allowed_values": [
+            "RELATIONAL",
+            "DOCUMENT",
+            "KEY_VALUE",
+            "WIDE_COLUMN",
+            "VECTOR",
+            "TIME_SERIES",
+            "GRAPH",
+            "SEARCH_ENGINE",
+            "MULTI_MODEL",
+            "FILE_STORE"
+          ]
+        },
+        {
+          "identifier": "version",
+          "title": "version",
+          "datatype": "string",
+          "description": "Release version of the database engine i"
+        },
+        {
+          "identifier": "charset",
+          "title": "charset",
+          "datatype": "string",
+          "description": "Default character encoding for text stor"
+        },
+        {
+          "identifier": "collation",
+          "title": "collation",
+          "datatype": "string",
+          "description": "Default collation governing string compa"
+        },
+        {
+          "identifier": "deployment_model",
+          "title": "deploymentModel",
+          "datatype": "string",
+          "description": "How the database is deployed. STANDALONE",
+          "allowed_values": [
+            "STANDALONE",
+            "REPLICATED",
+            "SHARDED",
+            "DISTRIBUTED",
+            "SERVERLESS",
+            "EMBEDDED"
+          ]
+        }
+      ]
+    },
+    {
+      "identifier": "motivation_constraint",
+      "scheme": "motivation",
+      "title": "Constraint",
+      "description": "A stated restriction on the solution space, such as a mandated or forbidden tech",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "motivation.constraint"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text statement of the restriction, "
+        },
+        {
+          "identifier": "constraint_type",
+          "title": "constraintType",
+          "datatype": "string",
+          "description": "Category of constraint restricting the s",
+          "required": true,
+          "allowed_values": [
+            "regulatory",
+            "technical",
+            "organizational",
+            "time-based",
+            "financial",
+            "external"
+          ]
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        }
+      ]
+    },
+    {
+      "identifier": "motivation_requirement",
+      "scheme": "motivation",
+      "title": "Requirement",
+      "description": "A statement of need that a system, component, or solution must satisfy, phrased ",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "motivation.requirement"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text statement of the requirement, "
+        },
+        {
+          "identifier": "requirement_type",
+          "title": "requirementType",
+          "datatype": "string",
+          "description": "Classification of what aspect of the sys",
+          "required": true,
+          "allowed_values": [
+            "functional",
+            "non-functional",
+            "regulatory",
+            "business",
+            "quality"
+          ]
+        },
+        {
+          "identifier": "priority",
+          "title": "priority",
+          "datatype": "string",
+          "description": "Priority level of this requirement",
+          "required": true,
+          "allowed_values": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "informational"
+          ]
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        }
+      ]
+    },
+    {
+      "identifier": "motivation_stakeholder",
+      "scheme": "motivation",
+      "title": "Stakeholder",
+      "description": "A motivation element naming a person, group, team, organization, or class of suc",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "motivation.stakeholder"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text description of the stakeholder"
+        },
+        {
+          "identifier": "type",
+          "title": "type",
+          "datatype": "string",
+          "description": "Classification of the stakeholder's rela",
+          "required": true,
+          "allowed_values": [
+            "internal",
+            "external",
+            "regulatory",
+            "customer",
+            "sponsor",
+            "end-user",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "identifier": "product_feature",
+      "scheme": "product",
+      "title": "Feature",
+      "description": "A unit of product functionality that a persona can directly perceive and invoke,",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "product.feature"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Detailed description of the feature"
+        },
+        {
+          "identifier": "priority",
+          "title": "priority",
+          "datatype": "string",
+          "description": "Priority level",
+          "required": true,
+          "allowed_values": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "informational"
+          ]
+        },
+        {
+          "identifier": "status",
+          "title": "status",
+          "datatype": "string",
+          "description": "Lifecycle status of the feature",
+          "required": true,
+          "allowed_values": [
+            "proposed",
+            "planned",
+            "developing",
+            "delivered",
+            "deprecated"
+          ]
+        },
+        {
+          "identifier": "size",
+          "title": "size",
+          "datatype": "string",
+          "description": "Relative sizing estimate",
+          "allowed_values": ["xs", "s", "m", "l", "xl"]
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        }
+      ]
+    },
+    {
+      "identifier": "product_persona",
+      "scheme": "product",
+      "title": "Persona",
+      "description": "A named, fictional archetype of a class of the product's actual or intended user",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "product.persona"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Detailed description of the persona"
+        },
+        {
+          "identifier": "category",
+          "title": "category",
+          "datatype": "string",
+          "description": "Persona classification by importance",
+          "required": true,
+          "allowed_values": ["primary", "secondary", "served", "negative"]
+        },
+        {
+          "identifier": "proficiency",
+          "title": "proficiency",
+          "datatype": "string",
+          "description": "Technical proficiency level",
+          "required": true,
+          "allowed_values": ["novice", "intermediate", "advanced", "expert"]
+        }
+      ]
+    },
+    {
+      "identifier": "security_actor",
+      "scheme": "security",
+      "title": "Actor",
+      "description": "A named principal (a human user population, service account, automated system, o",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "security.actor"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "type",
+          "title": "type",
+          "datatype": "string",
+          "description": "Category of actor, per NIST AC-2 (Accoun",
+          "required": true,
+          "allowed_values": ["human", "service", "system", "external-entity"]
+        },
+        {
+          "identifier": "description",
+          "title": "description",
+          "datatype": "string",
+          "description": "Free-text summary of who or what this ac"
+        },
+        {
+          "identifier": "trust_level",
+          "title": "trustLevel",
+          "datatype": "string",
+          "description": "Zero-trust assurance level assigned to t",
+          "allowed_values": ["zero", "low", "medium", "high", "full"]
+        },
+        {
+          "identifier": "objectives",
+          "title": "objectives",
+          "datatype": "array",
+          "description": "References nodes describing this actor's"
+        },
+        {
+          "identifier": "dependencies",
+          "title": "dependencies",
+          "datatype": "array",
+          "description": "References actor or delegation nodes thi"
+        }
+      ]
+    },
+    {
+      "identifier": "technology_systemsoftware",
+      "scheme": "technology",
+      "title": "SystemSoftware",
+      "description": "A third-party or platform software product, such as an operating system, languag",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "technology.systemsoftware"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "documentation",
+          "title": "documentation",
+          "datatype": "string",
+          "description": "Free-text description of the software pr"
+        },
+        {
+          "identifier": "software_type",
+          "title": "softwareType",
+          "datatype": "string",
+          "description": "Platform software category, per ArchiMat",
+          "required": true,
+          "allowed_values": [
+            "operating-system",
+            "container-runtime",
+            "middleware",
+            "dbms",
+            "message-broker",
+            "cache",
+            "language-runtime",
+            "web-browser",
+            "developer-tool",
+            "library"
+          ]
+        },
+        {
+          "identifier": "properties",
+          "title": "properties",
+          "datatype": "object",
+          "description": "Cross-layer properties"
+        },
+        {
+          "identifier": "source",
+          "title": "source",
+          "datatype": "object",
+          "description": "Source code reference"
+        }
+      ]
+    },
+    {
+      "identifier": "ux_librarycomponent",
+      "scheme": "ux",
+      "title": "LibraryComponent",
+      "description": "A reusable UI component definition that declares an accepted property schema, na",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "ux.librarycomponent"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "type",
+          "title": "type",
+          "datatype": "string",
+          "description": "UI component category used for library o",
+          "required": true,
+          "allowed_values": [
+            "form",
+            "table",
+            "chart",
+            "navigation",
+            "feedback",
+            "layout",
+            "input",
+            "display"
+          ]
+        },
+        {
+          "identifier": "label",
+          "title": "label",
+          "datatype": "string",
+          "description": "Human-readable display name of the compo"
+        },
+        {
+          "identifier": "description",
+          "title": "description",
+          "datatype": "string",
+          "description": "Free-text summary of the component's pur"
+        },
+        {
+          "identifier": "category",
+          "title": "category",
+          "datatype": "string",
+          "description": "Fine-grained categorization within the c"
+        },
+        {
+          "identifier": "source",
+          "title": "source",
+          "datatype": "object",
+          "description": "Distribution source for this component ("
+        },
+        {
+          "identifier": "props",
+          "title": "props",
+          "datatype": "array",
+          "description": "Schema of properties accepted by this co"
+        },
+        {
+          "identifier": "slots",
+          "title": "slots",
+          "datatype": "array",
+          "description": "Named content slots this component expos"
+        },
+        {
+          "identifier": "events",
+          "title": "events",
+          "datatype": "array",
+          "description": "Custom events emitted by this component "
+        }
+      ]
+    },
+    {
+      "identifier": "ux_subview",
+      "scheme": "ux",
+      "title": "SubView",
+      "description": "A non-routable region of a parent View that groups several component instances a",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "ux.subview"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "title",
+          "title": "title",
+          "datatype": "string",
+          "description": "Human-readable heading or name of the fr"
+        },
+        {
+          "identifier": "description",
+          "title": "description",
+          "datatype": "string",
+          "description": "Free-text explanation of what the fragme"
+        },
+        {
+          "identifier": "order",
+          "title": "order",
+          "datatype": "integer",
+          "description": "Render order of this SubView within its "
+        },
+        {
+          "identifier": "ref",
+          "title": "ref",
+          "datatype": "string",
+          "description": "SpecNodeId of the ux.librarysubview this"
+        }
+      ]
+    },
+    {
+      "identifier": "ux_uxapplication",
+      "scheme": "ux",
+      "title": "UXApplication",
+      "description": "A top-level, independently deployable user-facing client for one delivery channe",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "ux.uxapplication"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "version",
+          "title": "version",
+          "datatype": "string",
+          "description": "Release version of the application as sh"
+        },
+        {
+          "identifier": "description",
+          "title": "description",
+          "datatype": "string",
+          "description": "Free-text summary of the application's p"
+        },
+        {
+          "identifier": "channel",
+          "title": "channel",
+          "datatype": "string",
+          "description": "Primary delivery channel this applicatio",
+          "required": true,
+          "allowed_values": ["web", "mobile", "voice", "chat", "sms"]
+        },
+        {
+          "identifier": "experiences",
+          "title": "experiences",
+          "datatype": "array",
+          "description": "List of UXSpec specNodeIds that comprise"
+        },
+        {
+          "identifier": "theme",
+          "title": "theme",
+          "datatype": "string",
+          "description": "Design token theme identifier applied ap"
+        },
+        {
+          "identifier": "design_system",
+          "title": "designSystem",
+          "datatype": "string",
+          "description": "Identifier of the design system or UXLib"
+        },
+        {
+          "identifier": "default_locale",
+          "title": "defaultLocale",
+          "datatype": "string",
+          "description": "Default locale for internationalization,"
+        }
+      ]
+    },
+    {
+      "identifier": "ux_view",
+      "scheme": "ux",
+      "title": "View",
+      "description": "A top-level UI surface (page, screen, modal, dialog, drawer, panel or overlay) t",
+      "derived": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "ux.view"
+        }
+      ],
+      "attributes": [
+        {
+          "identifier": "type",
+          "title": "type",
+          "datatype": "string",
+          "description": "View display mode, per HTML 5.3 sectioni",
+          "required": true,
+          "allowed_values": [
+            "page",
+            "modal",
+            "dialog",
+            "drawer",
+            "panel",
+            "overlay",
+            "embedded",
+            "full-screen"
+          ]
+        },
+        {
+          "identifier": "title",
+          "title": "title",
+          "datatype": "string",
+          "description": "Human-readable title shown to users for "
+        },
+        {
+          "identifier": "description",
+          "title": "description",
+          "datatype": "string",
+          "description": "Free-text summary of the view's purpose "
+        },
+        {
+          "identifier": "routable",
+          "title": "routable",
+          "datatype": "boolean",
+          "description": "True when the view can be reached direct"
+        },
+        {
+          "identifier": "layout",
+          "title": "layout",
+          "datatype": "string",
+          "description": "Identifier or name of the layout templat"
+        },
+        {
+          "identifier": "source",
+          "title": "source",
+          "datatype": "object",
+          "description": "Source code reference"
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "identifier": "applicationcomponent_assigned_to_applicationfunction",
+      "title": "application.applicationcomponent assigned-to application.applicationfunction",
+      "description": "The component is the active structure that performs the func",
+      "predicate": "assigned-to",
+      "domain": "application_applicationcomponent",
+      "range": "application_applicationfunction",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationcomponent.assigned-to.application.applicationfunction"
+        }
+      ]
+    },
+    {
+      "identifier": "applicationcomponent_assigned_to_applicationprocess",
+      "title": "application.applicationcomponent assigned-to application.applicationprocess",
+      "description": "The component is the active structure that performs the proc",
+      "predicate": "assigned-to",
+      "domain": "application_applicationcomponent",
+      "range": "application_applicationprocess",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationcomponent.assigned-to.application.applicationprocess"
+        }
+      ]
+    },
+    {
+      "identifier": "applicationcomponent_composes_applicationcomponent",
+      "title": "application.applicationcomponent composes application.applicationcomponent",
+      "description": "An application component is made up of sub-components that e",
+      "predicate": "composes",
+      "domain": "application_applicationcomponent",
+      "range": "application_applicationcomponent",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationcomponent.composes.application.applicationcomponent"
+        }
+      ]
+    },
+    {
+      "identifier": "applicationcomponent_realizes_applicationservice",
+      "title": "application.applicationcomponent realizes application.applicationservice",
+      "description": "The component's internal behaviour is what concretely delive",
+      "predicate": "realizes",
+      "domain": "application_applicationcomponent",
+      "range": "application_applicationservice",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationcomponent.realizes.application.applicationservice"
+        }
+      ]
+    },
+    {
+      "identifier": "applicationfunction_realizes_applicationservice",
+      "title": "application.applicationfunction realizes application.applicationservice",
+      "description": "The application function is the internal behavior that concr",
+      "predicate": "realizes",
+      "domain": "application_applicationfunction",
+      "range": "application_applicationservice",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationfunction.realizes.application.applicationservice"
+        }
+      ]
+    },
+    {
+      "identifier": "applicationprocess_realizes_applicationservice",
+      "title": "application.applicationprocess realizes application.applicationservice",
+      "description": "The multi-step workflow or orchestration supplies the behavi",
+      "predicate": "realizes",
+      "domain": "application_applicationprocess",
+      "range": "application_applicationservice",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "application.applicationprocess.realizes.application.applicationservice"
+        }
+      ]
+    },
+    {
+      "identifier": "librarycomponent_composes_librarycomponent",
+      "title": "ux.librarycomponent composes ux.librarycomponent",
+      "description": "The library component is built from the other one, such as a",
+      "predicate": "composes",
+      "domain": "ux_librarycomponent",
+      "range": "ux_librarycomponent",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "ux.librarycomponent.composes.ux.librarycomponent"
+        }
+      ]
+    },
+    {
+      "identifier": "view_composes_subview",
+      "title": "ux.view composes ux.subview",
+      "description": "The sub-view is a region of the view.",
+      "predicate": "composes",
+      "domain": "ux_view",
+      "range": "ux_subview",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "ux.view.composes.ux.subview"
+        }
+      ]
+    }
+  ],
+  "mappings": []
+}

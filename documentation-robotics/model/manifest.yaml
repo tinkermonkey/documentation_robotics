@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T15:48:46.200Z
+updated: 2026-12-03T16:00:22.718Z
 project:
   name: dr-codebase
   description: ""
@@ -52,9 +52,9 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1772
+      applicationfunction: 1775
       applicationinterface: 4
-      applicationservice: 119
+      applicationservice: 121
       dataobject: 13
       message: 1
   technology:
@@ -330,6 +330,9 @@ changeset_history:
     action: committed
   - name: spec-mapping-engine
     committed_at: 2026-12-03T15:47:36.945Z
+    action: committed
+  - name: spec-mapping-context-studio
+    committed_at: 2026-12-03T16:00:22.710Z
     action: committed
   - name: server-finds-its-checkout
     committed_at: 2026-12-03T15:48:46.198Z
