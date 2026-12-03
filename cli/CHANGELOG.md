@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-02
+
+This release moves extraction and verification onto the agent's own interpretation: verify returns evidence and an `interpret` block instead of a verdict, Tier 0 mappings are suggestions listed for the agent to check, and the planning guidance, server instructions and bundled viewer 0.18.0 say the same.
+
+**Specification Support:** v0.17.0
+
 ### Changed (breaking)
 
 - **`changeset_verify` no longer returns a one-word verdict (#1579):** the `verdict` and `verdictText` fields are removed
@@ -96,6 +102,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   manifest dependency carries `proposed.suggestedAttributes` (`language-runtime` for node or bun, `container-runtime`
   for docker, `library` for a manifest dependency, else `developer-tool`), each with its evidence and confidence. It is
   a suggestion only: the element stays unstaged until the agent supplies the value.
+- **Changesets are not a gate in the server instructions or the `/dr-plan` guidance (#1449):** the dr MCP server's
+  instructions, the `changeset_create` description, `/dr-plan`, the `dr_change_planning` skills (Claude Code and GitHub
+  Copilot) and the `dr-architect` agent say to create a changeset for any change being planned or discussed that none
+  describes, without asking, with a name and intent taken from what was asked (a human can rename it); keep it accurate
+  as the change moves; and land it with the code that builds it once the build is verified. Confirming the model's name
+  and bootstrap-or-grow before `project_init` is unchanged, and so is discarding only when the user asks.
+- **C4 taxonomy bundle for Context Studio (#1573):** `spec/mappings/c4/c4.bundle.json` adds the C4 model's terms as a Context Studio bundle, for mapping DR spec types to C4 concepts. No spec change.
 
 ## [0.10.0] - 2026-12-01
 
@@ -280,12 +293,6 @@ Read before upgrading:
 
 ### Changed
 
-- **Changesets are not a gate in the server instructions or the `/dr-plan` guidance (#1449):** the dr MCP server's
-  instructions, the `changeset_create` description, `/dr-plan`, the `dr_change_planning` skills (Claude Code and GitHub
-  Copilot) and the `dr-architect` agent say to create a changeset for any change being planned or discussed that none
-  describes, without asking, with a name and intent taken from what was asked (a human can rename it); keep it accurate
-  as the change moves; and land it with the code that builds it once the build is verified. Confirming the model's name
-  and bootstrap-or-grow before `project_init` is unchanged, and so is discarding only when the user asks.
 - **`changeset_verify` reports `confidence` beside the verdict, and the verdict is deprecated (#1537):** the
   report names how far its evidence goes (`high`, `medium`, `low`, with the reasons: probable matches, items
   extraction can't see, items listed to check, a warning). `verdict` and `verdictText` still come, flagged by
