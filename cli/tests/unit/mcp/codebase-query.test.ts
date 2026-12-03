@@ -141,6 +141,19 @@ describe("codebase_query", () => {
     expect(r.page.total).toBe(2);
   });
 
+  it("says what failed, and what to ask instead, when the analyzer can't answer a view", async () => {
+    const d = deps({}, {});
+    const backend = (await d.getAnalyzer("cbm")) as any;
+    backend.withCodeGraph = async (_root: string, read: (g: any) => Promise<any>) =>
+      read({ project: "p", architecture: async () => { throw new Error("response too large: 11625582 bytes"); } });
+    const r = await createCodebaseQueryHandler(d)({ view: "components", rootPath });
+    expect(r.isError).toBe(true);
+    const body = parse(r);
+    expect(body.error).toContain("can't answer components");
+    expect(body.error).toContain("response too large");
+    expect(body.suggestions.join(" ")).toContain("view: clusters");
+  });
+
   it("refuses both or neither of cypher and view", async () => {
     const h = createCodebaseQueryHandler(deps({}));
     expect((await h({ rootPath })).isError).toBe(true);

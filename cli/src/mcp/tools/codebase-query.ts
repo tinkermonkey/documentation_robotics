@@ -166,7 +166,11 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
         throw new CLIError(
           outcome.status === "pending" ? `The analyzer is still computing ${args.view}: ${outcome.reason}` : `The analyzer can't answer ${args.view}: ${outcome.reason}`,
           ErrorCategory.USER,
-          outcome.status === "pending" ? ["Call codebase_query again with the same arguments in a minute: the analyzer keeps computing."] : []
+          outcome.status === "pending"
+            ? ["Call codebase_query again with the same arguments in a minute: the analyzer keeps computing."]
+            : [
+                "The analyzer's answer for this view may be too large for a big codebase: ask view: clusters, or cypher over Folder, Package and IMPORTS (for example MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst), instead.",
+              ]
         );
       }
       const result = outcome.result as Record<string, unknown>;
