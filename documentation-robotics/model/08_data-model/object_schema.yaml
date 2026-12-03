@@ -20217,3 +20217,77 @@ data-model.objectschema.changeset-verification-schema:
     created_at: 2026-12-03T19:27:32.861Z
     updated_at: 2026-12-03T19:27:32.861Z
     version: 1
+data-model.objectschema.codebase-tests-args:
+  id: d6579fcd-a974-42e7-bf91-d74e2b2b47e4
+  path: data-model.objectschema.codebase-tests-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodebaseTestsArgs
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-tests.ts
+        symbol: CodebaseTestsArgs
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+data-model.objectschema.test-cluster-suggestion:
+  id: b889e387-ff9a-48d5-9b85-07b1b39631d6
+  path: data-model.objectschema.test-cluster-suggestion
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestClusterSuggestion
+  description: "A coverage target suggestion: a stable key, its subject element, its member sketches and how each was placed."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: TestClusterSuggestion
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+data-model.objectschema.test-link-suggestion:
+  id: c0464e03-4e68-4f51-b5ae-ce8e5bca253e
+  path: data-model.objectschema.test-link-suggestion
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestLinkSuggestion
+  description: A suggested tests link from a sketch to an element, with the call, import and source it rests on.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: TestLinkSuggestion
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+data-model.objectschema.js-import:
+  id: be1c4b71-74de-44ac-b7b7-b0988e1199ef
+  path: data-model.objectschema.js-import
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: JsImport
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/js-tests.ts
+        symbol: JsImport
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1

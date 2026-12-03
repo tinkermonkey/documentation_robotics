@@ -65,6 +65,7 @@ const MODEL_TOOL_NAMES = [
   "gap_reopen",
   "tier1_status",
   "codebase_query",
+  "codebase_tests",
 ];
 
 interface McpProcess {

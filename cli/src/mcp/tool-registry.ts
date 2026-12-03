@@ -79,7 +79,7 @@ import {
 import { changesetDiscardTool, changesetUnstageTool, changesetUpdateTool } from "./tools/index.js";
 import { changesetAdoptSourceReferencesTool, changesetVerifyTool } from "./tools/index.js";
 import { projectInitTool, projectUpgradeTool } from "./tools/index.js";
-import { codebaseIndexTool, codebaseQueryTool, codebaseVerifyTool } from "./tools/index.js";
+import { codebaseIndexTool, codebaseQueryTool, codebaseTestsTool, codebaseVerifyTool } from "./tools/index.js";
 import { changesetCommitTool, changesetCommitPreviewTool } from "./tools/index.js";
 import { reviewOpenTool } from "./tools/index.js";
 import { projectStatusTool } from "./tools/index.js";
@@ -149,6 +149,7 @@ const MODEL_TOOLS: McpToolDefinition[] = [
   gapReopenTool,
   tier1StatusTool,
   codebaseQueryTool,
+  codebaseTestsTool,
 ];
 
 /** Names of every tool the registry registers. */

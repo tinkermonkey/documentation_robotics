@@ -48,6 +48,15 @@ first if the index is not fresh, then:
 Lists are pages with the true total (`page.total`) and the next offset (`page.nextOffset`): repeat
 the call with it for the rest. The `dr analyzer` commands below are the same graph for a terminal.
 
+**Tests are modelled whole and grouped.** Every test case stays in the model as a `testing.testcasesketch`; none is
+dropped by a folder or pattern rule. `codebase_tests` reads the test files the sketches come from and suggests how
+they group: a coverage target (`testing.testcoveragetarget`) per production element their cases exercise (read from
+the calls the test file's imports lead to), else per `describe` or file, and the `tests` links from each sketch to
+the elements its case exercises, including elements you added after extraction (`elements: [ids]`). Open a cluster
+(`cluster: key`), read the tests, then accept the ones you agree with (`acceptClusters`, `acceptLinks`). A cluster with
+no element behind it covers nothing yet: link its target to what it covers. Calls it could not follow (a local
+variable, a file that isn't JavaScript or TypeScript) are counted in `stats` and `notRead` for you to check.
+
 ---
 
 ## When to Activate

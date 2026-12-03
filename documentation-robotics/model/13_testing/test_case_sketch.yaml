@@ -55656,3 +55656,183 @@ testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-
     created_at: 2026-12-03T19:38:16.901Z
     updated_at: 2026-12-03T19:38:16.901Z
     version: 1
+testing.testcasesketch.codebase-tests-is-registered:
+  id: e9d3ab3c-0129-4deb-b8b5-db6d2e00c185
+  path: testing.testcasesketch.codebase-tests-is-registered
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > is registered
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > is registered
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27:
+  id: cfa1178e-e566-4f6f-89e1-fed4c3ec344a
+  path: testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > suggests the links each case's imports lead to, and groups every sketch with a source file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > suggests the links each case's imports lead to, and groups every sketch with a source file
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at:
+  id: ef7b2be2-11f0-4920-9078-1f2bc4914014
+  path: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > puts a case with no call of its own under the subject its suite points at
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > puts a case with no call of its own under the subject its suite points at
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject:
+  id: 344ff815-41d4-4821-b55b-c2cca13b729e
+  path: testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_tests > leaves out an element called from many test files: a shared helper is no case's subject"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: "codebase_tests > leaves out an element called from many test files: a shared helper is no case's subject"
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had:
+  id: e567a2b1-86ac-4676-b3f6-5e4af43db0fb
+  path: testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > does not suggest a link the model has or had
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > does not suggest a link the model has or had
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files:
+  id: 165d8a52-94e2-434e-ae5c-965227c0fbf6
+  path: testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > narrows to elements and to files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > narrows to elements and to files
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster:
+  id: d575863f-72e6-475b-8251-ef8a1b304ce8
+  path: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > pages the lists with true totals and opens one cluster
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > pages the lists with true totals and opens one cluster
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de:
+  id: a8ee4276-968c-46b7-9394-80b944a8e3c6
+  path: testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > stages nothing until accepted, then a coverage target composing its sketches and covering the element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > stages nothing until accepted, then a coverage target composing its sketches and covering the element
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing:
+  id: 01960aa1-de81-49d2-8a95-3fd7558f357a
+  path: testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > refuses an accept item that names nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > refuses an accept item that names nothing
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out:
+  id: a558816a-d412-47ec-93bc-8e3f4d4d5041
+  path: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test file readers > reads imports, leaving type-only ones out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: test file readers > reads imports, leaving type-only ones out
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1

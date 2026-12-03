@@ -1,0 +1,34 @@
+id: changeset-1796327134290-hlfy5eo6a
+name: test-clusters-and-links
+description: |-
+  Model `codebase_tests`: cluster the test case sketches a model holds under coverage targets and suggest their `tests` links from the test files (#1312, #1448).
+
+  **In scope:** `product.feature.test-clustering`, its handler `codebaseTestsHandler`, `suggestTests`, `parseJsImports`, `callNames`, the args and suggestion shapes, and the sketches of `codebase-tests.test.ts`.
+
+  **Done when:** the model describes the tool as built, linked to the capability it realizes, and its tests are sketches that test it.
+created: 2026-12-03T19:45:34.336Z
+modified: 2026-12-03T19:48:35.746Z
+status: committed
+baseSnapshot: v2:sha256:45bab876e7516ff3a9336daa6f097eb524d6483612d4779b15148ad31121f555
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 53
+  modifications: 0
+  deletions: 0
+lastSequence: 54
+unstaged:
+  - sequence: 14
+    removedAt: 53
+    change:
+      type: relationship-add
+      elementId: application.applicationfunction.call-names::realizes::application.applicationservice.codebase-tests-handler
+      layerName: application
+      after:
+        source: application.applicationfunction.call-names
+        target: application.applicationservice.codebase-tests-handler
+        predicate: realizes
+        layer: application
+        category: structural
+      timestamp: 2026-12-03T19:45:48.484Z

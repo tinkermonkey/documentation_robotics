@@ -2259,3 +2259,22 @@ application.applicationservice.create-codebase-query-handler:
     created_at: 2026-12-03T17:32:01.104Z
     updated_at: 2026-12-03T17:32:01.104Z
     version: 1
+application.applicationservice.codebase-tests-handler:
+  id: 7b712e2b-187b-4df3-8b3a-f88ceece97bf
+  path: application.applicationservice.codebase-tests-handler
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: codebaseTestsHandler
+  description: "The codebase_tests tool: reads the sketches' test files, returns clusters and links as paged suggestions, and stages the ones the agent accepts through model_add and relationship_add."
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-tests.ts
+        symbol: codebaseTestsHandler
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1

@@ -30750,3 +30750,54 @@ application.applicationfunction.find-symbol:
     created_at: 2026-12-03T19:38:34.799Z
     updated_at: 2026-12-03T19:38:34.799Z
     version: 1
+application.applicationfunction.suggest-tests:
+  id: 78aa49e0-36d6-4356-87fd-b6390ca9acbe
+  path: application.applicationfunction.suggest-tests
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suggestTests
+  description: "From the sketches, the elements and the parsed test files: the tests links each case's imports lead to, and the cluster each sketch belongs to (the element its case exercises, else its suite's, else the suite or file). Elements called from many test files are helpers, no case's subject."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: suggestTests
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+application.applicationfunction.parse-js-imports:
+  id: 16524303-33e1-4f59-9d55-077b83f621c9
+  path: application.applicationfunction.parse-js-imports
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseJsImports
+  description: The names a JavaScript or TypeScript file imports, so a call in a test can be followed to its file.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/js-tests.ts
+        symbol: parseJsImports
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+application.applicationfunction.call-names:
+  id: bbe52e92-88bd-4e9c-badd-e2dc018e6ed9
+  path: application.applicationfunction.call-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: callNames
+  description: "The name of each suite and case of a test file, made unique within it: the source symbol an extracted test case sketch carries."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-cases.ts
+        symbol: callNames
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
