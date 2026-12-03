@@ -35,6 +35,7 @@ export { codebaseQueryTool } from "./codebase-query.js";
 export { codebaseTestsTool } from "./codebase-tests.js";
 export { changesetCommitTool, changesetCommitPreviewTool } from "./changeset-commit.js";
 export { reviewOpenTool } from "./review-open.js";
+export { viewerLinkTool } from "./viewer-link.js";
 export { projectStatusTool } from "./project-status.js";
 export { codebaseExtractTool } from "./codebase-extract.js";
 export { tier1StatusTool } from "./tier1-status.js";

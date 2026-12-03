@@ -55,4 +55,60 @@ describe("viewerUrl", () => {
     expect(() => viewerUrl({ port: 70000 }, ref)).toThrow(/port/);
     expect(() => viewerUrl(record, { project: "", checkout: "main" })).toThrow(/project/);
   });
+
+  it("links to a layer's graph", () => {
+    const link = viewerUrl(record, ref, { layer: "data-model" }, "tok");
+    expect(link.url).toBe("http://127.0.0.1:8080/#/p/documentation-robotics/c/main/model/graph?layer=data-model&token=tok");
+    expect(link.layer).toBe("data-model");
+  });
+
+  it("links to an element's neighbourhood or trace, with the dotted id in the route", () => {
+    expect(viewerUrl(record, ref, { element: "api.operation.get-mcp", show: "trace" }, "tok").url).toBe(
+      "http://127.0.0.1:8080/#/p/documentation-robotics/c/main/elements/api.operation.get-mcp?show=trace&token=tok"
+    );
+    expect(viewerUrl(record, ref, { element: "api.operation.get-mcp", show: "neighbourhood" }).url).toEndWith(
+      "/elements/api.operation.get-mcp?show=neighbourhood"
+    );
+  });
+
+  it("links to a relationship from its source element", () => {
+    const link = viewerUrl(record, ref, { element: "api.operation.get-mcp", relationship: { predicate: "realizes", target: "application.applicationservice.mcp" } });
+    const [route, query] = link.url.split("#")[1].split("?");
+    expect(route).toBe("/p/documentation-robotics/c/main/elements/api.operation.get-mcp");
+    expect(new URLSearchParams(query).get("relationship")).toBe("realizes:application.applicationservice.mcp");
+  });
+
+  it("links to an annotation thread on its element, or in the changeset that holds it", () => {
+    expect(viewerUrl(record, ref, { element: "api.operation.x", annotation: "ann-1-abc" }, "tok").url).toBe(
+      "http://127.0.0.1:8080/#/p/documentation-robotics/c/main/elements/api.operation.x?annotation=ann-1-abc&token=tok"
+    );
+    const staged = viewerUrl(record, ref, { changeset: "cs-1", element: "api.operation.x", annotation: "ann-1-abc" });
+    expect(staged.url).toBe("http://127.0.0.1:8080/#/p/documentation-robotics/c/main/changesets/cs-1?element=api.operation.x&annotation=ann-1-abc");
+    expect(staged.annotation).toBe("ann-1-abc");
+  });
+
+  it("links to a spec type on its layer", () => {
+    const link = viewerUrl(record, ref, { layer: "api", specType: "api.operation" }, "tok");
+    expect(link.url).toBe("http://127.0.0.1:8080/#/p/documentation-robotics/c/main/spec/graph?layer=api&node=api.operation&token=tok");
+    expect(link.specType).toBe("api.operation");
+  });
+
+  it("links to the C4 diagram at a level, focused on an element, with a plan laid over it", () => {
+    const context = viewerUrl(record, ref, { diagram: { level: "context" }, element: "application.applicationcomponent.cli" });
+    const [route, query] = context.url.split("#")[1].split("?");
+    expect(route).toBe("/p/documentation-robotics/c/main/architecture/diagram");
+    expect(Object.fromEntries(new URLSearchParams(query))).toEqual({ level: "context", node: "application.applicationcomponent.cli" });
+
+    const component = viewerUrl(record, ref, { diagram: { level: "component", scope: "technology.node.cli" }, changeset: "cs-1" }, "tok");
+    expect(Object.fromEntries(new URLSearchParams(component.url.split("?")[1]))).toEqual({
+      level: "component",
+      scope: "technology.node.cli",
+      changeset: "cs-1",
+      token: "tok",
+    });
+
+    // The scope belongs to the component level alone.
+    const container = viewerUrl(record, ref, { diagram: { level: "container", scope: "technology.node.cli" } });
+    expect(container.url).not.toContain("scope=");
+  });
 });
