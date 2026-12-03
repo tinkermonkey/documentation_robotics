@@ -32,6 +32,8 @@ import { schemaLookupHint, undefinedTypeWarning } from "../../utils/error-hints.
 import { SchemaValidator, suggestNodeTypes } from "../../validators/schema-validator.js";
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions, getErrorMessage } from "../../utils/errors.js";
 import { effectiveAttributePatch, resolveAttributeUpdate } from "../../utils/attribute-patch.js";
+import { deriveElementId } from "../../utils/id-generator.js";
+import { checkNewId, renameElementId, type RenameOutcome } from "./model-rename.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import {
   BATCH_RESULT_DESCRIPTION,
@@ -55,7 +57,23 @@ const updateFields = {
   name: z.string().optional(),
   description: z.string().optional(),
   type: z.string().optional().describe("New element type within the current layer."),
-  attributes: z.record(z.string(), z.unknown()).optional().describe("Replaces the element's attributes, validated against its spec schema."),
+  newId: z
+    .string()
+    .optional()
+    .describe(
+      "Renames the element's id, e.g. after a name change: layer.type.kebab-name, keeping the element's layer and " +
+        "type. The element is added under the new id with all it has (attributes, description, source reference), " +
+        "its relationships move to it, and the old id goes; in a changeset that is staged as a delete and an add " +
+        "(the old add is unstaged when the changeset itself adds the element). Other elements' attributes that " +
+        "mention the old id are not rewritten: they are listed in the result."
+    ),
+  attributes: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .describe(
+      "Replaces ALL the element's attributes, validated against its spec schema, so required ones must be " +
+        "repeated. To change only some, use attributePatch."
+    ),
   attributePatch: z
     .record(z.string(), z.unknown())
     .optional()
@@ -216,11 +234,14 @@ export interface UpdateOutcome {
   layer?: string;
   message?: string;
   changedFields?: string[];
+  /** Set when newId renamed the element: the id it had, and how many relationships moved with it. */
+  renamedFrom?: string;
+  relationshipsMoved?: number;
   foldedIntoAdd?: true;
   warnings?: string[];
 }
 
-type UpdateBatchResult = BatchItemResult & { id: string; changedFields?: string[]; foldedIntoAdd?: true };
+type UpdateBatchResult = BatchItemResult & { id: string; changedFields?: string[]; renamedFrom?: string; foldedIntoAdd?: true };
 
 /**
  * model_update's batch form: apply each update in order, skipping the ones that are refused. The
@@ -241,6 +262,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
         status: outcome.status,
         ...(outcome.message ? { reason: outcome.message } : {}),
         ...(outcome.changedFields ? { changedFields: outcome.changedFields } : {}),
+        ...(outcome.renamedFrom ? { renamedFrom: outcome.renamedFrom } : {}),
         ...(outcome.foldedIntoAdd ? { foldedIntoAdd: true as const } : {}),
         ...(outcome.warnings?.length ? { warnings: outcome.warnings } : {}),
       });
@@ -331,7 +353,9 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     : resolveSourceReferenceOptions(args, "mcp", currentSource);
   const warnings: string[] = [...source.warnings];
 
+  const rename = args.newId && args.newId !== (element.path || element.id) ? args.newId : undefined;
   const hasUpdates =
+    rename ||
     args.name ||
     args.description !== undefined ||
     args.type ||
@@ -351,7 +375,8 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   }
 
   // Already as sent: nothing to write (#1296), so a list sent again stages nothing twice.
-  if (alreadyAsSent(element, args, attributePatch, currentSource, locationChange, source.options, layerName)) {
+  const restUnchanged = alreadyAsSent(element, args, attributePatch, currentSource, locationChange, source.options, layerName);
+  if (restUnchanged && !rename) {
     return {
       status: "unchanged",
       id: args.id,
@@ -361,9 +386,12 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     };
   }
 
+  // Refused before anything is staged: the rest of the update would otherwise land and the rename not.
+  if (rename) await checkNewId(model, layerName, element, rename);
+
   const mutationHandler = new MutationHandler(model, args.id, layerName);
 
-  await mutationHandler.executeUpdate(element, async (elem, after) => {
+  if (!restUnchanged) await mutationHandler.executeUpdate(element, async (elem, after) => {
     let resolvedNewType: string | undefined;
     if (args.type) {
       if (!isValidNodeType(layerName, args.type)) {
@@ -425,7 +453,15 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
       }
       if (blocking.length > 0) {
         const errorMessages = blocking.map((e) => `  ${e.message}`).join("\n");
+        // attributes replaces them all: say which the element has that this one drops, and the merge that keeps them (#1589)
+        const dropped = args.attributes ? Object.keys(elem.attributes ?? {}).filter((key) => !(key in args.attributes!)) : [];
         throw new CLIError(`Updated attributes fail schema validation:\n${errorMessages}`, ErrorCategory.USER, [
+          ...(dropped.length > 0
+            ? [
+                `attributes replaces all of the element's attributes, so ${dropped.join(", ")} would be dropped: ` +
+                  "use attributePatch to change only the keys you name (null removes one)",
+              ]
+            : []),
           ...(undefinedType ? warnings : [schemaLookupHint("mcp", layerName, candidateType)]),
         ]);
       }
@@ -470,6 +506,25 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     layer.updateElement(elem);
   });
 
+  let renamed: RenameOutcome | undefined;
+  if (rename) {
+    renamed = await renameElementId(model, layerName, element, rename);
+    if (renamed.mentions.length > 0) {
+      warnings.push(
+        `${renamed.mentions.join(", ")}${renamed.mentions.length >= 10 ? " and maybe more" : ""} mention${renamed.mentions.length === 1 ? "s" : ""} ` +
+          `${renamed.from} in their attributes: check them, they were not rewritten`
+      );
+    }
+  }
+
+  // A name changed and the id left as it was: it no longer matches (#1594).
+  if (!rename && args.name && !restUnchanged) {
+    const derived = deriveElementId(layerName, element.type, args.name);
+    if (derived.slug && derived.id !== (element.path || element.id)) {
+      warnings.push(`The id ${element.path || element.id} no longer matches the name: newId: ${derived.id} renames it, with its relationships`);
+    }
+  }
+
   const stagingManager = mutationHandler.getStagingManager();
   const activeChangeset = await stagingManager.getActive();
   const staged = !!(activeChangeset && activeChangeset.status === "staged");
@@ -477,9 +532,10 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   return {
     status: staged ? "staged" : "updated",
     changeset: staged ? activeChangeset!.name : undefined,
-    id: args.id,
+    id: renamed ? renamed.to : args.id,
+    ...(renamed ? { renamedFrom: renamed.from, relationshipsMoved: renamed.relationships } : {}),
     layer: layerName,
-    changedFields: mutationHandler.getChangedFields(),
+    changedFields: [...(renamed ? ["id"] : []), ...mutationHandler.getChangedFields()],
     // The changeset adds this element: the update was folded into that add (no separate change).
     ...(mutationHandler.wasFoldedIntoAdd() ? { foldedIntoAdd: true as const } : {}),
     ...(warnings.length > 0 ? { warnings } : {}),
@@ -490,7 +546,8 @@ export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
   name: "model_update",
   description:
     "Update an existing element's name, description, type, attributes, or source reference. attributes replaces " +
-    "all attributes; attributePatch changes only the keys it names (null removes one). sourceFile replaces the " +
+    "all attributes; attributePatch changes only the keys it names (null removes one). newId renames the id " +
+    "(after a name change), moving the element's relationships with it. sourceFile replaces the " +
     "element's source locations; addSourceLocation and removeSourceLocation add or remove one. Send one (id and its " +
     "fields) or many (updates: [{id, ...}, ...], or file for a large list). An update the element already matches " +
     "is unchanged, and nothing is written. The items that need attention are invalid (with the reason), no-op, or " +

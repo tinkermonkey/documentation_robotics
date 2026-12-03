@@ -324,11 +324,23 @@ describe("model_add with a list (D3)", () => {
     expect(error.error).toContain("description, sourceFile");
   });
 
-  it("refuses relationships without elements, and both forms at once", async () => {
+  it("accepts relationships alone inline, as from a file (#1558), and refuses both forms at once", async () => {
+    await add({ layer: "application", type: "applicationfunction", name: "export-orders" });
+    const result = parse(
+      await modelAddHandler({ relationships: [{ source: FUNCTION, predicate: "realizes", target: SERVICE }], rootPath })
+    );
+    expect(result.relationships.counts).toEqual({ added: 1 });
     expect(
-      errorOf(await modelAddHandler({ relationships: [{ source: SERVICE, predicate: "realizes", target: GOAL }], rootPath }))
-        .error
-    ).toContain("goes with the elements list");
+      errorOf(
+        await modelAddHandler({
+          layer: "motivation",
+          type: "goal",
+          name: "x",
+          relationships: [{ source: FUNCTION, predicate: "realizes", target: SERVICE }],
+          rootPath,
+        })
+      ).error
+    ).toContain("not both");
     expect(
       errorOf(
         await modelAddHandler({

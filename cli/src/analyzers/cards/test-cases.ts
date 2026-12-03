@@ -94,6 +94,10 @@ export interface TestCaseExtraction {
   filesRead: string[];
   /** For each file with tests: the source symbols of its suites and cases. */
   fileSymbols: Record<string, string[]>;
+  /** For each file with tests: the titles of its cases alone (an `it` / `test`), not its suites (#1589). */
+  fileCases: Record<string, string[]>;
+  /** And the titles of its suites alone (a `describe`). */
+  fileSuites: Record<string, string[]>;
   stats: TestCaseStats;
 }
 
@@ -289,7 +293,7 @@ export async function collectJsTestCases(
     misbound: 0,
     edges: 0,
   };
-  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, stats };
+  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, stats };
   const root = path.resolve(options.sourceRoot);
 
   // Test modules, and every test file (a call into one is never production code).
@@ -430,9 +434,13 @@ export async function collectJsTestCases(
       result.symbols.push(symbol);
       (result.fileSymbols[file] ??= []).push(name);
       if (call.kind === "case") {
+        (result.fileCases[file] ??= []).push(name);
         stats.cases++;
         cases.push({ call, symbol });
-      } else stats.suites++;
+      } else {
+        (result.fileSuites[file] ??= []).push(name);
+        stats.suites++;
+      }
     }
 
     // Attribute each of the module's calls: to the cases whose callback calls the callee's name

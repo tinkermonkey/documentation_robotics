@@ -987,9 +987,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       (sp, i, all) => all.indexOf(sp) === i && (sp === symbol || sp !== s.card.name)
     );
   };
+  // A describe block is not a test case: an element naming its title is not that block's (#1589), so
+  // a sketch named for a suite stays unmatched, and the candidate deletes say no test has the title.
   for (const s of symbols) {
     const file = s.card.file_path;
-    if (!file) continue;
+    if (!file || s.card.label === TEST_SUITE_LABEL) continue;
     tryLookups(
       s,
       strongSpellings(s).map((sp) => () => pick(index.bySymbol.get(`${file}#${sp}`)))
@@ -1003,7 +1005,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     if (key && !matchedByKey.has(key)) matchedByKey.set(key, e);
   }
   for (const s of symbols) {
-    if (matchOf.has(s)) continue;
+    if (matchOf.has(s) || s.card.label === TEST_SUITE_LABEL) continue;
     const { card } = s;
     // A suggested type also finds an element of that type and id (matching reads the model, it stages nothing).
     const tier0 = s.tier0?.kind === "decide" ? s.tier0 : null;
@@ -1593,6 +1595,7 @@ function candidateDeletes(
   const addAt = new Map<string, string>();
   for (const a of adds) for (const l of a.sourceReference?.locations ?? []) addAt.set(`${l.file}#${l.symbol ?? ""}`, a.id);
   const testFiles = new Set(extraction.testFiles ?? []);
+  const suiteTitles = new Map(Object.entries(extraction.testSuiteTitles ?? {}).map(([f, t]) => [f, new Set(t)]));
   const out: CandidateDelete[] = [];
   for (const e of index.live) {
     if (matched.has(e.id) || !inLayers(e.layer, layers)) continue;
@@ -1604,7 +1607,7 @@ function candidateDeletes(
     // extracted element's, as a hand-written symbol may be prose that names no title.
     const titled = e.layer === "testing" && e.sourceReference?.provenance === "extracted" ? testFiles : undefined;
     for (const loc of locations) {
-      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled);
+      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles);
       if (verdict) gone ??= verdict;
       else present = true;
     }
@@ -1616,7 +1619,9 @@ function candidateDeletes(
 /**
  * Why a source location is gone, or null when it is there (or outside the run's scope).
  * `titledFiles`: test files whose test titles were all read, where a title symbol (prose, such as
- * `Model > loads layers`) can be checked against the file's symbols.
+ * `Model > loads layers`) can be checked against the file's symbols. `suiteTitles`: each such file's
+ * `describe` titles, so a sketch named for one is as gone as one named for nothing: no test has that
+ * title, a sketch is one test case (#1589).
  */
 function judgeLocation(
   loc: { file: string; symbol?: string },
@@ -1624,7 +1629,8 @@ function judgeLocation(
   fileSymbols: Map<string, Set<string>>,
   routes: Set<string>,
   addAt: Map<string, string>,
-  titledFiles?: Set<string>
+  titledFiles?: Set<string>,
+  suiteTitles?: Map<string, Set<string>>
 ): Omit<CandidateDelete, "id" | "layer" | "type"> | null {
   const base = { file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) };
   const changes = options.changes;
@@ -1642,6 +1648,10 @@ function judgeLocation(
     return { ...base, evidence: "file-missing", detail: `${loc.file} does not exist in the codebase` };
   }
   if (!loc.symbol) return null;
+  // A sketch named for a describe block (its title is the suite's, with no test of that title).
+  if (titledFiles?.has(loc.file) && hasSymbol(suiteTitles?.get(loc.file), loc.symbol)) {
+    return { ...base, evidence: "symbol-missing", detail: `${loc.file} has a describe block titled ${loc.symbol}, but no test (it / test) with that title: a sketch is one test case` };
+  }
   const route = routeKey(loc.symbol);
   if (route) {
     return routes.has(route) ? null : { ...base, evidence: "symbol-missing", detail: `the code has no route ${loc.symbol}` };
