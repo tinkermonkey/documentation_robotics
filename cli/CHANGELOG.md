@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The remaining CBM edges suggest relationships (#1599):** `OVERRIDE` (function specializes function), `EMITS`
+  (function triggers event), `CONTAINS_FOLDER` (component composes component), `CONNECTS_TO` (the Service serves the
+  workload, or one compose service depends on another) and production `HTTP_CALLS` (the operation serves its caller) map
+  onto existing catalog triples, each with the edge as evidence for the agent to weigh. `Channel` is a hint for an
+  application event and now gets cards; `Folder` stays unmapped, so `CONTAINS_FOLDER` links only directories the agent
+  modelled as components.
+- **`evidence_fields` name only properties CBM sets (#1598):** a test checks the node mapping against a recorded vocabulary
+  of CBM 0.12.1's properties.
 - **Spec mappings are bundled (#1398):** `npm run build` copies the compiled mappings (`spec/dist/mappings/`, C4 first)
   into `src/schemas/bundled/mappings/`, ready for the mapping engine.
 - **`model_update` renames an id with `newId` (#1594):** the element is added under the new id with its attributes, description
