@@ -81607,6 +81607,16 @@
   layer: application
   targetLayer: product
   category: structural
+- source: application.applicationcomponent.store-candidate-reader
+  target: application.applicationfunction.scan-written-directories
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationservice.create-codebase-query-handler
   target: product.feature.code-graph-query
   predicate: realizes

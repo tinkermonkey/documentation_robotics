@@ -466,6 +466,37 @@ describe("codebase_extract", () => {
     expect(result.changeset).toBeNull();
   });
 
+  it("puts a directory the code writes, its writer and its hashed key on a card, staging nothing (#1205)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = {
+      "src/main/cache.ts": [
+        "const dir = path.join(app.getPath('userData'), 'analysis-cache');",
+        "export function put(file: string, data: Buffer) {",
+        "  const st = fs.statSync(file);",
+        '  const key = crypto.createHash("sha256").update(`${file}|${st.size}|${st.mtimeMs}`).digest("hex");',
+        "  fs.writeFileSync(path.join(dir, `${key}.bin`), data);",
+        "}",
+      ].join("\n"),
+    };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
+    // Evidence only: nothing in the data-store layer was staged for it.
+    expect(JSON.stringify(result.staged.byLayer)).not.toContain("data-store");
+    expect(result.storeCandidates.items).toEqual([
+      expect.objectContaining({
+        kind: "written-directory",
+        directory: "app.getPath('userData') / 'analysis-cache'",
+        writers: [expect.objectContaining({ file: "src/main/cache.ts", line: 5 })],
+        suggestion: expect.objectContaining({ attributes: { engine: "filesystem", paradigm: "FILE_STORE" } }),
+      }),
+    ]);
+    const keyText = result.storeCandidates.items[0].keyDerivation.map((k: any) => k.text).join("\n");
+    expect(keyText).toContain("createHash");
+    expect(keyText).toContain("st.size");
+    expect(result.storeCandidates.items[0].check.length).toBeGreaterThan(0);
+  });
+
   it("stages the delete of an element whose file was deleted in the range, marked with its origin, and keeps weaker evidence as a hint (#1375)", async () => {
     await indexed();
     await addToBase({

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from "bun:test";
-import { findContentFolders, groupContentChanges, accessOf } from "../../../src/analyzers/cards/store-candidates.js";
+import { findContentFolders, groupContentChanges, accessOf, scanWrittenDirectories } from "../../../src/analyzers/cards/store-candidates.js";
 import type { StoreSources } from "../../../src/analyzers/cards/store-candidates.js";
 
 function sources(files: Record<string, string>): StoreSources {
@@ -102,5 +102,104 @@ describe("accessOf", () => {
     expect(accessOf("fs.writeFileSync(p, d)")).toBe("writes");
     expect(accessOf("readFileSync(p)")).toBe("reads");
     expect(accessOf('const p = "a/b"')).toBe("names");
+  });
+});
+
+const CACHE_APP = {
+  "src/main/analysis-cache.ts": [
+    'import { app } from "electron";',
+    'import crypto from "node:crypto";',
+    'import fs from "node:fs";',
+    'import path from "node:path";',
+    "",
+    "const cacheDir = path.join(app.getPath('userData'), 'analysis-cache');",
+    "",
+    "function cacheKey(file: string): string {",
+    "  const st = fs.statSync(file);",
+    '  return crypto.createHash("sha256").update(`${file}|${st.size}|${st.mtimeMs}`).digest("hex");',
+    "}",
+    "",
+    "export function save(file: string, data: Buffer): void {",
+    "  fs.mkdirSync(cacheDir, { recursive: true });",
+    "  const key = cacheKey(file);",
+    "  fs.writeFileSync(path.join(cacheDir, `${key}.bin`), data);",
+    "}",
+    "",
+    "export function load(file: string): Buffer | undefined {",
+    "  const p = path.join(cacheDir, `${cacheKey(file)}.bin`);",
+    "  return fs.existsSync(p) ? fs.readFileSync(p) : undefined;",
+    "}",
+    "",
+    "export function prune(maxAgeMs: number): void {",
+    "  for (const f of fs.readdirSync(cacheDir)) if (old(f, maxAgeMs)) fs.unlinkSync(path.join(cacheDir, f));",
+    "}",
+  ].join("\n"),
+  "src/main/log.ts": 'fs.writeFileSync(logFile, "x");',
+  "tests/cache.test.ts": 'fs.writeFileSync(path.join(os.tmpdir(), "x", "y.json"), "{}");',
+};
+
+describe("scanWrittenDirectories", () => {
+  it("finds a directory the code writes, with writers, readers, the key lines and eviction", () => {
+    const { candidates } = scanWrittenDirectories(sources(CACHE_APP));
+    expect(candidates).toHaveLength(1);
+    const c = candidates[0];
+    expect(c.directory).toBe("app.getPath('userData') / 'analysis-cache'");
+    expect(c.osDirectory).toBe("getPath('userData')");
+    expect(c.writers.map((w) => w.line)).toEqual([14, 16]);
+    expect(c.readers.map((r) => r.line)).toEqual([21, 25]);
+    const key = c.keyDerivation.map((k) => `${k.scope}:${k.text}`).join("\n");
+    expect(key).toContain("called function:const st = fs.statSync(file);");
+    expect(key).toContain("sha256");
+    expect(key).toContain("st.size");
+    expect(c.eviction.length).toBeGreaterThan(0);
+    expect(c.suggestion).toMatchObject({
+      type: "database",
+      attributes: { paradigm: "FILE_STORE" },
+      accessPattern: { patternType: "UPSERT", keyConditionFrom: "keyDerivation" },
+      retentionPolicy: true,
+    });
+    expect(c.suggestion.collections[0].name).toBe("analysis-cache");
+    expect(c.check.some((t) => t.includes("OS lookup"))).toBe(true);
+  });
+
+  it("leaves tests out and lists writes whose directory it cannot place", () => {
+    const { candidates, unplaced } = scanWrittenDirectories(sources(CACHE_APP));
+    expect(candidates.some((c) => c.directory.includes("tmpdir"))).toBe(false);
+    expect(unplaced.map((u) => u.file)).toEqual(["src/main/log.ts"]);
+  });
+
+  it("says which changed files touch the directory", () => {
+    const { candidates } = scanWrittenDirectories(sources(CACHE_APP), new Set(["src/main/analysis-cache.ts"]));
+    expect(candidates[0].changedInRange).toEqual({ files: 1, sample: ["src/main/analysis-cache.ts"] });
+  });
+
+  it("says when no digest line was found near the writers", () => {
+    const { candidates } = scanWrittenDirectories(sources({ "app.py": ["import os", "def save(data):", '    open(os.path.join(CACHE_DIR, "a"), "w")'].join("\n") }));
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].keyDerivation).toEqual([]);
+    expect(candidates[0].suggestion.accessPattern.patternType).toBe("WRITE");
+    expect(candidates[0].check.some((t) => t.includes("No digest or stat line"))).toBe(true);
+  });
+
+  it("reads a python writer, with a hashlib key behind a module variable", () => {
+    const { candidates } = scanWrittenDirectories(
+      sources({
+        "cache.py": [
+          "import hashlib, os",
+          'CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "app")',
+          "def put(path, data):",
+          "    key = hashlib.sha1(path.encode()).hexdigest()",
+          '    with open(os.path.join(CACHE_DIR, key), "w") as f:',
+          "        f.write(data)",
+        ].join("\n"),
+      })
+    );
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].directory).toBe("os.path.expanduser('~') / '.cache' / 'app'");
+    expect(candidates[0].keyDerivation.map((k) => k.text)).toEqual(["key = hashlib.sha1(path.encode()).hexdigest()"]);
+  });
+
+  it("counts source files it did not reach past the deadline", () => {
+    expect(scanWrittenDirectories(sources(CACHE_APP), undefined, Date.now() - 1).notReached).toBe(2);
   });
 });
