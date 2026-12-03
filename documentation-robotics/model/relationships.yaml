@@ -1,9 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T17:31:39.196Z
-# Last updated: 2026-12-03T16:00:22.511Z
-# Last updated: 2026-12-03T15:29:06.582Z
-# Last updated: 2026-12-03T15:19:23.204Z
+# Last updated: 2026-12-03T19:32:41.756Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81696,4 +81693,29 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: application.applicationfunction.write-cards-record
+  target: application.applicationfunction.write-extraction-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-extraction-summary
+  target: application.applicationfunction.summarize
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.from-committed-summary
+  target: application.applicationfunction.read-extraction-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-decisions-text
+  target: application.applicationfunction.decisions-file-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-decisions-text
+  target: application.applicationfunction.decisions-file-path
+  predicate: depends-on
+  layer: application
   category: structural
