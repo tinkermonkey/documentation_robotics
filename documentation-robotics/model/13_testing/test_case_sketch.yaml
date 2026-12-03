@@ -55836,3 +55836,363 @@ testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-ou
     created_at: 2026-12-03T19:47:16.559Z
     updated_at: 2026-12-03T19:47:16.559Z
     version: 1
+testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f:
+  id: 9a286de6-6879-428a-93c2-900b4216a63e
+  path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer and MCP share annotations > with a changeset open (#1493) > broadcasts an annotation the agent stages through MCP, naming its changeset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/viewer-annotations-shared.test.ts
+        symbol: viewer and MCP share annotations > with a changeset open (#1493) > broadcasts an annotation the agent stages through MCP, naming its changeset
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255:
+  id: 8ce57285-1544-4999-a098-7dbe798ed5cd
+  path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer and MCP share annotations > with a changeset open (#1493) > stages a viewer comment in the active changeset, with its replies, updates and delete
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/viewer-annotations-shared.test.ts
+        symbol: viewer and MCP share annotations > with a changeset open (#1493) > stages a viewer comment in the active changeset, with its replies, updates and delete
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d:
+  id: 48ebc9d4-29ab-46f2-87e4-7f533e7a93bb
+  path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer and MCP share annotations > with a changeset open (#1493) > writes to the changeset the call names, and to the base when none is active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/viewer-annotations-shared.test.ts
+        symbol: viewer and MCP share annotations > with a changeset open (#1493) > writes to the changeset the call names, and to the base when none is active
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does:
+  id: cab6336b-5831-42be-8312-8adfc13c9ad7
+  path: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a changeset, the active one by default, as review_open does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a changeset, the active one by default, as review_open does
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt:
+  id: b61c1713-f5c1-4551-9a9b-58710b18e725
+  path: testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a layer, refusing one that isn't
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a layer, refusing one that isn't
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element:
+  id: 22c070f3-3079-4252-b713-6a44634238c2
+  path: testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a relationship from its source element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a relationship from its source element
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type:
+  id: 203f9aef-0272-439f-8b1b-a9a7578c8ff9
+  path: testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a spec type by its dotted id or by layer and type name, refusing an unknown type
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a spec type by its dotted id or by layer and type name, refusing an unknown type
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it:
+  id: 01b3c577-0a50-4e24-b7c3-fd50a7140db9
+  path: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "viewer_link > links to an annotation thread: on its element, or in the changeset holding it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: "viewer_link > links to an annotation thread: on its element, or in the changeset holding it"
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace:
+  id: 3fd47c85-a9db-4599-9d80-2ba13896b08a
+  path: testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to an element by its dotted id, and to its neighbourhood or trace
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to an element by its dotted id, and to its neighbourhood or trace
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element:
+  id: 0d9435b5-8c78-4dfd-a5e2-79ad47fee74e
+  path: testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to the C4 diagram at a level, focused on an element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to the C4 diagram at a level, focused on an element
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active:
+  id: 3509bc3f-c89d-4813-8cca-9c45bb55919b
+  path: testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to the project's checkout by default, with no changeset active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to the project's checkout by default, with no changeset active
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review:
+  id: 66e03fd5-2de2-46fa-8aa0-558981f0f9f4
+  path: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > opens an element in a named changeset's review
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > opens an element in a named changeset's review
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link:
+  id: 9b60bbeb-69a5-4d14-a8ce-e06f91b1bdf9
+  path: testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > says when the model has no such element, and still gives the link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > says when the model has no such element, and still gives the link
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own:
+  id: 86553220-e6bf-49ac-b787-8b167229f9e1
+  path: testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > starts nothing when the target is refused, and relays the process's notice with its own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > starts nothing when the target is refused, and relays the process's notice with its own
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-a-layers-graph:
+  id: 55df1a9d-a9fe-4153-9dd7-60482146ae76
+  path: testing.testcasesketch.viewer-url-links-to-a-layers-graph
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to a layer's graph
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to a layer's graph
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element:
+  id: 5559a26b-01a1-4b91-8595-534955681c72
+  path: testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to a relationship from its source element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to a relationship from its source element
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer:
+  id: 28f420d5-62bb-4f95-a434-1b7797dd2f83
+  path: testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to a spec type on its layer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to a spec type on its layer
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it:
+  id: 56610635-9a49-43b9-983e-c0ea79bef04d
+  path: testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to an annotation thread on its element, or in the changeset that holds it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to an annotation thread on its element, or in the changeset that holds it
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route:
+  id: 879e3902-3a62-4337-aa7f-4ae33f7cfac1
+  path: testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to an element's neighbourhood or trace, with the dotted id in the route
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to an element's neighbourhood or trace, with the dotted id in the route
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it:
+  id: b22758a8-d7b0-4661-b0c5-b3527e562332
+  path: testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to the C4 diagram at a level, focused on an element, with a plan laid over it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to the C4 diagram at a level, focused on an element, with a plan laid over it
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1

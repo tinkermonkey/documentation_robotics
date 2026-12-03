@@ -1,0 +1,1651 @@
+- type: add
+  elementId: application.applicationfunction.create-viewer-link-opener
+  layerName: application
+  after:
+    id: 4f1deeac-25fa-48c6-9a5b-9aa7799d58e8
+    path: application.applicationfunction.create-viewer-link-opener
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: createViewerLinkOpener
+    description: "Builds the opener the link tools share: it resolves the call's checkout through the registry (registering a repository no project owns yet), starts or finds the central process, honours `restart`, and returns the authenticated link `resolveTarget` chose. Tests inject the regis..."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/review-open.ts
+          symbol: createViewerLinkOpener
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:applicationfunction-symbol-createviewerlinkopener-annotation
+- type: add
+  elementId: application.applicationservice.create-viewer-link-handler
+  layerName: application
+  after:
+    id: a6d84857-3b35-4f12-93da-7d88465dbd1b
+    path: application.applicationservice.create-viewer-link-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: createViewerLinkHandler
+    description: Builds the viewer_link handler; tests inject the registry, the central process and the stop.
+    attributes:
+      serviceType: synchronous
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/viewer-link.ts
+          symbol: createViewerLinkHandler
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:applicationservice-symbol-createviewerlinkhandler
+- type: add
+  elementId: application.applicationfunction.annotation-snapshot-key
+  layerName: application
+  after:
+    id: 0b348259-88ba-4d36-a16c-4410262b2aae
+    path: application.applicationfunction.annotation-snapshot-key
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: annotationSnapshotKey
+    description: "The key of an annotation in the snapshot: its id, prefixed with its changeset's when it is staged in one (a base annotation and its staged copy, once landed, are two entries)."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/server/checkout-context.ts
+          symbol: annotationSnapshotKey
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 2
+  origin:
+    by: agent
+    rule: project:applicationfunction-symbol-createviewerlinkopener-annotation
+- type: add
+  elementId: application.applicationfunction.checkout-context-forget-annotation
+  layerName: application
+  after:
+    id: c8d8e627-226f-439f-9f83-1c1c6539d3dd
+    path: application.applicationfunction.checkout-context-forget-annotation
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: CheckoutContext.forgetAnnotation
+    description: Forgets an annotation, once it is deleted (in the changeset, when staged).
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/server/checkout-context.ts
+          symbol: CheckoutContext.forgetAnnotation
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 3
+  origin:
+    by: agent
+    rule: project:applicationfunction-symbol-createviewerlinkopener-annotation
+- type: add
+  elementId: data-model.objectschema.link-open-args
+  layerName: data-model
+  after:
+    id: 1d8bf22d-b358-47e6-a5ab-31275236996b
+    path: data-model.objectschema.link-open-args
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: LinkOpenArgs
+    description: The arguments every link tool takes for the process that serves the link.
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/review-open.ts
+          symbol: LinkOpenArgs
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 4
+  origin:
+    by: agent
+    rule: project:objectschema-symbol-linkopenargs-resolvedlinktarget-viewerli
+- type: add
+  elementId: data-model.objectschema.resolved-link-target
+  layerName: data-model
+  after:
+    id: cba3844b-d0fe-4a72-9f8d-967ae57c1de3
+    path: data-model.objectschema.resolved-link-target
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: ResolvedLinkTarget
+    description: "What a link tool decides once the model is loaded: where the link points, and what to say about it."
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/review-open.ts
+          symbol: ResolvedLinkTarget
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 5
+  origin:
+    by: agent
+    rule: project:objectschema-symbol-linkopenargs-resolvedlinktarget-viewerli
+- type: add
+  elementId: data-model.objectschema.viewer-link-args
+  layerName: data-model
+  after:
+    id: 7b03ab44-17bb-4241-a912-442374fa8345
+    path: data-model.objectschema.viewer-link-args
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: ViewerLinkArgs
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/viewer-link.ts
+          symbol: ViewerLinkArgs
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 6
+  origin:
+    by: agent
+    rule: project:objectschema-symbol-linkopenargs-resolvedlinktarget-viewerli
+- type: add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+  layerName: testing
+  after:
+    id: 9a286de6-6879-428a-93c2-900b4216a63e
+    path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer and MCP share annotations > with a changeset open (#1493) > broadcasts an annotation the agent stages through MCP, naming its changeset
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/viewer-annotations-shared.test.ts
+          symbol: viewer and MCP share annotations > with a changeset open (#1493) > broadcasts an annotation the agent stages through MCP, naming its changeset
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 7
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+  layerName: testing
+  after:
+    id: 8ce57285-1544-4999-a098-7dbe798ed5cd
+    path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer and MCP share annotations > with a changeset open (#1493) > stages a viewer comment in the active changeset, with its replies, updates and delete
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/viewer-annotations-shared.test.ts
+          symbol: viewer and MCP share annotations > with a changeset open (#1493) > stages a viewer comment in the active changeset, with its replies, updates and delete
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 8
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+  layerName: testing
+  after:
+    id: 48ebc9d4-29ab-46f2-87e4-7f533e7a93bb
+    path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer and MCP share annotations > with a changeset open (#1493) > writes to the changeset the call names, and to the base when none is active
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/viewer-annotations-shared.test.ts
+          symbol: viewer and MCP share annotations > with a changeset open (#1493) > writes to the changeset the call names, and to the base when none is active
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 9
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
+  layerName: testing
+  after:
+    id: cab6336b-5831-42be-8312-8adfc13c9ad7
+    path: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > links to a changeset, the active one by default, as review_open does
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > links to a changeset, the active one by default, as review_open does
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 10
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt
+  layerName: testing
+  after:
+    id: b61c1713-f5c1-4551-9a9b-58710b18e725
+    path: testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > links to a layer, refusing one that isn't
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > links to a layer, refusing one that isn't
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 11
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element
+  layerName: testing
+  after:
+    id: 22c070f3-3079-4252-b713-6a44634238c2
+    path: testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > links to a relationship from its source element
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > links to a relationship from its source element
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 12
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type
+  layerName: testing
+  after:
+    id: 203f9aef-0272-439f-8b1b-a9a7578c8ff9
+    path: testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > links to a spec type by its dotted id or by layer and type name, refusing an unknown type
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > links to a spec type by its dotted id or by layer and type name, refusing an unknown type
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 13
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it
+  layerName: testing
+  after:
+    id: 01b3c577-0a50-4e24-b7c3-fd50a7140db9
+    path: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "viewer_link > links to an annotation thread: on its element, or in the changeset holding it"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: "viewer_link > links to an annotation thread: on its element, or in the changeset holding it"
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 14
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace
+  layerName: testing
+  after:
+    id: 3fd47c85-a9db-4599-9d80-2ba13896b08a
+    path: testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > links to an element by its dotted id, and to its neighbourhood or trace
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > links to an element by its dotted id, and to its neighbourhood or trace
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 15
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element
+  layerName: testing
+  after:
+    id: 0d9435b5-8c78-4dfd-a5e2-79ad47fee74e
+    path: testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > links to the C4 diagram at a level, focused on an element
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > links to the C4 diagram at a level, focused on an element
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 16
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active
+  layerName: testing
+  after:
+    id: 3509bc3f-c89d-4813-8cca-9c45bb55919b
+    path: testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > links to the project's checkout by default, with no changeset active
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > links to the project's checkout by default, with no changeset active
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 17
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review
+  layerName: testing
+  after:
+    id: 66e03fd5-2de2-46fa-8aa0-558981f0f9f4
+    path: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > opens an element in a named changeset's review
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > opens an element in a named changeset's review
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 18
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link
+  layerName: testing
+  after:
+    id: 9b60bbeb-69a5-4d14-a8ce-e06f91b1bdf9
+    path: testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > says when the model has no such element, and still gives the link
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > says when the model has no such element, and still gives the link
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 19
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own
+  layerName: testing
+  after:
+    id: 86553220-e6bf-49ac-b787-8b167229f9e1
+    path: testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewer_link > starts nothing when the target is refused, and relays the process's notice with its own
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+          symbol: viewer_link > starts nothing when the target is refused, and relays the process's notice with its own
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 20
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-url-links-to-a-layers-graph
+  layerName: testing
+  after:
+    id: 55df1a9d-a9fe-4153-9dd7-60482146ae76
+    path: testing.testcasesketch.viewer-url-links-to-a-layers-graph
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewerUrl > links to a layer's graph
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/server/viewer-link.test.ts
+          symbol: viewerUrl > links to a layer's graph
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 21
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element
+  layerName: testing
+  after:
+    id: 5559a26b-01a1-4b91-8595-534955681c72
+    path: testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewerUrl > links to a relationship from its source element
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/server/viewer-link.test.ts
+          symbol: viewerUrl > links to a relationship from its source element
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 22
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer
+  layerName: testing
+  after:
+    id: 28f420d5-62bb-4f95-a434-1b7797dd2f83
+    path: testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewerUrl > links to a spec type on its layer
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/server/viewer-link.test.ts
+          symbol: viewerUrl > links to a spec type on its layer
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 23
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it
+  layerName: testing
+  after:
+    id: 56610635-9a49-43b9-983e-c0ea79bef04d
+    path: testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewerUrl > links to an annotation thread on its element, or in the changeset that holds it
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/server/viewer-link.test.ts
+          symbol: viewerUrl > links to an annotation thread on its element, or in the changeset that holds it
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 24
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route
+  layerName: testing
+  after:
+    id: 879e3902-3a62-4337-aa7f-4ae33f7cfac1
+    path: testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewerUrl > links to an element's neighbourhood or trace, with the dotted id in the route
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/server/viewer-link.test.ts
+          symbol: viewerUrl > links to an element's neighbourhood or trace, with the dotted id in the route
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 25
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: add
+  elementId: testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it
+  layerName: testing
+  after:
+    id: b22758a8-d7b0-4661-b0c5-b3527e562332
+    path: testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: viewerUrl > links to the C4 diagram at a level, focused on an element, with a plan laid over it
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/server/viewer-link.test.ts
+          symbol: viewerUrl > links to the C4 diagram at a level, focused on an element, with a plan laid over it
+    metadata:
+      created_at: 2026-12-03T20:08:09.069Z
+      updated_at: 2026-12-03T20:08:09.069Z
+      version: 1
+  timestamp: 2026-12-03T20:08:10.517Z
+  sequenceNumber: 26
+  origin:
+    by: agent
+    rule: project:testcasesketch
+- type: relationship-add
+  elementId: application.applicationcomponent.checkout-context::accesses::data-model.objectschema.annotation-fingerprint
+  layerName: application
+  after:
+    source: application.applicationcomponent.checkout-context
+    target: data-model.objectschema.annotation-fingerprint
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 27
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: application.applicationcomponent.checkout-context::assigned-to::application.applicationfunction.checkout-context-forget-annotation
+  layerName: application
+  after:
+    source: application.applicationcomponent.checkout-context
+    target: application.applicationfunction.checkout-context-forget-annotation
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 28
+  origin:
+    by: agent
+    suggestedBy: edge:DEFINES_METHOD
+- type: relationship-add
+  elementId: application.applicationcomponent.visualization-server::accesses::data-model.schemadefinition.error-category
+  layerName: application
+  after:
+    source: application.applicationcomponent.visualization-server
+    target: data-model.schemadefinition.error-category
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 29
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: application.applicationfunction.annotation-fingerprint::accesses::data-model.objectschema.annotation-fingerprint
+  layerName: application
+  after:
+    source: application.applicationfunction.annotation-fingerprint
+    target: data-model.objectschema.annotation-fingerprint
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 30
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: application.applicationfunction.checkout-context-diff-annotation::depends-on::application.applicationfunction.annotation-snapshot-key
+  layerName: application
+  after:
+    source: application.applicationfunction.checkout-context-diff-annotation
+    target: application.applicationfunction.annotation-snapshot-key
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 31
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.checkout-context-forget-annotation::depends-on::application.applicationfunction.annotation-snapshot-key
+  layerName: application
+  after:
+    source: application.applicationfunction.checkout-context-forget-annotation
+    target: application.applicationfunction.annotation-snapshot-key
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 32
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.checkout-context-load-changesets::depends-on::application.applicationfunction.get-error-message
+  layerName: application
+  after:
+    source: application.applicationfunction.checkout-context-load-changesets
+    target: application.applicationfunction.get-error-message
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 33
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.checkout-context-load-changesets::depends-on::application.applicationfunction.staged-changeset-storage-get-changeset-path
+  layerName: application
+  after:
+    source: application.applicationfunction.checkout-context-load-changesets
+    target: application.applicationfunction.staged-changeset-storage-get-changeset-path
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 34
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.checkout-context-load-changesets::depends-on::application.applicationfunction.staged-changeset-storage-load
+  layerName: application
+  after:
+    source: application.applicationfunction.checkout-context-load-changesets
+    target: application.applicationfunction.staged-changeset-storage-load
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 35
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.checkout-context-sync-annotations::depends-on::application.applicationfunction.annotation-snapshot-key
+  layerName: application
+  after:
+    source: application.applicationfunction.checkout-context-sync-annotations
+    target: application.applicationfunction.annotation-snapshot-key
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 36
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.create-viewer-link-opener::accesses::data-model.objectschema.review-open-deps
+  layerName: application
+  after:
+    source: application.applicationfunction.create-viewer-link-opener
+    target: data-model.objectschema.review-open-deps
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 37
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: application.applicationfunction.create-viewer-link-opener::realizes::application.applicationservice.create-review-open-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.create-viewer-link-opener
+    target: application.applicationservice.create-review-open-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 38
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.create-viewer-link-opener::realizes::application.applicationservice.create-viewer-link-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.create-viewer-link-opener
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 39
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.find-annotation::realizes::application.applicationservice.create-viewer-link-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.find-annotation
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 40
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.find-similar::realizes::application.applicationservice.create-viewer-link-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.find-similar
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 41
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.format-valid-options::realizes::application.applicationservice.create-viewer-link-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.format-valid-options
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 42
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.model-get-element-by-id::realizes::application.applicationservice.create-viewer-link-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.model-get-element-by-id
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 43
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationfunction.resolve-changeset::realizes::application.applicationservice.create-viewer-link-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.resolve-changeset
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 44
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationinterface.central-server-http-api::depends-on::application.applicationfunction.annotation-write-target
+  layerName: application
+  after:
+    source: application.applicationinterface.central-server-http-api
+    target: application.applicationfunction.annotation-write-target
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 45
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationinterface.central-server-http-api::depends-on::application.applicationfunction.find-annotation
+  layerName: application
+  after:
+    source: application.applicationinterface.central-server-http-api
+    target: application.applicationfunction.find-annotation
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 46
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: application.applicationservice.create-viewer-link-handler::accesses::data-model.objectschema.resolved-link-target
+  layerName: application
+  after:
+    source: application.applicationservice.create-viewer-link-handler
+    target: data-model.objectschema.resolved-link-target
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 47
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: application.applicationservice.create-viewer-link-handler::accesses::data-model.objectschema.review-open-deps
+  layerName: application
+  after:
+    source: application.applicationservice.create-viewer-link-handler
+    target: data-model.objectschema.review-open-deps
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 48
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: application.applicationservice.create-viewer-link-handler::accesses::data-model.objectschema.viewer-link-args
+  layerName: application
+  after:
+    source: application.applicationservice.create-viewer-link-handler
+    target: data-model.objectschema.viewer-link-args
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 49
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: application.applicationservice.create-viewer-link-handler::accesses::data-model.objectschema.viewer-link-target
+  layerName: application
+  after:
+    source: application.applicationservice.create-viewer-link-handler
+    target: data-model.objectschema.viewer-link-target
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 50
+  origin:
+    by: agent
+    suggestedBy: edge:USAGE
+- type: relationship-add
+  elementId: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool::tests::application.applicationfunction.dr-mcp-allowed-tools
+  layerName: testing
+  after:
+    source: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool
+    target: application.applicationfunction.dr-mcp-allowed-tools
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 51
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f::tests::application.applicationfunction.clear-model-cache
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+    target: application.applicationfunction.clear-model-cache
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 52
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f::tests::application.applicationservice.annotation-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+    target: application.applicationservice.annotation-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 53
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f::tests::application.applicationservice.annotation-delete-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+    target: application.applicationservice.annotation-delete-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 54
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f::tests::application.applicationservice.annotation-reply-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+    target: application.applicationservice.annotation-reply-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 55
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f::tests::application.applicationservice.changeset-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+    target: application.applicationservice.changeset-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 56
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255::tests::application.applicationcomponent.annotation-store
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+    target: application.applicationcomponent.annotation-store
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 57
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255::tests::application.applicationfunction.annotation-store-for-changeset
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+    target: application.applicationfunction.annotation-store-for-changeset
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 58
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255::tests::application.applicationfunction.clear-model-cache
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+    target: application.applicationfunction.clear-model-cache
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 59
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255::tests::application.applicationservice.annotation-list-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+    target: application.applicationservice.annotation-list-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 60
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255::tests::application.applicationservice.changeset-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+    target: application.applicationservice.changeset-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 61
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d::tests::application.applicationcomponent.annotation-store
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+    target: application.applicationcomponent.annotation-store
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 62
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d::tests::application.applicationfunction.annotation-store-for-changeset
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+    target: application.applicationfunction.annotation-store-for-changeset
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 63
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d::tests::application.applicationfunction.clear-model-cache
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+    target: application.applicationfunction.clear-model-cache
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 64
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d::tests::application.applicationservice.changeset-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+    target: application.applicationservice.changeset-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 65
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d::tests::application.applicationservice.changeset-deactivate-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+    target: application.applicationservice.changeset-deactivate-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 66
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does::tests::application.applicationservice.changeset-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
+    target: application.applicationservice.changeset-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 67
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does::tests::application.applicationservice.changeset-deactivate-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
+    target: application.applicationservice.changeset-deactivate-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 68
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 69
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 70
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 71
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 72
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it::tests::application.applicationservice.annotation-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it
+    target: application.applicationservice.annotation-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 73
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it::tests::application.applicationservice.changeset-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it
+    target: application.applicationservice.changeset-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 74
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 75
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 76
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 77
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 78
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review::tests::application.applicationservice.changeset-create-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review
+    target: application.applicationservice.changeset-create-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 79
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 80
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 81
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own::tests::application.applicationservice.create-viewer-link-handler
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own
+    target: application.applicationservice.create-viewer-link-handler
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 82
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-url-links-to-a-layers-graph::tests::application.applicationfunction.viewer-url
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-url-links-to-a-layers-graph
+    target: application.applicationfunction.viewer-url
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 83
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element::tests::application.applicationfunction.viewer-url
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element
+    target: application.applicationfunction.viewer-url
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 84
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer::tests::application.applicationfunction.viewer-url
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer
+    target: application.applicationfunction.viewer-url
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 85
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it::tests::application.applicationfunction.viewer-url
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it
+    target: application.applicationfunction.viewer-url
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 86
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route::tests::application.applicationfunction.viewer-url
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route
+    target: application.applicationfunction.viewer-url
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 87
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: relationship-add
+  elementId: testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it::tests::application.applicationfunction.viewer-url
+  layerName: testing
+  after:
+    source: testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it
+    target: application.applicationfunction.viewer-url
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-03T20:08:41.906Z
+  sequenceNumber: 88
+  origin:
+    by: agent
+    suggestedBy: edge:CALLS
+- type: update
+  elementId: application.applicationservice.create-review-open-handler
+  layerName: application
+  before:
+    id: 13e671fd-e909-468b-b2fd-dd5544d4f470
+    path: application.applicationservice.create-review-open-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: createReviewOpenHandler
+    description: "review_open: resolves the session's project and checkout through the registry and returns a ViewerLink to the changeset in the central process, which serves the session; it never starts a viewer."
+    attributes: &a1
+      serviceType: synchronous
+    source_reference: &a2
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/review-open.ts
+          symbol: createReviewOpenHandler
+    metadata: &a3
+      created_at: 2026-11-20T15:05:59.975Z
+      updated_at: 2026-11-20T15:05:59.975Z
+      version: 1
+  after:
+    id: 13e671fd-e909-468b-b2fd-dd5544d4f470
+    path: application.applicationservice.create-review-open-handler
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: createReviewOpenHandler
+    description: "review_open: links the user to a changeset's review in the central process (the active changeset by default). Shares the checkout and central-process resolution of createViewerLinkOpener with viewer_link, which links to anything else in the model."
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-12-03T20:08:44.671Z
+  sequenceNumber: 89

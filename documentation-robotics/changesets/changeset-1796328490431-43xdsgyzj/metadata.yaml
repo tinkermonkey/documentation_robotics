@@ -1,0 +1,15 @@
+id: changeset-1796328490431-43xdsgyzj
+name: viewer-links-and-annotations
+description: "Model the viewer_link tool, the shared link opener and annotation changeset scoping (#1430, #1493)"
+created: 2026-12-03T20:08:10.483Z
+modified: 2026-12-03T20:09:00.971Z
+status: committed
+baseSnapshot: v2:sha256:b85c5aba6b38803afe5e433f791ccc34371ffbe8a0d2c3947345e54e8e68bda0
+origin:
+  kind: extract
+purpose: reconcile
+stats:
+  additions: 89
+  modifications: 1
+  deletions: 0
+lastSequence: 89
