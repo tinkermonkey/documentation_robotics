@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-01T21:18:58.878Z
+# Last updated: 2026-12-03T15:18:48.803Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81243,4 +81243,42 @@
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.spec-mappings
+  target: product.feature.spec-type-lookup
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: application.applicationservice.spec-mapping-build
+  target: product.feature.spec-mappings
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationfunction.check-mapping-conformance
+  target: application.applicationservice.spec-mapping-build
+  predicate: realizes
+  layer: application
+  category: structural
+- source: product.feature.spec-mappings
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: data-model.jsonschema.spec-mapping-format
+  target: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
+  predicate: satisfies
+  layer: data-model
+  targetLayer: motivation
   category: structural

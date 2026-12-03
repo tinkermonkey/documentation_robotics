@@ -852,3 +852,22 @@ product.feature.commit-preview:
     created_at: 2026-11-28T15:15:13.398Z
     updated_at: 2026-11-28T15:15:13.398Z
     version: 1
+product.feature.spec-mappings:
+  id: d971c7d0-b50e-4a60-b345-3059a620ca4a
+  path: product.feature.spec-mappings
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Spec mappings
+  description: "A mapping reads the DR spec as another vocabulary (C4 first), as data in spec/mappings: six rule kinds (elements, identities, containment, folds, relationships, derived) with SSSOM curation fields. `npm run build:spec` compiles mappings into spec/dist/mappings and stops the build when a rule names a node type, predicate, attribute or guard value the spec doesn't have."
+  attributes:
+    priority: high
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: spec/mappings/README.md
+  metadata:
+    created_at: 2026-12-03T15:15:22.805Z
+    updated_at: 2026-12-03T15:15:22.805Z
+    version: 1

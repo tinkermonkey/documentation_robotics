@@ -1,0 +1,20 @@
+data-model.jsonschema.spec-mapping-format:
+  id: 7c6620a2-b473-4032-8821-16942fef4da9
+  path: data-model.jsonschema.spec-mapping-format
+  spec_node_id: data-model.jsonschema
+  type: jsonschema
+  layer_id: data-model
+  name: SpecMapping format
+  description: "The JSON Schema of a spec mapping file (spec/schemas/base/spec-mapping.schema.json): target vocabulary, options, structure and the six rule kinds."
+  attributes:
+    $schema: http://json-schema.org/draft-07/schema#
+    $id: spec-mapping.schema.json
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: spec/schemas/base/spec-mapping.schema.json
+  metadata:
+    created_at: 2026-12-03T15:15:27.481Z
+    updated_at: 2026-12-03T15:15:27.481Z
+    version: 1

@@ -1,9 +1,9 @@
 version: 0.1.0
 schema: documentation-robotics-v1
-cli_version: 0.9.0
+cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-01T21:18:59.174Z
+updated: 2026-12-03T15:18:49.005Z
 project:
   name: dr-codebase
   description: ""
@@ -21,7 +21,7 @@ layers:
       goal: 3
       outcome: 6
       principle: 11
-      requirement: 36
+      requirement: 37
   business:
     order: 2
     name: Business
@@ -33,7 +33,7 @@ layers:
     path: documentation-robotics/model/03_product/
     enabled: true
     elements:
-      feature: 45
+      feature: 46
       milestone: 1
       persona: 3
       softwarecapability: 8
@@ -52,9 +52,9 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1761
+      applicationfunction: 1762
       applicationinterface: 4
-      applicationservice: 117
+      applicationservice: 118
       dataobject: 13
       message: 1
   technology:
@@ -84,6 +84,7 @@ layers:
       objectschema: 1032
       schemacomposition: 35
       schemadefinition: 77
+      jsonschema: 1
   data-store:
     order: 9
     name: Data store
@@ -320,6 +321,9 @@ changeset_history:
     action: committed
   - name: extract-9ff79c8..20a6ebd
     committed_at: 2026-12-01T21:18:59.091Z
+    action: committed
+  - name: spec-mapping-format
+    committed_at: 2026-12-03T15:18:49.003Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd

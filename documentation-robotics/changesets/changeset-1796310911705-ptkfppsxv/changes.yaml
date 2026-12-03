@@ -16,6 +16,10 @@
       created_at: 2026-12-03T15:15:22.805Z
       updated_at: 2026-12-03T15:15:22.805Z
       version: 1
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/mappings/README.md
   timestamp: 2026-12-03T15:15:22.819Z
   sequenceNumber: 0
 - type: add
@@ -33,6 +37,11 @@
       created_at: 2026-12-03T15:15:22.808Z
       updated_at: 2026-12-03T15:15:22.808Z
       version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: spec/scripts/lib/mapping-conformance.ts
+          symbol: checkMappingConformance
   timestamp: 2026-12-03T15:15:22.819Z
   sequenceNumber: 1
 - type: add
@@ -54,6 +63,10 @@
       created_at: 2026-12-03T15:15:27.481Z
       updated_at: 2026-12-03T15:15:27.481Z
       version: 1
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/schemas/base/spec-mapping.schema.json
   timestamp: 2026-12-03T15:15:27.505Z
   sequenceNumber: 2
 - type: relationship-add
@@ -106,6 +119,11 @@
       created_at: 2026-12-03T15:15:44.607Z
       updated_at: 2026-12-03T15:15:44.607Z
       version: 1
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/scripts/build-spec.ts
+          symbol: buildMappings
   timestamp: 2026-12-03T15:15:44.634Z
   sequenceNumber: 6
 - type: add
