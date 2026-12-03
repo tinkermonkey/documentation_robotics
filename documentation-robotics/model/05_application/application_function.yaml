@@ -30852,3 +30852,54 @@ application.applicationfunction.checkout-context-forget-annotation:
     created_at: 2026-12-03T20:08:09.069Z
     updated_at: 2026-12-03T20:08:09.069Z
     version: 1
+application.applicationfunction.separates-from-rest:
+  id: 867dd8f7-28aa-4be0-9baf-29d10a0901aa
+  path: application.applicationfunction.separates-from-rest
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: separatesFromRest
+  description: Whether a band's Wilson lower bound is at least the lift above the escalate band's precision
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/classifier/bands.ts
+        symbol: separatesFromRest
+  metadata:
+    created_at: 2026-12-03T20:12:19.846Z
+    updated_at: 2026-12-03T20:12:19.846Z
+    version: 1
+application.applicationfunction.ranking-meets:
+  id: f9bc6191-a9c4-4483-abbe-c87859363d48
+  path: application.applicationfunction.ranking-meets
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rankingMeets
+  description: "A band's ranking verdict: pooled it separates from the escalate band, and no corpus with enough cards has it under its own"
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/classifier/bands.ts
+        symbol: rankingMeets
+  metadata:
+    created_at: 2026-12-03T20:12:19.846Z
+    updated_at: 2026-12-03T20:12:19.846Z
+    version: 1
+application.applicationfunction.ranking-points:
+  id: 08aa366f-8fdf-4225-92c2-d2b4cf0b4fb4
+  path: application.applicationfunction.ranking-points
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rankingPoints
+  description: Each band against the escalate band's suggestions, with the AUC of card confidence (classify-eval harness)
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/bands.ts
+        symbol: rankingPoints
+  metadata:
+    created_at: 2026-12-03T20:12:19.846Z
+    updated_at: 2026-12-03T20:12:19.846Z
+    version: 1

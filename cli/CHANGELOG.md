@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The Tier 1 quality targets judge ranking, not staging (#1602):** `RANKING_TARGETS` asks that a band's precision,
+  at the lower bound of its Wilson interval, is at least 10 points above that of the cards Tier 1 is unsure of
+  (`rankingMeets` in `bands.ts`), since Tier 1 only suggests and the agent decides. `held-out.ts` prints the ranking
+  table first and keeps the stage and hide verdict as a legacy table; `TIER1_TARGETS` stays only to reproduce the
+  earlier calibration. On the 2026-12-01 run both bands meet it (accept 21.4 points over, not-element 24.5).
+
 ### Added
 
 - **`codebase_tests` clusters the model's test case sketches and links them to what they test (#1312, #1448):** a

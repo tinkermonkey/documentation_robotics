@@ -232,7 +232,9 @@ bun tier0-report.ts --corpus viewer --out data/tier0-report@viewer.md
 ```
 
 `held-out.ts` reports layer and end-to-end type accuracy and both bands with Wilson intervals, beside
-the in-sample corpora, and the verdict of the CLI's `heldOutVerdict` (`bands.ts`) under
+the in-sample corpora, then the ranking quality of each band against the escalate band (`RANKING_TARGETS`
+and `rankingMeets`, `bands.ts`: the measure for suggestions, #1602), then the legacy verdict of the
+CLI's `heldOutVerdict` (stage and hide modes, which predate the founding rule) under
 `TIER1_TARGETS` and `HELD_OUT_RULE` (`lower-bound`, each band at least `HELD_OUT_MIN_CARDS`), and
 under alternative targets and the `within-interval` alternative. It prints the `heldOut` record for
 `DEFAULT_THRESHOLDS` (counts, serving, criteria digest; predictions record `criteria_digest` since

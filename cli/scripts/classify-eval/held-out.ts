@@ -22,6 +22,10 @@ import {
   HELD_OUT_MIN_CARDS,
   HELD_OUT_POOLING,
   HELD_OUT_RULE,
+  RANKING_FLOOR_MIN_CARDS,
+  RANKING_MIN_CARDS,
+  RANKING_TARGETS,
+  rankingMeets,
   thresholdsFor,
   TIER1_TARGETS,
   wilson,
@@ -32,7 +36,7 @@ import {
   type Thresholds,
   type Tier1Targets,
 } from "../../src/analyzers/classifier/bands.js";
-import { acceptPoint, goldOf, CORPORA, loadRun, notElementPoint, resolveRun, type AskedCard } from "./lib/bands.js";
+import { acceptPoint, goldOf, CORPORA, loadRun, notElementPoint, rankingPoints, resolveRun, type AskedCard } from "./lib/bands.js";
 import { currentSpec, initSpec } from "./lib/spec.js";
 import { criteriaDigest } from "../../src/analyzers/classifier/criteria.js";
 import { harnessDir } from "./lib/env.js";
@@ -152,9 +156,46 @@ async function main() {
     notElement: h.notElement,
   };
 
-  md.push("", "## Verdict", "");
+  // Ranking quality (#1602): the measure that judges suggestions. The legacy table below predates the founding rule.
+  const rk = (cards: AskedCard[]) => rankingPoints(cards, t);
+  const heldRank = rk(heldCards);
+  const heldRankPerCorpus = held.corpora.map((c) => ({ corpus: c.corpus, r: rk(c.cards) }));
+  const rankRows = [
+    ...(corpora.length > 1 ? heldRankPerCorpus.map((c) => ({ name: `${c.corpus} (held out)`, r: c.r })) : []),
+    { name: heldName, r: heldRank },
+    { name: `in-sample, pooled`, r: rk(pooledCards) },
+    ...inSample.corpora.map((c) => ({ name: c.corpus, r: rk(c.cards) })),
+  ];
+  const side = (k: number, n: number) => (n ? `${pct(k, n)} (${n})` : "n/a");
+  const lift = (k: number, n: number, rk_: number, rn: number) => (n && rn ? `${((100 * (k / n - rk_ / rn))).toFixed(1)} pts` : "n/a");
+  md.push("", "## Ranking quality (the measure for suggestions)", "");
   md.push(
-    `Each band is verified on its own (\`verdictOf\`). Rule \`lower-bound\` (\`HELD_OUT_RULE\`): the band's Wilson interval clears the target (lower bound >= target); \`within-interval\` (shown for comparison): the interval reaches it. ` +
+    `Tier 1 only suggests: its bands order the cards an agent reads, so a band is judged by how much likelier its suggestions are right than those of the escalate band, the cards it ranks below, not by whether it is right often enough to act alone (#1492, #1602). ` +
+      `Target (\`RANKING_TARGETS\`): the band pooled over the held-out corpora, at the lower bound of its Wilson 95% interval, is at least ${(100 * RANKING_TARGETS.lift).toFixed(0)} points above the precision of the escalate band, with at least ${RANKING_MIN_CARDS} cards, ` +
+      `and no corpus with ${RANKING_FLOOR_MIN_CARDS} or more cards in the band has it under its own escalate band. A suggestion is right when its layer and type match gold (a not-element suggestion: gold says \`none\`). The AUC is the chance that a card whose suggestion is right outranks one whose suggestion is wrong, by confidence; it is described, not a target.`,
+    ""
+  );
+  md.push(
+    "| scope | accept: precision (cards) | escalate band | lift | not-element: precision (cards) | escalate band | lift | AUC |",
+    "|---|---|---|---|---|---|---|---|"
+  );
+  for (const row of rankRows) {
+    const a = row.r.accept;
+    const n = row.r.notElement;
+    md.push(
+      `| ${row.name} | ${side(a.correct, a.cards)} | ${side(a.restCorrect, a.restCards)} | ${lift(a.correct, a.cards, a.restCorrect, a.restCards)} | ${side(n.correct, n.cards)} | ${side(n.restCorrect, n.restCards)} | ${lift(n.correct, n.cards, n.restCorrect, n.restCards)} | ${row.r.auc === null ? "n/a" : row.r.auc.toFixed(3)} |`
+    );
+  }
+  const rankAccept = rankingMeets(heldRank.accept, heldRankPerCorpus.map((c) => c.r.accept));
+  const rankNone = rankingMeets(heldRank.notElement, heldRankPerCorpus.map((c) => c.r.notElement));
+  md.push(
+    "",
+    `Held out, pooled: the accept band ${rankAccept ? "**ranks above the escalate band**" : "**does not rank above the escalate band by the target**"} and the not-element band ${rankNone ? "**ranks above the escalate band**" : "**does not rank above the escalate band by the target**"}.`
+  );
+
+  md.push("", "## Legacy verdict (stage and hide modes, which predate the founding rule)", "");
+  md.push(
+    `Kept for comparison with TIER1_CALIBRATION.md sections 6 to 15; Tier 1 never stages or hides now, so this no longer judges the suggestions. Each band is verified on its own (\`verdictOf\`). Rule \`lower-bound\` (\`HELD_OUT_RULE\`): the band's Wilson interval clears the target (lower bound >= target); \`within-interval\` (shown for comparison): the interval reaches it. ` +
       `Pooling \`${HELD_OUT_POOLING}\` (\`HELD_OUT_POOLING\`): the band pooled over the held-out corpora meets the rule and no corpus's point estimate is under the target; \`pooled\` drops the floor; \`each-corpus\` asks every corpus to meet the rule alone. ` +
       `A band of fewer than ${HELD_OUT_MIN_CARDS} cards (\`HELD_OUT_MIN_CARDS\`) fails: here accept ${h.accept.cards}, not-element ${h.notElement.cards} pooled. ` +
       "Both bands verified is stage mode; the not-element band alone is hide mode.",
