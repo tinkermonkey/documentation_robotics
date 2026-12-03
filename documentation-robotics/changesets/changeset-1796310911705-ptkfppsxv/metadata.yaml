@@ -1,0 +1,20 @@
+id: changeset-1796310911705-ptkfppsxv
+name: spec-mapping-format
+description: |-
+  Add the spec mapping format and the C4 mapping to `spec/mappings`, compiled by `build:spec` and checked against the spec on every build (#1398).
+
+  **In scope:** `product.feature.spec-mappings`, the format schema (`data-model.jsonschema.spec-mapping-format`), the build step (`application.applicationservice.spec-mapping-build`) and the conformance check (`application.applicationfunction.check-mapping-conformance`).
+
+  **Done when:** the C4 mapping is in `spec/dist/mappings`, the conformance check fails a build whose spec orphans a rule, and the format is documented in `spec/mappings/README.md`.
+created: 2026-12-03T15:15:11.803Z
+modified: 2026-12-03T15:18:49.004Z
+status: committed
+baseSnapshot: v2:sha256:853ad64d756813b846d63c8bf275915ac0f9e31f6298931834befce6857d0fd0
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 12
+  modifications: 0
+  deletions: 0
+lastSequence: 11

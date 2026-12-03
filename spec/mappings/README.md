@@ -1,0 +1,91 @@
+# Spec mappings
+
+A spec mapping says how a DR model reads in another vocabulary: another spec, a notation or an ontology. The first is [C4](https://c4model.com), moved here from the viewer, where its rules were TypeScript data (`documentation_robotics_viewer/src/apps/embedded/data/c4/c4Rules.ts`). A mapping is data, checked against the spec on every build, and changed through proposals the way the spec is.
+
+A mapping is a suggestion about how things usually read in the target. The rules are the common case, never the last word: a tool that applies them lists what it could not place, and an agent or a person decides what a model element is in the target.
+
+Presentation is not here. Layout, diagram marks, diffs and export stay in the viewer.
+
+## Where things are
+
+| Path                                         | What it is                                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `spec/schemas/base/spec-mapping.schema.json` | The format (JSON Schema, draft-07). Hand-maintained.                                                |
+| `spec/mappings/{id}/{id}.mapping.json`       | One mapping. Hand-maintained until Context Studio proposals land them (see below).                  |
+| `spec/mappings/{id}/{id}.bundle.json`        | The target's taxonomy, in Context Studio's bundle form, so a rule's kinds and relations have terms. |
+| `spec/dist/mappings/`                        | Compiled by `npm run build:spec`: `manifest.json` and `{id}.json`, stamped with the spec version.   |
+| `cli/src/schemas/bundled/mappings/`          | The CLI's copy, synced by `npm run build` in `cli/`.                                                |
+| `spec/scripts/lib/mapping-conformance.ts`    | The conformance check `build:spec` runs.                                                            |
+
+Mappings are versioned with the spec: a compiled mapping carries `specVersion`, and the build fails when the spec orphans a rule, so a mapping can't drift behind it.
+
+## Why this shape
+
+The format is a small JSON dialect of its own, with the curation fields of [SSSOM](https://mapping-commons.github.io/sssom/) on every rule. It is not SHACL rules, SPARQL CONSTRUCT or RML, and it is not SSSOM alone:
+
+- SSSOM (Matentzoglu et al., _Database_ 2022) is the standard for sharing term correspondences, with justification, confidence, author and review recorded. It holds flat class-to-class mappings with no conditions, structure or precedence, so it can't say "a security actor is a person when its type is human" or "an element claimed by several parents goes to their nearest common ancestor".
+- SHACL rules and SPARQL CONSTRUCT can express guards and flips, but need an RDF runtime, and shared containment and depth-limited folds are computations, not patterns.
+
+So the rules are our own, and each carries SSSOM's fields (`justification`, `confidence`, `author`, `reviewer`, `date`, `comment`), plus an optional SKOS `match` on element rules. The decision is recorded in the House gate "Mapping format basis" (2026-11-29).
+
+## The file
+
+```json
+{
+  "$schema": "../../schemas/base/spec-mapping.schema.json",
+  "format": "dr-spec-mapping",
+  "version": 1,
+  "id": "c4",
+  "title": "C4",
+  "source": { "vocabulary": "dr-spec" },
+  "target": { "vocabulary": "c4", "kinds": [...], "relations": [...], "shapes": [...] },
+  "curation": { "justification": "semapv:ManualMappingCuration", "author": "..." },
+  "options": { "fold_depth": 2, "merge_by_name": ["person", "external-system"] },
+  "structure": { "root": {...}, "under_root": ["container"], "orphans": {...} },
+  "rules": { "elements": [], "identities": [], "containment": [], "folds": [], "relationships": [], "derived": [] }
+}
+```
+
+- `source` names the vocabulary the rules are written in. `dr-spec` is the only one defined: node types are `layer.type` ids, predicates and attributes are the spec's.
+- `target` declares what the mapping reads into: its `kinds` (C4's person, system, external system, container, component), its `relations` and the `shapes` a box can take. `class` and `property` give the term in the Context Studio taxonomy that owns the target.
+- `curation` is the default curation block for every rule; a rule's own `curation` overrides field by field.
+- `options` and `structure` hold what is true of the whole reading: how far a fold may travel, which kinds merge by name, the synthetic root, the kinds that sit under it, and where an element with no owner goes. Nothing is invented silently: what the model doesn't say is a stand-in, flagged `synthetic`, with an issue.
+
+### Rules
+
+Every rule has an `id`, stable and unique in the mapping, so a Context Studio proposal and an audit finding name the same rule. They are applied in this order:
+
+| Kind            | Says                                                                                                                                                                                                                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elements`      | A node type, with an optional attribute guard (`when`: `in` or `not_in` values), becomes a target kind. First match wins, so a guarded rule precedes the unguarded one for its type. May set a `shape` and take a technology line from an attribute (`technology_from`, `technology_suffix`). |
+| `identities`    | Two target elements of one kind joined by a predicate are one thing; the link's target end survives (a persona that `references` a business role).                                                                                                                                            |
+| `containment`   | Which element is inside which, by predicate and the two node types, with the `parent` end and a `mode`. `strict`: the first parent claimed wins. `shared`: an element claimed by several parents goes to their nearest common ancestor. Strict rules run first.                               |
+| `folds`         | A node that is not a target element attaches to the one it tests, realizes, accesses and so on, up to `fold_depth` links away. `technology: true` puts the node's name on the technology line instead.                                                                                        |
+| `relationships` | Which predicates become target relationships, `keep` (as the model has it) or `flip` (the model reads provider to consumer, the target the other way), with a `label` and the target `relation`.                                                                                              |
+| `derived`       | A relationship the model holds only as a two-link path through a node that is not a target element (`via`): each element at the far end of the `from` leg gets one to each at the far end of the `to` leg.                                                                                    |
+
+The engine that applies them (a pure function, mapping and graph in, target graph out) is the CLI's; this directory defines what it reads.
+
+### Curation
+
+`justification` is an SSSOM mapping justification from the [Semantic Mapping Vocabulary](https://mapping-commons.github.io/semantic-mapping-vocabulary/) (`semapv:ManualMappingCuration`, `semapv:LexicalMatching`, ...). `confidence` is 0 to 1. `author` and `reviewer` say who proposed and who decided, `date` is `YYYY-MM-DD`, and `comment` says why. An element rule may also give `match`, how close the type is to the kind, as a SKOS property (`skos:exactMatch`, `closeMatch`, `broadMatch`, `narrowMatch`, `relatedMatch`). All of it is optional and none of it changes what a rule does; leave `match` out unless someone has judged it.
+
+## The conformance check
+
+`npm run build:spec` checks every mapping and stops the build, naming the rule, when:
+
+- the file does not match the format, or its `id` is not its directory name;
+- a node type, predicate or attribute a rule names does not exist in the spec;
+- a guard value is not one of the attribute's allowed values (where its schema lists them);
+- a containment rule's `source_type predicate target_type` is not a relationship the spec defines;
+- a rule id is used twice, or a rule uses a target kind, relation or shape the mapping does not declare.
+
+CI runs `build:spec` and fails when `spec/dist/` differs from what is committed, so a spec change that orphans a rule fails the pull request that makes it.
+
+## Changing a mapping
+
+A rule change is a proposal in Context Studio, decided by a person, then landed here. Until the translation from Context Studio's bundle into `spec/mappings/` exists, edit `{id}.mapping.json` by hand, run `npm run build:spec` at the repo root and `npm run build` in `cli/`, and commit `spec/dist/` and the bundled copy with the change.
+
+## Adding a mapping
+
+Create `spec/mappings/{id}/{id}.mapping.json`, declare the target's kinds and relations, write the rules, and build. If the target has a taxonomy in Context Studio, put its bundle beside the mapping and name each kind's `class` and each relation's `property`.

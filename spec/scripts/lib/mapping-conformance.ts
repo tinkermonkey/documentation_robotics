@@ -1,0 +1,218 @@
+/**
+ * Does a spec mapping still agree with the spec? (spec/mappings/{id}/{id}.mapping.json)
+ *
+ * A mapping names DR spec ids: node types ('layer.type'), predicates, the attributes of a node
+ * type and the values a guard tests. The spec moves on its own (types are added, predicates
+ * renamed, an enum loses a value), so build-spec.ts runs this on every build and fails one whose
+ * spec orphans a rule. A problem says which rule and what the spec no longer has.
+ *
+ * Also checked: the mapping is consistent with itself. Rule ids are unique, and every target kind,
+ * shape and relation a rule uses is declared in `target`.
+ *
+ * Depends on nothing but this file's own types, so spec/scripts, cli/scripts and the tests can all
+ * import it.
+ */
+
+/** What the compiled spec defines, as far as a mapping can name it. */
+export interface SpecCatalog {
+  /** Node type id ('layer.type') → its attributes. */
+  types: ReadonlyMap<string, ReadonlyMap<string, AttributeInfo>>;
+  predicates: ReadonlySet<string>;
+  /** `sourceType|predicate|targetType` for every relationship schema. */
+  relationships: ReadonlySet<string>;
+}
+
+export interface AttributeInfo {
+  /** The attribute's allowed values, when its schema lists them. */
+  values?: readonly string[];
+}
+
+interface LayerLike {
+  layer: { id: string };
+  nodeSchemas: Record<string, unknown>;
+  relationshipSchemas: Record<
+    string,
+    { source_spec_node_id: string; destination_spec_node_id: string; predicate: string }
+  >;
+}
+
+/** The catalog of the compiled layer files and the predicate catalog. */
+export function buildSpecCatalog(layers: readonly LayerLike[], predicates: Record<string, unknown>): SpecCatalog {
+  const types = new Map<string, Map<string, AttributeInfo>>();
+  const relationships = new Set<string>();
+  for (const layer of layers) {
+    for (const [type, schema] of Object.entries(layer.nodeSchemas)) {
+      types.set(`${layer.layer.id}.${type}`, attributesOf(schema));
+    }
+    for (const rel of Object.values(layer.relationshipSchemas)) {
+      relationships.add(`${rel.source_spec_node_id}|${rel.predicate}|${rel.destination_spec_node_id}`);
+    }
+  }
+  return { types, predicates: new Set(Object.keys(predicates)), relationships };
+}
+
+function attributesOf(schema: unknown): Map<string, AttributeInfo> {
+  const properties = (schema as { properties?: { attributes?: { properties?: Record<string, unknown> } } })
+    ?.properties?.attributes?.properties;
+  const out = new Map<string, AttributeInfo>();
+  for (const [name, value] of Object.entries(properties ?? {})) {
+    const spec = value as { enum?: unknown[]; const?: unknown } | undefined;
+    if (Array.isArray(spec?.enum)) out.set(name, { values: spec.enum.map(String) });
+    else if (spec && 'const' in spec) out.set(name, { values: [String(spec.const)] });
+    else out.set(name, {});
+  }
+  return out;
+}
+
+// ─── The mapping, as far as the check reads it ───────────────────────────────
+
+interface Guard {
+  attribute: string;
+  in?: string[];
+  not_in?: string[];
+}
+
+interface Leg {
+  predicate: string;
+  kinds?: string[];
+}
+
+export interface MappingLike {
+  id: string;
+  target: {
+    kinds: { id: string }[];
+    relations: { id: string }[];
+    shapes?: string[];
+  };
+  options?: { merge_by_name?: string[] };
+  structure?: {
+    root?: { kind: string };
+    under_root?: string[];
+    orphans?: { kind: string; home_kind: string; home_excludes_shape?: string };
+  };
+  rules: {
+    elements?: {
+      id: string;
+      type: string;
+      kind: string;
+      when?: Guard;
+      shape?: string;
+      technology_from?: string;
+    }[];
+    identities?: { id: string; predicate: string; kind: string }[];
+    containment?: {
+      id: string;
+      predicate: string;
+      source_type: string;
+      target_type: string;
+      parent_kind: string;
+      child_kind: string;
+    }[];
+    folds?: { id: string; predicate: string; types?: string[] }[];
+    relationships?: { id: string; predicate: string; relation?: string }[];
+    derived?: { id: string; via: string[]; from: Leg; to: Leg; relation?: string }[];
+  };
+}
+
+/** One line per rule the spec or the mapping itself doesn't support. Empty when it conforms. */
+export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatalog): string[] {
+  const problems: string[] = [];
+  const at = (rule: string, what: string) => problems.push(`${mapping.id}: rule ${rule}: ${what}`);
+
+  const kinds = new Set(mapping.target.kinds.map((k) => k.id));
+  const relations = new Set(mapping.target.relations.map((r) => r.id));
+  const shapes = new Set(mapping.target.shapes ?? []);
+
+  const checkType = (rule: string, type: string) => {
+    if (!catalog.types.has(type)) at(rule, `the spec has no node type ${type}`);
+  };
+  const checkPredicate = (rule: string, predicate: string) => {
+    if (!catalog.predicates.has(predicate)) at(rule, `the spec has no predicate ${predicate}`);
+  };
+  const checkKind = (rule: string, kind: string | undefined) => {
+    if (kind !== undefined && !kinds.has(kind)) at(rule, `target kind ${kind} is not declared in target.kinds`);
+  };
+  const checkRelation = (rule: string, relation: string | undefined) => {
+    if (relation !== undefined && !relations.has(relation)) {
+      at(rule, `target relation ${relation} is not declared in target.relations`);
+    }
+  };
+
+  const seen = new Set<string>();
+  const all = Object.values(mapping.rules).flat() as { id: string }[];
+  for (const rule of all) {
+    if (seen.has(rule.id)) at(rule.id, 'the id is used by more than one rule');
+    seen.add(rule.id);
+  }
+
+  for (const rule of mapping.rules.elements ?? []) {
+    checkType(rule.id, rule.type);
+    checkKind(rule.id, rule.kind);
+    if (rule.shape !== undefined && !shapes.has(rule.shape)) {
+      at(rule.id, `shape ${rule.shape} is not declared in target.shapes`);
+    }
+    const attributes = catalog.types.get(rule.type);
+    if (!attributes) continue; // the missing type is already reported
+    if (rule.technology_from !== undefined && !attributes.has(rule.technology_from)) {
+      at(rule.id, `${rule.type} has no attribute ${rule.technology_from} to take the technology line from`);
+    }
+    if (rule.when) {
+      const info = attributes.get(rule.when.attribute);
+      if (!info) {
+        at(rule.id, `${rule.type} has no attribute ${rule.when.attribute} to test`);
+      } else if (info.values) {
+        const values = info.values;
+        for (const value of [...(rule.when.in ?? []), ...(rule.when.not_in ?? [])]) {
+          if (!values.includes(value)) {
+            at(rule.id, `${rule.type}.${rule.when.attribute} is never '${value}' (allowed: ${values.join(', ')})`);
+          }
+        }
+      }
+    }
+  }
+
+  for (const rule of mapping.rules.identities ?? []) {
+    checkPredicate(rule.id, rule.predicate);
+    checkKind(rule.id, rule.kind);
+  }
+
+  for (const rule of mapping.rules.containment ?? []) {
+    const triple = `${rule.source_type}|${rule.predicate}|${rule.target_type}`;
+    if (!catalog.relationships.has(triple)) {
+      at(rule.id, `the spec has no relationship ${rule.source_type} ${rule.predicate} ${rule.target_type}`);
+    }
+    checkKind(rule.id, rule.parent_kind);
+    checkKind(rule.id, rule.child_kind);
+  }
+
+  for (const rule of mapping.rules.folds ?? []) {
+    checkPredicate(rule.id, rule.predicate);
+    for (const type of rule.types ?? []) checkType(rule.id, type);
+  }
+
+  for (const rule of mapping.rules.relationships ?? []) {
+    checkPredicate(rule.id, rule.predicate);
+    checkRelation(rule.id, rule.relation);
+  }
+
+  for (const rule of mapping.rules.derived ?? []) {
+    for (const type of rule.via) checkType(rule.id, type);
+    for (const leg of [rule.from, rule.to]) {
+      checkPredicate(rule.id, leg.predicate);
+      for (const kind of leg.kinds ?? []) checkKind(rule.id, kind);
+    }
+    checkRelation(rule.id, rule.relation);
+  }
+
+  for (const kind of mapping.options?.merge_by_name ?? []) checkKind('options.merge_by_name', kind);
+  const { root, under_root, orphans } = mapping.structure ?? {};
+  checkKind('structure.root', root?.kind);
+  for (const kind of under_root ?? []) checkKind('structure.under_root', kind);
+  checkKind('structure.orphans', orphans?.kind);
+  checkKind('structure.orphans', orphans?.home_kind);
+  if (orphans?.home_excludes_shape !== undefined && !shapes.has(orphans.home_excludes_shape)) {
+    at('structure.orphans', `shape ${orphans.home_excludes_shape} is not declared in target.shapes`);
+  }
+
+  return problems;
+}
