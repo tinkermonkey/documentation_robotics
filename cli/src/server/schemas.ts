@@ -203,6 +203,20 @@ export const IdSchema = z.string()
   .min(1, 'ID is required')
   .regex(/^[a-z0-9_-]+$/, 'Invalid ID format. Must contain only lowercase alphanumeric characters, hyphens, and underscores');
 
+/**
+ * Which changeset's staged annotations an /api/annotations call works on (#1493). It names a
+ * changeset by id or name; left out, it is the checkout's active changeset, and with none the
+ * base annotations. A staged annotation lands with its plan and is discarded with it.
+ */
+const ANNOTATION_CHANGESET_DESCRIPTION =
+  'Changeset (ID or name) whose staged annotations the call reads or writes. Default: the active changeset; ' +
+  'with none active, the base annotations.';
+
+// Query parameters shared by every /api/annotations route that takes no other query
+export const AnnotationChangesetQuerySchema = z.object({
+  changeset: z.string().optional().describe(ANNOTATION_CHANGESET_DESCRIPTION),
+}).strict();
+
 // Annotation filter schema - validates query parameters for GET /api/annotations
 // Currently only supports filtering by elementId
 // UNIMPLEMENTED FILTERS: author, tags, and resolved fields are defined here but filtering is not yet implemented.
@@ -210,6 +224,7 @@ export const IdSchema = z.string()
 // These fields are reserved for future extensibility and currently ignored by the handler.
 export const AnnotationFilterSchema = z.object({
   elementId: ElementIdSchema.optional(),
+  changeset: z.string().optional().describe(ANNOTATION_CHANGESET_DESCRIPTION),
   author: z.string().optional(),
   tags: z.string().optional(),
   resolved: z.enum(['true', 'false']).optional(),
@@ -292,6 +307,8 @@ export const AnnotationSchema = z.object({
   updatedAt: z.string().optional().describe('Last update timestamp'),
   tags: z.array(z.string()).optional().describe('Annotation tags'),
   resolved: z.boolean().optional().describe('Resolution status'),
+  staged: z.object({ changeset: z.string().describe('Name of the changeset holding it') }).optional()
+    .describe('Set on an annotation staged in a changeset: it lands with the plan and is discarded with it'),
   replies: z.array(z.object({
     id: z.string(),
     author: z.string(),

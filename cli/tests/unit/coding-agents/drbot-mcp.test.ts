@@ -117,6 +117,8 @@ describe("DrBot's dr MCP tool permissions", () => {
   it("leaves out review_open: DrBot already lives in the viewer", () => {
     expect(drMcpAllowedTools("changesets")).not.toContain("mcp__dr__review_open");
     expect(drMcpAllowedTools("read-safe")).not.toContain("mcp__dr__review_open");
+    // Nor viewer_link, which opens the same viewer on anything else.
+    for (const mode of ["changesets", "read-safe"] as const) expect(drMcpAllowedTools(mode)).not.toContain("mcp__dr__viewer_link");
   });
 
   it("needs no rules in danger mode (permissions are skipped)", () => {

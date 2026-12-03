@@ -20,6 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the agent's own decision, and a sketch another coverage target already composes stays there. Lists are pages with
   true totals, and what it could not read (calls on local variables, files that aren't JavaScript or TypeScript,
   sketches with no source file) is counted for the agent to check.
+- **`viewer_link` hands the user a viewer link to anything (#1430):** one tool for the model, a layer, an element (with
+  `show: neighbourhood` or `trace`), the C4 diagram focused on an element, a spec type, a relationship, an annotation
+  thread or a changeset. Elements are named by dotted id, it needs no active changeset, and it starts the central
+  process like `review_open`. The server instructions and the planning skills tell agents to link rather than describe.
+  The viewer accepts the element, layer, spec type, changeset and diagram forms today; the `show`, `relationship` and
+  `annotation` parameters, and a dotted id as the diagram's `node` and `scope`, are for the viewer to accept next.
+- **The viewer server's `/api/annotations` routes take a `changeset` (#1493):** by id or name in the query, defaulting
+  to the active changeset. A comment made in the viewer while a changeset is open is staged in it, its replies, updates
+  and delete stay there, and `annotation.*` messages for a staged annotation carry the changeset's id. The server also
+  watches staged annotations, so ones the agent stages through MCP reach the viewer. With no changeset active the routes
+  write the base annotations as before.
 
 ### Fixed
 

@@ -20291,3 +20291,59 @@ data-model.objectschema.js-import:
     created_at: 2026-12-03T19:45:48.472Z
     updated_at: 2026-12-03T19:45:48.472Z
     version: 1
+data-model.objectschema.link-open-args:
+  id: 1d8bf22d-b358-47e6-a5ab-31275236996b
+  path: data-model.objectschema.link-open-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkOpenArgs
+  description: The arguments every link tool takes for the process that serves the link.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/review-open.ts
+        symbol: LinkOpenArgs
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+data-model.objectschema.resolved-link-target:
+  id: cba3844b-d0fe-4a72-9f8d-967ae57c1de3
+  path: data-model.objectschema.resolved-link-target
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ResolvedLinkTarget
+  description: "What a link tool decides once the model is loaded: where the link points, and what to say about it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/review-open.ts
+        symbol: ResolvedLinkTarget
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+data-model.objectschema.viewer-link-args:
+  id: 7b03ab44-17bb-4241-a912-442374fa8345
+  path: data-model.objectschema.viewer-link-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ViewerLinkArgs
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/viewer-link.ts
+        symbol: ViewerLinkArgs
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1

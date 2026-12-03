@@ -56,7 +56,13 @@ import { CheckoutContextPool } from "./checkout-context-pool.js";
 import { DrBotLauncher, JSONRPC_ERRORS } from "./dr-bot-launcher.js";
 import { CHECKOUT_CONTEXT_KEY, telemetryMiddleware } from "./telemetry-middleware.js";
 import { detectAvailableClients, selectChatClient } from "../coding-agents/chat-utils.js";
-import { getErrorMessage } from "../utils/errors.js";
+import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
+import {
+  annotationResult,
+  annotationWriteTarget,
+  findAnnotation,
+  type AnnotationHome,
+} from "../mcp/tools/annotation-shared.js";
 import {
   createCommitProgressReporter,
   sameRootPath,
@@ -70,6 +76,7 @@ import {
   LayerNameSchema,
   IdSchema,
   AnnotationFilterSchema,
+  AnnotationChangesetQuerySchema,
   ErrorResponseSchema,
   HealthResponseSchema,
   AnnotationSchema,
@@ -769,20 +776,37 @@ export class VisualizationServer {
    */
   private async updateAnnotation(
     annotationId: string,
-    body: z.infer<typeof AnnotationUpdateSchema>
+    body: z.infer<typeof AnnotationUpdateSchema>,
+    changesetArg?: string
   ): Promise<StoredAnnotation | null> {
-    const { updated, messages } = await this.withAnnotations(async () => {
-      const updated = await this.annotationStore.update(annotationId, body);
-      return { updated, messages: updated ? this.diffAnnotation(updated) : [] };
+    const { updated, home, messages } = await this.withAnnotations(async () => {
+      const found = await findAnnotation(this.model, annotationId, changesetArg);
+      if (!found) return { updated: null, home: undefined, messages: [] };
+      const updated = await found.store.update(annotationId, body);
+      return { updated, home: found as AnnotationHome, messages: updated ? this.diffAnnotation(updated, found.changeset?.id) : [] };
     });
-    if (!updated) {
+    if (!updated || !home) {
       return null;
     }
 
     // Broadcast to all clients: this update, and any change another process made before it
     await this.broadcastAll(messages);
 
-    return updated;
+    return annotationResult(updated, home);
+  }
+
+  /**
+   * A failed annotation call as a response: a changeset the call named that isn't there is a 404,
+   * one that can't take the write a 400 (annotationWriteTarget says which), anything else a 500.
+   */
+  private annotationFailure(c: any, error: unknown) {
+    if (error instanceof CLIError && error.exitCode === ErrorCategory.NOT_FOUND) {
+      return c.json({ error: error.message }, 404);
+    }
+    if (error instanceof CLIError && error.exitCode === ErrorCategory.USER) {
+      return c.json({ error: error.message }, 400);
+    }
+    return c.json({ error: getErrorMessage(error) }, 500);
   }
 
   /** Broadcasts each message, in order. */
@@ -801,8 +825,8 @@ export class VisualizationServer {
    * Records an annotation as seen and returns a broadcast for each difference from what this
    * server last saw of it. Call it inside withAnnotations.
    */
-  private diffAnnotation(annotation: StoredAnnotation): Array<Record<string, unknown>> {
-    return this.context.diffAnnotation(annotation);
+  private diffAnnotation(annotation: StoredAnnotation, changeset?: string): Array<Record<string, unknown>> {
+    return this.context.diffAnnotation(annotation, changeset);
   }
 
   /**
@@ -1126,11 +1150,16 @@ export class VisualizationServer {
     this.dataRoute(getAnnotationsRoute, (async (c: any) => {
       try {
         const query = c.req.valid("query");
-        // All annotations, or one element's; read from disk, so the MCP tools' show too.
-        const annotations = await this.annotationStore.list(query.elementId);
+        // All annotations, or one element's; read from disk, so the MCP tools' show too. The
+        // active (or named) changeset's staged annotations come with them, marked staged.
+        const annotations: Array<StoredAnnotation | ReturnType<typeof annotationResult>> = await this.annotationStore.list(query.elementId);
+        const staged = await annotationWriteTarget(this.model, query.changeset, true);
+        if (staged.changeset) {
+          annotations.push(...(await staged.store.list(query.elementId)).map((a) => annotationResult(a, staged)));
+        }
         return c.json({ annotations });
       } catch (error) {
-        return c.json({ error: getErrorMessage(error) }, 500);
+        return this.annotationFailure(c, error);
       }
     }) as any);
 
@@ -1140,9 +1169,12 @@ export class VisualizationServer {
       path: '/api/annotations',
       tags: ['Annotations'],
       summary: 'Create annotation',
-      description: 'Create a new annotation on a model element',
+      description:
+        'Create a new annotation on a model element. It is staged in the changeset named by `changeset`, else the ' +
+        'active one (it lands with the plan and is discarded with it); with none, it is written to the base annotations.',
       security: [{ bearerAuth: [] }],
       request: {
+        query: AnnotationChangesetQuerySchema,
         body: {
           content: {
             'application/json': {
@@ -1190,6 +1222,7 @@ export class VisualizationServer {
     this.dataRoute(createAnnotationRoute, async (c) => {
       try {
         const body = c.req.valid("json");
+        const { changeset } = c.req.valid("query");
 
         // Verify the element exists in the model or in a changeset that adds it
         if (!(await this.elementExists(body.elementId))) {
@@ -1197,13 +1230,17 @@ export class VisualizationServer {
         }
 
         const { annotation, messages } = await this.withAnnotations(async () => {
-          const created = await this.annotationStore.create({
+          const home = await annotationWriteTarget(this.model, changeset);
+          const created = await home.store.create({
             elementId: body.elementId,
             author: body.author,
             content: body.content,
             tags: body.tags,
           });
-          return { annotation: created, messages: this.diffAnnotation(created) };
+          return {
+            annotation: annotationResult(created, home),
+            messages: this.diffAnnotation(created, home.changeset?.id),
+          };
         });
 
         // Broadcast to all clients (annotation.added)
@@ -1211,8 +1248,7 @@ export class VisualizationServer {
 
         return c.json(annotation, 201);
       } catch (error) {
-        const message = getErrorMessage(error);
-        return c.json({ error: message }, 500);
+        return this.annotationFailure(c, error);
       }
     });
 
@@ -1226,6 +1262,7 @@ export class VisualizationServer {
       security: [{ bearerAuth: [] }],
       request: {
         params: z.object({ annotationId: IdSchema }),
+        query: AnnotationChangesetQuerySchema,
       },
       responses: {
         200: {
@@ -1259,16 +1296,16 @@ export class VisualizationServer {
     this.dataRoute(getAnnotationRoute, (async (c: any) => {
       try {
         const { annotationId } = c.req.valid("param");
-        const annotation = await this.annotationStore.get(annotationId);
+        const { changeset } = c.req.valid("query");
+        const found = await findAnnotation(this.model, annotationId, changeset);
 
-        if (!annotation) {
+        if (!found) {
           return c.json({ error: "Annotation not found" }, 404);
         }
 
-        return c.json(annotation);
+        return c.json(annotationResult(found.annotation, found));
       } catch (error) {
-        const message = getErrorMessage(error);
-        return c.json({ error: message }, 500);
+        return this.annotationFailure(c, error);
       }
     }) as any);
 
@@ -1288,6 +1325,7 @@ export class VisualizationServer {
       security: [{ bearerAuth: [] }],
       request: {
         params: z.object({ annotationId: IdSchema }),
+        query: AnnotationChangesetQuerySchema,
         body: {
           content: {
             'application/json': {
@@ -1328,9 +1366,10 @@ export class VisualizationServer {
     this.dataRoute(putAnnotationRoute, (async (c: any) => {
       try {
         const { annotationId } = c.req.valid("param");
+        const { changeset } = c.req.valid("query");
         const body = c.req.valid("json");
 
-        const updatedAnnotation = await this.updateAnnotation(annotationId, body);
+        const updatedAnnotation = await this.updateAnnotation(annotationId, body, changeset);
 
         if (!updatedAnnotation) {
           return c.json({ error: "Annotation not found" }, 404);
@@ -1338,8 +1377,7 @@ export class VisualizationServer {
 
         return c.json(updatedAnnotation);
       } catch (error) {
-        const message = getErrorMessage(error);
-        return c.json({ error: message }, 500);
+        return this.annotationFailure(c, error);
       }
     }) as any);
 
@@ -1353,6 +1391,7 @@ export class VisualizationServer {
       security: [{ bearerAuth: [] }],
       request: {
         params: z.object({ annotationId: IdSchema }),
+        query: AnnotationChangesetQuerySchema,
         body: {
           content: {
             'application/json': {
@@ -1393,9 +1432,10 @@ export class VisualizationServer {
     this.dataRoute(patchAnnotationRoute, (async (c: any) => {
       try {
         const { annotationId } = c.req.valid("param");
+        const { changeset } = c.req.valid("query");
         const body = c.req.valid("json");
 
-        const updatedAnnotation = await this.updateAnnotation(annotationId, body);
+        const updatedAnnotation = await this.updateAnnotation(annotationId, body, changeset);
 
         if (!updatedAnnotation) {
           return c.json({ error: "Annotation not found" }, 404);
@@ -1403,8 +1443,7 @@ export class VisualizationServer {
 
         return c.json(updatedAnnotation);
       } catch (error) {
-        const message = getErrorMessage(error);
-        return c.json({ error: message }, 500);
+        return this.annotationFailure(c, error);
       }
     }) as any);
 
@@ -1418,6 +1457,7 @@ export class VisualizationServer {
       security: [{ bearerAuth: [] }],
       request: {
         params: z.object({ annotationId: IdSchema }),
+        query: AnnotationChangesetQuerySchema,
       },
       responses: {
         204: {
@@ -1445,12 +1485,15 @@ export class VisualizationServer {
     this.dataRoute(deleteAnnotationRoute, async (c) => {
       try {
         const { annotationId } = c.req.valid("param");
+        const { changeset } = c.req.valid("query");
 
-        // Removes the annotation and its replies
+        // Removes the annotation and its replies, from the changeset that holds it when staged
         const deleted = await this.withAnnotations(async () => {
-          const existed = await this.annotationStore.delete(annotationId);
-          this.context.annotationSnapshot.delete(annotationId);
-          return existed;
+          const found = await findAnnotation(this.model, annotationId, changeset);
+          if (!found) return null;
+          await found.store.delete(annotationId);
+          this.context.forgetAnnotation(annotationId, found.changeset?.id);
+          return { changeset: found.changeset?.id };
         });
         if (!deleted) {
           return c.json({ error: "Annotation not found" }, 404);
@@ -1461,12 +1504,12 @@ export class VisualizationServer {
           type: "annotation.deleted",
           annotationId,
           timestamp: new Date().toISOString(),
+          ...(deleted.changeset ? { changeset: deleted.changeset } : {}),
         });
 
         return c.body(null, 204);
       } catch (error) {
-        const message = getErrorMessage(error);
-        return c.json({ error: message }, 500);
+        return this.annotationFailure(c, error);
       }
     });
 
@@ -1480,6 +1523,7 @@ export class VisualizationServer {
       security: [{ bearerAuth: [] }],
       request: {
         params: z.object({ annotationId: IdSchema }),
+        query: AnnotationChangesetQuerySchema,
       },
       responses: {
         200: {
@@ -1505,15 +1549,16 @@ export class VisualizationServer {
     this.dataRoute(getAnnotationRepliesRoute, (async (c: any) => {
       try {
         const { annotationId } = c.req.valid("param");
-        const annotation = await this.annotationStore.get(annotationId);
+        const { changeset } = c.req.valid("query");
+        const found = await findAnnotation(this.model, annotationId, changeset);
 
-        if (!annotation) {
+        if (!found) {
           return c.json({ error: "Annotation not found" }, 404);
         }
 
-        return c.json({ replies: annotation.replies });
+        return c.json({ replies: found.annotation.replies });
       } catch (error) {
-        return c.json({ error: getErrorMessage(error) }, 500);
+        return this.annotationFailure(c, error);
       }
     }) as any);
 
@@ -1527,6 +1572,7 @@ export class VisualizationServer {
       security: [{ bearerAuth: [] }],
       request: {
         params: z.object({ annotationId: IdSchema }),
+        query: AnnotationChangesetQuerySchema,
         body: {
           content: {
             'application/json': {
@@ -1566,23 +1612,29 @@ export class VisualizationServer {
     this.dataRoute(createAnnotationReplyRoute, async (c) => {
       try {
         const { annotationId } = c.req.valid("param");
+        const { changeset } = c.req.valid("query");
         const body = c.req.valid("json");
 
         const { reply, messages } = await this.withAnnotations(async () => {
-          const added = await this.annotationStore.addReply(annotationId, {
+          // A reply stays where its annotation is: in the changeset that holds it, when staged
+          const found = await findAnnotation(this.model, annotationId, changeset);
+          if (!found) return { reply: null, messages: [] };
+          const stagedIn = found.changeset?.id;
+          const added = await found.store.addReply(annotationId, {
             author: body.author,
             content: body.content,
           });
           if (!added) return { reply: null, messages: [] };
-          const annotation = await this.annotationStore.get(annotationId);
+          const annotation = await found.store.get(annotationId);
           const own = {
             type: "annotation.reply.added",
             annotationId,
             replyId: added.id,
             timestamp: added.createdAt,
+            ...(stagedIn ? { changeset: stagedIn } : {}),
           };
           // Deleted by another process straight after: the watcher reports the delete.
-          return { reply: added, messages: annotation ? this.diffAnnotation(annotation) : [own] };
+          return { reply: added, messages: annotation ? this.diffAnnotation(annotation, stagedIn) : [own] };
         });
 
         if (!reply) {
@@ -1594,8 +1646,7 @@ export class VisualizationServer {
 
         return c.json(reply, 201);
       } catch (error) {
-        const message = getErrorMessage(error);
-        return c.json({ error: message }, 500);
+        return this.annotationFailure(c, error);
       }
     });
 

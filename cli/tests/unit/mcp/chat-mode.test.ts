@@ -133,7 +133,7 @@ describe("dr mcp in a chat process", () => {
 
   it("refuses the tools DrBot was never given: code extraction, agents, annotation writes", async () => {
     process.env[CHAT_MODE_ENV] = "changesets";
-    for (const tool of ["codebase_extract", "codebase_index", "chat_launch", "review_open", "annotation_create"]) {
+    for (const tool of ["codebase_extract", "codebase_index", "chat_launch", "review_open", "viewer_link", "annotation_create"]) {
       const result = await call(tool, { rootPath: served });
       expect(result.isError).toBe(true);
       expect(text(result)).toContain("not on DrBot's allowlist in changeset staging mode");

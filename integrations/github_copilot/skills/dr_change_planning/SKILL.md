@@ -377,8 +377,12 @@ Tools report odd input and carry on instead of failing. Read the report each tim
   deletion. Once `.dr/` has a marker, the old file is never read.
 - `gap_accept` and `gap_reopen` are refused with no active changeset, and `gap_accept` for a triple
   the catalog doesn't define or marks required, or a connection the element already has.
-- DrBot has no `review_open`: it runs in the viewer, so the human already has the plan in front
+- DrBot has no `review_open` or `viewer_link`: it runs in the viewer, so the human already has the plan in front
   of them. Point them to the changeset in the viewer's Changesets view instead.
+
+## Link, don't describe
+
+When you talk about something the viewer can show (an element and what it is linked to, a layer, the C4 diagram around an element, a spec type, a relationship, an annotation thread), call `viewer_link` and give the human the `url`, with one line on what it shows, instead of describing the picture in prose. It takes a `target`: `model`, `layer`, `element` (with `show: "neighbourhood"` or `"trace"`), `diagram` (with `level`, focused on `element`), `spec_type`, `relationship`, `annotation` or `changeset`, and names elements by the dotted id you already have (`api.operation.create-order`). It works with no changeset active and starts the viewer's process when none runs. Offer a link whenever you point at a part of the model; a notice in the result (an element the model doesn't have yet, an older process) is for you to relay.
 
 ## Keep it short
 
