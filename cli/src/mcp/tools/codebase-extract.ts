@@ -4715,13 +4715,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let contentChanges: ContentChangeGroup[] = [];
         let storeReadError: string | undefined;
         let storeUnreadable = 0;
+        let storeNotReached = 0;
         if (!narrowing && !exactFiles && Date.now() < deadline) {
           const sources = (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot);
           storeReadError = sources.error;
           if (!layers || layers.includes("data-store")) {
-            const found = findContentFolders(sources, rangeChanges?.changed);
+            const found = findContentFolders(sources, rangeChanges?.changed, deadline);
             storeCandidates = found.candidates;
             storeUnreadable = found.unreadable.length;
+            storeNotReached = found.notReached;
           }
           if (rangeChanges && inCodeScope) {
             const notRead = (f: string) => !inCodeScope!(f);
@@ -5304,6 +5306,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   storeCandidates: {
                     ...capped(storeCandidates, fit.listLimit, "storeCandidates"),
                     ...(storeUnreadable ? { sourceFilesNotRead: storeUnreadable } : {}),
+                    ...(storeNotReached ? { sourceFilesNotReached: `${storeNotReached} source file(s) were not read: the run's time budget ran out first, so this list may be missing folders. Call codebase_extract again.` } : {}),
                     ...(storeReadError ? { error: `The codebase's files could not be listed (${storeReadError}), so no store candidates were looked for.` } : {}),
                     note: STORE_CANDIDATES_NOTE,
                   },

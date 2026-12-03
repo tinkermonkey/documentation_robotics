@@ -192,7 +192,11 @@ function resolveFolder(bare: string, fileDir: string, filesByDir: Map<string, st
  * read, a glob), so `"test"` in a log message is not a reference. The folder is the evidence's
  * subject, never a verdict: whether it is a data store is the agent's call.
  */
-export function findContentFolders(sources: StoreSources, changedFiles?: ReadonlySet<string>): { candidates: ContentFolderCandidate[]; unreadable: string[] } {
+export function findContentFolders(
+  sources: StoreSources,
+  changedFiles?: ReadonlySet<string>,
+  deadline?: number
+): { candidates: ContentFolderCandidate[]; unreadable: string[]; /** Source files left unread when the deadline passed. */ notReached: number } {
   const content = sources.files.filter(isContent);
   const filesByDir = new Map<string, string[]>();
   const fileSet = new Set(content);
@@ -206,8 +210,14 @@ export function findContentFolders(sources: StoreSources, changedFiles?: Readonl
   }
   const byFolder = new Map<string, FolderReference[]>();
   const unreadable: string[] = [];
+  let notReached = 0;
   for (const file of sources.files) {
     if (!SOURCE_EXT.test(file) || VENDOR_EXCLUDE.test(file)) continue;
+    // A run's budget is the tool's: past it, the rest of the files are counted, not read.
+    if (deadline !== undefined && Date.now() > deadline) {
+      notReached++;
+      continue;
+    }
     const text = sources.read(file);
     if (text === undefined) {
       unreadable.push(file);
@@ -275,7 +285,7 @@ export function findContentFolders(sources: StoreSources, changedFiles?: Readonl
     });
   }
   candidates.sort((a, b) => b.referencedByTotal - a.referencedByTotal || a.folder.localeCompare(b.folder));
-  return { candidates, unreadable: unreadable.sort() };
+  return { candidates, unreadable: unreadable.sort(), notReached };
 }
 
 /** Changed non-source files of a range, grouped under the folder the agent should check. */

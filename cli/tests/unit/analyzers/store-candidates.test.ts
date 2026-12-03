@@ -67,6 +67,12 @@ describe("findContentFolders", () => {
     expect(unreadable).toEqual(["b.ts"]);
   });
 
+  it("counts the source files it did not reach when the deadline has passed", () => {
+    const { candidates, notReached } = findContentFolders(sources(REPO), undefined, Date.now() - 1);
+    expect(candidates).toEqual([]);
+    expect(notReached).toBe(4);
+  });
+
   it("offers nothing for a folder no code names", () => {
     const { candidates } = findContentFolders(sources({ "docs/a.md": "x", "src/a.ts": "const x = 1;" }));
     expect(candidates).toEqual([]);
