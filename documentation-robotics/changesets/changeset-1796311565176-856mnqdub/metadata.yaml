@@ -1,0 +1,34 @@
+id: changeset-1796311565176-856mnqdub
+name: model-write-tools-refuse-and-merge
+description: |-
+  Model write tools accept what they should and refuse what they should (CLI 0.12.0 workstream, #1620).
+
+  **In scope:** `model_add` relationships alone inline (#1558); `relationship_add` cardinality refusal at staging (#1563); `model_update` `newId` id rename and the `attributes` replace hint (#1594, #1589); `codebase_extract` `reject files` unstaging extraction-staged elements and describe-level sketches as candidate deletes (#1589, minimal; #1312 changes the test cards later).
+
+  **Done when:** each behaviour has a targeted test and the PR merges.
+created: 2026-12-03T15:26:05.223Z
+modified: 2026-12-03T15:29:06.780Z
+status: committed
+baseSnapshot: v2:sha256:853ad64d756813b846d63c8bf275915ac0f9e31f6298931834befce6857d0fd0
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 8
+  modifications: 1
+  deletions: 0
+lastSequence: 10
+unstaged:
+  - sequence: 6
+    removedAt: 10
+    change:
+      type: relationship-add
+      elementId: application.applicationfunction.rename-element-id::depends-on::application.applicationfunction.check-new-id
+      layerName: application
+      after:
+        source: application.applicationfunction.rename-element-id
+        target: application.applicationfunction.check-new-id
+        predicate: depends-on
+        layer: application
+        category: structural
+      timestamp: 2026-12-03T15:26:14.136Z

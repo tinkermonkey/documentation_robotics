@@ -106,7 +106,7 @@ const inputSchema = {
   relationships: relationshipsSchema
     .optional()
     .describe(
-      "Batch form only: relationships to stage in the same write, as relationship_add takes them. They name an " +
+      "Batch form: relationships to stage in the same write, with elements or alone, as relationship_add takes them. They name an " +
         "element by its id (layer.type.kebab-name), by that id without its hyphens, or by its name, whether this " +
         "call adds it, an earlier call staged it, or the model has it. A reference that is not an exact id and " +
         "matches more than one element is reported, not guessed. When two names give one id, the second " +
@@ -278,8 +278,10 @@ export async function prepareElement(spec: ElementSpec, specVersion?: DeclaredSp
 
 export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResult> {
   return runTool(() => withProjectWriteLock(args.rootPath, async () => {
-    if (args.elements !== undefined || args.file !== undefined) {
-      const list = args.elements !== undefined ? "elements" : "file";
+    // Relationships alone are a batch too, inline as from a file (#1558): both forms accept the
+    // same thing, and a relationship to an element already in the model needs no elements beside it.
+    if (args.elements !== undefined || args.file !== undefined || args.relationships !== undefined) {
+      const list = args.elements !== undefined ? "elements" : args.file !== undefined ? "file" : "relationships";
       const singleFields = SINGLE_FORM_FIELDS.filter((field) => args[field] !== undefined);
       if (singleFields.length > 0) {
         throw new CLIError(
@@ -289,7 +291,7 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
         );
       }
       if (args.file === undefined) {
-        return jsonResult(await addElementBatch(args.elements!, args.relationships ?? [], args.rootPath, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+        return jsonResult(await addElementBatch(args.elements ?? [], args.relationships ?? [], args.rootPath, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
       }
       const inline = (["elements", "relationships"] as const).filter((field) => args[field] !== undefined);
       if (inline.length > 0) {
@@ -303,11 +305,6 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
         relationships: relationshipsSchema,
       });
       return jsonResult(await addElementBatch(batch.elements ?? [], batch.relationships ?? [], args.rootPath, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
-    }
-    if (args.relationships !== undefined) {
-      throw new CLIError("relationships goes with the elements list", ErrorCategory.USER, [
-        "Send {elements: [...], relationships: [...]}, or use relationship_add for relationships alone",
-      ]);
     }
     if (!args.layer || !args.type || !args.name) {
       throw new CLIError("model_add needs layer, type and name, or an elements list", ErrorCategory.USER, [

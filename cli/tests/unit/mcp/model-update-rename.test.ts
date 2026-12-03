@@ -1,0 +1,170 @@
+/**
+ * model_update's newId renames an element's id with its relationships and source reference (#1594),
+ * and an `attributes` that drops required keys says to use attributePatch (#1589).
+ */
+
+import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { mkdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { modelShowHandler } from "../../../src/mcp/tools/model-show.js";
+import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
+
+const parse = (result: any) => {
+  if (result.isError) throw new Error(result.content[0].text);
+  return JSON.parse(result.content[0].text);
+};
+const errorOf = (result: any) => {
+  expect(result.isError).toBe(true);
+  return JSON.parse(result.content[0].text);
+};
+
+const GOAL = "motivation.goal.faster-checkout";
+const OLD = "application.applicationservice.checkout";
+const NEW = "application.applicationservice.order-checkout";
+
+let rootPath: string;
+
+const addBase = async () => {
+  parse(await modelAddHandler({ layer: "motivation", type: "goal", name: "faster-checkout", attributes: { priority: "high" }, rootPath } as any));
+  parse(
+    await modelAddHandler({
+      layer: "application",
+      type: "applicationservice",
+      name: "checkout",
+      description: "Takes the order",
+      attributes: { serviceType: "synchronous" },
+      sourceFile: "src/checkout.ts",
+      rootPath,
+    } as any)
+  );
+  parse(await relationshipAddHandler({ source: OLD, predicate: "realizes", target: GOAL, rootPath } as any));
+};
+
+const activeChanges = async () => {
+  const model = await Model.load(rootPath, { lazyLoad: true });
+  return (await new StagingAreaManager(rootPath, model).getActive())!.changes.map((c: any) => `${c.type} ${c.elementId}`);
+};
+
+beforeEach(async () => {
+  clearModelCache();
+  rootPath = join(tmpdir(), `dr-mcp-rename-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  await mkdir(rootPath, { recursive: true });
+  await Model.init(rootPath, { name: "Rename Test Model", version: "0.1.0" });
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(rootPath, { recursive: true, force: true });
+});
+
+describe("model_update newId (#1594)", () => {
+  it("stages a model element's rename as delete + add, moving its relationship and source reference", async () => {
+    await addBase();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const result = parse(await modelUpdateHandler({ id: OLD, name: "Order Checkout", newId: NEW, rootPath } as any));
+    expect(result).toMatchObject({ status: "staged", id: NEW, renamedFrom: OLD, relationshipsMoved: 1 });
+    expect(result.changedFields).toContain("id");
+
+    expect(await activeChanges()).toEqual([
+      `delete ${OLD}`,
+      `relationship-delete ${OLD}::realizes::${GOAL}`,
+      `add ${NEW}`,
+      `relationship-add ${NEW}::realizes::${GOAL}`,
+    ]);
+    const shown = parse(await modelShowHandler({ id: NEW, rootPath } as any));
+    expect(shown.element).toMatchObject({ name: "Order Checkout", description: "Takes the order" });
+    expect(JSON.stringify(shown)).toContain("src/checkout.ts");
+    expect(errorOf(await modelShowHandler({ id: OLD, rootPath } as any)).error).toContain("not found");
+  });
+
+  it("lands: the model has the element under the new id, its relationship moved, validating clean", async () => {
+    await addBase();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelUpdateHandler({ id: OLD, newId: NEW, rootPath } as any));
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(rootPath, model);
+    await manager.commit(model, (await manager.getActive())!.id!, { validate: true });
+    clearModelCache();
+    const landed = await Model.load(rootPath, { lazyLoad: false });
+    expect(landed.getElementById(NEW)).toBeDefined();
+    expect(landed.getElementById(OLD)).toBeUndefined();
+    expect(landed.relationships.find(NEW, GOAL, "realizes")).toHaveLength(1);
+    expect(landed.relationships.find(OLD, GOAL, "realizes")).toHaveLength(0);
+  });
+
+  it("renames an element the changeset itself adds: the old add is unstaged, nothing of the old id stays", async () => {
+    await addBase();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelAddHandler({ layer: "application", type: "applicationservice", name: "billing", attributes: { serviceType: "synchronous" }, rootPath } as any));
+    parse(await relationshipAddHandler({ source: "application.applicationservice.billing", predicate: "realizes", target: GOAL, rootPath } as any));
+
+    parse(await modelUpdateHandler({ id: "application.applicationservice.billing", newId: "application.applicationservice.invoicing", rootPath } as any));
+    const changes = await activeChanges();
+    expect(changes).toEqual(["add application.applicationservice.invoicing", `relationship-add application.applicationservice.invoicing::realizes::${GOAL}`]);
+  });
+
+  it("renames in the model itself when no changeset is active", async () => {
+    await addBase();
+    const result = parse(await modelUpdateHandler({ id: OLD, newId: NEW, rootPath } as any));
+    expect(result).toMatchObject({ status: "updated", id: NEW, renamedFrom: OLD, relationshipsMoved: 1 });
+    clearModelCache();
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    expect(model.getElementById(NEW)).toBeDefined();
+    expect(model.getElementById(OLD)).toBeUndefined();
+    expect(model.relationships.find(NEW, GOAL, "realizes")).toHaveLength(1);
+    expect(model.relationships.find(OLD, GOAL, "realizes")).toHaveLength(0);
+  });
+
+  it("refuses a new id in another layer or type, taken, or malformed, before staging anything", async () => {
+    await addBase();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const before = await activeChanges();
+    for (const [newId, expected] of [
+      ["api.operation.checkout", "keep the element's layer and type"],
+      [GOAL, "keep the element's layer and type"],
+      ["application.applicationservice.", "keep the element's layer and type"],
+      ["application.applicationservice.Bad_Name", "not a valid element id"],
+    ] as const) {
+      expect(errorOf(await modelUpdateHandler({ id: OLD, name: "x", newId, rootPath } as any)).error).toContain(expected);
+    }
+    parse(await modelAddHandler({ layer: "application", type: "applicationservice", name: "order-checkout", attributes: { serviceType: "synchronous" }, rootPath } as any));
+    expect(errorOf(await modelUpdateHandler({ id: OLD, newId: NEW, rootPath } as any)).error).toContain("already an element");
+    expect(await activeChanges()).toEqual([...before, `add ${NEW}`]);
+  });
+
+  it("reports the same id as unchanged", async () => {
+    await addBase();
+    expect(parse(await modelUpdateHandler({ id: OLD, newId: OLD, rootPath } as any)).status).toBe("no-op");
+  });
+
+  it("warns that the id no longer matches a changed name, and says how to rename it", async () => {
+    await addBase();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const result = parse(await modelUpdateHandler({ id: OLD, name: "Order Checkout", rootPath } as any));
+    expect(result.warnings.join("\n")).toContain(`newId: ${NEW}`);
+  });
+});
+
+describe("model_update attributes replaces them all (#1589)", () => {
+  it("refused for a missing required key, it names the dropped ones and attributePatch", async () => {
+    await addBase();
+    const error = errorOf(await modelUpdateHandler({ id: GOAL, attributes: { documentation: "x" }, rootPath } as any));
+    expect(error.error).toContain("fail schema validation");
+    expect(error.suggestions.join("\n")).toContain("priority would be dropped");
+    expect(error.suggestions.join("\n")).toContain("attributePatch");
+  });
+
+  it("attributePatch changes one attribute without restating the required ones", async () => {
+    await addBase();
+    parse(await modelUpdateHandler({ id: GOAL, attributePatch: { documentation: "x" }, rootPath } as any));
+    const shown = parse(await modelShowHandler({ id: GOAL, rootPath } as any));
+    expect(shown.element.attributes).toMatchObject({ priority: "high", documentation: "x" });
+  });
+});

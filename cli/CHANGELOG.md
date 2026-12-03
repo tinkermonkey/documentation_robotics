@@ -11,6 +11,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Spec mappings are bundled (#1398):** `npm run build` copies the compiled mappings (`spec/dist/mappings/`, C4 first)
   into `src/schemas/bundled/mappings/`, ready for the mapping engine.
+- **`model_update` renames an id with `newId` (#1594):** the element is added under the new id with its attributes, description
+  and source reference, its relationships move to it and the old id goes, staged in the active changeset as a delete and an
+  add (an element the changeset itself adds is re-staged under the new id). The id must keep the element's layer and type.
+  Other elements' attributes that mention the old id are listed in the result, not rewritten. A name change that leaves the
+  id behind now warns, with the `newId` that would match.
+
+### Changed
+
+- **`model_add` takes `relationships` alone inline (#1558),** as it did from a `file`: both forms accept relationships between
+  elements the model already has.
+- **`relationship_add` refuses a link that takes a slot the spec's cardinality limits (#1563),** such as a second `composes`
+  parent, when it is staged: the reason names the element that holds the slot, and the suggestions say how to move it or what
+  else to use. Before, only `changeset_commit_preview` caught it.
+- **A `model_update` whose `attributes` fails validation says which attributes it dropped (#1589)** and points at
+  `attributePatch`, which merges.
+- **`codebase_extract` `reject` with `files` also unstages what the run staged in those files (#1589),** so a folder outside
+  the model is rejected once, not element by element. Elements staged with `model_add` are left alone.
+- **A test sketch named for a `describe` block is listed as a candidate delete (#1589):** a suite title is no longer taken as
+  a test the sketch matches, so `candidateDeletes` says no test has that title. Only the test-case cards change here; the
+  rest of the test-case work is #1312.
 
 ## [0.11.0] - 2026-12-02
 

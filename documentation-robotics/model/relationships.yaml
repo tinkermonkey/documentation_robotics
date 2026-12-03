@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T15:18:48.803Z
+# Last updated: 2026-12-03T15:29:06.582Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81241,6 +81241,26 @@
   category: structural
 - source: application.applicationfunction.codebase-verify-interpret
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.check-new-id
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationship-batch
+  target: application.applicationfunction.cardinality-conflict
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-extracted-cards
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
   category: structural
