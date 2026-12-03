@@ -53185,3 +53185,60 @@ testing.testcasesketch.to-kebab-case-keeps-a-brand-word-whole-1518-still-ends-an
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584:
+  id: a9f6d013-b5ea-4a8a-8dcf-155921630ab3
+  path: testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-served-to-a-client-without-roots-1584
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "central MCP: a bridge's working directory, a worktree, is served to a client without roots (#1584)"
+  description: A bridged session with cwd in a worktree and no roots reads and stages in that worktree, not the main checkout.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: serves a bridge's working directory, a worktree, to a client without roots (#1584)
+  metadata:
+    created_at: 2026-12-03T15:47:59.505Z
+    updated_at: 2026-12-03T15:47:59.505Z
+    version: 1
+testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770:
+  id: 3af8f8ce-0abb-4676-9371-93ae8d2fe5a7
+  path: testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-sessions-working-directory-carries-a-18f5d770
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "central MCP: a call that reads another checkout than the session's working directory carries a warning (#1584)"
+  description: The warning names the checkout read, its branch and the rootPath to pass; a rootPath naming the working directory has none; project_status carries it too.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: warns when a call reads another checkout than the session's working directory (#1584)
+  metadata:
+    created_at: 2026-12-03T15:47:59.506Z
+    updated_at: 2026-12-03T15:47:59.506Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588:
+  id: 6876440d-1d82-467d-baa1-6fe19d982b0b
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status: a dr server older than the checkout's own cli/ code says behind-checkout (#1588)"
+  description: A newer cli/package.json version or a cli/ commit after the server started gives server.status behind-checkout; the same version is current with checkoutCode; another project says nothing.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588)
+  metadata:
+    created_at: 2026-12-03T15:47:59.506Z
+    updated_at: 2026-12-03T15:47:59.506Z
+    version: 1

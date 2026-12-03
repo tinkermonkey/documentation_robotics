@@ -254,6 +254,59 @@ describe("project_status", () => {
     expect(data.nextStep.summary).toContain("restart the DR process (`dr serve --stop`");
   });
 
+  describe("a dr server older than the checkout's own cli/ code (#1588)", () => {
+    const writeCli = async (version: string, name = "@documentation-robotics/cli") => {
+      await mkdir(join(rootPath, "cli", "src"), { recursive: true });
+      await writeFile(join(rootPath, "cli", "package.json"), JSON.stringify({ name, version }));
+      await writeFile(join(rootPath, "cli", "src", "x.ts"), "export {};\n");
+    };
+
+    it("says behind-checkout when the checkout's cli/ is a newer version", async () => {
+      await initModel(rootPath);
+      await writeCli("99.0.0");
+
+      const data = await projectStatus({ rootPath });
+
+      expect(data.server.status).toBe("behind-checkout");
+      expect((data.server as any).checkoutCode).toMatchObject({ version: "99.0.0" });
+      expect((data.server as any).note).toContain(`this checkout's cli/ is 99.0.0, this server ${getCliVersion()}`);
+      expect(data.nextStep.summary).toContain("Also: This dr server runs the CLI installed at");
+    });
+
+    it("says behind-checkout when cli/ was committed after the server started, at the same version", async () => {
+      await initModel(rootPath);
+      await writeCli(getCliVersion());
+      spawnSync("git", ["init", "-q"], { cwd: rootPath });
+      spawnSync("git", ["add", "-A"], { cwd: rootPath });
+      spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "cli change"], { cwd: rootPath });
+
+      const data = await projectStatus({ rootPath });
+
+      expect(data.server.status).toBe("behind-checkout");
+      expect((data.server as any).checkoutCode.lastChange).toMatchObject({ subject: "cli change" });
+      expect((data.server as any).note).toContain("after this server started");
+    });
+
+    it("stays current, naming the checkout's code, when the checkout is not ahead", async () => {
+      await initModel(rootPath);
+      await writeCli(getCliVersion());
+
+      const data = await projectStatus({ rootPath });
+
+      expect(data.server).toMatchObject({ status: "current", checkoutCode: { version: getCliVersion(), lastChange: null } });
+    });
+
+    it("says nothing about a project that is not the dr repository", async () => {
+      await initModel(rootPath);
+      await writeCli("99.0.0", "some-other-package");
+
+      const data = await projectStatus({ rootPath });
+
+      expect(data.server.status).toBe("current");
+      expect(data.server).not.toHaveProperty("checkoutCode");
+    });
+  });
+
   describe("a dr server older than the installed CLI", () => {
     const installed = (version: string, spec: string | null) => ({ installedCli: async () => ({ version, spec }) });
 

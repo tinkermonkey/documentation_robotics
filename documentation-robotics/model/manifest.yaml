@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T15:47:36.949Z
+updated: 2026-12-03T15:48:46.200Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1770
+      applicationfunction: 1772
       applicationinterface: 4
       applicationservice: 119
       dataobject: 13
@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1032
+      objectschema: 1033
       schemacomposition: 35
       schemadefinition: 77
   data-store:
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2956
+      testcasesketch: 2959
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -330,6 +330,9 @@ changeset_history:
     action: committed
   - name: spec-mapping-engine
     committed_at: 2026-12-03T15:47:36.945Z
+    action: committed
+  - name: server-finds-its-checkout
+    committed_at: 2026-12-03T15:48:46.198Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd
