@@ -144,6 +144,17 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
   };
 }
 
+/**
+ * What `layers` carries for a layer. The API layer's lists are the top-level buckets (the same
+ * entries, in the route form), so its entry here keeps the status, coverage and summary and names
+ * where its lists are, instead of repeating them (#1587).
+ */
+export function layerForResult(paged: PagedLayer): Record<string, unknown> {
+  if (paged.layer !== "api") return { ...paged };
+  const { buckets: _buckets, not_checked: _notChecked, relationships: _relationships, page: _page, ...rest } = paged;
+  return { ...rest, lists: "the top-level buckets and not_checked are the API layer's lists" };
+}
+
 export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
   return async function codebaseVerifyHandler(args: CodebaseVerifyArgs): Promise<CallToolResult> {
     return runTool(async () => {
@@ -212,7 +223,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         compactJson({ ...report, buckets: undefined, layers: undefined, scope: VERIFY_SCOPE }).length +
         layers.reduce((n, l) => n + l.status_text.length + 300, 0) +
         800;
-      const sizeOf = (p: ReturnType<typeof pageAt>) => fixed + compactJson([p.paged.map((x) => x.layer), p.buckets]).length;
+      const sizeOf = (p: ReturnType<typeof pageAt>) => fixed + compactJson([p.paged.map((x) => layerForResult(x.layer)), p.buckets]).length;
       // Without a limit, the page is as large as fits the size target at this offset (a later page
       // holds only the long lists, so it holds more of them: nextOffset follows whatever size was
       // used, so the pages stay contiguous) (between VERIFY_MIN_PAGE_SIZE
@@ -278,7 +289,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         ...(more ? { more } : {}),
         ...rest,
         buckets,
-        ...(report.layers ? { layers: paged.map((p) => p.layer) } : {}),
+        ...(report.layers ? { layers: paged.map((p) => layerForResult(p.layer)) } : {}),
         ...(hints.length > 0 ? { hints } : {}),
         // The layers compared with the code: not one whose check failed, and not one whose check
         // ran and could compare nothing (status not_checked).

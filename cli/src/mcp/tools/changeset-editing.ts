@@ -24,7 +24,7 @@ import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../..
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
-import { unstageDetailField, unstagedNotListedNote, unstagedReport } from "./unstage-report.js";
+import { UNSTAGE_LINES, unstageDetailField, unstagedNotListedNote, unstagedReport } from "./unstage-report.js";
 
 const changesetFields = changesetArgFields("Changeset ID or name. Defaults to the active changeset.");
 
@@ -524,6 +524,8 @@ async function unstageBatch(
 
   const claimed = new Set<string>();
   const results: UnstageBatchResult[] = [];
+  // Lines the whole call may list, shared by its items: the answer holds to its stated size however many items.
+  let linesLeft = UNSTAGE_LINES;
   for (const [index, spec] of specs.entries()) {
     const asSent: UnstageBatchResult = {
       index,
@@ -554,10 +556,12 @@ async function unstageBatch(
     const status: UnstageBatchResult["status"] =
       removed.length > 0 ? "unstaged" : earlier > 0 ? "already-unstaged" : "not-staged";
     if (earlier > 0) notes.push(`${earlier} of its change(s) were already unstaged by an earlier item`);
+    const report = removed.length > 0 ? unstagedReport(removed, detail, linesLeft) : undefined;
+    if (report && detail !== "full") linesLeft -= report.unstaged.length;
     results.push({
       ...asSent,
       status,
-      ...(removed.length > 0 ? unstagedReport(removed, detail) : {}),
+      ...(report ?? {}),
       ...(status === "not-staged" ? { message: notStagedMessage(spec, changeset.name) } : {}),
       ...(notes.length > 0 ? { notes } : {}),
     });
@@ -597,7 +601,7 @@ export const changesetUnstageTool: McpToolDefinition<typeof unstageInputSchema> 
     "relationship adds/deletes between source and target, or every one from source alone or to target alone " +
     "(optionally one predicate). To drop several, send changes: [...] (one write, a result per item). The base " +
     "model is not touched. Defaults to the active changeset. The result counts what was removed per operation and " +
-    'lists it one line per change (the first 25 of each unstage, the rest counted); detail: "full" lists each ' +
+    'lists it one line per change (the first 25 of the whole call, the rest counted); detail: "full" lists each ' +
     "removed change as an object. Use changeset_show to see what is staged.",
   inputSchema: unstageInputSchema,
   handler: changesetUnstageHandler,
