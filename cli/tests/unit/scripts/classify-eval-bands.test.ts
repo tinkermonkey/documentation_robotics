@@ -9,6 +9,7 @@ import {
   askedCards,
   layerOnlyPoint,
   notElementPoint,
+  rankingPoints,
   wilson,
   type AskedCard,
 } from "../../../scripts/classify-eval/lib/bands.js";
@@ -153,5 +154,35 @@ describe("fit", () => {
 
   it("no grid point meeting the target is no fit", () => {
     expect(fit(corpora, { typePrecision: 1, nonePrecision: 1, scope: "each-corpus", bound: "wilson-lower" })).toEqual({ accept: null, notElement: null });
+  });
+});
+
+describe("rankingPoints (#1602)", () => {
+  const T = { layer: 0.6, type: 0.4, none: 0.6 };
+  const none = (over: Partial<AskedCard> = {}) => card({ layer: "none", layerP: 0.8, type: null, typeP: null, layerOk: true, typeOk: true, goldNone: true, ...over });
+
+  it("sets each band against the escalate band's suggestions, not against the other band", () => {
+    const cards = [
+      card({}), card({}), card({ typeOk: false }), // accept: 2 of 3
+      none(), none({ typeOk: false, goldNone: false }), // not-element: 1 of 2
+      card({ layerP: 0.5, typeOk: false }), card({ layerP: 0.5 }), // escalate: 1 of 2
+    ];
+    const r = rankingPoints(cards, T);
+    expect(r.accept).toEqual({ cards: 3, correct: 2, restCards: 2, restCorrect: 1 });
+    expect(r.notElement).toEqual({ cards: 2, correct: 1, restCards: 2, restCorrect: 1 });
+  });
+
+  it("counts a card whose model call failed in the escalate band, and out of the AUC", () => {
+    const failed = card({ error: true, layer: "", layerP: NaN, type: null, typeP: null, layerOk: false, typeOk: false });
+    const r = rankingPoints([card({}), failed], T);
+    expect(r.accept).toMatchObject({ cards: 1, restCards: 1, restCorrect: 0 });
+    expect(r.auc).toBeNull();
+  });
+
+  it("the AUC is 1 when every right suggestion is more confident than every wrong one, 0.5 on ties", () => {
+    const ordered = [card({ layerP: 0.9, typeP: 0.9 }), card({ layerP: 0.5, typeP: 0.5, typeOk: false })];
+    expect(rankingPoints(ordered, T).auc).toBe(1);
+    const tied = [card({ layerP: 0.7, typeP: 0.5 }), card({ layerP: 0.7, typeP: 0.5, typeOk: false })];
+    expect(rankingPoints(tied, T).auc).toBe(0.5);
   });
 });

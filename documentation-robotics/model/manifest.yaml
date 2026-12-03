@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 112
       applicationevent: 2
-      applicationfunction: 1820
+      applicationfunction: 1823
       applicationinterface: 4
       applicationservice: 124
       dataobject: 13
@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1097
+      objectschema: 1099
       schemacomposition: 35
       schemadefinition: 78
   data-store:
@@ -135,6 +135,9 @@ changeset_history:
     action: committed
   - name: viewer-links-and-annotations
     committed_at: 2026-12-03T20:09:00.970Z
+    action: committed
+  - name: tier1-ranking-targets
+    committed_at: 2026-12-03T20:15:00.270Z
     action: committed
   - name: verify-test-sketches-truthfully
     committed_at: 2026-12-03T20:16:41.525Z

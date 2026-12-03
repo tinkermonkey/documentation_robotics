@@ -1,0 +1,208 @@
+- type: add
+  elementId: application.applicationfunction.separates-from-rest
+  layerName: application
+  after:
+    id: 867dd8f7-28aa-4be0-9baf-29d10a0901aa
+    path: application.applicationfunction.separates-from-rest
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: separatesFromRest
+    description: Whether a band's Wilson lower bound is at least the lift above the escalate band's precision
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/classifier/bands.ts
+          symbol: separatesFromRest
+    metadata:
+      created_at: 2026-12-03T20:12:19.846Z
+      updated_at: 2026-12-03T20:12:19.846Z
+      version: 1
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.ranking-meets
+  layerName: application
+  after:
+    id: f9bc6191-a9c4-4483-abbe-c87859363d48
+    path: application.applicationfunction.ranking-meets
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: rankingMeets
+    description: "A band's ranking verdict: pooled it separates from the escalate band, and no corpus with enough cards has it under its own"
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/classifier/bands.ts
+          symbol: rankingMeets
+    metadata:
+      created_at: 2026-12-03T20:12:19.846Z
+      updated_at: 2026-12-03T20:12:19.846Z
+      version: 1
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.ranking-points
+  layerName: application
+  after:
+    id: 08aa366f-8fdf-4225-92c2-d2b4cf0b4fb4
+    path: application.applicationfunction.ranking-points
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: rankingPoints
+    description: Each band against the escalate band's suggestions, with the AUC of card confidence (classify-eval harness)
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/scripts/classify-eval/lib/bands.ts
+          symbol: rankingPoints
+    metadata:
+      created_at: 2026-12-03T20:12:19.846Z
+      updated_at: 2026-12-03T20:12:19.846Z
+      version: 1
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 2
+- type: add
+  elementId: data-model.objectschema.ranked-band
+  layerName: data-model
+  after:
+    id: d12ecdb3-94a3-4426-a04b-266e326ac49a
+    path: data-model.objectschema.ranked-band
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: RankedBand
+    description: A band and the escalate band it ranks above, each with its suggestions gold agrees with
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/classifier/bands.ts
+          symbol: RankedBand
+    metadata:
+      created_at: 2026-12-03T20:12:19.846Z
+      updated_at: 2026-12-03T20:12:19.846Z
+      version: 1
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 3
+- type: add
+  elementId: data-model.objectschema.ranking-targets
+  layerName: data-model
+  after:
+    id: eb9347cf-523c-4a14-9003-7fd973f4060c
+    path: data-model.objectschema.ranking-targets
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: RankingTargets
+    description: "The ranking target: the lift a band's lower bound needs over the escalate band"
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/classifier/bands.ts
+          symbol: RankingTargets
+    metadata:
+      created_at: 2026-12-03T20:12:19.846Z
+      updated_at: 2026-12-03T20:12:19.846Z
+      version: 1
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: application.applicationfunction.separates-from-rest::accesses::data-model.objectschema.ranked-band
+  layerName: application
+  after:
+    source: application.applicationfunction.separates-from-rest
+    target: data-model.objectschema.ranked-band
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: application.applicationfunction.separates-from-rest::accesses::data-model.objectschema.ranking-targets
+  layerName: application
+  after:
+    source: application.applicationfunction.separates-from-rest
+    target: data-model.objectschema.ranking-targets
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: application.applicationfunction.ranking-meets::accesses::data-model.objectschema.ranked-band
+  layerName: application
+  after:
+    source: application.applicationfunction.ranking-meets
+    target: data-model.objectschema.ranked-band
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: application.applicationfunction.ranking-meets::accesses::data-model.objectschema.ranking-targets
+  layerName: application
+  after:
+    source: application.applicationfunction.ranking-meets
+    target: data-model.objectschema.ranking-targets
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: application.applicationfunction.ranking-meets::depends-on::application.applicationfunction.separates-from-rest
+  layerName: application
+  after:
+    source: application.applicationfunction.ranking-meets
+    target: application.applicationfunction.separates-from-rest
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 9
+- type: relationship-add
+  elementId: application.applicationfunction.ranking-points::accesses::data-model.objectschema.ranked-band
+  layerName: application
+  after:
+    source: application.applicationfunction.ranking-points
+    target: data-model.objectschema.ranked-band
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:12:19.878Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: application.applicationfunction.separates-from-rest::depends-on::application.applicationfunction.wilson
+  layerName: application
+  after:
+    source: application.applicationfunction.separates-from-rest
+    target: application.applicationfunction.wilson
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T20:14:25.427Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: application.applicationfunction.ranking-points::accesses::data-model.objectschema.thresholds
+  layerName: application
+  after:
+    source: application.applicationfunction.ranking-points
+    target: data-model.objectschema.thresholds
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-03T20:14:25.427Z
+  sequenceNumber: 12
