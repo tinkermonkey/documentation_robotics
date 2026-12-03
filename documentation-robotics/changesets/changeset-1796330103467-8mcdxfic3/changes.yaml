@@ -1,0 +1,40 @@
+- type: update
+  elementId: application.applicationservice.mapping-context-studio-exchange
+  layerName: application
+  before:
+    id: c63f79c5-3c2a-4f43-93d6-9229d3a612a5
+    path: application.applicationservice.mapping-context-studio-exchange
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Mapping Context Studio exchange
+    description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. What the bundle has no place for stays in the file; what could not be carried is listed.
+    attributes: &a1
+      serviceType: synchronous
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/context-studio.ts
+          symbol: toBundleMapping
+    metadata: &a2
+      created_at: 2026-12-03T16:00:09.032Z
+      updated_at: 2026-12-03T16:00:09.032Z
+      version: 1
+  after:
+    id: c63f79c5-3c2a-4f43-93d6-9229d3a612a5
+    path: application.applicationservice.mapping-context-studio-exchange
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Mapping Context Studio exchange
+    description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. A script (cli/scripts/spec-mapping/context-studio.ts) posts the file as an import proposal, lands a decided proposal back into the file as a minimal diff, and checks the two agree by content. Run on C4 with no hand edit to the file.
+    attributes: *a1
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/context-studio.ts
+          symbol: toBundleMapping
+        - file: cli/scripts/spec-mapping/context-studio.ts
+    metadata: *a2
+  timestamp: 2026-12-03T20:35:08.978Z
+  sequenceNumber: 0

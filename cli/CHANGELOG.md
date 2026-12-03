@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Spec mapping round trip through Context Studio (#1400, #1551):** the C4 mapping was imported into Context Studio and a real rule change (a comment on the `serves` rule) went from proposal to `spec/mappings/c4` with no hand edit. `check` now compares content rather than bytes, and `from-bundle --write` keeps the file's key order and formatting, so a landing is a minimal diff.
 - **The Tier 1 quality targets judge ranking, not staging (#1602):** `RANKING_TARGETS` asks that a band's precision,
   at the lower bound of its Wilson interval, is at least 10 points above that of the cards Tier 1 is unsure of
   (`rankingMeets` in `bands.ts`), since Tier 1 only suggests and the agent decides. `held-out.ts` prints the ranking

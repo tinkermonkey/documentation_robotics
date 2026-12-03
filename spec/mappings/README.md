@@ -99,6 +99,8 @@ After `from-bundle --write`, run `npm run build:spec` at the repo root and `npm 
 
 Context Studio's rules have no place for `structure` (the root, what sits under it, where orphans go), the target's `shapes` or the mapping-level `curation`: those stay as the file has them and are edited here. A containment rule's `parent_kind` and `child_kind` are read from the element rules. What the translation could not carry is printed, not dropped silently.
 
+The round trip has been run twice on C4, with no hand edit to the mapping file (2026-12-03, #1400 and #1551). The first imported the file's 50 rules into Context Studio (`to-bundle --post`, 1 mapping and 50 rules, accepted by a person) and `check` agreed. The second was a real rule change: an agent proposed a comment on the `serves` rule saying why it flips direction, a person accepted it, and `from-bundle --write` landed it as a five-line change to `c4.mapping.json`. After the rebuild, `check` agreed again and a re-import dry run proposed nothing. `check` compares content, not bytes, and `from-bundle` keeps the file's key order, so a landing changes only what the proposal changed.
+
 ## Coverage
 
 `cli/scripts/spec-mapping/audit.ts` reports, for a mapping: the DR node types and predicates no rule names, the rules that fire on none of the models it is given (`--models` takes project roots), and the element rules an earlier unguarded rule for the same type shadows. It is evidence, not a verdict: a type no rule names may rightly be outside the reading.
