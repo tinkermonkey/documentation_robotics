@@ -42,6 +42,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`changeset_verify` against the code checks test sketches by test file and title (#1684):** a `testing.testcasesketch`'s
+  source symbol is a test's title (`describe > it`), which is not a node in the code graph, so every sketch read `absent`.
+  A sketch is now looked up among the test cases read from its JS/TS test file: `found` when a case has that title, and
+  otherwise listed in `elementsNotChecked` (the file was read and no case has the title, or it isn't a file the analyzer
+  reads for tests) for the agent to check, never as `absent`. A link with a sketch at one end is listed as not checked
+  too, since a test case has no graph node to find a call path from. A symbol with whitespace in it (a title, prose) is no
+  longer split on `.`, so `hooks.json` isn't searched as `json`.
 - **The 0.15.0 to 0.16.0 migration gives every interface an `interfaceType` and says only what it wrote (#1596):** an
   application interface with a protocol now gets `interfaceType` (`api`, or `message-channel` for brokers; an HTTP
   interface gets `api` as a default the result flags, since one that serves pages is `user-interface`). Where the name or
