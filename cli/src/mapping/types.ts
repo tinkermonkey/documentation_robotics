@@ -1,0 +1,229 @@
+/**
+ * Types of the spec mapping engine (#1399): a mapping (the format in
+ * spec/schemas/base/spec-mapping.schema.json), the neutral typed graph the
+ * engine reads, and the mapped graph it writes.
+ *
+ * The engine is a pure function of a mapping and a graph. Types, predicates and
+ * attributes are named as the mapping names them, so the same engine reads a DR
+ * model as C4, or a taxonomy's individuals as DR elements. A mapping's rules are
+ * suggestions about how things usually read in the target; what an input has
+ * that no rule places is listed, never dropped.
+ */
+
+// ─── The input: a neutral typed graph ────────────────────────────────────────
+
+export interface NeutralNode {
+  /** Unique in the graph. Links name nodes by it. */
+  id: string;
+  /** The type a rule names (a DR 'layer.type', or a taxonomy class identifier). */
+  type: string;
+  name: string;
+  description?: string;
+  attributes?: Record<string, unknown>;
+  /**
+   * The id a target element made from this node takes. Defaults to `id`. A DR model's nodes are
+   * keyed by UUID and read as C4 under their dotted ids (`layer.type.name`), so a box has a stable
+   * name across checkouts.
+   */
+  key?: string;
+}
+
+export interface NeutralLink {
+  id: string;
+  /** A node id. */
+  source: string;
+  predicate: string;
+  /** A node id. */
+  target: string;
+  attributes?: Record<string, unknown>;
+}
+
+export interface NeutralGraph {
+  nodes: NeutralNode[];
+  links: NeutralLink[];
+}
+
+// ─── The mapping (the compiled file, as the engine reads it) ─────────────────
+
+export interface Curation {
+  justification?: string;
+  confidence?: number;
+  author?: string;
+  reviewer?: string;
+  date?: string;
+  comment?: string;
+}
+
+export interface AttributeGuard {
+  attribute: string;
+  in?: string[];
+  not_in?: string[];
+}
+
+export interface ElementRule {
+  id: string;
+  type: string;
+  kind: string;
+  when?: AttributeGuard;
+  match?: string;
+  shape?: string;
+  technology_from?: string;
+  technology_suffix?: string;
+  curation?: Curation;
+}
+
+export interface IdentityRule {
+  id: string;
+  predicate: string;
+  kind: string;
+  curation?: Curation;
+}
+
+export interface ContainmentRule {
+  id: string;
+  predicate: string;
+  source_type: string;
+  target_type: string;
+  parent: 'source' | 'target';
+  mode: 'strict' | 'shared';
+  parent_kind: string;
+  child_kind: string;
+  curation?: Curation;
+}
+
+export interface FoldRule {
+  id: string;
+  predicate: string;
+  folded: 'source' | 'target';
+  types?: string[];
+  technology?: boolean;
+  curation?: Curation;
+}
+
+export interface RelationshipRule {
+  id: string;
+  predicate: string;
+  direction: 'keep' | 'flip';
+  label?: string;
+  relation?: string;
+  curation?: Curation;
+}
+
+export interface DerivedLeg {
+  predicate: string;
+  via_end: 'source' | 'target';
+  kinds?: string[];
+}
+
+export interface DerivedRule {
+  id: string;
+  via: string[];
+  from: DerivedLeg;
+  to: DerivedLeg;
+  label: string;
+  relation?: string;
+  curation?: Curation;
+}
+
+export interface MappingRules {
+  elements?: ElementRule[];
+  identities?: IdentityRule[];
+  containment?: ContainmentRule[];
+  folds?: FoldRule[];
+  relationships?: RelationshipRule[];
+  derived?: DerivedRule[];
+}
+
+export interface MappingStructure {
+  root?: { kind: string; id: string; name: string };
+  under_root?: string[];
+  orphans?: {
+    kind: string;
+    home_kind: string;
+    home_excludes_shape?: string;
+    stand_in: { id: string };
+    unassigned: { id: string; name: string };
+  };
+}
+
+export interface SpecMapping {
+  format: 'dr-spec-mapping';
+  version: 1;
+  /** Stamped by build:spec on the compiled file. */
+  specVersion?: string;
+  id: string;
+  title: string;
+  description?: string;
+  source: { vocabulary: string };
+  target: {
+    vocabulary: string;
+    kinds: Array<{ id: string; title: string; class?: string }>;
+    relations: Array<{ id: string; title: string; property?: string }>;
+    shapes?: string[];
+  };
+  curation?: Curation;
+  options?: { fold_depth?: number; merge_by_name?: string[] };
+  structure?: MappingStructure;
+  rules: MappingRules;
+}
+
+// ─── The output: the mapped graph ────────────────────────────────────────────
+
+export interface MappedElement {
+  /** The `key` (else the id) of its first source node, or the structure's id for a synthetic element. */
+  id: string;
+  kind: string;
+  name: string;
+  description?: string;
+  /** Technology line: an attribute of the source, then the nodes folded onto it as technology. */
+  technology?: string;
+  shape?: string;
+  parentId: string | null;
+  /** Ids of the input nodes behind it. */
+  sources: string[];
+  /** Input nodes folded onto it, counted by their type. */
+  folded: Record<string, number>;
+  /** Not made from an input node: the root, or a stand-in home. */
+  synthetic?: true;
+  /** The element rule that made it (unset for a synthetic element). */
+  rule?: string;
+}
+
+export interface MappedRelationship {
+  /** `sourceId>targetId`. */
+  id: string;
+  sourceId: string;
+  targetId: string;
+  /** Label to how many input links carry it. */
+  labels: Record<string, number>;
+  /** The target relations (declared in the mapping) the rules gave it. */
+  relations: string[];
+  /** The input links behind it. */
+  linkIds: string[];
+  /** Ids of the derived rules that made it (empty for a direct link). */
+  derivedBy: string[];
+  /** Ids of every rule that made it, direct or derived. */
+  rules: string[];
+}
+
+export interface MappedGraph {
+  /** The mapping's id. */
+  mapping: string;
+  /** The root element's id, when the mapping has one. */
+  rootId: string | null;
+  /** Ordered by name, then id, in code-unit order (never by locale), so the output is the same everywhere. */
+  elements: MappedElement[];
+  relationships: MappedRelationship[];
+  /** Input node id to the element it is. */
+  elementOf: Record<string, string>;
+  /** Input node id to the elements it is folded onto. */
+  anchorsOf: Record<string, string[]>;
+  /** Input nodes no rule placed, to check. */
+  unplaced: { total: number; byType: Record<string, number> };
+  /** Links whose source or target is not a node of the graph: not read, listed here. */
+  unresolvedLinks: string[];
+  /** How many times each rule fired (every rule of the mapping is a key). */
+  fired: Record<string, number>;
+  /** Placements the input left open, and what the engine added to stand in. */
+  issues: string[];
+}

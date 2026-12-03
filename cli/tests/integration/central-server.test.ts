@@ -227,6 +227,17 @@ describe("central server", () => {
     expect((await get("/api/spec")).status).toBe(200);
   });
 
+  it("serves the model read through a spec mapping, per checkout", async () => {
+    const res = await get(scoped("alpha", "main", "/mappings/c4"));
+    expect(res.status).toBe(200);
+    const mapped = await res.json();
+    expect(mapped.mapping).toBe("c4");
+    expect(mapped.rootId).toBe("system");
+    expect(Array.isArray(mapped.elements)).toBe(true);
+    expect(Object.keys(mapped.fired).length).toBeGreaterThan(0);
+    expect((await get(scoped("alpha", "main", "/mappings/nope"))).status).toBe(404);
+  });
+
   it("answers 404 for an unknown project, an unknown checkout and a missing checkout", async () => {
     const unknownProject = await get(scoped("nope", "main", "/model"));
     expect(unknownProject.status).toBe(404);

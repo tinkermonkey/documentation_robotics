@@ -3,6 +3,7 @@
  * HTTP server with WebSocket support for real-time model updates
  */
 
+import { applyMapping, graphFromDrModel, listMappingIds, loadMapping } from '../mapping/index.js';
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { swaggerUI } from "@hono/swagger-ui";
@@ -941,6 +942,50 @@ export class VisualizationServer {
         return c.json({ error: message }, 500);
       }
     });
+
+    // The model as a spec mapping reads it (C4 first): the mapped graph, computed here
+    const getMappedModelRoute = createRoute({
+      method: 'get',
+      path: '/api/mappings/:id',
+      tags: ['Model'],
+      summary: 'Get the model read through a spec mapping',
+      description:
+        'Apply a spec mapping (for example c4) to the model, with the active changeset projected, and return the mapped graph: elements, relationships, what each was made from, and what no rule placed. The mapping is a suggestion about how the model usually reads in the target; read unplaced and issues.',
+      security: [{ bearerAuth: [] }],
+      request: { params: z.object({ id: z.string() }) },
+      responses: {
+        200: {
+          description: 'Mapped graph',
+          content: { 'application/json': { schema: z.record(z.string(), z.unknown()) } },
+        },
+        404: {
+          description: 'No such mapping',
+          content: { 'application/json': { schema: ErrorResponseSchema } },
+        },
+        500: {
+          description: 'Server error',
+          content: { 'application/json': { schema: ErrorResponseSchema } },
+        },
+      },
+    });
+
+    this.dataRoute(getMappedModelRoute, (async (c: any) => {
+      try {
+        const id = c.req.param('id');
+        if (!(await listMappingIds()).includes(id)) {
+          return c.json({ error: `No spec mapping '${id}'`, mappings: await listMappingIds() }, 404);
+        }
+        const mapping = await loadMapping(id);
+        if (mapping.source.vocabulary !== 'dr-spec') {
+          return c.json({ error: `Mapping '${id}' does not read a DR model` }, 404);
+        }
+        const { graph, issues } = graphFromDrModel(this.model);
+        const mapped = applyMapping(mapping, graph);
+        return c.json({ ...mapped, specVersion: mapping.specVersion ?? null, sourceIssues: issues });
+      } catch (error) {
+        return c.json({ error: getErrorMessage(error) }, 500);
+      }
+    }) as any);
 
     // Get specific layer
     const getLayerRoute = createRoute({

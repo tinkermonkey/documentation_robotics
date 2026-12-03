@@ -28,11 +28,11 @@
     },
     "source": {
       "type": "object",
-      "description": "The vocabulary the rules name on the reading side. Only 'dr-spec' is defined: node types are 'layer.type' ids, predicates are DR predicates, attributes are those of the node type's schema, all checked against the spec on every build.",
+      "description": "The vocabulary the rules name on the reading side. 'dr-spec' reads a DR model: node types are 'layer.type' ids, predicates are DR predicates and attributes are those of the node type's schema, all checked against the spec on every build. Any other identifier is a taxonomy (a Context Studio bundle's classes and properties) read onto the target, which is then usually 'dr-spec'; its rules are not checked against the spec.",
       "required": ["vocabulary"],
       "additionalProperties": false,
       "properties": {
-        "vocabulary": { "const": "dr-spec" }
+        "vocabulary": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
       }
     },
     "target": { "$ref": "#/definitions/target" },
@@ -198,7 +198,7 @@
         "vocabulary": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$",
-          "description": "The target's identifier, for example 'c4'. A Context Studio taxonomy of that identifier owns the target terms when one exists."
+          "description": "The target's identifier, for example 'c4'. A Context Studio taxonomy of that identifier owns the target terms when one exists. 'dr-spec' makes the target the DR spec: each kind is then a node type ('layer.type') and each relation a predicate, checked against the spec on every build."
         },
         "kinds": {
           "type": "array",
@@ -208,7 +208,7 @@
             "required": ["id", "title"],
             "additionalProperties": false,
             "properties": {
-              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
               "title": { "type": "string", "minLength": 1 },
               "class": {
                 "type": "string",
@@ -225,7 +225,7 @@
             "required": ["id", "title"],
             "additionalProperties": false,
             "properties": {
-              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
               "title": { "type": "string", "minLength": 1 },
               "property": {
                 "type": "string",
@@ -249,13 +249,13 @@
     },
     "specType": {
       "type": "string",
-      "pattern": "^[a-z][a-z-]*\\.[a-z][a-z0-9-]*$",
-      "description": "A spec node type id, 'layer.type' (for example 'application.applicationcomponent')."
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "description": "A node type on the reading side: a spec node type id, 'layer.type' (for example 'application.applicationcomponent'), or a taxonomy class identifier (for example 'togaf_value_stream')."
     },
     "predicate": {
       "type": "string",
-      "pattern": "^[a-z][a-z-]*$",
-      "description": "A DR predicate (for example 'composes')."
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "description": "A predicate on the reading side: a DR predicate (for example 'composes') or a taxonomy property identifier."
     },
     "guard": {
       "type": "object",

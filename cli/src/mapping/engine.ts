@@ -1,0 +1,452 @@
+/**
+ * The spec mapping engine (#1399): `applyMapping(mapping, graph)` reads a neutral
+ * typed graph by a mapping's rules and returns the target graph.
+ *
+ * Pure and deterministic: no I/O, no clock, no randomness, no locale. The same
+ * mapping and graph give byte-identical output. Ported from the viewer's
+ * `c4Model.ts`, with everything C4 specific moved into the mapping
+ * (`structure`, `options`, the rules' kinds).
+ *
+ * Rules apply in this order:
+ *  1. elements       a node type (plus an attribute guard) becomes a target kind
+ *  2. identities     two elements of one kind that a predicate joins are one
+ *  3. containment    which element is inside which
+ *  4. folds          a node that isn't an element attaches to the one it tests,
+ *                    realizes, accesses, ...
+ *  5. relationships  which predicates become relationships, and which way
+ *  6. derived        relationships the graph holds only as a two-link path
+ *
+ * Every element and relationship keeps the nodes and links it came from, so
+ * nothing is drawn that the input doesn't hold. What no rule places is counted in
+ * `unplaced`, and a link to a node the graph lacks is listed in `unresolvedLinks`:
+ * both are for the reader to check, never dropped silently. What the input does
+ * not say, the engine does not guess: a stand-in the mapping's `structure` asks for
+ * is flagged `synthetic` and an issue says why it exists.
+ */
+
+import type {
+  AttributeGuard,
+  DerivedLeg,
+  MappedElement,
+  MappedGraph,
+  MappedRelationship,
+  NeutralGraph,
+  NeutralLink,
+  NeutralNode,
+  SpecMapping,
+} from './types.js';
+
+export interface ApplyOptions {
+  /** The root element's name, when the mapping has a root (the model's project name, say). */
+  rootName?: string;
+}
+
+const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const byName = (a: MappedElement, b: MappedElement): number => compare(a.name, b.name) || compare(a.id, b.id);
+
+function passes(node: NeutralNode, guard: AttributeGuard | undefined): boolean {
+  if (!guard) return true;
+  const raw = node.attributes?.[guard.attribute];
+  // An attribute the node doesn't carry satisfies no guard: an actor of unknown type is neither
+  // a person nor an external system.
+  if (typeof raw !== 'string' && typeof raw !== 'number') return false;
+  const value = String(raw);
+  if (guard.in && !guard.in.includes(value)) return false;
+  if (guard.not_in && guard.not_in.includes(value)) return false;
+  return true;
+}
+
+const keyOf = (node: NeutralNode): string => node.key ?? node.id;
+
+export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options: ApplyOptions = {}): MappedGraph {
+  // The same graph in any order gives the same output, to the byte: what "first" means (the node a
+  // merged element takes its id from, the parent a strict rule claims) is decided on sorted input.
+  const graph: NeutralGraph = {
+    nodes: [...input.nodes].sort((a, b) => compare(keyOf(a), keyOf(b)) || compare(a.id, b.id)),
+    links: [...input.links].sort(
+      (a, b) => compare(a.id, b.id) || compare(a.source, b.source) || compare(a.predicate, b.predicate) || compare(a.target, b.target),
+    ),
+  };
+  const rules = mapping.rules;
+  const foldDepth = mapping.options?.fold_depth ?? 1;
+  const mergeByName = mapping.options?.merge_by_name ?? [];
+  const structure = mapping.structure;
+  const issues: string[] = [];
+
+  const fired: Record<string, number> = {};
+  for (const list of Object.values(rules)) for (const rule of list ?? []) fired[rule.id] = 0;
+  const fire = (id: string) => void (fired[id] = (fired[id] ?? 0) + 1);
+
+  const nodeById = new Map<string, NeutralNode>();
+  for (const node of graph.nodes) nodeById.set(node.id, node);
+
+  const links: NeutralLink[] = [];
+  const unresolvedLinks: string[] = [];
+  for (const link of graph.links) {
+    if (nodeById.has(link.source) && nodeById.has(link.target)) links.push(link);
+    else unresolvedLinks.push(link.id);
+  }
+  const sourceNode = (link: NeutralLink) => nodeById.get(link.source)!;
+  const targetNode = (link: NeutralLink) => nodeById.get(link.target)!;
+
+  // ── 1. Elements ───────────────────────────────────────────────────────────
+  const byId = new Map<string, MappedElement>();
+  const elementOf = new Map<string, string>();
+  const mergeKeys = new Map<string, string>();
+
+  for (const node of graph.nodes) {
+    const rule = (rules.elements ?? []).find((r) => r.type === node.type && passes(node, r.when));
+    if (!rule) continue;
+    fire(rule.id);
+    const mergeKey = mergeByName.includes(rule.kind) ? `${rule.kind}:${node.name.trim().toLowerCase()}` : null;
+    const existing = mergeKey ? mergeKeys.get(mergeKey) : undefined;
+    if (existing) {
+      byId.get(existing)!.sources.push(node.id);
+      elementOf.set(node.id, existing);
+      continue;
+    }
+    const id = keyOf(node);
+    if (byId.has(id)) {
+      // Two nodes with one key (same layer, type and name): one element.
+      byId.get(id)!.sources.push(node.id);
+      elementOf.set(node.id, id);
+      continue;
+    }
+    const attribute = rule.technology_from ? node.attributes?.[rule.technology_from] : undefined;
+    const technology =
+      typeof attribute === 'string' && attribute ? `${attribute}${rule.technology_suffix ?? ''}` : undefined;
+    byId.set(id, {
+      id,
+      kind: rule.kind,
+      name: node.name,
+      description: node.description || undefined,
+      technology,
+      shape: rule.shape,
+      parentId: null,
+      sources: [node.id],
+      folded: {},
+      rule: rule.id,
+    });
+    elementOf.set(node.id, id);
+    if (mergeKey) mergeKeys.set(mergeKey, id);
+  }
+
+  // ── 2. Identity: two elements that are one ────────────────────────────────
+  for (const link of links) {
+    const rule = (rules.identities ?? []).find((r) => r.predicate === link.predicate);
+    if (!rule) continue;
+    const from = elementOf.get(link.source);
+    const into = elementOf.get(link.target);
+    if (!from || !into || from === into) continue;
+    const a = byId.get(from)!;
+    const b = byId.get(into)!;
+    if (a.kind !== rule.kind || b.kind !== rule.kind) continue;
+    fire(rule.id);
+    b.sources.push(...a.sources);
+    for (const [nodeId, elementId] of elementOf) if (elementId === from) elementOf.set(nodeId, into);
+    byId.delete(from);
+  }
+
+  // ── 3. Containment ────────────────────────────────────────────────────────
+  const rootSpec = structure?.root;
+  const root: MappedElement | null = rootSpec
+    ? {
+        id: rootSpec.id,
+        kind: rootSpec.kind,
+        name: options.rootName?.trim() || rootSpec.name,
+        parentId: null,
+        sources: [],
+        folded: {},
+        synthetic: true,
+      }
+    : null;
+  if (root) {
+    for (const element of byId.values()) if (structure?.under_root?.includes(element.kind)) element.parentId = root.id;
+  }
+
+  /** `id`, its parent, its parent's parent, … (stops where a parent is not an element). */
+  const chain = (id: string): string[] => {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    let current: MappedElement | undefined = byId.get(id);
+    while (current && !seen.has(current.id)) {
+      out.push(current.id);
+      seen.add(current.id);
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+    }
+    return out;
+  };
+
+  for (const rule of rules.containment ?? []) {
+    const ends = (link: NeutralLink) => {
+      const parentNode = rule.parent === 'source' ? link.source : link.target;
+      const childNode = rule.parent === 'source' ? link.target : link.source;
+      const parentEl = byId.get(elementOf.get(parentNode) ?? '');
+      const childEl = byId.get(elementOf.get(childNode) ?? '');
+      if (!parentEl || !childEl || parentEl === childEl) return null;
+      if (parentEl.kind !== rule.parent_kind || childEl.kind !== rule.child_kind) return null;
+      return { parentEl, childEl };
+    };
+    const matching = links.filter(
+      (l) =>
+        l.predicate === rule.predicate &&
+        sourceNode(l).type === rule.source_type &&
+        targetNode(l).type === rule.target_type,
+    );
+    if (rule.mode === 'strict') {
+      for (const link of matching) {
+        const pair = ends(link);
+        if (!pair || pair.childEl.parentId) continue;
+        if (chain(pair.parentEl.id).includes(pair.childEl.id)) continue; // would close a cycle
+        pair.childEl.parentId = pair.parentEl.id;
+        fire(rule.id);
+      }
+      continue;
+    }
+    // shared: every parent that claims the child, then their nearest common ancestor
+    const claims = new Map<string, Set<string>>();
+    for (const link of matching) {
+      const pair = ends(link);
+      if (!pair || pair.childEl.parentId) continue;
+      let set = claims.get(pair.childEl.id);
+      if (!set) claims.set(pair.childEl.id, (set = new Set()));
+      set.add(pair.parentEl.id);
+    }
+    for (const [childId, parents] of claims) {
+      const chains = [...parents].map(chain);
+      const common = chains[0].find((id) => chains.every((c) => c.includes(id)));
+      if (!common || chain(common).includes(childId)) continue;
+      byId.get(childId)!.parentId = common;
+      fire(rule.id);
+    }
+  }
+
+  // Elements nothing owns go to the home the mapping names.
+  const orphans = structure?.orphans;
+  if (orphans) {
+    const homes = [...byId.values()].filter((e) => e.kind === orphans.home_kind && !(orphans.home_excludes_shape && e.shape === orphans.home_excludes_shape));
+    const unowned = [...byId.values()].filter((e) => e.kind === orphans.kind && !e.parentId);
+    if (unowned.length > 0) {
+      const titleOf = (id: string) => (mapping.target.kinds.find((k) => k.id === id)?.title ?? id).toLowerCase();
+      let home: MappedElement;
+      if (homes.length === 1) {
+        home = homes[0];
+      } else if (homes.length === 0) {
+        home = {
+          id: orphans.stand_in.id,
+          kind: orphans.home_kind,
+          name: root?.name ?? orphans.stand_in.id,
+          parentId: root?.id ?? null,
+          sources: [],
+          folded: {},
+          synthetic: true,
+        };
+        byId.set(home.id, home);
+        issues.push(`the input has no ${titleOf(orphans.home_kind)}, so its ${titleOf(orphans.kind)}s sit in a stand-in one`);
+      } else {
+        home = {
+          id: orphans.unassigned.id,
+          kind: orphans.home_kind,
+          name: orphans.unassigned.name,
+          parentId: root?.id ?? null,
+          sources: [],
+          folded: {},
+          synthetic: true,
+        };
+        byId.set(home.id, home);
+        issues.push(
+          `the input has ${homes.length} ${titleOf(orphans.home_kind)}s and nothing says which one ${unowned.length} ${titleOf(orphans.kind)}s belong to`,
+        );
+      }
+      for (const element of unowned) element.parentId = home.id;
+    }
+  }
+  if (root) byId.set(root.id, root);
+
+  // ── 4. Folds ──────────────────────────────────────────────────────────────
+  const anchors = new Map<string, Set<string>>();
+  const technology = new Map<string, Set<string>>();
+  const technologyNodes = new Set<string>();
+  const resolve = (node: NeutralNode): string[] => {
+    const direct = elementOf.get(node.id);
+    return direct ? [direct] : [...(anchors.get(node.id) ?? [])];
+  };
+
+  for (let depth = 1; depth <= foldDepth; depth++) {
+    const additions: Array<[string, string]> = [];
+    for (const link of links) {
+      for (const rule of rules.folds ?? []) {
+        if (rule.predicate !== link.predicate) continue;
+        const folded = rule.folded === 'source' ? sourceNode(link) : targetNode(link);
+        const other = rule.folded === 'source' ? targetNode(link) : sourceNode(link);
+        if (elementOf.has(folded.id)) continue;
+        if (rule.types && !rule.types.includes(folded.type)) continue;
+        if (rule.technology) {
+          const target = depth === 1 ? elementOf.get(other.id) : undefined;
+          if (!target) continue;
+          let names = technology.get(target);
+          if (!names) technology.set(target, (names = new Set()));
+          names.add(folded.name);
+          technologyNodes.add(folded.id);
+          fire(rule.id);
+          continue;
+        }
+        if (technologyNodes.has(other.id)) continue; // nothing folds through a technology node
+        for (const target of resolve(other)) {
+          if (!anchors.get(folded.id)?.has(target)) {
+            additions.push([folded.id, target]);
+            fire(rule.id);
+          }
+        }
+      }
+    }
+    if (additions.length === 0) break;
+    for (const [nodeId, target] of additions) {
+      let set = anchors.get(nodeId);
+      if (!set) anchors.set(nodeId, (set = new Set()));
+      set.add(target);
+    }
+  }
+  /** Depth-1 anchors only are trusted to stand for a node in a derived rule. */
+  const directAnchors = new Map<string, Set<string>>();
+  for (const link of links) {
+    for (const rule of rules.folds ?? []) {
+      if (rule.predicate !== link.predicate || rule.technology) continue;
+      const folded = rule.folded === 'source' ? sourceNode(link) : targetNode(link);
+      const other = rule.folded === 'source' ? targetNode(link) : sourceNode(link);
+      const target = elementOf.get(other.id);
+      if (!target || elementOf.has(folded.id)) continue;
+      if (rule.types && !rule.types.includes(folded.type)) continue;
+      let set = directAnchors.get(folded.id);
+      if (!set) directAnchors.set(folded.id, (set = new Set()));
+      set.add(target);
+    }
+  }
+
+  for (const [nodeId, targets] of anchors) {
+    const node = nodeById.get(nodeId);
+    if (!node) continue;
+    for (const target of targets) {
+      const element = byId.get(target);
+      if (element) element.folded[node.type] = (element.folded[node.type] ?? 0) + 1;
+    }
+  }
+  for (const [elementId, names] of technology) {
+    const element = byId.get(elementId);
+    if (!element) continue;
+    const list = [...names].sort(compare);
+    element.technology = [element.technology, ...list].filter(Boolean).join(', ');
+  }
+
+  // ── 5. Relationships ──────────────────────────────────────────────────────
+  const relationships = new Map<string, MappedRelationship>();
+  const addRelationship = (
+    sourceId: string,
+    targetId: string,
+    label: string,
+    linkIds: string[],
+    ruleId: string,
+    relation: string | undefined,
+    derived: boolean,
+  ) => {
+    if (sourceId === targetId) return;
+    const id = `${sourceId}>${targetId}`;
+    let rel = relationships.get(id);
+    if (!rel) {
+      relationships.set(id, (rel = { id, sourceId, targetId, labels: {}, relations: [], linkIds: [], derivedBy: [], rules: [] }));
+    }
+    rel.labels[label] = (rel.labels[label] ?? 0) + 1;
+    for (const linkId of linkIds) if (!rel.linkIds.includes(linkId)) rel.linkIds.push(linkId);
+    if (relation && !rel.relations.includes(relation)) rel.relations.push(relation);
+    if (derived && !rel.derivedBy.includes(ruleId)) rel.derivedBy.push(ruleId);
+    if (!rel.rules.includes(ruleId)) rel.rules.push(ruleId);
+    fire(ruleId);
+  };
+
+  for (const link of links) {
+    const rule = (rules.relationships ?? []).find((r) => r.predicate === link.predicate);
+    if (!rule) continue;
+    const source = elementOf.get(link.source);
+    const target = elementOf.get(link.target);
+    if (!source || !target) continue;
+    const label = rule.label ?? link.predicate;
+    if (rule.direction === 'flip') addRelationship(target, source, label, [link.id], rule.id, rule.relation, false);
+    else addRelationship(source, target, label, [link.id], rule.id, rule.relation, false);
+  }
+
+  // ── 6. Derived relationships ──────────────────────────────────────────────
+  const linksAt = new Map<string, NeutralLink[]>();
+  for (const link of links) {
+    for (const nodeId of [link.source, link.target]) {
+      let list = linksAt.get(nodeId);
+      if (!list) linksAt.set(nodeId, (list = []));
+      list.push(link);
+    }
+  }
+  const farEnds = (via: NeutralNode, leg: DerivedLeg): Array<{ elementId: string; linkId: string }> => {
+    const out: Array<{ elementId: string; linkId: string }> = [];
+    for (const link of linksAt.get(via.id) ?? []) {
+      if (link.predicate !== leg.predicate) continue;
+      const viaId = leg.via_end === 'source' ? link.source : link.target;
+      if (viaId !== via.id) continue;
+      const far = leg.via_end === 'source' ? link.target : link.source;
+      const direct = elementOf.get(far);
+      const targets = direct ? [direct] : [...(directAnchors.get(far) ?? [])];
+      for (const elementId of targets) {
+        const element = byId.get(elementId);
+        if (!element || (leg.kinds && !leg.kinds.includes(element.kind))) continue;
+        out.push({ elementId, linkId: link.id });
+      }
+    }
+    return out;
+  };
+  for (const rule of rules.derived ?? []) {
+    for (const via of graph.nodes) {
+      if (!rule.via.includes(via.type) || elementOf.has(via.id)) continue;
+      const from = farEnds(via, rule.from);
+      if (from.length === 0) continue;
+      const to = farEnds(via, rule.to);
+      for (const a of from) {
+        for (const b of to) addRelationship(a.elementId, b.elementId, rule.label, [a.linkId, b.linkId], rule.id, rule.relation, true);
+      }
+    }
+  }
+
+  // ── Result ────────────────────────────────────────────────────────────────
+  const unplaced = { total: 0, byType: {} as Record<string, number> };
+  for (const node of graph.nodes) {
+    if (elementOf.has(node.id) || anchors.has(node.id) || technologyNodes.has(node.id)) continue;
+    unplaced.total++;
+    unplaced.byType[node.type] = (unplaced.byType[node.type] ?? 0) + 1;
+  }
+
+  const anchorsOf: Record<string, string[]> = {};
+  for (const [nodeId, targets] of anchors) anchorsOf[nodeId] = [...targets];
+
+  return {
+    mapping: mapping.id,
+    rootId: root?.id ?? null,
+    elements: [...byId.values()].sort(byName),
+    relationships: [...relationships.values()],
+    elementOf: Object.fromEntries(elementOf),
+    anchorsOf,
+    unplaced,
+    unresolvedLinks,
+    fired,
+    issues,
+  };
+}
+
+/** `id`, then each ancestor up to the root. */
+export function ancestorsOf(mapped: MappedGraph, id: string): string[] {
+  const byId = new Map(mapped.elements.map((e) => [e.id, e]));
+  const out: string[] = [];
+  const seen = new Set<string>();
+  let current = byId.get(id);
+  while (current && !seen.has(current.id)) {
+    out.push(current.id);
+    seen.add(current.id);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return out;
+}
