@@ -115,7 +115,7 @@ data-store, APM and security, not only application and API.
   edge between modelled candidates, a `noul` per candidate predicate. Probabilities
   above a threshold go straight into a changeset, a middle band escalates, the rest is
   dropped.
-- **Tier 2, Claude.** Only for the escalated band, for naming and describing elements,
+- **The calling agent (formerly "Tier 2").** Not an escalation band: it interprets every card (#1492, #1600), for naming and describing elements,
   for writing the changeset, and for the layers the AST cannot see (business,
   motivation, product), inferred from the classified lower layers.
 
@@ -731,8 +731,8 @@ application.applicationcomponent` (#1004); `Channel` became a hint-only node map
     to end on the viewer, and agreement between the two is no better a gate than Clef's bands; the
     viewer's 9 accept-band misses are all TypeScript interfaces and wait on the maintainer's rulings.
   - B7: changeset staging is done as the `codebase_extract` MCP tool (#1055), which also deprecated
-    `/dr-map` in its favour. Tier 2 is the calling agent, which places the cards Tier 0 leaves
-    open. Cache and drift for `dr farm sync` and `dr verify` are not built.
+    `/dr-map` in its favour. The calling agent interprets every card (#1492); `/dr-map` now drives
+    the cascade (#1600). Cache and drift for `dr farm sync` and `dr verify` are not built.
 - **Measurements.** Edges: 51% precision, 47% recall (74 produced, 38 identical to gold, 81
   gold-typed; `cli/scripts/classify-eval/data/edges-report.md`, regenerated with the call-edge gate
   in #1109), against the #1001 baseline of 42% and 38%. The rise is the `INHERITS` mapping and the
@@ -833,7 +833,7 @@ Order, smallest first so the method settles before the large layers:
 6. **Tier 1: Clef behind the per-project opt-in** (cascade build step 3). Built 2026-11-13 to
    2026-11-16 (rollout PRs 1-8 of [TIER1_DESIGN.md](analyzers/TIER1_DESIGN.md)), with stage mode for
    held-out verified models (none yet: Clef stays in suggest mode).
-7. **Changeset staging and edges** (build step 4; done 2026-11-09 as the `codebase_extract` MCP tool), **Tier 2 and the `/dr-map` switch** (step 5),
+7. **Changeset staging and edges** (build step 4; done 2026-11-09 as the `codebase_extract` MCP tool), **the agent as interpreter and the `/dr-map` switch** (step 5, done 2026-12-03, #1600),
    **cache and drift for `dr farm sync` and `dr verify`** (step 6).
 
 JavaScript and TypeScript test cases (closed 2026-11-12, #1083): they are anonymous `it()`

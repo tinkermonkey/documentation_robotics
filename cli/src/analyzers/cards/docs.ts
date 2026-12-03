@@ -5,7 +5,7 @@
  * - An `ADR` node (a Markdown or reStructuredText decision record) carries its id, title, status,
  *   date, deciders and decision; `SUPERSEDES` joins a record to the one it replaces. A record is
  *   evidence for a motivation element (principle, constraint, assessment) that the calling agent
- *   (Tier 2) proposes: intent is never decided from the graph alone.
+ *   proposes: intent is never decided from the graph alone.
  * - A `Section` node is a doc heading with its text. `MENTIONS` joins a section to a symbol or a
  *   file it names or links; `REFERENCES_FILE` joins a doc file to a code file it names. They are
  *   description evidence for the cards of that code, kept short (see the limits below).

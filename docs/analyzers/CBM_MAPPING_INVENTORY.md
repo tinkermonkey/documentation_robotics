@@ -152,7 +152,7 @@ Steps 1 to 7 are in the mapping (see "Progress" at the top). What remains, re-or
 
 `codebase_extract` now reads CBM's documentation graph. Nothing in it is mapped to a DR type: `ADR`
 and `Section` stay in `unmapped_labels`, and `SUPERSEDES`, `MENTIONS` and `REFERENCES_FILE` stay
-traversal-only. They are evidence the calling agent (Tier 2) works from
+traversal-only. They are evidence the calling agent works from
 (`cli/src/analyzers/cards/docs.ts`, `cli/src/analyzers/decision-records.ts`).
 
 No eval corpus has a decision record, so the shapes below come from a fixture,

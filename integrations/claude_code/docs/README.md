@@ -61,9 +61,8 @@ The comprehensive manual walkthrough covering every step from fresh project thro
   - Pre-index configuration for dual-root setups
 
 - **[dr-map.md](../commands/dr-map.md)** — Extract architecture from your codebase
-  - Recipe vs. Targeted modes
-  - Layer-by-layer extraction
-  - Analyzer integration for pre-briefs
+  - Drives the extraction cascade: cards with evidence and suggestions
+  - The agent decides every card, names the elements and infers the upper layers
 
 - **[dr-verify.md](../commands/dr-verify.md)** — Verify model against code analyzer
   - Three-bucket reporting (matched, gaps, drift)
@@ -119,8 +118,8 @@ DrBot (the `dr visualize` chat) connects its own server named `dr`, so it needs 
 2. Setup Code Analyzer (discover + index)
    ↓
 3. Extract Architecture (/dr-map)
-   • Analyzes codebase
-   • Consumes analyzer pre-briefs
+   • Reads the code into cards
+   • The agent interprets them
    • Creates elements with source provenance
    ↓
 4. Verify Alignment (/dr-verify)
@@ -257,15 +256,15 @@ This link back to code is critical for:
 - `dr validate` — Verifying files still exist
 - Reconciliation — Tracing elements to source
 
-### Analyzer Pre-Briefs
+### Analyzer Cards
 
-When `/dr-map` runs with an indexed analyzer:
+When `/dr-map` runs with an indexed analyzer, each declaration becomes a card:
 
-- **Endpoints brief** — Starting list of the routes the index found; read each handler
-- **Services brief** — Suggested application services
-- **Datastores brief** — Suggested data stores
+- **Evidence** — where it is, what it calls, what calls it, the docs that mention it
+- **A suggestion** — where a rule or mapping has one, with its confidence
+- **A list of what the tools can't confirm** — for the agent to check in the code
 
-Pre-briefs give the agent a head start without scanning the entire codebase each time.
+The cards give the agent a head start; the agent reads the code and decides every one.
 
 ### Three-Bucket Verification
 
@@ -283,19 +282,19 @@ Goal: Maximize matched, minimize gaps and drift.
 
 ### "How long does extraction take?"
 
-2-5 minutes depending on codebase size. Recipe Mode (recommended for new models) includes checkpoint pauses for validation.
+2-5 minutes depending on codebase size. The agent reports what it could not settle at the end.
 
 ### "Do I need a code analyzer?"
 
 No, it's optional. `/dr-map` works without one. But with an analyzer:
 
 - Verification is possible (`/dr-verify`)
-- Pre-briefs give the agent more evidence to read when it extracts
+- Cards give the agent more evidence to read when it maps
 - Verification lists leads for gaps and drift; the agent reads the code and judges each
 
 ### "Can I extract incrementally?"
 
-Yes. Use `/dr-map --layers <layers>` to extract specific layers. Combine with previous extractions to build your model over time.
+Yes. Use `/dr-map --layers <layers>` for specific layers, or `--since <ref>` for what changed since a ref.
 
 ### "What if I already have a model?"
 
@@ -328,7 +327,7 @@ See the [main CLI README](../../cli/README.md)
 ### Extract Python FastAPI backend
 
 ```bash
-/dr-map ./backend --tech "Python FastAPI PostgreSQL"
+/dr-map ./backend
 ```
 
 ### Verify API layer
@@ -383,7 +382,7 @@ dr export archimate --output model.xml
 - [ ] Run `dr init my-project`
 - [ ] Run `dr analyzer discover` and select an analyzer
 - [ ] Run `dr analyzer index` (wait for completion)
-- [ ] Run `/dr-map ./src` (choose Recipe Mode if first time)
+- [ ] Run `/dr-map ./src`
 - [ ] Run `/dr-verify` (reconcile gaps and drift)
 - [ ] Run `dr validate --strict` (check for issues)
 - [ ] ✓ Done! Model is ready.
