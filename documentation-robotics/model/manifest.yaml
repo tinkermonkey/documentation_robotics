@@ -3,7 +3,6 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T17:31:39.418Z
 project:
   name: dr-codebase
   description: ""
@@ -15,13 +14,6 @@ layers:
     name: Motivation
     path: documentation-robotics/model/01_motivation/
     enabled: true
-    elements:
-      assessment: 6
-      constraint: 2
-      goal: 3
-      outcome: 6
-      principle: 11
-      requirement: 37
   business:
     order: 2
     name: Business
@@ -32,13 +24,6 @@ layers:
     name: Product
     path: documentation-robotics/model/03_product/
     enabled: true
-    elements:
-      feature: 48
-      milestone: 1
-      persona: 3
-      softwarecapability: 8
-      userworkflow: 15
-      workflowstep: 52
   security:
     order: 4
     name: Security
@@ -49,50 +34,26 @@ layers:
     name: Application
     path: documentation-robotics/model/05_application/
     enabled: true
-    elements:
-      applicationcomponent: 111
-      applicationevent: 2
-      applicationfunction: 1785
-      applicationinterface: 4
-      applicationservice: 121
-      dataobject: 13
-      message: 1
   technology:
     order: 6
     name: Technology
     path: documentation-robotics/model/06_technology/
     enabled: true
-    elements:
-      artifact: 4
-      device: 1
-      systemsoftware: 6
-      technologyinterface: 2
-      technologyservice: 2
   api:
     order: 7
     name: Api
     path: documentation-robotics/model/07_api/
     enabled: true
-    elements:
-      operation: 31
   data-model:
     order: 8
     name: Data model
     path: documentation-robotics/model/08_data-model/
     enabled: true
-    elements:
-      jsonschema: 1
-      objectschema: 1033
-      schemacomposition: 35
-      schemadefinition: 77
   data-store:
     order: 9
     name: Data store
     path: documentation-robotics/model/09_data-store/
     enabled: true
-    elements:
-      collection: 9
-      database: 3
   ux:
     order: 10
     name: Ux
@@ -108,258 +69,8 @@ layers:
     name: Apm
     path: documentation-robotics/model/12_apm/
     enabled: true
-    elements:
-      exporterconfig: 1
-      instrumentationscope: 1
-      resource: 1
-      span: 4
-      traceconfiguration: 1
   testing:
     order: 13
     name: Testing
     path: documentation-robotics/model/13_testing/
     enabled: true
-    elements:
-      testcasesketch: 2969
-      testcoveragemodel: 1
-      testcoveragetarget: 9
-changeset_history:
-  - name: bootstrap-as-built
-    committed_at: 2026-11-09T22:00:53.800Z
-    action: committed
-  - name: mcp-gateway-use-cases
-    committed_at: 2026-11-17T20:41:52.162Z
-    action: committed
-  - name: land-from-clients-without-dialogs
-    committed_at: 2026-11-18T11:34:28.678Z
-    action: committed
-  - name: files-are-source-links
-    committed_at: 2026-11-18T18:12:07.823Z
-    action: committed
-  - name: changeset-drift-in-rest-api
-    committed_at: 2026-11-19T11:49:54.905Z
-    action: committed
-  - name: drift-blocks-only-on-overlap
-    committed_at: 2026-11-19T11:51:16.887Z
-    action: committed
-  - name: record-upgrade-drops
-    committed_at: 2026-11-19T14:46:07.730Z
-    action: committed
-  - name: reconcile-cli-0-6-0
-    committed_at: 2026-11-20T14:42:46.858Z
-    action: committed
-  - name: bootstrap-code-layers
-    committed_at: 2026-11-20T15:38:19.277Z
-    action: committed
-  - name: dependable-model-reads
-    committed_at: 2026-11-24T13:41:51.694Z
-    action: committed
-  - name: brief-sections-fit-one-response
-    committed_at: 2026-11-24T13:42:09.530Z
-    action: committed
-  - name: viewer-lifecycle
-    committed_at: 2026-11-24T13:42:17.639Z
-    action: committed
-  - name: drbot-dependable-permissions
-    committed_at: 2026-11-24T13:42:39.201Z
-    action: committed
-  - name: batch-writes-and-id-derivation
-    committed_at: 2026-11-24T13:42:49.205Z
-    action: committed
-  - name: drift-warns-landing-always-confirmable
-    committed_at: 2026-11-24T13:42:55.912Z
-    action: committed
-  - name: project-status-names-drift
-    committed_at: 2026-11-24T13:45:03.473Z
-    action: committed
-  - name: extraction-triage-by-rule
-    committed_at: 2026-11-24T13:46:40.923Z
-    action: committed
-  - name: honest-verification
-    committed_at: 2026-11-24T13:47:33.122Z
-    action: committed
-  - name: upgrade-says-what-it-touches
-    committed_at: 2026-11-24T13:49:05.062Z
-    action: committed
-  - name: user-level-dr
-    committed_at: 2026-11-24T13:51:12.067Z
-    action: committed
-  - name: commit-progress-notification
-    committed_at: 2026-11-24T21:28:46.537Z
-    action: committed
-  - name: extract-723c609..5b32f88
-    committed_at: 2026-11-25T02:07:40.672Z
-    action: committed
-  - name: wire-test-sketches
-    committed_at: 2026-11-25T10:45:30.599Z
-    action: committed
-  - name: wire-api-operations
-    committed_at: 2026-11-25T14:04:13.481Z
-    action: committed
-  - name: cli09-status-changeset-cli
-    committed_at: 2026-11-25T22:28:50.623Z
-    action: committed
-  - name: cli09-compact-changeset-reads
-    committed_at: 2026-11-25T22:29:26.740Z
-    action: committed
-  - name: cli09-server-viewer-processes
-    committed_at: 2026-11-25T22:29:43.879Z
-    action: committed
-  - name: cli09-validate-upgrades
-    committed_at: 2026-11-25T22:30:37.496Z
-    action: committed
-  - name: cli09-index-freshness
-    committed_at: 2026-11-25T22:30:58.273Z
-    action: committed
-  - name: cli09-extract-decide
-    committed_at: 2026-11-25T22:31:14.691Z
-    action: committed
-  - name: cli09-clear-write-results
-    committed_at: 2026-11-25T22:31:47.147Z
-    action: committed
-  - name: cli090-release-protocols-and-epipe
-    committed_at: 2026-11-26T13:41:32.622Z
-    action: committed
-  - name: cli09-plan-corrections
-    committed_at: 2026-11-26T14:25:11.838Z
-    action: committed
-  - name: cli010-a1-purpose-recorded
-    committed_at: 2026-11-26T15:10:54.263Z
-    action: committed
-  - name: cli010-x1-checkouts
-    committed_at: 2026-11-26T16:16:34.312Z
-    action: committed
-  - name: cli010-b1-unwired-expected-links
-    committed_at: 2026-11-26T15:11:00.565Z
-    action: committed
-  - name: cli010-t2-routes
-    committed_at: 2026-11-26T16:28:00.134Z
-    action: committed
-  - name: split-central-server-interfaces
-    committed_at: 2026-11-26T16:21:04.058Z
-    action: committed
-  - name: s3a-verify-matching
-    committed_at: 2026-11-27T01:23:01.332Z
-    action: committed
-  - name: cli010-t5-collisions
-    committed_at: 2026-11-27T01:23:09.457Z
-    action: committed
-  - name: cli010-t4-commonjs
-    committed_at: 2026-11-27T01:23:03.765Z
-    action: committed
-  - name: cli010-b2-intent-gaps
-    committed_at: 2026-11-27T13:25:27.502Z
-    action: committed
-  - name: cli010-b1-empty-reconcile
-    committed_at: 2026-11-27T13:24:52.920Z
-    action: committed
-  - name: cli010-x1-unverifiable
-    committed_at: 2026-11-27T14:29:14.404Z
-    action: committed
-  - name: cli010-t3-test-since
-    committed_at: 2026-11-28T02:14:59.477Z
-    action: committed
-  - name: cli010-x1-extract-plan
-    committed_at: 2026-11-28T02:15:03.778Z
-    action: committed
-  - name: cli010-v2b-verdicts
-    committed_at: 2026-11-28T12:51:24.936Z
-    action: committed
-  - name: cli010-c1-landing
-    committed_at: 2026-11-28T13:06:19.751Z
-    action: committed
-  - name: cli010-t1-exports-r7
-    committed_at: 2026-11-28T13:20:19.322Z
-    action: committed
-  - name: cli010-n1-annotations
-    committed_at: 2026-11-28T13:37:26.177Z
-    action: committed
-  - name: cli010-k1-tests-links
-    committed_at: 2026-11-28T14:11:55.337Z
-    action: committed
-  - name: cli010-d0-rule-docs
-    committed_at: 2026-11-28T14:22:34.805Z
-    action: committed
-  - name: cli010-r2-adopt-shared
-    committed_at: 2026-11-28T14:27:25.708Z
-    action: committed
-  - name: adopt-reporting-multi-locations-unreferenced
-    committed_at: 2026-11-28T15:31:33.084Z
-    action: committed
-  - name: cli010-t3-partial-landing
-    committed_at: 2026-11-28T13:38:24.314Z
-    action: committed
-  - name: cli010-m1-overlaps
-    committed_at: 2026-11-28T15:51:02.895Z
-    action: committed
-  - name: cli010-s2-links-suggest
-    committed_at: 2026-11-28T15:57:09.687Z
-    action: committed
-  - name: cli010-s2-model-commit-preview
-    committed_at: 2026-11-28T15:57:53.090Z
-    action: committed
-  - name: cli010-s1-cards-suggest
-    committed_at: 2026-11-28T17:11:19.495Z
-    action: committed
-  - name: cli010-d1-agent-text
-    committed_at: 2026-11-29T10:21:54.506Z
-    action: committed
-  - name: cli010-x1-farm-scan-logging
-    committed_at: 2026-11-29T10:48:59.841Z
-    action: committed
-  - name: cli010-s1-rerun-budget
-    committed_at: 2026-11-29T11:24:12.593Z
-    action: committed
-  - name: cli010-f1-green-suite
-    committed_at: 2026-11-29T13:07:54.004Z
-    action: committed
-  - name: nearest-predicate-suggestion
-    committed_at: 2026-12-01T13:09:54.799Z
-    action: committed
-  - name: c4-taxonomy-bundle
-    committed_at: 2026-12-01T17:46:25.574Z
-    action: committed
-  - name: extract-9ff79c8..20a6ebd
-    committed_at: 2026-12-01T21:18:59.091Z
-    action: committed
-  - name: spec-mapping-format
-    committed_at: 2026-12-03T15:18:49.003Z
-    action: committed
-  - name: model-write-tools-refuse-and-merge
-    committed_at: 2026-12-03T15:29:06.780Z
-    action: committed
-  - name: spec-mapping-engine
-    committed_at: 2026-12-03T15:47:36.945Z
-    action: committed
-  - name: spec-mapping-context-studio
-    committed_at: 2026-12-03T16:00:22.710Z
-    action: committed
-  - name: server-finds-its-checkout
-    committed_at: 2026-12-03T15:48:46.198Z
-    action: committed
-  - name: verify-and-reconcile-agree
-    committed_at: 2026-12-03T16:10:03.922Z
-    action: committed
-  - name: truthful-cbm-mapping
-    committed_at: 2026-12-03T16:47:48.435Z
-    action: committed
-  - name: dr-map-on-the-cascade
-    committed_at: 2026-12-03T17:00:08.520Z
-    action: committed
-  - name: suggestion-drift-for-farm-sync-and-verify
-    committed_at: 2026-12-03T17:15:46.125Z
-    action: committed
-  - name: compact-answers-stay-compact
-    committed_at: 2026-12-03T17:04:03.270Z
-    action: committed
-  - name: content-only-changes-and-store-candidates
-    committed_at: 2026-12-03T17:31:39.414Z
-    action: committed
-  - name: codebase-query-through-dr
-    committed_at: 2026-12-03T17:36:06.729Z
-    action: committed
-reconciled:
-  changeset: extract-9ff79c8..20a6ebd
-  changeset_id: changeset-1796158788648-wz6fqgi0c
-  landed_at: 2026-12-01T21:18:59.091Z
-  code_commit: 20a6ebd42549dbf0f0b086db1db3768af0699431

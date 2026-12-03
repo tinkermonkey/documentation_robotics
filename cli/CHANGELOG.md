@@ -96,6 +96,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A test sketch named for a `describe` block is listed as a candidate delete (#1589):** a suite title is no longer taken as
   a test the sketch matches, so `candidateDeletes` says no test has that title. Only the test-case cards change here; the
   rest of the test-case work is #1312.
+- **Landings no longer rewrite `manifest.yaml` (#1619):** every landing used to change the manifest's changeset
+  history and per-type element counts, so open branches conflicted in it on each merge. The history is now one small
+  file per landed changeset in `documentation-robotics/model/landings/` (the `reconciled` stamp rides in the landing
+  that made it), the element counts are no longer stored (they are worked out when read), and the `updated` timestamp
+  is dropped (a model is as modified as its latest landing). `dr upgrade` and `project_upgrade` move an existing
+  model's history over without losing any entry; a save does the same. Two branches that each land a changeset now
+  merge with no conflict in `manifest.yaml`.
 
 ## [0.11.0] - 2026-12-02
 

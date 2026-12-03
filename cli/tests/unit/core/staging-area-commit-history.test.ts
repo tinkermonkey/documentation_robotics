@@ -1,14 +1,17 @@
 /**
- * Every landing stays in the manifest's changeset_history. Model.load reads the history, and
- * Model.saveManifest keeps the entries already on disk and appends its own, so a save after a
- * reload (or from a model loaded before another process committed) never drops an entry.
+ * Every landing is recorded as a file of its own in model/landings/ (#1619), not in manifest.yaml.
+ * Model.load reads the files (and the entries an older manifest still lists), and
+ * Model.saveManifest writes a file for each entry it holds that has none, so a save after a reload
+ * (or from a model loaded before another process committed) never drops an entry. The manifest
+ * holds no history, counts or timestamp that a landing would change.
  */
 
 import { describe, it, expect } from "bun:test";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse, stringify } from "yaml";
+import { readLandings, landingsDir } from "../../../src/core/landings.js";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
@@ -28,8 +31,11 @@ function manifestPath(rootPath: string): string {
 }
 
 async function historyOnDisk(rootPath: string): Promise<Array<Record<string, unknown>>> {
-  const manifest = parse(await readFile(manifestPath(rootPath), "utf-8"));
-  return manifest.changeset_history ?? [];
+  return (await readLandings(rootPath)).map((l) => ({ ...l.entry }));
+}
+
+async function manifestOnDisk(rootPath: string): Promise<Record<string, any>> {
+  return parse(await readFile(manifestPath(rootPath), "utf-8"));
 }
 
 /** Stage one goal into a new changeset named `name`, then land it through a freshly loaded model. */
@@ -94,17 +100,61 @@ describe("changeset_history across commits", () => {
         { name: "here", committed_at: "2026-11-12T00:00:00.000Z", action: "committed" },
       ];
       await stale.saveManifest();
-      expect((await historyOnDisk(rootPath)).map((e) => e.name)).toEqual(["elsewhere", "here"]);
+      expect((await historyOnDisk(rootPath)).map((e) => e.name).sort()).toEqual(["elsewhere", "here"]);
     } finally {
       clearModelCache();
       await rm(rootPath, { recursive: true, force: true });
     }
   });
 
-  it("reads legacy entries and keeps entries it cannot read as written", async () => {
+  it("moves the history out of the manifest: no history, counts or timestamp stay in it", async () => {
     const rootPath = await newProject();
     try {
-      const manifest = parse(await readFile(manifestPath(rootPath), "utf-8"));
+      await stageAndCommit(rootPath, "first", "faster-checkout");
+      const manifest = await manifestOnDisk(rootPath);
+      expect(manifest.changeset_history).toBeUndefined();
+      expect(manifest.updated).toBeUndefined();
+      expect(Object.values(manifest.layers as Record<string, Record<string, unknown>>).some((l) => "elements" in l)).toBe(false);
+      expect((await readdir(landingsDir(rootPath))).length).toBe(1);
+
+      // Landing another changeset leaves the manifest as it was
+      const before = await readFile(manifestPath(rootPath), "utf-8");
+      await stageAndCommit(rootPath, "second", "lower-cost");
+      expect(await readFile(manifestPath(rootPath), "utf-8")).toBe(before);
+    } finally {
+      clearModelCache();
+      await rm(rootPath, { recursive: true, force: true });
+    }
+  });
+
+  it("merges two branches' landings: each adds a file and the manifest is the same on both", async () => {
+    const base = await newProject();
+    try {
+      // Two checkouts of the same model, each landing its own changeset
+      const a = `${base}-a`;
+      const b = `${base}-b`;
+      await cp(base, a, { recursive: true });
+      await cp(base, b, { recursive: true });
+      await stageAndCommit(a, "from-a", "goal-a");
+      await stageAndCommit(b, "from-b", "goal-b");
+      expect(await readFile(manifestPath(a), "utf-8")).toBe(await readFile(manifestPath(b), "utf-8"));
+      const filesA = await readdir(landingsDir(a));
+      const filesB = await readdir(landingsDir(b));
+      expect(filesA.filter((f) => filesB.includes(f))).toEqual([]);
+      await rm(a, { recursive: true, force: true });
+      await rm(b, { recursive: true, force: true });
+    } finally {
+      clearModelCache();
+      await rm(base, { recursive: true, force: true });
+    }
+  });
+
+  it("migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay", async () => {
+    const rootPath = await newProject();
+    try {
+      const manifest = await manifestOnDisk(rootPath);
+      manifest.updated = "2025-03-01T00:00:00.000Z";
+      manifest.layers.motivation.elements = { goal: 3 };
       manifest.changeset_history = [
         { name: "old", applied_at: "2025-01-01T00:00:00.000Z", action: "applied" },
         { name: "odd", committed_at: "2025-02-01T00:00:00.000Z", action: "archived" },
@@ -115,12 +165,16 @@ describe("changeset_history across commits", () => {
       expect(model.manifest.changeset_history).toEqual([
         { name: "old", committed_at: "2025-01-01T00:00:00.000Z", action: "committed" },
       ]);
+      expect(model.manifest.modified).toBe("2025-03-01T00:00:00.000Z");
 
       await model.saveManifest();
       expect(await historyOnDisk(rootPath)).toEqual([
         { name: "old", committed_at: "2025-01-01T00:00:00.000Z", action: "committed" },
-        { name: "odd", committed_at: "2025-02-01T00:00:00.000Z", action: "archived" },
       ]);
+      const saved = await manifestOnDisk(rootPath);
+      expect(saved.changeset_history).toEqual([{ name: "odd", committed_at: "2025-02-01T00:00:00.000Z", action: "archived" }]);
+      expect(saved.updated).toBeUndefined();
+      expect(saved.layers.motivation.elements).toBeUndefined();
     } finally {
       clearModelCache();
       await rm(rootPath, { recursive: true, force: true });
