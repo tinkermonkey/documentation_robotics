@@ -1,0 +1,15 @@
+id: changeset-1796319101557-33u3kc070
+name: codebase-query-through-dr
+description: "Add codebase_query (#1343): agents ask the code graph through the dr MCP server only, never the analyzer's own server. Cypher, schema, components and clusters views, paged with true totals."
+created: 2026-12-03T17:31:41.602Z
+modified: 2026-12-03T17:36:06.729Z
+status: committed
+baseSnapshot: v2:sha256:d1d758cf5e1eef5c18c460069c62682387bd8d6edabfe9a137266f7dd7e5be03
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 25
+  modifications: 0
+  deletions: 0
+lastSequence: 24
