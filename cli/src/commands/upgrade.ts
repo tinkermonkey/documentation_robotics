@@ -68,6 +68,7 @@ import { LEGACY_ACTIVE_MARKER_PATH, retireLegacyActiveMarker, retiredMarkerClaus
 import { CopilotIntegrationManager } from "../integrations/copilot-manager.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { relayoutModelFiles } from "../core/model-relayout.js";
+import { moveManifestVolatileData } from "../core/manifest-migration.js";
 import { startSpan, endSpan } from "../telemetry/index.js";
 import { hasLayerReports, regenerateLayerReports } from "./reports.js";
 import { errorsByElement } from "../core/upgrade-validation.js";
@@ -548,6 +549,10 @@ async function handleUpgrade(
       const before = await hashFiles(projectRoot, DR_FOLDER);
       modelResult = await executeModelMigration(projectRoot, action, options);
       printFilesWritten(diffFiles(before, await hashFiles(projectRoot, DR_FOLDER)), options);
+    } else if (action.type === "manifest") {
+      const moved = await moveManifestVolatileData(projectRoot);
+      console.log(ansis.green(`✓ Moved ${moved?.historyEntries ?? 0} changeset history entr(ies) out of manifest.yaml into model/landings/`));
+      console.log();
     } else if (action.type === "relayout") {
       const relayout = await relayoutModelFiles(projectRoot);
       console.log(ansis.green(`✓ Laid out ${relayout.files.length} model file(s) as this dr writes them (data unchanged)`));

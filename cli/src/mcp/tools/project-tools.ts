@@ -87,6 +87,7 @@ import { ClaudeIntegrationManager } from "../../integrations/claude-manager.js";
 import { CopilotIntegrationManager } from "../../integrations/copilot-manager.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { relayoutModelFiles } from "../../core/model-relayout.js";
+import { moveManifestVolatileData } from "../../core/manifest-migration.js";
 import { isDebug, isVerbose } from "../../utils/globals.js";
 import { unfilledRequired, validationSummary, type UnfilledRequired } from "../../core/upgrade-validation.js";
 import { hasLayerReports, regenerateLayerReports } from "../../commands/reports.js";
@@ -1408,6 +1409,9 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
             if (action.type === "spec") {
               await installSpecReference(projectRoot, true);
               applied.push(actionSummary(action));
+            } else if (action.type === "manifest") {
+              const moved = await moveManifestVolatileData(projectRoot);
+              applied.push({ ...actionSummary(action), historyEntries: moved?.historyEntries ?? 0 });
             } else if (action.type === "relayout") {
               const relayout = await relayoutModelFiles(projectRoot);
               applied.push({ ...actionSummary(action), files: relayout.files.length });

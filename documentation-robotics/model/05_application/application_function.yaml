@@ -29922,6 +29922,107 @@ application.applicationfunction.check-mapping-conformance:
   metadata:
     created_at: 2026-12-03T15:15:22.808Z
     updated_at: 2026-12-03T15:15:22.808Z
+application.applicationfunction.landings-dir:
+  id: 79d8eb5e-0a3e-4beb-aee5-450e61d30a70
+  path: application.applicationfunction.landings-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingsDir
+  description: The folder of landing files, documentation-robotics/model/landings/, for a project root.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landings.ts
+        symbol: landingsDir
+  metadata:
+    created_at: 2026-12-03T15:18:48.786Z
+    updated_at: 2026-12-03T15:18:48.786Z
+    version: 1
+application.applicationfunction.landing-file-name:
+  id: 3b2fe5a8-a984-4b56-9d93-5850abcde677
+  path: application.applicationfunction.landing-file-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingFileName
+  description: "The file name of a landing: its time first, then action and changeset name, so a listing is in landing order and two landings never share a file."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landings.ts
+        symbol: landingFileName
+  metadata:
+    created_at: 2026-12-03T15:18:48.787Z
+    updated_at: 2026-12-03T15:18:48.787Z
+    version: 1
+application.applicationfunction.read-landings:
+  id: 6071bcd2-49ec-4739-ac3c-74bddcf4f431
+  path: application.applicationfunction.read-landings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readLandings
+  description: Every landing file on disk, oldest first; a file this CLI cannot read is skipped.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landings.ts
+        symbol: readLandings
+  metadata:
+    created_at: 2026-12-03T15:18:48.787Z
+    updated_at: 2026-12-03T15:18:48.787Z
+    version: 1
+application.applicationfunction.write-landing:
+  id: ab4c032e-bf57-4f52-8fb0-3cd08a1fcae5
+  path: application.applicationfunction.write-landing
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeLanding
+  description: Write the landing file for a history entry unless it has one, noting a file it created so a rolled-back landing removes it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landings.ts
+        symbol: writeLanding
+  metadata:
+    created_at: 2026-12-03T15:18:48.787Z
+    updated_at: 2026-12-03T15:18:48.787Z
+    version: 1
+application.applicationfunction.manifest-volatile-data:
+  id: bac54496-c228-42f3-8312-3d38c1843167
+  path: application.applicationfunction.manifest-volatile-data
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: manifestVolatileData
+  description: What manifest.yaml still holds that an older dr wrote (history entries, reconciled stamp, counts, updated timestamp); null when none.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/manifest-migration.ts
+        symbol: manifestVolatileData
+  metadata:
+    created_at: 2026-12-03T15:18:48.787Z
+    updated_at: 2026-12-03T15:18:48.787Z
+    version: 1
+application.applicationfunction.move-manifest-volatile-data:
+  id: fade8972-8cbb-466c-99a6-fe30fab4cc28
+  path: application.applicationfunction.move-manifest-volatile-data
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: moveManifestVolatileData
+  description: Move an older manifest's history, stamp and counts out of it by a load and a save, losing no history entry.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/manifest-migration.ts
+        symbol: moveManifestVolatileData
+  metadata:
+    created_at: 2026-12-03T15:18:48.787Z
+    updated_at: 2026-12-03T15:18:48.787Z
     version: 1
 application.applicationfunction.graph-from-dr-model:
   id: 6630a629-f29b-4f03-a54d-e515735e89bc

@@ -1,6 +1,9 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T17:56:39.729Z
+# Last updated: 2026-12-03T17:31:39.196Z
+# Last updated: 2026-12-03T16:00:22.511Z
+# Last updated: 2026-12-03T15:29:06.582Z
+# Last updated: 2026-12-03T15:19:23.204Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81296,6 +81299,30 @@
   predicate: satisfies
   layer: data-model
   targetLayer: motivation
+- source: application.applicationfunction.model-save-manifest
+  target: application.applicationfunction.write-landing
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-landing
+  target: application.applicationfunction.landing-file-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-landings
+  target: application.applicationfunction.landings-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.move-manifest-volatile-data
+  target: application.applicationfunction.model-save-manifest
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.manifest-volatile-data
+  target: application.applicationfunction.read-landings
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationservice.spec-mapping-engine
   target: product.feature.spec-mappings

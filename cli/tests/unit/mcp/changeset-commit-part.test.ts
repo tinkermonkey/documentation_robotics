@@ -4,6 +4,7 @@
  * the first milestone's part lands as its own committed changeset, the rest stays staged.
  */
 
+import { readLandings } from "../../../src/core/landings.js";
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -169,7 +170,7 @@ describe("landing part of a plan (#1388)", () => {
     expect(record).toContain("landed:");
     expect(record).toContain("roadmap-landed");
     // The landed half is a committed changeset in the model's history.
-    expect(await readFile(join(rootPath, "documentation-robotics", "model", "manifest.yaml"), "utf-8")).toContain("roadmap-landed");
+    expect((await readLandings(rootPath)).map((l) => l.entry.name)).toContain("roadmap-landed");
 
     // The rest lands as before.
     const rest = parse(await call("changeset_commit", { changeset: "roadmap" }));
