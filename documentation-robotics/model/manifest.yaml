@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T15:48:46.200Z
+updated: 2026-12-03T16:10:03.924Z
 project:
   name: dr-codebase
   description: ""
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2959
+      testcasesketch: 2963
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -333,6 +333,9 @@ changeset_history:
     action: committed
   - name: server-finds-its-checkout
     committed_at: 2026-12-03T15:48:46.198Z
+    action: committed
+  - name: verify-and-reconcile-agree
+    committed_at: 2026-12-03T16:10:03.922Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd
