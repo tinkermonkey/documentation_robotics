@@ -28,10 +28,12 @@ import { countByLayerAndType } from "./model-view.js";
 import { listsPager, pagingFields } from "../../core/paging.js";
 
 /**
- * The default page of each list of a trace: 200 ids is about 10 KB, so a trace in both directions
- * stays near 40 KB. A longer list is paged; `page.totals` always has every list's true length.
+ * The default page of each list of a trace. A trace has up to six lists (direct and transitive, each
+ * way, the changed elements and the changed edges): 100 of each is about 40 KB at most, where 200
+ * gave 112 KB for one service (#1587). A longer list is paged; `page.totals` always has every list's
+ * true length.
  */
-export const TRACE_LIST_LIMIT = 200;
+export const TRACE_LIST_LIMIT = 100;
 
 const inputSchema = {
   id: z.string().describe("Element ID or path to trace."),

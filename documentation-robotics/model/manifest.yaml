@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1779
+      applicationfunction: 1782
       applicationinterface: 4
       applicationservice: 121
       dataobject: 13
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2965
+      testcasesketch: 2969
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -348,6 +348,9 @@ changeset_history:
     action: committed
   - name: suggestion-drift-for-farm-sync-and-verify
     committed_at: 2026-12-03T17:15:46.125Z
+    action: committed
+  - name: compact-answers-stay-compact
+    committed_at: 2026-12-03T17:04:03.270Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd

@@ -27411,7 +27411,7 @@ application.applicationfunction.changeset-show-view:
   type: applicationfunction
   layer_id: application
   name: changesetShowView
-  description: "One changeset as changeset_show answers it: its head, purpose and review, counts over all its changes per operation and per layer, and a page of the changes (narrowed by layers, types and operations) as lines, objects or whole changes. changeset_show and dr changeset show --json both return it."
+  description: "One changeset as changeset_show answers it: its head, purpose and review, counts over all its changes per operation and per layer, and a page of the changes (narrowed by layers, types, operations and sourceFile) as lines, objects, whole changes or just element ids. changeset_show and dr changeset show --json both return it."
   source_reference:
     provenance: manual
     locations:
@@ -30159,4 +30159,54 @@ application.applicationfunction.suggestion-drift-for:
   metadata:
     created_at: 2026-12-03T17:14:03.143Z
     updated_at: 2026-12-03T17:14:03.143Z
+application.applicationfunction.layer-for-result:
+  id: 1ec64af7-01b3-4e65-89a8-6a5e472394f8
+  path: application.applicationfunction.layer-for-result
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: layerForResult
+  description: "What codebase_verify's layers carries for a layer: the API layer's entry keeps status, coverage and summary and points at the top-level buckets, which are its lists, instead of repeating them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: layerForResult
+  metadata:
+    created_at: 2026-12-03T17:02:11.953Z
+    updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.source-files-of:
+  id: 06a974fe-0c4e-4fba-9365-b32b5e463816
+  path: application.applicationfunction.source-files-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sourceFilesOf
+  description: The files a staged element change's snapshot is sourced to; changeset_show's sourceFile filter reads it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-show-view.ts
+        symbol: sourceFilesOf
+  metadata:
+    created_at: 2026-12-03T17:02:11.953Z
+    updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.gap-section-line:
+  id: 4ed27a8b-9d6f-4377-8384-f037f602ca67
+  path: application.applicationfunction.gap-section-line
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gapSectionLine
+  description: "A gap as the brief's gaps section lists it: a peer-pattern gap drops the clause every one repeats."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: gapSectionLine
+  metadata:
+    created_at: 2026-12-03T17:02:11.953Z
+    updated_at: 2026-12-03T17:02:11.953Z
     version: 1

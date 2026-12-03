@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rules, Tier 1 answering in one run only). Probabilities inside a band are not drift. It is a lead for the agent to read, never
   staged or accepted; with fewer than two snapshots it says `not_checked` and why, not "no drift". Tier 1's answer cache,
   keyed by rendered state, already made a rerun ask only about changed cards.
+- **`changeset_show` lists ids, and filters by source file (#1587):** `detail: "ids"` returns only the element id of each
+  matching change (500 a page), and `sourceFile` keeps the element changes sourced to a file or folder, so the ids of a
+  bulk of adds from one folder are one small call.
 - **The remaining CBM edges suggest relationships (#1599):** `OVERRIDE` (function specializes function), `EMITS`
   (function triggers event), `CONTAINS_FOLDER` (component composes component), `CONNECTS_TO` (the Service serves the
   workload, or one compose service depends on another) and production `HTTP_CALLS` (the operation serves its caller) map
@@ -55,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Compact answers hold to their stated size (#1587):** `changeset_unstage`'s list form lists 25 lines in all, not 25 per
+  item (the rest are counted, with the call that lists them); `codebase_verify`'s `layers` entry for the API layer no longer
+  repeats the top-level buckets that are its lists; `model_trace` pages 100 ids per list, not 200 (a service's trace was
+  112 KB); the `changeset_brief` gaps section lists a peer-pattern gap without the clause every one repeats.
 - **The dr server serves the checkout the agent session runs in (#1584).** The `dr mcp` bridge sends its working directory,
   and a session with no `DR_MCP_ROOT_PATH` and no client roots serves that checkout instead of the main one, so a worktree
   session reads and writes its own model and active changeset. Every tool answer carries a `warning` when it read another

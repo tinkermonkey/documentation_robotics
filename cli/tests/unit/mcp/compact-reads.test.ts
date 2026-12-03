@@ -26,6 +26,7 @@ import {
   changesetDeactivateHandler,
 } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetListHandler, CHANGESET_LIST_LIMIT } from "../../../src/mcp/tools/changeset-list.js";
+import { layerForResult } from "../../../src/mcp/tools/codebase-verify.js";
 import { changesetShowHandler } from "../../../src/mcp/tools/changeset-show.js";
 import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { changesetBriefHandler, changesetBriefTool } from "../../../src/mcp/tools/changeset-analysis-tools.js";
@@ -217,6 +218,57 @@ describe("changeset_unstage: counts and lines, not every change in full (#1299)"
       const full = parse(await changesetUnstageHandler({ elementId: "application.applicationfunction.step-1", detail: "full", rootPath }));
       expect(full.unstaged).toEqual([expect.objectContaining({ type: "add", elementId: "application.applicationfunction.step-1" })]);
     });
+  });
+});
+
+describe("compact answers hold to their stated size (#1587)", () => {
+  it("changeset_unstage's list form lists UNSTAGE_LINES lines in all, not per item", async () => {
+    await withProject(async (rootPath) => {
+      parse(await changesetCreateHandler({ name: "plan", rootPath }));
+      const ids = await addFunctions(rootPath, 40);
+      const batch = parse(await changesetUnstageHandler({ changes: ids.map((elementId) => ({ elementId })), rootPath }));
+      const lines = batch.results.flatMap((r: any) => r.unstaged ?? []);
+      expect(lines).toHaveLength(UNSTAGE_LINES);
+      expect(batch.unstagedChanges).toBe(80);
+      expect(batch.results.every((r: any) => r.unstagedCount === 2)).toBe(true);
+      expect(batch.more).toContain("lists every change this unstage removed");
+      expect(JSON.stringify(batch).length).toBeLessThan(15_000);
+    });
+  });
+
+  it("changeset_show lists the ids of the adds from a source file", async () => {
+    await withProject(async (rootPath) => {
+      parse(await changesetCreateHandler({ name: "plan", rootPath }));
+      parse(
+        await modelAddHandler({
+          rootPath,
+          elements: [
+            { layer: "application", type: "applicationfunction", name: "in-a", sourceFile: "src/a/one.ts", sourceSymbol: "one", sourceProvenance: "extracted" },
+            { layer: "application", type: "applicationfunction", name: "in-b", sourceFile: "src/b/two.ts", sourceSymbol: "two", sourceProvenance: "extracted" },
+          ],
+        } as any)
+      );
+      const ids = parse(
+        await changesetShowHandler({ changeset: "plan", detail: "ids", operations: ["add"], sourceFile: "src/a", rootPath })
+      );
+      expect(ids.changes).toEqual(["application.applicationfunction.in-a"]);
+      expect(ids.matched).toBe(1);
+      expect(ids.filter).toMatchObject({ sourceFile: "src/a" });
+      const exact = parse(await changesetShowHandler({ changeset: "plan", detail: "ids", sourceFile: "src/b/two.ts", rootPath }));
+      expect(exact.changes).toEqual(["application.applicationfunction.in-b"]);
+      // A prefix of a name is not a folder.
+      const none = parse(await changesetShowHandler({ changeset: "plan", detail: "ids", sourceFile: "src/a/on", rootPath }));
+      expect(none.changes).toEqual([]);
+    });
+  });
+
+  it("codebase_verify's layers entry for the API layer points at the top-level buckets", () => {
+    const layer: any = { layer: "api", status: "in_step", buckets: { matched: [1] }, not_checked: [], summary: {}, page: {} };
+    const slim = layerForResult(layer);
+    expect(slim.buckets).toBeUndefined();
+    expect(slim.status).toBe("in_step");
+    expect(slim.lists).toContain("top-level");
+    expect(layerForResult({ ...layer, layer: "testing" }).buckets).toEqual({ matched: [1] });
   });
 });
 

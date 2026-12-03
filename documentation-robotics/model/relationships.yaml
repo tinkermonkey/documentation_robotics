@@ -81472,4 +81472,54 @@
   target: application.applicationfunction.snapshot-of
   predicate: depends-on
   layer: application
+- source: application.applicationfunction.layer-for-result
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-show-view
+  target: application.applicationfunction.source-files-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.gap-section-line
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-for-result
+  target: data-model.objectschema.layer-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gap-section-line
+  target: data-model.objectschema.brief-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86
+  target: application.applicationfunction.unstaged-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84
+  target: application.applicationfunction.changeset-show-view
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-verifys-layers-entry-for-the-api-layer-bf4a65f8
+  target: application.applicationfunction.layer-for-result
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90
+  target: application.applicationfunction.gap-section-line
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
