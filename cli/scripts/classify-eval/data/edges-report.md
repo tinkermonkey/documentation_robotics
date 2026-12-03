@@ -4,41 +4,46 @@ Mapped edges from spec/dist/analyzers/cbm.json; predictions from pred-clef@cbm01
 Call-edge evidence gate on (min confidence 0.5, CALLS): 0 produced relationship(s) left out.
 Cells: graph edges / pairs between two gold elements / relationships on gold types / produced on predicted types / of which an end is gold none / produced and identical to gold (see the script header).
 
-| edge           | relationship | dr-cli                      | fastapi                  | petclinic                  |
-| -------------- | ------------ | --------------------------- | ------------------------ | -------------------------- |
-| CALLS          | depends-on   | 4224 / 21 / 14 / 5 / 0 / 3  | 644 / 8 / 3 / 4 / 0 / 3  | 357 / 5 / 5 / 4 / 1 / 2    |
-| HANDLES        | realizes     | 1 / 0 / 0 / 0 / 0 / 0       | 23 / 0 / 0 / 0 / 0 / 0   | 17 / 0 / 0 / 0 / 0 / 0     |
-| DEFINES_METHOD | assigned-to  | 963 / 12 / 12 / 11 / 2 / 8  | 28 / 1 / 0 / 0 / 0 / 0   | 192 / 15 / 0 / 1 / 0 / 0   |
-| IMPORTS        | uses         | 3326 / 32 / 19 / 23 / 0 / 0 | 662 / 63 / 0 / 0 / 0 / 0 | 28 / 0 / 0 / 0 / 0 / 0     |
-| CALL_REFERENCE | depends-on   | 11 / 0 / 0 / 0 / 0 / 0      | 7 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
-| DATA_FLOWS     | flows-to     | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
-| USAGE          | accesses     | 3520 / 8 / 4 / 5 / 0 / 3    | 827 / 7 / 0 / 0 / 0 / 0  | 714 / 16 / 12 / 11 / 2 / 8 |
-| WRITES         | accesses     | 234 / 0 / 0 / 0 / 0 / 0     | 52 / 0 / 0 / 0 / 0 / 0   | 27 / 0 / 0 / 0 / 0 / 0     |
-| IMPLEMENTS     | provides     | 15 / 3 / 3 / 0 / 0 / 0      | 4 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
-| TESTS          | tests        | 13 / 0 / 0 / 0 / 0 / 0      | 66 / 1 / 0 / 0 / 0 / 0   | 7 / 0 / 0 / 0 / 0 / 0      |
-| TESTS_FILE     | covers       | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
-| SPAWNS         | serves       | 54 / 0 / 0 / 0 / 0 / 0      | 3 / 0 / 0 / 0 / 0 / 0    | 2 / 0 / 0 / 0 / 0 / 0      |
-| DEPENDS_ON     | depends-on   | 0 / 0 / 0 / 0 / 0 / 0       | 12 / 0 / 0 / 0 / 0 / 0   | 1 / 0 / 0 / 0 / 0 / 0      |
-| INFRA_MAPS     | realizes     | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 2 / 0 / 0 / 0 / 0 / 0      |
-| DEPLOYS        | aggregates   | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 2 / 0 / 0 / 0 / 0 / 0      |
-| HTTP_CALLS     | tests        | 79 / 0 / 0 / 0 / 0 / 0      | 55 / 0 / 0 / 0 / 0 / 0   | 0 / 0 / 0 / 0 / 0 / 0      |
-| INHERITS       | specializes  | 12 / 2 / 2 / 2 / 0 / 2      | 6 / 1 / 1 / 1 / 0 / 1    | 8 / 8 / 8 / 8 / 0 / 8      |
+| edge            | relationship | dr-cli                      | fastapi                  | petclinic                  |
+| --------------- | ------------ | --------------------------- | ------------------------ | -------------------------- |
+| CALLS           | depends-on   | 4224 / 19 / 16 / 6 / 1 / 1  | 644 / 8 / 5 / 5 / 0 / 4  | 357 / 4 / 4 / 4 / 2 / 2    |
+| HANDLES         | realizes     | 1 / 0 / 0 / 0 / 0 / 0       | 23 / 0 / 0 / 0 / 0 / 0   | 17 / 0 / 0 / 0 / 0 / 0     |
+| DEFINES_METHOD  | assigned-to  | 963 / 11 / 11 / 11 / 2 / 6  | 28 / 1 / 0 / 0 / 0 / 0   | 192 / 14 / 0 / 1 / 0 / 0   |
+| IMPORTS         | uses         | 3326 / 31 / 16 / 23 / 1 / 5 | 662 / 63 / 0 / 0 / 0 / 0 | 28 / 0 / 0 / 0 / 0 / 0     |
+| CALL_REFERENCE  | depends-on   | 11 / 0 / 0 / 0 / 0 / 0      | 7 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
+| DATA_FLOWS      | flows-to     | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
+| USAGE           | accesses     | 3520 / 12 / 7 / 5 / 0 / 0   | 827 / 7 / 0 / 0 / 0 / 0  | 714 / 15 / 11 / 11 / 3 / 8 |
+| WRITES          | accesses     | 234 / 0 / 0 / 0 / 0 / 0     | 52 / 0 / 0 / 0 / 0 / 0   | 27 / 0 / 0 / 0 / 0 / 0     |
+| IMPLEMENTS      | provides     | 15 / 3 / 0 / 0 / 0 / 0      | 4 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
+| TESTS           | tests        | 13 / 0 / 0 / 0 / 0 / 0      | 66 / 1 / 0 / 0 / 0 / 0   | 7 / 0 / 0 / 0 / 0 / 0      |
+| TESTS_FILE      | covers       | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
+| SPAWNS          | serves       | 54 / 0 / 0 / 0 / 0 / 0      | 3 / 0 / 0 / 0 / 0 / 0    | 2 / 0 / 0 / 0 / 0 / 0      |
+| DEPENDS_ON      | depends-on   | 0 / 0 / 0 / 0 / 0 / 0       | 12 / 0 / 0 / 0 / 0 / 0   | 1 / 0 / 0 / 0 / 0 / 0      |
+| INFRA_MAPS      | realizes     | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 2 / 0 / 0 / 0 / 0 / 0      |
+| DEPLOYS         | aggregates   | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 2 / 0 / 0 / 0 / 0 / 0      |
+| HTTP_CALLS      | tests        | 79 / 0 / 0 / 0 / 0 / 0      | 55 / 0 / 0 / 0 / 0 / 0   | 0 / 0 / 0 / 0 / 0 / 0      |
+| INHERITS        | specializes  | 12 / 2 / 2 / 2 / 0 / 2      | 6 / 1 / 1 / 1 / 0 / 1    | 8 / 8 / 8 / 8 / 0 / 8      |
+| OVERRIDE        | specializes  | 7 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
+| EMITS           | triggers     | 0 / 0 / 0 / 0 / 0 / 0       | 0 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
+| CONTAINS_FOLDER | composes     | 74 / 0 / 0 / 0 / 0 / 0      | 41 / 0 / 0 / 0 / 0 / 0   | 30 / 0 / 0 / 0 / 0 / 0     |
+| CONNECTS_TO     | serves       | 0 / 0 / 0 / 0 / 0 / 0       | 3 / 0 / 0 / 0 / 0 / 0    | 0 / 0 / 0 / 0 / 0 / 0      |
 
-All corpora, summed over edge types: 203 edges between two gold elements, 83 of them a relationship on gold types; 75 relationships produced on predicted types (5 with an end gold calls none), 38 identical to gold (precision 51%).
+All corpora, summed over edge types: 200 edges between two gold elements, 81 of them a relationship on gold types; 77 relationships produced on predicted types (9 with an end gold calls none), 37 identical to gold (precision 48%).
 
-Distinct relationships (duplicates across edge types removed): 81 on gold types; 74 produced, 38 identical to gold (precision 51%, recall 47%).
+Distinct relationships (duplicates across edge types removed): 79 on gold types; 76 produced, 36 identical to gold (precision 47%, recall 46%).
 
 ## Gold type pairs with no preferred catalog triple
 
 Top 5 per edge and corpus: candidates for catalog additions, or pairs DR models through an intermediate element.
 
-- **CALLS** (dr-cli): application.applicationservice → application.applicationcomponent ×2; application.applicationservice → application.applicationfunction ×2; application.applicationprocess → application.applicationcomponent ×1; application.applicationfunction → application.applicationcomponent ×1; application.applicationfunction → application.applicationinterface ×1
-- **CALLS** (fastapi): ux.view → ux.librarycomponent ×2; technology.artifact → application.dataobject ×1; ux.subview → ux.subview ×1; ux.librarycomponent → ux.librarycomponent ×1
-- **DEFINES_METHOD** (fastapi): application.dataobject → security.countermeasure ×1
-- **DEFINES_METHOD** (petclinic): application.applicationinterface → application.applicationfunction ×8; data-store.accesspattern → data-store.accesspattern ×4; technology.technologyservice → technology.technologyservice ×1; application.applicationfunction → application.applicationfunction ×1; data-model.objectschema → application.applicationfunction ×1
-- **IMPORTS** (dr-cli): application.applicationcomponent → application.applicationfunction ×4; application.applicationfunction → application.applicationcomponent ×3; application.applicationcomponent → application.applicationinterface ×2; application.applicationservice → application.applicationcomponent ×2; apm.exporterconfig → application.applicationfunction ×1
-- **IMPORTS** (fastapi): api.pathitem → data-model.objectschema ×11; ux.view → ux.librarycomponent ×7; data-store.accesspattern → data-model.objectschema ×4; api.pathitem → security.authenticationconfig ×4; ux.subview → ux.librarycomponent ×4
-- **USAGE** (dr-cli): application.applicationcomponent → application.applicationinterface ×2; application.applicationinterface → application.dataobject ×2
-- **USAGE** (fastapi): navigation.route → navigation.route ×2; ux.view → navigation.route ×2; navigation.route → ux.view ×1; ux.subview → ux.subview ×1; ux.uxapplication → security.authenticationconfig ×1
+- **CALLS** (dr-cli): application.applicationfunction → application.applicationcomponent ×2; application.applicationcomponent → application.applicationinterface ×1
+- **CALLS** (fastapi): ux.view → ux.librarycomponent ×2; ux.subview → ux.subview ×1
+- **DEFINES_METHOD** (fastapi): application.applicationcomponent → security.countermeasure ×1
+- **DEFINES_METHOD** (petclinic): application.applicationinterface → application.applicationfunction ×6; data-store.accesspattern → data-store.accesspattern ×4; api.operation → application.applicationfunction ×2; technology.technologyservice → technology.technologyservice ×1; application.applicationfunction → application.applicationfunction ×1
+- **IMPORTS** (dr-cli): application.applicationfunction → application.applicationcomponent ×6; application.applicationservice → application.applicationcomponent ×4; application.applicationcomponent → application.applicationinterface ×2; application.applicationinterface → application.applicationcomponent ×2; apm.exporterconfig → application.applicationcomponent ×1
+- **IMPORTS** (fastapi): ux.view → ux.librarycomponent ×11; api.pathitem → data-model.objectschema ×11; ux.librarycomponent → ux.librarycomponent ×5; data-store.accesspattern → data-model.objectschema ×4; api.pathitem → security.authenticationconfig ×4
+- **USAGE** (dr-cli): application.applicationcomponent → application.applicationservice ×2; application.applicationinterface → data-model.objectschema ×2; application.dataobject → data-model.objectschema ×1
+- **USAGE** (fastapi): navigation.route → ux.view ×3; ux.view → ux.view ×2; ux.subview → ux.subview ×1; ux.uxapplication → security.authenticationconfig ×1
 - **USAGE** (petclinic): data-store.accesspattern → data-model.objectschema ×4
+- **IMPLEMENTS** (dr-cli): application.applicationcomponent → application.applicationservice ×3
 - **TESTS** (fastapi): ux.view → ux.librarycomponent ×1

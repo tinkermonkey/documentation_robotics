@@ -733,9 +733,15 @@ application.applicationcomponent` (#1004); `Channel` became a hint-only node map
   - B7: changeset staging is done as the `codebase_extract` MCP tool (#1055), which also deprecated
     `/dr-map` in its favour. The calling agent interprets every card (#1492); `/dr-map` now drives
     the cascade (#1600). Cache and drift for `dr farm sync` and `dr verify` are not built.
-- **Measurements.** Edges: 51% precision, 47% recall (74 produced, 38 identical to gold, 81
-  gold-typed; `cli/scripts/classify-eval/data/edges-report.md`, regenerated with the call-edge gate
-  in #1109), against the #1001 baseline of 42% and 38%. The rise is the `INHERITS` mapping and the
+- **Measurements.** Edges: 47% precision, 46% recall (76 produced, 36 identical to gold, 79
+  gold-typed; `cli/scripts/classify-eval/data/edges-report.md`, regenerated 2026-12-03 with the
+  call-edge gate), against the #1001 baseline of 42% and 38%. The earlier 51% and 47% (74 produced,
+  38 identical, 81 gold-typed) predate the 2026-11-16 gold relabel; the 2026-12-03 run with the
+  mapping before and after #1598 and #1599 (PR 1666) gives the same totals, because the new edges
+  (`OVERRIDE`, `EMITS`, `CONTAINS_FOLDER`, `CONNECTS_TO`, production `HTTP_CALLS`) join no two
+  labelled cards of these corpora: they number 7, 0, 145, 3 and 134 (test calls included) in the whole graphs, and
+  their ends (folders, channels, other repositories' symbols) are not in the sampled cards or
+  the gold. What they suggest on a full run is for the agent to judge; no gold covers it yet. The fastapi and petclinic edges were re-read from their live indexes on 2026-12-03 (unchanged); dr-cli's scratch index no longer exists, so its edges are the 2026-11-12 extraction. The rise is the `INHERITS` mapping and the
   catalog changes since #1001, not the gate. Node classification has not been re-measured since
   track A finished: the last classify-eval runs are #1001's (`cbm012-kind-*`, 2026-11-05), before
   most layers' rules landed. Re-running it on the settled catalog is Phase 1's deliverable number,
