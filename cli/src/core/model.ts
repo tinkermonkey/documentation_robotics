@@ -19,8 +19,9 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
 import { getNodeType } from "../generated/node-types.js";
 import type { SpecNodeId } from "../generated/node-types.js";
-import type { ChangesetHistoryEntry, ManifestData, ModelOptions } from "../types/index.js";
+import type { ChangesetHistoryEntry, ManifestData, ModelOptions, ReconciledStamp } from "../types/index.js";
 import { readReconciledStamp } from "./reconciliation.js";
+import { readLandings, writeLanding } from "./landings.js";
 import { loadDependencyChain, changesWithDependencies } from "./changeset-dependencies.js";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -970,7 +971,6 @@ export class Model {
       // A version Model.load assumed for a manifest without one is not stamped by a save
       spec_version: this.manifest.specVersionAssumed ? undefined : this.manifest.specVersion,
       created: this.manifest.created,
-      updated: this.manifest.modified,
       project: {
         name: this.manifest.name,
         description: this.manifest.description,
@@ -983,7 +983,6 @@ export class Model {
     // Generate layer structure from current model state
     for (let i = 0; i < CANONICAL_LAYER_NAMES.length; i++) {
       const layerName = CANONICAL_LAYER_NAMES[i];
-      const layer = this.layers.get(layerName);
       const orderNum = String(i + 1).padStart(2, "0");
 
       yamlData.layers[layerName] = {
@@ -991,7 +990,6 @@ export class Model {
         name: layerName.charAt(0).toUpperCase() + layerName.slice(1).replace("-", " "),
         path: `documentation-robotics/model/${orderNum}_${layerName}/`,
         enabled: true,
-        ...(layer && { elements: this.getLayerElementCounts(layer) }),
       };
     }
 
@@ -999,35 +997,44 @@ export class Model {
       yamlData.codebase_path = this.manifest.codebase_path;
     }
 
-    // Keep every history entry already on disk and append the ones this model added, so a save
-    // from a model loaded before another process committed never drops that commit's entry.
-    const history = mergeChangesetHistory(
+    // The history is one file per landing (core/landings.ts), not a list in this shared file:
+    // two branches that each land a changeset then merge without a conflict here (#1619). Every
+    // entry in memory gets its file; an entry already on disk keeps the one it has. Entries this
+    // CLI cannot read stay in the manifest as written.
+    const onDisk = mergeChangesetHistory(
       await readChangesetHistoryOnDisk(manifestPath, yaml.parse),
       this.manifest.changeset_history ?? []
     );
-    this.manifest.changeset_history = history.readable;
-    if (history.entries.length > 0) {
-      yamlData.changeset_history = history.entries;
+    this.manifest.changeset_history = onDisk.readable;
+    const reconciled = this.manifest.reconciled;
+    await ensureDir(`${this.rootPath}/documentation-robotics/model`);
+    for (const entry of onDisk.readable) {
+      const carries =
+        reconciled !== undefined && entry.action === "committed" && entry.name === reconciled.changeset && entry.committed_at === reconciled.landed_at;
+      await writeLanding(this.rootPath, entry, carries ? reconciled : undefined, this.createdPaths);
+    }
+    const unreadable = onDisk.entries.filter((raw) => readChangesetHistoryEntry(raw) === null);
+    if (unreadable.length > 0) {
+      yamlData.changeset_history = unreadable;
     }
 
     if (this.manifest.models && Object.keys(this.manifest.models).length > 0) {
       yamlData.models = this.manifest.models;
     }
 
-    if (this.manifest.reconciled) {
-      yamlData.reconciled = this.manifest.reconciled;
+    // A stamp no landing file carries stays in the manifest, as it always was
+    if (reconciled && !(await this.reconciledOnDisk(reconciled))) {
+      yamlData.reconciled = reconciled;
     }
 
     await ensureDir(`${this.rootPath}/documentation-robotics/model`);
     await writeFile(manifestPath, stringifyDrYaml(yamlData));
   }
 
-  private getLayerElementCounts(layer: Layer): Record<string, number> {
-    const counts: Record<string, number> = {};
-    for (const element of layer.elements.values()) {
-      counts[element.type] = (counts[element.type] || 0) + 1;
-    }
-    return counts;
+  /** Whether a landing file already carries this stamp (the stamp then needs no place in the manifest). */
+  private async reconciledOnDisk(stamp: ReconciledStamp): Promise<boolean> {
+    const landings = await readLandings(this.rootPath);
+    return landings.some((l) => l.reconciled?.changeset_id === stamp.changeset_id);
   }
 
   /**
@@ -1438,6 +1445,8 @@ export class Model {
       const yamlContent = await fs.readFile(manifestPath, "utf-8");
       const manifestYaml = yaml.parse(yamlContent);
 
+      const landings = await readLandings(projectRoot);
+
       // Convert manifest to internal format
       const manifestData: any = {
         name: manifestYaml.project?.name || "Unnamed Model",
@@ -1448,7 +1457,9 @@ export class Model {
         // Nothing declared: checks against it warn rather than refuse (declared-spec.ts)
         ...(manifestYaml.spec_version ? {} : { specVersionAssumed: true }),
         created: manifestYaml.created || new Date().toISOString(),
-        modified: manifestYaml.updated || new Date().toISOString(),
+        // The manifest no longer stamps every save (#1619): a model is as modified as its latest
+        // landing, or the `updated` an older manifest still holds
+        modified: manifestYaml.updated || landings.at(-1)?.entry.committed_at || manifestYaml.created || new Date().toISOString(),
       };
 
       // Load external model declarations if present
@@ -1465,15 +1476,23 @@ export class Model {
         manifestData.codebase_path = manifestYaml.codebase_path;
       }
 
-      // Changeset history: the entries this CLI reads (saveManifest keeps the others on disk)
-      if (Array.isArray(manifestYaml.changeset_history)) {
-        manifestData.changeset_history = manifestYaml.changeset_history
-          .map(readChangesetHistoryEntry)
-          .filter((entry: ChangesetHistoryEntry | null): entry is ChangesetHistoryEntry => entry !== null);
-      }
+      // Changeset history: the landing files (core/landings.ts) after the entries an older
+      // manifest still lists, read by this CLI (saveManifest keeps the others on disk)
+      const legacyHistory: ChangesetHistoryEntry[] = Array.isArray(manifestYaml.changeset_history)
+        ? manifestYaml.changeset_history
+            .map(readChangesetHistoryEntry)
+            .filter((entry: ChangesetHistoryEntry | null): entry is ChangesetHistoryEntry => entry !== null)
+        : [];
+      manifestData.changeset_history = mergeChangesetHistory(
+        legacyHistory,
+        landings.map((l) => l.entry)
+      ).readable;
 
-      // The last as-built landing, kept across saves (see core/reconciliation.ts)
-      const reconciled = readReconciledStamp(manifestYaml.reconciled);
+      // The last as-built landing, kept across saves (see core/reconciliation.ts): the latest
+      // landing file that carries one, else the stamp an older manifest holds
+      const reconciled =
+        landings.map((l) => l.reconciled).filter((r): r is ReconciledStamp => r !== undefined).at(-1) ??
+        readReconciledStamp(manifestYaml.reconciled);
       if (reconciled) {
         manifestData.reconciled = reconciled;
       }

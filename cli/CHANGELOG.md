@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Landings no longer rewrite `manifest.yaml` (#1619):** every landing used to change the manifest's changeset
+  history and per-type element counts, so open branches conflicted in it on each merge. The history is now one small
+  file per landed changeset in `documentation-robotics/model/landings/` (the `reconciled` stamp rides in the landing
+  that made it), the element counts are no longer stored (they are worked out when read), and the `updated` timestamp
+  is dropped (a model is as modified as its latest landing). `dr upgrade` and `project_upgrade` move an existing
+  model's history over without losing any entry; a save does the same. Two branches that each land a changeset now
+  merge with no conflict in `manifest.yaml`.
+
 ## [0.11.0] - 2026-12-02
 
 This release moves extraction and verification onto the agent's own interpretation: verify returns evidence and an `interpret` block instead of a verdict, Tier 0 mappings are suggestions listed for the agent to check, and the planning guidance, server instructions and bundled viewer 0.18.0 say the same.

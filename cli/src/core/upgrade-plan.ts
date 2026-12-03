@@ -14,13 +14,14 @@ import { applyCatalogMigrations, type CatalogMigrationResult } from "./catalog-m
 import { summarizeRetiredAttributeChanges } from "./attribute-migration.js";
 import { droppedRelationshipsOf, planDropRecord, type UpgradeDropRecord } from "./upgrade-drop-record.js";
 import { relayoutModelFiles, type RelayoutResult } from "./model-relayout.js";
+import { manifestVolatileData, type ManifestVolatileData } from "./manifest-migration.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { fileExists } from "../utils/file-io.js";
 import { join } from "path";
 
 export interface UpgradeAction {
   /** relayout: model files an earlier dr wrote, laid out in dr's layout with their data unchanged (#1439) */
-  type: "spec" | "model" | "relayout" | "integration";
+  type: "spec" | "model" | "relayout" | "manifest" | "integration";
   description: string;
   fromVersion?: string;
   toVersion: string;
@@ -239,6 +240,14 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
     }
   }
 
+  // A manifest an earlier dr wrote holds the changeset history, counts and a timestamp that every
+  // landing rewrote; they move to one file per landing, so two branches' landings merge (#1619).
+  // A model migration saves the manifest and moves them with it.
+  if (!actions.some((a) => a.type === "model")) {
+    const volatile = await manifestVolatileData(projectRoot);
+    if (volatile) actions.push(manifestAction(volatile, targetSpecVersion));
+  }
+
   // Model files an earlier dr laid out (long strings folded at 80 columns): counted, and with the
   // relayout option laid out as a step of their own, so the next landing that touches one carries
   // only its own changes (#1439)
@@ -261,6 +270,20 @@ const ASSUMED_SPEC_VERSION = "0.6.0";
 
 /** How many files the relayout action names in its details before counting the rest. */
 const RELAYOUT_FILES_NAMED = 10;
+
+function manifestAction(volatile: ManifestVolatileData, toVersion: string): UpgradeAction {
+  return {
+    type: "manifest",
+    description: "Move the changeset history out of manifest.yaml, so landings on two branches merge",
+    toVersion,
+    details: [
+      `${volatile.historyEntries} history entr${volatile.historyEntries === 1 ? "y" : "ies"} become one file each in ` +
+        "documentation-robotics/model/landings/; nothing is lost",
+      ...(volatile.reconciled ? ["the reconciled stamp moves into the landing that made it"] : []),
+      ...(volatile.counts ? ["per-type element counts and the updated timestamp are no longer stored (counts are worked out when read)"] : []),
+    ],
+  };
+}
 
 function relayoutAction(relayout: RelayoutResult, toVersion: string): UpgradeAction {
   const { files } = relayout;
