@@ -159,7 +159,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["21468d3d8a4e935e","329b2e0f3734ada5","557ebf42fde0137a","78508262af7151a9","82a528b12f9a8956","bcb1a81371e2a60b","c2329c44a08a5f50","f39501d701aee57f","f62c6a4a28db5c16","fb2784abb938b2da"],
       },
       "dr_09_dataset_layer": {
-        "SKILL.md": ["11564db036bd8893","1c756ce5673d667a","1f25ccd64f5e697a","36815301ab47c93e","3f66739185329008","66c045b35a2be1dc","8263dcaeb3f37f72","8932e6c2903c889f","951132656b7f5ab9","9589728c0bc08d5c","aa3592efa1b360f7","e9f6cfa08b804d05","fced58e2eeac4c9e","fdac6812ce326d45","ff98976bc7307739"],
+        "SKILL.md": ["11564db036bd8893","1c756ce5673d667a","1f25ccd64f5e697a","36815301ab47c93e","3f66739185329008","4bfd2a16912b8135","66c045b35a2be1dc","8263dcaeb3f37f72","8932e6c2903c889f","951132656b7f5ab9","9589728c0bc08d5c","aa3592efa1b360f7","e9f6cfa08b804d05","fced58e2eeac4c9e","fdac6812ce326d45","ff98976bc7307739"],
       },
       "dr_09_ux_layer": {
         "SKILL.md": ["18d983aaf34a8ffc","1d9825f5c809ffce","296e84283070dc6b","311081667bed6cd5","3843173e31440165","3f28bc3c644e2883","6de526a88390d3a5","c52fc35f810f2e2b","f50c283f6efcf1ed"],
@@ -192,7 +192,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["1ec514ab35e9e205","78519395bb910936","88c2ff5e00fa3001"],
       },
       "dr_codebase_memory": {
-        "SKILL.md": ["1177644b6f6b7aa4","16832d2dd3763d48","1a735924752ae783","364363101fe76079","65dc1f4883f8aecb"],
+        "SKILL.md": ["1177644b6f6b7aa4","16832d2dd3763d48","1a735924752ae783","2552334ff2c31f65","364363101fe76079","65dc1f4883f8aecb","bc0fe7acd5b0e627"],
       },
       "dr_engineering_guide": {
         "SKILL.md": ["03164d3dd710a583","21798e4c2b6c3c91","cc08dc3f8f06069f","e16d5f8e10eea7d5","e65327c7c26fdf54","ed32ce206db43c36"],
@@ -270,7 +270,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["21468d3d8a4e935e","82a528b12f9a8956","e551f3ecc5343212","fb2784abb938b2da"],
       },
       "dr_09_dataset_layer": {
-        "SKILL.md": ["11564db036bd8893","1f25ccd64f5e697a","3f66739185329008","66c045b35a2be1dc","8263dcaeb3f37f72","8932e6c2903c889f","951132656b7f5ab9","9589728c0bc08d5c","aa3592efa1b360f7","e551f3ecc5343212","e9f6cfa08b804d05","fced58e2eeac4c9e","fdac6812ce326d45"],
+        "SKILL.md": ["11564db036bd8893","1f25ccd64f5e697a","3f66739185329008","4bfd2a16912b8135","66c045b35a2be1dc","8263dcaeb3f37f72","8932e6c2903c889f","951132656b7f5ab9","9589728c0bc08d5c","aa3592efa1b360f7","e551f3ecc5343212","e9f6cfa08b804d05","fced58e2eeac4c9e","fdac6812ce326d45"],
       },
       "dr_09_ux_layer": {
         "SKILL.md": ["1d9825f5c809ffce","3032a0542dffc1fb","3843173e31440165"],
