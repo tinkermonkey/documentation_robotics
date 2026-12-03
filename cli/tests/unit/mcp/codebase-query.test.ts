@@ -152,6 +152,36 @@ describe("codebase_query", () => {
     expect(body.error).toContain("can't answer components");
     expect(body.error).toContain("response too large");
     expect(body.suggestions.join(" ")).toContain("view: clusters");
+    expect(body.suggestions.join(" ")).toContain("nothing was cut off");
+  });
+
+  it("holds a page of big rows under the byte budget, with the true total and the next offset (#1676)", async () => {
+    const q = "MATCH (n) RETURN n.name AS name, n.body AS body";
+    const rows = Array.from({ length: 10 }, (_, i) => [`n${i}`, "x".repeat(1000)]);
+    const h = createCodebaseQueryHandler(deps({ [q]: { columns: ["name", "body"], rows } }), 3500);
+    const first = ok(await h({ cypher: q, limit: 10, rootPath }));
+    expect(first.rows.length).toBeLessThan(10);
+    expect(first.rows.length).toBeGreaterThan(0);
+    expect(first.page.total).toBe(10);
+    expect(first.page.nextOffset).toBe(first.rows.length);
+    expect(first.more).toContain("fewer than asked for");
+    // Following nextOffset returns the rest: the pages together are the whole list.
+    const seen = [...first.rows];
+    let next = first.page.nextOffset;
+    while (next !== undefined) {
+      const r = ok(await h({ cypher: q, limit: 10, offset: next, rootPath }));
+      seen.push(...r.rows);
+      next = r.page.nextOffset;
+    }
+    expect(seen).toEqual(rows);
+  });
+
+  it("an entry bigger than the budget still comes back, alone", async () => {
+    const q = "MATCH (n) RETURN n.body AS body";
+    const rows = [["x".repeat(5000)], ["y"]];
+    const r = ok(await createCodebaseQueryHandler(deps({ [q]: { columns: ["body"], rows } }), 100)({ cypher: q, rootPath }));
+    expect(r.rows).toEqual([rows[0]]);
+    expect(r.page).toEqual({ total: 2, returned: 1, offset: 0, nextOffset: 1 });
   });
 
   it("refuses both or neither of cypher and view", async () => {

@@ -8,7 +8,7 @@
 
 import { getSpecReferencePath, getModelPath } from "../utils/project-paths.js";
 import { getCliBundledSpecVersion, getInstalledSpecVersion, getModelSpecVersion } from "../utils/spec-version.js";
-import { MigrationRegistry } from "./migration-registry.js";
+import { MigrationRegistry, migrateInterfaceProtocols, summarizeInterfaceChanges } from "./migration-registry.js";
 import { Model } from "./model.js";
 import { applyCatalogMigrations, type CatalogMigrationResult } from "./catalog-migration.js";
 import { summarizeRetiredAttributeChanges } from "./attribute-migration.js";
@@ -222,7 +222,10 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
         description: "Migrate model data",
         fromVersion: modelSpecVersion,
         toVersion: targetSpecVersion,
-        details: summary.migrations.map((m) => `${m.from} → ${m.to}: ${m.description}`),
+        details: [
+          ...summary.migrations.map((m) => `${m.from} → ${m.to}: ${m.description}`),
+          ...(summary.migrations.some((m) => m.to === "0.16.0") ? await previewInterfaceWrites(projectRoot) : []),
+        ],
       });
     }
   } else {
@@ -254,6 +257,24 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
   }
 
   return scan;
+}
+
+/**
+ * The attribute values the 0.15.0 -> 0.16.0 step would write on each application interface, one
+ * line each, so the review can catch a wrong one before it is written (#1596). A model that can't
+ * be read says so instead of leaving the step unexplained.
+ */
+async function previewInterfaceWrites(projectRoot: string): Promise<string[]> {
+  try {
+    const { changes } = await migrateInterfaceProtocols(await Model.load(projectRoot, { lazyLoad: false }), { dryRun: true });
+    if (changes.length === 0) return [];
+    return [
+      `Application interfaces: ${summarizeInterfaceChanges(changes, "would write")}`,
+      ...changes.map((c) => `  ${c.id}: ${c.writes}${c.check ? ` (check: ${c.check})` : ""}`),
+    ];
+  } catch (error) {
+    return [`Could not preview the application interface changes: ${getErrorMessage(error)}`];
+  }
 }
 
 /** The spec version Model.load and project_status read a manifest with no spec_version as. */

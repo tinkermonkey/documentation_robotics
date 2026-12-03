@@ -274,7 +274,7 @@ name>"` to compare with a plan without activating it: the active changeset is le
 8. **Land.** The PR carries the code and the staged plan, and a person approves the plan there, not the
    as-built changeset. Land it with the code that builds it, once the build is verified: call `changeset_commit` with its name (`changesets:
 [...]` lands several in order and stops at the first refusal). No dialog and no token:
-   `changeset_commit_preview` is the read-only dry run, if you want its `summary` first. Drift doesn't
+   `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs `changeset`, the id or name, and previews one at a time), if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so
    tell them that (`force` is ignored; `changeset_update` with `rebaseline: true` re-baselines a plan
    whose base moved). Then commit the result's `filesToCommit`: the model's changed files, the manifest

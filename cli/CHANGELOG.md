@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The 0.15.0 to 0.16.0 migration gives every interface an `interfaceType` and says only what it wrote (#1596):** an
+  application interface with a protocol now gets `interfaceType` (`api`, or `message-channel` for brokers; an HTTP
+  interface gets `api` as a default the result flags, since one that serves pages is `user-interface`). Where the name or
+  description of an HTTP, HTTPS or REST interface plainly says MCP, GraphQL or gRPC, the protocol is that one and the
+  result lists the interface to look at. The summary counts what was written, and the `project_upgrade` preview lists the
+  attribute values each interface would get.
+- **`codebase_query` holds an answer under 8 MB (#1676):** a page whose rows would serialize past 8 MB, under the 10 MB
+  the transport carries, comes back shorter, with the true total, the next offset and a sentence saying why. A view the
+  analyzer itself refuses as too large says it can't be paged and names `clusters` and `cypher` as ways to ask for less.
+- **`/dr-plan` and the planning skills say `changeset_commit_preview` needs `changeset` (#1576).** It has no fallback to the active changeset.
+- **DrBot can ask the code graph (#1677):** `codebase_query` is on its read-only allowlist and in the `dr-architect` agent's tools.
+
 ### Changed
 
 - **`/dr-map` runs the cascade, with the agent as interpreter (#1600):** the command no longer collects analyzer

@@ -812,7 +812,7 @@ export async function changesetCommitPreviewHandler(
 export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSchema> = {
   name: "changeset_commit_preview",
   description:
-    "Check a staged changeset for landing without writing anything: validation and the landing summary (intent, " +
+    "Check a staged changeset for landing without writing anything (changeset, its id or name, is required; it does not fall back to the active one): validation and the landing summary (intent, " +
     "counts, layers, and drift: the true count of staged changes the base overlaps, and for every kind of overlap " +
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing. A read-only dry run: it returns no " +
