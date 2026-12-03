@@ -127,10 +127,16 @@ describe("MappingLoader", () => {
       const httpCallsMapping = loader.getEdgeMapping("HTTP_CALLS");
       expect(httpCallsMapping).toBeDefined();
       expect(httpCallsMapping?.cbm_edge).toBe("HTTP_CALLS");
-      // a test case tests the operation it calls; production callers wait on a catalog addition
+      // a test case tests the operation it calls; application code is served by it (inverted)
       expect(httpCallsMapping?.dr_relationship).toBe("tests");
       expect(httpCallsMapping?.usage).toBe("verification_and_mapping");
-      expect(httpCallsMapping?.conditions).toMatchObject({ from_types: ["testing.testcasesketch"], to_types: ["api.operation"] });
+      expect(httpCallsMapping?.conditions).toMatchObject({
+        predicates: [
+          { predicate: "tests", from_types: ["testing.testcasesketch"], to_types: ["api.operation"] },
+          { predicate: "serves", invert: true, from_types: ["application.applicationfunction"], to_types: ["api.operation"] },
+          { predicate: "serves", invert: true, from_types: ["application.applicationcomponent"], to_types: ["api.operation"] },
+        ],
+      });
     });
 
     it("should return undefined for unknown edge types", () => {

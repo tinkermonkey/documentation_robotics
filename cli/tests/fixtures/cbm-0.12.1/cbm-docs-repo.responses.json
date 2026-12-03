@@ -6,39 +6,6 @@
       "tool": "search_graph",
       "args": {
         "project": "docs-repo",
-        "label": "Variable",
-        "fields": ["signature", "is_exported", "start_line", "end_line"],
-        "limit": 500,
-        "offset": 0,
-        "max_output_tokens": 1000000,
-        "format": "json"
-      },
-      "response": {
-        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
-        "cols": [
-          "name",
-          "label",
-          "lines",
-          "in",
-          "out",
-          "signature",
-          "is_exported",
-          "start_line",
-          "end_line"
-        ],
-        "groups": [],
-        "hint": "No results match the current filters; broaden or remove filters and retry.",
-        "total": 0,
-        "returned": 0,
-        "count": 0,
-        "has_more": false,
-        "truncated": false
-      }
-    },
-    {
-      "tool": "search_graph",
-      "args": {
-        "project": "docs-repo",
         "label": "Class",
         "fields": [
           "docstring",
@@ -379,14 +346,31 @@
       "tool": "search_graph",
       "args": {
         "project": "docs-repo",
-        "label": "Module",
-        "fields": [
-          "is_entry_point",
-          "is_exported",
-          "lines",
-          "start_line",
-          "end_line"
-        ],
+        "label": "Route",
+        "fields": ["method", "source"],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": ["name", "label", "lines", "in", "out", "method", "source"],
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Variable",
+        "fields": ["signature", "is_exported", "start_line", "end_line"],
         "limit": 500,
         "offset": 0,
         "max_output_tokens": 1000000,
@@ -400,104 +384,16 @@
           "lines",
           "in",
           "out",
-          "is_entry_point",
+          "signature",
           "is_exported",
           "start_line",
           "end_line"
         ],
-        "groups": [
-          {
-            "qn_prefix": "docs-repo",
-            "file": "README.md",
-            "rows": [
-              ["README", "Module", "1-14", 0, 0, false, true, null, null]
-            ]
-          },
-          {
-            "qn_prefix": "docs-repo.docs.adr",
-            "file": "docs/adr/0001-record-architecture-decisions.md",
-            "rows": [
-              [
-                "0001-record-architecture-decisions",
-                "Module",
-                "1-20",
-                0,
-                0,
-                false,
-                true,
-                null,
-                null
-              ]
-            ]
-          },
-          {
-            "qn_prefix": "docs-repo.docs.adr",
-            "file": "docs/adr/0002-store-orders-in-sqlite.md",
-            "rows": [
-              [
-                "0002-store-orders-in-sqlite",
-                "Module",
-                "1-20",
-                0,
-                0,
-                false,
-                true,
-                null,
-                null
-              ]
-            ]
-          },
-          {
-            "qn_prefix": "docs-repo.docs.adr",
-            "file": "docs/adr/0003-store-orders-in-postgresql.md",
-            "rows": [
-              [
-                "0003-store-orders-in-postgresql",
-                "Module",
-                "1-24",
-                0,
-                0,
-                false,
-                true,
-                null,
-                null
-              ]
-            ]
-          },
-          {
-            "qn_prefix": "docs-repo.docs.adr",
-            "file": "docs/adr/0004-order-totals-must-be-positive.md",
-            "rows": [
-              [
-                "0004-order-totals-must-be-positive",
-                "Module",
-                "1-20",
-                0,
-                0,
-                false,
-                true,
-                null,
-                null
-              ]
-            ]
-          },
-          {
-            "qn_prefix": "docs-repo.src",
-            "file": "src/orders.ts",
-            "rows": [
-              ["orders", "Module", "1-17", 0, 0, false, true, null, null]
-            ]
-          },
-          {
-            "qn_prefix": "docs-repo.src",
-            "file": "src/store.ts",
-            "rows": [["store", "Module", "1-19", 0, 1, false, true, null, null]]
-          }
-        ],
-        "hint": "Core qn/name/label/file/lines fields are already present.",
-        "total": 7,
-        "returned": 7,
-        "count": 7,
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
         "has_more": false,
         "truncated": false
       }
@@ -506,8 +402,8 @@
       "tool": "search_graph",
       "args": {
         "project": "docs-repo",
-        "label": "Route",
-        "fields": ["method", "source"],
+        "label": "Channel",
+        "fields": ["transport"],
         "limit": 500,
         "offset": 0,
         "max_output_tokens": 1000000,
@@ -515,7 +411,7 @@
       },
       "response": {
         "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
-        "cols": ["name", "label", "lines", "in", "out", "method", "source"],
+        "cols": ["name", "label", "lines", "in", "out", "transport"],
         "groups": [],
         "hint": "No results match the current filters; broaden or remove filters and retry.",
         "total": 0,
@@ -1079,30 +975,6 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a:ADR) RETURN a.file_path",
-        "project": "docs-repo",
-        "max_rows": 5000,
-        "max_output_tokens": 1000000,
-        "format": "json"
-      },
-      "response": {
-        "columns": ["a.file_path"],
-        "rows": [
-          ["docs/adr/0002-store-orders-in-sqlite.md"],
-          ["docs/adr/0001-record-architecture-decisions.md"],
-          ["docs/adr/0004-order-totals-must-be-positive.md"],
-          ["docs/adr/0003-store-orders-in-postgresql.md"]
-        ],
-        "returned": 4,
-        "total": 4,
-        "total_relation": "eq",
-        "has_more": false,
-        "truncated": false
-      }
-    },
-    {
-      "tool": "query_graph",
-      "args": {
         "query": "MATCH (s:Section)-[r:MENTIONS]->(b) RETURN s.file_path, s.name, s.start_line, s.end_line, s.docstring, b.qualified_name, b.file_path, labels(b)",
         "project": "docs-repo",
         "max_rows": 5000,
@@ -1184,6 +1056,30 @@
         ],
         "returned": 6,
         "total": 6,
+        "total_relation": "eq",
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "query_graph",
+      "args": {
+        "query": "MATCH (a:ADR) RETURN a.file_path",
+        "project": "docs-repo",
+        "max_rows": 5000,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "columns": ["a.file_path"],
+        "rows": [
+          ["docs/adr/0002-store-orders-in-sqlite.md"],
+          ["docs/adr/0001-record-architecture-decisions.md"],
+          ["docs/adr/0004-order-totals-must-be-positive.md"],
+          ["docs/adr/0003-store-orders-in-postgresql.md"]
+        ],
+        "returned": 4,
+        "total": 4,
         "total_relation": "eq",
         "has_more": false,
         "truncated": false
@@ -1548,59 +1444,61 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (s:Section)-[r:MENTIONS]->(b) RETURN s.file_path, b.qualified_name, b.file_path, labels(b)",
+        "query": "MATCH (s:Section) WHERE s.name IN ['decision', 'Decision', 'DECISION', 'decisions', 'Decisions', 'DECISIONS', 'status', 'Status', 'STATUS', 'context', 'Context', 'CONTEXT', 'consequences', 'Consequences', 'CONSEQUENCES', 'alternatives considered', 'Alternatives Considered', 'Alternatives considered', 'ALTERNATIVES CONSIDERED', 'alternatives', 'Alternatives', 'ALTERNATIVES', 'rationale', 'Rationale', 'RATIONALE', 'options considered', 'Options Considered', 'Options considered', 'OPTIONS CONSIDERED'] RETURN s.file_path, s.name",
         "project": "docs-repo",
         "max_rows": 5000,
         "max_output_tokens": 1000000,
         "format": "json"
       },
       "response": {
-        "columns": [
-          "s.file_path",
-          "b.qualified_name",
-          "b.file_path",
-          "labels(b)"
-        ],
+        "columns": ["s.file_path", "s.name"],
         "rows": [
-          [
-            "README.md",
-            "docs-repo.src.orders.ts.__file__",
-            "src/orders.ts",
-            "[\"File\"]"
-          ],
-          [
-            "README.md",
-            "docs-repo.src.orders.OrderService.placeOrder",
-            "src/orders.ts",
-            "[\"Method\"]"
-          ],
-          [
-            "README.md",
-            "docs-repo.src.store.ts.__file__",
-            "src/store.ts",
-            "[\"File\"]"
-          ],
-          [
-            "docs/adr/0002-store-orders-in-sqlite.md",
-            "docs-repo.docs.adr.0003-store-orders-in-postgresql.md.__file__",
-            "docs/adr/0003-store-orders-in-postgresql.md",
-            "[\"File\"]"
-          ],
-          [
-            "docs/adr/0004-order-totals-must-be-positive.md",
-            "docs-repo.src.orders.OrderService.placeOrder",
-            "src/orders.ts",
-            "[\"Method\"]"
-          ],
-          [
-            "docs/adr/0003-store-orders-in-postgresql.md",
-            "docs-repo.docs.adr.0002-store-orders-in-sqlite.md.__file__",
-            "docs/adr/0002-store-orders-in-sqlite.md",
-            "[\"File\"]"
-          ]
+          ["docs/adr/0002-store-orders-in-sqlite.md", "Status"],
+          ["docs/adr/0002-store-orders-in-sqlite.md", "Context"],
+          ["docs/adr/0002-store-orders-in-sqlite.md", "Decision"],
+          ["docs/adr/0002-store-orders-in-sqlite.md", "Consequences"],
+          ["docs/adr/0001-record-architecture-decisions.md", "Status"],
+          ["docs/adr/0001-record-architecture-decisions.md", "Context"],
+          ["docs/adr/0001-record-architecture-decisions.md", "Decision"],
+          ["docs/adr/0001-record-architecture-decisions.md", "Consequences"],
+          ["docs/adr/0004-order-totals-must-be-positive.md", "Status"],
+          ["docs/adr/0004-order-totals-must-be-positive.md", "Context"],
+          ["docs/adr/0004-order-totals-must-be-positive.md", "Decision"],
+          ["docs/adr/0004-order-totals-must-be-positive.md", "Consequences"],
+          ["docs/adr/0003-store-orders-in-postgresql.md", "Status"],
+          ["docs/adr/0003-store-orders-in-postgresql.md", "Context"],
+          ["docs/adr/0003-store-orders-in-postgresql.md", "Decision"],
+          ["docs/adr/0003-store-orders-in-postgresql.md", "Consequences"]
         ],
-        "returned": 6,
-        "total": 6,
+        "returned": 16,
+        "total": 16,
+        "total_relation": "eq",
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "query_graph",
+      "args": {
+        "query": "MATCH (f:File) RETURN f.file_path",
+        "project": "docs-repo",
+        "max_rows": 5000,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "columns": ["f.file_path"],
+        "rows": [
+          ["README.md"],
+          ["src/orders.ts"],
+          ["src/store.ts"],
+          ["docs/adr/0002-store-orders-in-sqlite.md"],
+          ["docs/adr/0001-record-architecture-decisions.md"],
+          ["docs/adr/0004-order-totals-must-be-positive.md"],
+          ["docs/adr/0003-store-orders-in-postgresql.md"]
+        ],
+        "returned": 7,
+        "total": 7,
         "total_relation": "eq",
         "has_more": false,
         "truncated": false
@@ -2130,6 +2028,130 @@
       "tool": "query_graph",
       "args": {
         "query": "MATCH (a)-[r:INHERITS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
+        "project": "docs-repo",
+        "max_rows": 5000,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "a.name",
+          "b.qualified_name",
+          "b.file_path",
+          "b.name"
+        ],
+        "rows": [],
+        "returned": 0,
+        "total": 0,
+        "total_relation": "eq",
+        "has_more": false,
+        "truncated": false,
+        "hint": "Query returned no results. Use get_graph_schema() to see available labels and edge types."
+      }
+    },
+    {
+      "tool": "query_graph",
+      "args": {
+        "query": "MATCH (a)-[r:OVERRIDE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
+        "project": "docs-repo",
+        "max_rows": 5000,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "a.name",
+          "b.qualified_name",
+          "b.file_path",
+          "b.name"
+        ],
+        "rows": [],
+        "returned": 0,
+        "total": 0,
+        "total_relation": "eq",
+        "has_more": false,
+        "truncated": false,
+        "hint": "Query returned no results. Use get_graph_schema() to see available labels and edge types."
+      }
+    },
+    {
+      "tool": "query_graph",
+      "args": {
+        "query": "MATCH (a)-[r:EMITS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
+        "project": "docs-repo",
+        "max_rows": 5000,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "a.name",
+          "b.qualified_name",
+          "b.file_path",
+          "b.name"
+        ],
+        "rows": [],
+        "returned": 0,
+        "total": 0,
+        "total_relation": "eq",
+        "has_more": false,
+        "truncated": false,
+        "hint": "Query returned no results. Use get_graph_schema() to see available labels and edge types."
+      }
+    },
+    {
+      "tool": "query_graph",
+      "args": {
+        "query": "MATCH (a)-[r:CONTAINS_FOLDER]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
+        "project": "docs-repo",
+        "max_rows": 5000,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "a.name",
+          "b.qualified_name",
+          "b.file_path",
+          "b.name"
+        ],
+        "rows": [
+          [
+            "docs-repo.__branch__.1598-1599-truthful-cbm-mapping",
+            "{}",
+            "1598-1599-truthful-cbm-mapping",
+            "docs-repo.src",
+            "src",
+            "src"
+          ],
+          [
+            "docs-repo.__branch__.1598-1599-truthful-cbm-mapping",
+            "{}",
+            "1598-1599-truthful-cbm-mapping",
+            "docs-repo.docs",
+            "docs",
+            "docs"
+          ]
+        ],
+        "returned": 2,
+        "total": 2,
+        "total_relation": "eq",
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "query_graph",
+      "args": {
+        "query": "MATCH (a)-[r:CONNECTS_TO]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
         "max_rows": 5000,
         "max_output_tokens": 1000000,

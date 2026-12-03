@@ -704,14 +704,17 @@ Worth re-measuring with membership gold, or if CBM lists component members.
   0.11.0. Catalog changes since then come in as Context Studio proposals (#1121).
 - **Extraction (track B), step by step:**
   - B1, re-measure on 0.12.1: done (#1001).
-  - B2, clean-ups: half done. `codebase_verify` and `dr analyzer endpoints` drop `external` routes
-    (#1088); `evidence_fields` still name properties CBM never sets.
+  - B2, clean-ups: done. `codebase_verify` and `dr analyzer endpoints` drop `external` routes
+    (#1088); `evidence_fields` name only properties CBM sets (#1598, kept honest by a test against
+    the recorded CBM vocabulary).
   - B3, catalog additions: the review is done (#1004). `INHERITS` → `specializes` is mapped
     (#1061), and so is compose `DEPENDS_ON` (`technology.node depends-on technology.node`, with B4
     in #1107). `OVERRIDE`, `EMITS`, `CONTAINS_FOLDER`, `CONNECTS_TO` and production `HTTP_CALLS` are
-    still traversal-only, although every triple they need is in the catalog. Production
-    `HTTP_CALLS` can now use `api.operation serves application.applicationfunction` (#1121) as well
-    as `serves application.applicationcomponent` (#1004).
+    mapped (#1599), as suggestions with the edge as evidence. Production `HTTP_CALLS` uses
+    `api.operation serves application.applicationfunction` (#1121) and `serves
+application.applicationcomponent` (#1004); `Channel` became a hint-only node mapping with
+    cards, so `EMITS` has ends to resolve. `Folder` stays unmapped (a directory is often only a
+    place files live): `CONTAINS_FOLDER` links two elements the agent modelled as directory components.
   - B4, infrastructure: done (#1107, issue #1081); see "Infrastructure from CBM nodes" above.
   - B5, held-out corpus: done 2026-11-16 (Tier 1 rollout PR 8). The viewer codebase
     (`classify-eval/data/viewer`, 300 cards at 607ca095, labelled with `label.ts`) scores below the
@@ -811,13 +814,13 @@ Order, smallest first so the method settles before the large layers:
    type gain on petclinic from the data-model enrichment, Tier 0's gain intact, and edges
    unchanged within noise ("Re-measured on CBM 0.12.1" above). These runs are the baseline.
 2. **Clean-ups with no behaviour change** (inventory step 4): drop `external` routes (done
-   2026-11-12, #1088), point `evidence_fields` at properties CBM sets (not done).
+   2026-11-12, #1088), point `evidence_fields` at properties CBM sets (done 2026-12-03, #1598).
 3. **Catalog additions.** Review done 2026-11-06 (#1004): 8 landed (3 reversed into `serves`), 2
    rejected by the application rules, 1 already in from #1002. `INHERITS` (#1061) and compose
-   `DEPENDS_ON` (#1107) are mapped. Still to do: map `OVERRIDE`, `EMITS` (function level only),
-   `CONTAINS_FOLDER`, production `HTTP_CALLS` and `CONNECTS_TO` onto the accepted triples in
-   `spec/analyzers/cbm/edge-mapping.json` (`HTTP_CALLS` and `CONNECTS_TO` reversed), then
-   re-run the edge report against the #1001 baseline. Production `HTTP_CALLS` has
+   `DEPENDS_ON` (#1107) are mapped. `OVERRIDE`, `EMITS` (function level only),
+   `CONTAINS_FOLDER`, production `HTTP_CALLS` and `CONNECTS_TO` are mapped onto the accepted triples
+   in `spec/analyzers/cbm/edge-mapping.json` (`HTTP_CALLS` and `CONNECTS_TO` reversed, #1599);
+   re-running the edge report against the #1001 baseline is still to do. Production `HTTP_CALLS` has
    `api.operation serves application.applicationfunction` since #1121.
 4. **Infrastructure** (inventory step 9): `Table`, `Image`, `Resource` by kind and `Process`, with
    their edges; gold labels for the new nodes first. Unblocked 2026-11-06 (A6, #1013). Done
