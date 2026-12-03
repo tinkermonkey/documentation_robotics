@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   There is no escalation band and no "Tier 2" any more in the command, the guides or the mapping notes; the quick start,
   walkthrough and analyzer guides say the same.
 
+### Fixed
+
+- **Extraction stops staging what the model already has (#1559, #1561, #1562):** a route whose handler the model already
+  names as an `api.operation` (with the same method and path) matches that operation instead of staging a second one. A
+  candidate delete for a route the code no longer has names the route that is it with segments added (`replacedByRoute`,
+  or `replacementCandidates` when several are as close), so its relationships can be moved before the delete. Adopting
+  source references now offers the references of elements the agent staged (a type no extraction rule makes), copying
+  them with provenance `manual` once their planned ids are confirmed in `ids`.
+
 ### Added
 
 - **`codebase_query` asks the code graph through the dr MCP server (#1343):** agents reach the code graph only through DR,

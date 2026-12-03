@@ -764,8 +764,12 @@ What it stages is only what differs from the model, the base plus the extraction
   lets specialize (entity classes); a test case's calls are `tests` where the catalog has the triple
   (functions, interfaces, services, operations); and a test that calls a served route by URL
   (`get("/owners/{ownerId}")`) is an `HTTP_CALLS` edge to it, so the test `tests` the operation.
+- **A route is matched to the operation its handler already names.** A model often names an operation
+  by its handler function (`list_proposals`) with `http_method` and `http_path` attributes. The route
+  card's handler (its HANDLES edge) is that element, so the route matches it (when the element's method
+  and path agree with the route's) instead of staging a second operation (#1561).
 - **Deletes are never staged.** An element is a candidate delete, with its evidence, when its file
-  was deleted or renamed in the `since` range (`replacedBy` names the element staged at the new path),
+  was deleted or renamed in the `since` range (`replacedBy` names the element staged at the new path; for a route the code no longer has, `replacedByRoute` names the route in the code that is it with segments added, scope parameters for one, or `replacementCandidates` the equally close ones: a suggestion from the path, for the agent to move the element's relationships onto its replacement before deleting it),
   when its file is missing (without `since`), or when the file has no symbol of that name and the name
   appears nowhere in it. With `since`, the file's text at the range's base decides which:
   `symbol-missing` when the file had the name there, `reference-never-matched` when it didn't (the
@@ -1232,7 +1236,9 @@ writes itself proves little: a copy of the plan matches by definition.
   `missing`. Only an `exact` match is copied by default: a `probable` one (matched by name or source
   file, not id) may be another element, so it is skipped until the agent confirms it in the code and
   passes its planned id in `ids`. A match against an element extraction didn't stage
-  (`builtByAgent`) is listed but never copied, since its reference is the agent's; an extracted
+  (`builtByAgent`, such as a type no extraction rule makes, staged with `decide`) is listed and
+  copied only once the agent confirms it in the code and passes its planned id in `ids`, since its
+  reference is the agent's reading, not extraction's evidence; it is written with provenance `manual`. An extracted
   element edited only elsewhere (a description) still counts. A plan that is no longer staged is not
   written; the reason says to use `model_update`. A planned add extraction can't see (a feature, a
   requirement, a tool registered by name) has no as-built match to copy from: verify lists it under

@@ -1,0 +1,33 @@
+- type: add
+  elementId: application.applicationfunction.scoped-replacements
+  layerName: application
+  after:
+    id: be7fe071-2383-4d05-a4fd-34f9fec4a24a
+    path: application.applicationfunction.scoped-replacements
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: scopedReplacements
+    description: Names the served routes that look like a retired route with segments added (scope parameters), for a candidate delete's replacedByRoute or replacementCandidates; the closest only, as evidence for the agent (#1559).
+    metadata:
+      created_at: 2026-12-03T19:33:17.969Z
+      updated_at: 2026-12-03T19:33:17.969Z
+      version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/extraction-plan.ts
+          symbol: scopedReplacements
+  timestamp: 2026-12-03T19:33:17.975Z
+  sequenceNumber: 0
+- type: relationship-add
+  elementId: application.applicationfunction.scoped-replacements::depends-on::application.applicationfunction.route-key
+  layerName: application
+  after:
+    source: application.applicationfunction.scoped-replacements
+    target: application.applicationfunction.route-key
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T19:33:23.304Z
+  sequenceNumber: 1
