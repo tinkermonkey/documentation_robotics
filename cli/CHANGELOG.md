@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`/dr-map` runs the cascade, with the agent as interpreter (#1600):** the command no longer collects analyzer
+  pre-briefs and launches a separate extraction agent. It drives `codebase_index` and `codebase_extract` and has the
+  calling agent decide every card (suggestions from the rules, the node mapping and Tier 1 accepted in bulk as its own
+  decision), name the elements, infer the business, motivation and product layers from the code and the documentation
+  evidence, accept or reject the suggested links and deletes, and list what the tools could not confirm for checking.
+  There is no escalation band and no "Tier 2" any more in the command, the guides or the mapping notes; the quick start,
+  walkthrough and analyzer guides say the same.
+
 ### Added
 
 - **`changeset_show` lists ids, and filters by source file (#1587):** `detail: "ids"` returns only the element id of each

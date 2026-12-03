@@ -50,8 +50,8 @@ This guide walks through the complete Documentation Robotics (DR) workflow: from
                             ▼
         ┌─────────────────────────────────────────────────────┐
         │ 3. Extract Architecture Model from Codebase        │
-        │    /dr-map <path> [--layers] [--tech]              │
-        │    • Consumes pre-briefs from analyzer (if present) │
+        │    /dr-map [<path>] [--layers] [--since]           │
+        │    • Agent interprets the cascade's cards           │
         │    • Creates elements with source provenance        │
         │    • Wires cross-layer references                   │
         │    • Validates extracted model                      │
@@ -198,7 +198,7 @@ Ready for extraction with /dr-map
 **What happens:**
 
 - Your codebase is scanned for architectural elements (endpoints, services, data models)
-- Pre-briefs are generated — summaries that `/dr-map` will consume during extraction
+- The code graph is ready for `/dr-map`, which reads it into cards the agent interprets
 - The index is saved locally; you can verify freshness before running `/dr-verify`
 
 **Then proceed to Step 3** with the analyzer installed. This enables `/dr-verify` for gap and drift detection.
@@ -245,160 +245,65 @@ dr analyzer index         # Index your code
 
 ## Step 3: Extract Architecture Model with `/dr-map`
 
-**What this does:** The agent reads your codebase and builds DR model elements across the relevant layers from what it reads. It uses pre-briefs from the analyzer, if available, as evidence and suggestions; it decides each element.
+**What this does:** The agent reads your codebase and builds DR model elements across the relevant layers from what it reads. It reads the analyzer's graph as cards with evidence and suggestions, and decides each element.
 
-### 3a: Start the Extraction
+### 3a: Start the Mapping
 
 **Command:**
 
 ```bash
-/dr-map <path> [--layers <layers>] [--tech <technology>]
+/dr-map [<path>] [--layers <layers>] [--since <ref>]
 ```
 
 **Examples:**
 
-**Simple extraction (infers layers):**
-
 ```bash
-/dr-map ./src
+/dr-map                                   # all layers that apply
+/dr-map --layers application,api,data-model
+/dr-map --since main                      # only what changed since a ref
 ```
 
-**Specific layers only:**
+### 3b: How It Runs
 
-```bash
-/dr-map ./src --layers application,api,data-model
-```
+`/dr-map` drives the extraction cascade through the `dr` MCP server. The cascade (the code index, Tier 0
+rules, the node and edge mappings and, if you enabled it, Tier 1's decision model) reads the code into
+**cards**: one per declaration, with its evidence and, where something has one, a suggestion. It
+decides nothing. The agent reads the code behind the cards and decides each one.
 
-**With technology hints:**
+1. `codebase_index` indexes the code (once; it re-indexes when stale).
+2. `codebase_extract` returns the cards, grouped by folder for a large codebase, with an `interpret`
+   block saying how to start and listing the decisions your own project rules made, for the agent to
+   re-check.
+3. The agent accepts the suggestions it agrees with in bulk, places the rest one by one or by group,
+   adds what no card shows (an entry point, a configuration file), and rejects non-elements with a
+   reason.
+4. It names and describes each element, then infers the business, motivation and product layers from
+   the elements, the README and the documentation evidence, citing what each inference rests on.
+5. A second `codebase_extract` suggests relationships and deletes with their evidence; the agent
+   accepts the ones it judges right.
+6. `model_validate` and `codebase_verify` check the result, and what the tools could not confirm is
+   listed for the agent to check in the code. It is never counted as missing or as drift.
 
-```bash
-/dr-map ./backend --tech "Python FastAPI PostgreSQL"
-```
+Everything is staged in an as-built changeset, never the base model, for you to review in the viewer
+and land with `changeset_commit`.
 
-### 3b: Choose Extraction Mode
-
-If your model is empty, you'll be asked which mode to use:
-
-```
-I see this is a new model with no existing elements.
-
-I can extract in two ways:
-
-1. Recipe Mode (recommended)
-   Walks through all 13 layers in the correct architectural order,
-   with checkpoints to review and validate each layer before proceeding.
-   Takes longer but produces a complete, well-structured model.
-
-2. Targeted Mode
-   Extract specific layers only.
-
-Which would you prefer?
-[r] Recipe Mode
-[t] Targeted Mode
-```
-
-**Recommendation:** Choose **Recipe Mode** for a comprehensive first extraction. It ensures infrastructure and data layers are populated before business and motivation layers are inferred.
-
-### 3c: Preliminary Analysis
-
-The extraction performs a quick scan before starting:
+### 3c: The Report
 
 ```
-Preliminary scan of ./src:
+Map complete (changeset extract-1a2b3c4)
+========================================
+Decided in bulk: 61 cards (suggestions accepted, with the rules named)
+Placed by the agent: 13 cards; rejected as not elements: 22 (reasons recorded)
+Upper layers inferred: 5 business, 2 security, 1 motivation, each with its evidence
+Relationships: 48 accepted, 6 rejected; orphans left: 3 (see /dr-relate --orphans)
 
-Detected:
-✓ Language: Python (45 .py files)
-✓ Framework: FastAPI (found fastapi imports)
-✓ API: 8 route files detected
-✓ Database: SQLAlchemy models found (12 files)
-✓ Tests: pytest structure detected
-
-Detected Analyzer (Status):
-✓ Analyzer: codebase-memory (installed and indexed)
-  → Endpoints summary available
-  → Services summary available
-  → Datastores summary available
-  → The agent reads these as evidence and suggestions, and decides each
-
-Estimated extraction:
-- Business services: ~5
-- Application services: ~8
-- API operations: ~35
-- Data models: ~12
-
-This will take approximately 2-3 minutes.
-Proceed with extraction?
-[y] Yes, proceed
-[n] Cancel
-```
-
-### 3d: Recipe Mode Layer-by-Layer Extraction
-
-If you selected Recipe Mode, you'll see checkpoints after each layer:
-
-**Layer 1: Technology**
-
-```
-Checkpoint: Technology Layer Complete
-=========================================
-Extracted 3 elements:
-  - technology.platform.fastapi
-  - technology.platform.postgresql
-  - technology.framework.sqlalchemy
-
-Validation: ✓ Passed (all elements valid)
-
-What would you like to do?
-  [c] Continue to next layer (Data Store)
-  [a] Add a missing element
-  [s] Skip to a specific layer
-  [r] Re-extract this layer
-  [q] Finish here
-```
-
-**Between-layer wiring:**
-After each layer, the system wires relationships to elements in already-populated lower layers:
-
-```
-Wiring cross-layer references...
-✓ 8 realizes references (application → business)
-✓ 35 exposes references (api → application)
-✓ 12 stores references (data-store → data-model)
-```
-
-### 3e: Extraction Complete
-
-After all layers (or when you finish):
-
-```
-Recipe Extraction Complete!
-=============================
-
-Layers:
-  ✓ Layer 5 (Technology):   3 elements
-  ✓ Layer 8 (Data Store):   8 elements
-  ✓ Layer 7 (Data Model):  12 elements
-  ✓ Layer 4 (Application): 8 elements
-  ✓ Layer 6 (API):         35 elements
-  ✓ Layer 9 (UX):          0 elements (no frontend detected)
-  ✓ Layer 2 (Business):    5 elements (inferred)
-  ✓ Layer 3 (Security):    2 elements (inferred)
-  ✓ Layer 1 (Motivation):  1 element (inferred)
-
-Total: 74 elements across 9 layers
-
-Final validation: ✓ Passed
-
-Connectivity:
-  dr validate --orphans
-  This shows elements still needing relationships, grouped by layer
-  Orphans remaining after /dr-map are best handled by running
-  /dr-relate --orphans rather than a full /dr-relate pass.
+Could not settle: 2 (asked in one list)
+Tools could not confirm: 9 (checked in the code: 8 confirmed, 1 noted)
 
 Next steps:
-  - Review element quality: /dr-model
+  - Review the changeset in the viewer (review_open)
   - Verify against code: /dr-verify
-  - Establish relationships: /dr-relate
+  - Establish relationships: /dr-relate --orphans
 ```
 
 ### 3f: Source Provenance
@@ -746,11 +651,10 @@ dr analyzer discover          # Select codebase-memory
 dr analyzer index             # Index the codebase (~2 minutes)
 
 # Step 3: Extract architecture
-/dr-map ./src --tech "Python FastAPI PostgreSQL"
+/dr-map ./src
 
-# At prompt: Select Recipe Mode
-# Work through all 13 layers, validating at each checkpoint
-# Take ~5-10 minutes to complete
+# The agent decides every card, names the elements, infers the upper layers
+# and reports what it could not settle; review the changeset in the viewer
 
 # Step 4: Verify alignment
 /dr-verify --layer api
@@ -770,25 +674,20 @@ dr validate --strict
 ✓ Ready for team use
 ```
 
-**Time to completion: ~20 minutes** (mostly spent at Recipe Mode checkpoints reviewing layer extractions)
+**Time to completion: ~20 minutes** (mostly spent reviewing the changeset and the cards the agent could not place)
 
 ---
 
 ## Key Concepts
 
-### Pre-Briefs from Analyzer
+### Cards from the Analyzer
 
-When `/dr-map` runs and an analyzer is indexed:
+When `/dr-map` runs and an analyzer is indexed, each declaration becomes a card:
 
-- **Endpoints pre-brief** — All discovered routes/endpoints
-  - A checklist to read against the code, not the answer
-  - Each candidate is read in the code, then modelled or rejected with a reason
-
-- **Services pre-brief** — Suggested application services
-  - Used as hints; rely on code inspection as primary signal
-
-- **Datastores pre-brief** — Database schemas and tables
-  - Suggestions only; verify against actual code
+- **Evidence** — where it is, what it calls and what calls it, the documentation that mentions it
+- **A suggestion**, where a rule, the node mapping or Tier 1 has one, with the rule and its confidence
+  - Suggestions are a starting point; the agent reads the code and decides each card
+- **What the tools can't confirm** is listed for the agent to check, never counted as missing
 
 ### Source Provenance
 
@@ -857,7 +756,7 @@ dr validate --strict      # Revalidate
 ## Related Commands
 
 - **Initialize:** `/dr-init <project-name>` — Create new model
-- **Extract:** `/dr-map <path>` — Extract from codebase
+- **Map:** `/dr-map [<path>]` — Map the codebase into the model
 - **Verify:** `/dr-verify` — Cross-reference against analyzer
 - **Validate:** `dr validate` — Validate model integrity
 - **Enhance:** `/dr-model` — Manually add/adjust elements
@@ -897,7 +796,7 @@ The end-to-end workflow:
 
 1. **Initialize** — Create fresh model
 2. **Analyze** — Setup and index code analyzer
-3. **Extract** — Run `/dr-map`: the agent reads the code, with the analyzer's evidence, and builds the model from it
+3. **Extract** — Run `/dr-map`: the agent reads the code, with the analyzer's cards, and builds the model from it
 4. **Verify** — Run `/dr-verify` to cross-reference against code
 5. **Reconcile** — Address gaps and drift discovered during verification
 6. **Validate** — Confirm final model integrity and completeness

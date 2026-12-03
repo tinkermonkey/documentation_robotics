@@ -343,6 +343,9 @@ changeset_history:
   - name: truthful-cbm-mapping
     committed_at: 2026-12-03T16:47:48.435Z
     action: committed
+  - name: dr-map-on-the-cascade
+    committed_at: 2026-12-03T17:00:08.520Z
+    action: committed
   - name: compact-answers-stay-compact
     committed_at: 2026-12-03T17:04:03.270Z
     action: committed
