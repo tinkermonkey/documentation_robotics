@@ -221,10 +221,26 @@ and apply are the existing `dr changeset` flow.
 
 ### 7. Determinism, caching and drift
 
-Each decision is keyed by `(rendered-state hash, qset, spec version, model id)` and cached under
-`.analyzer/cache/`. A rerun at a new commit only asks about cards whose hash changed. `dr farm sync`
-and `dr verify` compare a symbol's decision across runs: a changed layer or type, or a probability
-moving across a band boundary, is drift worth reporting; a change in the last digit is not.
+Built 2026-12-03 (#1601). Two things are kept, and neither decides anything.
+
+- **The cache** is Tier 1's: each answer is keyed by (rendered-state hash, question set, model, criteria
+  digest) under `.dr/analyzers/<analyzer>/tier1-cache/` (`classifier/cache.ts`), so a rerun at a new
+  commit only asks about cards whose state changed. Tier 0 is deterministic and costs nothing to rerun.
+- **The snapshot** is what the cascade suggested in one full `dr analyzer classify` run: per symbol,
+  Tier 0's outcome (kind, rule, layer and type or the narrowed candidates), Tier 1's band, layer and
+  type, and a hash of the card's state, stamped with the codebase commit, spec version, card version
+  and rule count. Snapshots are under `.dr/analyzers/<analyzer>/snapshots/` (the newest ten kept;
+  `analyzers/suggestion-drift.ts`).
+
+`dr analyzer classify` (after a full run), `dr farm sync` and `codebase_verify` compare the two newest
+snapshots and list the symbols whose suggestion moved: a changed layer or type, a rule that changed
+its outcome, or Tier 1 changing band. A probability moving inside a band, or the last digit of one, is
+not drift. Symbols in one run only are listed as new or gone, a card that changed with the same
+suggestion is counted, and the comparison says what differs besides the code (`basis`: spec version,
+card version, rule count, Tier 1 answering in one run only). It is a lead for the agent to read in
+the code: nothing is staged, rejected or accepted from it. With fewer than two snapshots, or two of
+different projects, the answer is `not_checked` with why and what would make it checkable, never "no
+drift".
 
 ### 8. `/dr-map` and `/dr-sync`
 
@@ -235,7 +251,7 @@ was last reconciled with), and the calling agent decides every card, names the e
 upper layers from the code and documentation evidence, then accepts or rejects the suggested links
 and deletes, validates and verifies, and reports what the tools could not confirm. Skills, server
 instructions, tool descriptions and CLI output all say the same: the cascade suggests, the agent
-interprets. `/dr-sync` uses the cache to look only at changed symbols (#1601).
+interprets. `/dr-sync` reads the suggestion drift `dr farm sync` and `codebase_verify` report (#1601).
 
 ### 9. Learning from review
 
@@ -302,4 +318,4 @@ no Tier-0 decision changes (`cli/src/analyzers/cards/clusters.ts`).
 4. Done (2026-11-09). Changeset staging and the mapped edges: the `codebase_extract` MCP tool
    (docs/CHANGE_MODELING.md, "What `codebase_extract` stages"), with Tier 1 left as a seam.
 5. Done (2026-12-03, #1600). The agent as interpreter (naming, the upper layers; no escalation band) and the `/dr-map` switch.
-6. Cache and drift comparison for `dr farm sync` and `dr verify`.
+6. Done (2026-12-03, #1601). The suggestion snapshot and drift comparison for `dr farm sync`, `codebase_verify` and `dr analyzer classify`; Tier 1's cache was already built.

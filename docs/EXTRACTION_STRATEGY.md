@@ -732,7 +732,7 @@ application.applicationcomponent` (#1004); `Channel` became a hint-only node map
     viewer's 9 accept-band misses are all TypeScript interfaces and wait on the maintainer's rulings.
   - B7: changeset staging is done as the `codebase_extract` MCP tool (#1055), which also deprecated
     `/dr-map` in its favour. The calling agent interprets every card (#1492); `/dr-map` now drives
-    the cascade (#1600). Cache and drift for `dr farm sync` and `dr verify` are not built.
+    the cascade (#1600). Cache and drift (#1601, 2026-12-03): Tier 1's answers were already cached by rendered state; a full `dr analyzer classify` now records a snapshot of the suggestions, and `dr farm sync`, `codebase_verify` and `classify` list the symbols whose suggestion moved between the last two as leads for the agent.
 - **Measurements.** Edges: 47% precision, 46% recall (76 produced, 36 identical to gold, 79
   gold-typed; `cli/scripts/classify-eval/data/edges-report.md`, regenerated 2026-12-03 with the
   call-edge gate), against the #1001 baseline of 42% and 38%. The earlier 51% and 47% (74 produced,
@@ -840,7 +840,7 @@ Order, smallest first so the method settles before the large layers:
    2026-11-16 (rollout PRs 1-8 of [TIER1_DESIGN.md](analyzers/TIER1_DESIGN.md)), with stage mode for
    held-out verified models (none yet: Clef stays in suggest mode).
 7. **Changeset staging and edges** (build step 4; done 2026-11-09 as the `codebase_extract` MCP tool), **the agent as interpreter and the `/dr-map` switch** (step 5, done 2026-12-03, #1600),
-   **cache and drift for `dr farm sync` and `dr verify`** (step 6).
+   **cache and drift for `dr farm sync` and `dr verify`** (step 6, done 2026-12-03, #1601).
 
 JavaScript and TypeScript test cases (closed 2026-11-12, #1083): they are anonymous `it()`
 callbacks with no CBM node, so extraction reads each test file's text with the TypeScript parser and

@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T17:04:03.080Z
+# Last updated: 2026-12-03T17:15:45.931Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -81453,6 +81453,25 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: product.feature.suggestion-drift
+  target: product.feature.rule-based-classification
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: application.applicationfunction.suggestion-drift-for
+  target: application.applicationfunction.compare-snapshots
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.farm-sync-engine-sync-project
+  target: application.applicationfunction.suggestion-drift-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-snapshot
+  target: application.applicationfunction.snapshot-of
+  predicate: depends-on
+  layer: application
 - source: application.applicationfunction.layer-for-result
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
