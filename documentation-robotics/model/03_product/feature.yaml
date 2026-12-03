@@ -871,3 +871,23 @@ product.feature.spec-mappings:
     created_at: 2026-12-03T15:15:22.805Z
     updated_at: 2026-12-03T15:15:22.805Z
     version: 1
+product.feature.suggestion-drift:
+  id: 9ef080ec-b998-4863-befe-7c78ea4a66c4
+  path: product.feature.suggestion-drift
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Suggestion drift
+  description: What the cascade suggested for each symbol is recorded by a full dr analyzer classify run; dr farm sync, codebase_verify and dr analyzer classify compare the two newest records and list the symbols whose suggestion moved, as leads for the agent to read. Nothing is staged or accepted from it, and without two records it says not_checked, never no drift.
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: Tier 1's answers are cached by rendered state, so a rerun asks only about changed cards; the snapshot compares suggestions across runs (CASCADE_DESIGN.md section 7).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+  metadata:
+    created_at: 2026-12-03T17:14:03.142Z
+    updated_at: 2026-12-03T17:14:03.142Z
+    version: 1

@@ -1,0 +1,157 @@
+- type: add
+  elementId: product.feature.suggestion-drift
+  layerName: product
+  after:
+    id: 9ef080ec-b998-4863-befe-7c78ea4a66c4
+    path: product.feature.suggestion-drift
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Suggestion drift
+    description: What the cascade suggested for each symbol is recorded by a full dr analyzer classify run; dr farm sync, codebase_verify and dr analyzer classify compare the two newest records and list the symbols whose suggestion moved, as leads for the agent to read. Nothing is staged or accepted from it, and without two records it says not_checked, never no drift.
+    attributes:
+      priority: medium
+      status: delivered
+      documentation: Tier 1's answers are cached by rendered state, so a rerun asks only about changed cards; the snapshot compares suggestions across runs (CASCADE_DESIGN.md section 7).
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/suggestion-drift.ts
+    metadata:
+      created_at: 2026-12-03T17:14:03.142Z
+      updated_at: 2026-12-03T17:14:03.142Z
+      version: 1
+  timestamp: 2026-12-03T17:14:03.282Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.snapshot-of
+  layerName: application
+  after:
+    id: 8226877c-aa7f-49f9-a6df-b49e385be32c
+    path: application.applicationfunction.snapshot-of
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: snapshotOf
+    description: "The snapshot of a classify report: per symbol Tier 0's outcome, Tier 1's band and type, and a hash of the card's state."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/suggestion-drift.ts
+          symbol: snapshotOf
+    metadata:
+      created_at: 2026-12-03T17:14:03.143Z
+      updated_at: 2026-12-03T17:14:03.143Z
+      version: 1
+  timestamp: 2026-12-03T17:14:03.282Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.record-snapshot
+  layerName: application
+  after:
+    id: 03b22d9f-1829-45b3-8f14-944da82b7d78
+    path: application.applicationfunction.record-snapshot
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: recordSnapshot
+    description: Write a suggestion snapshot under .dr/analyzers/<analyzer>/snapshots and keep the newest ten.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/suggestion-drift.ts
+          symbol: recordSnapshot
+    metadata:
+      created_at: 2026-12-03T17:14:03.143Z
+      updated_at: 2026-12-03T17:14:03.143Z
+      version: 1
+  timestamp: 2026-12-03T17:14:03.282Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationfunction.compare-snapshots
+  layerName: application
+  after:
+    id: 80d5dc45-aab9-4240-8923-f85f27e8483d
+    path: application.applicationfunction.compare-snapshots
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: compareSnapshots
+    description: "Compare two suggestion snapshots: the symbols whose suggested type or band moved, new and gone symbols, and what differs besides the code. Probabilities inside a band are not drift."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/suggestion-drift.ts
+          symbol: compareSnapshots
+    metadata:
+      created_at: 2026-12-03T17:14:03.143Z
+      updated_at: 2026-12-03T17:14:03.143Z
+      version: 1
+  timestamp: 2026-12-03T17:14:03.282Z
+  sequenceNumber: 3
+- type: add
+  elementId: application.applicationfunction.suggestion-drift-for
+  layerName: application
+  after:
+    id: 6fd5278d-4b43-4c0d-b863-79b2163ec0be
+    path: application.applicationfunction.suggestion-drift-for
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: suggestionDriftFor
+    description: "The comparison dr farm sync and codebase_verify report: the two newest snapshots compared, or not_checked with why and what would make it checkable."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/suggestion-drift.ts
+          symbol: suggestionDriftFor
+    metadata:
+      created_at: 2026-12-03T17:14:03.143Z
+      updated_at: 2026-12-03T17:14:03.143Z
+      version: 1
+  timestamp: 2026-12-03T17:14:03.282Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: product.feature.suggestion-drift::depends-on::product.feature.rule-based-classification
+  layerName: product
+  after:
+    source: product.feature.suggestion-drift
+    target: product.feature.rule-based-classification
+    predicate: depends-on
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:14:03.282Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: application.applicationfunction.suggestion-drift-for::depends-on::application.applicationfunction.compare-snapshots
+  layerName: application
+  after:
+    source: application.applicationfunction.suggestion-drift-for
+    target: application.applicationfunction.compare-snapshots
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:14:03.282Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: application.applicationfunction.farm-sync-engine-sync-project::depends-on::application.applicationfunction.suggestion-drift-for
+  layerName: application
+  after:
+    source: application.applicationfunction.farm-sync-engine-sync-project
+    target: application.applicationfunction.suggestion-drift-for
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:14:08.866Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: application.applicationfunction.record-snapshot::depends-on::application.applicationfunction.snapshot-of
+  layerName: application
+  after:
+    source: application.applicationfunction.record-snapshot
+    target: application.applicationfunction.snapshot-of
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:15:16.544Z
+  sequenceNumber: 8

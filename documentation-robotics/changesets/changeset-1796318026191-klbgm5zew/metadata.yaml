@@ -1,0 +1,20 @@
+id: changeset-1796318026191-klbgm5zew
+name: suggestion-drift-for-farm-sync-and-verify
+description: |-
+  The cascade records what it suggested per symbol and compares the two newest records, so `dr farm sync`, `codebase_verify` and `dr analyzer classify` list the symbols whose suggestion moved (#1601).
+
+  **In scope:** `product.feature.suggestion-drift` and the functions in `cli/src/analyzers/suggestion-drift.ts` that realize it; `FarmSyncEngine.syncProject` reports it.
+
+  **Done when:** the drift is a lead for the agent, never staged, and says `not_checked` rather than "no drift" without two snapshots.
+created: 2026-12-03T17:13:46.236Z
+modified: 2026-12-03T17:15:46.125Z
+status: committed
+baseSnapshot: v2:sha256:e25ca3febccdee98e8b70e056893d83741bf48e24bef38950fe4795bc6a249f6
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 9
+  modifications: 0
+  deletions: 0
+lastSequence: 8

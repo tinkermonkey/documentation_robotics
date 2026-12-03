@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T17:00:08.521Z
+updated: 2026-12-03T17:15:46.126Z
 project:
   name: dr-codebase
   description: ""
@@ -33,7 +33,7 @@ layers:
     path: documentation-robotics/model/03_product/
     enabled: true
     elements:
-      feature: 46
+      feature: 47
       milestone: 1
       persona: 3
       softwarecapability: 8
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 110
       applicationevent: 2
-      applicationfunction: 1775
+      applicationfunction: 1779
       applicationinterface: 4
       applicationservice: 121
       dataobject: 13
@@ -345,6 +345,9 @@ changeset_history:
     action: committed
   - name: dr-map-on-the-cascade
     committed_at: 2026-12-03T17:00:08.520Z
+    action: committed
+  - name: suggestion-drift-for-farm-sync-and-verify
+    committed_at: 2026-12-03T17:15:46.125Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..20a6ebd
