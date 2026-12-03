@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rules, Tier 1 answering in one run only). Probabilities inside a band are not drift. It is a lead for the agent to read, never
   staged or accepted; with fewer than two snapshots it says `not_checked` and why, not "no drift". Tier 1's answer cache,
   keyed by rendered state, already made a rerun ask only about changed cards.
+- **A content-only change shows up in extraction (#1196):** files a `since` range changed that no card reads (fixtures,
+  sample projects, data files) come back from `codebase_extract` as `contentChanges`, grouped by folder, with the code and
+  tests that name each folder. Folders of checked-in files that code names by path come back as `storeCandidates`: what
+  the folder holds, the code that reads, writes or only names it, and a suggested FILE_STORE `database` with a
+  `collection` per kind of file. Both are evidence for the agent to check, never drift, and nothing is staged for them.
+  `dr_change_planning` says how to plan a content-only change, and `dr_09_dataset_layer` how to model checked-in files.
 - **`changeset_show` lists ids, and filters by source file (#1587):** `detail: "ids"` returns only the element id of each
   matching change (500 a page), and `sourceFile` keeps the element changes sourced to a file or folder, so the ids of a
   bulk of adds from one folder are one small call.

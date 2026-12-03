@@ -25,6 +25,7 @@ import type { DrCommand } from "../../coding-agents/drbot-mcp.js";
 import type { OpenTier1Options } from "../../analyzers/classifier/session.js";
 import type { SpecCriteria } from "../../analyzers/classifier/criteria.js";
 import { performDiscover } from "../../commands/discover-logic.js";
+import type { StoreSources } from "../../analyzers/cards/store-candidates.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 
 export interface CodebaseToolDeps {
@@ -51,6 +52,8 @@ export interface CodebaseToolDeps {
   analyzerVersion?: (analyzer: string) => Promise<string | null>;
   /** Files a git range changed, for codebase_extract's `since` (defaults to git). */
   codeChanges?: (codebaseRoot: string, since: string) => Promise<CodeChangesResult>;
+  /** The codebase's files and their text, for the store-candidate reader (defaults to git's file list and `fs`). */
+  codebaseFiles?: (codebaseRoot: string) => StoreSources & { error?: string };
   /** The commit a ref names, to tell whether `since` is the model's reconciled commit (defaults to git). */
   resolveCommit?: (codebaseRoot: string, ref: string) => string | undefined;
   /**
