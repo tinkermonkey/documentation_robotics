@@ -70,6 +70,25 @@ describe("relationshipFor picks the triple with the right meaning for common pai
     ["DATA_FLOWS", "application.applicationfunction", "application.applicationfunction", "application.applicationfunction.flows-to.application.applicationfunction"],
     ["DATA_FLOWS", "testing.testcasesketch", "application.applicationfunction", null],
     ["DATA_FLOWS", "application.applicationfunction", "api.operation", null],
+    // HTTP_CALLS: a test case exercises the operation; application code is served by it (inverted).
+    ["HTTP_CALLS", "testing.testcasesketch", "api.operation", "testing.testcasesketch.tests.api.operation"],
+    ["HTTP_CALLS", "application.applicationfunction", "api.operation", "api.operation.serves.application.applicationfunction"],
+    ["HTTP_CALLS", "application.applicationcomponent", "api.operation", "api.operation.serves.application.applicationcomponent"],
+    ["HTTP_CALLS", "application.applicationservice", "api.operation", null],
+    ["HTTP_CALLS", "application.applicationfunction", "application.applicationfunction", null],
+    // OVERRIDE: the overriding function specializes the one it overrides, between functions only.
+    ["OVERRIDE", "application.applicationfunction", "application.applicationfunction", "application.applicationfunction.specializes.application.applicationfunction"],
+    ["OVERRIDE", "application.applicationcomponent", "application.applicationcomponent", null],
+    // EMITS: a function triggers the application event; a component emitting creates nothing.
+    ["EMITS", "application.applicationfunction", "application.applicationevent", "application.applicationfunction.triggers.application.applicationevent"],
+    ["EMITS", "application.applicationcomponent", "application.applicationevent", null],
+    // CONTAINS_FOLDER: a directory component composes the directories nested in it.
+    ["CONTAINS_FOLDER", "application.applicationcomponent", "application.applicationcomponent", "application.applicationcomponent.composes.application.applicationcomponent"],
+    ["CONTAINS_FOLDER", "application.applicationfunction", "application.applicationcomponent", null],
+    // CONNECTS_TO: the Service serves the workload addressing it (inverted); between two compose services, a dependency.
+    ["CONNECTS_TO", "technology.node", "technology.technologyservice", "technology.technologyservice.serves.technology.node"],
+    ["CONNECTS_TO", "technology.node", "technology.node", "technology.node.depends-on.technology.node"],
+    ["CONNECTS_TO", "technology.technologyservice", "technology.node", null],
   ];
   for (const [e, from, to, expected] of table) {
     it(`${e}: ${from} -> ${to}`, () => expect(pick(e, from, to)).toBe(expected));

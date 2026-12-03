@@ -22,7 +22,7 @@ import type { CardGraph, GraphNode, SymbolCard } from "./types.js";
 export const CARD_VERSION = 3;
 
 /** CBM labels that become cards in the harness's card sets (classify adds the rules' labels). */
-export const CARD_LABELS: readonly string[] = Object.freeze(["Class", "Interface", "Function", "Method", "Route", "Variable"]);
+export const CARD_LABELS: readonly string[] = Object.freeze(["Class", "Interface", "Function", "Method", "Route", "Variable", "Channel"]);
 
 /**
  * Labels of the graph's file nodes. A file is where an element was found, recorded as its source
@@ -50,6 +50,7 @@ export const CARD_FIELDS: Readonly<Record<string, string[]>> = Object.freeze({
   Image: ["registry", "repository"],
   Chart: ["start_line", "end_line"],
   Process: ["program"],
+  Channel: ["transport"],
   EnvVar: ["env_key", "scope", "container", "source"],
 });
 

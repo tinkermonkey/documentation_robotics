@@ -104,17 +104,17 @@
         "naming_patterns"
       ],
       "evidence_fields": {
-        "fan_in": {
-          "from": "fan_in"
-        },
-        "fan_out": {
-          "from": "fan_out"
+        "importance": {
+          "from": "importance"
         },
         "is_exported": {
           "from": "is_exported"
         },
-        "argument_types": {
-          "from": "argument_types"
+        "is_test": {
+          "from": "is_test"
+        },
+        "param_types": {
+          "from": "param_types"
         },
         "return_type": {
           "from": "return_type"
@@ -166,20 +166,26 @@
         "directory_match"
       ],
       "evidence_fields": {
-        "visibility": {
-          "from": "visibility"
+        "importance": {
+          "from": "importance"
         },
-        "is_static": {
-          "from": "is_static"
+        "is_exported": {
+          "from": "is_exported"
         },
-        "is_abstract": {
-          "from": "is_abstract"
+        "is_test": {
+          "from": "is_test"
         },
         "parent_class": {
           "from": "parent_class"
         },
-        "overrides": {
-          "from": "overrides"
+        "param_types": {
+          "from": "param_types"
+        },
+        "return_type": {
+          "from": "return_type"
+        },
+        "signature": {
+          "from": "signature"
         },
         "decorators": {
           "from": "decorators"
@@ -216,20 +222,17 @@
         }
       },
       "evidence_fields": {
-        "abstract": {
-          "from": "abstract"
+        "base_classes": {
+          "from": "base_classes"
         },
-        "interfaces": {
-          "from": "interfaces"
+        "importance": {
+          "from": "importance"
         },
-        "parent_class": {
-          "from": "parent_class"
+        "is_exported": {
+          "from": "is_exported"
         },
-        "methods_count": {
-          "from": "methods_count"
-        },
-        "properties_count": {
-          "from": "properties_count"
+        "is_test": {
+          "from": "is_test"
         },
         "decorators": {
           "from": "decorators"
@@ -258,8 +261,11 @@
         "base_classes": {
           "from": "base_classes"
         },
-        "decorators": {
-          "from": "decorators"
+        "is_exported": {
+          "from": "is_exported"
+        },
+        "is_test": {
+          "from": "is_test"
         }
       }
     },
@@ -279,11 +285,11 @@
         }
       },
       "evidence_fields": {
-        "base_classes": {
-          "from": "base_classes"
+        "is_exported": {
+          "from": "is_exported"
         },
-        "decorators": {
-          "from": "decorators"
+        "is_test": {
+          "from": "is_test"
         }
       }
     },
@@ -303,8 +309,11 @@
         }
       },
       "evidence_fields": {
-        "base_classes": {
-          "from": "base_classes"
+        "is_exported": {
+          "from": "is_exported"
+        },
+        "is_test": {
+          "from": "is_test"
         },
         "decorators": {
           "from": "decorators"
@@ -325,14 +334,6 @@
         "symbol": {
           "from": "name"
         }
-      },
-      "evidence_fields": {
-        "base_classes": {
-          "from": "base_classes"
-        },
-        "decorators": {
-          "from": "decorators"
-        }
       }
     },
     "Trait": {
@@ -348,14 +349,6 @@
         },
         "symbol": {
           "from": "name"
-        }
-      },
-      "evidence_fields": {
-        "base_classes": {
-          "from": "base_classes"
-        },
-        "decorators": {
-          "from": "decorators"
         }
       }
     },
@@ -463,6 +456,27 @@
       "evidence_fields": {
         "program": {
           "from": "program"
+        }
+      }
+    },
+    "Channel": {
+      "cbm_label": "Channel",
+      "dr_layer": "application",
+      "dr_element_type": "applicationevent",
+      "confidence": "medium",
+      "description": "A named message channel the code emits on or listens on (a socket.io event, a Kafka topic, a Redis channel; CBM gives it a transport). Offered as a hint on an undecided card: a channel is usually the application event its emitters trigger, but it can equally be one library's detail, so the agent reads the code and decides. The EMITS edge from a function to a channel then suggests application.applicationfunction.triggers.application.applicationevent.",
+      "source_reference": {
+        "provenance": "extracted",
+        "file": {
+          "from": "file_path"
+        },
+        "symbol": {
+          "from": "name"
+        }
+      },
+      "evidence_fields": {
+        "transport": {
+          "from": "transport"
         }
       }
     }
@@ -936,20 +950,32 @@
       "cbm_edge": "HTTP_CALLS",
       "dr_relationship": "tests",
       "confidence": "medium",
-      "description": "Outbound HTTP call to an API route. From a test case it is the test exercising that operation",
+      "description": "An outbound HTTP call to an API route of this system. From a test case it is the test exercising that operation; from application code it is the operation serving that caller",
       "usage": "verification_and_mapping",
       "dr_scope": "cross-layer",
       "direction": "caller_to_callee",
       "confidence_from_property": "confidence",
-      "implementation_note": "Creates a relationship only from a test case (a symbol Tier 0 classified as testing.testcasesketch) to an operation: on CBM 0.12.1 almost every observed caller is test code (53 of 55 on fastapi, 81 of 86 on dr-cli). A production caller (application code calling an operation) still creates none. Catalog addition 7 (docs/analyzers/CBM_MAPPING_INVENTORY.md) landed reversed into serves: api.operation.serves.application.applicationcomponent since #1004 and api.operation.serves.application.applicationfunction since #1121, so a production mapping would invert the edge. Mapping it is track B step B3 (docs/EXTRACTION_STRATEGY.md), not done yet; cross-model extraction already uses the serves triples for opt-in cross-repository callers (#1117, #1121). Extraction also reads this edge from test code that calls a served route by URL (MockMvc get(\"/owners/{ownerId}\"), RestTemplate, supertest), which CBM has no edge for.",
+      "implementation_note": "A suggestion with evidence, never a rule. From a test case (a symbol Tier 0 classified as testing.testcasesketch) the edge is the test exercising the operation: on CBM 0.12.1 almost every observed caller is test code (53 of 55 on fastapi, 81 of 86 on dr-cli). From application code it is the operation serving its caller, inverted because the catalog has no triple that runs from caller to operation: api.operation.serves.application.applicationfunction (since #1121) or api.operation.serves.application.applicationcomponent (since #1004), tried in that order. Routes on other hosts (`external`) and routes only an OpenAPI file declares are not this system's operations and are left out before this mapping runs. Extraction also reads this edge from test code that calls a served route by URL (MockMvc get(\"/owners/{ownerId}\"), RestTemplate, supertest), which CBM has no edge for.",
       "dr_pattern": "testing.testcasesketch → api.operation",
       "conditions": {
-        "from_types": ["testing.testcasesketch"],
-        "to_types": ["api.operation"],
         "predicates": [
           {
             "predicate": "tests",
-            "invert": false
+            "invert": false,
+            "from_types": ["testing.testcasesketch"],
+            "to_types": ["api.operation"]
+          },
+          {
+            "predicate": "serves",
+            "invert": true,
+            "from_types": ["application.applicationfunction"],
+            "to_types": ["api.operation"]
+          },
+          {
+            "predicate": "serves",
+            "invert": true,
+            "from_types": ["application.applicationcomponent"],
+            "to_types": ["api.operation"]
           }
         ]
       }
@@ -1019,26 +1045,47 @@
     },
     "OVERRIDE": {
       "cbm_edge": "OVERRIDE",
-      "dr_relationship": null,
+      "dr_relationship": "specializes",
       "confidence": "medium",
-      "description": "Method override",
-      "usage": "traversal_only",
+      "description": "A method overrides a method of a parent class: the overriding function specializes the overridden one",
+      "usage": "verification_and_mapping",
       "dr_scope": "intra-layer",
       "direction": "forward",
-      "implementation_note": "specializes between functions: application.applicationfunction.specializes.application.applicationfunction is in the catalog since #1004 (docs/analyzers/CBM_MAPPING_INVENTORY.md, catalog addition 2). Mapping it is track B step B3 (docs/EXTRACTION_STRATEGY.md), not done yet. Also Kustomize patches in infrastructure.",
+      "dr_pattern": "application.applicationfunction → application.applicationfunction",
+      "implementation_note": "A suggestion with evidence, never a rule: CBM writes overrider → overridden (ConsoleReporter.onSuiteStart → BaseReporter.onSuiteStart), and the relationship is suggested only when both methods are elements of their own, the application functions the agent staged. A method modelled as part of its class has no element, so the edge falls to its class and creates nothing here; the class-level reading is INHERITS. The catalog triple application.applicationfunction.specializes.application.applicationfunction is in the catalog since #1004. Kustomize patches in infrastructure also carry this edge type in CBM's vocabulary; they join no element.",
       "conditions": {
-        "usage_detail": "intra-layer structural"
+        "usage_detail": "intra-layer structural",
+        "from_types": ["application.applicationfunction"],
+        "to_types": ["application.applicationfunction"],
+        "predicates": [
+          {
+            "predicate": "specializes",
+            "invert": false
+          }
+        ]
       }
     },
     "EMITS": {
       "cbm_edge": "EMITS",
-      "dr_relationship": null,
+      "dr_relationship": "triggers",
       "confidence": "medium",
-      "description": "A function emits on a channel",
-      "usage": "traversal_only",
+      "description": "A function emits on a channel: the function triggers the application event the channel carries",
+      "usage": "verification_and_mapping",
       "dr_scope": "intra-layer",
       "direction": "forward",
-      "implementation_note": "triggers an application event from a function: application.applicationfunction.triggers.application.applicationevent is in the catalog since #1002. The component-level half of catalog addition 3 (docs/analyzers/CBM_MAPPING_INVENTORY.md) was rejected in the #1004 review (behaviour raises events, components don't), so a component emitting creates nothing. Mapping it at function level is track B step B3 (docs/EXTRACTION_STRATEGY.md), not done yet; it also needs the Channel it targets to become an application event, as ASYNC_CALLS does."
+      "dr_pattern": "application.applicationfunction → application.applicationevent",
+      "implementation_note": "A suggestion with evidence, never a rule: Channel maps to application.applicationevent as a hint since 2026-12-03 (#1599), so the link appears once the agent has decided a channel is an application event. Function level only: the component-level reading was rejected in the #1004 review (behaviour raises events, components don't), so a component emitting creates nothing. application.applicationfunction.triggers.application.applicationevent is in the catalog since #1002.",
+      "conditions": {
+        "usage_detail": "messaging evidence",
+        "from_types": ["application.applicationfunction"],
+        "to_types": ["application.applicationevent"],
+        "predicates": [
+          {
+            "predicate": "triggers",
+            "invert": false
+          }
+        ]
+      }
     },
     "RAISES": {
       "cbm_edge": "RAISES",
@@ -1062,23 +1109,54 @@
     },
     "CONTAINS_FOLDER": {
       "cbm_edge": "CONTAINS_FOLDER",
-      "dr_relationship": null,
-      "confidence": "high",
-      "description": "Folder contains folder",
-      "usage": "traversal_only",
+      "dr_relationship": "composes",
+      "confidence": "medium",
+      "description": "A directory contains a directory: when the agent has modelled both as components, the parent composes the child",
+      "usage": "verification_and_mapping",
       "dr_scope": "intra-layer",
       "direction": "forward",
-      "implementation_note": "composes between directory-level components: application.applicationcomponent.composes.application.applicationcomponent is in the catalog since #1004 (docs/analyzers/CBM_MAPPING_INVENTORY.md, catalog addition 5). Mapping it is track B step B3 (docs/EXTRACTION_STRATEGY.md), not done yet; Folder is unmapped, so it also needs a rule that makes a directory a component."
+      "dr_pattern": "application.applicationcomponent → application.applicationcomponent",
+      "implementation_note": "A suggestion with evidence, never a rule. Folder has no node mapping (a directory is often only a place files live, and nothing says it is a component), so no card offers one. The link is suggested only between two elements the agent modelled as the components for two directories, cited by the directory path and name, and only for direct nesting (CBM writes one edge per parent and child). application.applicationcomponent.composes.application.applicationcomponent is in the catalog since #1004.",
+      "conditions": {
+        "from_types": ["application.applicationcomponent"],
+        "to_types": ["application.applicationcomponent"],
+        "predicates": [
+          {
+            "predicate": "composes",
+            "invert": false
+          }
+        ]
+      }
     },
     "CONNECTS_TO": {
       "cbm_edge": "CONNECTS_TO",
-      "dr_relationship": null,
+      "dr_relationship": "serves",
       "confidence": "medium",
-      "description": "A workload addresses a Service",
-      "usage": "traversal_only",
+      "description": "A workload addresses a Service (a host name or URL in its environment or configuration): the service serves the workload",
+      "usage": "verification_and_mapping",
       "dr_scope": "intra-layer",
-      "direction": "forward",
-      "implementation_note": "A workload addressing a Service: catalog addition 9 (docs/analyzers/CBM_MAPPING_INVENTORY.md) landed reversed in #1004, as technology.technologyservice.serves.technology.node, so the mapping would invert the edge. Both ends are elements since 2026-11-12 (Resource by kind, #1107). Mapping it is track B step B3 (docs/EXTRACTION_STRATEGY.md), not done yet."
+      "direction": "caller_to_callee",
+      "directionality_transform": "invert",
+      "dr_pattern": "technology.technologyservice → technology.node",
+      "implementation_note": "A suggestion with evidence, never a rule. Inverted: CBM writes workload → Service (Service/backend → Service/mailpit, with the environment key in `key`), and the catalog has technology.technologyservice.serves.technology.node (#1004). Compose services are technology nodes too, so a workload addressing another compose service is a node depending on a node (technology.node.depends-on.technology.node, since #1107), tried second, between the two nodes only. Both ends need elements: Resource by kind (#1107).",
+      "conditions": {
+        "from_types": ["technology.node"],
+        "to_types": ["technology.technologyservice", "technology.node"],
+        "predicates": [
+          {
+            "predicate": "serves",
+            "invert": true,
+            "from_types": ["technology.node"],
+            "to_types": ["technology.technologyservice"]
+          },
+          {
+            "predicate": "depends-on",
+            "invert": false,
+            "from_types": ["technology.node"],
+            "to_types": ["technology.node"]
+          }
+        ]
+      }
     },
     "DEFINES": {
       "cbm_edge": "DEFINES",

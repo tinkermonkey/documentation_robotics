@@ -1,0 +1,20 @@
+id: changeset-1796316169765-chouqj25w
+name: truthful-cbm-mapping
+description: |-
+  Make the CBM mapping say only what CBM does (#1598, #1599).
+
+  **In scope:** `evidence_fields` name only properties CBM sets, kept honest by a test over a recorded vocabulary; `OVERRIDE`, `EMITS`, `CONTAINS_FOLDER`, `CONNECTS_TO` and production `HTTP_CALLS` become suggestions with the edge as evidence; `Channel` gets cards (hint: application event).
+
+  **Done when:** the new tests pass and the model has the test sketches for them.
+created: 2026-12-03T16:42:49.816Z
+modified: 2026-12-03T16:47:48.438Z
+status: committed
+baseSnapshot: v2:sha256:34610ce773e864e6766e6fa21b29d334c5f73ad3c55fd857e45d046d53f75194
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 4
+  modifications: 0
+  deletions: 0
+lastSequence: 3
