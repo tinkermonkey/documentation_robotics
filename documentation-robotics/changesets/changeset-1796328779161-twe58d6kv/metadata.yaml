@@ -1,0 +1,19 @@
+id: changeset-1796328779161-twe58d6kv
+name: extract-9a46163..32ee4a8
+description: as-built record for tier1-ranking-targets
+created: 2026-12-03T20:12:59.216Z
+modified: 2026-12-03T20:14:05.959Z
+status: staged
+baseSnapshot: v2:sha256:b85c5aba6b38803afe5e433f791ccc34371ffbe8a0d2c3947345e54e8e68bda0
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796328711963-btjp69wbf
+scope:
+  since: origin/main
+  codeCommit: 32ee4a8ca469aebc26abca4d48fecbfffd0ed0f0
+stats:
+  additions: 12
+  modifications: 0
+  deletions: 0
+lastSequence: 11
