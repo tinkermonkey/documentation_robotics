@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T19:41:02.904Z
+updated: 2026-12-03T19:48:35.748Z
 project:
   name: dr-codebase
   description: ""
@@ -33,7 +33,7 @@ layers:
     path: documentation-robotics/model/03_product/
     enabled: true
     elements:
-      feature: 49
+      feature: 50
       milestone: 1
       persona: 3
       softwarecapability: 8
@@ -52,9 +52,9 @@ layers:
     elements:
       applicationcomponent: 112
       applicationevent: 2
-      applicationfunction: 1814
+      applicationfunction: 1817
       applicationinterface: 4
-      applicationservice: 122
+      applicationservice: 123
       dataobject: 13
       message: 1
   technology:
@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1090
+      objectschema: 1094
       schemacomposition: 35
       schemadefinition: 78
   data-store:
@@ -120,15 +120,18 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 3093
+      testcasesketch: 3103
       testcoveragemodel: 1
-      testcoveragetarget: 9
+      testcoveragetarget: 11
 changeset_history:
   - name: extraction-stops-staging-what-model-has
     committed_at: 2026-12-03T19:35:39.293Z
     action: committed
   - name: extract-9ff79c8..6318a3e
     committed_at: 2026-12-03T19:41:02.813Z
+    action: committed
+  - name: test-clusters-and-links
+    committed_at: 2026-12-03T19:48:35.746Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..6318a3e
