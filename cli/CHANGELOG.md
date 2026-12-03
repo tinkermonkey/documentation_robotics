@@ -16,9 +16,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   add (an element the changeset itself adds is re-staged under the new id). The id must keep the element's layer and type.
   Other elements' attributes that mention the old id are listed in the result, not rewritten. A name change that leaves the
   id behind now warns, with the `newId` that would match.
+- **Spec mapping engine (#1399):** `applyMapping(mapping, graph)` in `src/mapping/` reads a typed graph through a spec
+  mapping and returns the mapped graph, deterministic to the byte, with what each element was made from, how often each
+  rule fired and what no rule placed. Helpers build the graph from a DR model (with the active changeset projected) or a
+  Context Studio bundle, and turn a mapping onto the spec into `model_add` / `relationship_add` shaped operations.
+  A mapping can run either way round. The viewer API serves the model read through a mapping at
+  `GET /api/projects/{project}/checkouts/{checkout}/mappings/{id}` (C4 is `c4`).
+- **Mappings exchange with Context Studio (#1400):** `src/mapping/context-studio.ts` translates a mapping file to and from the
+  `mappings` section of a Context Studio bundle, resolving names through the DR taxonomy's bundle; the C4 mapping round-trips
+  to the same file. `scripts/spec-mapping/context-studio.ts` runs `to-bundle`, `from-bundle` and `check`.
+- **Mapping coverage audit (#1400):** `scripts/spec-mapping/audit.ts` lists the node types and predicates no rule names,
+  the rules that fire on none of the given models and the element rules an earlier rule shadows.
 
 ### Changed
 
+- **The dr server serves the checkout the agent session runs in (#1584).** The `dr mcp` bridge sends its working directory,
+  and a session with no `DR_MCP_ROOT_PATH` and no client roots serves that checkout instead of the main one, so a worktree
+  session reads and writes its own model and active changeset. Every tool answer carries a `warning` when it read another
+  checkout than the working directory (through the client's roots or a `rootPath`), naming that checkout, its branch and the
+  `rootPath` to pass.
+- **`project_status` says when the dr server is older than the checkout's own code (#1588).** In the dr repository, when the
+  server is the installed CLI and the checkout's `cli/` has a newer version or a commit after the server started,
+  `server.status` is `behind-checkout` (with the checkout's version and last `cli/` commit, and what to do) instead of
+  `current`; the same notes follow `nextStep`. Otherwise `current` carries the checkout's `checkoutCode`.
 - **`model_add` takes `relationships` alone inline (#1558),** as it did from a `file`: both forms accept relationships between
   elements the model already has.
 - **`relationship_add` refuses a link that takes a slot the spec's cardinality limits (#1563),** such as a second `composes`
@@ -71,6 +91,14 @@ This release moves extraction and verification onto the agent's own interpretati
 
 ### Fixed
 
+- **`codebase_verify` no longer reports API path items, info and document elements as drift (#1556):** the api check compares
+  routes with operations, so an element of another type is listed under `not_checked` for the agent to check against the
+  API description, whatever its source reference says.
+- **A reconcile `codebase_extract` proposes the drift verify reports (#1557):** over a range that changed an API description,
+  an operation it no longer declares (matched by its `http_method` and `http_path` when its symbol isn't a route), and a
+  dependency a changed manifest no longer lists, are candidate deletes with evidence. A `since` run also says how many
+  modelled elements sit in files the range didn't change (`outsideRange`, and a next step): it judges none of them, and
+  `codebase_verify` is where drift there shows.
 - **An id no longer splits a name inside an acronym word (#1518):** `dr add`, `model_add` and extraction derive
   `sqlite-advocate-repository` from "SQLite Advocate Repository" (it was `sq-lite-...`), and `ios-app` from "iOS App"
   (it was `i-os-app`). A word that starts with two capitals and goes on in lowercase ("SQLite", "UIKit") stays whole; an
@@ -369,7 +397,7 @@ Read before upgrading:
   per-layer completeness checks), `dr_codebase_memory`, the architect, advisor and extractor agents, the
   deprecated `/dr-map`, `/dr-sync` and `/dr-verify`, the `codebase_extract`, `changeset_verify` and
   `codebase_verify` descriptions, `project_status`'s as-built and unreferenced-file steps, `dr analyzer
-  classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
+classify --help`, and the next steps a `codebase_extract` run gives (cards are only the declarations the index
   reports: read the code for what none shows). The copies `dr upgrade` installs refresh on the next upgrade.
 
 - **The central process logs what a farm listing cost (#1436):** each farm scan logs one line (failed scans too) with its time, how
@@ -388,7 +416,7 @@ Read before upgrading:
   `candidateDeletes`. The agent accepts them in bulk as its own decision with `acceptLinks` (by `edge`,
   `predicate`, `files`, `source`, `target`, `minConfidence`, `keys` or `all`) and `acceptDeletes` (by
   `evidence`, `files`, `ids` or `all`); what it accepts is staged with origin `{by: agent, suggestedBy:
-  edge:CALLS}` (or `candidate-delete:file-deleted`). `reject` works on a suggested link as before, and
+edge:CALLS}` (or `candidate-delete:file-deleted`). `reject` works on a suggested link as before, and
   `changeset_verify` lists a planned link or deletion extraction suggested and nobody decided under
   `suggestedToCheck`, not as missing or not done.
 

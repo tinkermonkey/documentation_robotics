@@ -21490,7 +21490,7 @@ application.applicationfunction.collect-server:
   type: applicationfunction
   layer_id: application
   name: collectServer
-  description: "Whether this dr server process is the CLI that is installed: stale when the version on disk differs from the one it was built with, or the installed files were written after it started."
+  description: "Whether this dr server process is the CLI that is installed (stale when the version on disk differs from the one it was built with, or the installed files were written after it started) and, in the dr repository, whether it is behind the checkout's own cli/ code: a newer cli/package.json version or a cli/ commit after the server started gives behind-checkout (#1588)."
   source_reference:
     provenance: extracted
     locations:
@@ -21770,11 +21770,11 @@ application.applicationfunction.manifest-lists:
   type: applicationfunction
   layer_id: application
   name: manifestLists
-  description: Whether a dependency manifest (package.json, requirements.txt, go.mod, ...) lists the dependency a system software element's symbol names.
+  description: Whether a dependency manifest (package.json, requirements.txt, go.mod, ...) lists the dependency a system software element's symbol names. Shared by codebase_verify and a reconcile's candidate deletes; layer-verify re-exports it.
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/layer-verify.ts
+      - file: cli/src/analyzers/extraction-plan.ts
         symbol: manifestLists
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
@@ -24817,7 +24817,7 @@ application.applicationfunction.bridge-headers:
   type: applicationfunction
   layer_id: application
   name: bridgeHeaders
-  description: "The headers a bridge session sends with every request to /mcp: the token, the pinned root and session env, and x-dr-mcp-bridge, which marks the session as one the bridge replays after a restart."
+  description: "The headers a bridge session sends with every request to /mcp: the token, the pinned root and session env, x-dr-mcp-cwd (the folder the agent session runs in, which a session without a pinned root or client roots serves, #1584), and x-dr-mcp-bridge, which marks the session as one the bridge replays after a restart."
   source_reference:
     provenance: extracted
     locations:
@@ -24834,7 +24834,7 @@ application.applicationfunction.with-result-checkout:
   type: applicationfunction
   layer_id: application
   name: withResultCheckout
-  description: 'Names the checkout a call resolved to on its result: `project` and `checkout` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. A checkout the registry doesn''t know is n...'
+  description: 'Names the checkout a call resolved to on its result: `project`, `checkout` and `branch` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. Also carries the session''s `warning` when the call read another checkout than the session''s working directory, even when the tool names its checkout itself (#1584).'
   source_reference:
     provenance: extracted
     locations:
@@ -27071,7 +27071,7 @@ application.applicationfunction.mcp-session-checkout-for:
   type: applicationfunction
   layer_id: application
   name: McpSession checkoutFor
-  description: The checkout a tool call in this session runs in.
+  description: The checkout a tool call in this session runs in. When it is not the checkout the session's working directory (the bridge's cwd) is in, the answer carries a warning naming both and the rootPath to pass (#1584).
   source_reference:
     provenance: extracted
     locations:
@@ -30040,4 +30040,156 @@ application.applicationfunction.move-manifest-volatile-data:
   metadata:
     created_at: 2026-12-03T15:18:48.787Z
     updated_at: 2026-12-03T15:18:48.787Z
+    version: 1
+application.applicationfunction.graph-from-dr-model:
+  id: 6630a629-f29b-4f03-a54d-e515735e89bc
+  path: application.applicationfunction.graph-from-dr-model
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Graph from DR model
+  description: Builds the engine's neutral graph from a DR model, with the active changeset projected; elements are keyed by dotted id.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/sources.ts
+        symbol: graphFromDrModel
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+application.applicationfunction.graph-from-bundle:
+  id: f9e3e346-10d9-4be7-8555-73d30af99f04
+  path: application.applicationfunction.graph-from-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Graph from bundle
+  description: Builds the engine's neutral graph from a Context Studio bundle's individuals and relationships; lists what it could not read.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/sources.ts
+        symbol: graphFromBundle
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+application.applicationfunction.to-dr-operations:
+  id: 32cc5af7-ddf2-429c-ad8c-98d6c73270f9
+  path: application.applicationfunction.to-dr-operations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: To DR operations
+  description: Turns a mapped graph whose target is the DR spec into model_add and relationship_add shaped operations, listing what could not be placed. Nothing is staged by it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/targets.ts
+        symbol: toDrOperations
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+application.applicationfunction.load-mapping:
+  id: d060911e-49fe-4ad6-97ac-f1e3ff202559
+  path: application.applicationfunction.load-mapping
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Load mapping
+  description: Loads a compiled spec mapping from the bundled mappings directory by id.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/load.ts
+        symbol: loadMapping
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+application.applicationfunction.read-checkout-code:
+  id: d6b31674-5628-4bc7-9764-77e322233b8e
+  path: application.applicationfunction.read-checkout-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readCheckoutCode
+  description: Reads the served checkout's cli/ version and last cli commit when the checkout is the dr repository and this server process was not loaded from it; null for any other project (#1588).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: readCheckoutCode
+  metadata:
+    created_at: 2026-12-03T15:47:52.296Z
+    updated_at: 2026-12-03T15:47:52.296Z
+    version: 1
+application.applicationfunction.mcp-session-named-checkout:
+  id: 534d8229-aa6d-4543-9a71-01752ca7003e
+  path: application.applicationfunction.mcp-session-named-checkout
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSession namedCheckout
+  description: "The checkout a call reads: the one rootPath is in, else the session's root, with its branch read now."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/mcp-session.ts
+        symbol: McpSession.namedCheckout
+  metadata:
+    created_at: 2026-12-03T15:47:52.297Z
+    updated_at: 2026-12-03T15:47:52.297Z
+    version: 1
+application.applicationfunction.mapping-to-bundle:
+  id: 0126fc56-62f7-4d3c-a0a2-d4456999f387
+  path: application.applicationfunction.mapping-to-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Mapping to bundle
+  description: A mapping file as a bundle mappings entry in Context Studio's terms.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: toBundleMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
+    version: 1
+application.applicationfunction.mapping-from-bundle:
+  id: b490eb2e-11a0-4e84-b4af-88b0e30ab5a6
+  path: application.applicationfunction.mapping-from-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Mapping from bundle
+  description: A bundle mappings entry applied onto the existing mapping file, keeping structure, shapes and mapping curation.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: fromBundleMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
+    version: 1
+application.applicationfunction.audit-mapping:
+  id: 325c2c37-bcd2-4281-9ded-0418b7c1d6da
+  path: application.applicationfunction.audit-mapping
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Audit mapping
+  description: Computes the coverage audit of a mapping against the spec's names and the engine's fired counts.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/audit.ts
+        symbol: auditMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
     version: 1

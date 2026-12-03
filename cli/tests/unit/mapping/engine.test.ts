@@ -1,0 +1,387 @@
+/**
+ * The spec mapping engine (#1399). The C4 cases are the viewer's c4Model reference cases, ported:
+ * the viewer read the same hand-built model through the same rules, so the same expectations hold
+ * for the engine reading the compiled C4 mapping. A second block runs a mapping the other way
+ * round, a taxonomy's individuals onto DR elements.
+ */
+
+import { describe, test, expect } from 'bun:test';
+import {
+  applyMapping,
+  ancestorsOf,
+  graphFromBundle,
+  graphFromDrPayload,
+  loadMapping,
+  toDrOperations,
+  type DrPayloadLink,
+  type DrPayloadNode,
+  type MappedGraph,
+  type SpecMapping,
+} from '../../../src/mapping/index.js';
+import { toKebabCase } from '../../../src/utils/id-generator.js';
+
+// ─── The hand-built model ────────────────────────────────────────────────────
+
+let seq = 0;
+const node = (type: string, name: string, attributes: Record<string, unknown> = {}, description = ''): DrPayloadNode => {
+  const [layer_id, short] = type.split('.');
+  return { id: `uuid-${++seq}`, type: short, layer_id, name, attributes, description };
+};
+const link = (source: DrPayloadNode, predicate: string, target: DrPayloadNode): DrPayloadLink => ({
+  id: `rel:${source.id}:${target.id}:${predicate}`,
+  source: source.id,
+  target: target.id,
+  type: predicate,
+});
+const ref = (n: DrPayloadNode) => `${n.layer_id}.${n.type}.${toKebabCase(n.name)}`;
+
+function sampleModel() {
+  const persona = node('product.persona', 'Reviewer');
+  const role = node('business.businessrole', 'Reviewer');
+  const author = node('product.persona', 'Author');
+  const authorRole = node('business.businessrole', 'Model Author');
+  const human = node('security.actor', 'Developer', { type: 'human' });
+  const cliActor = node('security.actor', 'CLI Server', { type: 'system' });
+  const cliStakeholder = node('motivation.stakeholder', 'CLI Server', { type: 'external' });
+  const team = node('motivation.stakeholder', 'Team', { type: 'internal' });
+  const untyped = node('security.actor', 'Mystery');
+  const app = node('ux.uxapplication', 'Viewer', { channel: 'web' }, 'The web app.');
+  const db = node('data-store.database', 'Local Storage', { engine: 'localstorage' });
+  const prefs = node('data-store.collection', 'Preferences');
+  const component = (name: string) => node('application.applicationcomponent', name, { type: 'internal' });
+  const shell = component('Shell');
+  const canvas = component('Canvas');
+  const inspector = component('Inspector');
+  const lanes = component('Lanes');
+  const hive = component('Hive');
+  const tooltip = component('Tooltip');
+  const service = (name: string) => node('application.applicationservice', name, { serviceType: 'synchronous' });
+  const bands = service('Bands');
+  const transform = service('Transform');
+  const apiClient = service('API Client');
+  const store = node('application.applicationfunction', 'UI Store');
+  const feature = node('product.feature', 'Graph View', { priority: 'high', status: 'delivered' });
+  const constraint = node('motivation.constraint', 'Needs the CLI');
+  const operation = node('api.operation', 'Get Model');
+  const pathItem = node('api.pathitem', '/api/model');
+  const test = node('testing.testcasesketch', 'transform resolves links', { status: 'automated' });
+  const heimdall = node('technology.systemsoftware', 'Heimdall UI', { softwareType: 'middleware' });
+  const vite = node('technology.node', 'Vite Dev Server', { nodeType: 'container' });
+  const orphan = node('security.threat', 'Token Theft');
+  const schema = node('data-model.objectschema', 'Model Payload', { type: 'object' });
+  const property = node('data-model.schemaproperty', 'nodes');
+
+  const nodes = [
+    persona, role, author, authorRole, human, cliActor, cliStakeholder, team, untyped,
+    app, db, prefs, shell, canvas, inspector, lanes, hive, tooltip, bands, transform, apiClient, store,
+    feature, constraint, operation, pathItem, test, heimdall, vite, orphan, schema, property,
+  ];
+  const links = [
+    link(persona, 'references', role),
+    link(author, 'references', authorRole),
+    link(shell, 'composes', canvas),
+    link(canvas, 'composes', inspector),
+    link(canvas, 'composes', lanes),
+    link(canvas, 'composes', hive),
+    link(lanes, 'realizes', bands),
+    link(hive, 'realizes', bands),
+    link(shell, 'assigned-to', store),
+    link(inspector, 'assigned-to', store),
+    link(inspector, 'uses', tooltip),
+    link(transform, 'serves', canvas),
+    link(apiClient, 'depends-on', transform),
+    link(store, 'accesses', prefs),
+    link(db, 'composes', prefs),
+    link(feature, 'serves', persona),
+    link(feature, 'serves', author),
+    link(transform, 'realizes', feature),
+    link(operation, 'references', apiClient),
+    link(pathItem, 'composes', operation),
+    link(operation, 'satisfies', constraint),
+    link(cliStakeholder, 'associated-with', constraint),
+    link(test, 'tests', transform),
+    link(heimdall, 'serves', canvas),
+    link(vite, 'serves', shell),
+    link(transform, 'accesses', schema),
+    link(schema, 'composes', property),
+  ];
+  return {
+    nodes,
+    links,
+    n: {
+      persona, role, author, authorRole, human, cliActor, cliStakeholder, team, untyped, app, db, prefs,
+      shell, canvas, inspector, lanes, hive, tooltip, bands, transform, apiClient, store,
+      feature, constraint, operation, pathItem, test, heimdall, vite, orphan, schema, property,
+    },
+  };
+}
+
+const SYSTEM = 'system';
+const APP_CONTAINER = 'container:app';
+const UNASSIGNED = 'container:unassigned';
+
+async function c4Of(nodes: DrPayloadNode[], links: DrPayloadLink[]) {
+  const mapping = await loadMapping('c4');
+  const { graph } = graphFromDrPayload({ nodes, links });
+  const mapped = applyMapping(mapping, graph);
+  const byId = new Map(mapped.elements.map((e) => [e.id, e]));
+  return { mapped, byId, graph };
+}
+
+const parentOf = (c: Awaited<ReturnType<typeof c4Of>>, n: DrPayloadNode) => c.byId.get(c.mapped.elementOf[n.id])!.parentId;
+const rel = (m: MappedGraph, from: string, to: string) => m.relationships.find((r) => r.sourceId === from && r.targetId === to);
+
+describe('engine: C4 reference cases', () => {
+  test('merges a persona and its business role into one person', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    const people = c.mapped.elements.filter((e) => e.kind === 'person');
+    expect(people.map((p) => p.name).sort()).toEqual(['Developer', 'Model Author', 'Reviewer']);
+    const reviewer = c.byId.get(c.mapped.elementOf[n.persona.id])!;
+    expect(reviewer.sources.sort()).toEqual([n.persona.id, n.role.id].sort());
+    expect(c.mapped.elementOf[n.author.id]).toBe(c.mapped.elementOf[n.authorRole.id]);
+    expect(c.byId.get(c.mapped.elementOf[n.author.id])!.name).toBe('Model Author');
+  });
+
+  test('reads an actor by its type, and one external system for a same-named actor and stakeholder', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    expect(c.byId.get(c.mapped.elementOf[n.human.id])!.kind).toBe('person');
+    const external = c.mapped.elements.filter((e) => e.kind === 'external-system');
+    expect(external).toHaveLength(1);
+    expect(external[0].sources.sort()).toEqual([n.cliActor.id, n.cliStakeholder.id].sort());
+    expect(n.team.id in c.mapped.elementOf).toBe(false);
+    expect(n.untyped.id in c.mapped.elementOf).toBe(false);
+  });
+
+  test('gives a container its technology from the model, and a component the system software serving it', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    expect(c.byId.get(ref(n.app))!.technology).toBe('web app');
+    expect(c.byId.get(ref(n.db))).toMatchObject({ kind: 'container', shape: 'datastore', technology: 'localstorage' });
+    expect(c.byId.get(ref(n.canvas))!.technology).toBe('Heimdall UI');
+    expect(n.heimdall.id in c.mapped.elementOf).toBe(false);
+    expect(c.mapped.elements.some((e) => e.name === 'Heimdall UI')).toBe(false);
+  });
+
+  test('nests components by composes and puts unowned ones in the app container', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    expect(parentOf(c, n.canvas)).toBe(ref(n.shell));
+    expect(parentOf(c, n.inspector)).toBe(ref(n.canvas));
+    expect(parentOf(c, n.shell)).toBe(ref(n.app));
+    expect(parentOf(c, n.tooltip)).toBe(ref(n.app));
+    expect(parentOf(c, n.transform)).toBe(ref(n.app));
+    expect(c.byId.get(ref(n.app))!.parentId).toBe(SYSTEM);
+    expect(c.byId.get(ref(n.db))!.parentId).toBe(SYSTEM);
+    expect(ancestorsOf(c.mapped, ref(n.inspector))).toEqual([ref(n.inspector), ref(n.canvas), ref(n.shell), ref(n.app), SYSTEM]);
+  });
+
+  test('puts an element several parents claim under their nearest common ancestor', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    expect(parentOf(c, n.bands)).toBe(ref(n.canvas));
+    expect(parentOf(c, n.store)).toBe(ref(n.shell));
+  });
+
+  test('stands in a container when the model has none, and says so', async () => {
+    const a = node('application.applicationcomponent', 'A', { type: 'internal' });
+    const c = await c4Of([a], []);
+    expect(c.byId.get(ref(a))!.parentId).toBe(APP_CONTAINER);
+    expect(c.byId.get(APP_CONTAINER)).toMatchObject({ kind: 'container', synthetic: true });
+    expect(c.mapped.issues.join(' ')).toMatch(/no container, so its components sit in a stand-in/);
+  });
+
+  test('leaves unowned components unassigned when the model has several application containers', async () => {
+    const a = node('application.applicationcomponent', 'A', { type: 'internal' });
+    const web = node('ux.uxapplication', 'Web', { channel: 'web' });
+    const mobile = node('ux.uxapplication', 'Mobile', { channel: 'mobile' });
+    const c = await c4Of([a, web, mobile], []);
+    expect(c.byId.get(ref(a))!.parentId).toBe(UNASSIGNED);
+    expect(c.mapped.issues.join(' ')).toMatch(/has 2 containers/);
+  });
+
+  test('reads ux views, sub-views and library components as components, nested by composes', async () => {
+    const app = node('ux.uxapplication', 'Web', { channel: 'web' });
+    const view = node('ux.view', 'Model View');
+    const sub = node('ux.subview', 'Page View');
+    const shell = node('ux.librarycomponent', 'App Shell');
+    const rail = node('ux.librarycomponent', 'Left Rail');
+    const c = await c4Of([app, view, sub, shell, rail], [link(view, 'composes', sub), link(shell, 'composes', rail)]);
+    expect(c.mapped.issues).toEqual([]);
+    for (const x of [view, sub, shell, rail]) expect(c.byId.get(c.mapped.elementOf[x.id])!.kind).toBe('component');
+    expect(parentOf(c, sub)).toBe(ref(view));
+    expect(parentOf(c, rail)).toBe(ref(shell));
+    expect(parentOf(c, view)).toBe(ref(app));
+    expect(parentOf(c, shell)).toBe(ref(app));
+  });
+
+  test('puts a sub-view several views compose in what holds them all, not under the first', async () => {
+    const app = node('ux.uxapplication', 'Web', { channel: 'web' });
+    const model = node('ux.view', 'Model View');
+    const schema = node('ux.view', 'Schema View');
+    const page = node('ux.subview', 'Page View');
+    const inbox = node('ux.subview', 'Inbox');
+    const c = await c4Of(
+      [app, model, schema, page, inbox],
+      [link(model, 'composes', page), link(schema, 'composes', page), link(schema, 'composes', inbox)],
+    );
+    expect(parentOf(c, page)).toBe(ref(app));
+    expect(parentOf(c, inbox)).toBe(ref(schema));
+  });
+
+  test('never closes a containment cycle', async () => {
+    const a = node('application.applicationcomponent', 'A', { type: 'internal' });
+    const b = node('application.applicationcomponent', 'B', { type: 'internal' });
+    const c = await c4Of([a, b], [link(a, 'composes', b), link(b, 'composes', a)]);
+    expect(c.byId.get(ref(b))!.parentId).toBe(ref(a));
+    expect(c.byId.get(ref(a))!.parentId).toBe(APP_CONTAINER);
+  });
+
+  test('keeps the source ids of every element and relationship', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    const linkIds = new Set(links.map((l) => l.id));
+    const idOfNode = new Map(c.graph.nodes.map((x) => [x.id, x.key ?? x.id]));
+    for (const e of c.mapped.elements) {
+      if (e.synthetic) continue;
+      expect(e.sources.length).toBeGreaterThan(0);
+      expect(e.id).toBe(idOfNode.get(e.sources[0]!)!);
+    }
+    for (const r of c.mapped.relationships) {
+      expect(r.linkIds.length).toBeGreaterThan(0);
+      for (const id of r.linkIds) expect(linkIds.has(id)).toBe(true);
+      expect(c.byId.has(r.sourceId) && c.byId.has(r.targetId)).toBe(true);
+    }
+    const uses = rel(c.mapped, ref(n.inspector), ref(n.tooltip))!;
+    expect(uses.labels).toEqual({ uses: 1 });
+    expect(uses.derivedBy).toEqual([]);
+  });
+
+  test('turns "serves" round, so every arrow reads as a use', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    expect(rel(c.mapped, ref(n.canvas), ref(n.transform))!.labels).toEqual({ uses: 1 });
+    expect(rel(c.mapped, ref(n.transform), ref(n.canvas))).toBeUndefined();
+    expect(rel(c.mapped, ref(n.shell), ref(n.canvas))).toBeUndefined();
+  });
+
+  test('derives the arrows the model holds as a two-link path', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    const reviewer = c.mapped.elementOf[n.persona.id]!;
+    const external = c.mapped.elementOf[n.cliActor.id]!;
+    const uses = rel(c.mapped, reviewer, ref(n.transform))!;
+    expect(uses.labels).toEqual({ uses: 1 });
+    expect(uses.derivedBy).toEqual(['derived.person-uses-what-realizes-their-feature']);
+    expect(uses.linkIds).toHaveLength(2);
+    expect(rel(c.mapped, ref(n.store), ref(n.db))!.labels).toEqual({ 'reads/writes': 1 });
+    expect(rel(c.mapped, ref(n.apiClient), external)!.labels).toEqual({ 'depends on': 1 });
+  });
+
+  test('folds what is not a C4 element onto the one it tests or references, and counts the rest', async () => {
+    const { nodes, links, n } = sampleModel();
+    const c = await c4Of(nodes, links);
+    const { mapped } = c;
+    expect(mapped.anchorsOf[n.test.id]).toEqual([ref(n.transform)]);
+    expect(c.byId.get(ref(n.transform))!.folded['testing.testcasesketch']).toBe(1);
+    expect(mapped.anchorsOf[n.operation.id]).toEqual([ref(n.apiClient)]);
+    expect(mapped.anchorsOf[n.schema.id]).toEqual([ref(n.transform)]);
+    expect(mapped.anchorsOf[n.property.id]).toEqual([ref(n.transform)]);
+    expect(n.pathItem.id in mapped.anchorsOf).toBe(false);
+    expect(mapped.unplaced.byType['security.threat']).toBe(1);
+    expect(mapped.unplaced.byType['technology.node']).toBe(1);
+    expect(n.orphan.id in mapped.anchorsOf).toBe(false);
+  });
+
+  test('is deterministic: the same input in any order gives the same bytes', async () => {
+    const { nodes, links } = sampleModel();
+    const a = await c4Of(nodes, links);
+    const b = await c4Of([...nodes].reverse(), [...links].reverse());
+    expect(JSON.stringify(b.mapped)).toBe(JSON.stringify(a.mapped));
+  });
+
+  test('counts every rule as fired or not, and lists links to nodes the input lacks', async () => {
+    const { nodes, links } = sampleModel();
+    const mapping = await loadMapping('c4');
+    const dangling: DrPayloadLink = { id: 'dangling', source: nodes[0]!.id, target: 'nobody', type: 'serves' };
+    const { graph } = graphFromDrPayload({ nodes, links: [...links, dangling] });
+    const mapped = applyMapping(mapping, graph);
+    expect(mapped.unresolvedLinks).toEqual(['dangling']);
+    const ids = Object.values(mapping.rules).flat().map((r) => (r as { id: string }).id);
+    expect(Object.keys(mapped.fired).sort()).toEqual([...ids].sort());
+    expect(mapped.fired['derived.person-uses-what-realizes-their-feature']).toBeGreaterThan(0);
+  });
+});
+
+// ─── The other way round: a taxonomy onto DR ─────────────────────────────────
+
+const valueStreamMapping: SpecMapping = {
+  format: 'dr-spec-mapping',
+  version: 1,
+  id: 'value-stream',
+  title: 'Value stream onto DR',
+  source: { vocabulary: 'value-stream' },
+  target: {
+    vocabulary: 'dr-spec',
+    kinds: [
+      { id: 'business.businessprocess', title: 'Business process' },
+      { id: 'business.businessservice', title: 'Business service' },
+    ],
+    relations: [{ id: 'realizes', title: 'realizes' }],
+  },
+  rules: {
+    elements: [
+      { id: 'element.stage-is-process', type: 'vs.stage', kind: 'business.businessprocess' },
+      { id: 'element.offering-is-service', type: 'vs.offering', kind: 'business.businessservice' },
+    ],
+    relationships: [
+      { id: 'relationship.delivers', predicate: 'vs.delivers', direction: 'keep', relation: 'realizes', label: 'realizes' },
+    ],
+  },
+};
+
+describe('engine: a mapping the other way round', () => {
+  const bundle = {
+    individuals: [
+      { id: 'i1', classes: ['vs.stage'], title: 'Order Fulfilment', description: 'Pick, pack, ship.' },
+      { id: 'i2', classes: ['vs.offering'], title: 'Same-day Delivery' },
+      { id: 'i3', classes: ['vs.stage'], title: 'Order Fulfilment' },
+      { id: 'i4', title: 'No Class' },
+      { id: 'i5', classes: ['vs.unmapped'], title: 'Left Over' },
+    ],
+    relationships: [
+      { source: 'i1', property: 'vs.delivers', target: 'i2' },
+      { source: 'i1', property: 'vs.delivers', target: 'gone' },
+    ],
+  };
+
+  test('reads a bundle, applies a mapping onto the spec, and lists what it could not place', () => {
+    const source = graphFromBundle(bundle);
+    expect(source.issues).toHaveLength(2); // the classless individual, the dangling relationship
+    const mapped = applyMapping(valueStreamMapping, source.graph);
+    expect(mapped.elements.map((e) => `${e.kind}:${e.name}`)).toEqual([
+      'business.businessprocess:Order Fulfilment',
+      'business.businessprocess:Order Fulfilment',
+      'business.businessservice:Same-day Delivery',
+    ]);
+    expect(mapped.unplaced.byType).toEqual({ 'vs.unmapped': 1 });
+    expect(mapped.fired['element.stage-is-process']).toBe(2);
+  });
+
+  test('turns the mapped graph into model_add and relationship_add shaped operations', () => {
+    const mapped = applyMapping(valueStreamMapping, graphFromBundle(bundle).graph);
+    const ops = toDrOperations(mapped);
+    expect(ops.elements.map((e) => e.id)).toEqual([
+      'business.businessprocess.order-fulfilment',
+      'business.businessservice.same-day-delivery',
+    ]);
+    expect(ops.elements[0]).toMatchObject({ layer: 'business', type: 'businessprocess', name: 'Order Fulfilment' });
+    expect(ops.relationships).toEqual([
+      { source: 'business.businessprocess.order-fulfilment', predicate: 'realizes', target: 'business.businessservice.same-day-delivery' },
+    ]);
+    // Two individuals with one name would be one id: only the first is proposed, and it says so.
+    expect(ops.issues.join(' ')).toMatch(/would both be business\.businessprocess\.order-fulfilment/);
+    expect(ops.issues.join(' ')).toMatch(/no rule placed/);
+  });
+});

@@ -64,7 +64,9 @@ Every rule has an `id`, stable and unique in the mapping, so a Context Studio pr
 | `relationships` | Which predicates become target relationships, `keep` (as the model has it) or `flip` (the model reads provider to consumer, the target the other way), with a `label` and the target `relation`.                                                                                              |
 | `derived`       | A relationship the model holds only as a two-link path through a node that is not a target element (`via`): each element at the far end of the `from` leg gets one to each at the far end of the `to` leg.                                                                                    |
 
-The engine that applies them (a pure function, mapping and graph in, target graph out) is the CLI's; this directory defines what it reads.
+The engine that applies them is the CLI's (`cli/src/mapping/`): a pure function, `applyMapping(mapping, graph)`, from a mapping and a typed graph to the mapped graph, the same to the byte for the same graph in any order. It reports how often each rule fired, what each element was made from and what no rule placed. Nothing is dropped silently, and what the rules leave open is listed for an agent or a person to decide.
+
+A mapping can run either way round. `source.vocabulary: "dr-spec"` reads a DR model (C4 is one); any other identifier names a taxonomy whose individuals are read onto `target.vocabulary: "dr-spec"`, where each kind is a node type (`business.businessprocess`) and each relation a predicate. The engine has a helper for each end: `graphFromDrModel` (the model with the active changeset projected), `graphFromBundle` (a Context Studio bundle) and `toDrOperations` (elements and relationships shaped for `model_add` and `relationship_add`, for an agent to stage). The viewer reads the C4 graph from `GET /api/projects/{project}/checkouts/{checkout}/mappings/c4`.
 
 ### Curation
 
@@ -84,7 +86,26 @@ CI runs `build:spec` and fails when `spec/dist/` differs from what is committed,
 
 ## Changing a mapping
 
-A rule change is a proposal in Context Studio, decided by a person, then landed here. Until the translation from Context Studio's bundle into `spec/mappings/` exists, edit `{id}.mapping.json` by hand, run `npm run build:spec` at the repo root and `npm run build` in `cli/`, and commit `spec/dist/` and the bundled copy with the change.
+A rule change is a proposal in Context Studio, decided by a person, then landed here. Context Studio holds the mapping in its generic bundle form (the `mappings` section of the taxonomy that owns it, `dr_spec`) and knows nothing of DR; DR does the translation, in `cli/src/mapping/context-studio.ts`, both ways, and `cli/scripts/spec-mapping/context-studio.ts` runs it:
+
+```bash
+cd cli
+bun scripts/spec-mapping/context-studio.ts to-bundle   --mapping c4 --post [--dry-run]   # first import: propose the file's rules
+bun scripts/spec-mapping/context-studio.ts from-bundle --mapping c4 --write              # after a proposal is decided: land it here
+bun scripts/spec-mapping/context-studio.ts check       --mapping c4                      # does Context Studio agree with the file?
+```
+
+After `from-bundle --write`, run `npm run build:spec` at the repo root and `npm run build` in `cli/`, and commit `spec/dist/` and the bundled copy with the change. The target's taxonomy (`{id}.bundle.json`) must be in Context Studio before the mapping can be.
+
+Context Studio's rules have no place for `structure` (the root, what sits under it, where orphans go), the target's `shapes` or the mapping-level `curation`: those stay as the file has them and are edited here. A containment rule's `parent_kind` and `child_kind` are read from the element rules. What the translation could not carry is printed, not dropped silently.
+
+## Coverage
+
+`cli/scripts/spec-mapping/audit.ts` reports, for a mapping: the DR node types and predicates no rule names, the rules that fire on none of the models it is given (`--models` takes project roots), and the element rules an earlier unguarded rule for the same type shadows. It is evidence, not a verdict: a type no rule names may rightly be outside the reading.
+
+```bash
+cd cli && bun scripts/spec-mapping/audit.ts --mapping c4 --models ../../heimdall,../../stagecraft
+```
 
 ## Adding a mapping
 

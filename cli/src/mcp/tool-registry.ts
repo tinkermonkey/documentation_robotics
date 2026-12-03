@@ -181,10 +181,11 @@ export const RESULT_CHECKOUT_META = "dr/checkout";
  */
 export function withResultCheckout(result: CallToolResult, ref: McpResultCheckout | null): CallToolResult {
   // The branch beside the checkout key (#1422): `main` names a project's primary folder, not a branch.
-  const named: { project: string | null; checkout: string | null; branch?: string | null } = {
+  const named: { project: string | null; checkout: string | null; branch?: string | null; warning?: string } = {
     project: ref?.project ?? null,
     checkout: ref?.checkout ?? null,
     ...(ref === null || ref.branch !== undefined ? { branch: ref?.branch ?? null } : {}),
+    ...(ref?.warning ? { warning: ref.warning } : {}),
   };
   const meta = { ...(result._meta ?? {}), [RESULT_CHECKOUT_META]: named };
   const content = [...(result.content ?? [])];
@@ -201,17 +202,30 @@ export function withResultCheckout(result: CallToolResult, ref: McpResultCheckou
       const fields = parsed as Record<string, unknown>;
       if ("project" in fields || "checkout" in fields) {
         merged = true; // The tool names them itself (project_status, project_list).
+        if (named.warning && !("warning" in fields)) {
+          // The warning is the session's, not the tool's: it still goes first.
+          const w = JSON.stringify(named.warning);
+          const rest = first.text.slice(1);
+          const empty = Object.keys(fields).length === 0;
+          content[0] = {
+            ...first,
+            text: first.text.startsWith("{\n")
+              ? `{\n  "warning": ${w},${rest}`
+              : `{"warning":${w}${empty ? "" : ","}${rest}`,
+          };
+        }
       } else {
         // Insert the fields after the opening brace, keeping the tool's own layout.
         const p = JSON.stringify(named.project);
         const c = JSON.stringify(named.checkout);
         // A tool with a `branch` field of its own keeps it: a second key would shadow it.
         const b = "branch" in named && !("branch" in fields) ? JSON.stringify(named.branch) : undefined;
+        const w = named.warning && !("warning" in fields) ? JSON.stringify(named.warning) : undefined;
         const rest = first.text.slice(1);
         const empty = Object.keys(fields).length === 0;
         const text = first.text.startsWith("{\n")
-          ? `{\n  "project": ${p},\n  "checkout": ${c},${b !== undefined ? `\n  "branch": ${b},` : ""}${rest}`
-          : `{"project":${p},"checkout":${c}${b !== undefined ? `,"branch":${b}` : ""}${empty ? "" : ","}${rest}`;
+          ? `{\n  "project": ${p},\n  "checkout": ${c},${b !== undefined ? `\n  "branch": ${b},` : ""}${w !== undefined ? `\n  "warning": ${w},` : ""}${rest}`
+          : `{"project":${p},"checkout":${c}${b !== undefined ? `,"branch":${b}` : ""}${w !== undefined ? `,"warning":${w}` : ""}${empty ? "" : ","}${rest}`;
         content[0] = { ...first, text };
         merged = true;
       }

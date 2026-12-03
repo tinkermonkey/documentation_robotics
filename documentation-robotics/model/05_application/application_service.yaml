@@ -2184,3 +2184,60 @@ application.applicationservice.spec-mapping-build:
     created_at: 2026-12-03T15:15:44.607Z
     updated_at: 2026-12-03T15:15:44.607Z
     version: 1
+application.applicationservice.spec-mapping-engine:
+  id: 5b7e821f-ee3b-4e7d-8cad-78ce599959da
+  path: application.applicationservice.spec-mapping-engine
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Spec mapping engine
+  description: "Reads a typed graph through a spec mapping and returns the mapped graph: deterministic to the byte, with what each element was made from, how often each rule fired and what no rule placed. Rules are suggestions; what they leave open is listed for an agent to decide."
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/engine.ts
+        symbol: applyMapping
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+application.applicationservice.mapping-context-studio-exchange:
+  id: c63f79c5-3c2a-4f43-93d6-9229d3a612a5
+  path: application.applicationservice.mapping-context-studio-exchange
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Mapping Context Studio exchange
+  description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. What the bundle has no place for stays in the file; what could not be carried is listed.
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: toBundleMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
+    version: 1
+application.applicationservice.mapping-coverage-audit:
+  id: 294d0bc5-ec2e-48ee-aeb3-33d6ade2fd7a
+  path: application.applicationservice.mapping-coverage-audit
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Mapping coverage audit
+  description: Reports the node types and predicates no rule names, the rules that fire on none of the given models, and the element rules an earlier rule shadows. Evidence for the maintainer, never a verdict.
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/audit.ts
+        symbol: auditMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
+    version: 1

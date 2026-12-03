@@ -16,6 +16,11 @@ export interface McpSessionOptions {
   pinnedRoot?: string;
   /** Where the session serves until its client's roots are known. */
   fallback?: string;
+  /**
+   * The folder the agent session runs in (the bridge's working directory): what the session's answers are
+   * checked against, so one that reads another checkout says so (#1584).
+   */
+  callerCwd?: string;
   /** The session's values of the variables in SESSION_ENV_KEYS (core/session-env.ts). */
   env?: SessionEnvValues;
   log?: (message: string) => void;
@@ -29,10 +34,13 @@ export class McpSession {
    * serves every session and the viewer, so a process id can't tell them apart.
    */
   readonly writer = `mcp:${randomUUID().slice(0, 8)}`;
+  /** The folder the agent session runs in, when known. */
+  readonly callerCwd?: string;
   private readonly resolver?: SessionCheckoutResolver;
 
   constructor(options: McpSessionOptions = {}) {
     this.resolver = options.resolver;
+    this.callerCwd = options.callerCwd;
     this.env = { ...(options.env ?? {}) };
     this.root = new McpSessionRoot({ fallback: options.fallback, resolver: options.resolver, log: options.log });
     if (options.pinnedRoot) void this.root.pin(options.pinnedRoot);
@@ -51,6 +59,24 @@ export class McpSession {
    * can change branch under a long session (#1422).
    */
   async checkoutFor(rootPath: string | undefined): Promise<McpResultCheckout | null> {
+    const named = await this.namedCheckout(rootPath);
+    if (!named || !this.callerCwd || !this.resolver) return named;
+    // Another checkout than the one the agent session runs in: say so (#1584).
+    const here = (await this.resolver.resolve(this.callerCwd, { register: false }).catch(() => null)) ?? null;
+    if (!here) return named;
+    if (here.ref.project === named.project && here.ref.checkout === named.checkout) return named;
+    const how = rootPath ? "this call's rootPath" : "this session's project root";
+    return {
+      ...named,
+      warning:
+        `Read checkout ${named.checkout} of project ${named.project}${named.branch ? ` (branch ${named.branch})` : ""} through ${how}, ` +
+        `but the session's working directory ${this.callerCwd} is checkout ${here.ref.checkout}` +
+        `${here.checkout.branch ? ` (branch ${here.checkout.branch})` : ""}. ` +
+        `Pass rootPath: "${here.checkout.path}" to read and write the checkout you are working in.`,
+    };
+  }
+
+  private async namedCheckout(rootPath: string | undefined): Promise<McpResultCheckout | null> {
     if (rootPath !== undefined && rootPath !== "") {
       const resolved = (await this.resolver?.resolve(rootPath, { register: false })) ?? null;
       return resolved ? { ...resolved.ref, branch: resolved.checkout.branch } : null;

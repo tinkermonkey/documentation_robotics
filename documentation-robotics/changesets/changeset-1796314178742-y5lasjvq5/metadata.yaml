@@ -1,0 +1,15 @@
+id: changeset-1796314178742-y5lasjvq5
+name: verify-and-reconcile-agree
+description: "Verify and a reconcile agree (#1556, #1557). **In scope:** `application.applicationfunction.manifest-lists` moves to extraction-plan.ts (shared by verify and the reconcile's candidate deletes); test sketches for the new checks. **Done when:** the model shows where manifestLists lives and the tests that pin the behaviour."
+created: 2026-12-03T16:09:38.791Z
+modified: 2026-12-03T16:10:03.923Z
+status: committed
+baseSnapshot: v2:sha256:88a7452ae858100dcfc2f0284951160f040952de3aaf72f1a933a6c8fd67c679
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 4
+  modifications: 1
+  deletions: 0
+lastSequence: 4
