@@ -1761,3 +1761,27 @@ data-model.schemadefinition.suggestion-source:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+data-model.schemadefinition.path-access:
+  id: 5fc5fb9d-b161-4feb-81ec-3bd35c4ffb15
+  path: data-model.schemadefinition.path-access
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: PathAccess
+  description: What a line of code does with the path it names.
+  attributes:
+    title: PathAccess
+    type: string
+    enum:
+      - reads
+      - writes
+      - names
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: PathAccess
+  metadata:
+    created_at: 2026-12-03T19:27:32.861Z
+    updated_at: 2026-12-03T19:27:32.861Z
+    version: 1
