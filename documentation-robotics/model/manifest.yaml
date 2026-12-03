@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T19:48:35.748Z
+updated: 2026-12-03T20:10:27.152Z
 project:
   name: dr-codebase
   description: ""
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 3103
+      testcasesketch: 3106
       testcoveragemodel: 1
       testcoveragetarget: 11
 changeset_history:
@@ -132,6 +132,9 @@ changeset_history:
     action: committed
   - name: test-clusters-and-links
     committed_at: 2026-12-03T19:48:35.746Z
+    action: committed
+  - name: verify-test-sketches-truthfully
+    committed_at: 2026-12-03T20:10:27.148Z
     action: committed
 reconciled:
   changeset: extract-9ff79c8..6318a3e

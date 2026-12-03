@@ -55836,3 +55836,57 @@ testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-ou
     created_at: 2026-12-03T19:47:16.559Z
     updated_at: 2026-12-03T19:47:16.559Z
     version: 1
+testing.testcasesketch.verify-against-code-with-test-sketches-1684-looks-a-sketch-up-by-file-and-title-among-the-cases-a528251e:
+  id: 38e98a82-7493-435a-8d4b-97be6b73a7b2
+  path: testing.testcasesketch.verify-against-code-with-test-sketches-1684-looks-a-sketch-up-by-file-and-title-among-the-cases-a528251e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with test sketches (#1684) > looks a sketch up by file and title among the cases read, never as a symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with test sketches (#1684) > looks a sketch up by file and title among the cases read, never as a symbol
+  metadata:
+    created_at: 2026-12-03T20:06:09.906Z
+    updated_at: 2026-12-03T20:06:09.906Z
+    version: 1
+testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0:
+  id: 8b93aa42-1766-43ea-abfc-4e3891455b96
+  path: testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with test sketches (#1684) > lists every sketch as not checked when the analyzer can't read test titles
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with test sketches (#1684) > lists every sketch as not checked when the analyzer can't read test titles
+  metadata:
+    created_at: 2026-12-03T20:06:09.906Z
+    updated_at: 2026-12-03T20:06:09.906Z
+    version: 1
+testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name:
+  id: 50637ffd-5886-4df2-a913-980ffd35fb26
+  path: testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test title as a symbol (#1684) > is not split on a dot into a name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: a test title as a symbol (#1684) > is not split on a dot into a name
+  metadata:
+    created_at: 2026-12-03T20:06:09.906Z
+    updated_at: 2026-12-03T20:06:09.906Z
+    version: 1
