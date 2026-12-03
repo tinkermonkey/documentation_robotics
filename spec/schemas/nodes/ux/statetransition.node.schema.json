@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "StateTransition",
-  "description": "A directed edge in an ExperienceState machine that moves the experience from its owning source ExperienceState to one destination ExperienceState when a named UI event occurs. It may carry a guard condition that must hold and an ordered list of StateActions run as side effects when it fires. Use TransitionTemplate instead when the element describes reusable motion or animation (fade, slide, duration, easing) applied to a state or page change, not which state the event leads to. Use StateAction instead when the element is the side-effect operation itself (navigate, submit, dispatch, validate) bound to a lifecycle hook, rather than the edge between two states. Use ExperienceState instead when the element is a node the experience can rest in (loading, error, confirmed), with entry and exit actions and component visibility, rather than the move between such nodes. Use ActionPattern instead when the element is a reusable trigger-plus-feedback interaction recipe (e.g. confirm-and-delete) applied to components, not a specific source-to-destination edge in one state machine.",
+  "description": "A directed edge in an ExperienceState machine that moves the experience from its owning source ExperienceState to one destination ExperienceState when a named event occurs: a user's action on the screen, or an input from outside it such as a key, a message from a device or another program, a timer, or the end of background work. It may carry a guard condition that must hold and an ordered list of StateActions run as side effects when it fires. Use TransitionTemplate instead when the element describes reusable motion or animation (fade, slide, duration, easing) applied to a state or page change, not which state the event leads to. Use StateAction instead when the element is the side-effect operation itself (navigate, submit, dispatch, validate) bound to a lifecycle hook, rather than the edge between two states. Use ExperienceState instead when the element is a node the experience can rest in (loading, error, confirmed), with entry and exit actions and component visibility, rather than the move between such nodes. Use ActionPattern instead when the element is a reusable trigger-plus-feedback interaction recipe (e.g. confirm-and-delete) applied to components, not a specific source-to-destination edge in one state machine.",
   "allOf": [
     {
       "$ref": "../../base/spec-node.schema.json"
@@ -35,9 +35,15 @@
             "submit",
             "load",
             "swipe",
-            "voice-command"
+            "voice-command",
+            "keydown",
+            "message",
+            "timer",
+            "complete",
+            "error",
+            "device-change"
           ],
-          "description": "DOM or UX event that initiates this state transition, per HTML 5.3 event model."
+          "description": "The kind of event that initiates this state transition. A UI event per the HTML 5.3 event model: click, hover, focus, blur, change, submit, load, swipe, voice-command. keydown: a key or shortcut pressed (Escape, Space, Cmd-W). message: an input arriving from outside the screen, from a device or another program (a MIDI message, an IPC or OSC message, a push notification). timer: the passage of time (a clock reaching a beat or a deadline, a delay elapsing). complete: background work finishing (a render, a download, an import). error: background work failing. device-change: hardware being connected or removed (a screen plugged in, a controller unplugged). The value classifies the event; put the specific key, message or work in the transition's description."
         },
         "description": {
           "type": "string",
@@ -73,7 +79,7 @@
       "additionalProperties": false
     }
   },
-  "x-dr-standard": "W3C SCXML <transition> element (event, cond, target, executable content) for state-machine semantics; trigger values follow the HTML 5.3 event handler / DOM event model",
+  "x-dr-standard": "W3C SCXML <transition> element (event, cond, target, executable content) for state-machine semantics; the UI trigger values follow the HTML 5.3 event handler / DOM event model; keydown, message, timer, complete, error and device-change extend it to events that do not come from the page",
   "x-dr-evidence": [
     "An XState or similar statechart config entry such as `on: { SUBMIT: { target: 'confirmed', guard: 'isValid', actions: ['track'] } }` inside a state node",
     "A reducer or useReducer case that switches on the current status together with an event or action type and returns a different status value (e.g. `case 'editing': if (action.type === 'SAVE') return 'saving'`)",

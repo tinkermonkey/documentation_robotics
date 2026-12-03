@@ -95,7 +95,7 @@
     "communicationnetwork": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "CommunicationNetwork",
-      "description": "A technology active structure element representing a physical or virtual network infrastructure, such as a LAN, VPC, subnet, overlay, VPN or the public internet, that carries, routes and delivers data among any number of attached nodes and devices. It is identified by an address space or network membership rather than by a specific pair of endpoints. Use Path instead when the element is a logical communication channel between specific named nodes (e.g. service A calls database B over TCP) rather than the shared network infrastructure the traffic travels over. Use Device instead when the element is a physical network appliance such as a router, switch or firewall box (deviceType network-device) rather than the network it forms or joins. Use Node instead when the element is a computational resource that hosts software, such as a VM, container or cluster attached to the network, rather than the network itself. Use TechnologyService instead when the element is a consumable networking capability offered through an interface, such as managed DNS, a load-balancing service or a CDN, rather than the connectivity fabric.",
+      "description": "A technology active structure element representing a physical or virtual network infrastructure, such as a LAN, VPC, subnet, overlay, VPN or the public internet, that carries, routes and delivers data among any number of attached nodes and devices, including a peripheral bus such as USB and the host-local loopback network between processes on one node. It is identified by an address space or network membership rather than by a specific pair of endpoints. Use Path instead when the element is a logical communication channel between specific named nodes (e.g. service A calls database B over TCP) rather than the shared network infrastructure the traffic travels over. Use Device instead when the element is a physical network appliance such as a router, switch or firewall box (deviceType network-device) rather than the network it forms or joins. Use Node instead when the element is a computational resource that hosts software, such as a VM, container or cluster attached to the network, rather than the network itself. Use TechnologyService instead when the element is a consumable networking capability offered through an interface, such as managed DNS, a load-balancing service or a CDN, rather than the connectivity fabric.",
       "allOf": [
         {
           "$ref": "urn:dr:spec:base:spec-node"
@@ -120,8 +120,17 @@
             },
             "networkType": {
               "type": "string",
-              "enum": ["lan", "wan", "vpn", "wireless", "internet", "intranet"],
-              "description": "Topology and scope classification of the network, per ArchiMate 3.2 CommunicationNetwork element."
+              "enum": [
+                "lan",
+                "wan",
+                "vpn",
+                "wireless",
+                "internet",
+                "intranet",
+                "bus",
+                "loopback"
+              ],
+              "description": "Topology and scope classification of the network, per ArchiMate 3.2 CommunicationNetwork element. bus: a point-to-point or shared peripheral link between a host and the devices attached to it (USB, Thunderbolt, serial, CAN), such as a DJ controller plugged in as a MIDI device. loopback: the host-local network that carries traffic between processes on one node (127.0.0.1, a Unix domain socket), such as an app talking to its own helper process."
             },
             "properties": {
               "type": "object",
@@ -988,6 +997,18 @@
       "required": false,
       "description": "The device meets a security policy, such as disk encryption or tamper protection on hardware."
     },
+    "technology.device.serves.application.applicationcollaboration": {
+      "id": "technology.device.serves.application.applicationcollaboration",
+      "source_spec_node_id": "technology.device",
+      "source_layer": "technology",
+      "destination_spec_node_id": "application.applicationcollaboration",
+      "destination_layer": "application",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The device runs the collaboration as a whole directly, such as firmware on an embedded board that holds every component. Use a node instead when there is a hosting environment between them."
+    },
     "technology.device.serves.application.applicationcomponent": {
       "id": "technology.device.serves.application.applicationcomponent",
       "source_spec_node_id": "technology.device",
@@ -1138,6 +1159,18 @@
       "strength": "medium",
       "required": false,
       "description": "The node meets a security policy, such as a hardened base image or network isolation."
+    },
+    "technology.node.serves.application.applicationcollaboration": {
+      "id": "technology.node.serves.application.applicationcollaboration",
+      "source_spec_node_id": "technology.node",
+      "source_layer": "technology",
+      "destination_spec_node_id": "application.applicationcollaboration",
+      "destination_layer": "application",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The node is the hosting environment of the collaboration as a whole, such as a server or container that runs every component the collaboration aggregates. Use technology.node serves application.applicationcomponent instead when the components of the collaboration are hosted on different nodes."
     },
     "technology.node.serves.application.applicationcomponent": {
       "id": "technology.node.serves.application.applicationcomponent",
@@ -1342,6 +1375,18 @@
       "strength": "medium",
       "required": false,
       "description": "The system software meets a requirement, such as a broker that guarantees message ordering."
+    },
+    "technology.systemsoftware.serves.application.applicationcollaboration": {
+      "id": "technology.systemsoftware.serves.application.applicationcollaboration",
+      "source_spec_node_id": "technology.systemsoftware",
+      "source_layer": "technology",
+      "destination_spec_node_id": "application.applicationcollaboration",
+      "destination_layer": "application",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The system software hosts or runs the collaboration as a whole: one platform under every component the collaboration aggregates, such as Electron running a desktop app's main process or its renderer page. Use technology.systemsoftware serves application.applicationcomponent instead when different components of the collaboration run on different platforms and each needs its own link."
     },
     "technology.systemsoftware.serves.application.applicationcomponent": {
       "id": "technology.systemsoftware.serves.application.applicationcomponent",
@@ -1838,6 +1883,18 @@
       "strength": "medium",
       "required": false,
       "description": "The action component calls the platform service directly, such as an upload button using an object-storage service."
+    },
+    "technology.technologyservice.serves.application.applicationcollaboration": {
+      "id": "technology.technologyservice.serves.application.applicationcollaboration",
+      "source_spec_node_id": "technology.technologyservice",
+      "source_layer": "technology",
+      "destination_spec_node_id": "application.applicationcollaboration",
+      "destination_layer": "application",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The technology service offers its capability (hosting, messaging, storage) to the collaboration as a whole. Use technology.technologyservice serves application.applicationcomponent instead when only one component of the collaboration uses the service."
     },
     "technology.technologyservice.serves.application.applicationcomponent": {
       "id": "technology.technologyservice.serves.application.applicationcomponent",

@@ -34,14 +34,14 @@
       "number": 5,
       "name": "Application Layer",
       "nodeTypeCount": 10,
-      "relationshipCount": 97
+      "relationshipCount": 98
     },
     {
       "id": "technology",
       "number": 6,
       "name": "Technology Layer",
       "nodeTypeCount": 13,
-      "relationshipCount": 101
+      "relationshipCount": 105
     },
     {
       "id": "api",
@@ -95,6 +95,6 @@
   ],
   "totals": {
     "nodeTypes": 195,
-    "relationships": 1030
+    "relationships": 1035
   }
 }
