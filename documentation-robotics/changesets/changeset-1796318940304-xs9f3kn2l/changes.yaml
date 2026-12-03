@@ -1,0 +1,367 @@
+- type: add
+  elementId: product.feature.store-candidates
+  layerName: product
+  after:
+    id: 762ec027-91a0-4a23-a0c5-14368a65a729
+    path: product.feature.store-candidates
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Store candidates
+    description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; and the folders of checked-in files that source code names by path as storeCandidates, each with what the folder holds, the code that reads, writes or only names it, what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
+    attributes:
+      priority: medium
+      status: delivered
+    metadata:
+      created_at: 2026-12-03T17:29:19.819Z
+      updated_at: 2026-12-03T17:29:19.819Z
+      version: 1
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationcomponent.store-candidate-reader
+  layerName: application
+  after:
+    id: 5dfd5815-dd7a-43f7-841e-445f055e0147
+    path: application.applicationcomponent.store-candidate-reader
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: Store candidate reader
+    description: Reads a codebase's file list and source text for folders of checked-in files that code names by path (string literals and join calls, from the root or from the naming file's folder), and groups the files a range changed that no card reads by folder. Pure over the files it is given; codebase_extract supplies them and the agent decides.
+    attributes:
+      type: internal
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/cards/store-candidates.ts
+    metadata:
+      created_at: 2026-12-03T17:29:19.819Z
+      updated_at: 2026-12-03T17:29:19.819Z
+      version: 1
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.find-content-folders
+  layerName: application
+  after:
+    id: 7498e2fe-4010-4dcc-895d-2de685281366
+    path: application.applicationfunction.find-content-folders
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: findContentFolders
+    description: Finds the content folders source code names by path, with the referencing code (reads, writes or only names), what each folder holds and a suggested FILE_STORE database; lists source files it could not read.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/cards/store-candidates.ts
+          symbol: findContentFolders
+    metadata:
+      created_at: 2026-12-03T17:29:19.819Z
+      updated_at: 2026-12-03T17:29:19.819Z
+      version: 1
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationfunction.group-content-changes
+  layerName: application
+  after:
+    id: ffb45ed4-e0b5-41fa-9257-4d8c9c5c19be
+    path: application.applicationfunction.group-content-changes
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: groupContentChanges
+    description: Groups the files a range changed that no card reads under the content folder they sit in, or their own folder, with the code that names that folder.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/cards/store-candidates.ts
+          symbol: groupContentChanges
+    metadata:
+      created_at: 2026-12-03T17:29:19.819Z
+      updated_at: 2026-12-03T17:29:19.819Z
+      version: 1
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 3
+- type: add
+  elementId: application.applicationfunction.read-codebase-files
+  layerName: application
+  after:
+    id: 9da32c68-7301-4d08-a50d-33d7f582f4b8
+    path: application.applicationfunction.read-codebase-files
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: readCodebaseFiles
+    description: The codebase's files (git's list of tracked and untracked, not ignored) and a reader for their text, for the store candidate reader.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/codebase-files.ts
+          symbol: readCodebaseFiles
+    metadata:
+      created_at: 2026-12-03T17:29:19.819Z
+      updated_at: 2026-12-03T17:29:19.819Z
+      version: 1
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: product.feature.store-candidates::realizes::product.softwarecapability.model-extraction
+  layerName: product
+  after:
+    source: product.feature.store-candidates
+    target: product.softwarecapability.model-extraction
+    predicate: realizes
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: product.feature.store-candidates::serves::product.persona.developer
+  layerName: product
+  after:
+    source: product.feature.store-candidates
+    target: product.persona.developer
+    predicate: serves
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: product.feature.store-candidates::serves::product.persona.project-maintainer
+  layerName: product
+  after:
+    source: product.feature.store-candidates
+    target: product.persona.project-maintainer
+    predicate: serves
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: product.feature.store-candidates::depends-on::product.feature.extraction-to-a-changeset
+  layerName: product
+  after:
+    source: product.feature.store-candidates
+    target: product.feature.extraction-to-a-changeset
+    predicate: depends-on
+    layer: product
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: product.feature.store-candidates::satisfies::motivation.requirement.extraction-stages-only-what-an-agent-decided
+  layerName: product
+  after:
+    source: product.feature.store-candidates
+    target: motivation.requirement.extraction-stages-only-what-an-agent-decided
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 9
+- type: relationship-add
+  elementId: application.applicationcomponent.store-candidate-reader::assigned-to::application.applicationfunction.find-content-folders
+  layerName: application
+  after:
+    source: application.applicationcomponent.store-candidate-reader
+    target: application.applicationfunction.find-content-folders
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: application.applicationcomponent.store-candidate-reader::assigned-to::application.applicationfunction.group-content-changes
+  layerName: application
+  after:
+    source: application.applicationcomponent.store-candidate-reader
+    target: application.applicationfunction.group-content-changes
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 11
+- type: relationship-add
+  elementId: application.applicationfunction.find-content-folders::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.find-content-folders
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 12
+- type: relationship-add
+  elementId: application.applicationfunction.group-content-changes::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.group-content-changes
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 13
+- type: relationship-add
+  elementId: application.applicationfunction.read-codebase-files::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.read-codebase-files
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 14
+- type: relationship-add
+  elementId: application.applicationservice.create-codebase-extract-handler::realizes::product.feature.store-candidates
+  layerName: application
+  after:
+    source: application.applicationservice.create-codebase-extract-handler
+    target: product.feature.store-candidates
+    predicate: realizes
+    layer: application
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-03T17:29:19.829Z
+  sequenceNumber: 15
+- type: update
+  elementId: data-store.database.dr-user-state
+  layerName: data-store
+  before:
+    id: 2957a703-72cb-455c-b1fc-643ba31b2f86
+    path: data-store.database.dr-user-state
+    spec_node_id: data-store.database
+    type: database
+    layer_id: data-store
+    name: DR user state
+    description: "The user's DR state directory ($XDG_STATE_HOME/dr or ~/.local/state/dr): the central process records and tokens, the starting marker and the legacy viewer records. The farms themselves are in the Farm root database."
+    attributes:
+      engine: filesystem (YAML and JSON files)
+      paradigm: DOCUMENT
+    metadata: &a1
+      created_at: 2026-11-21T17:14:10.890Z
+      updated_at: 2026-11-21T17:14:10.890Z
+      version: 1
+  after:
+    id: 2957a703-72cb-455c-b1fc-643ba31b2f86
+    path: data-store.database.dr-user-state
+    spec_node_id: data-store.database
+    type: database
+    layer_id: data-store
+    name: DR user state
+    description: "The user's DR state directory ($XDG_STATE_HOME/dr or ~/.local/state/dr): the central process records and tokens, the starting marker and the legacy viewer records. The farms themselves are in the Farm root database."
+    attributes:
+      engine: filesystem (YAML and JSON files)
+      paradigm: FILE_STORE
+    metadata: *a1
+  timestamp: 2026-12-03T17:29:26.935Z
+  sequenceNumber: 16
+- type: update
+  elementId: data-store.database.checkout-dr-state
+  layerName: data-store
+  before:
+    id: b5259241-86da-4d20-a70a-01adc184a3c5
+    path: data-store.database.checkout-dr-state
+    spec_node_id: data-store.database
+    type: database
+    layer_id: data-store
+    name: Checkout DR state
+    description: "What each checkout holds for DR: its documentation-robotics/ folder (model, changesets, annotations), committed and branch-borne, and its .dr/ folder (active changeset marker, analyzer index), local to the checkout."
+    attributes:
+      engine: filesystem (YAML and JSON files)
+      paradigm: DOCUMENT
+    metadata: &a2
+      created_at: 2026-11-21T17:14:10.901Z
+      updated_at: 2026-11-21T17:14:10.901Z
+      version: 1
+  after:
+    id: b5259241-86da-4d20-a70a-01adc184a3c5
+    path: data-store.database.checkout-dr-state
+    spec_node_id: data-store.database
+    type: database
+    layer_id: data-store
+    name: Checkout DR state
+    description: "What each checkout holds for DR: its documentation-robotics/ folder (model, changesets, annotations), committed and branch-borne, and its .dr/ folder (active changeset marker, analyzer index), local to the checkout."
+    attributes:
+      engine: filesystem (YAML and JSON files)
+      paradigm: FILE_STORE
+    metadata: *a2
+  timestamp: 2026-12-03T17:29:26.953Z
+  sequenceNumber: 17
+- type: update
+  elementId: data-store.database.farm-root
+  layerName: data-store
+  before:
+    id: 134a5764-754d-46ec-97e8-44baeaa5eebb
+    path: data-store.database.farm-root
+    spec_node_id: data-store.database
+    type: database
+    layer_id: data-store
+    name: Farm root
+    description: "A farm's folder: the user farm at ~/.config/dr/, or a folder farm with its own farm.yaml. It holds the farm manifest and each project's .farm-sync.yaml."
+    attributes:
+      engine: filesystem (YAML and JSON files)
+      paradigm: DOCUMENT
+    metadata: &a3
+      created_at: 2026-11-21T17:43:54.697Z
+      updated_at: 2026-11-21T17:43:54.697Z
+      version: 1
+  after:
+    id: 134a5764-754d-46ec-97e8-44baeaa5eebb
+    path: data-store.database.farm-root
+    spec_node_id: data-store.database
+    type: database
+    layer_id: data-store
+    name: Farm root
+    description: "A farm's folder: the user farm at ~/.config/dr/, or a folder farm with its own farm.yaml. It holds the farm manifest and each project's .farm-sync.yaml."
+    attributes:
+      engine: filesystem (YAML and JSON files)
+      paradigm: FILE_STORE
+    metadata: *a3
+  timestamp: 2026-12-03T17:29:27.005Z
+  sequenceNumber: 18
+- type: update
+  elementId: product.feature.extraction-to-a-changeset
+  layerName: product
+  before:
+    id: e760b2ad-b93a-4e62-8418-e6c23242d26a
+    path: product.feature.extraction-to-a-changeset
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Extraction to a changeset
+    description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key."
+    attributes:
+      priority: high
+      status: delivered
+      documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others. intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
+    source_reference: &a4
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract.ts
+    metadata: &a5
+      created_at: 2026-11-09T22:04:38.299Z
+      updated_at: 2026-11-09T22:04:38.299Z
+      version: 1
+  after:
+    id: e760b2ad-b93a-4e62-8418-e6c23242d26a
+    path: product.feature.extraction-to-a-changeset
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Extraction to a changeset
+    description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key."
+    attributes:
+      priority: high
+      status: delivered
+      documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others, and lists the non-source files the range changed (contentChanges) and the folders code names as files it uses (storeCandidates) for the agent to check, never as drift (see Store candidates). intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
+    source_reference: *a4
+    metadata: *a5
+  timestamp: 2026-12-03T17:29:27.020Z
+  sequenceNumber: 19

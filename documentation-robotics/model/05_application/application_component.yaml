@@ -2086,3 +2086,21 @@ application.applicationcomponent.mcp-session-root:
     created_at: 2026-11-24T21:43:21.601Z
     updated_at: 2026-11-24T21:43:21.601Z
     version: 1
+application.applicationcomponent.store-candidate-reader:
+  id: 5dfd5815-dd7a-43f7-841e-445f055e0147
+  path: application.applicationcomponent.store-candidate-reader
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Store candidate reader
+  description: Reads a codebase's file list and source text for folders of checked-in files that code names by path (string literals and join calls, from the root or from the naming file's folder), and groups the files a range changed that no card reads by folder. Pure over the files it is given; codebase_extract supplies them and the agent decides.
+  attributes:
+    type: internal
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1

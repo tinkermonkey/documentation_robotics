@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.16.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T17:36:06.731Z
+updated: 2026-12-03T17:31:39.418Z
 project:
   name: dr-codebase
   description: ""
@@ -50,11 +50,11 @@ layers:
     path: documentation-robotics/model/05_application/
     enabled: true
     elements:
-      applicationcomponent: 110
+      applicationcomponent: 111
       applicationevent: 2
-      applicationfunction: 1782
+      applicationfunction: 1785
       applicationinterface: 4
-      applicationservice: 122
+      applicationservice: 121
       dataobject: 13
       message: 1
   technology:
@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1034
+      objectschema: 1033
       schemacomposition: 35
       schemadefinition: 77
   data-store:
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 2977
+      testcasesketch: 2969
       testcoveragemodel: 1
       testcoveragetarget: 9
 changeset_history:
@@ -351,6 +351,9 @@ changeset_history:
     action: committed
   - name: compact-answers-stay-compact
     committed_at: 2026-12-03T17:04:03.270Z
+    action: committed
+  - name: content-only-changes-and-store-candidates
+    committed_at: 2026-12-03T17:31:39.414Z
     action: committed
   - name: codebase-query-through-dr
     committed_at: 2026-12-03T17:36:06.729Z
