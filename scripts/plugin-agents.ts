@@ -31,7 +31,7 @@ export const PLUGIN_AGENTS = ["dr-architect", "dr-advisor"] as const;
  * are the tools' own (no server prefix).
  */
 export const PLUGIN_EXTRA_TOOLS: Readonly<Record<string, readonly string[]>> = {
-  "dr-architect": ["codebase_index", "codebase_extract", "codebase_verify"],
+  "dr-architect": ["codebase_index", "codebase_extract", "codebase_verify", "codebase_tests"],
 };
 
 /** Frontmatter keys Claude Code ignores in plugin agents. */
