@@ -30041,3 +30041,54 @@ application.applicationfunction.mcp-session-named-checkout:
     created_at: 2026-12-03T15:47:52.297Z
     updated_at: 2026-12-03T15:47:52.297Z
     version: 1
+application.applicationfunction.mapping-to-bundle:
+  id: 0126fc56-62f7-4d3c-a0a2-d4456999f387
+  path: application.applicationfunction.mapping-to-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Mapping to bundle
+  description: A mapping file as a bundle mappings entry in Context Studio's terms.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: toBundleMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
+    version: 1
+application.applicationfunction.mapping-from-bundle:
+  id: b490eb2e-11a0-4e84-b4af-88b0e30ab5a6
+  path: application.applicationfunction.mapping-from-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Mapping from bundle
+  description: A bundle mappings entry applied onto the existing mapping file, keeping structure, shapes and mapping curation.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: fromBundleMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
+    version: 1
+application.applicationfunction.audit-mapping:
+  id: 325c2c37-bcd2-4281-9ded-0418b7c1d6da
+  path: application.applicationfunction.audit-mapping
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Audit mapping
+  description: Computes the coverage audit of a mapping against the spec's names and the engine's fired counts.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/audit.ts
+        symbol: auditMapping
+  metadata:
+    created_at: 2026-12-03T16:00:09.032Z
+    updated_at: 2026-12-03T16:00:09.032Z
+    version: 1
