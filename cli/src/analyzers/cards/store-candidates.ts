@@ -7,8 +7,12 @@
  * could not see (paths built at run time, calls it does not read) is listed under `check`, never
  * counted as absent.
  *
- * The reader here finds content folders: checked-in non-source files (fixtures, sample projects,
- * data files) that source code names by path (#1196).
+ * Two readers feed the one candidate shape:
+ *  - content folders: checked-in non-source files (fixtures, sample projects, data files) that
+ *    source code names by path (#1196), from {@link findContentFolders};
+ *  - written directories: directories the code writes, with the functions that write and read them
+ *    and the lines that digest values to name an entry (the key), from
+ *    {@link scanWrittenDirectories} (#1205).
  *
  * Pure: it reads the file list and source text it is given. `codebase_extract` supplies them.
  */
@@ -66,8 +70,8 @@ export interface StoreSuggestion {
   layer: "data-store";
   type: "database";
   attributes: { engine: string; paradigm: "FILE_STORE" };
-  /** One `collection` per kind of file; `files` is how many of that kind the folder holds. */
-  collections: Array<{ name: string; collectionType: "COLLECTION"; files: number }>;
+  /** One `collection` per kind of file; `files` is how many of that kind the folder holds (checked-in folders only). */
+  collections: Array<{ name: string; collectionType: "COLLECTION"; files?: number }>;
   note: string;
 }
 
@@ -86,7 +90,7 @@ export interface ContentFolderCandidate {
   check: string[];
 }
 
-export type StoreCandidate = ContentFolderCandidate;
+export type StoreCandidate = ContentFolderCandidate | WrittenDirectoryCandidate;
 
 /** A file the reader treats as content: not source, not infrastructure a card covers, not vendored. */
 function isContent(file: string): boolean {
@@ -337,4 +341,323 @@ export function groupContentChanges(
     }
   }
   return [...groups.values()].sort((a, b) => b.changed + b.deleted - (a.changed + a.deleted) || a.folder.localeCompare(b.folder));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Written directories (#1205)
+// ---------------------------------------------------------------------------------------------
+
+/** A place in code: a call, an assignment, a line that digests values. */
+export interface CodeSite {
+  file: string;
+  line: number;
+  text: string;
+}
+
+/** A line that takes part in how an entry is named, with how near it is to the writer. */
+export interface KeySite extends CodeSite {
+  scope: "same function" | "called function" | "nearby lines";
+}
+
+/** A `database` (FILE_STORE) with the access pattern and retention the evidence suggests. */
+export interface WrittenStoreSuggestion extends StoreSuggestion {
+  /** An `accesspattern` on the writer; the agent states its `keyCondition` from `keyDerivation`. */
+  accessPattern: { patternType: "UPSERT" | "WRITE"; keyConditionFrom: "keyDerivation" };
+  /** A `retentionpolicy` is worth modelling when eviction code exists (its duration is the agent's to read). */
+  retentionPolicy: boolean;
+}
+
+/** A directory the code writes (#1205). */
+export interface WrittenDirectoryCandidate {
+  kind: "written-directory";
+  /** The directory as the code spells it, variables followed within their file: `app.getPath('userData') / 'cache'`. */
+  directory: string;
+  /** An OS directory lookup the expression starts from (`app.getPath('userData')`, `os.homedir()`), if any. */
+  osDirectory?: string;
+  writers: CodeSite[];
+  writersTotal: number;
+  readers: CodeSite[];
+  readersTotal: number;
+  /** Lines that digest values (hashes, file size, mtime) in or near a writer: the key derivation as the code says it. */
+  keyDerivation: KeySite[];
+  /** Lines in a writer's file that delete or expire entries. */
+  eviction: CodeSite[];
+  changedInRange?: { files: number; sample: string[] };
+  suggestion: WrittenStoreSuggestion;
+  check: string[];
+}
+
+const WRITE_VERBS =
+  /\b(?:(writeFile|writeFileSync|createWriteStream|appendFile|appendFileSync|outputFile|writeJson|writeJsonSync|copyFile|copyFileSync|rename|renameSync|mkdir|mkdirSync|mkdirp|makedirs|write_text|write_bytes|WriteFile|MkdirAll)\s*\(|(open)\s*\((?=.*,\s*['"][wxa]b?\+?['"]\s*[,)]))/;
+const READ_VERBS =
+  /\b(readFile|readFileSync|createReadStream|readdir|readdirSync|readJson|readJsonSync|existsSync|exists|stat|statSync|access|accessSync|listdir|iterdir|glob|globSync|read_text|read_bytes|ReadFile|ReadDir|Stat)\s*\(/;
+/** Verbs whose first argument is the directory itself, not a file in it. */
+const DIRECTORY_VERBS = /^(mkdir|mkdirSync|mkdirp|makedirs|MkdirAll|readdir|readdirSync|listdir|iterdir|glob|globSync|ReadDir)$/;
+const OS_DIRECTORY =
+  /getPath\(\s*['"][^'"]+['"]\s*\)|os\.homedir\(\)|os\.tmpdir\(\)|\btmpdir\b|XDG_\w+|user_(?:cache|data|config|state)_dir|UserCacheDir|UserConfigDir|UserHomeDir|Path\.home\(\)|expanduser\([^)]*\)|process\.env\.[A-Z_]+|APPDATA|LOCALAPPDATA|environ(?:\.get)?\(?\[?['"][A-Z_]+['"]/;
+const KEY_LINE =
+  /createHash|crypto\.|hashlib|\bsha(?:1|256|512)\b|\bmd5\b|\.digest\(|MessageDigest|\bstatSync\b|\bfs\.stat\b|\.stat\(|\.size\b|mtime|st_size|cache_?[Kk]ey|\bhash\(|\bfnv\b|\bxxhash\b/;
+const EVICTION_LINE = /\b(unlink|unlinkSync|rmSync|rmdir|rmtree|os\.remove|\.rm\(|maxAge|max_age|ttl|TTL|evict|expire[sd]?|\bLRU\b|prune|purge)\b/;
+const FUNCTION_START = /\bfunction\b|=>\s*\{?\s*$|^\s*(?:async\s+)?def\s+\w+|^\s*func\s+|^\s*(?:public|private|protected|static|async|\s)*[\w<>\[\]]+\s+\w+\s*\([^)]*\)\s*(?:throws [\w, ]+)?\{\s*$|^\s*(?:async\s+)?\w+\s*\([^)]*\)\s*(?::\s*[^{]+)?\{\s*$/;
+const NOT_A_FUNCTION = /^\s*(?:\}\s*)?(?:if|for|while|switch|catch|else|try|with|do)\b/;
+const ASSIGN = /^\s*(?:export\s+)?(?:(?:const|let|var|final|val)\s+)?([A-Za-z_]\w*)\s*(?::[^=]+)?=\s*(.+?)\s*;?\s*$/;
+const PATH_EXPR = /\b(?:join|resolve|Join)\(|getPath\(|homedir\(|tmpdir|\bPath\(|os\.path|user_(?:cache|data|config|state)_dir|UserCacheDir|XDG_|expanduser|__dirname|process\.env/;
+const MAX_SITES = 6;
+
+/** The top-level, comma-separated pieces of an argument list. */
+function splitTopLevel(text: string, separator = ","): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+    } else if (c === '"' || c === "'" || c === "`") quote = c;
+    else if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") depth--;
+    else if (depth === 0 && text.startsWith(separator, i)) {
+      parts.push(text.slice(start, i).trim());
+      start = i + separator.length;
+      i += separator.length - 1;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  return parts.filter(Boolean);
+}
+
+/** The text between the parentheses opened right after `index` (the `(` at index), balanced; undefined when it doesn't close on the line. */
+function balanced(line: string, open: number): string | undefined {
+  let depth = 0;
+  let quote = "";
+  for (let i = open; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+    } else if (c === '"' || c === "'" || c === "`") quote = c;
+    else if (c === "(") depth++;
+    else if (c === ")" && --depth === 0) return line.slice(open + 1, i);
+  }
+  return undefined;
+}
+
+const norm = (t: string): string => t.replace(/\s+/g, " ").replace(/["`]/g, "'").trim();
+const isIdentifier = (t: string): boolean => /^[A-Za-z_][\w.]*$/.test(t);
+const isPlainLiteral = (t: string): boolean => /^(['"])[^'"$]*\1$/.test(t);
+
+/**
+ * The arguments of a path expression, variables of the same file followed: `join(cacheDir, key)`
+ * with `cacheDir = join(app.getPath('userData'), 'cache')` is `[app.getPath('userData'), 'cache', key]`.
+ */
+function pathArgs(expr: string, vars: Map<string, string>, depth = 0): string[] {
+  const e = expr.trim();
+  const call = /^(?:path\.|os\.path\.|filepath\.|Paths\.)?(?:join|resolve|Join|get)\(([\s\S]*)\)$/.exec(e);
+  let args: string[];
+  if (call) args = splitTopLevel(call[1]);
+  else if (/^Path\(([\s\S]*)\)(\s*\/\s*[\s\S]+)?$/.test(e)) args = splitTopLevel(e.replace(/^Path\(([\s\S]*?)\)/, "$1 /"), "/").map((x) => x.replace(/\/\s*$/, "").trim()).filter(Boolean);
+  else args = [e];
+  if (depth >= 3) return args;
+  const out: string[] = [];
+  for (const [i, a] of args.entries()) {
+    const resolved = i === 0 && isIdentifier(a) && vars.has(a) ? pathArgs(vars.get(a)!, vars, depth + 1) : null;
+    if (resolved) out.push(...resolved);
+    else out.push(a);
+  }
+  return out;
+}
+
+/** The directory a call's path argument lives in: the whole path for a directory verb, else without its last piece when that names an entry. */
+function directoryOf(firstArg: string, verb: string, vars: Map<string, string>): string[] {
+  const args = pathArgs(firstArg, vars);
+  if (DIRECTORY_VERBS.test(verb)) return args;
+  const last = args[args.length - 1];
+  // A literal without an extension is a folder; anything else (a variable, a template, a file name) names an entry.
+  const entry = args.length > 1 && !(isPlainLiteral(last) && !/\.[A-Za-z0-9]{1,8}['"]$/.test(last));
+  return entry ? args.slice(0, -1) : args.length > 1 ? args : [];
+}
+
+/** The line range of the function around line `index` (0-based), by indentation; null when none is found. */
+function enclosingFunction(lines: string[], index: number): { start: number; end: number } | null {
+  const indent = (l: string) => l.length - l.trimStart().length;
+  const at = indent(lines[index]);
+  for (let i = index - 1; i >= 0 && index - i < 400; i--) {
+    const l = lines[i];
+    if (!l.trim() || indent(l) >= at) continue;
+    if (FUNCTION_START.test(l) && !NOT_A_FUNCTION.test(l)) {
+      let end = lines.length - 1;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (lines[j].trim() && indent(lines[j]) <= indent(l)) {
+          end = /^\s*[}\])]/.test(lines[j]) ? j : j - 1;
+          break;
+        }
+      }
+      return { start: i, end };
+    }
+    // Keep climbing: a block inside the function.
+  }
+  return null;
+}
+
+/** Digest lines in a range, as sites. */
+function keyLines(file: string, lines: string[], from: number, to: number, scope: KeySite["scope"]): KeySite[] {
+  const out: KeySite[] = [];
+  for (let i = from; i <= to && i < lines.length; i++) {
+    if (KEY_LINE.test(lines[i]) && !/^\s*(\/\/|#|\*)/.test(lines[i])) out.push({ file, line: i + 1, text: lines[i].trim().slice(0, 200), scope });
+  }
+  return out;
+}
+
+interface WriteHit {
+  site: CodeSite;
+  directory: string[];
+  lines: string[];
+  index: number;
+  firstArg: string;
+}
+
+/**
+ * Written directories: directories that source code (not tests) writes, with the code that writes
+ * and reads them, the lines that digest values to name an entry, and eviction code. A write
+ * counts when its path argument, followed through same-file variables, has a directory part; the
+ * writers and readers of one directory are the calls whose directory reads the same. Everything
+ * here is the code's own text, not a verdict: whether a directory is a store, and what its key is,
+ * is for the agent to read. Writes whose directory the reader cannot place come back in `unplaced`,
+ * and paths built at run time are named in each candidate's `check`.
+ */
+export function scanWrittenDirectories(
+  sources: StoreSources,
+  changedFiles?: ReadonlySet<string>,
+  deadline?: number
+): { candidates: WrittenDirectoryCandidate[]; unplaced: CodeSite[]; notReached: number } {
+  const writes = new Map<string, { hits: WriteHit[]; file: Map<string, string[]> }>();
+  const reads: Array<{ site: CodeSite; directory: string }> = [];
+  const unplaced: CodeSite[] = [];
+  const texts = new Map<string, string[]>();
+  let notReached = 0;
+  for (const file of sources.files) {
+    if (!SOURCE_EXT.test(file) || VENDOR_EXCLUDE.test(file) || TEST_PATH.test(file)) continue;
+    if (deadline !== undefined && Date.now() > deadline) {
+      notReached++;
+      continue;
+    }
+    const text = sources.read(file);
+    if (text === undefined || text.length > MAX_SOURCE_BYTES) continue;
+    const lines = text.split("\n");
+    const vars = new Map<string, string>();
+    for (const line of lines) {
+      const m = ASSIGN.exec(line);
+      if (m && PATH_EXPR.test(m[2]) && m[2].length < 300) vars.set(m[1], m[2]);
+    }
+    let any = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.length > 600 || /^\s*(\/\/|#|\*)/.test(line)) continue;
+      for (const [re, kind] of [[WRITE_VERBS, "write"], [READ_VERBS, "read"]] as const) {
+        const m = re.exec(line);
+        if (!m) continue;
+        const verb = m[1] ?? m[2];
+        const open = m.index + m[0].length - 1;
+        const argText = balanced(line, open);
+        const firstArg = argText === undefined ? undefined : splitTopLevel(argText)[0];
+        if (!firstArg) continue;
+        const site = { file, line: i + 1, text: line.trim().slice(0, 200) };
+        const directory = directoryOf(firstArg, verb, vars);
+        if (kind === "read") {
+          if (directory.length) reads.push({ site, directory: norm(directory.join(" / ")) });
+          continue;
+        }
+        // A path with no directory part or no variable the reader can follow: a bare name, an argument.
+        if (!directory.length || (directory.length === 1 && isIdentifier(directory[0]) && !PATH_EXPR.test(directory[0]))) {
+          unplaced.push(site);
+          continue;
+        }
+        const key = norm(directory.join(" / "));
+        const g = writes.get(key) ?? writes.set(key, { hits: [], file: new Map() }).get(key)!;
+        g.hits.push({ site, directory, lines, index: i, firstArg });
+        any = true;
+      }
+    }
+    if (any) texts.set(file, lines);
+  }
+  const candidates: WrittenDirectoryCandidate[] = [];
+  for (const [key, g] of writes) {
+    const writers = g.hits.map((h) => h.site);
+    const readers = reads.filter((r) => r.directory === key).map((r) => r.site);
+    const keyDerivation = new Map<string, KeySite>();
+    const eviction = new Map<string, CodeSite>();
+    for (const h of g.hits) {
+      const lines = h.lines;
+      const fn = enclosingFunction(lines, h.index);
+      const [from, to, scope] = fn ? [fn.start, fn.end, "same function" as const] : [Math.max(0, h.index - 25), h.index + 25, "nearby lines" as const];
+      for (const k of keyLines(h.site.file, lines, from, to, scope)) keyDerivation.set(`${k.file}:${k.line}`, k);
+      // One level into the functions the writer's function calls, to find a key made in a helper.
+      if (fn) {
+        const names = new Set<string>();
+        for (let i = fn.start; i <= fn.end; i++) for (const c of lines[i].matchAll(/\b([A-Za-z_]\w*)\s*\(/g)) names.add(c[1]);
+        for (const name of names) {
+          const def = lines.findIndex((l) => new RegExp(`(?:function\\s+${name}\\b|\\bdef\\s+${name}\\b|(?:const|let|var)\\s+${name}\\s*=|\\bfunc\\s+${name}\\b)`).test(l));
+          if (def < 0 || (def >= fn.start && def <= fn.end)) continue;
+          const callee = enclosingFunctionAt(lines, def);
+          for (const k of keyLines(h.site.file, lines, callee.start, callee.end, "called function")) keyDerivation.set(`${k.file}:${k.line}`, k);
+        }
+      }
+      lines.forEach((l, i) => {
+        if (EVICTION_LINE.test(l) && !/^\s*(\/\/|#|\*)/.test(l)) eviction.set(`${h.site.file}:${i + 1}`, { file: h.site.file, line: i + 1, text: l.trim().slice(0, 200) });
+      });
+    }
+    const os = OS_DIRECTORY.exec(key)?.[0];
+    const touched = [...new Set([...writers, ...readers].map((s) => s.file))];
+    const changed = changedFiles ? touched.filter((f) => changedFiles.has(f)) : [];
+    const keys = [...keyDerivation.values()];
+    const last = g.hits[0].directory[g.hits[0].directory.length - 1];
+    candidates.push({
+      kind: "written-directory",
+      directory: key,
+      ...(os ? { osDirectory: os } : {}),
+      writers: writers.slice(0, MAX_SITES),
+      writersTotal: writers.length,
+      readers: readers.slice(0, MAX_SITES),
+      readersTotal: readers.length,
+      keyDerivation: keys.slice(0, MAX_SITES),
+      eviction: [...eviction.values()].slice(0, MAX_SITES),
+      ...(changed.length ? { changedInRange: { files: changed.length, sample: changed.slice(0, MAX_SAMPLE) } } : {}),
+      suggestion: {
+        layer: "data-store",
+        type: "database",
+        attributes: { engine: "filesystem", paradigm: "FILE_STORE" },
+        collections: [{ name: isPlainLiteral(last) ? last.slice(1, -1) : "files", collectionType: "COLLECTION" }],
+        accessPattern: { patternType: keys.length ? "UPSERT" : "WRITE", keyConditionFrom: "keyDerivation" },
+        retentionPolicy: eviction.size > 0,
+        note:
+          "A suggestion, not a rule: whether this directory is state the app keeps as files (a FILE_STORE database, a collection per folder) or a scratch location is for you to decide from the code. " +
+          "If you model it, put the key in the writer's accesspattern.keyCondition, written from keyDerivation (the lines that digest values: what the entry is named by decides whether it can move to another machine), " +
+          "and add a retentionpolicy only if the eviction lines say how long entries live.",
+      },
+      check: [
+        "Read the writers' code: the key is the lines that digest values near a writer, as text, and this reader does not tell you which values go into it or in what order.",
+        "A path part built at run time (a variable the reader cannot follow, configuration) shows as written in the directory; where it points is not known here.",
+        ...(os ? [`The directory starts from an OS lookup (${os}): the actual location differs per machine.`] : []),
+        ...(!keys.length ? ["No digest or stat line was found near the writers: entries may be named by something the reader does not recognise (a counter, a user-chosen name)."] : []),
+        "Writes through helper functions or wrappers (a cache class's set method) are found only at the call that names the directory.",
+      ],
+    });
+  }
+  candidates.sort((a, b) => b.writersTotal + b.readersTotal - (a.writersTotal + a.readersTotal) || a.directory.localeCompare(b.directory));
+  return { candidates, unplaced, notReached };
+}
+
+/** The function that starts at line `def`, by indentation. */
+function enclosingFunctionAt(lines: string[], def: number): { start: number; end: number } {
+  const indent = (l: string) => l.length - l.trimStart().length;
+  let end = lines.length - 1;
+  for (let j = def + 1; j < lines.length; j++) {
+    if (lines[j].trim() && indent(lines[j]) <= indent(lines[def])) {
+      end = /^\s*[}\])]/.test(lines[j]) ? j : j - 1;
+      break;
+    }
+  }
+  return { start: def, end };
 }

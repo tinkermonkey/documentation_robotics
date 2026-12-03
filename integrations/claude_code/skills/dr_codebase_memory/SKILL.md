@@ -378,6 +378,19 @@ dr analyzer verify --json
 
 ---
 
+## Files the code writes: caches and file stores
+
+`codebase_extract` lists directories the code writes as `storeCandidates` of kind `written-directory`: where
+the directory starts (an OS lookup such as Electron's `app.getPath('userData')` is named), the code that
+writes and reads it, `keyDerivation` (the lines near a writer that digest values: a hash of a path, a size, an
+mtime) and `eviction` lines. They are evidence, never staged: read the writers, then decide. A cache's key is
+the fact most worth recording, because it decides whether the entries can move to another machine: model the
+directory as a FILE_STORE `database` with a `collection` per folder, an `accesspattern` on the writer
+(`UPSERT` or `POINT_READ`) whose `keyCondition` states the key in words (for example
+`sha256(path | size | mtime)`), and a `retentionpolicy` only if the eviction code says how long entries live.
+Do not model the hash function as an element. Paths built at run time and keys the reader could not read
+are in the candidate's `check`: read the code, and say what you could not settle.
+
 ## Federated Extraction (Multi-Repo)
 
 **Purpose:** When this code calls services in other repositories, `codebase_extract` can stage
