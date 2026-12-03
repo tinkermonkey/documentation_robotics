@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **An as-built changeset can be verified from any checkout (#1431):** `codebase_extract` now writes a small summary
+  beside the changeset (`documentation-robotics/changesets/<id>/extraction.json`: the elements it staged, the updates
+  it staged, what it left for the agent to check, `since` and `gitHead`; no cards), committed with it. When a checkout
+  has no extraction record of its own, `changeset_verify` uses the summary and says so in `notes`, instead of counting
+  every as-built element as added by hand.
+- **Extraction's "not an element" and "not a relationship" decisions are shared by every checkout of a repository
+  (#1431):** they live in `<git-common-dir>/dr/extract/decisions.json` instead of each checkout's ignored `.dr/`, so a
+  worktree's decisions outlive it. A checkout's own earlier file is merged into the shared one the first time it is
+  read or written. A folder outside git keeps the file where it was.
 - **`/dr-map` runs the cascade, with the agent as interpreter (#1600):** the command no longer collects analyzer
   pre-briefs and launches a separate extraction agent. It drives `codebase_index` and `codebase_extract` and has the
   calling agent decide every card (suggestions from the rules, the node mapping and Tier 1 accepted in bulk as its own

@@ -30,6 +30,8 @@
  * See docs/CHANGE_MODELING.md (Verify).
  */
 
+import { readDecisionsText } from "./extraction-decisions.js";
+import { readExtractionSummary } from "./extraction-summary.js";
 import { matchPlannedElements, normalizeName, nameKeys, sameType, sourceFiles, idNameSegment, type ElementPairing } from "./changeset-matching.js";
 export { normalizeName };
 import { Changeset, type StagedChange } from "./changeset.js";
@@ -500,7 +502,14 @@ export interface OfferedSymbol {
  * cards of its runs. Only the fields verify reads.
  */
 export interface ExtractionRecord {
-  source: "changeset" | "pending";
+  /**
+   * `changeset`: this checkout's record. `pending`: a run that staged nothing. `summary`: the summary
+   * committed with the changeset (core/extraction-summary.ts), when the run was in another checkout;
+   * it has no cards.
+   */
+  source: "changeset" | "pending" | "summary";
+  /** For a summary: the commit the run read and the `since` it was given, said in a note. */
+  summaryOf?: { gitHead: string; since: string | null };
   /** For a pending record read at another commit: the commit it was read at. */
   readAt?: string;
   /**
@@ -526,6 +535,17 @@ export interface ExtractionRecord {
   suggestedLinks: string[];
   /** The deletions the last run suggested and nobody accepted (ids). */
   suggestedDeletes: string[];
+}
+
+/** The relationships recorded as not in the code (the repository's shared decisions, core/extraction-decisions.ts). */
+async function rejectedRelationshipKeys(rootPath: string): Promise<Set<string>> {
+  try {
+    const { text } = await readDecisionsText(rootPath);
+    const parsed = text === null ? null : (JSON.parse(text) as { notRelationships?: Record<string, unknown> });
+    return new Set(Object.keys(parsed?.notRelationships ?? {}));
+  } catch {
+    return new Set();
+  }
 }
 
 function readList<T>(value: unknown, keep: (entry: any) => boolean): T[] {
@@ -563,10 +583,10 @@ export async function readExtractionRecord(
       source = "pending";
     }
   }
-  if (!raw) return null;
+  if (!raw) return fromCommittedSummary(rootPath, changeset);
   const symbol = (e: any) => typeof e.symbol === "string";
   // A suggestion the agent has since rejected (codebase_extract reject) is decided: no longer left to check.
-  const rejected = new Set(Object.keys(((await readRecordFile(path.join(dir, "decisions.json")))?.notRelationships as Record<string, unknown> | undefined) ?? {}));
+  const rejected = await rejectedRelationshipKeys(rootPath);
   const readAt = source === "pending" && typeof raw.gitHead === "string" && raw.gitHead !== gitHead ? raw.gitHead : undefined;
   return {
     source,
@@ -582,6 +602,29 @@ export async function readExtractionRecord(
           .flatMap((l: unknown) => (typeof l === "string" ? [l] : l && typeof (l as { key?: unknown }).key === "string" ? [(l as { key: string }).key] : []))
           .filter((k: string) => !rejected.has(k))
       : [],
+  };
+}
+
+/**
+ * The record a changeset's committed summary gives when this checkout has no record of its own: the
+ * run was in another checkout (a worktree since removed, a colleague's clone), and the summary
+ * travelled with the changeset. It has the staged elements and what extraction left to check, and
+ * no cards. A suggested link the agent has since rejected is left out, as for a full record.
+ */
+async function fromCommittedSummary(rootPath: string, changeset: { id: string }): Promise<ExtractionRecord | null> {
+  const summary = await readExtractionSummary(rootPath, changeset.id);
+  if (!summary) return null;
+  const rejected = await rejectedRelationshipKeys(rootPath);
+  return {
+    source: "summary",
+    summaryOf: { gitHead: summary.gitHead, since: summary.since },
+    staged: summary.staged,
+    cards: [],
+    earlierCards: [],
+    updated: summary.updated,
+    candidateDeletes: summary.candidateDeletes,
+    suggestedLinks: summary.suggestedLinks.filter((k) => !rejected.has(k)),
+    suggestedDeletes: summary.suggestedDeletes,
   };
 }
 
@@ -2640,6 +2683,13 @@ export async function verifyChangesetInModel(
       ({ extraction, observability } = rule);
       const share = asBuiltShare(built, plan, { record, symbolInFile: (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol), ...(observability ? { observe: (e) => observability!.element(e) } : {}) });
       extraction.asBuilt = share;
+      if (record.summaryOf) {
+        notes.push(
+          `This checkout has no extraction record of the as-built changeset; its committed summary stands in for it (extracted at ` +
+            `${record.summaryOf.gitHead.slice(0, 7)}${record.summaryOf.since ? ` since ${record.summaryOf.since}` : ""}). It lists what extraction ` +
+            "staged and what it left for you to check, but not its cards: run codebase_extract on this changeset again if you need them."
+        );
+      }
       if (record.readAt) {
         notes.push(
           `The extraction record is from a run that staged nothing, at ${record.readAt.slice(0, 7)}; the code has moved ` +

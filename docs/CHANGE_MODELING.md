@@ -688,9 +688,9 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    under `unstaged`, so the decision holds now and not only once the changeset lands. One that also
    names code that wasn't rejected stays staged, listed under `kept` with what else it names. One the
    base model already has stays, listed under `inModel`. A call with only `reject`
-   or `clearRejected` records them and runs nothing else. They are kept per project, by file and symbol
+   or `clearRejected` records them and runs nothing else. They are kept per repository, shared by every checkout of it, by file and symbol
    (a route by its file and normalised path, so a rejected client URL can't hide a served route), in
-   `.dr/analyzers/extract/decisions.json`, until cleared. An element extraction staged that the
+   `decisions.json` in git's common directory (`<git-common-dir>/dr/extract/`, which git doesn't track; a checkout's own earlier `.dr/analyzers/extract/decisions.json` is merged into it the first time), until cleared. An element extraction staged that the
    agent unstages (the changeset keeps a tombstone of it) is recorded on the next run too, and so is
    one its changeset landed without (the first run after the landing records it, from the run's
    `staged` record). It stays recorded while that changeset is staged and after it lands, since

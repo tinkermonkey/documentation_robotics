@@ -815,7 +815,7 @@ describe("codebase_extract output and decide (CLI 0.9.0)", () => {
     const rejected = ok(await handler({ reject: [{ files: "src/app/plan.ts", except: ["applyPlan"], reason: "the planner's helpers" }], verbose: true, rootPath }));
     expect(rejected.reject.results[0]).toMatchObject({ status: "recorded", recorded: 3, modelled: 1, excepted: 1 });
     expect(rejected.reject.leftOut).toContain("1 card(s) in the files named were left out");
-    expect(rejected.reject.local).toContain("git ignores");
+    expect(rejected.reject.local).toContain("every checkout");
     const keys = Object.keys(JSON.parse(await readFile(decisionsFile(), "utf-8")).notElements).sort();
     expect(keys).toEqual(["src/app/plan.ts#PlanOptions", "src/app/plan.ts#pluralize", "src/app/plan.ts#tally"]);
     // except goes with files, and a kept files item can't carry it.
