@@ -1,0 +1,74 @@
+- type: add
+  elementId: application.applicationfunction.scan-written-directories
+  layerName: application
+  after:
+    id: a753b28f-78c5-4dd5-af19-c1e7d6a9ad2d
+    path: application.applicationfunction.scan-written-directories
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: scanWrittenDirectories
+    description: Finds directories source code (not tests) writes, with the writers, the readers of the same directory, the lines that digest values near a writer (the key derivation) and eviction lines, and a suggested FILE_STORE database, collection and access pattern. Lists writes whose directory it cannot place.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/cards/store-candidates.ts
+          symbol: scanWrittenDirectories
+    metadata:
+      created_at: 2026-12-03T17:39:34.429Z
+      updated_at: 2026-12-03T17:39:34.429Z
+      version: 1
+  timestamp: 2026-12-03T17:39:34.468Z
+  sequenceNumber: 0
+- type: relationship-add
+  elementId: application.applicationcomponent.store-candidate-reader::assigned-to::application.applicationfunction.scan-written-directories
+  layerName: application
+  after:
+    source: application.applicationcomponent.store-candidate-reader
+    target: application.applicationfunction.scan-written-directories
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:39:34.468Z
+  sequenceNumber: 1
+- type: relationship-add
+  elementId: application.applicationfunction.scan-written-directories::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.scan-written-directories
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-03T17:39:34.468Z
+  sequenceNumber: 2
+- type: update
+  elementId: product.feature.store-candidates
+  layerName: product
+  before:
+    id: 762ec027-91a0-4a23-a0c5-14368a65a729
+    path: product.feature.store-candidates
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Store candidates
+    description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; and the folders of checked-in files that source code names by path as storeCandidates, each with what the folder holds, the code that reads, writes or only names it, what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
+    attributes: &a1
+      priority: medium
+      status: delivered
+    metadata: &a2
+      created_at: 2026-12-03T17:29:19.819Z
+      updated_at: 2026-12-03T17:29:19.819Z
+      version: 1
+  after:
+    id: 762ec027-91a0-4a23-a0c5-14368a65a729
+    path: product.feature.store-candidates
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Store candidates
+    description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; the folders of checked-in files that source code names by path as storeCandidates; and the directories the code writes (caches, settings folders) as storeCandidates too, with the writers, the readers, the lines near a writer that digest values to name an entry (keyDerivation, which says whether a cache can move to another machine) and eviction lines. Each has what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file or folder; a written directory also suggests an access pattern whose keyCondition the agent states, and a retention policy where eviction code exists. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
+    attributes: *a1
+    metadata: *a2
+  timestamp: 2026-12-03T17:39:40.889Z
+  sequenceNumber: 3

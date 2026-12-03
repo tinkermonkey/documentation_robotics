@@ -33,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rules, Tier 1 answering in one run only). Probabilities inside a band are not drift. It is a lead for the agent to read, never
   staged or accepted; with fewer than two snapshots it says `not_checked` and why, not "no drift". Tier 1's answer cache,
   keyed by rendered state, already made a rerun ask only about changed cards.
+- **File-based caches and their keys are captured in extraction (#1205):** `storeCandidates` also lists directories the
+  code writes: where the directory starts (an OS lookup such as Electron's `userData` is named), the code that writes and
+  reads it, the lines near a writer that digest values (`keyDerivation`: a hash of a path, size and mtime) and eviction
+  lines, with a suggested FILE_STORE `database`, a `collection` per folder and an `accesspattern` whose `keyCondition` the
+  agent states from the key lines. Paths built at run time and writes the reader cannot place are listed to check. Evidence
+  only, nothing staged; `dr_09_dataset_layer` and `dr_codebase_memory` say how to model a cache and its key.
 - **A content-only change shows up in extraction (#1196):** files a `since` range changed that no card reads (fixtures,
   sample projects, data files) come back from `codebase_extract` as `contentChanges`, grouped by folder, with the code and
   tests that name each folder. Folders of checked-in files that code names by path come back as `storeCandidates`: what

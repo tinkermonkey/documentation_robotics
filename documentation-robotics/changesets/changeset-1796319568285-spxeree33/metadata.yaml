@@ -1,0 +1,23 @@
+id: changeset-1796319568285-spxeree33
+name: file-store-cache-candidates
+description: |-
+  Capture on-disk caches and how they are keyed as evidence for the agent to model (#1205): extraction lists directories the code writes as store candidates, with writers, readers, the lines that digest values to name an entry (the key) and eviction lines. Evidence only, nothing staged; no spec change.
+
+  **In scope**
+
+  - `application.applicationfunction.scan-written-directories` in the store candidate reader
+  - `product.feature.store-candidates` says it also covers written directories and their keys
+
+  **Done when** extraction over a fixture app with a hashed-key cache puts the folder, its writer and the key text on a candidate.
+created: 2026-12-03T17:39:28.328Z
+modified: 2026-12-03T17:40:40.835Z
+status: committed
+baseSnapshot: v2:sha256:3ed5180d88dfc46b14f6689ae82f7f4ae771a90c524dfb04a162ae4afe16be31
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 3
+  modifications: 1
+  deletions: 0
+lastSequence: 3
