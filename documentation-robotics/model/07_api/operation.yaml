@@ -684,3 +684,25 @@ api.operation.get-api-projects-project-checkouts-checkout-changesets-changeset-i
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+api.operation.get-model-through-a-mapping:
+  id: d1ec6dbd-435a-4be3-b711-28f6e0a82dbc
+  path: api.operation.get-model-through-a-mapping
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: Get model through a mapping
+  description: "The model, with the active changeset projected, read through a spec mapping (C4 is c4): mapped elements and relationships, what each was made from and what no rule placed."
+  attributes:
+    operationId: getMappedModel
+    summary: Get the model read through a spec mapping
+    tags: Model
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/mappings/{id}
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1

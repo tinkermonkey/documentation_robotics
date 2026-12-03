@@ -2184,3 +2184,22 @@ application.applicationservice.spec-mapping-build:
     created_at: 2026-12-03T15:15:44.607Z
     updated_at: 2026-12-03T15:15:44.607Z
     version: 1
+application.applicationservice.spec-mapping-engine:
+  id: 5b7e821f-ee3b-4e7d-8cad-78ce599959da
+  path: application.applicationservice.spec-mapping-engine
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Spec mapping engine
+  description: "Reads a typed graph through a spec mapping and returns the mapped graph: deterministic to the byte, with what each element was made from, how often each rule fired and what no rule placed. Rules are suggestions; what they leave open is listed for an agent to decide."
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/engine.ts
+        symbol: applyMapping
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1

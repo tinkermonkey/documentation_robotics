@@ -29940,3 +29940,71 @@ application.applicationfunction.check-mapping-conformance:
     created_at: 2026-12-03T15:15:22.808Z
     updated_at: 2026-12-03T15:15:22.808Z
     version: 1
+application.applicationfunction.graph-from-dr-model:
+  id: 6630a629-f29b-4f03-a54d-e515735e89bc
+  path: application.applicationfunction.graph-from-dr-model
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Graph from DR model
+  description: Builds the engine's neutral graph from a DR model, with the active changeset projected; elements are keyed by dotted id.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/sources.ts
+        symbol: graphFromDrModel
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+application.applicationfunction.graph-from-bundle:
+  id: f9e3e346-10d9-4be7-8555-73d30af99f04
+  path: application.applicationfunction.graph-from-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Graph from bundle
+  description: Builds the engine's neutral graph from a Context Studio bundle's individuals and relationships; lists what it could not read.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/sources.ts
+        symbol: graphFromBundle
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+application.applicationfunction.to-dr-operations:
+  id: 32cc5af7-ddf2-429c-ad8c-98d6c73270f9
+  path: application.applicationfunction.to-dr-operations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: To DR operations
+  description: Turns a mapped graph whose target is the DR spec into model_add and relationship_add shaped operations, listing what could not be placed. Nothing is staged by it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/targets.ts
+        symbol: toDrOperations
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+application.applicationfunction.load-mapping:
+  id: d060911e-49fe-4ad6-97ac-f1e3ff202559
+  path: application.applicationfunction.load-mapping
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Load mapping
+  description: Loads a compiled spec mapping from the bundled mappings directory by id.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/load.ts
+        symbol: loadMapping
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1

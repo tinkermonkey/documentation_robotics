@@ -1,0 +1,20 @@
+id: changeset-1796312813103-j441fic6e
+name: spec-mapping-engine
+description: |-
+  The CLI applies a spec mapping to a typed graph (#1399): `applyMapping`, the DR/bundle sources, the DR-operations target, the mapping loader and the viewer API route that serves the C4 reading.
+
+  **In scope:** `application.applicationservice.spec-mapping-engine`, its functions, `api.operation.get-model-through-a-mapping`, and links to `product.feature.spec-mappings`.
+
+  **Done when:** every element is tied to `cli/src/mapping/` or `cli/src/server/server.ts` and wired to the feature.
+created: 2026-12-03T15:46:53.149Z
+modified: 2026-12-03T15:47:36.948Z
+status: committed
+baseSnapshot: v2:sha256:7ce6e51be42b32d7711ff8a1648d9824a40dad49144a160a507c047ec6ae3bae
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 14
+  modifications: 0
+  deletions: 0
+lastSequence: 13
