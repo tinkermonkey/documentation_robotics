@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`codebase_extract` answers a call that decides or accepts with counts (#1650):** `decide`, `acceptLinks`, `acceptDeletes` and `acceptTier1` without `view` no longer return the whole report. The answer has what was staged and what each item did, what needs attention, and the totals of the cards left, the suggested links and updates, candidate deletes and the other long lists, with the call that reads each; the reading guide of a first run is not repeated. The new `detail` option (`"compact"` or `"full"`) overrides it: `"full"` is today's report, and a run that decides nothing, or a call with `view`, still answers in full.
+- **`codebase_extract`'s `next` holds the one next call and a pointer (#1671):** the steps that only say where things stand are left out, and `detail: "full"` lists them all. A `list` page holds as many items as fit about 28 KB (and at most `limit`), saying so when it holds fewer, so `list: "suggestedLinks"` no longer returns 75 KB.
+- **`changeset_brief`'s `unwired` section is grouped by type (#1671):** each expected connection is listed once under its type (`byType`, with how many existing and added elements carry it and how many of the changed elements lack it) and the elements follow as a row each, so the same entries are no longer repeated per element. `unwired: "full"` still gives every element's own entries.
+- **`model_show` with several ids** already answers a compact card each, and `detail: "full"` gives each element whole (shipped in 0.10.0; #1680 closed as done).
+
 ### Fixed
 
 - **`codebase_verify` pairs a route with its operation, not with a responses element on the same handler, and reads an empty-path route (#1644):** the API check's file-and-symbol index holds operations only, so an `api.responses` element sourced to a handler no longer takes the operation's place and turns it into false drift. A route registered with an empty path (`@router.get("")` under a prefix) is read as a route at the root, paired by its handler.

@@ -165,8 +165,10 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
      not this change's gap. The default brief only counts per layer, and `sections` returns only the
      sections it names, so list the expected links with
      `sections: ["unwired"], unwiredLayers: [<the layers the change reaches>]`, narrowed further with
-     `layers` or `ids` if you like; it pages with a true total. Where `existingCount` is above 0,
-     link an existing element; otherwise decide whether the change needs a new one.
+     `layers` or `ids` if you like; it pages with a true total. The answer is grouped by type (`byType`):
+     each expected link once, with how many existing elements and added ones carry it and how many of the
+     elements lack it, and the elements as rows beside it. Where an entry has existing elements, link an
+     existing one; otherwise decide whether the change needs a new one.
    - Walk `changeset_impact` with `from` set to what you just added, not the whole changeset.
    - Read the plan with `changeset_show`: one line per change by default, narrowed with `layers`,
      `types` or `operations` and paged with `limit` and `offset`; not `detail: "full"`, which

@@ -940,7 +940,7 @@ Each section comes in a compact form:
   (default 8) per direction, predicate and other layer; every other connection is counted in
   `connectionCounts` (`"tests ← testing": 40`, `"realizes ← application (base)": 5`), so lines and
   counts together are all of them. `otherLayers: [...]` lists only the connections into those layers.
-- `unwired`: each element's expected unwired connections (optional catalog triples counted per element, listed only with `unwired: "full"`), the elements the change reshapes first and the `preexisting` ones after.
+- `unwired`: the expected unwired connections grouped by element type (`byType`: each connection once, with how many existing and added elements carry it and how many of the changed elements lack it), and the elements as a row each beside it (their counts per layer), the elements the change reshapes first and the `preexisting` ones after. Optional catalog triples are counted per element and listed only with `unwired: "full"`, which also gives every element's own entries.
 - `codeTouched`: each file with its changed ids and a count of the neighbors in it.
 - `drift`: the drift, its base-change lists paged with the answer's other lists (`drift.elementsAdded`
   and so on in `page.totals`); `driftLimit` and `driftOffset` page them apart instead.
