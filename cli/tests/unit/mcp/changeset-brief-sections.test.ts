@@ -652,10 +652,15 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
         sourceProvenance: "manual",
       })) as any
     );
-    // All 30 fit: each element's own entries, whole, with existingCount as the planning skill reads it.
+    // All 30 fit: grouped by type, each connection once with how many existing and added elements it has and how many of the elements lack it (#1671);
+    // the elements are rows beside it, not repeating the connections.
     const { json } = await brief({ sections: ["unwired", "codeTouched"], unwiredLayers: ["product"] });
     expect(json.unwired.elements).toHaveLength(30);
-    expect(json.unwired.elements[0].byLayer[0].entries[0]).toMatchObject({ direction: "out", predicate: "realizes", existingCount: 1 });
+    expect(json.unwired.byType[0]).toMatchObject({ type: "application.applicationservice", elements: 30 });
+    expect(json.unwired.byType[0].byLayer[0].entries).toContain("out realizes product.feature (1 existing, 0 added): 30 elements");
+    expect(json.unwired.elements[0].byLayer[0]).toMatchObject({ layer: "product", count: 1 });
+    expect(json.unwired.elements[0].byLayer[0].entries).toBeUndefined();
+    expect(JSON.stringify(json.unwired.elements[0])).not.toContain("realizes");
     expect(json.page).toEqual({ offset: 0, totals: { unwired: 30, codeTouched: 30 }, returned: { unwired: 30, codeTouched: 30 } });
     expect(json.codeTouched[0]).toEqual({ file: "src/workers/worker-0.ts", changed: ["application.applicationservice.worker-0"] });
 
@@ -663,7 +668,7 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     const paged = (await brief({ sections: ["unwired", "codeTouched"], unwiredLayers: ["product"], limit: 10 })).json;
     expect(paged.unwired.elements).toHaveLength(10);
     expect(paged.page).toMatchObject({ totals: { unwired: 30, codeTouched: 30 }, returned: { unwired: 10, codeTouched: 10 }, nextOffset: 10 });
-    const services = paged.page.summaries.unwired.byType.find((t: any) => t.type === "application.applicationservice");
+    const services = paged.unwired.byType.find((t: any) => t.type === "application.applicationservice");
     expect(services.elements).toBe(30);
     expect(services.byLayer[0].entries).toContain("out realizes product.feature (1 existing, 0 added): 30 elements");
     expect(paged.page.summaries.codeTouched).toEqual({ changedElements: 30, neighborOnlyFiles: 0 });

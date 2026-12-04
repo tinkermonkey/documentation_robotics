@@ -531,6 +531,15 @@ const inputSchema = {
     .min(1)
     .optional()
     .describe(`${BATCH_FILE_DESCRIPTION} For codebase_extract the object is {"reject": [...], "decide": [...]}, either or both.`),
+  detail: z
+    .enum(["compact", "full"])
+    .optional()
+    .describe(
+      'How much a run answers. "compact" (the default for a call that decides or accepts: decide, acceptLinks, acceptDeletes, acceptTier1; without view) gives counts and what needs ' +
+        'attention: what was staged, what the call applied, and each list\'s total, not the cards left, the suggested links or the other lists. "full" is the whole report ' +
+        "(the default for a run that decides nothing, and for a call with view). Read what compact leaves out with view, page or list. " +
+        "Every answer's next holds the one next call and a pointer to the rest; \"full\" lists every step."
+    ),
   verbose: verboseSchema,
   intent: z
     .string()
@@ -829,6 +838,22 @@ function page<T>(items: T[], pageNumber: number, pageSize: number) {
   };
 }
 
+/**
+ * How many items of a list from `offset` fit one answer: at most `limit`, and as many as stay under the response
+ * budget, never fewer than one. A list of heavy items (suggested links, each with its call sites) is paged to fit.
+ */
+export function itemsWithinBudget(items: readonly unknown[], offset: number, limit: number): number {
+  const start = Math.min(offset, items.length);
+  let bytes = 0;
+  let held = 0;
+  for (const item of items.slice(start, start + limit)) {
+    bytes += Buffer.byteLength(compactJson(item), "utf-8") + 1;
+    if (held > 0 && bytes > RESPONSE_BUDGET_BYTES) break;
+    held++;
+  }
+  return held;
+}
+
 /** How to read a named list of the last run from an offset: the `more` of a shortened list. */
 function listCall(name: RunListName, nextOffset: number): string {
   return `Call codebase_extract with list: "${name}" and offset: ${nextOffset} for the rest (nothing is extracted or staged).`;
@@ -934,6 +959,8 @@ const PAGE_NOTES: Record<Exclude<CardDetail, "full">, string> = {
 
 /** How a response was fitted under the budget. */
 interface PageFit {
+  /** The answer is the compact one (detail: "compact"): every list shows its total only. */
+  compact?: true;
   /** The cards' detail, when less than full, with a note saying what was left out. */
   detail?: Exclude<CardDetail, "full">;
   note?: string;
@@ -1009,8 +1036,53 @@ function fitCards(
   return smallest();
 }
 
+/** Steps that say where things stand, not what to call next: the changeset is active; the range's changed cards come first. */
+const STATUS_STEP = /^(The as-built changeset '|\d+ card\(s\) have changedInRange)/;
+
+/**
+ * next[] as an answer holds it (#1671): the one next call, and a pointer to the rest. The steps are in order of
+ * what to do first; the ones that only say where things stand are left out with the rest. `detail: "full"` lists them all.
+ */
+function shortNext(steps: string[], all: boolean): string[] {
+  if (all || steps.length <= 1) return steps;
+  const calls = steps.filter((s) => !STATUS_STEP.test(s));
+  const first = calls[0] ?? steps[0];
+  const left = steps.length - 1;
+  return [first, `${left} more step(s) follow this one (what to check, and how the changeset stands): call codebase_extract again with the same arguments and detail: "full" to list them.`];
+}
+
+/** What a compact answer says it left out (#1650). */
+const COMPACT_NOTE =
+  'detail: "compact": counts and what needs attention. The cards left, the suggested links and updates, candidate deletes and the other lists show their totals only. ' +
+  'Read the cards with view: {} (and page), a list with list: "<name>", or repeat the call with detail: "full" for the whole report.';
+
+/**
+ * The compact answer of a run (#1650): the run's report with the cards left reduced to their count and the call that
+ * lists them. Its bulk lists were rendered with a limit of 0, so each shows its true total and the call that reads it.
+ */
+function compactRun(answer: Record<string, unknown>, total: number, pages: number): Record<string, unknown> {
+  const undecided = answer.undecided as Record<string, unknown> | undefined;
+  if (!undecided) return answer;
+  const { items: _i, byFolder: _d, byFile: _f, candidateLists: _c, requiredAttributes: _r, groups: _g, ...counts } = undecided;
+  // The reading guide of a first run is not repeated on a call that is already deciding.
+  const { rule: _rule, start: _start, ...interpret } = (answer.interpret ?? {}) as Record<string, unknown>;
+  return {
+    ...answer,
+    ...(answer.interpret ? { interpret } : {}),
+    undecided: {
+      ...counts,
+      total: typeof counts.total === "number" ? counts.total : total,
+      pages,
+      cards: total
+        ? `${total} card(s) are left undecided and are not listed in a compact answer: call codebase_extract with view: {} (and page) to read them, or detail: "full" for the whole report.`
+        : "No card is left undecided.",
+    },
+  };
+}
+
 /** The response's notes on what fitting it left out, at its top level. */
 function fitNotes(fit: PageFit): Record<string, unknown> {
+  if (fit.compact) return { detailNote: COMPACT_NOTE };
   return {
     ...(fit.listLimit !== undefined
       ? {
@@ -3752,7 +3824,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...(args.rule ? { rule: args.rule } : {}),
                 ...filtered,
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
-                ...pageOf(items, limit, offset, (next) => `Call codebase_extract with list: "${args.list}"${extra}, limit: ${limit} and offset: ${next} for the next ones.`),
+                ...(() => {
+                  // A page holds at most the limit and stays under the response budget (#1671): a list of heavy items (links with their call sites) comes in pages that fit one result.
+                  const held = itemsWithinBudget(items, offset, limit);
+                  const call = (next: number) =>
+                    `Call codebase_extract with list: "${args.list}"${extra}${args.limit === undefined ? "" : `, limit: ${limit}`} and offset: ${next} for the next ones.`;
+                  return {
+                    ...pageOf(items, held, offset, call),
+                    ...(held < Math.min(limit, items.length - Math.min(offset, items.length))
+                      ? { fewerThanLimit: `This page holds ${held} item(s), fewer than the limit (${limit}), to stay under about ${RESPONSE_BUDGET_BYTES / 1024} KB; the total is the true count.` }
+                      : {}),
+                  };
+                })(),
               }),
               { compact: true }
             );
@@ -5316,8 +5399,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           plan.suggestedUpdates.length
         );
         const suggestedElements = interpret.suggestions as { elements: number; notElements: number; narrowed: number; updates?: number };
-        return jsonResult(
-          fitCards(grouped ? [] : cards.items, cards, (items, fit) => ({
+        // A call that decides or accepts answers with counts and what needs attention (#1650): the agent asked for no cards.
+        const actingCall = decideItems.length > 0 || acceptsInRun || acceptTier1;
+        const compactAnswer = args.detail === "compact" || (args.detail === undefined && actingCall && !viewAfterRun);
+        const renderAnswer = (items: Array<Partial<UndecidedCard>>, fit: PageFit) => {
+        // A compact answer shows the totals of the lists that are suggestions and bulk, and keeps the ones that need attention.
+        const bulk = fit.compact ? 0 : fit.listLimit;
+        return {
             changeset: changesetRef ? { ...changesetRef, created, active, ...(changeset?.purpose ? { purpose: changeset.purpose } : {}) } : null,
             previousActive,
             ...(message ? { message } : {}),
@@ -5365,7 +5453,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(contentChanges.length
               ? {
                   contentChanges: {
-                    ...capped(contentChanges, fit.listLimit, "contentChanges"),
+                    ...capped(contentChanges, bulk, "contentChanges"),
                     note: CONTENT_CHANGES_NOTE,
                   },
                 }
@@ -5373,7 +5461,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(storeCandidates.length || storeReadError
               ? {
                   storeCandidates: {
-                    ...capped(storeCandidates, fit.listLimit, "storeCandidates"),
+                    ...capped(storeCandidates, bulk, "storeCandidates"),
                     ...(unplacedWrites.length ? { unplacedWrites: { total: unplacedWrites.length, items: unplacedWrites.slice(0, 10), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
                     ...(storeUnreadable ? { sourceFilesNotRead: storeUnreadable } : {}),
                     ...(storeNotReached ? { sourceFilesNotReached: `${storeNotReached} source file(s) were not read: the run's time budget ran out first, so this list may be missing folders. Call codebase_extract again.` } : {}),
@@ -5389,7 +5477,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                         total: impactedList.length,
                         unchanged: `The same ${impactedList.length} element(s) as the last run of '${changesetRef?.name ?? name}': list: "impacted" lists them.`,
                       }
-                    : { ...capped(impactedList, fit.listLimit, "impacted"), note: IMPACT_NOTE },
+                    : { ...capped(impactedList, bulk, "impacted"), note: IMPACT_NOTE },
                 }
               : {}),
             cards: {
@@ -5402,10 +5490,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               updates: stagedUpdates.length,
               relationships: relationships.length,
               byLayer: byLayer(adds, stagedUpdates, relationships),
-              ...(stagedUpdates.length ? { updated: capped(updatedList, fit.listLimit, "updated") } : {}),
+              ...(stagedUpdates.length ? { updated: capped(updatedList, bulk, "updated") } : {}),
               ...(stagedDeletes.length
                 ? {
-                    deleted: capped(stagedDeletes, fit.listLimit, "deleted"),
+                    deleted: capped(stagedDeletes, bulk, "deleted"),
                     deletedNote:
                       "Suggested deletes you accepted (acceptDeletes), staged as deletes with origin agent, suggestedBy candidate-delete:<evidence>, " +
                       "together with the relationships that name them. changeset_unstage takes one back if the code is not really gone.",
@@ -5450,7 +5538,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     ...(suggestedUpdatesList.length
                       ? {
                           updates: {
-                            ...capped(suggestedUpdatesList, fit.listLimit, "suggestedUpdates"),
+                            ...capped(suggestedUpdatesList, bulk, "suggestedUpdates"),
                             note:
                               "Not staged: the code says these elements the model already has differ (source references, facts, description). Read the code and the evidence, then accept them as your decision " +
                               'with decide: [{where: {files, symbol or label...}, as: "suggestion", reason}] (a where item covers the symbols the element names too; suggestedBy needs a type suggestion, which these may not have), or leave them.',
@@ -5463,7 +5551,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                           links: {
                             byEdge: tally(suggestedLinks, linkEdge),
                             byPredicate: tally(suggestedLinks, (r) => r.predicate),
-                            ...capped(suggestedLinks.map(suggestedLinkItem), fit.listLimit, "suggestedLinks"),
+                            ...capped(suggestedLinks.map(suggestedLinkItem), bulk, "suggestedLinks"),
                             note:
                               "Relationships the edge mapping suggests from CBM edges (a call, a usage, a test file's name): none is staged, because a call is not a rule for how the code is modelled. " +
                               "Each carries its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved). You decide: read a sample against the code, " +
@@ -5553,7 +5641,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 }
               : {}),
             candidateDeletes: {
-              ...capped(plan.candidateDeletes, fit.listLimit, "candidateDeletes"),
+              ...capped(plan.candidateDeletes, bulk, "candidateDeletes"),
               note:
                 "Suggested deletions, none staged on their own: the index no longer finds the element's code (file-deleted, symbol-missing) or its reference never matched (reference-never-matched), " +
                 "or the file was renamed (file-renamed; replacedBy names the element at the new path). A route the code no longer has may name replacedByRoute (a route that is it with segments added: a suggestion from the path, never a rule) or replacementCandidates (several equally close); move the element's relationships onto its replacement before deleting it. Each has its evidence. Read the code, then acceptDeletes (by evidence, files or ids) for the ones that are really gone, " +
@@ -5614,7 +5702,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     ...(planned.sharedTestHelpers.length ? { sharedHelpers: { total: planned.sharedTestHelpers.length, listed: planned.sharedTestHelpers.slice(0, 20) } } : {}),
                     unwired: {
                       cases: planned.unwiredTests.reduce((n, f) => n + f.cases, 0),
-                      files: capped(planned.unwiredTests, Math.min(fit.listLimit ?? 20, 20), "unwiredTests"),
+                      files: capped(planned.unwiredTests, Math.min(bulk ?? 20, 20), "unwiredTests"),
                     },
                     note:
                       "Test cases with an element that test nothing: no call from the test reaches an element, and no source file is named as the test file is. " +
@@ -5651,10 +5739,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? { unstagedByRule: { relationships: ruledOutUnstaged, note: `Staged by an earlier run and ruled out by this call's decide: unstaged from '${changeset!.name}'.` } }
               : {}),
             ...documentationResult(plan, describe, extraction.docsError, fit.listLimit),
-            ...(extraction.clusters ? { clusters: clustersSection(extraction.clusters, fit.listLimit) } : {}),
+            ...(extraction.clusters ? { clusters: clustersSection(extraction.clusters, bulk) } : {}),
             ...(tier1Block ? { tier1: tier1Block } : {}),
             durationMs: Date.now() - startedAt,
-            next: [
+            next: shortNext([
               ...(!hasWork
                 ? verifyMode
                   ? changesetRef
@@ -5692,8 +5780,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 notShown: tier1Run?.notShown ?? 0,
                 uncached: tier1Run?.uncached ?? 0,
               }),
-            ],
-          }), viewArg),
+            ], args.detail === "full"),
+          };
+        };
+        return jsonResult(
+          compactAnswer
+            ? compactRun(renderAnswer([], { compact: true }), cards.total, cards.pages)
+            : fitCards(grouped ? [] : cards.items, cards, renderAnswer, viewArg),
           { compact: true }
         );
       } finally {

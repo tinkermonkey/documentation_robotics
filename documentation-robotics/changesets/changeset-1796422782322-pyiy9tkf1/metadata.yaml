@@ -1,0 +1,19 @@
+id: changeset-1796422782322-pyiy9tkf1
+name: extract-becdac7..4e67ea4
+description: As-built record of the compact-answers build (read from the code)
+created: 2026-12-04T22:19:42.366Z
+modified: 2026-12-04T22:20:39.097Z
+status: recorded
+baseSnapshot: v2:sha256:90710884309e3758fcd871ef879eda8de63b663eaf6a8096360a48d1b010da55
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796422463374-gqkv538oq
+scope:
+  since: origin/main
+  codeCommit: 4e67ea4e1a2e62c4cfec6096e11c54b01f9be46c
+stats:
+  additions: 6
+  modifications: 0
+  deletions: 0
+lastSequence: 5

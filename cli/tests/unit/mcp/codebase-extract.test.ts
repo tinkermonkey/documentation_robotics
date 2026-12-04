@@ -4167,7 +4167,7 @@ describe("codebase_extract: links and deletes are suggestions the agent accepts 
     const first = ok(await handler({ rootPath }));
 
     clearModelCache();
-    const one = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], rootPath }));
+    const one = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], detail: "full", rootPath }));
     expect(one.staged.relationships).toBe(1);
     expect(one.suggested.accepted.links.items).toEqual([{ index: 0, matched: 1 }]);
     expect(await relationshipIds(first.changeset.id)).toEqual([INFERRED_TEST]);
@@ -4187,6 +4187,33 @@ describe("codebase_extract: links and deletes are suggestions the agent accepts 
     const rest = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], rootPath }));
     expect(rest.staged.relationships).toBe(2);
     expect(await relationshipIds(first.changeset.id)).toHaveLength(3);
+  }, SLOW);
+
+  it("a call that accepts links answers with counts: the links left show their total, and detail: full lists them (#1650)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+
+    clearModelCache();
+    const one = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], rootPath, acceptSuggestions: false }));
+    expect(one.staged.relationships).toBe(1);
+    expect(one.suggested.accepted.links.items).toEqual([{ index: 0, matched: 1 }]);
+    expect(one.suggested.links.total).toBe(2);
+    expect(one.suggested.links.items).toEqual([]);
+    expect(one.suggested.links.more).toContain("suggestedLinks");
+    expect(one.undecided.items).toBeUndefined();
+    expect(one.detailNote).toContain('detail: "full"');
+    // What needs attention still comes back in full.
+    clearModelCache();
+    const bad = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{}, { predicate: "serves" }], rootPath, acceptSuggestions: false }));
+    expect(bad.suggested.accepted.links.problems).toEqual([expect.objectContaining({ index: 0 })]);
+    expect(bad.suggested.accepted.links.matchedNothing).toEqual([1]);
+    // The same call with detail: full lists the links left.
+    clearModelCache();
+    const full = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ predicate: "serves" }], detail: "full", rootPath, acceptSuggestions: false }));
+    expect(full.suggested.links.items.length).toBe(2);
+    expect(full.undecided.items.length).toBeGreaterThan(0);
   }, SLOW);
 
   it("rejecting a suggested link records it, and later runs don't suggest it", async () => {

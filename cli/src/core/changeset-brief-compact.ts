@@ -1349,13 +1349,15 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           break;
         }
         const { elements, ...head } = unwired;
-        // The summary: each connection with how many elements lack it; per-layer counts alone when that would be long.
-        list(name, elements, (page) => ({ ...head, elements: page }), () => {
-          const withEntries = unwiredByType(elements);
-          const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
-          const room = (options.targetBytes ?? SECTIONS_TARGET_BYTES) / 4;
-          return { ...(measure(withEntries) <= room ? withEntries : unwiredByType(elements, false)) };
-        });
+        // Grouped by type, once (#1671): each connection with how many elements lack it, per-layer counts alone when that would be long.
+        // The elements are listed beside it, a page at a time, as a row each: the connections are not repeated on every element.
+        const withEntries = unwiredByType(elements);
+        const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
+        const room = (options.targetBytes ?? SECTIONS_TARGET_BYTES) / 4;
+        const grouped = measure(withEntries) <= room ? withEntries : unwiredByType(elements, false);
+        // unwired: "full" asked for every element's own entries: they stay.
+        const rows = unwired.mode === "full" ? elements : elements.map(({ byLayer, ...row }) => ({ ...row, byLayer: byLayer.map(({ entries: _entries, ...layer }) => layer) }));
+        list(name, rows, (page) => ({ ...head, ...grouped, elements: page, rows: "an element's connections are the ones its type lists in byType (detail: \"full\" gives them per element)" }));
         break;
       }
       case "intent": {

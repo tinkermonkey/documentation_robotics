@@ -1,0 +1,20 @@
+id: changeset-1796422463374-gqkv538oq
+name: compact-answers
+description: |-
+  codebase_extract answers compactly for calls that decide or accept (detail option), next[] holds one next call and a pointer, list pages fit one answer; changeset_brief's unwired section groups by type with elements listed once (#1650, #1671; #1680 already shipped).
+
+  **In scope:** `application.applicationfunction.compact-run`, `application.applicationfunction.short-next`, `application.applicationfunction.items-within-budget`.
+
+  **Done when:** a decide/acceptLinks/acceptDeletes/acceptTier1 call without view answers with counts, detail full gives the whole report.
+created: 2026-12-04T22:14:23.434Z
+modified: 2026-12-04T22:20:38.341Z
+status: committed
+baseSnapshot: v2:sha256:90710884309e3758fcd871ef879eda8de63b663eaf6a8096360a48d1b010da55
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 6
+  modifications: 0
+  deletions: 0
+lastSequence: 5

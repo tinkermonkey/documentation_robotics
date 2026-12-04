@@ -265,7 +265,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     const none = (first.undecided.items as any[]).find((c) => c.kind === "narrowed")!;
     const withSuggestion = (first.undecided.items as any[]).find((c) => c.kind === "suggested" && c.suggestion.as !== "none")!;
     const r = ok(
-      await handler({ rootPath, pageSize: 200, decide: [{ card: withSuggestion.cardId, as: "suggestion", reason: "read the code: it is" }, { card: none.cardId, as: "suggestion", reason: "nothing to take" }], verbose: true })
+      await handler({ rootPath, pageSize: 200, detail: "full", decide: [{ card: withSuggestion.cardId, as: "suggestion", reason: "read the code: it is" }, { card: none.cardId, as: "suggestion", reason: "nothing to take" }], verbose: true })
     );
     expect(r.staged.adds).toBe(1);
     expect(r.decide.results.find((x: any) => x.index === 1).status).toBe("no-match");

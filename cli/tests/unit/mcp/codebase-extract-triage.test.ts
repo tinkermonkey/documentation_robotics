@@ -28,7 +28,7 @@ import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
 import type { CodeChangesResult } from "../../../src/analyzers/code-changes.js";
 import { projectRulesPath } from "../../../src/analyzers/project-rules.js";
 import { CONFIG, P, fakeGraph, springProject, type FakeNode, type FakeProject } from "../../helpers/fake-cbm-graph.js";
-import { sharedCandidateLists } from "../../../src/mcp/tools/codebase-extract.js";
+import { itemsWithinBudget, sharedCandidateLists } from "../../../src/mcp/tools/codebase-extract.js";
 import { cardsNamed } from "../../../src/mcp/tools/codebase-extract-decide.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
@@ -305,7 +305,7 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
   it("applies items, stages by rule with the agent's origin, and keeps a rule on record for later runs", async () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
-    const run = ok(await handler({ decide: [{ ...NOT_PRODUCT, keep: true }, { ...EXPORTED_FUNCTIONS, keep: true, name: "exported-functions" }, LOCAL_FUNCTIONS], rootPath }));
+    const run = ok(await handler({ decide: [{ ...NOT_PRODUCT, keep: true }, { ...EXPORTED_FUNCTIONS, keep: true, name: "exported-functions" }, LOCAL_FUNCTIONS], detail: "full", rootPath }));
 
     expect(run.decide).toEqual({ total: 3, counts: { kept: 2, applied: 1 } });
     expect(run.staged.adds).toBe(3);
@@ -478,7 +478,7 @@ describe("codebase_extract since: the range's pile", () => {
     const h = harness();
     changedPlanFile(h);
     const handler = createCodebaseExtractHandler(h.deps);
-    const run = ok(await handler({ since: "main", decide: [EXPORTED_FUNCTIONS, LOCAL_FUNCTIONS], verbose: true, rootPath }));
+    const run = ok(await handler({ since: "main", decide: [EXPORTED_FUNCTIONS, LOCAL_FUNCTIONS], verbose: true, detail: "full", rootPath }));
     expect(run.decide.results[0]).toMatchObject({ status: "applied", staged: 1, untouched: 1, sample: ["application.applicationfunction.apply-plan"] });
     expect(run.decide.results[1]).toMatchObject({ status: "applied", notElements: 2 });
     expect(run.staged.adds).toBe(1);
@@ -515,6 +515,34 @@ describe("codebase_extract shared helpers and relationship rules", () => {
   const HELPER = "application.applicationfunction.json-result";
   const SERVICES = { where: { files: "src/tools/**" }, as: "application.applicationservice", reason: "tool handlers are services" };
   const FUNCTIONS = { where: { files: "src/core/**" }, as: "application.applicationfunction", reason: "core functions" };
+
+  it("a call that decides answers compactly (counts and what needs attention); detail: full gives the whole report (#1650)", async () => {
+    const compactRun = ok(await createCodebaseExtractHandler(harness(servicesProject()).deps)({ decide: [SERVICES], rootPath }));
+    expect(compactRun.staged.adds).toBe(7);
+    expect(compactRun.decide.total).toBe(1);
+    // The cards left are a count and the call that lists them, not the cards.
+    expect(compactRun.undecided.items).toBeUndefined();
+    expect(compactRun.undecided.total).toBeGreaterThan(0);
+    expect(compactRun.undecided.cards).toContain("view: {}");
+    expect(compactRun.detailNote).toContain('detail: "full"');
+    // next holds the one next call and a pointer to the rest (#1671); the reading guide is not repeated.
+    expect(compactRun.next.length).toBe(2);
+    expect(compactRun.next[1]).toContain('detail: "full"');
+    expect(compactRun.interpret.start).toBeUndefined();
+    expect(compactRun.interpret.cards).toBe(compactRun.undecided.total);
+
+    clearModelCache();
+    const full = ok(await createCodebaseExtractHandler(harness(servicesProject()).deps)({ decide: [SERVICES], detail: "full", rootPath }));
+    expect(full.undecided.items.length).toBe(compactRun.undecided.total);
+    expect(full.next.length).toBeGreaterThan(2);
+    expect(full.interpret.start.length).toBeGreaterThan(0);
+    expect(JSON.stringify(full).length).toBeGreaterThan(JSON.stringify(compactRun).length);
+
+    // A call with view asks for the cards, so it gets them; a plain run is the whole report too.
+    clearModelCache();
+    const viewed = ok(await createCodebaseExtractHandler(harness(servicesProject()).deps)({ decide: [SERVICES], view: {}, rootPath }));
+    expect(viewed.undecided.items.length).toBe(compactRun.undecided.total);
+  });
 
   it("reports the functions many services share, and stages their links unless a rule says not to", async () => {
     const handler = createCodebaseExtractHandler(harness(servicesProject()).deps);
@@ -1156,4 +1184,22 @@ describe("codebase_extract reject, keep and the files path (PR 1453 review)", ()
     expect(listed.items[0]).toMatchObject({ symbol: "tally" });
     expect(fail(await handler({ view: {}, rootPath })).error).toBeDefined();
   }, SLOW);
+});
+
+describe("codebase_extract list pages fit one answer (#1671)", () => {
+  const heavy = (n: number) => Array.from({ length: n }, (_, i) => ({ key: `a.b.c${i}::calls::d.e.f${i}`, sites: Array.from({ length: 3 }, () => "x".repeat(600)) }));
+
+  it("holds as many items as stay under the budget, at most the limit, and never fewer than one", () => {
+    const items = heavy(40);
+    const held = itemsWithinBudget(items, 0, 40);
+    expect(held).toBeGreaterThan(1);
+    expect(held).toBeLessThan(40);
+    expect(Buffer.byteLength(JSON.stringify(items.slice(0, held)))).toBeLessThanOrEqual(28 * 1024);
+    // The limit still caps a page, and a page starts where the offset says.
+    expect(itemsWithinBudget(items, 0, 3)).toBe(3);
+    expect(itemsWithinBudget(items, 38, 40)).toBe(2);
+    expect(itemsWithinBudget(items, 99, 40)).toBe(0);
+    // One item over the budget is still a page of one, so paging never stalls.
+    expect(itemsWithinBudget([{ big: "y".repeat(40_000) }, { big: "z" }], 0, 10)).toBe(1);
+  });
 });
