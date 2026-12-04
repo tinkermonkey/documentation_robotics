@@ -132,19 +132,52 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
   }
 
   // ── 2. Identity: two elements that are one ────────────────────────────────
+  // A link's source end is the whole and its target end a part of it (an actor is assigned to the
+  // roles it fills, a persona references them), so the source survives and the target's nodes are
+  // kept among its sources: nothing a person is made of disappears. Several links can join one
+  // set; the survivor is then an element no link absorbs, the first by id, whatever order the
+  // links came in.
+  const absorbs: Array<[string, string]> = [];
   for (const link of links) {
     const rule = (rules.identities ?? []).find((r) => r.predicate === link.predicate);
     if (!rule) continue;
-    const from = elementOf.get(link.source);
-    const into = elementOf.get(link.target);
-    if (!from || !into || from === into) continue;
-    const a = byId.get(from)!;
-    const b = byId.get(into)!;
-    if (a.kind !== rule.kind || b.kind !== rule.kind) continue;
+    const whole = elementOf.get(link.source);
+    const part = elementOf.get(link.target);
+    if (!whole || !part || whole === part) continue;
+    if (byId.get(whole)!.kind !== rule.kind || byId.get(part)!.kind !== rule.kind) continue;
     fire(rule.id);
-    b.sources.push(...a.sources);
-    for (const [nodeId, elementId] of elementOf) if (elementId === from) elementOf.set(nodeId, into);
-    byId.delete(from);
+    absorbs.push([whole, part]);
+  }
+  const joined = new Map<string, string>(); // element id to its set's representative
+  const find = (id: string): string => {
+    let root = id;
+    while (joined.has(root)) root = joined.get(root)!;
+    return root;
+  };
+  for (const [whole, part] of absorbs) {
+    const a = find(whole);
+    const b = find(part);
+    if (a !== b) joined.set(b, a);
+  }
+  const groups = new Map<string, string[]>();
+  for (const [whole, part] of absorbs) {
+    for (const id of [whole, part]) {
+      const group = groups.get(find(id)) ?? [];
+      if (!group.includes(id)) group.push(id);
+      groups.set(find(id), group);
+    }
+  }
+  const absorbed = new Set(absorbs.map(([, part]) => part));
+  for (const members of groups.values()) {
+    members.sort(compare);
+    const survivor = members.find((id) => !absorbed.has(id)) ?? members[0];
+    const into = byId.get(survivor)!;
+    for (const id of members) {
+      if (id === survivor) continue;
+      into.sources.push(...byId.get(id)!.sources);
+      for (const [nodeId, elementId] of elementOf) if (elementId === id) elementOf.set(nodeId, survivor);
+      byId.delete(id);
+    }
   }
 
   // ── 3. Containment ────────────────────────────────────────────────────────

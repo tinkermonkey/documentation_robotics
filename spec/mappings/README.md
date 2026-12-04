@@ -58,7 +58,7 @@ Every rule has an `id`, stable and unique in the mapping, so a Context Studio pr
 | Kind            | Says                                                                                                                                                                                                                                                                                          |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `elements`      | A node type, with an optional attribute guard (`when`: `in` or `not_in` values), becomes a target kind. First match wins, so a guarded rule precedes the unguarded one for its type. May set a `shape` and take a technology line from an attribute (`technology_from`, `technology_suffix`). |
-| `identities`    | Two target elements of one kind joined by a predicate are one thing; the link's target end survives (a persona that `references` a business role).                                                                                                                                            |
+| `identities`    | Two target elements of one kind joined by a predicate are one thing; the link's source end, the whole, survives and keeps every part among its sources (a persona that `references` business roles, an actor `assigned-to` the roles it fills).                                               |
 | `containment`   | Which element is inside which, by predicate and the two node types, with the `parent` end and a `mode`. `strict`: the first parent claimed wins. `shared`: an element claimed by several parents goes to their nearest common ancestor. Strict rules run first.                               |
 | `folds`         | A node that is not a target element attaches to the one it tests, realizes, accesses and so on, up to `fold_depth` links away. `technology: true` puts the node's name on the technology line instead.                                                                                        |
 | `relationships` | Which predicates become target relationships, `keep` (as the model has it) or `flip` (the model reads provider to consumer, the target the other way), with a `label` and the target `relation`.                                                                                              |
@@ -86,13 +86,12 @@ CI runs `build:spec` and fails when `spec/dist/` differs from what is committed,
 
 ## Changing a mapping
 
-A rule change is a proposal in Context Studio, decided by a person, then landed here. Context Studio holds the mapping in its generic bundle form (the `mappings` section of the taxonomy that owns it, `dr_spec`) and knows nothing of DR; DR does the translation, in `cli/src/mapping/context-studio.ts`, both ways, and `cli/scripts/spec-mapping/context-studio.ts` runs it:
+A rule change is a proposal in Context Studio, decided by a person, then landed here. Context Studio holds the mapping in its generic bundle form (the `mappings` section of the taxonomy that owns it, `dr_spec`) and knows nothing of DR; DR does the translation, in `cli/src/mapping/context-studio.ts`, both ways, and `spec/tools/src/mapping-context-studio.ts` runs it. That tooling is for spec maintainers and lives apart from the end-user `dr` CLI ([`spec/tools/README.md`](../tools/README.md)):
 
 ```bash
-cd cli
-bun scripts/spec-mapping/context-studio.ts to-bundle   --mapping c4 --post [--dry-run]   # first import: propose the file's rules
-bun scripts/spec-mapping/context-studio.ts from-bundle --mapping c4 --write              # after a proposal is decided: land it here
-bun scripts/spec-mapping/context-studio.ts check       --mapping c4                      # does Context Studio agree with the file?
+bun spec/tools/src/mapping-context-studio.ts to-bundle   --mapping c4 --post [--dry-run]   # first import: propose the file's rules
+bun spec/tools/src/mapping-context-studio.ts from-bundle --mapping c4 --write              # after a proposal is decided: land it here
+bun spec/tools/src/mapping-context-studio.ts check       --mapping c4                      # does Context Studio agree with the file?
 ```
 
 After `from-bundle --write`, run `npm run build:spec` at the repo root and `npm run build` in `cli/`, and commit `spec/dist/` and the bundled copy with the change. The target's taxonomy (`{id}.bundle.json`) must be in Context Studio before the mapping can be.

@@ -55146,7 +55146,7 @@ testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operati
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+      - file: spec/tools/tests/cs-decisions-to-spec.test.ts
         symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > applies exact text edits in order and leaves the other keys alone
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
@@ -55164,7 +55164,7 @@ testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operati
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+      - file: spec/tools/tests/cs-decisions-to-spec.test.ts
         symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > refuses a stale, an ambiguous and an unknown-layer edit, writing nothing
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
@@ -55182,7 +55182,7 @@ testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operati
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+      - file: spec/tools/tests/cs-decisions-to-spec.test.ts
         symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > replaces the whole description, refusing one edited since the proposal
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
@@ -55200,7 +55200,7 @@ testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operati
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+      - file: spec/tools/tests/cs-decisions-to-spec.test.ts
         symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > sees a later edit's text as the earlier one left it
   metadata:
     created_at: 2026-12-03T19:22:58.804Z

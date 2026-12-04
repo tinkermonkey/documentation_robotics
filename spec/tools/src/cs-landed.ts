@@ -16,14 +16,14 @@
  * A proposal that only brought Context Studio up to date with a change DR made itself (removing
  * types a DR rules pass had already retired) is landed too, at the DR commit it mirrors: name that
  * pass's change record with --record (a path from the repository root, e.g.
- * cli/scripts/spec-enrich/data/applied-security-principles.json) and the commit with --commit.
+ * spec/tools/data/applied-security-principles.json) and the commit with --commit.
  *
  * --cs-url defaults to $CONTEXT_STUDIO_URL, else http://localhost:8000.
  */
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { flagStr, parseFlags } from "../classify-eval/lib/io.js";
-import { harnessDir } from "./lib/paths.js";
+import { flagStr, parseFlags } from "./lib/flags.js";
+import { toolsDir } from "./lib/paths.js";
 import { git, originUrl, specVersion } from "./lib/revision.js";
 
 export const DR_TAXONOMY_IDENTIFIER = "dr_spec";
@@ -36,7 +36,7 @@ export interface Landing {
 
 /** applied-cs-<id>.json, relative to the repository root. */
 export function recordFor(repo: string, proposalId: string): string {
-  return path.relative(repo, path.join(harnessDir(), "data", "cs-decisions", `applied-cs-${proposalId}.json`));
+  return path.relative(repo, path.join(toolsDir(), "data", "cs-decisions", `applied-cs-${proposalId}.json`));
 }
 
 /**
@@ -123,7 +123,7 @@ async function main() {
   const proposalId = second && !second.startsWith("--") ? second : undefined;
   const flags = parseFlags(process.argv.slice(2));
   const csUrl = (flagStr(flags, "cs-url") ?? process.env.CONTEXT_STUDIO_URL ?? "http://localhost:8000").replace(/\/$/, "");
-  const repo = path.resolve(harnessDir(), "..", "..", "..");
+  const repo = path.resolve(toolsDir(), "..", "..");
   try {
     if (command === "mark" && proposalId) await mark(csUrl, repo, proposalId, flags);
     else if (command === "unlanded") await unlanded(csUrl, repo);

@@ -1,12 +1,18 @@
 /**
  * Write a decided Context Studio proposal into the spec sources.
  *
- *   bun cs-decisions-to-spec.ts --changes <file> [<file>...] [--spec-dir <dir>] [--dry-run] [--allow-stale]
+ *   bun cs-decisions-to-spec.ts --changes <file> [<file>...] [--bundle <file>] [--spec-dir <dir>] [--dry-run] [--allow-stale] [--keep-partial] [--allow-dirty]
  *
- * `--changes` takes one export, or several to land in order in one run (a batch decided together):
- * a file an earlier export of the run wrote counts as current for the later ones, which are
+ * A file is a `context-studio-proposal` document (proposal-document.ts translates it; `--bundle`
+ * names the taxonomy's bundle when a relationship type can't be told from the spec alone) or, still,
+ * a `cs-dr-spec-changes/1` export.
+ *
+ * `--changes` takes one export, or several to land in order in one run, as one unit (a batch decided
+ * together): a file an earlier export of the run wrote counts as current for the later ones, which are
  * planned on the spec as the earlier ones left it. Each export is still checked before it is
- * written, so a refusal stops the run after the earlier ones landed (git is the way back). A dry
+ * written, and a refusal part-way undoes the earlier ones, so nothing lands unless all do
+ * (`--keep-partial` keeps them; several exports need spec sources with no uncommitted changes, so the
+ * undo is clean, unless `--allow-dirty`). A dry
  * run plans every export on the spec as it is now, so a later export that builds on an earlier
  * one may report a problem the real run won't.
  *
@@ -147,12 +153,13 @@
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { flagStr, parseFlags } from "../classify-eval/lib/io.js";
-import { harnessDir } from "./lib/paths.js";
+import { flagStr, parseFlags } from "./lib/flags.js";
+import { toolsDir } from "./lib/paths.js";
 import { relationshipSchemaPath, specDir as defaultSpecDir } from "./lib/schemas.js";
 import { pairOf, parts as tripleParts } from "./lib/triples.js";
 import { predicateMap, SpecState, type Json } from "./lib/spec-state.js";
 import { git, specVersion } from "./lib/revision.js";
+import { isProposalDocument, proposalToSpecChanges } from "./proposal-document.js";
 import { planPredicateChange, type PredicateChange } from "./lib/cs-predicate-changes.js";
 import { planLayerChange, type LayerChange } from "./lib/cs-layer-changes.js";
 import {
@@ -771,7 +778,7 @@ export function revisionCheck(
   doc: SpecChanges,
   plan: Plan,
   repo: string,
-  recordsDir: string = path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions"),
+  recordsDir: string = path.join(repo, "spec", "tools", "data", "cs-decisions"),
   writtenThisRun: ReadonlySet<string> = new Set(),
 ): { problems: string[]; notes: string[] } {
   const problems: string[] = [];
@@ -837,7 +844,7 @@ export function changeRecord(doc: SpecChanges, plan: Plan, appliedAt: string): R
   return record;
 }
 
-export function recordPath(doc: SpecChanges, recordsDir: string = path.join(harnessDir(), "data", "cs-decisions")): string {
+export function recordPath(doc: SpecChanges, recordsDir: string = path.join(toolsDir(), "data", "cs-decisions")): string {
   return path.join(recordsDir, `applied-cs-${doc.proposal_id}.json`);
 }
 
@@ -945,7 +952,9 @@ export function changesArgs(argv: string[]): string[] {
 /** Land one export. Returns the repo-relative files it wrote or removed, or null when it was refused. */
 function landExport(changesFile: string, spec: string, flags: Record<string, string | boolean>, writtenThisRun: ReadonlySet<string>): string[] | null {
   const dry = !!flags["dry-run"];
-  const doc = JSON.parse(readFileSync(changesFile, "utf8")) as SpecChanges;
+  const raw = JSON.parse(readFileSync(changesFile, "utf8"));
+  const bundleFile = flagStr(flags, "bundle");
+  const doc: SpecChanges = isProposalDocument(raw) ? proposalToSpecChanges(raw, spec, bundleFile ? JSON.parse(readFileSync(bundleFile, "utf8")) : undefined) : (raw as SpecChanges);
   const landedAlready = alreadyLanded(doc);
   if (landedAlready) {
     console.error(`nothing written: ${landedAlready}`);
@@ -959,7 +968,7 @@ function landExport(changesFile: string, spec: string, flags: Record<string, str
     return null;
   }
   const repo = path.dirname(spec);
-  const recordsDir = path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions");
+  const recordsDir = path.join(repo, "spec", "tools", "data", "cs-decisions");
   const revision = revisionCheck(doc, plan, repo, recordsDir, writtenThisRun);
   for (const line of revision.notes) console.log(`source revision: ${line}`);
   if (revision.problems.length) {
@@ -1000,7 +1009,18 @@ function landExport(changesFile: string, spec: string, flags: Record<string, str
     for (const line of citations) console.log(`  ${line}`);
   }
   if (!dry) console.log(`recorded ${plan.actions.length} migration actions in ${path.relative(process.cwd(), record)}. Rebuild the spec next.`);
-  return [...plan.writes.map((w) => w.file), ...plan.removes].map((f) => path.relative(repo, f));
+  return [...plan.writes.map((w) => w.file), ...plan.removes, ...(dry ? [] : [record])].map((f) => path.relative(repo, f));
+}
+
+/**
+ * Put back what a landing run wrote or removed: tracked files return to HEAD, new files are deleted.
+ * Several decided proposals land as one unit, so a refusal part-way leaves the spec as it was.
+ */
+export function rollback(repo: string, files: Iterable<string>): void {
+  for (const f of files) {
+    if (git(repo, "ls-files", "--error-unmatch", f).ok) git(repo, "checkout", "HEAD", "--", f);
+    else if (existsSync(path.join(repo, f))) unlinkSync(path.join(repo, f));
+  }
 }
 
 function main() {
@@ -1008,16 +1028,30 @@ function main() {
   const flags = parseFlags(argv);
   const changesFiles = changesArgs(argv);
   if (!changesFiles.length) {
-    console.error("Usage: bun cs-decisions-to-spec.ts --changes <cs-dr-spec-changes file> [<file>...] [--spec-dir <dir>] [--dry-run] [--allow-stale]");
+    console.error("Usage: bun cs-decisions-to-spec.ts --changes <context-studio-proposal or cs-dr-spec-changes file> [<file>...] [--bundle <dr_spec bundle>] [--spec-dir <dir>] [--keep-partial] [--allow-dirty] [--dry-run] [--allow-stale]");
     process.exit(2);
   }
   const spec = path.resolve(flagStr(flags, "spec-dir") ?? defaultSpecDir());
   const written = new Set<string>();
+  const repo = path.dirname(spec);
+  if (changesFiles.length > 1 && !flags["dry-run"] && !flags["allow-dirty"]) {
+    const dirty = git(repo, "status", "--porcelain", "--", "spec/schemas", "spec/layers", "spec/tools/data");
+    if (dirty.ok && dirty.out) {
+      console.error(`nothing written: spec sources have uncommitted changes, so a refused landing could not be undone cleanly (commit them, or --allow-dirty):\n${dirty.out}`);
+      process.exit(1);
+    }
+  }
   for (const [i, file] of changesFiles.entries()) {
     if (changesFiles.length > 1) console.log(`export ${i + 1} of ${changesFiles.length}: ${file}`);
     const files = landExport(file, spec, flags, written);
     if (!files) {
-      if (i > 0 && !flags["dry-run"]) console.error(`stopped at export ${i + 1} of ${changesFiles.length}; the ${i} before it landed (git shows what they wrote)`);
+      if (i > 0 && !flags["dry-run"]) {
+        if (flags["keep-partial"]) console.error(`stopped at export ${i + 1} of ${changesFiles.length}; the ${i} before it landed (--keep-partial; git shows what they wrote)`);
+        else {
+          rollback(repo, written);
+          console.error(`stopped at export ${i + 1} of ${changesFiles.length}; the ${i} before it were undone, so nothing landed (--keep-partial keeps them)`);
+        }
+      }
       process.exit(1);
     }
     for (const f of files) written.add(f);

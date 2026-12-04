@@ -1,0 +1,20 @@
+id: changeset-1796326287944-5cr0t5coz
+name: extraction-record-travels
+description: |-
+  Let what `codebase_extract` recorded travel (#1431): a small summary committed beside each changeset, so `changeset_verify` works from any checkout, and one decisions file per repository, shared by every worktree.
+
+  **In scope:** the summary in `cli/src/core/extraction-summary.ts` and its fallback in `readExtractionRecord`; the shared decisions file in `cli/src/core/extraction-decisions.ts`, read by `codebase_extract`, layer verify and changeset verify.
+
+  **Done when:** a changeset extracted in a removed worktree verifies in another checkout from its committed summary, and decisions made in one worktree are seen in the others.
+created: 2026-12-03T19:31:27.998Z
+modified: 2026-12-03T19:32:41.962Z
+status: committed
+baseSnapshot: v2:sha256:f38797a8eb59be3d25b1e9740fe94ef1e78b27cdfc3964693f372c0f4ee923ff
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 13
+  modifications: 0
+  deletions: 0
+lastSequence: 12

@@ -37,7 +37,7 @@
  * codebase_extract applies them: what a rule says is not an element is listed under `ignored` with
  * the rule, and a symbol a rule held for Tier 0 is the rule's when its add would not validate.
  */
-import { readFile } from "node:fs/promises";
+import { readDecisionsText } from "../core/extraction-decisions.js";
 import * as path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import type { ExtractionCoverage } from "../core/extraction-observability.js";
@@ -223,8 +223,8 @@ export interface LayerVerifyResult {
  * are left out here (codebase_extract drops them from the file on its next run).
  *
  * The result also says where the decisions live, whether the file was found, and why it could not
- * be read when it could not: the file is under `.dr/`, which git ignores, so two checkouts of one
- * commit can hold different decisions, and a verdict that depends on them has to say which it used.
+ * be read when it could not: the file is the repository's shared one, outside the tree git tracks, so two clones
+ * of one commit can hold different decisions, and a verdict that depends on them has to say which it used.
  */
 export interface RecordedDecisions {
   notElements: Set<string>;
@@ -241,12 +241,18 @@ export async function readRecordedDecisions(
   projectRoot: string,
   changesets?: ReadonlyArray<{ id: string; status: string }>
 ): Promise<RecordedDecisions> {
-  const file = path.join(".dr", "analyzers", "extract", "decisions.json");
+  // The repository's shared file (core/extraction-decisions.ts), or the checkout's own outside git
+  let file = path.join(".dr", "analyzers", "extract", "decisions.json");
   let text: string;
   try {
-    text = await readFile(path.join(projectRoot, file), "utf-8");
+    const read = await readDecisionsText(projectRoot);
+    // Relative to the project root when the file is inside it, else the shared file's own path
+    const relative = path.relative(projectRoot, read.file);
+    file = relative.startsWith("..") ? read.file : relative;
+    if (read.text === null) throw Object.assign(new Error("no decisions file"), { code: "ENOENT" });
+    text = read.text;
   } catch (error) {
-    // No file: nothing was recorded in this checkout. Anything else is a read error, and is said.
+    // No file: nothing was recorded yet. Anything else is a read error, and is said.
     const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
     return {
       notElements: new Set(),

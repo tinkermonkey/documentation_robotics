@@ -3,7 +3,6 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-04T14:44:51.237Z
 project:
   name: dr-codebase
   description: ""
@@ -15,13 +14,6 @@ layers:
     name: Motivation
     path: documentation-robotics/model/01_motivation/
     enabled: true
-    elements:
-      assessment: 6
-      constraint: 2
-      goal: 3
-      outcome: 6
-      principle: 11
-      requirement: 37
   business:
     order: 2
     name: Business
@@ -32,13 +24,6 @@ layers:
     name: Product
     path: documentation-robotics/model/03_product/
     enabled: true
-    elements:
-      feature: 50
-      milestone: 1
-      persona: 3
-      softwarecapability: 8
-      userworkflow: 15
-      workflowstep: 52
   security:
     order: 4
     name: Security
@@ -49,50 +34,26 @@ layers:
     name: Application
     path: documentation-robotics/model/05_application/
     enabled: true
-    elements:
-      applicationcomponent: 112
-      applicationevent: 2
-      applicationfunction: 1823
-      applicationinterface: 4
-      applicationservice: 124
-      dataobject: 13
-      message: 1
   technology:
     order: 6
     name: Technology
     path: documentation-robotics/model/06_technology/
     enabled: true
-    elements:
-      artifact: 4
-      device: 1
-      systemsoftware: 6
-      technologyinterface: 2
-      technologyservice: 2
   api:
     order: 7
     name: Api
     path: documentation-robotics/model/07_api/
     enabled: true
-    elements:
-      operation: 32
   data-model:
     order: 8
     name: Data model
     path: documentation-robotics/model/08_data-model/
     enabled: true
-    elements:
-      jsonschema: 1
-      objectschema: 1099
-      schemacomposition: 35
-      schemadefinition: 78
   data-store:
     order: 9
     name: Data store
     path: documentation-robotics/model/09_data-store/
     enabled: true
-    elements:
-      collection: 9
-      database: 3
   ux:
     order: 10
     name: Ux
@@ -108,45 +69,8 @@ layers:
     name: Apm
     path: documentation-robotics/model/12_apm/
     enabled: true
-    elements:
-      exporterconfig: 1
-      instrumentationscope: 1
-      resource: 1
-      span: 4
-      traceconfiguration: 1
   testing:
     order: 13
     name: Testing
     path: documentation-robotics/model/13_testing/
     enabled: true
-    elements:
-      testcasesketch: 3126
-      testcoveragemodel: 1
-      testcoveragetarget: 11
-changeset_history:
-  - name: extraction-stops-staging-what-model-has
-    committed_at: 2026-12-03T19:35:39.293Z
-    action: committed
-  - name: extract-9ff79c8..6318a3e
-    committed_at: 2026-12-03T19:41:02.813Z
-    action: committed
-  - name: test-clusters-and-links
-    committed_at: 2026-12-03T19:48:35.746Z
-    action: committed
-  - name: viewer-links-and-annotations
-    committed_at: 2026-12-03T20:09:00.970Z
-    action: committed
-  - name: tier1-ranking-targets
-    committed_at: 2026-12-03T20:15:00.270Z
-    action: committed
-  - name: verify-test-sketches-truthfully
-    committed_at: 2026-12-03T20:16:41.525Z
-    action: committed
-  - name: mapping-endpoint-takes-a-model
-    committed_at: 2026-12-04T14:44:51.236Z
-    action: committed
-reconciled:
-  changeset: viewer-links-and-annotations
-  changeset_id: changeset-1796328490431-43xdsgyzj
-  landed_at: 2026-12-03T20:09:00.970Z
-  code_commit: efcc45a4537fdd3e6683c2b51cc98b1ed661694a
