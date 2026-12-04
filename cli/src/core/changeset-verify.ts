@@ -24,8 +24,8 @@
  * matches (probably).
  *
  * Descriptions are not compared (prose against a docstring differs without the build being wrong):
- * a difference is a note on the match. A planned update that changes the description still has it
- * checked.
+ * a difference is a note on the match, for an update too. A planned description update the build
+ * left alone is still missing.
  *
  * See docs/CHANGE_MODELING.md (Verify).
  */
@@ -199,8 +199,8 @@ export interface ElementMatch {
   lifecycle?: FieldDifference[];
   /**
    * Differences reported for information only, not divergence: the description (prose against a
-   * docstring, or extraction's placeholder text). A planned update that changes the description
-   * still has it checked.
+   * docstring, or extraction's placeholder text), for an update too. A planned description update
+   * the build left alone is missing, not a note.
    */
   notes?: FieldDifference[];
   /**
@@ -2220,9 +2220,13 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     }
 
     const lifecycle = fields.filter(isLifecycleMove);
-    // A description is prose: it differs from a docstring or extraction's placeholder without the
-    // build being wrong. Only a planned update that changes it has it checked.
-    const descriptionChecked = planned.op === "update" && (planned.changedFields ?? []).includes("description");
+    // A description is prose: it differs from a docstring, extraction's placeholder or the agent's
+    // own words without the build being wrong, for an update too (#1643): a note when both sides
+    // have one. An update that clears it, or one the build left alone, is still checked.
+    const descriptionChecked =
+      planned.op === "update" &&
+      (planned.changedFields ?? []).includes("description") &&
+      !(typeof planned.description === "string" && planned.description.trim() !== "" && typeof builtElement.description === "string" && builtElement.description.trim() !== "" && buildTouched(planned, builtElement, "description"));
     // Paired by where the code is, the planned concept's name against the built symbol's says nothing
     // about whether it is the same element: a note, never a divergence (#1348).
     const informational = fields.filter(

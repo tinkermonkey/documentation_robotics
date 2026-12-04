@@ -1,0 +1,20 @@
+id: changeset-1796413766676-6zoy73qj3
+name: changeset-calls-reliable
+description: |-
+  Make changeset create, verify and commit calls answer small and right (#1617 #1643 #1649).
+
+  **In scope:** `application.applicationfunction.sibling-plan-fields`, `listable-plans` and `generated-files` (new), and the description of `files-to-commit`.
+
+  **Done when:** changeset_create lists each sibling plan once and briefly, and filesToCommit names the regenerated README and reports.
+created: 2026-12-04T19:49:26.726Z
+modified: 2026-12-04T19:50:30.605Z
+status: committed
+baseSnapshot: v2:sha256:193183baa4fa423b40d598c9dfc6f406d8f4253d543a4e3040345e2f3d3b57ed
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 5
+  modifications: 1
+  deletions: 5
+lastSequence: 10

@@ -1,0 +1,75 @@
+- type: add
+  elementId: application.applicationfunction.generated-files
+  layerName: application
+  after:
+    id: 94811a22-86d5-4cd6-b94b-15fda5b4ed4d
+    path: application.applicationfunction.generated-files
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: generatedFiles
+    description: The generated README and reports folder that exist and that git doesn't ignore (all of them outside git).
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/changeset-landed.ts
+          symbol: generatedFiles
+    metadata:
+      created_at: 2026-12-04T19:50:05.647Z
+      updated_at: 2026-12-04T19:50:05.647Z
+      version: 1
+  timestamp: 2026-12-04T19:50:06.879Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:applicationfunction-named-siblingplanfields-listableplans-ge
+- type: add
+  elementId: application.applicationfunction.listable-plans
+  layerName: application
+  after:
+    id: 25754417-5420-4eeb-adac-c52a6d1f6a94
+    path: application.applicationfunction.listable-plans
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: listablePlans
+    description: "The plans to name (#1617): one entry per changeset id, naming every checkout that holds it, and no verification or upgrade record (they are never planned again) unless it matched this plan."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/sibling-plans.ts
+          symbol: listablePlans
+    metadata:
+      created_at: 2026-12-04T19:50:05.647Z
+      updated_at: 2026-12-04T19:50:05.647Z
+      version: 1
+  timestamp: 2026-12-04T19:50:06.879Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:applicationfunction-named-siblingplanfields-listableplans-ge
+- type: add
+  elementId: application.applicationfunction.sibling-plan-fields
+  layerName: application
+  after:
+    id: 6ddc1a6f-1aeb-4185-8489-7af69910af56
+    path: application.applicationfunction.sibling-plan-fields
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: siblingPlanFields
+    description: "The fields changeset_create adds for the plans staged in other checkouts: nothing when there are none and all was read."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/sibling-plans.ts
+          symbol: siblingPlanFields
+    metadata:
+      created_at: 2026-12-04T19:50:05.647Z
+      updated_at: 2026-12-04T19:50:05.647Z
+      version: 1
+  timestamp: 2026-12-04T19:50:06.879Z
+  sequenceNumber: 2
+  origin:
+    by: agent
+    rule: project:applicationfunction-named-siblingplanfields-listableplans-ge

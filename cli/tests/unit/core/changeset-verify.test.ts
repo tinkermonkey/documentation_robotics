@@ -19,6 +19,7 @@ import {
   type BuiltSide,
   type ObservabilityCheck,
   LIFECYCLE_FIELDS,
+  sourceReferenceGaps,
 } from "../../../src/core/changeset-verify.js";
 
 /** An empty base model: enough for ChangesetGraph.build. */
@@ -261,6 +262,27 @@ describe("verifyChangeset against an as-built changeset", () => {
     expect(report.elements.missing[0].fields).toEqual([
       { field: "attributes.serviceType", planned: "asynchronous", built: "synchronous" },
     ]);
+  });
+
+  it("an update that rewrites a description the build rewrote in its own words is a note, not divergence (#1643)", async () => {
+    const plan = planFromChangeset(
+      changeset("plan", [updEl(SVC, { description: "Old text" }, { description: "The plan's new wording" })])
+    );
+    const built = await asBuilt([addEl(SVC, { description: "The build's own wording" })]);
+    const report = verifyChangeset(plan, built);
+    expect(report.summary.elements).toMatchObject({ divergent: 0, missing: 0, matched: 1 });
+    expect(report.elements.matched[0].notes).toEqual([
+      { field: "description", planned: "The plan's new wording", built: "The build's own wording" },
+    ]);
+  });
+
+  it("pairs a plan element that has no source reference with the as-built one by id, and lists the reference to adopt (#1647)", async () => {
+    const CMP = "application.applicationcomponent.claims-file-importer";
+    const plan = planFromChangeset(changeset("plan", [addEl(CMP, { name: "ClaimsFileImporter" })]));
+    const built = await asBuilt([addEl(CMP, { name: "claimsFileImporter", file: "src/claims/importer.ts", symbol: "ClaimsFileImporter" })]);
+    const report = verifyChangeset(plan, built);
+    expect(report.summary.elements).toMatchObject({ planned: 1, matched: 1, missing: 0 });
+    expect(sourceReferenceGaps(plan, built, report).map((g) => g.planned)).toEqual([CMP]);
   });
 
   it("checks a planned update that removes an attribute or clears a description", async () => {
@@ -595,21 +617,19 @@ describe("snapshot built side (extraction-shaped input)", () => {
 
 // Regressions from the heimdall dogfood run (planning a layered DAG layout over `dr mcp`).
 describe("dogfood regressions", () => {
-  it("bug 4: a planned update whose field the build changed to other text is divergent, not missing", async () => {
+  it("bug 4: a planned update whose attribute the build changed to other text is divergent, not missing", async () => {
     const plan = planFromChangeset(
-      changeset("plan", [updEl(OP, { description: "Renders the graph" }, { description: "Renders the graph, with a layered layout" })])
+      changeset("plan", [updEl(OP, { attributes: { kind: "a" } }, { attributes: { kind: "b" } })])
     );
-    const built = await asBuilt([updEl(OP, { description: "Renders the graph" }, { description: "Renders the graph in layers" })]);
+    const built = await asBuilt([updEl(OP, { attributes: { kind: "a" } }, { attributes: { kind: "c" } })]);
     const report = verifyChangeset(plan, built);
     expect(report.elements.missing).toEqual([]);
     expect(report.elements.divergent).toHaveLength(1);
     expect(report.elements.divergent[0]).toMatchObject({ planned: OP, built: OP, op: "update", match: "exact" });
-    expect(report.elements.divergent[0].fields).toEqual([
-      { field: "description", planned: "Renders the graph, with a layered layout", built: "Renders the graph in layers" },
-    ]);
+    expect(report.elements.divergent[0].fields).toEqual([{ field: "attributes.kind", planned: "b", built: "c" }]);
 
     // The build did not touch the field at all: that is still missing.
-    const untouched = await asBuilt([updEl(OP, {}, { description: "Renders the graph" })]);
+    const untouched = await asBuilt([updEl(OP, {}, { attributes: { kind: "a" } })]);
     const missing = verifyChangeset(plan, untouched);
     expect(missing.elements.missing.map((m) => m.planned)).toEqual([OP]);
   });

@@ -1,0 +1,19 @@
+id: changeset-1796413806826-7jmuuo9ff
+name: changeset-calls-reliable-built
+description: As-built record of the changeset-calls-reliable plan (verification).
+created: 2026-12-04T19:50:06.868Z
+modified: 2026-12-04T19:50:31.100Z
+status: recorded
+baseSnapshot: v2:sha256:193183baa4fa423b40d598c9dfc6f406d8f4253d543a4e3040345e2f3d3b57ed
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796413766676-6zoy73qj3
+scope:
+  since: origin/main
+  codeCommit: 84debb9217f4431e7877fd43a2051deca43382d5
+stats:
+  additions: 3
+  modifications: 0
+  deletions: 0
+lastSequence: 2

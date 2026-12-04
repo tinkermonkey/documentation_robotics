@@ -232,7 +232,7 @@ describe("changeset_verify dogfood regressions", () => {
     expect(missing.reason).toBe("not found in the build by id, name or source file");
   });
 
-  it("bug 4: a planned update the as-built made differently is divergent, with both values", async () => {
+  it("a planned description update the as-built worded differently is a note with both values, not divergence (#1643)", async () => {
     await ok(await changesetCreateHandler({ name: "plan", rootPath }));
     await ok(
       await modelUpdateHandler({ id: SERVICE, description: "Checkout, with CSV export", rootPath } as any)
@@ -244,8 +244,8 @@ describe("changeset_verify dogfood regressions", () => {
 
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { changeset: "as-built" }, rootPath }));
     expect(report.elements.missing).toEqual([]);
-    expect(report.elements.divergent).toHaveLength(1);
-    expect(report.elements.divergent[0].fields).toEqual([
+    expect(report.elements.divergent).toEqual([]);
+    expect(report.elements.matched[0].notes).toEqual([
       { field: "description", planned: "Checkout, with CSV export", built: "Checkout and order export" },
     ]);
     expect(report.summary.elements.matched).toBe(1);

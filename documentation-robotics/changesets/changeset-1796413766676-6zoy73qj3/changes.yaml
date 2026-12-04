@@ -1,0 +1,187 @@
+- type: add
+  elementId: application.applicationfunction.sibling-plan-fields
+  layerName: application
+  after:
+    id: bcdb5b28-4927-428b-a775-6595fa1e3134
+    path: application.applicationfunction.sibling-plan-fields
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: siblingPlanFields
+    description: "The fields changeset_create adds for plans staged in other checkouts: a page of plans, each once, with a total and the call that reads the rest."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/sibling-plans.ts
+          symbol: siblingPlanFields
+    metadata:
+      created_at: 2026-12-04T19:49:31.369Z
+      updated_at: 2026-12-04T19:49:31.369Z
+      version: 1
+  timestamp: 2026-12-04T19:49:31.388Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.listable-plans
+  layerName: application
+  after:
+    id: 54cf5d28-cabe-46a0-a8d7-c0b2c32e1f6d
+    path: application.applicationfunction.listable-plans
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: listablePlans
+    description: One entry per changeset id naming every checkout that holds it, leaving out verification and upgrade records unless they matched.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/sibling-plans.ts
+          symbol: listablePlans
+    metadata:
+      created_at: 2026-12-04T19:49:31.370Z
+      updated_at: 2026-12-04T19:49:31.370Z
+      version: 1
+  timestamp: 2026-12-04T19:49:31.388Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.generated-files
+  layerName: application
+  after:
+    id: 946063ba-4c3b-4163-81e1-a0694fe2a0bd
+    path: application.applicationfunction.generated-files
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: generatedFiles
+    description: The README and reports folder a landing regenerates, when they exist and git does not ignore them.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-landed.ts
+          symbol: generatedFiles
+    metadata:
+      created_at: 2026-12-04T19:49:31.370Z
+      updated_at: 2026-12-04T19:49:31.370Z
+      version: 1
+  timestamp: 2026-12-04T19:49:31.388Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: application.applicationfunction.sibling-plan-fields::depends-on::application.applicationfunction.listable-plans
+  layerName: application
+  after:
+    source: application.applicationfunction.sibling-plan-fields
+    target: application.applicationfunction.listable-plans
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T19:49:31.388Z
+  sequenceNumber: 3
+- type: relationship-add
+  elementId: application.applicationfunction.files-to-commit::depends-on::application.applicationfunction.generated-files
+  layerName: application
+  after:
+    source: application.applicationfunction.files-to-commit
+    target: application.applicationfunction.generated-files
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T19:49:31.388Z
+  sequenceNumber: 4
+- type: update
+  elementId: application.applicationfunction.files-to-commit
+  layerName: application
+  before:
+    id: e121e276-7a66-4c79-8654-bee7d46b2a2f
+    path: application.applicationfunction.files-to-commit
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: files-to-commit
+    description: "The paths a landing puts in the commit: the model files written, manifest.yaml and the changeset's folder (#1367)."
+    source_reference: &a1
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-landed.ts
+          symbol: filesToCommit
+    metadata: &a2
+      created_at: 2026-11-27T17:11:09.892Z
+      updated_at: 2026-11-27T17:11:09.892Z
+      version: 1
+  after:
+    id: e121e276-7a66-4c79-8654-bee7d46b2a2f
+    path: application.applicationfunction.files-to-commit
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: files-to-commit
+    description: "The paths a landing puts in the commit: the model files written, manifest.yaml, the changeset's folder (#1367) and the README and reports folder it regenerates when git keeps them (#1649)."
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-04T19:49:32.578Z
+  sequenceNumber: 5
+- type: delete
+  elementId: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
+  layerName: testing
+  before:
+    id: 201da90a-da10-4ca7-be7a-96381757040a
+    path: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "dogfood regressions > bug 4: a planned update whose field the build changed to other text is divergent, not missing"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/core/changeset-verify.test.ts
+          symbol: "dogfood regressions > bug 4: a planned update whose field the build changed to other text is divergent, not missing"
+    metadata:
+      created_at: 2026-12-01T20:59:48.513Z
+      updated_at: 2026-12-01T20:59:48.513Z
+      version: 1
+  timestamp: 2026-12-04T19:50:11.684Z
+  sequenceNumber: 6
+- type: relationship-delete
+  elementId: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead::tests::application.applicationfunction.built-from-graph
+  layerName: testing
+  before:
+    source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
+    target: application.applicationfunction.built-from-graph
+    predicate: tests
+    layer: testing
+    targetLayer: application
+  timestamp: 2026-12-04T19:50:11.690Z
+  sequenceNumber: 7
+- type: relationship-delete
+  elementId: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead::tests::application.applicationfunction.changeset-graph-build
+  layerName: testing
+  before:
+    source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
+    target: application.applicationfunction.changeset-graph-build
+    predicate: tests
+    layer: testing
+    targetLayer: application
+  timestamp: 2026-12-04T19:50:11.693Z
+  sequenceNumber: 8
+- type: relationship-delete
+  elementId: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead::tests::application.applicationfunction.plan-from-changeset
+  layerName: testing
+  before:
+    source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
+    target: application.applicationfunction.plan-from-changeset
+    predicate: tests
+    layer: testing
+    targetLayer: application
+  timestamp: 2026-12-04T19:50:11.700Z
+  sequenceNumber: 9
+- type: relationship-delete
+  elementId: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead::tests::application.applicationfunction.verify-changeset
+  layerName: testing
+  before:
+    source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
+    target: application.applicationfunction.verify-changeset
+    predicate: tests
+    layer: testing
+    targetLayer: application
+  timestamp: 2026-12-04T19:50:11.706Z
+  sequenceNumber: 10

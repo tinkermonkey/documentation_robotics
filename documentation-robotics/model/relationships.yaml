@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-04T19:32:01.870Z
+# Last updated: 2026-12-04T19:50:30.408Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -78276,30 +78276,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
-  target: application.applicationfunction.built-from-graph
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
-  target: application.applicationfunction.changeset-graph-build
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
-  target: application.applicationfunction.plan-from-changeset
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
-  target: application.applicationfunction.verify-changeset
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.dogfood-regressions-bug-5-elements-that-existed-before-the-plan-are-not-candidates-for-a-planned-319e39fb
   target: application.applicationfunction.built-from-snapshot
   predicate: tests
@@ -84919,5 +84895,15 @@
 - source: application.applicationfunction.stamp-readme-versions
   target: application.applicationservice.project-upgrade-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.sibling-plan-fields
+  target: application.applicationfunction.listable-plans
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.files-to-commit
+  target: application.applicationfunction.generated-files
+  predicate: depends-on
   layer: application
   category: structural

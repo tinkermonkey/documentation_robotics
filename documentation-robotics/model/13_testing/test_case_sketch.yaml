@@ -49441,24 +49441,6 @@ testing.testcasesketch.confidence-of-is-medium-and-says-why-with-probable-matche
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
-testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead:
-  id: 201da90a-da10-4ca7-be7a-96381757040a
-  path: testing.testcasesketch.dogfood-regressions-bug-4-a-planned-update-whose-field-the-build-changed-to-other-text-is-divergent-cbc3bead
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "dogfood regressions > bug 4: a planned update whose field the build changed to other text is divergent, not missing"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/changeset-verify.test.ts
-        symbol: "dogfood regressions > bug 4: a planned update whose field the build changed to other text is divergent, not missing"
-  metadata:
-    created_at: 2026-12-01T20:59:48.513Z
-    updated_at: 2026-12-01T20:59:48.513Z
-    version: 1
 testing.testcasesketch.dogfood-regressions-bug-5-elements-that-existed-before-the-plan-are-not-candidates-for-a-planned-8ea8a160:
   id: 4936a41f-17f4-456d-8e8a-ad72d23f10f0
   path: testing.testcasesketch.dogfood-regressions-bug-5-elements-that-existed-before-the-plan-are-not-candidates-for-a-planned-8ea8a160
