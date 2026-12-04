@@ -1614,13 +1614,14 @@ export async function lastNonMigrationCommit(
 }
 
 /**
- * The commit that reconciled the model with the code: the one that brought in the manifest's
- * current `reconciled` stamp, which an as-built landing writes (see core/reconciliation.ts). The
- * stamp is read from HEAD's manifest, and its commit found by the changeset id it names
+ * The commit that reconciled the model with the code: the one that brought in the current
+ * `reconciled` stamp, which an as-built landing writes into its landing file (see
+ * core/landings.ts and core/reconciliation.ts; an older model's manifest may still hold it). The
+ * stamp is read from HEAD, and its commit found by the changeset id it names
  * (`git log -S`, the last commit that changed how often the id appears), so a rebase or a squash
  * merge that keeps the stamp keeps the baseline.
  *
- * `stamp` is null when HEAD's manifest has none (no as-built landing committed): the caller then
+ * `stamp` is null when HEAD has none (no as-built landing committed): the caller then
  * applies the earlier rule. `commit` is null when the stamp is there but no commit in this history
  * brought it in (a shallow clone).
  */
@@ -1629,18 +1630,32 @@ export async function lastReconcilingCommit(
   repoTop: string,
   modelPathspec: string
 ): Promise<{ stamp: ReconciledStamp | null; commit: CommitInfo | null } | { stamp: ReconciledStamp | null; error: string }> {
-  const manifest = path.posix.join(modelPathspec.split(path.sep).join("/"), "manifest.yaml");
-  const shown = await git(["show", `HEAD:${manifest}`], repoTop);
-  // Not in HEAD (never committed, or no HEAD yet): no stamp.
-  if (!shown.ok) return { stamp: null, commit: null };
-  let stamp: ReconciledStamp | null;
+  const modelDir = modelPathspec.split(path.sep).join("/");
+  const manifest = path.posix.join(modelDir, "manifest.yaml");
+  const landings = path.posix.join(modelDir, "landings");
+  // The stamp is carried by the latest landing file that has one (#1619), else by the manifest an
+  // older model still stamps. Landing files are named time first, so name order is landing order.
+  let stamp: ReconciledStamp | null = null;
   try {
-    stamp = readReconciledStamp((parseYaml(shown.stdout) as Record<string, unknown> | null)?.reconciled);
+    const listed = await git(["ls-tree", "--name-only", "HEAD", `${landings}/`], repoTop);
+    const files = listed.ok ? listed.stdout.split("\n").filter((f) => f.endsWith(".yaml")).sort() : [];
+    for (const file of files) {
+      const shownLanding = await git(["show", `HEAD:${file}`], repoTop);
+      if (!shownLanding.ok) continue;
+      const found = readReconciledStamp((parseYaml(shownLanding.stdout) as Record<string, unknown> | null)?.reconciled);
+      if (found) stamp = found;
+    }
+    if (!stamp) {
+      const shown = await git(["show", `HEAD:${manifest}`], repoTop);
+      // Not in HEAD (never committed, or no HEAD yet): no stamp.
+      if (!shown.ok) return { stamp: null, commit: null };
+      stamp = readReconciledStamp((parseYaml(shown.stdout) as Record<string, unknown> | null)?.reconciled);
+    }
   } catch (error) {
-    return { stamp: null, error: `manifest.yaml at HEAD could not be read: ${getErrorMessage(error)}` };
+    return { stamp: null, error: `the reconciled stamp at HEAD could not be read: ${getErrorMessage(error)}` };
   }
   if (!stamp) return { stamp: null, commit: null };
-  const log = await git(["log", "-1", "--format=%H%x00%cI%x00%s", "-S", stamp.changeset_id, "--", manifest], repoTop);
+  const log = await git(["log", "-1", "--format=%H%x00%cI%x00%s", "-S", stamp.changeset_id, "--", manifest, landings], repoTop);
   if (!log.ok) return { stamp, error: `git log failed: ${log.error}` };
   return { stamp, commit: parseCommitLine(log.stdout.trim()) };
 }

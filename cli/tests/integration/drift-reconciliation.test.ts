@@ -10,11 +10,12 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { Model } from "../../src/core/model.js";
+import { readLandings } from "../../src/core/landings.js";
 import { extractionPurpose, VerificationRecordLandingError } from "../../src/core/changeset-purpose.js";
 import { reconciliationStamp } from "../../src/core/reconciliation.js";
 import { StagingAreaManager } from "../../src/core/staging-area.js";
@@ -192,8 +193,14 @@ async function stageBootstrapFromWaitingCards(name: string, element: string, sou
   return created.id;
 }
 
+/**
+ * The manifest, with `reconciled` as the model records it: the latest landing file's stamp (#1619
+ * moved it out of manifest.yaml), else the one an older manifest holds.
+ */
 async function manifest(): Promise<any> {
-  return parseYaml(await readFile(join(rootPath, "documentation-robotics", "model", "manifest.yaml"), "utf-8"));
+  const data = parseYaml(await readFile(join(rootPath, "documentation-robotics", "model", "manifest.yaml"), "utf-8")) ?? {};
+  const stamped = (await readLandings(rootPath)).map((l) => l.reconciled).filter(Boolean);
+  return { ...data, reconciled: stamped.at(-1) ?? data.reconciled };
 }
 
 beforeEach(async () => {
@@ -561,6 +568,13 @@ describe("a bootstrap codebase_extract staged is stamped on every landing path",
     delete parsed.reconciled;
     const { stringify } = await import("yaml");
     await writeFile(manifestPath, stringify(parsed));
+    // The stamp now rides in the landing file (#1619): strip it there too
+    const landingsPath = join(rootPath, "documentation-robotics", "model", "landings");
+    for (const file of await readdir(landingsPath)) {
+      const landing = parseYaml(await readFile(join(landingsPath, file), "utf-8"));
+      delete landing.reconciled;
+      await writeFile(join(landingsPath, file), stringify(landing));
+    }
     commitModel("bootstrap, landed before stamping");
 
     const data = await status();
