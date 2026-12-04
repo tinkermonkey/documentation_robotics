@@ -122,6 +122,7 @@ import { matchPlannedElements } from "../../core/changeset-matching.js";
 import { tryReadBaseIndex } from "../../core/changeset-base-index.js";
 import { TraceDirection } from "../../core/dependency-tracker.js";
 import { elementIdentifiers } from "../../core/relationships.js";
+import { spawnSync } from "node:child_process";
 import { dependencyTracker } from "./model-delete.js";
 import { hashFiles, UNREAD_EDIT } from "../../core/reconciliation.js";
 import {
@@ -1648,6 +1649,16 @@ function helpersStep(h: SharedHelpers): string {
 }
 
 /** How to read the cards after this page: the cut's paging call when the page was cut. */
+/** The files that differ between two commits of `dir`, or undefined when git can't say. */
+export function filesChangedBetween(dir: string, from: string, to: string): string[] | undefined {
+  try {
+    const r = spawnSync("git", ["diff", "--name-only", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    return r.status === 0 ? r.stdout.split("\n").map((l) => l.trim()).filter(Boolean) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Where a card's type's required attributes are: on this page, or on the card pages a grouped run points to. */
 function requiredWhere(grouped: boolean): string {
   return grouped
@@ -2477,7 +2488,9 @@ function filesReject(
   cards: readonly UndecidedCard[],
   refs: FilesRef[],
   changesetName: string,
-  skip: (card: UndecidedCard) => Exclude<FilesSkip, "excepted"> | null
+  skip: (card: UndecidedCard) => Exclude<FilesSkip, "excepted"> | null,
+  /** Whether an `except` entry names a card this call's decide items already took: satisfied, not a typo (#1692). */
+  namesDecided: (entry: string) => boolean = () => false
 ): { refs: Array<{ card: string; reason: string; index: number }>; problems: RejectProblem[]; skipped: Map<number, FilesSkipped> } {
   const out = new Map<string, { reason: string; index: number }>();
   const problems: RejectProblem[] = [];
@@ -2492,7 +2505,7 @@ function filesReject(
       problems.push({ index: ref.index, item: `files: ${ref.files}`, status: "no-match", message: `no undecided card of '${changesetName}' is in '${ref.files}'` });
       continue;
     }
-    const unmatched = (ref.except ?? []).filter((x) => !cardsNamed(hits, x).length);
+    const unmatched = (ref.except ?? []).filter((x) => !cardsNamed(hits, x).length && !namesDecided(x));
     if (unmatched.length) {
       problems.push({
         index: ref.index,
@@ -2894,7 +2907,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         ]);
       }
       // A call that only rejects cards or clears decisions records them and runs nothing.
-      const decisionsOnly = !paging && !decideItems.length && (rejectItems.length > 0 || args.clearRejected !== undefined);
+      // With acceptLinks or acceptDeletes it is a run (#1641): they are accepted in it, and the rejects are recorded in it.
+      const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
+      const decisionsOnly = !paging && !decideItems.length && !acceptsInRun && (rejectItems.length > 0 || args.clearRejected !== undefined);
       // A preview counts what a run would do, and stages and records nothing: with reject or
       // clearRejected only, it says what they would record or clear (#1322).
       const preview = args.preview === true;
@@ -3652,9 +3667,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           const runName = changeset?.name ?? stored.changesetName;
           if (stored.gitHead !== head) {
-            throw new CLIError(`The cards for '${runName}' were read at ${stored.gitHead.slice(0, 7)}; the code is now at ${head.slice(0, 7)}`, ErrorCategory.USER, [
-              "Call codebase_extract without page, view or list to extract again",
-            ]);
+            // A later commit that touches none of the files the cards are in leaves them as read (#1697).
+            const changed = filesChangedBetween(codebaseRoot, stored.gitHead, head);
+            const cardFiles = new Set(stored.cards.map((c) => normFile(c.file)).filter(Boolean));
+            const touched = changed ? changed.filter((f) => cardFiles.has(normFile(f))) : undefined;
+            if (!changed || touched!.length > 0) {
+              throw new CLIError(
+                `The cards for '${runName}' were read at ${stored.gitHead.slice(0, 7)}; the code is now at ${head.slice(0, 7)}` +
+                  (touched?.length ? `, and the commits since changed ${touched.length} file(s) the cards are in (${touched.slice(0, 3).join(", ")}${touched.length > 3 ? ", ..." : ""})` : ""),
+                ErrorCategory.USER,
+                ["Call codebase_extract without page, view or list to extract again"]
+              );
+            }
           }
           const graph = await ChangesetGraph.build(model, changeset ?? emptyChangeset());
           const modelledAt = new Map<string, string>();
@@ -3879,7 +3903,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           forAdded: args.forAdded === true,
           layers: argLayers,
           recordLayers,
-          stagedIds: new Set((stored?.staged ?? []).map((st) => st.id)),
+          // The pass that accepts links is for the elements just staged too (#1664): their files are read again.
+          stagedIds: new Set(acceptsInRun ? [] : (stored?.staged ?? []).map((st) => st.id)),
           elements: before.elements.values(),
         });
         if (narrowing && args.forAdded && !narrowing.files.size) {
@@ -4157,7 +4182,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...[...decided.byCard.values()].map((d) => d.rule),
             ]);
             const inFiles = filesReject(undecided, deferredFiles, changeset?.name ?? name, (c) =>
-              decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : c.planned ? "planned" : null
+              decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : c.planned ? "planned" : null,
+              (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry))
             );
             for (const p of inFiles.problems) problemAt.set(p.index, { ...p, message: `${p.message} once this call's decide items applied` });
             for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);

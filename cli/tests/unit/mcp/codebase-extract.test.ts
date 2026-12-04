@@ -4309,6 +4309,15 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     expect(h.project.nodes.length).toBeGreaterThan(0);
   }, SLOW);
 
+  it("forAdded with acceptLinks reads the files of the elements the run just staged (#1664)", async () => {
+    const { handler, first } = await firstRun();
+    // Without acceptLinks the elements the run staged are not read again.
+    expect(ok(await handler({ changeset: first.changeset.name, forAdded: true, rootPath })).nothingToRun).toBe(true);
+    const pass = ok(await handler({ changeset: first.changeset.name, forAdded: true, acceptLinks: [{ all: true }], rootPath }));
+    expect(pass.nothingToRun).toBeUndefined();
+    expect(pass.scope.narrowed).toMatchObject({ by: ["forAdded"] });
+  }, SLOW);
+
   it("without a since, files takes exact paths: a folder or glob is refused, not matched against nothing", async () => {
     const { handler, first } = await firstRun();
     const r = fail(await handler({ changeset: first.changeset.name, files: ["src/owner/"], rootPath }));
