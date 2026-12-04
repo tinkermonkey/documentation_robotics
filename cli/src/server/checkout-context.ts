@@ -112,6 +112,12 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
   /** The websockets subscribed to this checkout's feed. */
   readonly subscribers: Set<S> = new Set();
   watcher?: any;
+  /**
+   * Settles once the watcher has finished its first scan (chokidar's `ready`). With ignoreInitial, a
+   * file written before then is part of the baseline and is never reported, so a caller that
+   * writes straight after starting the watcher awaits this first. Undefined until `watch` runs.
+   */
+  watcherReady?: Promise<void>;
   /** Counts model reloads, so one that finishes after a newer one started doesn't put its model back. */
   reloadGeneration = 0;
   /** Pending debounced broadcasts from the file watcher. */
@@ -402,6 +408,11 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
             isWithin(filePath, changesetsPath) ||
             isWithin(filePath, annotationsPath)
           ),
+      });
+
+      this.watcherReady = new Promise<void>((resolve) => {
+        this.watcher.once("ready", resolve);
+        this.watcher.once("error", resolve);
       });
 
       this.watcher.on("all", async (_event: string, filePath: string) => {

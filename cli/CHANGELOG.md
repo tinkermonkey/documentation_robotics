@@ -71,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two tests that failed only on Linux (#1717):** `codebase_verify` sizes its default page by measuring the whole result
+  at each candidate size, not by an estimate that could run over the 40 KB target; the viewer's checkout watcher can be
+  awaited (`watcherReady`) so a write made at startup is not lost in its first scan.
 - **Code drift finds an as-built landing's commit again (#1716):** the reconciled stamp moved into the landing files
   (#1619), but `project_status` still looked for it only in `manifest.yaml` at HEAD, so a committed as-built landing never
   reset drift and the baseline fell back to the last model commit. The stamp is now read from the latest landing file
