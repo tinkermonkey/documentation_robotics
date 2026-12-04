@@ -940,6 +940,29 @@ describe("codebase_extract output and decide (CLI 0.9.0)", () => {
     expect(await readFile(projectRulesPath(rootPath), "utf-8")).toContain("type: button");
   }, SLOW);
 
+  it("reports every decide item that lacks attributes in the one answer (#1667)", async () => {
+    const h = harness();
+    h.project.nodes.push(fn("src/ui/save.tsx", "SaveButton", 1), fn("src/ui/open.tsx", "OpenLink", 1));
+    const handler = createCodebaseExtractHandler(h.deps);
+    const answer = ok(
+      await handler({
+        preview: true,
+        decide: [
+          { name: "buttons", where: { name: "Button$" }, as: "ux.actioncomponent", reason: "a button" },
+          { name: "links", where: { name: "Link$" }, as: "ux.actioncomponent", reason: "a link" },
+        ],
+        verbose: true,
+        rootPath,
+      })
+    );
+    // Both items name what they lack in this one answer, so one resend fixes them all.
+    expect(answer.decide.results.map((r: any) => r.warnings[0])).toEqual([
+      expect.stringContaining("need attributes the code can't give for ux.actioncomponent"),
+      expect.stringContaining("need attributes the code can't give for ux.actioncomponent"),
+    ]);
+    expect(answer.decide.results.every((r: any) => r.requiredAttributes["ux.actioncomponent"])).toBe(true);
+  }, SLOW);
+
   it("names a card by file#symbol whole, a # in the symbol included", () => {
     const cards = [
       { cardId: "a", file: "src/foo.ts", symbol: "Foo.#bar", label: "Method", qualifiedName: "p.src.foo.Foo.#bar" },
