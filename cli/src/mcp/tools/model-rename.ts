@@ -38,8 +38,8 @@ export interface RenameOutcome {
 const MENTION_LIMIT = 10;
 
 /** Checks `newId` is a valid id for this element in its layer and type, and not taken; throws a CLIError saying why not. */
-export async function checkNewId(model: Model, layerName: string, element: Element, newId: string): Promise<void> {
-  const prefix = `${layerName}.${element.type}.`;
+export async function checkNewId(model: Model, layerName: string, element: Element, newId: string, type: string = element.type): Promise<void> {
+  const prefix = `${layerName}.${type}.`;
   if (!newId.startsWith(prefix) || newId.length === prefix.length) {
     throw new CLIError(`newId must keep the element's layer and type: ${prefix}<new-name>`, ErrorCategory.USER, [
       `Rename ${element.path} to ${prefix}kebab-case-name; a different type is a type change (type), a different layer is a new element`,

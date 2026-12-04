@@ -615,7 +615,10 @@ export function buildBrief({
       gaps.push({
         kind: "unconnected",
         element: element.id,
-        detail: "Added with no relationships: nothing in the model says what it serves, realizes or uses.",
+        detail:
+          element.type === "milestone"
+            ? "Added with no relationships: no milestone precedes or follows it and nothing is scheduled for it (a milestone that was reached long ago can stay so)."
+            : "Added with no relationships: nothing in the model says what it serves, realizes or uses.",
       });
     }
     for (const required of requiredOutgoing(element)) {

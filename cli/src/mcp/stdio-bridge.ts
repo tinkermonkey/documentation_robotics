@@ -56,11 +56,20 @@ export function bridgeHeaders(token: string, env: NodeJS.ProcessEnv, cwd: string
   return headers;
 }
 
-/** The central process forgot the session, or is not there: reconnect and replay. */
-function isReconnectable(error: unknown): boolean {
-  if (error instanceof StreamableHTTPError) return error.code === 404;
+/**
+ * The central process forgot the session, rotated its token (a 401: it restarted and wrote a new
+ * token file, #1616) or is not there: reconnect, which reads the token again, and replay.
+ */
+export function isReconnectable(error: unknown): boolean {
+  if (error instanceof StreamableHTTPError) return error.code === 404 || error.code === 401;
   const text = getErrorMessage(error).toLowerCase();
   return /econnrefused|econnreset|fetch failed|unable to connect|socket|network|connection/.test(text);
+}
+
+/** What to do when the central process still refuses the bridge's token after a reconnect. */
+export function unauthorizedHint(error: unknown): string {
+  if (!(error instanceof StreamableHTTPError) || error.code !== 401) return "";
+  return " (the central process rejected this session's token even after reconnecting: restart the dr MCP server from the client's /mcp menu, or stop the stale process so the next call starts a new one)";
 }
 
 /**
@@ -211,7 +220,7 @@ class Bridge {
       ?.send({
         jsonrpc: "2.0",
         id: message.id,
-        error: { code: -32603, message: `The DR process could not be reached: ${getErrorMessage(error)}` },
+        error: { code: -32603, message: `The DR process could not be reached: ${getErrorMessage(error)}${unauthorizedHint(error)}` },
       })
       .catch(() => {});
   }

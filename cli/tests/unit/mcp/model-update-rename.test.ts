@@ -64,6 +64,25 @@ afterEach(async () => {
   await rm(rootPath, { recursive: true, force: true });
 });
 
+describe("model_update type change moves the id (#1663)", () => {
+  it("gives a staged element its new type's id and moves its relationships", async () => {
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "triage", rootPath } as any));
+    parse(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "helper", rootPath } as any));
+    parse(await relationshipAddHandler({ source: "application.applicationfunction.triage", predicate: "depends-on", target: "application.applicationfunction.helper", rootPath } as any));
+
+    const result = parse(await modelUpdateHandler({ id: "application.applicationfunction.triage", type: "applicationservice", attributes: { serviceType: "synchronous" }, rootPath } as any));
+    expect(result).toMatchObject({ id: "application.applicationservice.triage", renamedFrom: "application.applicationfunction.triage" });
+    expect((await activeChanges()).sort()).toEqual([
+      "add application.applicationfunction.helper",
+      "add application.applicationservice.triage",
+      "relationship-add application.applicationservice.triage::depends-on::application.applicationfunction.helper",
+    ]);
+    const shown = parse(await modelShowHandler({ id: "application.applicationservice.triage", rootPath } as any));
+    expect(shown.element.type ?? shown.element.id).toContain("applicationservice");
+  });
+});
+
 describe("model_update newId (#1594)", () => {
   it("stages a model element's rename as delete + add, moving its relationship and source reference", async () => {
     await addBase();

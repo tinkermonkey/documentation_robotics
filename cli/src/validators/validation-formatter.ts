@@ -254,12 +254,19 @@ export class ValidationFormatter {
 
     const elementIds = new Set<string>();
     const crossLayerRefCounts = new Map<string, number>();
+    // A milestone that was reached or set aside is history: nothing need precede it or be scheduled
+    // for it, so having no links is not a model defect (#1615).
+    const finishedMilestones = new Set<string>();
 
     // Count elements and cross-layer references (element.references[])
     for (const [layerName, layer] of model.layers) {
       let layerCount = 0;
       for (const element of layer.listElements()) {
         elementIds.add(element.path || element.id);
+        if (layerName === "product" && element.type === "milestone") {
+          const status = (element.attributes as { status?: unknown } | undefined)?.status;
+          if (status === "completed" || status === "cancelled") finishedMilestones.add(element.path || element.id);
+        }
         layerCount++;
         stats.totalElements++;
 
@@ -292,7 +299,7 @@ export class ValidationFormatter {
 
     // Find orphaned elements: no cross-layer refs and not touched by any intra-layer relationship
     for (const elementId of elementIds) {
-      if (connectedViaIntraLayer.has(elementId)) {
+      if (connectedViaIntraLayer.has(elementId) || finishedMilestones.has(elementId)) {
         continue;
       }
 

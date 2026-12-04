@@ -125,6 +125,22 @@ describe("upgradeModel re-baselines staged changesets", () => {
       expect(committed.getElementById(invoicing)).toBeDefined();
     }));
 
+  it("leaves a verification record out of the drifted list: it never lands (#1611)", () =>
+    withModel(async (root) => {
+      const recordId = await stageChangeset(root, "as-built record", "00000000-0000-4000-8000-000000000031", "application.applicationservice.invoicing");
+      const storage = new StagedChangesetStorage(root);
+      const record = (await storage.load(recordId))!;
+      record.purpose = "verification";
+      await storage.save(record);
+      await addBaseElement(root, "00000000-0000-4000-8000-000000000032", "application.applicationservice.invoicing");
+      const before = await baseSnapshot(root, recordId);
+
+      const result = await upgradeModel(root, { fromVersion: "0.9.0", toVersion: "0.10.0" });
+
+      expect(result.changesets).toEqual({ rebaselined: [], drifted: [], errors: [] });
+      expect(await baseSnapshot(root, recordId)).toBe(before);
+    }));
+
   it("keeps the base snapshot of a changeset that had drifted before the upgrade", () =>
     withModel(async (root) => {
       const driftedId = await stageChangeset(

@@ -119,6 +119,21 @@ describe("toKebabCase keeps a brand word whole (#1518)", () => {
     expect(toKebabCase("iOSApp")).toBe("ios-app");
   });
 
+  it("keeps an operating system's name and a lone i or e before a capitalised word whole (#1614)", () => {
+    expect(toKebabCase("Desktop app for macOS")).toBe("desktop-app-for-macos");
+    expect(toKebabCase("watchOS Companion")).toBe("watchos-companion");
+    expect(toKebabCase("macOSApp")).toBe("macos-app");
+    expect(toKebabCase("iPhone Screen")).toBe("iphone-screen");
+    expect(toKebabCase("eBay Listing")).toBe("ebay-listing");
+    expect(toKebabCase("getIDs")).toBe("get-ids");
+  });
+
+  it("finds an element made before 0.13.0 (mac-os) when its name is added again (#1614)", () => {
+    const old = "product.milestone.desktop-app-for-mac-os";
+    const found = elementUnderEarlierId("product.milestone.desktop-app-for-macos", "Desktop app for macOS", [{ id: old, name: "Desktop app for macOS" }]);
+    expect(found?.id).toBe(old);
+  });
+
   it("splits plain space-separated names and camelCase as before", () => {
     expect(toKebabCase("Customer Management")).toBe("customer-management");
     expect(toKebabCase("customerManagement")).toBe("customer-management");

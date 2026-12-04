@@ -24,6 +24,7 @@
 import { z } from "zod";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { stat } from "node:fs/promises";
+import { stampReadmeVersions } from "../../core/readme-versions.js";
 import { isAbsolute, join, resolve } from "node:path";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { initProject, hasModel } from "../../core/project-init.js";
@@ -757,14 +758,19 @@ function migrationKindReport(scan: UpgradeScan, modelFiles: FilesChanged, otherF
     modelFiles.added.length === 0 &&
     modelFiles.removed.length === 0 &&
     modelFiles.modified.every((file) => file === manifest) &&
-    countFiles(otherFiles) === 0;
+    // A staged changeset re-baselined on the upgraded model rewrites its metadata.yaml: its base
+    // moved, its changes did not, so project_status, which only knows the migration's steps, says
+    // the same kind (#1646). A changeset added or removed is a change to the model's record.
+    otherFiles.added.length === 0 &&
+    otherFiles.removed.length === 0 &&
+    otherFiles.modified.every((file) => /^documentation-robotics\/changesets\/[^/]+\/metadata\.yaml$/.test(file));
   const relayout = scan.actions.find((action) => action.type === "relayout");
   return manifestOnly
     ? {
         kind: "manifest-only" as const,
         note:
           "Nothing in the model changes but spec_version in manifest.yaml: no element, relationship or attribute " +
-          "is renamed, rewritten, dropped or filled. Tell the user that plainly when asking to apply it." +
+          "is renamed, rewritten, dropped or filled (a staged changeset's base is moved to the upgraded model, which rewrites its metadata.yaml only). Tell the user that plainly when asking to apply it." +
           (relayout ? " The relayout step is separate: it lays out files an earlier dr wrote, data unchanged." : ""),
       }
     : { kind: "model" as const, note: "The migration changes model files: wouldWrite names them." };
@@ -1512,6 +1518,17 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
         }
       }
       const model = await reloadModel(args.rootPath);
+      // modelOnly skips the reports, but the README's version rows follow the manifest it is generated from (#1655).
+      if (args.modelOnly) {
+        try {
+          await stampReadmeVersions(join(projectRoot, "documentation-robotics", "README.md"), {
+            cliVersion: model.manifest.cliVersion,
+            specVersion: model.manifest.specVersion,
+          });
+        } catch (error) {
+          warnings.push(`The model README's version rows were not updated: ${getErrorMessage(error)}`);
+        }
+      }
       const validation = await validationSummary(
         model,
         undefined,
