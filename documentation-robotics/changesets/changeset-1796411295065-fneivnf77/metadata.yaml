@@ -7,8 +7,8 @@ description: |-
 
   **Done when:** a responses element no longer shadows its operation, a test sketch whose title or class the file names is not drift, and components pages on a large index.
 created: 2026-12-04T19:08:15.128Z
-modified: 2026-12-04T19:08:23.408Z
-status: staged
+modified: 2026-12-04T19:10:06.356Z
+status: committed
 baseSnapshot: v2:sha256:abb9b881575d552fdafe9c21add697135b265bd9202dd7a55d844d3623e96dbf
 origin:
   kind: plan

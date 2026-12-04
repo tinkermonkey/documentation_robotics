@@ -3,6 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
+updated: 2026-12-04T19:10:06.357Z
 project:
   name: dr-codebase
   description: ""
@@ -14,6 +15,13 @@ layers:
     name: Motivation
     path: documentation-robotics/model/01_motivation/
     enabled: true
+    elements:
+      assessment: 6
+      constraint: 2
+      goal: 3
+      outcome: 6
+      principle: 11
+      requirement: 37
   business:
     order: 2
     name: Business
@@ -24,6 +32,13 @@ layers:
     name: Product
     path: documentation-robotics/model/03_product/
     enabled: true
+    elements:
+      feature: 50
+      milestone: 1
+      persona: 3
+      softwarecapability: 8
+      userworkflow: 15
+      workflowstep: 52
   security:
     order: 4
     name: Security
@@ -34,26 +49,50 @@ layers:
     name: Application
     path: documentation-robotics/model/05_application/
     enabled: true
+    elements:
+      applicationcomponent: 112
+      applicationevent: 2
+      applicationfunction: 1838
+      applicationinterface: 4
+      applicationservice: 124
+      dataobject: 13
+      message: 1
   technology:
     order: 6
     name: Technology
     path: documentation-robotics/model/06_technology/
     enabled: true
+    elements:
+      artifact: 4
+      device: 1
+      systemsoftware: 6
+      technologyinterface: 2
+      technologyservice: 2
   api:
     order: 7
     name: Api
     path: documentation-robotics/model/07_api/
     enabled: true
+    elements:
+      operation: 32
   data-model:
     order: 8
     name: Data model
     path: documentation-robotics/model/08_data-model/
     enabled: true
+    elements:
+      jsonschema: 1
+      objectschema: 1099
+      schemacomposition: 35
+      schemadefinition: 78
   data-store:
     order: 9
     name: Data store
     path: documentation-robotics/model/09_data-store/
     enabled: true
+    elements:
+      collection: 9
+      database: 3
   ux:
     order: 10
     name: Ux
@@ -69,8 +108,22 @@ layers:
     name: Apm
     path: documentation-robotics/model/12_apm/
     enabled: true
+    elements:
+      exporterconfig: 1
+      instrumentationscope: 1
+      resource: 1
+      span: 4
+      traceconfiguration: 1
   testing:
     order: 13
     name: Testing
     path: documentation-robotics/model/13_testing/
     enabled: true
+    elements:
+      testcasesketch: 3126
+      testcoveragemodel: 1
+      testcoveragetarget: 11
+changeset_history:
+  - name: verify-drift-honest
+    committed_at: 2026-12-04T19:10:06.356Z
+    action: committed

@@ -1,0 +1,50 @@
+- type: add
+  elementId: application.applicationfunction.test-sketch-still-there
+  layerName: application
+  after:
+    id: 3d5dc4c1-e615-44a3-945f-f3ffc3d7c0c1
+    path: application.applicationfunction.test-sketch-still-there
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: testSketchStillThere
+    description: "Why a test case sketch the check could not pair with a case is still not drift: its file is there and names its title (the last segment of `suite > case`) or class, or it names only a file. Null when the file no longer names it: that is drift."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/layer-verify.ts
+          symbol: testSketchStillThere
+    metadata:
+      created_at: 2026-12-04T19:09:40.815Z
+      updated_at: 2026-12-04T19:09:40.815Z
+      version: 1
+  timestamp: 2026-12-04T19:09:42.154Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:decide-card-0
+- type: add
+  elementId: application.applicationfunction.directory-components
+  layerName: application
+  after:
+    id: 146561fd-eeb7-4944-8c45-51608260406a
+    path: application.applicationfunction.directory-components
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: directoryComponents
+    description: "The directories the graph's files sit in, largest first, as component-shaped entries (`basis: directory`)."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-query.ts
+          symbol: directoryComponents
+    metadata:
+      created_at: 2026-12-04T19:09:40.815Z
+      updated_at: 2026-12-04T19:09:40.815Z
+      version: 1
+  timestamp: 2026-12-04T19:09:42.154Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:decide-card-1

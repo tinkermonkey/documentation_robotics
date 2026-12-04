@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-04T14:50:21.357Z
+# Last updated: 2026-12-04T19:10:06.149Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -84904,5 +84904,15 @@
 - source: application.applicationfunction.changeset-merge-handler
   target: application.applicationfunction.merge-base-of
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-layer
+  target: application.applicationfunction.test-sketch-still-there
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.directory-components
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: realizes
   layer: application
   category: structural

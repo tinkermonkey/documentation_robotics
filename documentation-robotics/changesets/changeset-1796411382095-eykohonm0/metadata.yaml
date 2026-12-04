@@ -1,0 +1,19 @@
+id: changeset-1796411382095-eykohonm0
+name: extract-a45b502..e92c8a9
+description: "As-built record of the codebase_verify drift fixes (#1644, #1645, #1678); verifies the plan verify-drift-honest."
+created: 2026-12-04T19:09:42.141Z
+modified: 2026-12-04T19:10:06.883Z
+status: recorded
+baseSnapshot: v2:sha256:abb9b881575d552fdafe9c21add697135b265bd9202dd7a55d844d3623e96dbf
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796411295065-fneivnf77
+scope:
+  since: origin/main
+  codeCommit: e92c8a91a4310ba314da9c54a5e4cc9584be56c2
+stats:
+  additions: 2
+  modifications: 0
+  deletions: 0
+lastSequence: 1
