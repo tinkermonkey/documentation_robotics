@@ -1870,7 +1870,7 @@ application.applicationservice.create-review-open-handler:
   type: applicationservice
   layer_id: application
   name: createReviewOpenHandler
-  description: "review_open: resolves the session's project and checkout through the registry and returns a ViewerLink to the changeset in the central process, which serves the session; it never starts a viewer."
+  description: "review_open: links the user to a changeset's review in the central process (the active changeset by default). Shares the checkout and central-process resolution of createViewerLinkOpener with viewer_link, which links to anything else in the model."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -2210,7 +2210,7 @@ application.applicationservice.mapping-context-studio-exchange:
   type: applicationservice
   layer_id: application
   name: Mapping Context Studio exchange
-  description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. What the bundle has no place for stays in the file; what could not be carried is listed.
+  description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. A script (cli/scripts/spec-mapping/context-studio.ts) posts the file as an import proposal, lands a decided proposal back into the file as a minimal diff, and checks the two agree by content. Run on C4 with no hand edit to the file.
   attributes:
     serviceType: synchronous
   source_reference:
@@ -2218,6 +2218,7 @@ application.applicationservice.mapping-context-studio-exchange:
     locations:
       - file: cli/src/mapping/context-studio.ts
         symbol: toBundleMapping
+      - file: cli/scripts/spec-mapping/context-studio.ts
   metadata:
     created_at: 2026-12-03T16:00:09.032Z
     updated_at: 2026-12-03T16:00:09.032Z
@@ -2258,4 +2259,42 @@ application.applicationservice.create-codebase-query-handler:
   metadata:
     created_at: 2026-12-03T17:32:01.104Z
     updated_at: 2026-12-03T17:32:01.104Z
+    version: 1
+application.applicationservice.codebase-tests-handler:
+  id: 7b712e2b-187b-4df3-8b3a-f88ceece97bf
+  path: application.applicationservice.codebase-tests-handler
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: codebaseTestsHandler
+  description: "The codebase_tests tool: reads the sketches' test files, returns clusters and links as paged suggestions, and stages the ones the agent accepts through model_add and relationship_add."
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-tests.ts
+        symbol: codebaseTestsHandler
+  metadata:
+    created_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+application.applicationservice.create-viewer-link-handler:
+  id: a6d84857-3b35-4f12-93da-7d88465dbd1b
+  path: application.applicationservice.create-viewer-link-handler
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: createViewerLinkHandler
+  description: Builds the viewer_link handler; tests inject the registry, the central process and the stop.
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/viewer-link.ts
+        symbol: createViewerLinkHandler
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
     version: 1

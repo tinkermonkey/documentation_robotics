@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Openapidocument realizes Applicationservice",
-  "description": "The document is the published contract of the application service.",
+  "description": "The document is the published contract of the application service. Whether the system provides or consumes the API is read from who realizes the service: a component the system owns means it provides the API, an application component of kind external means it consumes someone else's, and the document then also serves the component that calls it.",
   "allOf": [
     {
       "$ref": "../../base/spec-node-relationship.schema.json"

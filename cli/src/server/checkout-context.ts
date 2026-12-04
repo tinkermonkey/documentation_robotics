@@ -12,10 +12,11 @@
 
 import type { ChildProcess } from "child_process";
 import chokidar from "chokidar";
-import { mkdirSync } from "fs";
+import { mkdirSync, type Dirent } from "fs";
+import { readdir } from "fs/promises";
 import path from "path";
 import { activeMarkerPath } from "../core/active-changeset-marker.js";
-import { AnnotationStore, type Annotation as StoredAnnotation } from "../core/annotation-store.js";
+import { AnnotationStore, STAGED_ANNOTATIONS_DIR, type Annotation as StoredAnnotation } from "../core/annotation-store.js";
 import { Changeset as StagedChangeset } from "../core/changeset.js";
 import type { CheckoutRef } from "../core/checkout-types.js";
 import { Model } from "../core/model.js";
@@ -40,6 +41,19 @@ export interface AnnotationFingerprint {
   /** content, tags, resolved and updatedAt, serialized. */
   state: string;
   replyIds: string[];
+}
+
+/**
+ * The key of an annotation in the snapshot: its id, prefixed with its changeset's when it is
+ * staged in one (a base annotation and its staged copy, once landed, are two entries).
+ */
+export function annotationSnapshotKey(annotationId: string, changeset?: string): string {
+  return changeset ? `${changeset}/${annotationId}` : annotationId;
+}
+
+function parseAnnotationSnapshotKey(key: string): { annotationId: string; changeset?: string } {
+  const slash = key.indexOf("/");
+  return slash < 0 ? { annotationId: key } : { changeset: key.slice(0, slash), annotationId: key.slice(slash + 1) };
 }
 
 export function annotationFingerprint(annotation: StoredAnnotation): AnnotationFingerprint {
@@ -229,10 +243,13 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
    * that the watcher has not synced yet (so recording it as seen doesn't swallow that change).
    * Call it inside withAnnotations.
    */
-  diffAnnotation(annotation: StoredAnnotation): Array<Record<string, unknown>> {
-    const before = this.annotationSnapshot.get(annotation.id);
+  diffAnnotation(annotation: StoredAnnotation, changeset?: string): Array<Record<string, unknown>> {
+    const key = annotationSnapshotKey(annotation.id, changeset);
+    const before = this.annotationSnapshot.get(key);
     const after = annotationFingerprint(annotation);
-    this.annotationSnapshot.set(annotation.id, after);
+    this.annotationSnapshot.set(key, after);
+    // A staged annotation's messages name its changeset; a base one's carry no such field.
+    const scope = changeset ? { changeset } : {};
     if (!before) {
       return [
         {
@@ -240,6 +257,7 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
           annotationId: annotation.id,
           elementId: annotation.elementId,
           timestamp: annotation.createdAt,
+          ...scope,
         },
       ];
     }
@@ -249,6 +267,7 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
         type: "annotation.updated",
         annotationId: annotation.id,
         timestamp: annotation.updatedAt ?? new Date().toISOString(),
+        ...scope,
       });
     }
     for (const reply of annotation.replies) {
@@ -258,31 +277,70 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
           annotationId: annotation.id,
           replyId: reply.id,
           timestamp: reply.createdAt,
+          ...scope,
         });
       }
     }
     return out;
   }
 
+  /** Forgets an annotation, once it is deleted (in the changeset, when staged). */
+  forgetAnnotation(annotationId: string, changeset?: string): void {
+    this.annotationSnapshot.delete(annotationSnapshotKey(annotationId, changeset));
+  }
+
+  /**
+   * The folders of the changesets on disk that hold staged annotations, by changeset id (a folder
+   * of a changeset made before annotations could be staged has none, and lists as empty).
+   */
+  private async stagedAnnotationScopes(): Promise<Array<{ changeset: string; store: AnnotationStore }>> {
+    const changesetsDir = path.join(this.rootPath, "documentation-robotics", "changesets");
+    let entries: Dirent[];
+    try {
+      entries = await readdir(changesetsDir, { withFileTypes: true });
+    } catch {
+      return [];
+    }
+    return entries
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => ({
+        changeset: entry.name,
+        store: AnnotationStore.forChangeset(path.join(changesetsDir, entry.name)),
+      }));
+  }
+
   /**
    * Compares the annotation files with what this context last saw, and returns a message for
    * each change another process made (the MCP annotation tools, a hand edit): annotation.added,
-   * annotation.updated, annotation.reply.added and annotation.deleted.
+   * annotation.updated, annotation.reply.added and annotation.deleted. It reads the base
+   * annotations and those staged in each changeset (#1493); a staged annotation's messages carry
+   * its changeset's id.
    */
   syncAnnotations(): Promise<Array<Record<string, unknown>>> {
     return this.withAnnotations(async () => {
-      const current = await this.annotationStore.list();
       const now = new Date().toISOString();
       const out: Array<Record<string, unknown>> = [];
       const seen = new Set<string>();
-      for (const annotation of current) {
-        seen.add(annotation.id);
-        out.push(...this.diffAnnotation(annotation));
+      const scopes: Array<{ changeset?: string; store: AnnotationStore }> = [
+        { store: this.annotationStore },
+        ...(await this.stagedAnnotationScopes()),
+      ];
+      for (const { changeset, store } of scopes) {
+        for (const annotation of await store.list()) {
+          seen.add(annotationSnapshotKey(annotation.id, changeset));
+          out.push(...this.diffAnnotation(annotation, changeset));
+        }
       }
-      for (const id of [...this.annotationSnapshot.keys()]) {
-        if (seen.has(id)) continue;
-        this.annotationSnapshot.delete(id);
-        out.push({ type: "annotation.deleted", annotationId: id, timestamp: now });
+      for (const key of [...this.annotationSnapshot.keys()]) {
+        if (seen.has(key)) continue;
+        this.annotationSnapshot.delete(key);
+        const { annotationId, changeset } = parseAnnotationSnapshotKey(key);
+        out.push({
+          type: "annotation.deleted",
+          annotationId,
+          timestamp: now,
+          ...(changeset ? { changeset } : {}),
+        });
       }
       return out;
     });
@@ -352,6 +410,13 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
         }
 
         if (isWithin(filePath, annotationsPath)) {
+          handlers.onAnnotationsChanged();
+          return;
+        }
+
+        // A staged annotation: changesets/<id>/annotations/<annotation>.yaml (#1493).
+        const [, stagedFolder] = path.relative(changesetsPath, filePath).split(path.sep);
+        if (isWithin(filePath, changesetsPath) && stagedFolder === STAGED_ANNOTATIONS_DIR) {
           handlers.onAnnotationsChanged();
           return;
         }

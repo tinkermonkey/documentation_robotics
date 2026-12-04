@@ -23,6 +23,8 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { canonicalRoots, defaultCodebaseToolDeps, requireFreshIndex, type CodebaseToolDeps } from "./codebase-shared.js";
 import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
+import { cardId } from "../../analyzers/cards/build.js";
+import { collectJsTestCases } from "../../analyzers/cards/test-cases.js";
 import { verifyAgainstCode } from "../../core/code-evidence.js";
 import { compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
@@ -291,6 +293,10 @@ async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseT
     (graph) =>
       verifyAgainstCode(plan, {
         symbols: async (sites) => Promise.all(sites.map((site) => findSymbol(graph, site))),
+        testTitles: async (files) => {
+          const read = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: codebaseRoot, files: new Set(files), edgeTypes: new Set() });
+          return Object.fromEntries(read.filesRead.map((f) => [f, { cases: read.fileCases[f] ?? [], suites: read.fileSuites[f] ?? [] }]));
+        },
         paths: async (pairs) => {
           const out: Array<string[] | null> = [];
           for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
@@ -356,7 +362,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "With against: {code: true} there is nothing to compare with an as-built changeset: the plan is read against the code graph as it is now " +
     "(needs the code indexed), so a plan that already landed can be checked. The result is evidence, never a ruling: per planned element whether " +
     "its symbol is in the code (in its file, or elsewhere: it may have moved), per link whether the code calls from one end to the other " +
-    "(directly, or through other symbols, with the path); you read it and decide. " +
+    "(directly, or through other symbols, with the path); you read it and decide. A test sketch is looked up by its test file and title among the test cases read " +
+    "from the file (found, or listed as not checked: a title it can't match is for you to check, never absent), and a link with a test sketch at an end is not checked. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,

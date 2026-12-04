@@ -50,6 +50,20 @@ export const TEST_SUITE_RULE = "js_test_suite_call";
 /** Separator between suite and case titles in a test call's name and source symbol. */
 export const TITLE_SEPARATOR = " > ";
 
+/**
+ * The name of each suite and case of a file, in order: its title path, made unique within the file
+ * (`A > b`, then `A > b #2`). The source symbol an extracted test case sketch carries.
+ */
+export function callNames(calls: readonly JsTestCall[]): string[] {
+  const seen = new Map<string, number>();
+  return calls.map((call) => {
+    const base = [...call.suites, call.title].join(TITLE_SEPARATOR);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n > 1 ? `${base} #${n}` : base;
+  });
+}
+
 /** Test files per graph query. */
 const FILES_PER_QUERY = 200;
 /** Source lines kept on a test card. */
@@ -402,13 +416,10 @@ export async function collectJsTestCases(
     stats.calls += fileProduction.size;
 
     // Names: the title path, made unique within the file.
-    const seenNames = new Map<string, number>();
+    const names = callNames(calls);
     const cases: Array<{ call: JsTestCall; symbol: ExtractedSymbol }> = [];
-    for (const call of calls) {
-      const base = [...call.suites, call.title].join(TITLE_SEPARATOR);
-      const n = (seenNames.get(base) ?? 0) + 1;
-      seenNames.set(base, n);
-      const name = n > 1 ? `${base} #${n}` : base;
+    for (const [i, call] of calls.entries()) {
+      const name = names[i];
       const qualifiedName = `${moduleQn}::${name}`;
       const all = lines.slice(call.startLine - 1, call.endLine);
       const source = all.slice(0, SOURCE_LINES).join("\n");

@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-ee7ecad5-1543-454c-921a-f9b8d5170203",
+  "select": {
+    "proposal_id": "ee7ecad5-1543-454c-921a-f9b8d5170203",
+    "title": "StateTransition.trigger: keys, messages, time and async completion; CommunicationNetwork.networkType: bus and loopback (DR #1546)"
+  },
+  "applied_at": "2026-12-03T20:30:43.426Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

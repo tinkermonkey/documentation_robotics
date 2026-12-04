@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Navigationgraph aggregates Contextvariable",
+  "description": "The navigation graph counts the context variable among the values it carries between routes, for a variable whose scope is the whole graph or the session rather than one flow. Use navigationflow aggregates contextvariable instead when the variable lives only for that flow.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "navigation.navigationgraph.aggregates.navigation.contextvariable"
+    },
+    "source_spec_node_id": {
+      "const": "navigation.navigationgraph"
+    },
+    "source_layer": {
+      "const": "navigation"
+    },
+    "destination_spec_node_id": {
+      "const": "navigation.contextvariable"
+    },
+    "destination_layer": {
+      "const": "navigation"
+    },
+    "predicate": {
+      "const": "aggregates"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "A router-level store, session storage key or URL parameter read by several routes that belong to no single flow or wizard."
+  ]
+}

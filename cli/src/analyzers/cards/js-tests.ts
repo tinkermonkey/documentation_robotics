@@ -205,3 +205,39 @@ export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string):
   visit(sf, []);
   return out;
 }
+
+/** One name a file imports: `import { a as b } from "./m"` is { module: "./m", local: "b", imported: "a" }. */
+export interface JsImport {
+  /** The module specifier as written. */
+  module: string;
+  /** The name the file uses. */
+  local: string;
+  /** The name the module exports: `default` for a default import, `*` for a namespace import. */
+  imported: string;
+}
+
+/**
+ * The names a JavaScript or TypeScript file imports (ES `import` declarations, and `import x = require()`),
+ * so a call in a test can be followed to the file it comes from. Type-only imports are left out: nothing
+ * is called through them.
+ */
+export function parseJsImports(ts: typeof TS, fileName: string, text: string): JsImport[] {
+  const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, scriptKind(ts, fileName));
+  const out: JsImport[] = [];
+  for (const st of sf.statements) {
+    if (ts.isImportDeclaration(st) && ts.isStringLiteralLike(st.moduleSpecifier)) {
+      const clause = st.importClause;
+      if (!clause || clause.isTypeOnly) continue;
+      const module = st.moduleSpecifier.text;
+      if (clause.name) out.push({ module, local: clause.name.text, imported: "default" });
+      const bindings = clause.namedBindings;
+      if (bindings && ts.isNamespaceImport(bindings)) out.push({ module, local: bindings.name.text, imported: "*" });
+      else if (bindings && ts.isNamedImports(bindings)) {
+        for (const el of bindings.elements) if (!el.isTypeOnly) out.push({ module, local: el.name.text, imported: (el.propertyName ?? el.name).text });
+      }
+    } else if (ts.isImportEqualsDeclaration(st) && ts.isExternalModuleReference(st.moduleReference) && ts.isStringLiteralLike(st.moduleReference.expression)) {
+      out.push({ module: st.moduleReference.expression.text, local: st.name.text, imported: "*" });
+    }
+  }
+  return out;
+}

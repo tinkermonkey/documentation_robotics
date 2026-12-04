@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Subview composes Actioncomponent",
+  "description": "The sub-view is made of this action component: a button, link or menu item that sits inside the sub-view (a section of a menu, a panel, a toolbar) rather than directly on the view that holds it. Mirrors ux.view composes ux.actioncomponent.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "ux.subview.composes.ux.actioncomponent"
+    },
+    "source_spec_node_id": {
+      "const": "ux.subview"
+    },
+    "source_layer": {
+      "const": "ux"
+    },
+    "destination_spec_node_id": {
+      "const": "ux.actioncomponent"
+    },
+    "destination_layer": {
+      "const": "ux"
+    },
+    "predicate": {
+      "const": "composes"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "A sub-view, panel or section component whose render output contains buttons, links or menu items that are specific to it, such as the 7 panel buttons in toland-cad's panels or the buttons inside a menu section in the Electron app."
+  ]
+}

@@ -27,6 +27,12 @@ export interface CodeSymbolHit {
 export interface CodeProbe {
   symbols(sites: CodeSite[]): Promise<CodeSymbolHit[]>;
   paths(pairs: Array<{ from: CodeSite; to: CodeSite }>): Promise<Array<string[] | null>>;
+  /**
+   * The titles of the test cases and suites in each of these files, for the files the analyzer read
+   * as test files (a file it didn't read has no entry). A test case is not a node in the code graph,
+   * so a test sketch is looked up here, by file and title.
+   */
+  testTitles?(files: string[]): Promise<Record<string, { cases: string[]; suites: string[] }>>;
 }
 
 export interface CodeElementEvidence {
@@ -52,7 +58,7 @@ export interface CodeEvidenceReport {
   against: { kind: "code"; label: string };
   planned: { label: string; elements: number; relationships: number };
   elements: CodeElementEvidence[];
-  /** Planned elements with no source file and symbol: the code can't be asked about them. */
+  /** Planned elements the code can't be asked about: no source file and symbol, or a test sketch the test file's titles don't confirm. */
   elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; reason: string }>;
   relationships: CodeLinkEvidence[];
   /** Planned links with an end the code can't be asked about. */
@@ -73,6 +79,9 @@ export const CODE_EVIDENCE_NOTE =
   "For a link, direct is a call from one end's symbol to the other's, throughCalls a path of calls between them (read it: an incidental " +
   "call is a path too), none no path found. The code graph sees calls, not intent: a link that is not about calls (a goal, an " +
   "ownership, a data flow) can read none and be right. Read the code for any you are unsure of.";
+
+/** A planned test sketch: its source symbol is a test's title (`describe > it`), not a code symbol. */
+const isTestSketch = (e: { layer: string; type: string } | undefined) => e?.layer === "testing" && e.type === "testcasesketch";
 
 function siteOf(element: { sourceReference?: { locations?: Array<{ file: string; symbol?: string }> } } | undefined): CodeSite | null {
   const location = element?.sourceReference?.locations?.find((l) => l.file && l.symbol);
@@ -95,9 +104,11 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
   };
 
   const lookups: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
+  const sketches: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
   for (const element of plan.elements) {
     const site = siteOf(element);
-    if (site) lookups.push({ element, site });
+    if (site && isTestSketch(element)) sketches.push({ element, site });
+    else if (site) lookups.push({ element, site });
     else {
       report.elementsNotChecked.push({ planned: element.id, op: element.op, reason: "no source file and symbol to look for" });
       report.summary.elements.notChecked++;
@@ -118,11 +129,37 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
     }
   });
 
+  // Test sketches: by file and title among the test cases read from the file, never as a code symbol.
+  const titles = sketches.length && probe.testTitles ? await probe.testTitles([...new Set(sketches.map((k) => k.site.file))]) : {};
+  for (const { element, site } of sketches) {
+    const read = titles[site.file];
+    if (read?.cases.includes(site.symbol)) {
+      report.elements.push({ planned: element.id, op: element.op, site, found: "found", line: null });
+      report.summary.elements.found++;
+      continue;
+    }
+    report.summary.elements.notChecked++;
+    report.elementsNotChecked.push({
+      planned: element.id,
+      op: element.op,
+      reason: read
+        ? `${site.file} was read and none of its ${read.cases.length} test cases has this title; a title built at run time, a renamed test and a deleted one all read this way, so read the file`
+        : `${site.file} was not read for test titles (only JS/TS test files the analyzer indexed are), so the test can't be looked up; read the file`,
+    });
+  }
+
   const pairs: Array<{ rel: Plan["relationships"][number]; from: CodeSite; to: CodeSite }> = [];
   for (const rel of plan.relationships) {
     const from = siteOf(byId.get(rel.source));
     const to = siteOf(byId.get(rel.target));
-    if (from && to) pairs.push({ rel, from, to });
+    const sketch = [rel.source, rel.target].filter((id) => isTestSketch(byId.get(id)));
+    if (from && to && sketch.length) {
+      report.relationshipsNotChecked.push({
+        planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
+        reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for, so no call path from ${sketch.length > 1 ? "them" : "it"} can be looked up; read the test for the call`,
+      });
+      report.summary.relationships.notChecked++;
+    } else if (from && to) pairs.push({ rel, from, to });
     else {
       const lacking = [!from ? rel.source : "", !to ? rel.target : ""].filter(Boolean);
       report.relationshipsNotChecked.push({

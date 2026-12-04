@@ -30,8 +30,8 @@
         },
         "channel": {
           "type": "string",
-          "enum": ["web", "mobile", "voice", "chat", "sms"],
-          "description": "Primary delivery channel this application targets. Multi-channel products use one UXApplication per channel, each referencing channel-specific UXSpecs."
+          "enum": ["web", "mobile", "voice", "chat", "sms", "desktop"],
+          "description": "Primary delivery channel this application targets: web (a browser), mobile, voice, chat, sms, or desktop (an installed application on a computer, such as an Electron or native app). Multi-channel products use one UXApplication per channel, each referencing channel-specific UXSpecs."
         },
         "experiences": {
           "type": "array",

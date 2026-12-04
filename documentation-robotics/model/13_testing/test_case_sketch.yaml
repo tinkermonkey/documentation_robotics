@@ -13740,24 +13740,6 @@ testing.testcasesketch.operations-sourced-to-code-the-analyzer-reads-no-route-fr
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.operations-sourced-to-code-the-analyzer-reads-no-route-from-is-not-checked-while-the-file-still-2f3b2d5d:
-  id: 57f98057-7207-4deb-9ea0-3e4d09e81a23
-  path: testing.testcasesketch.operations-sourced-to-code-the-analyzer-reads-no-route-from-is-not-checked-while-the-file-still-2f3b2d5d
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: operations sourced to code the analyzer reads no route from > is not checked while the file still names the route, and drift once it doesn't
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/analyzers/verify-engine-honesty.test.ts
-        symbol: operations sourced to code the analyzer reads no route from > is not checked while the file still names the route, and drift once it doesn't
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.operations-sourced-to-code-the-analyzer-reads-no-route-from-lists-an-operation-with-no-source-8e3411cc:
   id: f95b4996-9aab-4975-b0b2-96ba1fcc6d79
   path: testing.testcasesketch.operations-sourced-to-code-the-analyzer-reads-no-route-from-lists-an-operation-with-no-source-8e3411cc
@@ -25148,24 +25130,6 @@ testing.testcasesketch.changeset-discard-bug-13-1173-removes-the-changesets-fold
     locations:
       - file: cli/tests/unit/mcp/batch-staging.test.ts
         symbol: "changeset_discard (bug 13, #1173) > removes the changeset's folder, base index included, and writes nothing to the manifest"
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.model-add-with-a-list-d3-refuses-relationships-without-elements-and-both-forms-at-once:
-  id: 28570c8d-3f8d-41fd-9acb-819e4acd9388
-  path: testing.testcasesketch.model-add-with-a-list-d3-refuses-relationships-without-elements-and-both-forms-at-once
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: model_add with a list (D3) > refuses relationships without elements, and both forms at once
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/batch-staging.test.ts
-        symbol: model_add with a list (D3) > refuses relationships without elements, and both forms at once
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
@@ -53199,7 +53163,7 @@ testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-ser
     provenance: extracted
     locations:
       - file: cli/tests/integration/central-mcp.test.ts
-        symbol: serves a bridge's working directory, a worktree, to a client without roots (#1584)
+        symbol: MCP on the central process > serves a bridge's working directory, a worktree, to a client without roots (#1584)
   metadata:
     created_at: 2026-12-03T15:47:59.505Z
     updated_at: 2026-12-03T15:47:59.505Z
@@ -53218,7 +53182,7 @@ testing.testcasesketch.central-mcp-a-call-that-reads-another-checkout-than-the-s
     provenance: extracted
     locations:
       - file: cli/tests/integration/central-mcp.test.ts
-        symbol: warns when a call reads another checkout than the session's working directory (#1584)
+        symbol: MCP on the central process > warns when a call reads another checkout than the session's working directory (#1584)
   metadata:
     created_at: 2026-12-03T15:47:59.506Z
     updated_at: 2026-12-03T15:47:59.506Z
@@ -53567,4 +53531,2722 @@ testing.testcasesketch.codebase-query-says-what-failed-and-what-to-ask-instead-w
   metadata:
     created_at: 2026-12-03T17:34:24.470Z
     updated_at: 2026-12-03T17:34:24.470Z
+    version: 1
+testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3:
+  id: e0280bb0-e8e2-48ee-b782-de02e9cbe20f
+  path: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: migrateInterface maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/interface-protocol.test.ts
+        symbol: migrateInterface > maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+  metadata:
+    created_at: 2026-12-03T17:55:47.735Z
+    updated_at: 2026-12-03T17:55:47.735Z
+    version: 1
+testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check:
+  id: cbb390de-d352-4029-a229-3134eab287ed
+  path: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: migrateInterface gives every HTTP interface an interfaceType, marked as a default to check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/interface-protocol.test.ts
+        symbol: migrateInterface > writes HTTPS as HTTP and gives every HTTP interface an interfaceType, marked as a default to check
+  metadata:
+    created_at: 2026-12-03T17:55:47.736Z
+    updated_at: 2026-12-03T17:55:47.736Z
+    version: 1
+testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9:
+  id: e7b0a83e-26a3-43a8-8fa2-bf96a4dd17e6
+  path: testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query holds a page of big rows under the byte budget, with the true total and the next offset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > holds a page of big rows under the byte budget, with the true total and the next offset (#1676)
+  metadata:
+    created_at: 2026-12-03T17:55:47.736Z
+    updated_at: 2026-12-03T17:55:47.736Z
+    version: 1
+testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool:
+  id: b8e97235-ea8d-4762-b518-b02143df79da
+  path: testing.testcasesketch.dr-bot-lets-the-agent-ask-the-code-graph-in-every-mode-as-a-read-only-tool
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: DrBot lets the agent ask the code graph in every mode, as a read-only tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/coding-agents/drbot-mcp.test.ts
+        symbol: DrBot's dr MCP tool permissions > lets DrBot ask the code graph in every mode, as a read-only tool (#1677)
+  metadata:
+    created_at: 2026-12-03T17:55:47.736Z
+    updated_at: 2026-12-03T17:55:47.736Z
+    version: 1
+testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273:
+  id: d86ac62e-b4ba-49dc-bb2c-f2783af4abe0
+  path: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP on the central process > keeps the default checkout for a bridge started in a folder no project owns (#1584)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: MCP on the central process > keeps the default checkout for a bridge started in a folder no project owns (#1584)
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.central-server-serves-the-model-read-through-a-spec-mapping-per-checkout:
+  id: 8d0433b6-1c54-4a5e-8b11-7860e7a31f78
+  path: testing.testcasesketch.central-server-serves-the-model-read-through-a-spec-mapping-per-checkout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: central server > serves the model read through a spec mapping, per checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-server.test.ts
+        symbol: central server > serves the model read through a spec mapping, per checkout
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.farm-sync-engine-reports-what-the-cascade-suggested-then-and-now-from-the-models-two-newest-66991ff2:
+  id: 4f85498f-ddb3-4ebe-a44e-7d35f6fa9181
+  path: testing.testcasesketch.farm-sync-engine-reports-what-the-cascade-suggested-then-and-now-from-the-models-two-newest-66991ff2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: FarmSyncEngine > reports what the cascade suggested then and now, from the model's two newest snapshots
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/farm-sync.test.ts
+        symbol: FarmSyncEngine > reports what the cascade suggested then and now, from the model's two newest snapshots
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-engine-performance-c4-over-a-synthetic-model-of-5000-nodes-and-15000-links:
+  id: 2121e0db-27fc-443d-b404-50690dcd1498
+  path: testing.testcasesketch.mapping-engine-performance-c4-over-a-synthetic-model-of-5000-nodes-and-15000-links
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping engine performance > C4 over a synthetic model of 5,000 nodes and 15,000 links
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/performance/mapping-engine.test.ts
+        symbol: mapping engine performance > C4 over a synthetic model of 5,000 nodes and 15,000 links
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-engine-performance-c4-over-the-model-at-root:
+  id: 477bc8ca-537d-450b-88cc-4b487ab6a43d
+  path: testing.testcasesketch.mapping-engine-performance-c4-over-the-model-at-root
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping engine performance > C4 over the model at ${root}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/performance/mapping-engine.test.ts
+        symbol: mapping engine performance > C4 over the model at ${root}
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cbm-node-mapping-evidence-fields-m-cbm-label-names-only-properties-cbm-sets:
+  id: e3cd479b-2c91-42a4-95a7-ccff83e8c6bc
+  path: testing.testcasesketch.cbm-node-mapping-evidence-fields-m-cbm-label-names-only-properties-cbm-sets
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm node mapping evidence_fields > ${m.cbm_label} names only properties CBM sets
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-mapping-properties.test.ts
+        symbol: cbm node mapping evidence_fields > ${m.cbm_label} names only properties CBM sets
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.test-cases-through-extraction-and-the-plan-lists-a-modelled-sketch-named-for-a-describe-block-as-699cde2a:
+  id: 0e31eeaf-0394-4885-bfd1-8979b7c7b2fa
+  path: testing.testcasesketch.test-cases-through-extraction-and-the-plan-lists-a-modelled-sketch-named-for-a-describe-block-as-699cde2a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "test cases through extraction and the plan > lists a modelled sketch named for a describe block as gone: no test has that title (#1589)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: "test cases through extraction and the plan > lists a modelled sketch named for a describe block as gone: no test has that title (#1589)"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-loader-get-edge-mapping-should-return-mapping-for-known-edge-types:
+  id: 7cabf654-d8f2-47f2-90d5-1212837cc8c2
+  path: testing.testcasesketch.mapping-loader-get-edge-mapping-should-return-mapping-for-known-edge-types
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MappingLoader > getEdgeMapping() > should return mapping for known edge types
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/mapping-loader.test.ts
+        symbol: MappingLoader > getEdgeMapping() > should return mapping for known edge types
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.access-of-reads-a-lines-verb:
+  id: 5ed69f06-9ef1-4195-a465-74497076db18
+  path: testing.testcasesketch.access-of-reads-a-lines-verb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: accessOf > reads a line's verb
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: accessOf > reads a line's verb
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-counts-a-one-word-literal-only-on-a-line-that-does-something-with-paths:
+  id: 82b89d83-e8e8-4e35-9e4b-76f4ebb06ac4
+  path: testing.testcasesketch.find-content-folders-counts-a-one-word-literal-only-on-a-line-that-does-something-with-paths
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > counts a one-word literal only on a line that does something with paths
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > counts a one-word literal only on a line that does something with paths
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-counts-the-source-files-it-did-not-reach-when-the-deadline-has-passed:
+  id: 670cfd42-2a9b-473e-a315-a8c172cae9ec
+  path: testing.testcasesketch.find-content-folders-counts-the-source-files-it-did-not-reach-when-the-deadline-has-passed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > counts the source files it did not reach when the deadline has passed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > counts the source files it did not reach when the deadline has passed
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-finds-the-folders-code-names-by-path-with-who-reads-and-writes-them:
+  id: d27e0c56-c9c1-4aa5-8731-5ef26452f3e7
+  path: testing.testcasesketch.find-content-folders-finds-the-folders-code-names-by-path-with-who-reads-and-writes-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > finds the folders code names by path, with who reads and writes them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > finds the folders code names by path, with who reads and writes them
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-lists-source-files-it-could-not-read-instead-of-passing-over-them:
+  id: ec597840-eb78-46fd-92a5-4eb3ecbe3872
+  path: testing.testcasesketch.find-content-folders-lists-source-files-it-could-not-read-instead-of-passing-over-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > lists source files it could not read instead of passing over them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > lists source files it could not read instead of passing over them
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-offers-nothing-for-a-folder-no-code-names:
+  id: 264e34c5-d1e0-4469-bce9-38521a50a45d
+  path: testing.testcasesketch.find-content-folders-offers-nothing-for-a-folder-no-code-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > offers nothing for a folder no code names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > offers nothing for a folder no code names
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-resolves-a-path-against-the-naming-files-own-folder:
+  id: bfa36ba3-f3a2-46d3-bac4-27afffc0c260
+  path: testing.testcasesketch.find-content-folders-resolves-a-path-against-the-naming-files-own-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > resolves a path against the naming file's own folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > resolves a path against the naming file's own folder
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-says-which-of-a-folders-files-the-range-changed:
+  id: d9aeeed7-929c-4c19-abe9-e4b8e4a630c6
+  path: testing.testcasesketch.find-content-folders-says-which-of-a-folders-files-the-range-changed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > says which of a folder's files the range changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > says which of a folder's files the range changed
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.group-content-changes-groups-changed-content-under-the-candidate-folder-else-its-own-folder-with-c922c81c:
+  id: 5381a03c-9dbd-4fc2-9f82-9b9b862f7770
+  path: testing.testcasesketch.group-content-changes-groups-changed-content-under-the-candidate-folder-else-its-own-folder-with-c922c81c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: groupContentChanges > groups changed content under the candidate folder, else its own folder, with who names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: groupContentChanges > groups changed content under the candidate folder, else its own folder, with who names it
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.compare-snapshots-caps-each-list-but-keeps-the-true-totals:
+  id: a856798b-ee38-491d-9b77-e0a9dc4171b9
+  path: testing.testcasesketch.compare-snapshots-caps-each-list-but-keeps-the-true-totals
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compareSnapshots > caps each list but keeps the true totals
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: compareSnapshots > caps each list but keeps the true totals
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.compare-snapshots-ignores-probabilities-only-a-band-layer-or-type-change-is-drift:
+  id: 15eacfe7-4263-48f4-9209-38c0d755022a
+  path: testing.testcasesketch.compare-snapshots-ignores-probabilities-only-a-band-layer-or-type-change-is-drift
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compareSnapshots > ignores probabilities: only a band, layer or type change is drift"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: "compareSnapshots > ignores probabilities: only a band, layer or type change is drift"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.compare-snapshots-lists-a-symbol-whose-suggested-type-moved-and-counts-what-did-not:
+  id: 86dd007f-27df-40f6-a09f-90e1264a096c
+  path: testing.testcasesketch.compare-snapshots-lists-a-symbol-whose-suggested-type-moved-and-counts-what-did-not
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compareSnapshots > lists a symbol whose suggested type moved, and counts what did not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: compareSnapshots > lists a symbol whose suggested type moved, and counts what did not
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.compare-snapshots-says-what-differs-besides-the-code-and-does-not-compare-tier-1-against-a-run-8b15cc5f:
+  id: cc9c5036-6df3-4a6b-8dc2-afaddd8fb3ef
+  path: testing.testcasesketch.compare-snapshots-says-what-differs-besides-the-code-and-does-not-compare-tier-1-against-a-run-8b15cc5f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compareSnapshots > says what differs besides the code, and does not compare Tier 1 against a run without it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: compareSnapshots > says what differs besides the code, and does not compare Tier 1 against a run without it
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.compare-snapshots-separates-a-changed-card-from-a-changed-suggestion:
+  id: 66c60f70-9a8a-418b-b86d-5e92fed9831a
+  path: testing.testcasesketch.compare-snapshots-separates-a-changed-card-from-a-changed-suggestion
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compareSnapshots > separates a changed card from a changed suggestion
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: compareSnapshots > separates a changed card from a changed suggestion
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.snapshot-store-records-reads-the-newest-two-oldest-first-and-keeps-only-the-newest:
+  id: 4996e30d-b4e6-4758-91ff-c39af014f505
+  path: testing.testcasesketch.snapshot-store-records-reads-the-newest-two-oldest-first-and-keeps-only-the-newest
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: snapshot store > records, reads the newest two oldest first, and keeps only the newest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: snapshot store > records, reads the newest two oldest first, and keeps only the newest
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.snapshot-store-refuses-an-analyzer-name-that-is-a-path:
+  id: c4fc1256-b33e-47dd-aac3-721561e04aca
+  path: testing.testcasesketch.snapshot-store-refuses-an-analyzer-name-that-is-a-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: snapshot store > refuses an analyzer name that is a path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: snapshot store > refuses an analyzer name that is a path
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.suggestion-drift-for-compares-the-two-newest-and-refuses-snapshots-of-different-projects:
+  id: af68f0e3-bb01-49a2-8448-373e5c409288
+  path: testing.testcasesketch.suggestion-drift-for-compares-the-two-newest-and-refuses-snapshots-of-different-projects
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggestionDriftFor > compares the two newest, and refuses snapshots of different projects
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: suggestionDriftFor > compares the two newest, and refuses snapshots of different projects
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.suggestion-drift-for-says-not-checked-never-no-drift-until-two-snapshots-exist:
+  id: e0b42b23-8f5c-4b3d-af51-58a4d61b6182
+  path: testing.testcasesketch.suggestion-drift-for-says-not-checked-never-no-drift-until-two-snapshots-exist
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggestionDriftFor > says not_checked, never no drift, until two snapshots exist
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: suggestionDriftFor > says not_checked, never no drift, until two snapshots exist
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.suggestion-drift-for-skips-an-unreadable-snapshot-and-says-so:
+  id: 3b2909a7-94e6-462d-a487-cf10ef42ea89
+  path: testing.testcasesketch.suggestion-drift-for-skips-an-unreadable-snapshot-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggestionDriftFor > skips an unreadable snapshot and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestion-drift.test.ts
+        symbol: suggestionDriftFor > skips an unreadable snapshot and says so
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.manifest-volatile-data-migration-finds-nothing-in-a-manifest-this-dr-wrote-and-moves-everything-out-db9bd0df:
+  id: 23c7fb6f-15c0-41e8-af82-79543b6b572a
+  path: testing.testcasesketch.manifest-volatile-data-migration-finds-nothing-in-a-manifest-this-dr-wrote-and-moves-everything-out-db9bd0df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: manifest volatile data migration > finds nothing in a manifest this dr wrote, and moves everything out of an older one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/manifest-migration.test.ts
+        symbol: manifest volatile data migration > finds nothing in a manifest this dr wrote, and moves everything out of an older one
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.changeset-history-across-commits-keeps-entries-another-process-wrote-after-this-model-was-loaded:
+  id: 471b18d9-b9d6-4384-ba98-3d9de985d1ae
+  path: testing.testcasesketch.changeset-history-across-commits-keeps-entries-another-process-wrote-after-this-model-was-loaded
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_history across commits > keeps entries another process wrote after this model was loaded
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
+        symbol: changeset_history across commits > keeps entries another process wrote after this model was loaded
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524:
+  id: fb4e1c88-269f-4f65-a949-f59672119b06
+  path: testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_history across commits > merges two branches' landings: each adds a file and the manifest is the same on both"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
+        symbol: "changeset_history across commits > merges two branches' landings: each adds a file and the manifest is the same on both"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d:
+  id: 6d42a34a-def3-40ea-bdcd-e6a029178858
+  path: testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_history across commits > migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
+        symbol: "changeset_history across commits > migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.changeset-history-across-commits-moves-the-history-out-of-the-manifest-no-history-counts-or-3e704927:
+  id: f296f592-45ec-4ee5-8ec9-3d236837df7f
+  path: testing.testcasesketch.changeset-history-across-commits-moves-the-history-out-of-the-manifest-no-history-counts-or-3e704927
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_history across commits > moves the history out of the manifest: no history, counts or timestamp stay in it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
+        symbol: "changeset_history across commits > moves the history out of the manifest: no history, counts or timestamp stay in it"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.dr-map-command-has-no-escalation-band-tier-2-or-analyzer-pre-briefs-left:
+  id: 51373241-be26-4de3-a71d-8d11ae15a316
+  path: testing.testcasesketch.dr-map-command-has-no-escalation-band-tier-2-or-analyzer-pre-briefs-left
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: /dr-map command > has no escalation band, Tier 2 or analyzer pre-briefs left
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/dr-map-command.test.ts
+        symbol: /dr-map command > has no escalation band, Tier 2 or analyzer pre-briefs left
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.dr-map-command-is-not-described-as-consuming-pre-briefs-anywhere-in-the-shipped-guides:
+  id: 94bb7bbc-af8c-4b62-baa9-ef2862d9994d
+  path: testing.testcasesketch.dr-map-command-is-not-described-as-consuming-pre-briefs-anywhere-in-the-shipped-guides
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: /dr-map command > is not described as consuming pre-briefs anywhere in the shipped guides
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/dr-map-command.test.ts
+        symbol: /dr-map command > is not described as consuming pre-briefs anywhere in the shipped guides
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.dr-map-command-makes-the-agent-the-interpreter-of-every-card:
+  id: 047f1dea-82a3-4c1c-b5a5-cde63f38059e
+  path: testing.testcasesketch.dr-map-command-makes-the-agent-the-interpreter-of-every-card
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: /dr-map command > makes the agent the interpreter of every card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/dr-map-command.test.ts
+        symbol: /dr-map command > makes the agent the interpreter of every card
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.dr-map-command-runs-the-cascade-through-the-mcp-tools-in-order:
+  id: 9dadc09d-d44d-469f-983e-4576e08b197f
+  path: testing.testcasesketch.dr-map-command-runs-the-cascade-through-the-mcp-tools-in-order
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: /dr-map command > runs the cascade through the MCP tools, in order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/dr-map-command.test.ts
+        symbol: /dr-map command > runs the cascade through the MCP tools, in order
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-audit-lists-what-no-rule-names-what-never-fires-and-what-a-rule-shadows:
+  id: 8ef41fb3-a983-47ba-b52b-aff3926461d9
+  path: testing.testcasesketch.mapping-audit-lists-what-no-rule-names-what-never-fires-and-what-a-rule-shadows
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping audit > lists what no rule names, what never fires and what a rule shadows
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/audit.test.ts
+        symbol: mapping audit > lists what no rule names, what never fires and what a rule shadows
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-audit-the-c4-mapping-has-no-unreachable-rule:
+  id: ac3e98fe-db87-4a5a-912d-f7f7191b2bc7
+  path: testing.testcasesketch.mapping-audit-the-c4-mapping-has-no-unreachable-rule
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping audit > the C4 mapping has no unreachable rule
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/audit.test.ts
+        symbol: mapping audit > the C4 mapping has no unreachable rule
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-audit-without-models-it-does-not-claim-every-rule-is-unfired:
+  id: 5da5e440-4d19-4c6d-99a6-8b7c7d3eeddc
+  path: testing.testcasesketch.mapping-audit-without-models-it-does-not-claim-every-rule-is-unfired
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping audit > without models it does not claim every rule is unfired
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/audit.test.ts
+        symbol: mapping audit > without models it does not claim every rule is unfired
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-file-and-context-studio-bundle-a-bundle-entry-comes-back-as-the-file-it-was-made-from:
+  id: b87e31f0-b852-4aa1-8749-958e9ffc8141
+  path: testing.testcasesketch.mapping-file-and-context-studio-bundle-a-bundle-entry-comes-back-as-the-file-it-was-made-from
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping file and Context Studio bundle > a bundle entry comes back as the file it was made from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/context-studio.test.ts
+        symbol: mapping file and Context Studio bundle > a bundle entry comes back as the file it was made from
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-file-and-context-studio-bundle-a-rule-changed-in-context-studio-is-the-only-change-in-the-7cd14bad:
+  id: 0c273667-c440-4f1b-9f83-ec66a5820b00
+  path: testing.testcasesketch.mapping-file-and-context-studio-bundle-a-rule-changed-in-context-studio-is-the-only-change-in-the-7cd14bad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping file and Context Studio bundle > a rule changed in Context Studio is the only change in the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/context-studio.test.ts
+        symbol: mapping file and Context Studio bundle > a rule changed in Context Studio is the only change in the file
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-what-context-studio-has-no-place-for-and-says-what-it-dfdce825:
+  id: c9e0184f-1343-4016-8f24-81ffdb16f9dd
+  path: testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-what-context-studio-has-no-place-for-and-says-what-it-dfdce825
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping file and Context Studio bundle > keeps what Context Studio has no place for, and says what it could not carry
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/context-studio.test.ts
+        symbol: mapping file and Context Studio bundle > keeps what Context Studio has no place for, and says what it could not carry
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.mapping-file-and-context-studio-bundle-the-c4-mapping-goes-to-a-bundle-entry-in-context-studio-terms:
+  id: d5f17b07-f343-47ec-b738-4d8c23244085
+  path: testing.testcasesketch.mapping-file-and-context-studio-bundle-the-c4-mapping-goes-to-a-bundle-entry-in-context-studio-terms
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mapping file and Context Studio bundle > the C4 mapping goes to a bundle entry in Context Studio terms
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/context-studio.test.ts
+        symbol: mapping file and Context Studio bundle > the C4 mapping goes to a bundle entry in Context Studio terms
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-a-mapping-the-other-way-round-reads-a-bundle-applies-a-mapping-onto-the-spec-and-lists-what-5fa7bc01:
+  id: fca0677a-1893-4de3-b18a-0cbef28b1bee
+  path: testing.testcasesketch.engine-a-mapping-the-other-way-round-reads-a-bundle-applies-a-mapping-onto-the-spec-and-lists-what-5fa7bc01
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: a mapping the other way round > reads a bundle, applies a mapping onto the spec, and lists what it could not place"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: a mapping the other way round > reads a bundle, applies a mapping onto the spec, and lists what it could not place"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-a-mapping-the-other-way-round-turns-the-mapped-graph-into-model-add-and-relationship-add-e2ccd97d:
+  id: 46724fc6-310e-4562-8aaa-0c49765ca73c
+  path: testing.testcasesketch.engine-a-mapping-the-other-way-round-turns-the-mapped-graph-into-model-add-and-relationship-add-e2ccd97d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: a mapping the other way round > turns the mapped graph into model_add and relationship_add shaped operations"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: a mapping the other way round > turns the mapped graph into model_add and relationship_add shaped operations"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-counts-every-rule-as-fired-or-not-and-lists-links-to-nodes-the-input-lacks:
+  id: 5cff60a8-806c-4d30-9fdc-d2898ed3ddb1
+  path: testing.testcasesketch.engine-c4-reference-cases-counts-every-rule-as-fired-or-not-and-lists-links-to-nodes-the-input-lacks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > counts every rule as fired or not, and lists links to nodes the input lacks"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > counts every rule as fired or not, and lists links to nodes the input lacks"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-derives-the-arrows-the-model-holds-as-a-two-link-path:
+  id: a6d5707d-e2db-4b90-af07-dc110ad8ff39
+  path: testing.testcasesketch.engine-c4-reference-cases-derives-the-arrows-the-model-holds-as-a-two-link-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > derives the arrows the model holds as a two-link path"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > derives the arrows the model holds as a two-link path"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-folds-what-is-not-a-c4-element-onto-the-one-it-tests-or-references-and-2ce879d6:
+  id: 02d80af7-b4a9-423a-be39-09ebbd02571f
+  path: testing.testcasesketch.engine-c4-reference-cases-folds-what-is-not-a-c4-element-onto-the-one-it-tests-or-references-and-2ce879d6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > folds what is not a C4 element onto the one it tests or references, and counts the rest"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > folds what is not a C4 element onto the one it tests or references, and counts the rest"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-gives-a-container-its-technology-from-the-model-and-a-component-the-c0ee9c9a:
+  id: 4039b610-2da7-4f95-9187-b88274b0b6d5
+  path: testing.testcasesketch.engine-c4-reference-cases-gives-a-container-its-technology-from-the-model-and-a-component-the-c0ee9c9a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > gives a container its technology from the model, and a component the system software serving it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > gives a container its technology from the model, and a component the system software serving it"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-is-deterministic-the-same-input-in-any-order-gives-the-same-bytes:
+  id: 5acf9ec1-4a99-4de9-9f89-e3b6758ff98a
+  path: testing.testcasesketch.engine-c4-reference-cases-is-deterministic-the-same-input-in-any-order-gives-the-same-bytes
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > is deterministic: the same input in any order gives the same bytes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > is deterministic: the same input in any order gives the same bytes"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-keeps-the-source-ids-of-every-element-and-relationship:
+  id: df555eb0-8714-45bf-ad15-84ecb4b0e616
+  path: testing.testcasesketch.engine-c4-reference-cases-keeps-the-source-ids-of-every-element-and-relationship
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > keeps the source ids of every element and relationship"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > keeps the source ids of every element and relationship"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-leaves-unowned-components-unassigned-when-the-model-has-several-4ae28193:
+  id: 6dc946c4-df50-4f05-a14f-6cd3e5a247be
+  path: testing.testcasesketch.engine-c4-reference-cases-leaves-unowned-components-unassigned-when-the-model-has-several-4ae28193
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > leaves unowned components unassigned when the model has several application containers"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > leaves unowned components unassigned when the model has several application containers"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-merges-a-persona-and-its-business-role-into-one-person:
+  id: f6cc9ff6-d761-4c58-906f-341d70aef644
+  path: testing.testcasesketch.engine-c4-reference-cases-merges-a-persona-and-its-business-role-into-one-person
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > merges a persona and its business role into one person"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > merges a persona and its business role into one person"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-nests-components-by-composes-and-puts-unowned-ones-in-the-app-container:
+  id: 7e91808d-3dec-4c4d-a5ce-911f6b22fde2
+  path: testing.testcasesketch.engine-c4-reference-cases-nests-components-by-composes-and-puts-unowned-ones-in-the-app-container
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > nests components by composes and puts unowned ones in the app container"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > nests components by composes and puts unowned ones in the app container"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-never-closes-a-containment-cycle:
+  id: ec119ca9-4b18-41bd-baf9-184c5b052ca4
+  path: testing.testcasesketch.engine-c4-reference-cases-never-closes-a-containment-cycle
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > never closes a containment cycle"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > never closes a containment cycle"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-puts-a-sub-view-several-views-compose-in-what-holds-them-all-not-under-dd07eeb0:
+  id: 905b758c-f5b4-4a55-a9f3-34476ea63954
+  path: testing.testcasesketch.engine-c4-reference-cases-puts-a-sub-view-several-views-compose-in-what-holds-them-all-not-under-dd07eeb0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > puts a sub-view several views compose in what holds them all, not under the first"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > puts a sub-view several views compose in what holds them all, not under the first"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-puts-an-element-several-parents-claim-under-their-nearest-common-ancestor:
+  id: b1dfeca1-9881-4e1b-a5b0-2c13bc16b85b
+  path: testing.testcasesketch.engine-c4-reference-cases-puts-an-element-several-parents-claim-under-their-nearest-common-ancestor
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > puts an element several parents claim under their nearest common ancestor"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > puts an element several parents claim under their nearest common ancestor"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-reads-an-actor-by-its-type-and-one-external-system-for-a-same-named-actor-ccf35a27:
+  id: 6e350172-8d27-4b39-ac67-ae607125cfbc
+  path: testing.testcasesketch.engine-c4-reference-cases-reads-an-actor-by-its-type-and-one-external-system-for-a-same-named-actor-ccf35a27
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > reads an actor by its type, and one external system for a same-named actor and stakeholder"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > reads an actor by its type, and one external system for a same-named actor and stakeholder"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-reads-ux-views-sub-views-and-library-components-as-components-nested-by-d5a5ac28:
+  id: 02a1cb4d-7dc1-48e7-b922-0fb93d4f9ded
+  path: testing.testcasesketch.engine-c4-reference-cases-reads-ux-views-sub-views-and-library-components-as-components-nested-by-d5a5ac28
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > reads ux views, sub-views and library components as components, nested by composes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > reads ux views, sub-views and library components as components, nested by composes"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-stands-in-a-container-when-the-model-has-none-and-says-so:
+  id: dbaf3ee4-f56d-4bb8-b85d-919e6abf771c
+  path: testing.testcasesketch.engine-c4-reference-cases-stands-in-a-container-when-the-model-has-none-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "engine: C4 reference cases > stands in a container when the model has none, and says so"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: "engine: C4 reference cases > stands in a container when the model has none, and says so"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.engine-c4-reference-cases-turns-serves-round-so-every-arrow-reads-as-a-use:
+  id: c8e879bd-dd82-4f43-b554-d74f242adfeb
+  path: testing.testcasesketch.engine-c4-reference-cases-turns-serves-round-so-every-arrow-reads-as-a-use
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'engine: C4 reference cases > turns "serves" round, so every arrow reads as a use'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/engine.test.ts
+        symbol: 'engine: C4 reference cases > turns "serves" round, so every arrow reads as a use'
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-add-with-a-list-d3-accepts-relationships-alone-inline-as-from-a-file-1558-and-refuses-both-73f5cd7f:
+  id: df858c7c-3822-435c-9e80-3b5cd1b6c72a
+  path: testing.testcasesketch.model-add-with-a-list-d3-accepts-relationships-alone-inline-as-from-a-file-1558-and-refuses-both-73f5cd7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_add with a list (D3) > accepts relationships alone inline, as from a file (#1558), and refuses both forms at once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-staging.test.ts
+        symbol: model_add with a list (D3) > accepts relationships alone inline, as from a file (#1558), and refuses both forms at once
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.codebase-extract-lists-changed-non-source-files-and-the-folders-code-names-never-as-drift-or-staged-9f0a2287:
+  id: e132bbe0-b346-4882-91aa-5788b8db513d
+  path: testing.testcasesketch.codebase-extract-lists-changed-non-source-files-and-the-folders-code-names-never-as-drift-or-staged-9f0a2287
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > lists changed non-source files and the folders code names, never as drift or staged (#1196)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > lists changed non-source files and the folders code names, never as drift or staged (#1196)
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-1589-a-files-reject-unstages-what-this-extraction-staged-in-9c2945aa:
+  id: 65da60a1-4a7b-40db-ae37-5ae02aa95140
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-1589-a-files-reject-unstages-what-this-extraction-staged-in-9c2945aa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract round-2 fixes (wave 3) > #1589: a files reject unstages what this extraction staged in those files, whole folders at once"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract round-2 fixes (wave 3) > #1589: a files reject unstages what this extraction staged in those files, whole folders at once"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.codebase-query-is-registered:
+  id: d31c26ac-466d-41b0-9130-fe826164d7ab
+  path: testing.testcasesketch.codebase-query-is-registered
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > is registered
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > is registered
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-attributes-replaces-them-all-1589-attribute-patch-changes-one-attribute-without-15abe902:
+  id: a1de866d-709f-45c7-8291-dd540263157b
+  path: testing.testcasesketch.model-update-attributes-replaces-them-all-1589-attribute-patch-changes-one-attribute-without-15abe902
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update attributes replaces them all (#1589) > attributePatch changes one attribute without restating the required ones
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: model_update attributes replaces them all (#1589) > attributePatch changes one attribute without restating the required ones
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-attributes-replaces-them-all-1589-refused-for-a-missing-required-key-it-names-the-605bb492:
+  id: f01aafae-c2d2-4d8f-b8d0-a07ac7c62c57
+  path: testing.testcasesketch.model-update-attributes-replaces-them-all-1589-refused-for-a-missing-required-key-it-names-the-605bb492
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update attributes replaces them all (#1589) > refused for a missing required key, it names the dropped ones and attributePatch
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: model_update attributes replaces them all (#1589) > refused for a missing required key, it names the dropped ones and attributePatch
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-new-id-1594-lands-the-model-has-the-element-under-the-new-id-its-relationship-moved-6ef97201:
+  id: 8cb57454-263f-4252-8f84-29199aaaabb3
+  path: testing.testcasesketch.model-update-new-id-1594-lands-the-model-has-the-element-under-the-new-id-its-relationship-moved-6ef97201
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update newId (#1594) > lands: the model has the element under the new id, its relationship moved, validating clean"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update newId (#1594) > lands: the model has the element under the new id, its relationship moved, validating clean"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-new-id-1594-refuses-a-new-id-in-another-layer-or-type-taken-or-malformed-before-de3ddef2:
+  id: 62f0aab9-d211-4d5b-8c5e-62afa3cef2d2
+  path: testing.testcasesketch.model-update-new-id-1594-refuses-a-new-id-in-another-layer-or-type-taken-or-malformed-before-de3ddef2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update newId (#1594) > refuses a new id in another layer or type, taken, or malformed, before staging anything
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: model_update newId (#1594) > refuses a new id in another layer or type, taken, or malformed, before staging anything
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-new-id-1594-renames-an-element-the-changeset-itself-adds-the-old-add-is-unstaged-de55a6a9:
+  id: 02485a32-24c4-4af2-8f6d-e1bffad6226d
+  path: testing.testcasesketch.model-update-new-id-1594-renames-an-element-the-changeset-itself-adds-the-old-add-is-unstaged-de55a6a9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update newId (#1594) > renames an element the changeset itself adds: the old add is unstaged, nothing of the old id stays"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update newId (#1594) > renames an element the changeset itself adds: the old add is unstaged, nothing of the old id stays"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-new-id-1594-renames-in-the-model-itself-when-no-changeset-is-active:
+  id: 126d8001-bc2e-401b-8720-c55c737f629e
+  path: testing.testcasesketch.model-update-new-id-1594-renames-in-the-model-itself-when-no-changeset-is-active
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update newId (#1594) > renames in the model itself when no changeset is active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: model_update newId (#1594) > renames in the model itself when no changeset is active
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-new-id-1594-reports-the-same-id-as-unchanged:
+  id: ddcfb944-f255-4ec4-8ca7-ef0e6a70d66c
+  path: testing.testcasesketch.model-update-new-id-1594-reports-the-same-id-as-unchanged
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update newId (#1594) > reports the same id as unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: model_update newId (#1594) > reports the same id as unchanged
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-new-id-1594-stages-a-model-elements-rename-as-delete-add-moving-its-relationship-and-8eeaa1f6:
+  id: 23320752-06a3-40e2-abc6-979b401144de
+  path: testing.testcasesketch.model-update-new-id-1594-stages-a-model-elements-rename-as-delete-add-moving-its-relationship-and-8eeaa1f6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update newId (#1594) > stages a model element's rename as delete + add, moving its relationship and source reference
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: model_update newId (#1594) > stages a model element's rename as delete + add, moving its relationship and source reference
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-new-id-1594-warns-that-the-id-no-longer-matches-a-changed-name-and-says-how-to-rename-8992293b:
+  id: 683dd545-f8be-4ccc-bb20-6975fa5d538e
+  path: testing.testcasesketch.model-update-new-id-1594-warns-that-the-id-no-longer-matches-a-changed-name-and-says-how-to-rename-8992293b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update newId (#1594) > warns that the id no longer matches a changed name, and says how to rename it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: model_update newId (#1594) > warns that the id no longer matches a changed name, and says how to rename it
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5:
+  id: 0d4bdaf5-9e30-4d67-aa15-e81a8d9df8fd
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > says behind-checkout when cli/ was committed after the server started, at the same version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > says behind-checkout when cli/ was committed after the server started, at the same version
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7:
+  id: 958bd568-a192-4f59-b958-0a2dc7d1308a
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > says behind-checkout when the checkout's cli/ is a newer version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > says behind-checkout when the checkout's cli/ is a newer version
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-nothing-about-a-project-4e1c7b2d:
+  id: 2dc5a762-887b-47a7-ad03-677495c12285
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-nothing-about-a-project-4e1c7b2d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > says nothing about a project that is not the dr repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > says nothing about a project that is not the dr repository
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237:
+  id: 1efde46b-f2ff-4a5f-a1f7-0b88c0b25eba
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > stays current, naming the checkout's code, when the checkout is not ahead
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > stays current, naming the checkout's code, when the checkout is not ahead
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cardinality-conflict-is-not-a-second-one-when-the-same-link-another-predicate-or-the-same-pair:
+  id: 9b566e0b-4cc7-4b10-b4ac-3e272bb31e4d
+  path: testing.testcasesketch.cardinality-conflict-is-not-a-second-one-when-the-same-link-another-predicate-or-the-same-pair
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cardinalityConflict > is not a second one when the same link, another predicate, or the same pair
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/relationship-add-cardinality.test.ts
+        symbol: cardinalityConflict > is not a second one when the same link, another predicate, or the same pair
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cardinality-conflict-many-to-one-limits-the-source-many-to-many-nothing:
+  id: 1ed61e13-ad63-4c5e-9347-fcff5183fc9a
+  path: testing.testcasesketch.cardinality-conflict-many-to-one-limits-the-source-many-to-many-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cardinalityConflict > many-to-one limits the source, many-to-many nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/relationship-add-cardinality.test.ts
+        symbol: cardinalityConflict > many-to-one limits the source, many-to-many nothing
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cardinality-conflict-one-to-many-a-target-takes-one-from-another-source:
+  id: 4794d91b-9f6f-4d52-a854-a7835a3c9642
+  path: testing.testcasesketch.cardinality-conflict-one-to-many-a-target-takes-one-from-another-source
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "cardinalityConflict > one-to-many: a target takes one, from another source"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/relationship-add-cardinality.test.ts
+        symbol: "cardinalityConflict > one-to-many: a target takes one, from another source"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.relationship-add-cardinality-at-staging-1563-refuses-a-second-composes-parent-and-names-the-first-59c153c7:
+  id: 9eb0009b-878d-47e1-971e-3f6082f0bcbd
+  path: testing.testcasesketch.relationship-add-cardinality-at-staging-1563-refuses-a-second-composes-parent-and-names-the-first-59c153c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relationship_add cardinality at staging (#1563) > refuses a second composes parent and names the first, with what to do instead
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/relationship-add-cardinality.test.ts
+        symbol: relationship_add cardinality at staging (#1563) > refuses a second composes parent and names the first, with what to do instead
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.relationship-add-cardinality-at-staging-1563-refuses-the-second-of-two-in-one-call-saying-so:
+  id: 17bc3755-5773-4a8e-8d42-a6e3bc809284
+  path: testing.testcasesketch.relationship-add-cardinality-at-staging-1563-refuses-the-second-of-two-in-one-call-saying-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relationship_add cardinality at staging (#1563) > refuses the second of two in one call, saying so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/relationship-add-cardinality.test.ts
+        symbol: relationship_add cardinality at staging (#1563) > refuses the second of two in one call, saying so
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.relationship-add-cardinality-at-staging-1563-reports-the-same-link-again-as-unchanged-not-as-a-71536bd6:
+  id: 8b46c691-0360-4b8c-bdcc-8de9e93ce8a7
+  path: testing.testcasesketch.relationship-add-cardinality-at-staging-1563-reports-the-same-link-again-as-unchanged-not-as-a-71536bd6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relationship_add cardinality at staging (#1563) > reports the same link again as unchanged, not as a second parent
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/relationship-add-cardinality.test.ts
+        symbol: relationship_add cardinality at staging (#1563) > reports the same link again as unchanged, not as a second parent
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.relationship-add-cardinality-at-staging-1563-takes-the-second-once-the-first-is-deleted:
+  id: 6c7a3c1e-0087-4651-a6c4-ec3df1e456da
+  path: testing.testcasesketch.relationship-add-cardinality-at-staging-1563-takes-the-second-once-the-first-is-deleted
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relationship_add cardinality at staging (#1563) > takes the second once the first is deleted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/relationship-add-cardinality.test.ts
+        symbol: relationship_add cardinality at staging (#1563) > takes the second once the first is deleted
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-applies-exact-text-edits-in-order-and-f1cc4d87:
+  id: b2958b9f-4d51-4ad1-8515-02b742b0b5bb
+  path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-applies-exact-text-edits-in-order-and-f1cc4d87
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > applies exact text edits in order and leaves the other keys alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+        symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > applies exact text edits in order and leaves the other keys alone
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-refuses-a-stale-an-ambiguous-and-an-3b74aa33:
+  id: eba3e241-3e09-4ded-9c29-eb307084fd22
+  path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-refuses-a-stale-an-ambiguous-and-an-3b74aa33
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > refuses a stale, an ambiguous and an unknown-layer edit, writing nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+        symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > refuses a stale, an ambiguous and an unknown-layer edit, writing nothing
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-replaces-the-whole-description-557af206:
+  id: 7087dbc1-5539-4926-a0bf-33ed3cc572ed
+  path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-replaces-the-whole-description-557af206
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > replaces the whole description, refusing one edited since the proposal
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+        symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > replaces the whole description, refusing one edited since the proposal
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-sees-a-later-edits-text-as-the-earlier-167505c8:
+  id: 5894c195-9fcf-4d40-9424-e6169b635d5c
+  path: testing.testcasesketch.cs-decisions-to-spec-ts-layer-descriptions-scheme-operations-sees-a-later-edits-text-as-the-earlier-167505c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > sees a later edit's text as the earlier one left it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/cs-decisions-to-spec.test.ts
+        symbol: cs-decisions-to-spec.ts > layer descriptions (scheme operations) > sees a later edit's text as the earlier one left it
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.ensure-bun-1517-does-nothing-when-the-bun-package-is-not-installed:
+  id: 9207dae7-c07c-4c8c-9233-79de74aa43fe
+  path: testing.testcasesketch.ensure-bun-1517-does-nothing-when-the-bun-package-is-not-installed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ensure-bun (#1517) > does nothing when the bun package is not installed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/ensure-bun.test.ts
+        symbol: ensure-bun (#1517) > does nothing when the bun package is not installed
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.ensure-bun-1517-leaves-a-working-binary-alone:
+  id: 61f62f17-57e4-4f6b-91f6-45c14843bd0a
+  path: testing.testcasesketch.ensure-bun-1517-leaves-a-working-binary-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ensure-bun (#1517) > leaves a working binary alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/ensure-bun.test.ts
+        symbol: ensure-bun (#1517) > leaves a working binary alone
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.ensure-bun-1517-runs-the-packages-install-js-when-the-binary-does-not-run:
+  id: 80d419e8-a83d-4c12-84d2-7fa0d010b57e
+  path: testing.testcasesketch.ensure-bun-1517-runs-the-packages-install-js-when-the-binary-does-not-run
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ensure-bun (#1517) > runs the package's install.js when the binary does not run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/ensure-bun.test.ts
+        symbol: ensure-bun (#1517) > runs the package's install.js when the binary does not run
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-checks-the-targets-kinds-and-relations-8cb10c1c:
+  id: ee9010f6-681c-48f5-b072-779abe77c453
+  path: testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-checks-the-targets-kinds-and-relations-8cb10c1c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a mapping the other way round (a taxonomy onto the spec) > checks the target's kinds and relations against the spec instead
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: a mapping the other way round (a taxonomy onto the spec) > checks the target's kinds and relations against the spec instead
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-is-a-valid-mapping-whose-source-rules-name-ce2e7ea7:
+  id: 46c13c8f-d70d-4670-a014-91d5a24ef78f
+  path: testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-is-a-valid-mapping-whose-source-rules-name-ce2e7ea7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a mapping the other way round (a taxonomy onto the spec) > is a valid mapping whose source rules name the taxonomy, not the spec
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: a mapping the other way round (a taxonomy onto the spec) > is a valid mapping whose source rules name the taxonomy, not the spec
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.spec-mapping-format-accepts-the-c4-mapping:
+  id: 80b3c4bf-e937-4e8e-b48d-fa373ab7ae8f
+  path: testing.testcasesketch.spec-mapping-format-accepts-the-c4-mapping
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: spec mapping format > accepts the C4 mapping
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: spec mapping format > accepts the C4 mapping
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.spec-mapping-format-refuses-a-rule-kind-it-doesnt-define-and-a-rule-without-an-id:
+  id: e69a5eca-c1bc-4e18-be04-30028d1a827b
+  path: testing.testcasesketch.spec-mapping-format-refuses-a-rule-kind-it-doesnt-define-and-a-rule-without-an-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: spec mapping format > refuses a rule kind it doesn't define and a rule without an id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: spec mapping format > refuses a rule kind it doesn't define and a rule without an id
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.spec-mapping-format-takes-the-sssom-curation-fields-on-a-rule-and-refuses-a-confidence-outside-0-1:
+  id: a198905b-c0e4-4dbe-ae28-f35aa6563ea1
+  path: testing.testcasesketch.spec-mapping-format-takes-the-sssom-curation-fields-on-a-rule-and-refuses-a-confidence-outside-0-1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: spec mapping format > takes the SSSOM curation fields on a rule and refuses a confidence outside 0..1
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: spec mapping format > takes the SSSOM curation fields on a rule and refuses a confidence outside 0..1
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-c4-mapping-conforms-to-the-spec:
+  id: e345dd31-24c1-45f5-816f-64242a004cf2
+  path: testing.testcasesketch.the-c4-mapping-conforms-to-the-spec
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the C4 mapping > conforms to the spec
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the C4 mapping > conforms to the spec
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-c4-mapping-has-a-compiled-copy-for-every-mapping-source-directory-that-holds-a-mapping:
+  id: 6401fadf-9640-4441-a159-58b1cd7e5208
+  path: testing.testcasesketch.the-c4-mapping-has-a-compiled-copy-for-every-mapping-source-directory-that-holds-a-mapping
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the C4 mapping > has a compiled copy for every mapping source directory that holds a mapping
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the C4 mapping > has a compiled copy for every mapping source directory that holds a mapping
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-c4-mapping-is-compiled-into-spec-dist-mappings-with-the-spec-version:
+  id: 91337d8e-bc5e-410d-b918-affeb2369122
+  path: testing.testcasesketch.the-c4-mapping-is-compiled-into-spec-dist-mappings-with-the-spec-version
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the C4 mapping > is compiled into spec/dist/mappings with the spec version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the C4 mapping > is compiled into spec/dist/mappings with the spec version
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment:
+  id: ef594225-258f-431f-848e-60e3ca5de2da
+  path: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-element-rules-before-the-unguarded-one-for-ef4a1446:
+  id: 2e4fb30e-8954-4e1f-8dfd-602f8db275d6
+  path: testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-element-rules-before-the-unguarded-one-for-ef4a1446
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the C4 mapping > keeps the first-match order of guarded element rules before the unguarded one for their type
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the C4 mapping > keeps the first-match order of guarded element rules before the unguarded one for their type
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-conformance-check-catches-a-spec-change-that-orphans-a-rule-the-same-mapping-against-a-spec-072e17cf:
+  id: 13b0b01e-ee71-4226-9e2b-88f4d825e920
+  path: testing.testcasesketch.the-conformance-check-catches-a-spec-change-that-orphans-a-rule-the-same-mapping-against-a-spec-072e17cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the conformance check > catches a spec change that orphans a rule: the same mapping against a spec without the type"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: "the conformance check > catches a spec change that orphans a rule: the same mapping against a spec without the type"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-conformance-check-fails-a-containment-rule-for-a-relationship-the-spec-doesnt-define:
+  id: dc873230-c4b1-4612-a877-7b9b58c27a9c
+  path: testing.testcasesketch.the-conformance-check-fails-a-containment-rule-for-a-relationship-the-spec-doesnt-define
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the conformance check > fails a containment rule for a relationship the spec doesn't define
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the conformance check > fails a containment rule for a relationship the spec doesn't define
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-conformance-check-fails-a-guard-on-an-attribute-the-type-doesnt-have-and-a-guard-value-outside-c260d6ec:
+  id: 61d2c09d-0514-4a49-ac6f-68036d91c4c5
+  path: testing.testcasesketch.the-conformance-check-fails-a-guard-on-an-attribute-the-type-doesnt-have-and-a-guard-value-outside-c260d6ec
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the conformance check > fails a guard on an attribute the type doesn't have, and a guard value outside its allowed values
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the conformance check > fails a guard on an attribute the type doesn't have, and a guard value outside its allowed values
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-conformance-check-fails-a-rule-whose-node-type-the-spec-doesnt-have:
+  id: 878ec66f-d1b6-4365-860a-f0587e26f84a
+  path: testing.testcasesketch.the-conformance-check-fails-a-rule-whose-node-type-the-spec-doesnt-have
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the conformance check > fails a rule whose node type the spec doesn't have
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the conformance check > fails a rule whose node type the spec doesn't have
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-conformance-check-fails-a-rule-whose-predicate-the-spec-doesnt-have:
+  id: f22f3d55-a5b7-4b9b-b4a8-1b67b667d7db
+  path: testing.testcasesketch.the-conformance-check-fails-a-rule-whose-predicate-the-spec-doesnt-have
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the conformance check > fails a rule whose predicate the spec doesn't have
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the conformance check > fails a rule whose predicate the spec doesn't have
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-conformance-check-fails-a-target-kind-relation-or-shape-the-mapping-doesnt-declare-and-a-6c1fb5d3:
+  id: 67a3da5e-3b53-4f33-b285-cd5d73697de1
+  path: testing.testcasesketch.the-conformance-check-fails-a-target-kind-relation-or-shape-the-mapping-doesnt-declare-and-a-6c1fb5d3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the conformance check > fails a target kind, relation or shape the mapping doesn't declare, and a repeated rule id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the conformance check > fails a target kind, relation or shape the mapping doesn't declare, and a repeated rule id
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-conformance-check-fails-a-technology-line-taken-from-an-attribute-the-type-doesnt-have:
+  id: a07ddf0d-d412-42f9-8e69-95ba10242946
+  path: testing.testcasesketch.the-conformance-check-fails-a-technology-line-taken-from-an-attribute-the-type-doesnt-have
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the conformance check > fails a technology line taken from an attribute the type doesn't have
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: the conformance check > fails a technology line taken from an attribute the type doesn't have
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.plugin-session-start-prerequisites-hook-is-registered-by-the-plugins-hooks-json:
+  id: 97dc96a6-9ded-4fc6-90bc-3a923c490438
+  path: testing.testcasesketch.plugin-session-start-prerequisites-hook-is-registered-by-the-plugins-hooks-json
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: plugin SessionStart prerequisites hook > is registered by the plugin's hooks.json
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+        symbol: plugin SessionStart prerequisites hook > is registered by the plugin's hooks.json
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.plugin-session-start-prerequisites-hook-names-both-programs-and-the-install-command-when-neither-is-a4f5d4ba:
+  id: e512c485-d1ba-470a-8515-1f7c9187c491
+  path: testing.testcasesketch.plugin-session-start-prerequisites-hook-names-both-programs-and-the-install-command-when-neither-is-a4f5d4ba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: plugin SessionStart prerequisites hook > names both programs and the install command when neither is on PATH
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+        symbol: plugin SessionStart prerequisites hook > names both programs and the install command when neither is on PATH
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.plugin-session-start-prerequisites-hook-names-only-the-missing-program:
+  id: 8b02d218-f983-4fd6-b68a-a4196930c85d
+  path: testing.testcasesketch.plugin-session-start-prerequisites-hook-names-only-the-missing-program
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: plugin SessionStart prerequisites hook > names only the missing program
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+        symbol: plugin SessionStart prerequisites hook > names only the missing program
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.plugin-session-start-prerequisites-hook-says-nothing-when-both-programs-are-on-path:
+  id: be15b4a4-4235-4d0f-9066-9a4fb48b1893
+  path: testing.testcasesketch.plugin-session-start-prerequisites-hook-says-nothing-when-both-programs-are-on-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: plugin SessionStart prerequisites hook > says nothing when both programs are on PATH
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/plugin-prerequisites-hook.test.ts
+        symbol: plugin SessionStart prerequisites hook > says nothing when both programs are on PATH
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-with-a-backslash-the-only-form-cbms-cypher-23d4a738:
+  id: ab0cea86-4ca9-41ce-bb00-c57c7409e092
+  path: testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-with-a-backslash-the-only-form-cbms-cypher-23d4a738
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol with a quote in its name (#1597) > escapes the quote with a backslash, the only form CBM's Cypher parser takes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: a symbol with a quote in its name (#1597) > escapes the quote with a backslash, the only form CBM's Cypher parser takes
+  metadata:
+    created_at: 2026-12-03T19:38:16.901Z
+    updated_at: 2026-12-03T19:38:16.901Z
+    version: 1
+testing.testcasesketch.codebase-tests-is-registered:
+  id: e9d3ab3c-0129-4deb-b8b5-db6d2e00c185
+  path: testing.testcasesketch.codebase-tests-is-registered
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > is registered
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > is registered
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27:
+  id: cfa1178e-e566-4f6f-89e1-fed4c3ec344a
+  path: testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead-to-and-groups-every-sketch-with-a-source-77b86f27
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > suggests the links each case's imports lead to, and groups every sketch with a source file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > suggests the links each case's imports lead to, and groups every sketch with a source file
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at:
+  id: ef7b2be2-11f0-4920-9078-1f2bc4914014
+  path: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > puts a case with no call of its own under the subject its suite points at
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > puts a case with no call of its own under the subject its suite points at
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject:
+  id: 344ff815-41d4-4821-b55b-c2cca13b729e
+  path: testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_tests > leaves out an element called from many test files: a shared helper is no case's subject"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: "codebase_tests > leaves out an element called from many test files: a shared helper is no case's subject"
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had:
+  id: e567a2b1-86ac-4676-b3f6-5e4af43db0fb
+  path: testing.testcasesketch.codebase-tests-does-not-suggest-a-link-the-model-has-or-had
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > does not suggest a link the model has or had
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > does not suggest a link the model has or had
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files:
+  id: 165d8a52-94e2-434e-ae5c-965227c0fbf6
+  path: testing.testcasesketch.codebase-tests-narrows-to-elements-and-to-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > narrows to elements and to files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > narrows to elements and to files
+  metadata:
+    created_at: 2026-12-03T19:47:16.558Z
+    updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster:
+  id: d575863f-72e6-475b-8251-ef8a1b304ce8
+  path: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > pages the lists with true totals and opens one cluster
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > pages the lists with true totals and opens one cluster
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de:
+  id: a8ee4276-968c-46b7-9394-80b944a8e3c6
+  path: testing.testcasesketch.codebase-tests-stages-nothing-until-accepted-then-a-coverage-target-composing-its-sketches-and-9a01f1de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > stages nothing until accepted, then a coverage target composing its sketches and covering the element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > stages nothing until accepted, then a coverage target composing its sketches and covering the element
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing:
+  id: 01960aa1-de81-49d2-8a95-3fd7558f357a
+  path: testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > refuses an accept item that names nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > refuses an accept item that names nothing
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out:
+  id: a558816a-d412-47ec-93bc-8e3f4d4d5041
+  path: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test file readers > reads imports, leaving type-only ones out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: test file readers > reads imports, leaving type-only ones out
+  metadata:
+    created_at: 2026-12-03T19:47:16.559Z
+    updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f:
+  id: 9a286de6-6879-428a-93c2-900b4216a63e
+  path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-broadcasts-an-annotation-the-agent-25e5d10f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer and MCP share annotations > with a changeset open (#1493) > broadcasts an annotation the agent stages through MCP, naming its changeset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/viewer-annotations-shared.test.ts
+        symbol: viewer and MCP share annotations > with a changeset open (#1493) > broadcasts an annotation the agent stages through MCP, naming its changeset
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255:
+  id: 8ce57285-1544-4999-a098-7dbe798ed5cd
+  path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-stages-a-viewer-comment-in-the-active-f7fc2255
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer and MCP share annotations > with a changeset open (#1493) > stages a viewer comment in the active changeset, with its replies, updates and delete
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/viewer-annotations-shared.test.ts
+        symbol: viewer and MCP share annotations > with a changeset open (#1493) > stages a viewer comment in the active changeset, with its replies, updates and delete
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d:
+  id: 48ebc9d4-29ab-46f2-87e4-7f533e7a93bb
+  path: testing.testcasesketch.viewer-and-mcp-share-annotations-with-a-changeset-open-1493-writes-to-the-changeset-the-call-names-ce7e2f5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer and MCP share annotations > with a changeset open (#1493) > writes to the changeset the call names, and to the base when none is active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/viewer-annotations-shared.test.ts
+        symbol: viewer and MCP share annotations > with a changeset open (#1493) > writes to the changeset the call names, and to the base when none is active
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does:
+  id: cab6336b-5831-42be-8312-8adfc13c9ad7
+  path: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a changeset, the active one by default, as review_open does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a changeset, the active one by default, as review_open does
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt:
+  id: b61c1713-f5c1-4551-9a9b-58710b18e725
+  path: testing.testcasesketch.viewer-link-links-to-a-layer-refusing-one-that-isnt
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a layer, refusing one that isn't
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a layer, refusing one that isn't
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element:
+  id: 22c070f3-3079-4252-b713-6a44634238c2
+  path: testing.testcasesketch.viewer-link-links-to-a-relationship-from-its-source-element
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a relationship from its source element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a relationship from its source element
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type:
+  id: 203f9aef-0272-439f-8b1b-a9a7578c8ff9
+  path: testing.testcasesketch.viewer-link-links-to-a-spec-type-by-its-dotted-id-or-by-layer-and-type-name-refusing-an-unknown-type
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to a spec type by its dotted id or by layer and type name, refusing an unknown type
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to a spec type by its dotted id or by layer and type name, refusing an unknown type
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it:
+  id: 01b3c577-0a50-4e24-b7c3-fd50a7140db9
+  path: testing.testcasesketch.viewer-link-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-holding-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "viewer_link > links to an annotation thread: on its element, or in the changeset holding it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: "viewer_link > links to an annotation thread: on its element, or in the changeset holding it"
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace:
+  id: 3fd47c85-a9db-4599-9d80-2ba13896b08a
+  path: testing.testcasesketch.viewer-link-links-to-an-element-by-its-dotted-id-and-to-its-neighbourhood-or-trace
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to an element by its dotted id, and to its neighbourhood or trace
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to an element by its dotted id, and to its neighbourhood or trace
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element:
+  id: 0d9435b5-8c78-4dfd-a5e2-79ad47fee74e
+  path: testing.testcasesketch.viewer-link-links-to-the-c4-diagram-at-a-level-focused-on-an-element
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to the C4 diagram at a level, focused on an element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to the C4 diagram at a level, focused on an element
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active:
+  id: 3509bc3f-c89d-4813-8cca-9c45bb55919b
+  path: testing.testcasesketch.viewer-link-links-to-the-projects-checkout-by-default-with-no-changeset-active
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > links to the project's checkout by default, with no changeset active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > links to the project's checkout by default, with no changeset active
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review:
+  id: 66e03fd5-2de2-46fa-8aa0-558981f0f9f4
+  path: testing.testcasesketch.viewer-link-opens-an-element-in-a-named-changesets-review
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > opens an element in a named changeset's review
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > opens an element in a named changeset's review
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link:
+  id: 9b60bbeb-69a5-4d14-a8ce-e06f91b1bdf9
+  path: testing.testcasesketch.viewer-link-says-when-the-model-has-no-such-element-and-still-gives-the-link
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > says when the model has no such element, and still gives the link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > says when the model has no such element, and still gives the link
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own:
+  id: 86553220-e6bf-49ac-b787-8b167229f9e1
+  path: testing.testcasesketch.viewer-link-starts-nothing-when-the-target-is-refused-and-relays-the-processs-notice-with-its-own
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewer_link > starts nothing when the target is refused, and relays the process's notice with its own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: viewer_link > starts nothing when the target is refused, and relays the process's notice with its own
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-a-layers-graph:
+  id: 55df1a9d-a9fe-4153-9dd7-60482146ae76
+  path: testing.testcasesketch.viewer-url-links-to-a-layers-graph
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to a layer's graph
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to a layer's graph
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element:
+  id: 5559a26b-01a1-4b91-8595-534955681c72
+  path: testing.testcasesketch.viewer-url-links-to-a-relationship-from-its-source-element
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to a relationship from its source element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to a relationship from its source element
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer:
+  id: 28f420d5-62bb-4f95-a434-1b7797dd2f83
+  path: testing.testcasesketch.viewer-url-links-to-a-spec-type-on-its-layer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to a spec type on its layer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to a spec type on its layer
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it:
+  id: 56610635-9a49-43b9-983e-c0ea79bef04d
+  path: testing.testcasesketch.viewer-url-links-to-an-annotation-thread-on-its-element-or-in-the-changeset-that-holds-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to an annotation thread on its element, or in the changeset that holds it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to an annotation thread on its element, or in the changeset that holds it
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route:
+  id: 879e3902-3a62-4337-aa7f-4ae33f7cfac1
+  path: testing.testcasesketch.viewer-url-links-to-an-elements-neighbourhood-or-trace-with-the-dotted-id-in-the-route
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to an element's neighbourhood or trace, with the dotted id in the route
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to an element's neighbourhood or trace, with the dotted id in the route
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it:
+  id: b22758a8-d7b0-4661-b0c5-b3527e562332
+  path: testing.testcasesketch.viewer-url-links-to-the-c4-diagram-at-a-level-focused-on-an-element-with-a-plan-laid-over-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: viewerUrl > links to the C4 diagram at a level, focused on an element, with a plan laid over it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/viewer-link.test.ts
+        symbol: viewerUrl > links to the C4 diagram at a level, focused on an element, with a plan laid over it
+  metadata:
+    created_at: 2026-12-03T20:08:09.069Z
+    updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+testing.testcasesketch.verify-against-code-with-test-sketches-1684-looks-a-sketch-up-by-file-and-title-among-the-cases-a528251e:
+  id: 205d4cd2-d7b8-48db-b6b1-90f849b0c9f6
+  path: testing.testcasesketch.verify-against-code-with-test-sketches-1684-looks-a-sketch-up-by-file-and-title-among-the-cases-a528251e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with test sketches (#1684) > looks a sketch up by file and title among the cases read, never as a symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with test sketches (#1684) > looks a sketch up by file and title among the cases read, never as a symbol
+  metadata:
+    created_at: 2026-12-03T20:16:27.692Z
+    updated_at: 2026-12-03T20:16:27.692Z
+    version: 1
+testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0:
+  id: 3331ab91-d21e-4223-8dd4-4d3c8383d78e
+  path: testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with test sketches (#1684) > lists every sketch as not checked when the analyzer can't read test titles
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with test sketches (#1684) > lists every sketch as not checked when the analyzer can't read test titles
+  metadata:
+    created_at: 2026-12-03T20:16:27.692Z
+    updated_at: 2026-12-03T20:16:27.692Z
+    version: 1
+testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name:
+  id: 2e6be0af-5a45-4668-9762-1522f81239a1
+  path: testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test title as a symbol (#1684) > is not split on a dot into a name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: a test title as a symbol (#1684) > is not split on a dot into a name
+  metadata:
+    created_at: 2026-12-03T20:16:27.692Z
+    updated_at: 2026-12-03T20:16:27.692Z
     version: 1

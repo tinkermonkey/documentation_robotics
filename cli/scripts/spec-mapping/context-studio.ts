@@ -20,6 +20,8 @@
  * What the translation could not carry is printed, never dropped silently.
  */
 
+import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +52,20 @@ async function drBundle(): Promise<any> {
   const res = await fetch(`${cs}/api/v1/interchange/bundles/${dr.id}`);
   if (!res.ok) throw new Error(`GET bundle: ${res.status} ${await res.text()}`);
   return res.json();
+}
+
+/** Puts `next`'s keys in `prior`'s order (new keys last), recursively, so a landing changes only what changed. */
+function inOrderOf(next: any, prior: any): any {
+  if (Array.isArray(next)) {
+    return next.map((item, i) => {
+      const before = Array.isArray(prior) ? (item?.id !== undefined ? prior.find((p: any) => p?.id === item.id) : prior[i]) : undefined;
+      return inOrderOf(item, before);
+    });
+  }
+  if (!next || typeof next !== 'object') return next;
+  const priorKeys = prior && typeof prior === 'object' && !Array.isArray(prior) ? Object.keys(prior) : [];
+  const keys = [...priorKeys.filter((k) => k in next), ...Object.keys(next).filter((k) => !priorKeys.includes(k))];
+  return Object.fromEntries(keys.map((k) => [k, inOrderOf(next[k], prior?.[k])]));
 }
 
 const readMapping = (): SpecMapping => JSON.parse(readFileSync(mappingPath, 'utf-8'));
@@ -93,13 +109,16 @@ async function main() {
   if (command === 'from-bundle' || command === 'check') {
     const bundle = await drBundle();
     const existing = readMapping();
-    const { value, issues } = fromBundleMapping(entryOf(bundle), new DrNames(bundle), existing);
+    const translated = fromBundleMapping(entryOf(bundle), new DrNames(bundle), existing);
+    const value = inOrderOf(translated.value, existing) as SpecMapping;
+    const { issues } = translated;
     if (issues.length) {
       console.error('Not carried into the file:');
       report(issues);
     }
     const next = JSON.stringify(value, null, 2) + '\n';
-    const same = next === JSON.stringify(existing, null, 2) + '\n';
+    // Same content, not same bytes: the file is prettier-formatted and keeps its own key order.
+    const same = isDeepStrictEqual(value, existing);
     if (command === 'check') {
       console.log(same ? `${mappingId}: Context Studio and the file agree` : `${mappingId}: Context Studio and the file differ`);
       process.exit(same ? 0 : 1);
@@ -108,6 +127,7 @@ async function main() {
       console.log(`${mappingId}: no change`);
     } else if (has('write')) {
       writeFileSync(mappingPath, next);
+      spawnSync('npx', ['prettier', '--write', mappingPath], { cwd: resolve(here, '../..'), stdio: 'ignore' });
       console.log(`${mappingId}: wrote ${mappingPath}. Run npm run build:spec at the repo root and npm run build in cli/, then commit spec/dist/ with it.`);
     } else {
       console.log(`${mappingId}: the file would change (pass --write):`);

@@ -35,6 +35,8 @@
     "api.securityscheme",
     "api.server",
     "api.servervariable",
-    "api.tag"
+    "api.tag",
+    "api.asyncapidocument",
+    "api.channel"
   ]
 }

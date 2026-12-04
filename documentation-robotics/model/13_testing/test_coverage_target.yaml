@@ -124,3 +124,31 @@ testing.testcoveragetarget.central-process-lifecycle:
     created_at: 2026-11-21T17:21:34.233Z
     updated_at: 2026-11-21T17:21:34.233Z
     version: 1
+testing.testcoveragetarget.suggest-tests:
+  id: 095bbb50-1e9e-48ee-b77e-fdb042cb2654
+  path: testing.testcoveragetarget.suggest-tests
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: suggestTests
+  description: Covers application.applicationfunction.suggest-tests.
+  attributes:
+    targetType: application-component
+  metadata:
+    created_at: 2026-12-03T19:47:34.202Z
+    updated_at: 2026-12-03T19:47:34.202Z
+    version: 1
+testing.testcoveragetarget.codebase-tests-handler:
+  id: d4c2c072-ff10-4add-9ccb-8341cc77f68a
+  path: testing.testcoveragetarget.codebase-tests-handler
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: codebaseTestsHandler
+  description: Covers application.applicationservice.codebase-tests-handler.
+  attributes:
+    targetType: application-component
+  metadata:
+    created_at: 2026-12-03T19:47:34.202Z
+    updated_at: 2026-12-03T19:47:34.202Z
+    version: 1

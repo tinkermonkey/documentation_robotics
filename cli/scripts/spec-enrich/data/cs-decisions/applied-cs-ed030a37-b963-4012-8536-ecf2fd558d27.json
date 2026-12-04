@@ -1,0 +1,71 @@
+{
+  "backend": "context-studio",
+  "record": "cs-ed030a37-b963-4012-8536-ecf2fd558d27",
+  "select": {
+    "proposal_id": "ed030a37-b963-4012-8536-ecf2fd558d27",
+    "title": "API layer: AsyncAPIDocument and Channel, for message surfaces that are not HTTP (OSC, IPC, WebSocket, SSE) (DR #1546)"
+  },
+  "applied_at": "2026-12-03T21:31:21.753Z",
+  "counts": {
+    "rename": 0,
+    "create": 5,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "api.asyncapidocument.composes.api.channel",
+      "to": "api.asyncapidocument.composes.api.channel",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal ed030a37-b963-4012-8536-ecf2fd558d27 seq 8 (create)",
+      "file_written": "spec/schemas/relationships/api/asyncapidocument.composes.channel.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "api.channel.references.api.schema",
+      "to": "api.channel.references.api.schema",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal ed030a37-b963-4012-8536-ecf2fd558d27 seq 9 (create)",
+      "file_written": "spec/schemas/relationships/api/channel.references.schema.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "api.channel.uses.application.applicationinterface",
+      "to": "api.channel.uses.application.applicationinterface",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal ed030a37-b963-4012-8536-ecf2fd558d27 seq 10 (create)",
+      "file_written": "spec/schemas/relationships/api/channel.uses.applicationinterface.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "api.asyncapidocument.serves.application.applicationcomponent",
+      "to": "api.asyncapidocument.serves.application.applicationcomponent",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal ed030a37-b963-4012-8536-ecf2fd558d27 seq 11 (create)",
+      "file_written": "spec/schemas/relationships/api/asyncapidocument.serves.applicationcomponent.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "api.asyncapidocument.realizes.application.applicationservice",
+      "to": "api.asyncapidocument.realizes.application.applicationservice",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal ed030a37-b963-4012-8536-ecf2fd558d27 seq 12 (create)",
+      "file_written": "spec/schemas/relationships/api/asyncapidocument.realizes.applicationservice.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

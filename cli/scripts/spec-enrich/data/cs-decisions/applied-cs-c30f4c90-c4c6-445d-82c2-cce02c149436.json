@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-c30f4c90-c4c6-445d-82c2-cce02c149436",
+  "select": {
+    "proposal_id": "c30f4c90-c4c6-445d-82c2-cce02c149436",
+    "title": "Enumeration values the dogfood models lacked: open TechnologyInterface.protocol, device peripheral, ux desktop channel, apm file exporter, token authentication, and a route path (DR #1548, #1549)"
+  },
+  "applied_at": "2026-12-03T21:31:22.240Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

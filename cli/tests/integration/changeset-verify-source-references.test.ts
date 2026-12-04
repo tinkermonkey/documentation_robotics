@@ -814,7 +814,7 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     expect((updates[0].after as any).description).toBe("String formatting helpers.");
   }, 120_000);
 
-  it("doesn't copy a reference from an as-built element extraction didn't stage", async () => {
+  it("offers the reference of an as-built element the agent staged, and copies it only once it is confirmed by id (#1562)", async () => {
     const plan = ok(await changesetCreateHandler({ name: "add-helpers", rootPath }));
     ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "helpers", attributes: { type: "internal" }, rootPath }));
     ok(await changesetDeactivateHandler({ rootPath }));
@@ -835,21 +835,25 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     ok(await changesetDeactivateHandler({ rootPath }));
     clearModelCache();
 
+    // Not confirmed: offered, not copied, and the reason says how to decide.
+    const offered = ok(await changesetAdoptSourceReferencesHandler({ changeset: plan.id, against: { changeset: asBuilt.id }, rootPath }));
+    expect(offered.total).toBe(1);
+    expect(offered.counts).toEqual({ adopted: 0, confirmed: 0, written: 0, alreadyPresent: 0, skipped: 1, unknownIds: 0 });
+    expect(offered.skipped[0].reason).toContain("not staged by extraction");
+    expect(offered.skipped[0].reason).toContain("pass its planned id in ids");
+
+    // Confirmed by id: copied, as the agent's own reading (provenance manual).
     const result = ok(
       await changesetAdoptSourceReferencesHandler({ changeset: plan.id, against: { changeset: asBuilt.id }, ids: [HELPERS], rootPath })
     );
-    // Counts are over everything listed; the reference still missing is the one skipped below
-    // (verbose: true returns it in full).
-    expect(result.total).toBe(1);
-    expect(result.counts).toEqual({ adopted: 0, confirmed: 0, written: 0, alreadyPresent: 0, skipped: 1, unknownIds: 0 });
-    expect(result.skipped.map((k: any) => k.planned)).toEqual([HELPERS]);
-    expect(result.adopted).toEqual([]);
-    // Confirming it by id doesn't help: its reference is the agent's, not evidence.
-    expect(result.skipped[0].reason).toContain("not staged by extraction");
+    expect(result.counts).toEqual({ adopted: 1, confirmed: 0, written: 1, alreadyPresent: 0, skipped: 0, unknownIds: 0 });
 
     const { manager: m } = await manager();
     const staged = (await m.load(plan.id))!;
-    expect(stagedSourceReference(staged.changes.find((c) => c.type === "add")!.after as any)).toBeUndefined();
+    expect(stagedSourceReference(staged.changes.find((c) => c.type === "add")!.after as any)).toMatchObject({
+      provenance: "manual",
+      locations: [{ file: HELPERS_FILE, symbol: "Helpers" }],
+    });
   }, 120_000);
 
   it("copies a probable match only once it is confirmed by id", async () => {
@@ -993,7 +997,7 @@ describe("dr changeset verify --adopt-source-references (the CLI's changeset_ado
     expect((await plannedReference("add-helpers"))?.locations).toEqual([{ file: HELPERS_FILE, symbol: "Helpers" }]);
   }, 120_000);
 
-  it("never copies from an as-built element extraction didn't stage, even with --ids", async () => {
+  it("copies from an as-built element extraction didn't stage only with --ids (#1562)", async () => {
     const plan = ok(await changesetCreateHandler({ name: "add-helpers", rootPath }));
     ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "helpers", attributes: { type: "internal" }, rootPath }));
     ok(await changesetDeactivateHandler({ rootPath }));
@@ -1013,11 +1017,14 @@ describe("dr changeset verify --adopt-source-references (the CLI's changeset_ado
     ok(await changesetDeactivateHandler({ rootPath }));
     clearModelCache();
 
-    const result = await cliVerify(plan.id, { against: asBuilt.id, adoptSourceReferences: true, ids: HELPERS, json: true });
-    const adopted = JSON.parse(result.out);
-    expect(adopted.adopted).toEqual([]);
-    expect(adopted.skipped[0].reason).toContain("not staged by extraction");
+    const unconfirmed = JSON.parse((await cliVerify(plan.id, { against: asBuilt.id, adoptSourceReferences: true, json: true })).out);
+    expect(unconfirmed.adopted).toEqual([]);
+    expect(unconfirmed.skipped[0].reason).toContain("not staged by extraction");
     expect(await plannedReference("add-helpers")).toBeUndefined();
+
+    const adopted = JSON.parse((await cliVerify(plan.id, { against: asBuilt.id, adoptSourceReferences: true, ids: HELPERS, json: true })).out);
+    expect(adopted.adopted.map((g: any) => g.planned)).toEqual([HELPERS]);
+    expect(await plannedReference("add-helpers")).toMatchObject({ provenance: "manual" });
   }, 120_000);
 
   it("refuses when the plan and the as-built changeset are the same, and --ids without the flag", async () => {

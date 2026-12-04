@@ -37,10 +37,59 @@
       "api.securityscheme",
       "api.server",
       "api.servervariable",
-      "api.tag"
+      "api.tag",
+      "api.asyncapidocument",
+      "api.channel"
     ]
   },
   "nodeSchemas": {
+    "asyncapidocument": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AsyncAPIDocument",
+      "description": "A root-level description of one message-based API surface: the set of channels an application receives messages on and sends them to, over a transport that is not HTTP request and response, such as an OSC address space over UDP, an Electron IPC bridge, a WebSocket, a server-sent event stream or a broker's topics. One instance exists per surface, or per AsyncAPI file where one exists, not per channel or message. It is the contract of an ApplicationInterface whose interfaceType is api or message-channel and whose protocol is not HTTP. Use OpenAPIDocument instead when the surface is HTTP paths and operations. Use Channel instead when the element is one address on the surface, not the whole surface. Use ApplicationInterface instead when the element is the access point a component owns, not the description of the messages that cross it.",
+      "allOf": [
+        {
+          "$ref": "urn:dr:spec:base:spec-node"
+        }
+      ],
+      "properties": {
+        "spec_node_id": {
+          "const": "api.asyncapidocument"
+        },
+        "layer_id": {
+          "const": "api"
+        },
+        "type": {
+          "const": "asyncapidocument"
+        },
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "asyncapi": {
+              "type": "string",
+              "description": "The AsyncAPI Specification version the document conforms to, as a semantic version string (for example '3.0.0'). Set it only where an AsyncAPI file exists; a surface modelled from code, such as an IPC bridge, has none."
+            },
+            "protocol": {
+              "type": "string",
+              "description": "The named protocol the surface speaks, spelled as its own documentation does: OSC, IPC, WebSocket, SSE, MQTT, Kafka. The set is open. The same normalisation as ApplicationInterface.protocol applies: name the highest-level protocol, and leave transport such as UDP or TCP to the technology layer."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "x-dr-standard": "AsyncAPI 3.0 AsyncAPI Object (root document object), reduced to the surface and its channels; DR adds no servers, components or operations objects.",
+      "x-dr-evidence": [
+        "An asyncapi.yaml or asyncapi.json file whose top-level keys are 'asyncapi', 'info' and 'channels'.",
+        "A module that registers a program's whole IPC surface in one place, such as an Electron preload script that exposes channels through contextBridge, or a table of ipcMain handlers grouped by namespace.",
+        "A dispatcher or route table for a non-HTTP protocol, such as an OSC address router, a WebSocket message-type switch or a catalogue of the events an SSE endpoint emits."
+      ],
+      "x-dr-distinguish": {
+        "api.openapidocument": "the surface is HTTP paths and operations described in OpenAPI",
+        "api.channel": "the element is one address on the surface, not the whole surface",
+        "application.applicationinterface": "the element is the access point a component owns, not the description of the messages that cross it"
+      },
+      "$id": "urn:dr:spec:node:api.asyncapidocument"
+    },
     "callback": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Callback",
@@ -84,6 +133,61 @@
         "api.server": "the target is a fixed or variable-templated deployment base URL of the API, not a URL resolved per request from a runtime expression."
       },
       "$id": "urn:dr:spec:node:api.callback"
+    },
+    "channel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Channel",
+      "description": "One address on a message-based API surface that messages travel over: an OSC address pattern such as /slot/N/strength, an IPC channel name such as library:import, a WebSocket message type, an SSE event name, or a broker topic or queue. It records the address, which way messages flow relative to the described application, and whether a reply is expected; the shape of the messages is an api.schema it references. One instance per address (or per address family where the addresses differ only by a parameter), not per message sent. Use Operation instead when the element is an HTTP method on a URL path. Use Schema instead when the element is the shape of the payload, not the address it is sent to. Use ApplicationEvent or Message (application layer) instead when the element is the occurrence or the unit exchanged in a particular interaction, not the address it travels on. Use AsyncAPIDocument instead when the element is the whole surface.",
+      "allOf": [
+        {
+          "$ref": "urn:dr:spec:base:spec-node"
+        }
+      ],
+      "properties": {
+        "spec_node_id": {
+          "const": "api.channel"
+        },
+        "layer_id": {
+          "const": "api"
+        },
+        "type": {
+          "const": "channel"
+        },
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "The address, channel name, event name or topic the messages use, as written in the code or file: '/slot/N/strength', 'library:import', 'device.connected'. A parameter in the address is written as in the source."
+            },
+            "direction": {
+              "type": "string",
+              "description": "Which way messages flow, from the point of view of the application the surface belongs to. receive: the application listens on the channel (an IPC handler, an OSC address it accepts). send: the application publishes on it (an SSE event, an OSC address it emits). both: the same address is used in both directions.",
+              "enum": ["receive", "send", "both"]
+            },
+            "exchange": {
+              "type": "string",
+              "description": "Whether a message on the channel is answered. one-way: the sender does not wait for a reply (an IPC send, an OSC message, an SSE event). request-reply: the sender waits for a response on the same exchange (an IPC invoke). Leave unset when unknown.",
+              "enum": ["one-way", "request-reply"]
+            }
+          },
+          "required": ["address", "direction"],
+          "additionalProperties": false
+        }
+      },
+      "x-dr-standard": "AsyncAPI 3.0 Channel Object (address, messages), with the send or receive action of AsyncAPI's Operation Object carried as the direction attribute.",
+      "x-dr-evidence": [
+        "An ipcMain.handle, ipcMain.on or ipcRenderer.send/on call that names a channel string, or a contextBridge.exposeInMainWorld entry that forwards to one.",
+        "An OSC route table or handler registration keyed by address patterns such as '/slot/:n/strength'.",
+        "A 'channels:' entry in an AsyncAPI file, a WebSocket handler keyed by message type, an SSE endpoint's event names, or a broker topic or queue declaration."
+      ],
+      "x-dr-distinguish": {
+        "api.operation": "the element is an HTTP method on a URL path",
+        "api.schema": "the element is the shape of the payload, not the address it is sent to",
+        "application.message": "the element is the unit exchanged in a particular interaction, not the address it travels on",
+        "api.asyncapidocument": "the element is the whole surface, not one address on it"
+      },
+      "$id": "urn:dr:spec:node:api.channel"
     },
     "components": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1623,6 +1727,42 @@
     }
   },
   "relationshipSchemas": {
+    "api.asyncapidocument.composes.api.channel": {
+      "id": "api.asyncapidocument.composes.api.channel",
+      "source_spec_node_id": "api.asyncapidocument",
+      "source_layer": "api",
+      "destination_spec_node_id": "api.channel",
+      "destination_layer": "api",
+      "predicate": "composes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The surface is made of its channels: each channel belongs to one document."
+    },
+    "api.asyncapidocument.realizes.application.applicationservice": {
+      "id": "api.asyncapidocument.realizes.application.applicationservice",
+      "source_spec_node_id": "api.asyncapidocument",
+      "source_layer": "api",
+      "destination_spec_node_id": "application.applicationservice",
+      "destination_layer": "application",
+      "predicate": "realizes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The surface is how this application service is made available. Mirrors api.openapidocument realizes application.applicationservice."
+    },
+    "api.asyncapidocument.serves.application.applicationcomponent": {
+      "id": "api.asyncapidocument.serves.application.applicationcomponent",
+      "source_spec_node_id": "api.asyncapidocument",
+      "source_layer": "api",
+      "destination_spec_node_id": "application.applicationcomponent",
+      "destination_layer": "application",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The message surface is offered to this component, which consumes it. Mirrors api.openapidocument serves application.applicationcomponent."
+    },
     "api.callback.composes.api.pathitem": {
       "id": "api.callback.composes.api.pathitem",
       "source_spec_node_id": "api.callback",
@@ -1634,6 +1774,30 @@
       "strength": "medium",
       "required": false,
       "description": "The path item is the request contract the API sends to the callback URL."
+    },
+    "api.channel.references.api.schema": {
+      "id": "api.channel.references.api.schema",
+      "source_spec_node_id": "api.channel",
+      "source_layer": "api",
+      "destination_spec_node_id": "api.schema",
+      "destination_layer": "api",
+      "predicate": "references",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The channel's messages have the shape this schema defines. Reference one schema per message shape the channel carries."
+    },
+    "api.channel.uses.application.applicationinterface": {
+      "id": "api.channel.uses.application.applicationinterface",
+      "source_spec_node_id": "api.channel",
+      "source_layer": "api",
+      "destination_spec_node_id": "application.applicationinterface",
+      "destination_layer": "application",
+      "predicate": "uses",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The channel is reached through this application interface, the access point the owning component provides. Mirrors api.operation uses application.applicationinterface."
     },
     "api.components.composes.api.callback": {
       "id": "api.components.composes.api.callback",
@@ -1981,7 +2145,7 @@
       "cardinality": "many-to-many",
       "strength": "medium",
       "required": false,
-      "description": "The document is the published contract of the application service."
+      "description": "The document is the published contract of the application service. Whether the system provides or consumes the API is read from who realizes the service: a component the system owns means it provides the API, an application component of kind external means it consumes someone else's, and the document then also serves the component that calls it."
     },
     "api.openapidocument.references.api.externaldocumentation": {
       "id": "api.openapidocument.references.api.externaldocumentation",
@@ -2017,7 +2181,7 @@
       "cardinality": "many-to-many",
       "strength": "medium",
       "required": false,
-      "description": "The component consumes the API the document describes, such as a generated client."
+      "description": "The component consumes the API the document describes, such as a generated client. When the document realizes a service of an external component, this is an outgoing call to that system; when the system owns the service, it is a call between the system's own parts."
     },
     "api.operation.composes.api.callback": {
       "id": "api.operation.composes.api.callback",

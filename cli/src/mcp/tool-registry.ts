@@ -29,7 +29,7 @@
  * mirroring the REST server's /api/annotations/* endpoints.
  * Project tools (project-tools.ts): project_init (create a model, no prompts) and
  * project_upgrade (preview a spec migration; apply it with apply: true).
- * Review tools: review_open (a viewer link to a changeset; reuses or starts `dr visualize`).
+ * Review tools: review_open (a viewer link to a changeset) and viewer_link (a link to anything in the model); both start the central process when none runs.
  * Project tools: project_status (where the repo stands with DR, and the next step).
  *
  * In the central process (issue 1279) each MCP session registers its own copy with its
@@ -79,9 +79,9 @@ import {
 import { changesetDiscardTool, changesetUnstageTool, changesetUpdateTool } from "./tools/index.js";
 import { changesetAdoptSourceReferencesTool, changesetVerifyTool } from "./tools/index.js";
 import { projectInitTool, projectUpgradeTool } from "./tools/index.js";
-import { codebaseIndexTool, codebaseQueryTool, codebaseVerifyTool } from "./tools/index.js";
+import { codebaseIndexTool, codebaseQueryTool, codebaseTestsTool, codebaseVerifyTool } from "./tools/index.js";
 import { changesetCommitTool, changesetCommitPreviewTool } from "./tools/index.js";
-import { reviewOpenTool } from "./tools/index.js";
+import { reviewOpenTool, viewerLinkTool } from "./tools/index.js";
 import { projectStatusTool } from "./tools/index.js";
 import { projectListTool } from "./tools/index.js";
 import { codebaseExtractTool, tier1StatusTool } from "./tools/index.js";
@@ -142,6 +142,7 @@ const MODEL_TOOLS: McpToolDefinition[] = [
   changesetCommitTool,
   changesetCommitPreviewTool,
   reviewOpenTool,
+  viewerLinkTool,
   projectStatusTool,
   projectListTool,
   codebaseExtractTool,
@@ -149,6 +150,7 @@ const MODEL_TOOLS: McpToolDefinition[] = [
   gapReopenTool,
   tier1StatusTool,
   codebaseQueryTool,
+  codebaseTestsTool,
 ];
 
 /** Names of every tool the registry registers. */

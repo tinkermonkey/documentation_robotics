@@ -30,14 +30,14 @@
         },
         "level": {
           "type": "integer",
-          "description": "Integer privilege tier used for least-privilege comparison, where higher values denote broader privilege by convention. Set it consistently across all roles in the same SecurityModel."
+          "description": "Integer privilege tier used for least-privilege comparison, where higher values denote broader privilege by convention. Set it consistently across all roles in the same SecurityModel, or leave it out on every role when the model does not rank roles."
         },
         "inheritsFrom": {
           "type": "string",
-          "description": "Name of the parent role this role inherits permissions from. Supports single inheritance; the child accumulates all permissions of the referenced role in addition to its own."
+          "description": "Name of the parent role this role inherits permissions from. Supports single inheritance; the child accumulates all permissions of the referenced role in addition to its own. Leave it out for a role with no parent."
         }
       },
-      "required": ["displayName", "level", "inheritsFrom"],
+      "required": ["displayName"],
       "additionalProperties": false
     }
   },

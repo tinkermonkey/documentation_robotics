@@ -29,8 +29,17 @@ import { analyzerNotFoundError, canonicalRoots, defaultCodebaseToolDeps, require
 
 /** Entries returned by default. A page size, never a cut-off: `page` gives the true total and the next offset. */
 export const QUERY_PAGE_SIZE = 200;
+/**
+ * The most serialized bytes of rows one answer carries. The transport to the agent refuses a result
+ * over 10 MB, so a page that would cross 8 MB comes back shorter: `page.total` stays the true
+ * length, `page.nextOffset` the next call, and `more` says why the page is short (#1676).
+ */
+export const QUERY_BYTE_BUDGET = 8 * 1024 * 1024;
 /** How long an architecture view waits for the analyzer to compute it (ms). */
 export const ARCHITECTURE_WAIT_MS = 40_000;
+
+/** What an analyzer says when an answer is over the size it can carry. */
+const TOO_LARGE = /too large|too big|exceed|over the .*limit|size limit|max(imum)? (message|response|buffer)|\b\d+ ?MB\b/i;
 
 const VIEWS = ["schema", "components", "clusters"] as const;
 
@@ -75,12 +84,34 @@ const EVIDENCE =
   "What the graph holds is evidence, not a verdict: read the code behind a row before you model from it, and treat what the graph " +
   "doesn't show as unchecked, not absent.";
 
-function moreSentence(page: ListPage): string | undefined {
+function moreSentence(page: ListPage, byteLimited = false): string | undefined {
   if (page.nextOffset === undefined) return undefined;
   return (
-    `Showing ${page.returned} of ${page.total} from ${page.offset}. For the next page call codebase_query again with the same arguments and offset: ${page.nextOffset}` +
-    "; limit takes any size, for more at once."
+    `Showing ${page.returned} of ${page.total} from ${page.offset}` +
+    (byteLimited ? `, fewer than asked for: this answer is held under ${QUERY_BYTE_BUDGET / (1024 * 1024)} MB, which the transport to you can carry` : "") +
+    `. For the next page call codebase_query again with the same arguments and offset: ${page.nextOffset}` +
+    (byteLimited ? "." : "; limit takes any size, for more at once.")
   );
+}
+
+/**
+ * The page of `all` the arguments ask for, shortened further when its rows would serialize past
+ * `budget` bytes. At least one entry always comes back (an entry bigger than the budget comes alone).
+ */
+function pageWithinBudget<T>(all: readonly T[], paging: { limit?: number; offset?: number }, budget: number): { items: T[]; page: ListPage; byteLimited: boolean } {
+  const first = pageOf(all, paging, QUERY_PAGE_SIZE);
+  let bytes = 0;
+  let keep = 0;
+  for (const item of first.items) {
+    const size = JSON.stringify(item).length + 1;
+    if (keep > 0 && bytes + size > budget) break;
+    bytes += size;
+    keep++;
+  }
+  if (keep === first.items.length) return { ...first, byteLimited: false };
+  const items = first.items.slice(0, keep);
+  const end = first.page.offset + keep;
+  return { items, page: { total: first.page.total, returned: keep, offset: first.page.offset, nextOffset: end }, byteLimited: true };
 }
 
 type QueryResult = { columns: string[]; rows: unknown[][] };
@@ -104,7 +135,7 @@ function plainLabel(cell: unknown): unknown {
   }
 }
 
-export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps, byteBudget: number = QUERY_BYTE_BUDGET) {
   return async function codebaseQueryHandler(args: CodebaseQueryArgs): Promise<CallToolResult> {
     return runTool(async () => {
       if ((args.cypher === undefined) === (args.view === undefined)) {
@@ -126,8 +157,8 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
 
       if (args.cypher !== undefined) {
         const { columns, rows } = asQueryResult(await backend.query(projectRoot, args.cypher, { codebaseRoot }));
-        const { items, page } = pageOf(rows, paging, QUERY_PAGE_SIZE);
-        const more = moreSentence(page);
+        const { items, page, byteLimited } = pageWithinBudget(rows, paging, byteBudget);
+        const more = moreSentence(page, byteLimited);
         return jsonResult({ analyzer, query: args.cypher, columns, rows: items, page, ...(more ? { more } : {}), ...(warning ? { warning } : {}), evidence: EVIDENCE }, { compact: true });
       }
 
@@ -169,7 +200,9 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
           outcome.status === "pending"
             ? ["Call codebase_query again with the same arguments in a minute: the analyzer keeps computing."]
             : [
-                "The analyzer's answer for this view may be too large for a big codebase: ask view: clusters, or cypher over Folder, Package and IMPORTS (for example MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst), instead.",
+                TOO_LARGE.test(outcome.reason)
+                  ? "The analyzer produces this view whole and it is too large to carry for this codebase, so it can't be paged here and nothing was cut off. Ask for less: view: clusters, or cypher over Folder, Package and IMPORTS (for example MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst), which pages with a true total."
+                  : "Ask view: clusters, or cypher over Folder, Package and IMPORTS (for example MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst), instead.",
               ]
         );
       }
@@ -185,8 +218,8 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
         const rows = Array.isArray(table.rows) ? (table.rows as unknown[][]) : [];
         entries = rows.map((row) => Object.fromEntries(cols.map((c, i) => [c, row[i]])));
       }
-      const { items, page } = pageOf(entries, paging, QUERY_PAGE_SIZE);
-      const more = moreSentence(page);
+      const { items, page, byteLimited } = pageWithinBudget(entries, paging, byteBudget);
+      const more = moreSentence(page, byteLimited);
       return jsonResult({ analyzer, view: args.view, [args.view!]: items, page, ...shape, ...(more ? { more } : {}), ...(warning ? { warning } : {}), evidence: EVIDENCE }, { compact: true });
     });
   };

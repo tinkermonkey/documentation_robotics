@@ -128,7 +128,7 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
       },
       {
         what: "not checked",
-        from: "planned items with no source file and symbol: the graph cannot be asked, so they are neither found nor absent",
+        from: "planned items the graph cannot be asked about, so they are neither found nor absent: no source file and symbol, a test sketch whose title is not among the test cases read from its file (a test case is not a graph node), and links with a test sketch at an end",
         count: e.notChecked + r.notChecked,
       },
     ],

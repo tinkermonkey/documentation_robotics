@@ -99,6 +99,7 @@ describe("toPluginAgent", () => {
       "mcp__plugin_dr_dr__codebase_verify",
       "mcp__plugin_dr_dr__codebase_index",
       "mcp__plugin_dr_dr__codebase_extract",
+      "mcp__plugin_dr_dr__codebase_tests",
     ]);
     const other = toPluginAgent(source.replace("dr-architect", "dr-advisor"), "agents/dr-advisor.md");
     expect(other).not.toContain("codebase_index");
@@ -188,7 +189,7 @@ describe("the committed plugin agents", () => {
       readFileSync(join(PLUGIN_DIR, "plugin-agents", "dr-architect.md"), "utf8")
     )!;
     // Plus the extraction tools only the plugin copy has (#1462; PLUGIN_EXTRA_TOOLS).
-    const extra = ["codebase_index", "codebase_extract", "codebase_verify"].map((t) => `mcp__plugin_dr_dr__${t}`);
+    const extra = ["codebase_index", "codebase_extract", "codebase_verify", "codebase_tests"].map((t) => `mcp__plugin_dr_dr__${t}`);
     expect(pluginTools).toEqual([...sourceTools.map((tool) => tool.replace(/^mcp__dr__/, "mcp__plugin_dr_dr__")), ...extra]);
     expect(pluginTools.filter((tool) => tool.startsWith("mcp__plugin_dr_dr__")).length).toBeGreaterThan(0);
   });

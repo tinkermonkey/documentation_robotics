@@ -28,9 +28,10 @@
             "ldap",
             "openid-connect",
             "local",
-            "fido2"
+            "fido2",
+            "token"
           ],
-          "description": "Authentication protocol or provider type."
+          "description": "Authentication protocol or provider type. token is a bearer or API token issued out of band and accepted until it expires or is revoked, with no login flow; use oauth2 or openid-connect instead when the token comes from an identity provider's flow."
         },
         "verificationLevel": {
           "type": "string",
@@ -39,7 +40,7 @@
         },
         "sessionTimeout": {
           "type": "integer",
-          "description": "Maximum lifetime of an authenticated session in seconds before the principal must re-authenticate (IA-11). Set it from the configured session max-age or access-token expiry."
+          "description": "Maximum lifetime of an authenticated session in seconds before the principal must re-authenticate (IA-11). Set it from the configured session max-age or access-token expiry. Leave it out when the credential does not expire until revoked, such as an issued API token; do not use 0 for that."
         },
         "mfaRequired": {
           "type": "boolean",
@@ -54,7 +55,7 @@
           "description": "Source code reference"
         }
       },
-      "required": ["provider", "sessionTimeout"],
+      "required": ["provider"],
       "additionalProperties": false
     }
   },

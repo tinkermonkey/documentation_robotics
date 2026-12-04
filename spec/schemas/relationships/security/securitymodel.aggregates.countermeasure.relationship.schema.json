@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Securitymodel aggregates Countermeasure",
+  "description": "The security model counts the countermeasure among the controls that make up its posture, next to the threats they mitigate, the resources they protect and the policies that govern them.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "security.securitymodel.aggregates.security.countermeasure"
+    },
+    "source_spec_node_id": {
+      "const": "security.securitymodel"
+    },
+    "source_layer": {
+      "const": "security"
+    },
+    "destination_spec_node_id": {
+      "const": "security.countermeasure"
+    },
+    "destination_layer": {
+      "const": "security"
+    },
+    "predicate": {
+      "const": "aggregates"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  },
+  "x-dr-evidence": [
+    "A security design document or threat model whose controls section lists the countermeasures taken against the threats the same document lists."
+  ]
+}

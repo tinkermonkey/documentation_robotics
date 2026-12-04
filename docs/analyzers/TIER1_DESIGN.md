@@ -912,6 +912,9 @@ checks Tier 0's rules, whose narrowing Tier 1 builds on (Phase 2 results).
   fastapi's React frontend too, against about 99% on other code) and costs the next held-out corpora.
   Section 9 scores three more (jaeger-ui, miniflux, eshop): over the four held-out corpora the
   not-element band passes (98.3%, lower bound 95.7%) and the accept band fails (65.4%).
+- _Ranking, not staging (#1602, 2026-12-03)._ The precision targets above judged whether a band could stage or hide
+  without the agent, which Tier 1 no longer does (#1492). The measure for suggestions is `RANKING_TARGETS`: a band's
+  lower bound is at least 10 points above the escalate band's precision (TIER1_CALIBRATION.md section 20).
 - _Held-out status per band, and hide mode_ (the maintainer's decision after section 9). A verdict
   is per band (`verdictOf`) and reads several held-out corpora under `HELD_OUT_POOLING =
 "pooled-with-floor"`: the band pooled over the corpora meets the lower-bound rule, and no corpus's

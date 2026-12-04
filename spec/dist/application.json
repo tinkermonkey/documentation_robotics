@@ -27,7 +27,7 @@
     "applicationcollaboration": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ApplicationCollaboration",
-      "description": "An active structure element that names a grouping of two or more application components (or nested collaborations) which jointly perform collective behaviour. It is a logical or configured grouping of independently deployable parts, not a deployable unit or behaviour in its own right. Use ApplicationComponent instead when the symbol is a single modular, deployable unit, even if it internally composes sub-modules or calls other services. Use ApplicationInteraction instead when the symbol describes the joint behaviour itself, such as a message exchange, saga step sequence or protocol between components, rather than the group of participants. Use ApplicationProcess instead when the symbol is an ordered sequence of steps that achieves a result, even if those steps span several components. Use ApplicationService instead when the symbol is the externally exposed functionality the group offers rather than the group of participating components.",
+      "description": "An active structure element that names a grouping of one or more application components (or nested collaborations) which jointly perform collective behaviour. A software system in the C4 sense is such a grouping: the collaboration names the system and aggregates the containers it owns (runnable-unit application components, a ux application, a database). Anything the collaboration does not aggregate is not part of the system; a system the model only calls on is an application component of kind external instead. It is a logical or configured grouping of independently deployable parts, not a deployable unit or behaviour in its own right. Use ApplicationComponent instead when the symbol is a single modular, deployable unit, even if it internally composes sub-modules or calls other services. Use ApplicationInteraction instead when the symbol describes the joint behaviour itself, such as a message exchange, saga step sequence or protocol between components, rather than the group of participants. Use ApplicationProcess instead when the symbol is an ordered sequence of steps that achieves a result, even if those steps span several components. Use ApplicationService instead when the symbol is the externally exposed functionality the group offers rather than the group of participating components.",
       "allOf": [
         {
           "$ref": "urn:dr:spec:base:spec-node"
@@ -100,8 +100,14 @@
             },
             "type": {
               "type": "string",
-              "enum": ["generic", "external", "internal", "service-component"],
-              "description": "Classification of the application component kind."
+              "enum": [
+                "generic",
+                "external",
+                "internal",
+                "service-component",
+                "runnable-unit"
+              ],
+              "description": "Classification of the application component kind. A runnable-unit is a component that is started and run as a unit of its own, such as a CLI, a batch job or a worker; the C4 mapping reads it to place the component as a container. An external component is one the system calls on but does not own, such as a third-party service or another project's tool; it realizes the application service and API document of what the system consumes."
             },
             "properties": {
               "type": "object",
@@ -184,7 +190,7 @@
     "applicationfunction": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ApplicationFunction",
-      "description": "A unit of automated behavior performed by a single application component, grouped by the kind of work or capability it covers rather than by execution order or trigger, and invoked from inside the system rather than offered as a contract to external consumers. It may be an event handler that an ApplicationEvent triggers, such as a message listener or subscriber callback. A class whose only job is to handle one event, message or request, through a single entry point that a bus or framework invokes (a command handler, an event handler, a queue consumer class), is the function itself: the class is the language's wrapper for it, so model one function and no separate component for the class. Use ApplicationProcess instead when the behavior is an ordered sequence of steps leading to a defined operational result, such as a workflow, saga, pipeline or multi-step job, rather than a capability grouping with no inherent order. Use ApplicationService instead when the behavior is the externally visible, consumer-facing offering, such as a public service-layer method or endpoint-backed capability. The function is the internal behavior that realizes it. Use ApplicationInteraction instead when the behavior can only be performed jointly by two or more components, such as a request-reply exchange or a publish-subscribe handshake, rather than by one component alone. Use ApplicationComponent instead when the symbol is the deployable or replaceable structural unit, such as a module, package or a class with several entry points or state, that owns behavior, rather than the behavior itself.",
+      "description": "A unit of automated behavior performed by a single application component, grouped by the kind of work or capability it covers rather than by execution order or trigger, and invoked from inside the system rather than offered as a contract to external consumers. It may be an event handler that an ApplicationEvent triggers, such as a message listener or subscriber callback. A class whose only job is to handle one event, message or request, through a single entry point that a bus or framework invokes (a command handler, an event handler, a queue consumer class), is the function itself: the class is the language's wrapper for it, so model one function and no separate component for the class. Use ApplicationProcess instead when the behavior is an ordered sequence of steps leading to a defined operational result, such as a workflow, saga, pipeline or multi-step job, rather than a capability grouping with no inherent order. Use SoftwareCapability (product layer) instead when the element is an ability of the software as a whole, stated in product terms and realised by several components (as in a README's list of what the tool can do), rather than behavior one component performs. Use ApplicationService instead when the behavior is the externally visible, consumer-facing offering, such as a public service-layer method or endpoint-backed capability. The function is the internal behavior that realizes it. Use ApplicationInteraction instead when the behavior can only be performed jointly by two or more components, such as a request-reply exchange or a publish-subscribe handshake, rather than by one component alone. Use ApplicationComponent instead when the symbol is the deployable or replaceable structural unit, such as a module, package or a class with several entry points or state, that owns behavior, rather than the behavior itself.",
       "allOf": [
         {
           "$ref": "urn:dr:spec:base:spec-node"
@@ -223,6 +229,7 @@
       ],
       "x-dr-distinguish": {
         "application.applicationprocess": "the behavior is an ordered sequence of steps leading to a defined operational result, such as a workflow, saga, pipeline or multi-step job, rather than a capability grouping with no inherent order.",
+        "product.softwarecapability": "the element is an ability of the software as a whole, stated in product terms and realised by several components (as in a README's list of what the tool can do), rather than behavior one component performs.",
         "application.applicationservice": "the behavior is the externally visible, consumer-facing offering, such as a public service-layer method or endpoint-backed capability. The function is the internal behavior that realizes it.",
         "application.applicationinteraction": "the behavior can only be performed jointly by two or more components, such as a request-reply exchange or a publish-subscribe handshake, rather than by one component alone.",
         "application.applicationcomponent": "the symbol is the deployable or replaceable structural unit, such as a module, package or a class with several entry points or state, that owns behavior, rather than the behavior itself."
@@ -588,6 +595,36 @@
         "A docker-compose file, Helm umbrella chart, or architecture document lists the component as a member service of the named collaboration, for example among the declared participants of a saga."
       ]
     },
+    "application.applicationcollaboration.aggregates.data-store.database": {
+      "id": "application.applicationcollaboration.aggregates.data-store.database",
+      "source_spec_node_id": "application.applicationcollaboration",
+      "source_layer": "application",
+      "destination_spec_node_id": "data-store.database",
+      "destination_layer": "data-store",
+      "predicate": "aggregates",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The collaboration, such as a software system, counts the database among the parts it owns. A database no collaboration aggregates is owned by someone else, such as a store another project maintains that this system only reads.",
+      "evidence": [
+        "A database, file store or cache that the system creates, migrates or seeds itself, as opposed to one it only connects to with a connection string."
+      ]
+    },
+    "application.applicationcollaboration.aggregates.ux.uxapplication": {
+      "id": "application.applicationcollaboration.aggregates.ux.uxapplication",
+      "source_spec_node_id": "application.applicationcollaboration",
+      "source_layer": "application",
+      "destination_spec_node_id": "ux.uxapplication",
+      "destination_layer": "ux",
+      "predicate": "aggregates",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The collaboration, such as a software system, counts the user-facing client among the parts it owns, while the client keeps its own identity and may also belong to other collaborations. A ux application is a C4 container, so this is how a web, mobile or desktop front end is placed inside its system.",
+      "evidence": [
+        "A repository or architecture document that lists the clients of a system (a web app, an Electron app, a mobile app) beside its services, such as the apps folder of a monorepo."
+      ]
+    },
     "application.applicationcollaboration.assigned-to.application.applicationinteraction": {
       "id": "application.applicationcollaboration.assigned-to.application.applicationinteraction",
       "source_spec_node_id": "application.applicationcollaboration",
@@ -794,6 +831,18 @@
       "evidence": [
         "The policy's target selectors name the component or its endpoints, or the component's middleware or policy-engine configuration loads and evaluates that policy before acting."
       ]
+    },
+    "application.applicationcomponent.depends-on.technology.artifact": {
+      "id": "application.applicationcomponent.depends-on.technology.artifact",
+      "source_spec_node_id": "application.applicationcomponent",
+      "source_layer": "application",
+      "destination_spec_node_id": "technology.artifact",
+      "destination_layer": "technology",
+      "predicate": "depends-on",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The component needs a technology artifact, one that is not itself the component's own package, in order to run: a model or data file it loads at run time (a Core ML model, a font, a seed database), a bundled native binary, or a vendored package file. Use technology.artifact realizes application.applicationcomponent instead for the artifact that packages the component itself. Use technology.systemsoftware serves application.applicationcomponent instead when the dependency is a product the component runs on or is built with: a runtime, or a third-party library or framework (softwareType library, such as React or three.js), which is platform software rather than an artifact."
     },
     "application.applicationcomponent.provides.application.applicationinterface": {
       "id": "application.applicationcomponent.provides.application.applicationinterface",

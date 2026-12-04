@@ -1771,7 +1771,7 @@ function nextSteps(
   }
   if (plan.candidateDeletes.length) {
     steps.push(
-      "Check candidateDeletes (suggested deletions, each with its evidence: nothing was deleted): read the code, then acceptDeletes for the ones whose code is really gone, or model_delete one (replacedBy names the element staged for a renamed file). " +
+      "Check candidateDeletes (suggested deletions, each with its evidence: nothing was deleted): read the code, then acceptDeletes for the ones whose code is really gone, or model_delete one (replacedBy names the element staged for a renamed file; replacedByRoute names the route in the code that is a retired route with segments added, scope parameters for one: if it is the same operation, move the old element's relationships onto the element for it before deleting, or the delete drops them). " +
         "reference-never-matched means the element's reference was wrong before the range: the range removed nothing, so fix or delete the element without blaming the range."
     );
   }
@@ -5509,7 +5509,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...capped(plan.candidateDeletes, fit.listLimit, "candidateDeletes"),
               note:
                 "Suggested deletions, none staged on their own: the index no longer finds the element's code (file-deleted, symbol-missing) or its reference never matched (reference-never-matched), " +
-                "or the file was renamed (file-renamed; replacedBy names the element at the new path). Each has its evidence. Read the code, then acceptDeletes (by evidence, files or ids) for the ones that are really gone, " +
+                "or the file was renamed (file-renamed; replacedBy names the element at the new path). A route the code no longer has may name replacedByRoute (a route that is it with segments added: a suggestion from the path, never a rule) or replacementCandidates (several equally close); move the element's relationships onto its replacement before deleting it. Each has its evidence. Read the code, then acceptDeletes (by evidence, files or ids) for the ones that are really gone, " +
                 "or model_delete one. An element that stays and still references a suggested delete blocks it (detail says so). staged.deleted lists the ones you accepted.",
             },
             ...(plan.leftOutByLayers.length

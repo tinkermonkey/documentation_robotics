@@ -169,6 +169,13 @@ export interface CrossEdge {
   targetRoute?: { method: string; path: string };
 }
 
+/** The function a HANDLES edge says handles a route node, when it has one. */
+function routeHandlerOf(node: GraphNode, edgeIndex: { routeHandlers: Map<string, string[]> }): string | undefined {
+  const named = (node as { properties?: { handler_name?: unknown } }).properties?.handler_name;
+  const handler = typeof named === "string" && named ? named : edgeIndex.routeHandlers.get(node.qualified_name)?.[0];
+  return handler || undefined;
+}
+
 /**
  * The source symbol an extracted element records, as cards show it: `METHOD /path` for a route (its
  * parameters named where the code names them), `Parent.method` for a method, else the name.
@@ -211,6 +218,12 @@ export interface ExtractedSymbol {
    * client or test code calls, not one this code serves, so it is never decided.
    */
   unhandled?: true;
+  /**
+   * For a route: the qualified name (with the project prefix, as {@link ExtractedSymbol.qualifiedName}) of the
+   * function a HANDLES edge says handles it. Evidence only: the plan uses it to see that an operation the model
+   * already names by its handler is this route's, not a new one.
+   */
+  handlerQualifiedName?: string;
   /**
    * For a route: what its route definition states (a Hono `createRoute`, an OpenAPI route object):
    * only the fields the code gives. Absent when no definition was found; a field it doesn't state is
@@ -588,6 +601,7 @@ export async function collectExtraction(
       tier0,
       ...(route ? { routePath: namedRoutePath(route.path, routeNames.get(node.qualified_name), card.source) } : {}),
       ...(unhandled ? { unhandled: true as const } : {}),
+      ...(route && !unhandled && routeHandlerOf(node, edgeIndex) ? { handlerQualifiedName: routeHandlerOf(node, edgeIndex)! } : {}),
       ...(!unhandled && config.labelDefaults[card.label] ? { labelDefault: config.labelDefaults[card.label] } : {}),
       ...(docs.length ? { docs } : {}),
     });

@@ -9,10 +9,12 @@
  *
  * Each copy amends the element's latest staged change in place, in one write: no new change, no
  * renumbering, no `lastSequence` bump, so two branches adopting different elements into one staged
- * plan merge cleanly in git (#1382). Matches against elements extraction didn't
- * stage (`builtByAgent`) are not copied: their reference is the agent's, not evidence. Only exact
- * matches are copied by default: a probable match (same name or source file, different id) may be
- * the wrong element, so it is copied only when the caller confirms it by its planned id.
+ * plan merge cleanly in git (#1382). Only exact matches are copied by default: a probable match
+ * (same name or source file, different id) may be the wrong element, so it is copied only when the
+ * caller confirms it by its planned id. So is a match against an element extraction didn't stage
+ * (`builtByAgent`, such as a type no extraction rule makes, staged with decide): the reference is the
+ * agent's reading of the code, not extraction's evidence, so it is offered, and the agent decides by
+ * confirming it. It is copied with provenance `manual` (#1562).
  *
  * A planned element extraction can't see (a feature, a requirement, a tool the code registers by a
  * name string) never has an as-built match to copy from. For those the caller passes the reference
@@ -91,14 +93,16 @@ export async function adoptSourceReferences(
 
   const amendments: Amendment[] = [];
   for (const gap of gaps) {
-    if (gap.builtByAgent) {
+    if (gap.builtByAgent && !confirmed.has(gap.planned)) {
       skipped.push({
         planned: gap.planned,
-        reason: `its as-built match ${gap.built} was not staged by extraction, so its source reference is no evidence: confirm it in the code`,
+        reason:
+          `its as-built match ${gap.built} was not staged by extraction (the agent staged it), so its source reference is the agent's reading of the code, ` +
+          "not extraction's evidence: confirm in the code that it names the element, then pass its planned id in ids to copy it (provenance manual)",
       });
       continue;
     }
-    if (gap.match !== "exact" && !confirmed.has(gap.planned)) {
+    if (!gap.builtByAgent && gap.match !== "exact" && !confirmed.has(gap.planned)) {
       skipped.push({
         planned: gap.planned,
         reason:
@@ -115,7 +119,9 @@ export async function adoptSourceReferences(
     }
     const withReference = (snapshot: Record<string, unknown>) => {
       const copy = structuredClone(snapshot);
-      setStagedSourceReference(copy, structuredClone(gap.adopt));
+      // What the agent confirmed is manual, whatever the as-built side records: extraction didn't make it.
+      const reference = structuredClone(gap.adopt);
+      setStagedSourceReference(copy, gap.builtByAgent ? { ...reference, provenance: "manual" } : reference);
       return copy;
     };
     // Amended in place (no new change, no renumbering), so two branches adopting different

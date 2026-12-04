@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-eb917ddd-f79c-45b3-8917-5b1e4be3fecc",
+  "select": {
+    "proposal_id": "eb917ddd-f79c-45b3-8917-5b1e4be3fecc",
+    "title": "Stop requiring values that have none: role level and parent, session timeout, and OTel dropped-attribute counts on a resource or scope (DR #1548, #1549)"
+  },
+  "applied_at": "2026-12-03T21:15:43.038Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

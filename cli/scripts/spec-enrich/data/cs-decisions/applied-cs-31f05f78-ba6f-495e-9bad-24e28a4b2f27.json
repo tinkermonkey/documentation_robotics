@@ -1,0 +1,31 @@
+{
+  "backend": "context-studio",
+  "record": "cs-31f05f78-ba6f-495e-9bad-24e28a4b2f27",
+  "select": {
+    "proposal_id": "31f05f78-ba6f-495e-9bad-24e28a4b2f27",
+    "title": "A technology process serves the application function that runs it (DR #1548)"
+  },
+  "applied_at": "2026-12-03T21:15:43.780Z",
+  "counts": {
+    "rename": 0,
+    "create": 1,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.technologyprocess.serves.application.applicationfunction",
+      "to": "technology.technologyprocess.serves.application.applicationfunction",
+      "p": 0.6,
+      "claims": [],
+      "note": "Context Studio proposal 31f05f78-ba6f-495e-9bad-24e28a4b2f27 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/technology/technologyprocess.serves.applicationfunction.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

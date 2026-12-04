@@ -1,0 +1,71 @@
+{
+  "backend": "context-studio",
+  "record": "cs-eb33a4aa-92c5-4410-903d-59481b427b17",
+  "select": {
+    "proposal_id": "eb33a4aa-92c5-4410-903d-59481b427b17",
+    "title": "A component depends on the files it needs at run time; platform elements serve a collaboration (DR #1545)"
+  },
+  "applied_at": "2026-12-03T20:30:43.243Z",
+  "counts": {
+    "rename": 0,
+    "create": 5,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationcomponent.depends-on.technology.artifact",
+      "to": "application.applicationcomponent.depends-on.technology.artifact",
+      "p": 0.75,
+      "claims": [],
+      "note": "Context Studio proposal eb33a4aa-92c5-4410-903d-59481b427b17 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationcomponent.depends-on.artifact.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.systemsoftware.serves.application.applicationcollaboration",
+      "to": "technology.systemsoftware.serves.application.applicationcollaboration",
+      "p": 0.75,
+      "claims": [],
+      "note": "Context Studio proposal eb33a4aa-92c5-4410-903d-59481b427b17 seq 2 (create)",
+      "file_written": "spec/schemas/relationships/technology/systemsoftware.serves.applicationcollaboration.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.node.serves.application.applicationcollaboration",
+      "to": "technology.node.serves.application.applicationcollaboration",
+      "p": 0.75,
+      "claims": [],
+      "note": "Context Studio proposal eb33a4aa-92c5-4410-903d-59481b427b17 seq 3 (create)",
+      "file_written": "spec/schemas/relationships/technology/node.serves.applicationcollaboration.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.device.serves.application.applicationcollaboration",
+      "to": "technology.device.serves.application.applicationcollaboration",
+      "p": 0.75,
+      "claims": [],
+      "note": "Context Studio proposal eb33a4aa-92c5-4410-903d-59481b427b17 seq 4 (create)",
+      "file_written": "spec/schemas/relationships/technology/device.serves.applicationcollaboration.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.technologyservice.serves.application.applicationcollaboration",
+      "to": "technology.technologyservice.serves.application.applicationcollaboration",
+      "p": 0.55,
+      "claims": [],
+      "note": "Context Studio proposal eb33a4aa-92c5-4410-903d-59481b427b17 seq 5 (create)",
+      "file_written": "spec/schemas/relationships/technology/technologyservice.serves.applicationcollaboration.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

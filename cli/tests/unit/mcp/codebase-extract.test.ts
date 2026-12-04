@@ -580,7 +580,7 @@ describe("codebase_extract", () => {
     expect(narrowed.reason).toContain("choosing needs judgment");
     // What each candidate type requires, once per page, so the model_add below needs no refusal first (#1153).
     expect(listed.undecided.requiredAttributes).toEqual({
-      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component]" },
+      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component, runnable-unit]" },
       "application.applicationservice": { serviceType: "one of [synchronous, asynchronous, event-driven, batch]" },
     });
     expect(listed.next).toContain("page: 2");
@@ -608,7 +608,7 @@ describe("codebase_extract", () => {
     });
     // A no-rule card's label-default suggestion names a type too.
     expect(second.undecided.requiredAttributes).toEqual({
-      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component]" },
+      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component, runnable-unit]" },
     });
     const firstAgain = ok(await handler({ page: 1, pageSize: 1, rootPath }));
     // Page 1 again re-runs, and the decided card is gone: it is modelled now.
@@ -813,6 +813,72 @@ describe("codebase_extract review fixes", () => {
       { id: "api.operation.show-owner", fields: ["attributes.http_method", "attributes.http_path"] },
     ]);
     expect(changes.some((c) => c.type === "relationship-add" && c.elementId === `api.operation.show-owner::realizes::${HANDLER}`)).toBe(true);
+  });
+
+  it("#1559: a candidate delete for a retired route names the route that is it with scope segments added", async () => {
+    await indexed();
+    await mkdir(join(rootPath, "src", "owner"), { recursive: true });
+    await writeFile(join(rootPath, CONTROLLER_FILE), "class OwnerController {}\n");
+    await addToBase({
+      layer: "api",
+      type: "operation",
+      name: "Show Pet",
+      attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/{ownerId}" },
+      sourceFile: CONTROLLER_FILE,
+      sourceSymbol: "GET /{ownerId}",
+      sourceProvenance: "extracted",
+    });
+    const h = harness();
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
+    const gone = result.candidateDeletes.items.find((d: any) => d.id === "api.operation.show-pet");
+    expect(gone).toMatchObject({ evidence: "symbol-missing", replacedByRoute: "GET /owners/{}" });
+    expect(gone.detail).toContain("move this element's relationships");
+    // Nothing is deleted or moved: the card only names it.
+    expect((await changesetOf(result.changeset.id)).changes.some((c) => c.type === "delete")).toBe(false);
+  });
+
+  it("#1559: scopedReplacements names a route only for the segments an old one gained, and none when two tie", async () => {
+    const { scopedReplacements } = await import("../../../src/analyzers/extraction-plan.js");
+    const served = ["GET /api/projects/{}/proposals", "GET /api/projects/{}/checkouts/{}/proposals", "POST /api/projects/{}/proposals", "GET /api/other"];
+    expect(scopedReplacements("GET /api/proposals", served)).toEqual(["GET /api/projects/{}/proposals"]);
+    expect(scopedReplacements("GET /api/proposals", ["GET /api/a/{}/proposals", "GET /api/b/{}/proposals"])).toEqual(["GET /api/a/{}/proposals", "GET /api/b/{}/proposals"]);
+    expect(scopedReplacements("GET /api/health", served)).toEqual([]);
+    expect(scopedReplacements("GET /api/proposals", ["GET /api/proposals", "GET /api/proposals/{}"])).toEqual([]);
+  });
+
+  it("#1561: an operation the model names by its handler function is the route's, so no second operation is staged", async () => {
+    await indexed();
+    await addToBase({
+      layer: "api",
+      type: "operation",
+      name: "Show Owner",
+      attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/owners/{ownerId}" },
+      sourceFile: CONTROLLER_FILE,
+      sourceSymbol: "OwnerController.showOwner",
+      sourceProvenance: "extracted",
+    });
+    const h = harness();
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add").map((c) => c.elementId);
+    expect(adds.filter((id) => id.startsWith("api.operation."))).toEqual([]);
+    expect(adds).not.toContain(OPERATION);
+  });
+
+  it("#1561: a route whose path differs from the operation its handler matched is still its own operation", async () => {
+    await indexed();
+    await addToBase({
+      layer: "api",
+      type: "operation",
+      name: "Show Owner",
+      attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/projects/{projectId}/owners/{ownerId}" },
+      sourceFile: CONTROLLER_FILE,
+      sourceSymbol: "OwnerController.showOwner",
+      sourceProvenance: "extracted",
+    });
+    const h = harness();
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add").map((c) => c.elementId);
+    expect(adds).toContain(OPERATION);
   });
 
   it("B3: matches each element to one symbol, sends the second to the agent, and settles: runs 2 and 3 stage nothing", async () => {

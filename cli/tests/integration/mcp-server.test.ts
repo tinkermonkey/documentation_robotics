@@ -106,6 +106,7 @@ const MODEL_TOOL_NAMES = [
   "changeset_commit",
   "changeset_commit_preview",
   "review_open",
+  "viewer_link",
   "project_status",
   "project_list",
   "codebase_extract",
@@ -113,6 +114,7 @@ const MODEL_TOOL_NAMES = [
   "gap_reopen",
   "tier1_status",
   "codebase_query",
+  "codebase_tests",
 ];
 
 interface McpProcess {

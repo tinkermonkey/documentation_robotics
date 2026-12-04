@@ -19,7 +19,7 @@ describe("required attributes of a type (#1153)", () => {
 
   it("says it in one line for a refusal", () => {
     expect(requiredAttributesLine("application.applicationcomponent")).toBe(
-      "application.applicationcomponent requires: type (one of [generic, external, internal, service-component])"
+      "application.applicationcomponent requires: type (one of [generic, external, internal, service-component, runnable-unit])"
     );
     expect(requiredAttributesLine("application.nosuchtype")).toBeUndefined();
   });

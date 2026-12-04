@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Channel",
+  "description": "One address on a message-based API surface that messages travel over: an OSC address pattern such as /slot/N/strength, an IPC channel name such as library:import, a WebSocket message type, an SSE event name, or a broker topic or queue. It records the address, which way messages flow relative to the described application, and whether a reply is expected; the shape of the messages is an api.schema it references. One instance per address (or per address family where the addresses differ only by a parameter), not per message sent. Use Operation instead when the element is an HTTP method on a URL path. Use Schema instead when the element is the shape of the payload, not the address it is sent to. Use ApplicationEvent or Message (application layer) instead when the element is the occurrence or the unit exchanged in a particular interaction, not the address it travels on. Use AsyncAPIDocument instead when the element is the whole surface.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node.schema.json"
+    }
+  ],
+  "properties": {
+    "spec_node_id": {
+      "const": "api.channel"
+    },
+    "layer_id": {
+      "const": "api"
+    },
+    "type": {
+      "const": "channel"
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "description": "The address, channel name, event name or topic the messages use, as written in the code or file: '/slot/N/strength', 'library:import', 'device.connected'. A parameter in the address is written as in the source."
+        },
+        "direction": {
+          "type": "string",
+          "description": "Which way messages flow, from the point of view of the application the surface belongs to. receive: the application listens on the channel (an IPC handler, an OSC address it accepts). send: the application publishes on it (an SSE event, an OSC address it emits). both: the same address is used in both directions.",
+          "enum": ["receive", "send", "both"]
+        },
+        "exchange": {
+          "type": "string",
+          "description": "Whether a message on the channel is answered. one-way: the sender does not wait for a reply (an IPC send, an OSC message, an SSE event). request-reply: the sender waits for a response on the same exchange (an IPC invoke). Leave unset when unknown.",
+          "enum": ["one-way", "request-reply"]
+        }
+      },
+      "required": ["address", "direction"],
+      "additionalProperties": false
+    }
+  },
+  "x-dr-standard": "AsyncAPI 3.0 Channel Object (address, messages), with the send or receive action of AsyncAPI's Operation Object carried as the direction attribute.",
+  "x-dr-evidence": [
+    "An ipcMain.handle, ipcMain.on or ipcRenderer.send/on call that names a channel string, or a contextBridge.exposeInMainWorld entry that forwards to one.",
+    "An OSC route table or handler registration keyed by address patterns such as '/slot/:n/strength'.",
+    "A 'channels:' entry in an AsyncAPI file, a WebSocket handler keyed by message type, an SSE endpoint's event names, or a broker topic or queue declaration."
+  ],
+  "x-dr-distinguish": {
+    "api.operation": "the element is an HTTP method on a URL path",
+    "api.schema": "the element is the shape of the payload, not the address it is sent to",
+    "application.message": "the element is the unit exchanged in a particular interaction, not the address it travels on",
+    "api.asyncapidocument": "the element is the whole surface, not one address on it"
+  }
+}

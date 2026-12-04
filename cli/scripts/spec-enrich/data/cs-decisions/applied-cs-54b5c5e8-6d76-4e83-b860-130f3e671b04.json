@@ -1,0 +1,31 @@
+{
+  "backend": "context-studio",
+  "record": "cs-54b5c5e8-6d76-4e83-b860-130f3e671b04",
+  "select": {
+    "proposal_id": "54b5c5e8-6d76-4e83-b860-130f3e671b04",
+    "title": "Container membership: a ux application aggregates the application components it contains (DR #1550, gap 2)"
+  },
+  "applied_at": "2026-12-03T21:15:42.573Z",
+  "counts": {
+    "rename": 0,
+    "create": 1,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.uxapplication.aggregates.application.applicationcomponent",
+      "to": "ux.uxapplication.aggregates.application.applicationcomponent",
+      "p": 0.65,
+      "claims": [],
+      "note": "Context Studio proposal 54b5c5e8-6d76-4e83-b860-130f3e671b04 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/ux/uxapplication.aggregates.applicationcomponent.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

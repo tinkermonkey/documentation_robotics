@@ -2104,3 +2104,22 @@ application.applicationcomponent.store-candidate-reader:
     created_at: 2026-12-03T17:29:19.819Z
     updated_at: 2026-12-03T17:29:19.819Z
     version: 1
+application.applicationcomponent.dr-names:
+  id: 252c11cf-adf3-43e2-bd0b-6c18cf882480
+  path: application.applicationcomponent.dr-names
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: DrNames
+  description: Resolves DR spec ids to the names a bundle gives them, and back.
+  attributes:
+    type: internal
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: DrNames
+  metadata:
+    created_at: 2026-12-03T19:25:21.278Z
+    updated_at: 2026-12-03T19:25:21.278Z
+    version: 1

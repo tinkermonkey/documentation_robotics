@@ -928,7 +928,7 @@
     "testcasesketch": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "TestCaseSketch",
-      "description": "A single test case design that combines specific input selections (one chosen value per relevant partition), a context variation and an expected outcome category to exercise one CoverageRequirement of a TestCoverageTarget. It may remain unimplemented or be linked through source to the individual test function, parameterized row or scenario that realizes it. A sketch is made for a test a maintainer would name (an end-to-end scenario, a regression case, a case designed against a coverage requirement), not for every test function; routine unit tests are represented by the TestCoverageTarget of the unit they cover. Use CoverageRequirement instead when the element states which partitions, contexts or outcomes must be covered (the criterion), rather than one specific combination chosen to satisfy it. Use InputSelection instead when the element is one field's binding of a partition representative to a concrete datum inside a test case, not the whole test case. Use InputPartitionSelection instead when the element lists which partition values a coverage requirement demands across all its tests, rather than the values one test case uses. Use TestCoverageTarget instead when the element identifies the endpoint, component or workflow under test, which anchors many test cases, rather than an individual test case against it.",
+      "description": "A single test case design that combines specific input selections (one chosen value per relevant partition), a context variation and an expected outcome category to exercise one CoverageRequirement of a TestCoverageTarget. It may remain unimplemented or be linked through source to the individual test function, parameterized row or scenario that realizes it. Every test is kept: a sketch can be made for any test function, parameterized row or scenario, including routine unit tests, and none is dropped for living in a folder or matching a name pattern. Sketches are kept reviewable by grouping them under the TestCoverageTarget of the unit, component or workflow they exercise, which covers the element under test. Use CoverageRequirement instead when the element states which partitions, contexts or outcomes must be covered (the criterion), rather than one specific combination chosen to satisfy it. Use InputSelection instead when the element is one field's binding of a partition representative to a concrete datum inside a test case, not the whole test case. Use InputPartitionSelection instead when the element lists which partition values a coverage requirement demands across all its tests, rather than the values one test case uses. Use TestCoverageTarget instead when the element identifies the endpoint, component or workflow under test, which anchors many test cases, rather than an individual test case against it.",
       "allOf": [
         {
           "$ref": "urn:dr:spec:base:spec-node"
@@ -1953,6 +1953,21 @@
       "strength": "medium",
       "required": false,
       "description": "The test case exercises the coverage requirement, counting toward it when implemented."
+    },
+    "testing.testcoveragemodel.aggregates.testing.contextvariation": {
+      "id": "testing.testcoveragemodel.aggregates.testing.contextvariation",
+      "source_spec_node_id": "testing.testcoveragemodel",
+      "source_layer": "testing",
+      "destination_spec_node_id": "testing.contextvariation",
+      "destination_layer": "testing",
+      "predicate": "aggregates",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The coverage model counts the context variation among the contexts it is exercised under, where the same context is also used by other coverage models, such as a unit-on-a-fake-kernel or end-to-end context shared by every package's model in a monorepo. Use testing.testcoveragemodel composes testing.contextvariation instead when the context is defined for this model alone.",
+      "evidence": [
+        "A monorepo with one coverage specification per package or app that all run under the same few named test contexts, such as unit, integration and end-to-end configurations defined once in a shared test setup."
+      ]
     },
     "testing.testcoveragemodel.composes.testing.contextvariation": {
       "id": "testing.testcoveragemodel.composes.testing.contextvariation",
