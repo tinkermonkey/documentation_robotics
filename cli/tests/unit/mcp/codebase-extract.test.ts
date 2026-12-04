@@ -3541,6 +3541,36 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     });
   }
 
+  const NOT_A_COMMIT = 'detect_changes failed: base_branch "main" or HEAD is not a commit';
+
+  it("asks detect_changes once more when it answers that the ref is not a commit (#1695)", async () => {
+    let asks = 0;
+    const h = await setup(async () => {
+      if (++asks === 1) throw new Error(NOT_A_COMMIT);
+      return detected();
+    });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(h.detectCalls).toHaveLength(2);
+    expect(result.scope.changedSymbols).toMatchObject({ method: "detect_changes", seeds: 1 });
+  });
+
+  it("falls back to the hunk mapping when the retry says not a commit too, after asking only twice (#1695)", async () => {
+    const h = await setup(async () => {
+      throw new Error(NOT_A_COMMIT);
+    });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(h.detectCalls).toHaveLength(2);
+    expect(result.scope.changedSymbols).toEqual({ method: "git-hunks", fallback: `detect_changes failed: ${NOT_A_COMMIT}` });
+  });
+
+  it("does not retry another failure (#1695)", async () => {
+    const h = await setup(async () => {
+      throw new Error("project not found or not indexed");
+    });
+    ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(h.detectCalls).toHaveLength(1);
+  });
+
   it("falls back without asking when the index hasn't seen uncommitted edits", async () => {
     let asked = false;
     const h = await setup(async () => {

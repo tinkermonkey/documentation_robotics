@@ -27,6 +27,7 @@ import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition 
 import { countByLayerAndType, modelView, orphanIds, validateView } from "./model-view.js";
 import { nextPageHint, pageOf, pagingFields, wholePage } from "../../core/paging.js";
 import { relationshipEndLayer } from "../../core/relationships.js";
+import { regenerateLayerReports } from "../../commands/reports.js";
 
 /** The kinds of warning `warnings` can list. */
 const WARNING_KINDS: WarningKind[] = [
@@ -77,6 +78,14 @@ const inputSchema = {
         `and listed by id, paged with limit and offset (${VALIDATE_LIST_LIMIT} a page by default), without running validation. ` +
         "layers narrows it."
     ),
+  reports: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Also regenerate the README and the 13 layer reports from the model on disk, as dr reports regenerate does, so no CLI is needed after a git merge of the model. " +
+        "A report whose only difference is its Generated: line is left alone; the answer's reports lists the files written and the stale ones removed. " +
+        "The README's totals are then this call's totals."
+    ),
   ...pagingFields(
     "items of the list the call returns (errors; the warnings named by warnings; orphans with orphans: true)",
     `${VALIDATE_ERROR_LIMIT} errors, ${VALIDATE_LIST_LIMIT} warnings or orphans`
@@ -104,6 +113,9 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
   return runTool(async () => {
     const listed = listedKinds(args.warnings);
     const model = await loadModel(args.rootPath);
+    // The reports are written from the model on disk (not a changeset's view), as `dr reports regenerate` does (#1658).
+    const regenerated = args.reports ? await regenerateLayerReports(model.rootPath, () => undefined) : undefined;
+    const reports = regenerated ? { reports: { written: regenerated.written, removed: regenerated.removed } } : {};
     const { model: whole, view } = await modelView(model);
     let modelToValidate = whole;
 
@@ -159,6 +171,7 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
           view,
           ...scope,
           ...specReference,
+          ...reports,
           orphanCount: orphans.length,
           byLayer: countByLayerAndType(orphans),
           orphanedElements: items,
@@ -182,7 +195,7 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
     const formatted = ValidationFormatter.toJSON(result, modelToValidate);
     const valid = result.isValid() && !(args.strict && result.warnings.length > 0);
     const specVersion = specVersionNotice(model.manifest.specVersion);
-    const header = { ...(specVersion ? { specVersion } : {}), ...specReference, valid, view, ...scope };
+    const header = { ...(specVersion ? { specVersion } : {}), ...specReference, ...reports, valid, view, ...scope };
 
     // The whole report, as the tool returned it before the summary default.
     if (full && listed.length === 0) return jsonResult({ ...header, ...formatted, valid });
@@ -390,7 +403,7 @@ export const modelValidateTool: McpToolDefinition<typeof inputSchema> = {
     "implementation to point at. specReference, when present, says the checkout's .dr/spec is missing or for " +
     "another spec version: validation is unaffected. project_upgrade installs it: preview first, then, once the " +
     "user approves, apply: true with modelOnly: true, which writes nothing else outside the model (a model behind " +
-    "the spec is migrated too).",
+    "the spec is migrated too). reports: true also regenerates the README and layer reports from the model on disk, leaving one that differs only in its Generated: line as it is.",
   inputSchema,
   handler: modelValidateHandler,
 };

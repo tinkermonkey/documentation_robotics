@@ -1492,6 +1492,9 @@ interface ChangeDetection {
  * base, and it saw every changed file git did. Otherwise the hunk mapping is used, and says why.
  * This is not a freshness check: requireFreshIndex has passed already.
  */
+/** What the analyzer's detect_changes says when it can't resolve the base branch or HEAD. */
+const NOT_A_COMMIT = /is not a commit/;
+
 async function detectChangedSymbols(
   backend: AnalyzerBackend,
   projectRoot: string,
@@ -1509,7 +1512,17 @@ async function detectChangedSymbols(
   }
   let detected: DetectedChanges;
   try {
-    const asking = backend.detectChanges(projectRoot, { codebaseRoot, since, ...(timeLimitMs !== undefined ? { timeoutMs: timeLimitMs } : {}) });
+    const ask = async (): Promise<DetectedChanges> => {
+      const options = { codebaseRoot, since, ...(timeLimitMs !== undefined ? { timeoutMs: timeLimitMs } : {}) };
+      try {
+        return await backend.detectChanges!(projectRoot, options);
+      } catch (error) {
+        // The analyzer answers "not a commit" for a ref it could resolve a minute before (#1695): once more settles it.
+        if (!NOT_A_COMMIT.test(error instanceof Error ? error.message : String(error))) throw error;
+        return backend.detectChanges!(projectRoot, options);
+      }
+    };
+    const asking = ask();
     if (timeLimitMs === undefined) {
       detected = await asking;
     } else {
