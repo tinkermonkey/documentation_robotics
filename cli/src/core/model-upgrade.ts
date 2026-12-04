@@ -31,6 +31,7 @@ import { unfilledRequired, validateBaseModel, withoutStaged, type UnfilledRequir
 import type { ValidationIssue } from "../validators/types.js";
 import { BaseSnapshotManager, isContentSnapshot } from "./base-snapshot-manager.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { isRecordPurpose, purposeOf } from "./changeset-purpose.js";
 import { FileLock } from "../utils/file-lock.js";
 import { getErrorMessage } from "../utils/errors.js";
 
@@ -374,8 +375,9 @@ async function listStagedChangesets(rootPath: string): Promise<{
   for (const id of ids) {
     try {
       const changeset = await storage.load(id);
-      // An upgrade record never lands, so it has no base to keep in step
-      if (changeset?.status === "staged" && changeset.purpose !== "upgrade-record") {
+      // A record (an upgrade record, or a verification record: an as-built reading compared with a
+      // plan) never lands, so it has no base to keep in step and its drift is not the user's to act on (#1611)
+      if (changeset?.status === "staged" && !isRecordPurpose((await purposeOf(rootPath, changeset)).purpose)) {
         changesets.push({
           ref: { id, name: changeset.name || id },
           baseSnapshot: changeset.baseSnapshot,

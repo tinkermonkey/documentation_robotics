@@ -142,6 +142,18 @@ describe("migration kind (#1435)", () => {
     expect(preview.migration.kind).toBe("model");
     expect(preview.next).not.toContain("changes nothing in their model");
   });
+
+  it("project_upgrade's preview stays manifest-only when a staged changeset is only re-baselined (#1646)", async () => {
+    await Model.init(dir, { name: "Staged", version: "0.1.0" });
+    await changesetCreateHandler({ name: "reword-goal", rootPath: dir });
+    await setSpecVersion(dir, "0.13.0");
+    clearModelCache();
+    const preview = parse(await projectUpgradeHandler({ rootPath: dir }));
+    expect(preview.status).toBe("preview");
+    // The rehearsal may or may not touch the changeset's metadata; either way the model's kind is the same
+    expect(preview.wouldWrite.modelFiles.modified).toEqual(["documentation-robotics/model/manifest.yaml"]);
+    expect(preview.migration.kind).toBe("manifest-only");
+  });
 });
 
 describe("relayout as an upgrade step (#1439)", () => {

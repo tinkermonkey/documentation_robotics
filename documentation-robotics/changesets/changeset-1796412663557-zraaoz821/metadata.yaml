@@ -1,0 +1,19 @@
+id: changeset-1796412663557-zraaoz821
+name: model-calls-consistent-built
+description: As-built record of the model-calls-consistent plan (verification).
+created: 2026-12-04T19:31:03.600Z
+modified: 2026-12-04T19:32:02.590Z
+status: recorded
+baseSnapshot: v2:sha256:2b921e54a15e1c02dc985d0de2928d7d49396cb52a8a978652d3676888bb9c61
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796412624053-qgs3nfs9b
+scope:
+  since: origin/main
+  codeCommit: d7bea339b8646e4273204cd9a5053dd5a5673c8a
+stats:
+  additions: 11
+  modifications: 0
+  deletions: 0
+lastSequence: 10

@@ -353,7 +353,18 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     : resolveSourceReferenceOptions(args, "mcp", currentSource);
   const warnings: string[] = [...source.warnings];
 
-  const rename = args.newId && args.newId !== (element.path || element.id) ? args.newId : undefined;
+  // A type change moves the id with it (#1663): `layer.<old type>.name` becomes `layer.<new type>.name`,
+  // with the relationships, as a rename does, unless newId says another id.
+  const currentId = element.path || element.id;
+  const changedType =
+    args.type && isValidNodeType(layerName, args.type) && normalizeNodeType(layerName, args.type) !== element.type
+      ? normalizeNodeType(layerName, args.type)
+      : undefined;
+  const retypedId =
+    changedType && !args.newId && currentId.startsWith(`${layerName}.${element.type}.`)
+      ? `${layerName}.${changedType}.${currentId.slice(`${layerName}.${element.type}.`.length)}`
+      : undefined;
+  const rename = (args.newId ?? retypedId) && (args.newId ?? retypedId) !== currentId ? (args.newId ?? retypedId) : undefined;
   const hasUpdates =
     rename ||
     args.name ||
@@ -387,7 +398,7 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   }
 
   // Refused before anything is staged: the rest of the update would otherwise land and the rename not.
-  if (rename) await checkNewId(model, layerName, element, rename);
+  if (rename) await checkNewId(model, layerName, element, rename, changedType ?? element.type);
 
   const mutationHandler = new MutationHandler(model, args.id, layerName);
 

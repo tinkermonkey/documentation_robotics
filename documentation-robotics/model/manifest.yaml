@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-04T19:10:06.357Z
+updated: 2026-12-04T19:32:02.070Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 112
       applicationevent: 2
-      applicationfunction: 1838
+      applicationfunction: 1839
       applicationinterface: 4
       applicationservice: 124
       dataobject: 13
@@ -126,4 +126,7 @@ layers:
 changeset_history:
   - name: verify-drift-honest
     committed_at: 2026-12-04T19:10:06.356Z
+    action: committed
+  - name: model-calls-consistent
+    committed_at: 2026-12-04T19:32:02.069Z
     action: committed

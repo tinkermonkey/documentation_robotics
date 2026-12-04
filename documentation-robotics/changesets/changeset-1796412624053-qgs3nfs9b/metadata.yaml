@@ -1,0 +1,34 @@
+id: changeset-1796412624053-qgs3nfs9b
+name: model-calls-consistent
+description: |-
+  Make upgrade, status and model calls consistent (#1614 #1663 #1611 #1655 #1615 #1646 #1616).
+
+  **In scope:** `application.applicationfunction.stamp-readme-versions` (new, `cli/src/core/readme-versions.ts`), realizing `product.feature.model-upgrade`. The other fixes change existing functions and add no elements.
+
+  **Done when:** project_upgrade with modelOnly stamps the README's version table, and the model says so.
+created: 2026-12-04T19:30:24.102Z
+modified: 2026-12-04T19:32:02.070Z
+status: committed
+baseSnapshot: v2:sha256:2b921e54a15e1c02dc985d0de2928d7d49396cb52a8a978652d3676888bb9c61
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 2
+  modifications: 0
+  deletions: 0
+lastSequence: 3
+unstaged:
+  - sequence: 1
+    removedAt: 2
+    change:
+      type: relationship-add
+      elementId: application.applicationfunction.stamp-readme-versions::realizes::application.applicationservice.upgrade-command
+      layerName: application
+      after:
+        source: application.applicationfunction.stamp-readme-versions
+        target: application.applicationservice.upgrade-command
+        predicate: realizes
+        layer: application
+        category: structural
+      timestamp: 2026-12-04T19:30:44.010Z

@@ -27,13 +27,15 @@ import crypto from "node:crypto";
  * toKebabCase("APIs")                // "apis"
  * toKebabCase("SQLite Advocate Repository") // "sqlite-advocate-repository"
  * toKebabCase("iOS App")             // "ios-app"
+ * toKebabCase("Desktop app for macOS") // "desktop-app-for-macos"
+ * toKebabCase("eBay Listing")        // "ebay-listing"
  */
 export function toKebabCase(text: string): string {
   return kebabCase(text, TODAY);
 }
 
 /** The kebab-case rules {@link toKebabCase} applies today. */
-const TODAY: KebabRules = { digitBreak: true, camelDotBreak: true, acronymBreak: true, brandWords: true };
+const TODAY: KebabRules = { digitBreak: true, camelDotBreak: true, acronymBreak: true, brandWords: true, osWords: true };
 
 /** The kebab-case rules that came later, switchable so an earlier release's ids can be derived. */
 interface KebabRules {
@@ -49,6 +51,12 @@ interface KebabRules {
    * inside either (CLI 0.11.0, #1518). Through 0.10.x they were "sq-lite" and "i-os".
    */
   brandWords?: boolean;
+  /**
+   * An operating system's name that ends in a capitalised "OS" ("macOS", "watchOS", "tvOS"), and a
+   * lone "i" or "e" before a capitalised word ("iPhone", "eBay"), are one word (CLI 0.13.0, #1614).
+   * Through 0.12.x they were "mac-os" and "e-bay": `derive-0.8` below derives those ids.
+   */
+  osWords?: boolean;
 }
 
 /**
@@ -77,6 +85,10 @@ function kebabCase(text: string, rules: KebabRules): string {
   // i-os-app); the placeholder below keeps the two together and is dropped with the other
   // characters a slug does not keep.
   if (rules.brandWords) result = result.replace(/(^|[^A-Za-z0-9])([a-z])(?=[A-Z]{2})/g, "$1$2\u0000");
+  if (rules.osWords) {
+    result = result.replace(/(^|[^A-Za-z0-9])(mac|watch|tv|vision|iPad)(?=OS(?![a-z]))/g, "$1$2\u0000");
+    result = result.replace(/(^|[^A-Za-z0-9])([ie])(?=[A-Z][a-z])/g, "$1$2\u0000");
+  }
   result = result.replace(/([a-z])([A-Z])/g, "$1-$2");
 
   // A digit ends a word when a capitalised word follows it, as a lowercase letter does:

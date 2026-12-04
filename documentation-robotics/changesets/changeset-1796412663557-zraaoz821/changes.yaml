@@ -1,0 +1,295 @@
+- type: add
+  elementId: application.applicationfunction.stamp-readme-versions
+  layerName: application
+  after:
+    id: 8a7751dd-8667-424e-a3d7-56beef5da605
+    path: application.applicationfunction.stamp-readme-versions
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: stampReadmeVersions
+    description: Sets the `CLI Version` and `Spec Version` rows of the README's statistics table to the given versions, keeping the table's column width. Returns whether the file changed; a missing README, or one with no such rows, is left alone.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/readme-versions.ts
+          symbol: stampReadmeVersions
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:decide-card-0
+- type: add
+  elementId: testing.testcasesketch.upgrade-model-re-baselines-staged-changesets-leaves-a-verification-record-out-of-the-drifted-list-8894cb93
+  layerName: testing
+  after:
+    id: 87c09e18-08e4-405f-a84a-9d0b0a4d07f5
+    path: testing.testcasesketch.upgrade-model-re-baselines-staged-changesets-leaves-a-verification-record-out-of-the-drifted-list-8894cb93
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "upgradeModel re-baselines staged changesets > leaves a verification record out of the drifted list: it never lands (#1611)"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/core/model-upgrade.test.ts
+          symbol: "upgradeModel re-baselines staged changesets > leaves a verification record out of the drifted list: it never lands (#1611)"
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.stamp-readme-versions-1655-leaves-a-missing-readme-alone
+  layerName: testing
+  after:
+    id: 22ffd794-ef13-4a3c-ae16-1b2c39542e41
+    path: testing.testcasesketch.stamp-readme-versions-1655-leaves-a-missing-readme-alone
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: stampReadmeVersions (#1655) > leaves a missing README alone
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/core/readme-versions.test.ts
+          symbol: stampReadmeVersions (#1655) > leaves a missing README alone
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 2
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.stamp-readme-versions-1655-sets-the-two-version-rows-and-nothing-else-keeping-the-column-width
+  layerName: testing
+  after:
+    id: 6a50c29d-6dfe-42e4-94cf-ce144f9d1826
+    path: testing.testcasesketch.stamp-readme-versions-1655-sets-the-two-version-rows-and-nothing-else-keeping-the-column-width
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: stampReadmeVersions (#1655) > sets the two version rows and nothing else, keeping the column width
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/core/readme-versions.test.ts
+          symbol: stampReadmeVersions (#1655) > sets the two version rows and nothing else, keeping the column width
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 3
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.model-update-type-change-moves-the-id-1663-gives-a-staged-element-its-new-types-id-and-moves-its-219314ad
+  layerName: testing
+  after:
+    id: ee530dfa-3058-4c0b-bc7a-f90e78ba2b14
+    path: testing.testcasesketch.model-update-type-change-moves-the-id-1663-gives-a-staged-element-its-new-types-id-and-moves-its-219314ad
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: model_update type change moves the id (#1663) > gives a staged element its new type's id and moves its relationships
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/model-update-rename.test.ts
+          symbol: model_update type change moves the id (#1663) > gives a staged element its new type's id and moves its relationships
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 4
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.stdio-bridge-a-rejected-token-1616-names-the-step-that-fixes-a-401-that-survives-the-reconnect
+  layerName: testing
+  after:
+    id: 4f018dde-750e-4c0a-8963-e14a3f485370
+    path: testing.testcasesketch.stdio-bridge-a-rejected-token-1616-names-the-step-that-fixes-a-401-that-survives-the-reconnect
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "stdio bridge: a rejected token (#1616) > names the step that fixes a 401 that survives the reconnect"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/stdio-bridge-auth.test.ts
+          symbol: "stdio bridge: a rejected token (#1616) > names the step that fixes a 401 that survives the reconnect"
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 5
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.stdio-bridge-a-rejected-token-1616-reconnects-on-401-and-404-but-not-on-other-statuses
+  layerName: testing
+  after:
+    id: bb2284f7-d50a-4797-8600-7cbf9552bd45
+    path: testing.testcasesketch.stdio-bridge-a-rejected-token-1616-reconnects-on-401-and-404-but-not-on-other-statuses
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "stdio bridge: a rejected token (#1616) > reconnects on 401 and 404 but not on other statuses"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/stdio-bridge-auth.test.ts
+          symbol: "stdio bridge: a rejected token (#1616) > reconnects on 401 and 404 but not on other statuses"
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 6
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.migration-kind-1435-project-upgrades-preview-stays-manifest-only-when-a-staged-changeset-is-only-re-1199a96d
+  layerName: testing
+  after:
+    id: 8b0a63d8-b40b-489e-a723-c8eaebe28b9a
+    path: testing.testcasesketch.migration-kind-1435-project-upgrades-preview-stays-manifest-only-when-a-staged-changeset-is-only-re-1199a96d
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: migration kind (#1435) > project_upgrade's preview stays manifest-only when a staged changeset is only re-baselined (#1646)
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts
+          symbol: migration kind (#1435) > project_upgrade's preview stays manifest-only when a staged changeset is only re-baselined (#1646)
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 7
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.to-kebab-case-keeps-a-brand-word-whole-1518-finds-an-element-made-before-0-13-0-mac-os-when-its-1b0f8b30
+  layerName: testing
+  after:
+    id: 640ee987-8618-44b2-8e75-099e1e43e5fa
+    path: testing.testcasesketch.to-kebab-case-keeps-a-brand-word-whole-1518-finds-an-element-made-before-0-13-0-mac-os-when-its-1b0f8b30
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: toKebabCase keeps a brand word whole (#1518) > finds an element made before 0.13.0 (mac-os) when its name is added again (#1614)
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/utils/id-generator.test.ts
+          symbol: toKebabCase keeps a brand word whole (#1518) > finds an element made before 0.13.0 (mac-os) when its name is added again (#1614)
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 8
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.to-kebab-case-keeps-a-brand-word-whole-1518-keeps-an-operating-systems-name-and-a-lone-i-or-e-33ec498b
+  layerName: testing
+  after:
+    id: f6186e01-ebb8-4f88-a7af-2761ca596f35
+    path: testing.testcasesketch.to-kebab-case-keeps-a-brand-word-whole-1518-keeps-an-operating-systems-name-and-a-lone-i-or-e-33ec498b
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: toKebabCase keeps a brand word whole (#1518) > keeps an operating system's name and a lone i or e before a capitalised word whole (#1614)
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/utils/id-generator.test.ts
+          symbol: toKebabCase keeps a brand word whole (#1518) > keeps an operating system's name and a lone i or e before a capitalised word whole (#1614)
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 9
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call
+- type: add
+  elementId: testing.testcasesketch.validation-formatter-calculate-stats-finished-milestones-1615-does-not-count-a-completed-or-ed44ea59
+  layerName: testing
+  after:
+    id: 235671a3-7dff-4a8b-b7fa-50b85d97e4e5
+    path: testing.testcasesketch.validation-formatter-calculate-stats-finished-milestones-1615-does-not-count-a-completed-or-ed44ea59
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "ValidationFormatter.calculateStats: finished milestones (#1615) > does not count a completed or cancelled milestone with no links as an orphan, but an open one is"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/validation-formatter.test.ts
+          symbol: "ValidationFormatter.calculateStats: finished milestones (#1615) > does not count a completed or cancelled milestone with no links as an orphan, but an open one is"
+    metadata:
+      created_at: 2026-12-04T19:31:28.277Z
+      updated_at: 2026-12-04T19:31:28.277Z
+      version: 1
+  timestamp: 2026-12-04T19:31:29.401Z
+  sequenceNumber: 10
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests
+    suggestedBy: js_test_case_call

@@ -297,3 +297,17 @@ describe("ValidationFormatter", () => {
     expect(output).toContain("1 error(s), 1 warning(s)");
   });
 });
+
+describe("ValidationFormatter.calculateStats: finished milestones (#1615)", () => {
+  it("does not count a completed or cancelled milestone with no links as an orphan, but an open one is", () => {
+    const model = new Model("/test", { version: "0.1.0", created: new Date().toISOString(), layers: {} } as any);
+    const product = new Layer("product");
+    const milestone = (id: string, status: string) => new Element({ id, name: id, type: "milestone", attributes: { status } });
+    product.addElement(milestone("product.milestone.reached", "completed"));
+    product.addElement(milestone("product.milestone.dropped", "cancelled"));
+    product.addElement(milestone("product.milestone.planned", "planned"));
+    model.addLayer(product);
+
+    expect(ValidationFormatter.calculateStats(model).orphanedElements).toEqual(["product.milestone.planned"]);
+  });
+});
