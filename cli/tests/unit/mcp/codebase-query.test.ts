@@ -155,6 +155,24 @@ describe("codebase_query", () => {
     expect(body.suggestions.join(" ")).toContain("nothing was cut off");
   });
 
+  it("view: components pages the directories when the analyzer's view is too large to carry (#1678)", async () => {
+    const files = [["src/a/x.ts"], ["src/a/y.ts"], ["src/a/z.ts"], ["src/b/w.ts"], ["tests/unit/t.test.ts"], ["README.md"]];
+    const d = deps({ "MATCH (f:File) RETURN f.file_path AS file": { columns: ["file"], rows: files } });
+    const backend = (await d.getAnalyzer("cbm")) as any;
+    backend.withCodeGraph = async (_root: string, read: (g: any) => Promise<any>) =>
+      read({ project: "p", architecture: async () => { throw new Error("[Error -32603] response too large: 11625582 bytes exceeds the 10485744 byte transport limit"); } });
+    const first = ok(await createCodebaseQueryHandler(d)({ view: "components", limit: 2, rootPath }));
+    expect(first.components).toEqual([
+      { id: "directory:src/a", label: "src/a", basis: "directory", file_count: 3, role: "non_test" },
+      { id: "directory:.", label: ".", basis: "directory", file_count: 1, role: "non_test" },
+    ]);
+    expect(first.page).toEqual({ total: 4, returned: 2, offset: 0, nextOffset: 2 });
+    expect(first.basis_note).toContain("directories");
+    const second = ok(await createCodebaseQueryHandler(d)({ view: "components", limit: 2, offset: 2, rootPath }));
+    expect(second.components.map((c: any) => c.label)).toEqual(["src/b", "tests/unit"]);
+    expect(second.components[1].role).toBe("test");
+  });
+
   it("holds a page of big rows under the byte budget, with the true total and the next offset (#1676)", async () => {
     const q = "MATCH (n) RETURN n.name AS name, n.body AS body";
     const rows = Array.from({ length: 10 }, (_, i) => [`n${i}`, "x".repeat(1000)]);

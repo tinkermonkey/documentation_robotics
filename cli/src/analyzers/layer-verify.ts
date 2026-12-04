@@ -350,6 +350,33 @@ function names(text: string | null | undefined, symbol: string): boolean {
   return new RegExp(`(^|[^\\w$-])${escaped}($|[^\\w$-])`).test(text);
 }
 
+/**
+ * Why a test case sketch the check could not pair with a case is still not drift: its file is there
+ * and names its title (the last segment of `suite > case`) or class, or it names only a file. Null
+ * when the file no longer names it: that is drift.
+ */
+function testSketchStillThere(files: string[], symbol: string | undefined, input: LayerVerifyInput): { reason: string; to_check: string } | null {
+  if (!files.some((f) => input.fileExists(f))) return null;
+  if (!symbol) {
+    return {
+      reason: "a test case sketch that names only a file: the check pairs cases by title or function, and the file is there",
+      to_check: "give the sketch the case's title (suite > case) or function as its source symbol, then check that the case is still there",
+    };
+  }
+  const title = (symbol.split(/\s*>\s*/).filter(Boolean).pop() ?? symbol).trim();
+  for (const f of files) {
+    const text = input.fileText?.(f);
+    if (text === null || text === undefined) continue;
+    if (text.includes(title)) {
+      return {
+        reason: "a test case sketch whose title or class the file still names, that the check could not pair with a case it read (a title under another suite, a test class)",
+        to_check: "nothing to change in the model unless the test is gone: check that the case or class is still in the file",
+      };
+    }
+  }
+  return null;
+}
+
 function locationsOf(e: GraphElement): Location[] {
   return (e.sourceReference?.locations ?? [])
     .filter((l) => typeof l.file === "string" && l.file)
@@ -624,7 +651,16 @@ async function verifyLayer(
       const gone = !!symbol && files.every((f) => !names(input.fileText?.(f), symbol));
       if (gone) inModel.push({ ...entry, reason: "its source file doesn't name it any more" });
       else notIndexed.push({ ...entry, reason: gaps.get(files.find((f) => gaps.has(f))!)! });
-    } else inModel.push({ ...entry, reason: "the code has no symbol this element names" });
+    } else {
+      // A test case sketch whose title, class or file the code still has, that the check's graph
+      // cards just don't pair with it (an it() title under another suite, a test class, a sketch of
+      // a whole file): drift would say the test is gone when it is there (#1645). Listed for the agent.
+      const present = layer === "testing" ? testSketchStillThere(files, symbol, input) : null;
+      if (present) {
+        notChecked++;
+        uncompared.push({ id: e.id, ...present });
+      } else inModel.push({ ...entry, reason: "the code has no symbol this element names" });
+    }
   }
 
   // What .dr-verify-ignore.yaml covers is neither a gap nor drift.

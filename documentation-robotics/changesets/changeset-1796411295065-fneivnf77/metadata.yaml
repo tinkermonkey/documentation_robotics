@@ -1,0 +1,20 @@
+id: changeset-1796411295065-fneivnf77
+name: verify-drift-honest
+description: |-
+  Make codebase_verify drift honest (#1644, #1645) and codebase_query view components answer on a large codebase (#1678).
+
+  **In scope:** `application.applicationfunction.directory-components` (codebase_query's paged fallback when the analyzer's component view is too large) and `application.applicationfunction.test-sketch-still-there` (testing verify lists a sketch the file still names as not checked, not drift). The API check's route index now keeps operations only, and an empty-path route is read.
+
+  **Done when:** a responses element no longer shadows its operation, a test sketch whose title or class the file names is not drift, and components pages on a large index.
+created: 2026-12-04T19:08:15.128Z
+modified: 2026-12-04T19:10:06.356Z
+status: committed
+baseSnapshot: v2:sha256:abb9b881575d552fdafe9c21add697135b265bd9202dd7a55d844d3623e96dbf
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 4
+  modifications: 0
+  deletions: 0
+lastSequence: 3

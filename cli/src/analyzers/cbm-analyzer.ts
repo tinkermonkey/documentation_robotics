@@ -125,6 +125,9 @@ export const SOURCE_CODE_EXT_RE = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|py|go|rb|
  */
 function isLikelyHttpRoute(qualifiedName: string): boolean {
   const httpPath = qualifiedName.replace(/^__route__[A-Z]+__/, "");
+  // A route registered with an empty path (`@router.get("")` under a prefix) is a real route: its
+  // path is the router's prefix, which the graph doesn't give (#1644).
+  if (httpPath === "") return true;
   // Reject source-code file paths, internal DR paths, and spec artifact paths
   // (e.g. /schemas/motivation/goal from test fixtures or openapi schema refs)
   return !SOURCE_CODE_EXT_RE.test(httpPath)
@@ -2275,9 +2278,12 @@ export class CbmAnalyzer implements AnalyzerBackend {
     }
 
     // Extract HTTP path: properties first, then node.name if it looks like a URL
-    const httpPath = typeof properties.path === "string"
+    const rawPath = typeof properties.path === "string"
       ? properties.path
       : (typeof node.name === "string" && node.name.startsWith("/") ? node.name : "/");
+    // An empty path is the router's own prefix, which the graph doesn't carry: read it as the root
+    // so the route is still compared, by its handler, with the operation (#1644).
+    const httpPath = rawPath === "" ? "/" : rawPath;
 
     const handler = String(properties.handler_name ?? "");
     const sourceFile = node.file_path ?? "";
@@ -2567,7 +2573,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
       // strings, base URLs, etc.) that were incidentally labelled Route by the
       // indexer — not actual HTTP routes.
       const routeNodes = allNodes
-        .filter((n) => /^__route__[A-Z]+__\//.test(String(n.qualified_name ?? "")))
+        .filter((n) => /^__route__[A-Z]+__(\/|$)/.test(String(n.qualified_name ?? "")))
         .filter((n) => isLikelyHttpRoute(String(n.qualified_name ?? "")));
       // Served here: a file or handler, not on another host, not only declared in an OpenAPI file.
       const nodes = routeNodes.filter(isServedRoute);

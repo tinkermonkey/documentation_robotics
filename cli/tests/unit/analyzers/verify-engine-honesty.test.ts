@@ -298,3 +298,27 @@ describe("routes recorded as not elements, and hints", () => {
     expect(report.hints!.join(" ")).not.toContain("dr add");
   });
 });
+
+describe("API check: a responses element on the operation's handler (#1644)", () => {
+  it("pairs the route with the operation, not with the responses element sourced to the same handler", async () => {
+    await writeModel([
+      { name: "split-individual", method: "POST", path: "/api/proposals/split", file: "app/proposals_routes.py", symbol: "split_individual" },
+      { name: "split-individual-responses", type: "responses", file: "app/proposals_routes.py", symbol: "split_individual" },
+    ]);
+    await file("app/proposals_routes.py", "def split_individual():\n    pass\n");
+
+    const route: DiscoveredRoute = {
+      id: "app/proposals_routes.py:split_individual",
+      http_method: "POST",
+      http_path: "/api/proposals/split",
+      handler: "split_individual",
+      source_file: "app/proposals_routes.py",
+      source_symbol: "split_individual",
+    };
+    const report = await new VerifyEngine().computeReport(root, [route], { changesetAware: false, layers: ["api"] }, "cbm");
+
+    expect(report.buckets.matched.map((m) => m.path)).toEqual(["api.operation.split-individual"]);
+    expect(report.buckets.in_model_only).toEqual([]);
+    expect(report.buckets.in_graph_only).toEqual([]);
+  });
+});
