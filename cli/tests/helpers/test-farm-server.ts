@@ -165,6 +165,8 @@ export async function startTestFarmServer(projectRoot: string, options: TestFarm
   const context = async (): Promise<CheckoutContext> => {
     const found = await (server as any).acquireCheckout(ref);
     if ("error" in found) throw new Error(found.error);
+    // A write made before the watcher's first scan ends is never reported (it is the baseline).
+    await found.context.watcherReady;
     return found.context;
   };
 
