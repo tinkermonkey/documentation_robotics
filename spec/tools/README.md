@@ -17,6 +17,14 @@ Context Studio holds nothing specific to DR. This package does the translation, 
 
 The spec and each mapping have their own lifecycle: a proposal against one lands without touching the others.
 
+## Landing proposals
+
+```bash
+bun spec/tools/src/cs-decisions-to-spec.ts --changes proposal-a.json proposal-b.json [--bundle dr_spec.bundle.json] [--dry-run]
+```
+
+Each file is a decided `context-studio-proposal` document, exported from Context Studio (`src/proposal-document.ts` reads it: layers, node types, attributes, relationship types, predicates and layer descriptions; mappings are landed separately). Several files land in order as one unit: a refusal part-way undoes the ones before it. A new attribute needs no DR reference, its DR name comes from its identifier. The proposal's `base_revision` is checked against the spec as it is.
+
 ## Where it stands
 
-Moved out of `cli/scripts` unchanged (#1610), still reading Context Studio's earlier `cs-dr-spec-changes/1` file. Still to do in this package: read the generic `context-studio-proposal` document (#1605), land several proposals as one unit with a revision check (#1700, #1701), derive an attribute's DR reference from its identifier (#1702), export the spec and the predicate catalog as a bundle (#1604, #1607) and check the round trip (#1704), export and land each mapping on its own (#1703), write reflection plans and read decisions as proposal documents (#1606), send claims in the claims format (#1608), and export a model as a dataset (#1609).
+Done: the move out of `cli/scripts`, reading the proposal document, landing several as one unit, attribute names from identifiers. Still to do in this package: export the spec and the predicate catalog as a bundle (#1604, #1607) and check the round trip (#1704), export and land each mapping on its own (#1703), write reflection plans and read decisions as proposal documents (#1606), send claims in the claims format (#1608), and export a model as a dataset (#1609).
