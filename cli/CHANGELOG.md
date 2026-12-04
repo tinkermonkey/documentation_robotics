@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`codebase_verify` pairs a route with its operation, not with a responses element on the same handler, and reads an empty-path route (#1644):** the API check's file-and-symbol index holds operations only, so an `api.responses` element sourced to a handler no longer takes the operation's place and turns it into false drift. A route registered with an empty path (`@router.get("")` under a prefix) is read as a route at the root, paired by its handler.
 - **`codebase_verify` testing no longer reports a test sketch the file still names as drift (#1645):** a sketch whose title (the last segment of `suite > case`) or class the file names, or that names only a file, is listed under `not_checked` with what to check; one the file no longer names stays in the model only.
 - **`codebase_query` `view: components` answers on a large codebase (#1678):** when the analyzer's component view is over the transport limit, the answer is the directories its files sit in (`basis: directory`, with file counts), paged with a true total, and says it is a coarser grouping.
+- **Ids keep `macOS`, `watchOS`, `iPhone` and `eBay` whole (#1614):** derivation no longer splits them into `mac-os`, `i-phone` or `e-bay`. An element under its earlier id is still found by it.
+- **`model_update` with a new type renames the element to its new type's id (#1663):** retyping a function to a service moves it to `layer.service.<name>`, and its relationships move with it, as a rename does.
+- **`project_status` no longer reports a verification record as drifted (#1611):** a staged record (an as-built or verification changeset) is not a plan, so it is not compared to the model.
+- **`project_upgrade` with `modelOnly` stamps the README's CLI and spec versions (#1655):** the README's version table no longer lags the manifest after an upgrade.
+- **`model_validate` no longer lists a reached or cancelled milestone as an orphan (#1615):** a milestone with no relationships that is finished is expected; the changeset gap detail says why a milestone is unconnected.
+- **`project_upgrade`'s preview calls a migration manifest-only when a staged changeset is only re-baselined (#1646):** it matches `project_status`, which only knows the migration's steps.
+- **The stdio bridge reconnects when the central process rejects its token (#1616):** a restarted process writes a new token, and a call that came back `Unauthorized` now reads it again and retries; if the token is still refused, the error says to restart the dr MCP server.
 
 ## [0.12.0] - 2026-12-04
 
