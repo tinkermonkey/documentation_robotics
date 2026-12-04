@@ -1,0 +1,19 @@
+id: changeset-1796415353527-bjntzsbma
+name: extract-calls-compact-as-built
+description: As-built record of the extract call-surface fixes, for verifying the extract-calls-compact plan.
+created: 2026-12-04T20:15:53.573Z
+modified: 2026-12-04T20:27:02.858Z
+status: recorded
+baseSnapshot: v2:sha256:32655b09c6e01b2fa15ac6a3a3fa000186a8a0929f2c108ac6a9c2d238f3914d
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796415256493-pa0axrcq8
+scope:
+  since: origin/main
+  codeCommit: cbd4e4c88ef5a530c85b0a5c8e0cdce75815bbe9
+stats:
+  additions: 1
+  modifications: 0
+  deletions: 0
+lastSequence: 0

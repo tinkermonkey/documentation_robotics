@@ -1,0 +1,25 @@
+- type: add
+  elementId: application.applicationfunction.files-changed-between
+  layerName: application
+  after:
+    id: 4ec81ad6-68a7-43c9-bf11-4cacbc9ec544
+    path: application.applicationfunction.files-changed-between
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: filesChangedBetween
+    description: "How to read the cards after this page: the cut's paging call when the page was cut. */ /** The files that differ between two commits of `dir`, or undefined when git can't say."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract.ts
+          symbol: filesChangedBetween
+    metadata:
+      created_at: 2026-12-04T20:15:52.278Z
+      updated_at: 2026-12-04T20:15:52.278Z
+      version: 1
+  timestamp: 2026-12-04T20:15:53.586Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:decide-card-0

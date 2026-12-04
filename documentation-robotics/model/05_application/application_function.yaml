@@ -31225,3 +31225,20 @@ application.applicationfunction.generated-files:
     created_at: 2026-12-04T19:49:31.370Z
     updated_at: 2026-12-04T19:49:31.370Z
     version: 1
+application.applicationfunction.files-changed-between:
+  id: caddf5a8-f309-4cdd-8531-581bd8ee2d43
+  path: application.applicationfunction.files-changed-between
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: filesChangedBetween
+  description: Names the files two commits differ in, so codebase_extract view and page answer after a later commit that touches none of the cards' files.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: filesChangedBetween
+  metadata:
+    created_at: 2026-12-04T20:14:20.171Z
+    updated_at: 2026-12-04T20:14:20.171Z
+    version: 1

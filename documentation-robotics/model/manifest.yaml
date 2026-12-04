@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-04T19:50:30.606Z
+updated: 2026-12-04T20:27:02.354Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 112
       applicationevent: 2
-      applicationfunction: 1842
+      applicationfunction: 1843
       applicationinterface: 4
       applicationservice: 124
       dataobject: 13
@@ -132,4 +132,7 @@ changeset_history:
     action: committed
   - name: changeset-calls-reliable
     committed_at: 2026-12-04T19:50:30.604Z
+    action: committed
+  - name: extract-calls-compact
+    committed_at: 2026-12-04T20:27:02.352Z
     action: committed
