@@ -71,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two tests that failed only on Linux (#1717):** `codebase_verify` sizes its default page by measuring the whole result
+  at each candidate size, not by an estimate that could run over the 40 KB target; the viewer's checkout watcher can be
+  awaited (`watcherReady`) so a write made at startup is not lost in its first scan.
 - **`changeset_verify` against the code checks test sketches by test file and title (#1684):** a `testing.testcasesketch`'s
   source symbol is a test's title (`describe > it`), which is not a node in the code graph, so every sketch read `absent`.
   A sketch is now looked up among the test cases read from its JS/TS test file: `found` when a case has that title, and
