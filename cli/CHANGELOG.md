@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`model_validate` no longer lists a reached or cancelled milestone as an orphan (#1615):** a milestone with no relationships that is finished is expected; the changeset gap detail says why a milestone is unconnected.
 - **`project_upgrade`'s preview calls a migration manifest-only when a staged changeset is only re-baselined (#1646):** it matches `project_status`, which only knows the migration's steps.
 - **The stdio bridge reconnects when the central process rejects its token (#1616):** a restarted process writes a new token, and a call that came back `Unauthorized` now reads it again and retries; if the token is still refused, the error says to restart the dr MCP server.
+- **`changeset_create` lists sibling plans briefly (#1617):** each plan appears once with the checkouts that hold it, verification and upgrade records are left out unless they match the new plan, and the list is a page of 10 with the true total and the call that reads the rest.
+- **`changeset_verify` treats a description rewritten in the build's own words as a note for an update too (#1643):** the match is not counted as divergent. An update that clears a description, or that the build left alone, is still checked.
+- **`changeset_commit`'s `filesToCommit` names the README and layer reports it regenerates (#1649):** when git keeps them, so committing exactly the list leaves nothing dirty.
 
 ## [0.12.0] - 2026-12-04
 
