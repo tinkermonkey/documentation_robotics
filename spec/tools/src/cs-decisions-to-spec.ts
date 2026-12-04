@@ -147,8 +147,8 @@
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { flagStr, parseFlags } from "../classify-eval/lib/io.js";
-import { harnessDir } from "./lib/paths.js";
+import { flagStr, parseFlags } from "./lib/flags.js";
+import { toolsDir } from "./lib/paths.js";
 import { relationshipSchemaPath, specDir as defaultSpecDir } from "./lib/schemas.js";
 import { pairOf, parts as tripleParts } from "./lib/triples.js";
 import { predicateMap, SpecState, type Json } from "./lib/spec-state.js";
@@ -771,7 +771,7 @@ export function revisionCheck(
   doc: SpecChanges,
   plan: Plan,
   repo: string,
-  recordsDir: string = path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions"),
+  recordsDir: string = path.join(repo, "spec", "tools", "data", "cs-decisions"),
   writtenThisRun: ReadonlySet<string> = new Set(),
 ): { problems: string[]; notes: string[] } {
   const problems: string[] = [];
@@ -837,7 +837,7 @@ export function changeRecord(doc: SpecChanges, plan: Plan, appliedAt: string): R
   return record;
 }
 
-export function recordPath(doc: SpecChanges, recordsDir: string = path.join(harnessDir(), "data", "cs-decisions")): string {
+export function recordPath(doc: SpecChanges, recordsDir: string = path.join(toolsDir(), "data", "cs-decisions")): string {
   return path.join(recordsDir, `applied-cs-${doc.proposal_id}.json`);
 }
 
@@ -959,7 +959,7 @@ function landExport(changesFile: string, spec: string, flags: Record<string, str
     return null;
   }
   const repo = path.dirname(spec);
-  const recordsDir = path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions");
+  const recordsDir = path.join(repo, "spec", "tools", "data", "cs-decisions");
   const revision = revisionCheck(doc, plan, repo, recordsDir, writtenThisRun);
   for (const line of revision.notes) console.log(`source revision: ${line}`);
   if (revision.problems.length) {

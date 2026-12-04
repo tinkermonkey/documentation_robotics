@@ -20,8 +20,8 @@ import {
   type LayerChange,
   type SpecChange,
   type SpecChanges,
-} from "../../../scripts/spec-enrich/cs-decisions-to-spec.js";
-import { buildRewriteTable } from "../../../scripts/generate-relationship-migration.js";
+} from "../src/cs-decisions-to-spec.js";
+import { buildRewriteTable } from "../../../cli/scripts/generate-relationship-migration.js";
 
 /**
  * cs-decisions-to-spec.ts writes Context Studio's decided relationship-type changes
@@ -644,8 +644,8 @@ describe("cs-decisions-to-spec.ts", () => {
     });
 
     describe("a Context Studio export setting and clearing the node fields (context-studio#1515)", () => {
-      const fixture = path.join(import.meta.dir, "..", "..", "fixtures", "cs-dr-spec-changes", "node-fields-1515.json");
-      const script = path.join(import.meta.dir, "..", "..", "..", "scripts", "spec-enrich", "cs-decisions-to-spec.ts");
+      const fixture = path.join(import.meta.dir, "fixtures", "cs-dr-spec-changes", "node-fields-1515.json");
+      const script = path.join(import.meta.dir, "..", "src", "cs-decisions-to-spec.ts");
       const exported = () => JSON.parse(fs.readFileSync(fixture, "utf8")) as SpecChanges;
 
       beforeEach(() => {
@@ -934,7 +934,7 @@ describe("cs-decisions-to-spec.ts", () => {
 
     describe("naming what changed a stale file (#1147)", () => {
       const file = () => rel("application", "applicationcomponent.assigned-to.applicationinterface.relationship.schema.json");
-      const recordsDir = () => path.join(repo, "cli", "scripts", "spec-enrich", "data", "cs-decisions");
+      const recordsDir = () => path.join(repo, "spec", "tools", "data", "cs-decisions");
       const writeRecord = (proposal: string, title: string) => {
         fs.mkdirSync(recordsDir(), { recursive: true });
         fs.writeFileSync(path.join(recordsDir(), `applied-cs-${proposal}.json`), JSON.stringify({ record: `cs-${proposal}`, select: { proposal_id: proposal, title } }));
@@ -953,7 +953,7 @@ describe("cs-decisions-to-spec.ts", () => {
         const problem = stale();
         expect(problem).toContain(`${landed} land the earlier proposal`);
         expect(problem).not.toContain("uncommitted changes");
-        expect(problem).toContain("cli/scripts/spec-enrich/data/cs-decisions/applied-cs-earlier.json (The earlier proposal)");
+        expect(problem).toContain("spec/tools/data/cs-decisions/applied-cs-earlier.json (The earlier proposal)");
       });
 
       it("names uncommitted changes and a change record not yet committed", () => {

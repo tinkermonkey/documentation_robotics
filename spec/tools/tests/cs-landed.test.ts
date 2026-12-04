@@ -5,11 +5,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import * as fs from "fs";
 import * as path from "path";
-import { landingFor } from "../../../scripts/spec-enrich/cs-landed.js";
+import { landingFor } from "../src/cs-landed.js";
 
 describe("cs-landed.ts", () => {
   let repo: string;
-  const record = "cli/scripts/spec-enrich/data/cs-decisions/applied-cs-p-1.json";
+  const record = "spec/tools/data/cs-decisions/applied-cs-p-1.json";
   const git = (...args: string[]) => {
     const r = Bun.spawnSync(["git", "-c", "user.email=t@example.com", "-c", "user.name=t", ...args], { cwd: repo });
     if (r.exitCode !== 0) throw new Error(r.stderr.toString());

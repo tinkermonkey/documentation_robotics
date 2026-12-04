@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   joins a business actor to the roles it fills as one connected Person. An application component of kind `runnable-unit`
   (a CLI, batch job or worker) is a C4 container, ahead of the plain component rule. System software of kind `middleware`
   or `developer-tool` is an external system the code uses; runtimes, databases, brokers and caches stay a technology line.
+- **An as-built changeset can be verified from any checkout (#1431):** `codebase_extract` now writes a small summary
+  beside the changeset (`documentation-robotics/changesets/<id>/extraction.json`: the elements it staged, the updates
+  it staged, what it left for the agent to check, `since` and `gitHead`; no cards), committed with it. When a checkout
+  has no extraction record of its own, `changeset_verify` uses the summary and says so in `notes`, instead of counting
+  every as-built element as added by hand.
+- **Extraction's "not an element" and "not a relationship" decisions are shared by every checkout of a repository
+  (#1431):** they live in `<git-common-dir>/dr/extract/decisions.json` instead of each checkout's ignored `.dr/`, so a
+  worktree's decisions outlive it. A checkout's own earlier file is merged into the shared one the first time it is
+  read or written. A folder outside git keeps the file where it was.
 - **Spec mapping round trip through Context Studio (#1400, #1551):** the C4 mapping was imported into Context Studio and a real rule change (a comment on the `serves` rule) went from proposal to `spec/mappings/c4` with no hand edit. `check` now compares content rather than bytes, and `from-bundle --write` keeps the file's key order and formatting, so a landing is a minimal diff.
 - **The Tier 1 quality targets judge ranking, not staging (#1602):** `RANKING_TARGETS` asks that a band's precision,
   at the lower bound of its Wilson interval, is at least 10 points above that of the cards Tier 1 is unsure of

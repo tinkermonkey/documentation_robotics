@@ -6,6 +6,7 @@
   "scripts": {
     "build:spec": "npx tsx spec/scripts/build-spec.ts",
     "build:spec:validate": "npx tsx spec/scripts/build-spec.ts --validate",
+    "test:spec-tools": "cd spec/tools && bun test tests",
     "export:spec-neo4j": "npx tsx scripts/export-spec-to-neo4j.ts",
     "generate:layer-reports": "npx tsx scripts/generate-layer-reports.ts",
     "audit:relationships": "npx tsx scripts/relationship-audit.ts",
