@@ -12,6 +12,7 @@ import { projectStatus, projectStatusList } from "../../../src/mcp/tools/project
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetCommitPreviewHandler } from "../../../src/mcp/tools/changeset-commit.js";
 import { matchSiblingPlans } from "../../../src/core/sibling-plans.js";
+import { siblingPlanFields } from "../../../src/mcp/tools/sibling-plans.js";
 import { withResultCheckout } from "../../../src/mcp/tool-registry.js";
 import { jsonResult } from "../../../src/mcp/tools/shared.js";
 import path from "node:path";
@@ -167,5 +168,40 @@ describe("matchSiblingPlans", () => {
     expect(matchSiblingPlans({ name: "viewer-dark" }, [plan("viewer-routes-checkout-scope")])).toEqual([]);
     expect(matchSiblingPlans({ name: "export-csv-rows" }, [plan("export")])).toEqual([]);
     expect(matchSiblingPlans({ name: "paint", description: "colour #123456 and step #10" }, [plan("x", "uses #123456, step #10")])).toEqual([]);
+  });
+});
+
+describe("siblingPlanFields: a short, deduplicated list (#1617)", () => {
+  const plan = (checkout: string, id: string, purpose = "plan") => ({
+    checkout,
+    branch: null,
+    path: `/farm/${checkout}`,
+    id,
+    name: `name-${id}`,
+    purpose,
+    active: false,
+  });
+
+  it("names a plan once with every checkout that holds it, leaves records out and pages the rest", () => {
+    const plans = [
+      ...Array.from({ length: 20 }, (_, i) => plan(`wt-${i}`, "changeset-advocates")),
+      plan("wt-1", "changeset-extract-1", "verification"),
+      ...Array.from({ length: 14 }, (_, i) => plan("wt-0", `changeset-other-${i}`)),
+    ];
+    const fields: any = siblingPlanFields({ status: "ok", plans, notes: [] }, []);
+    expect(fields.siblingPlans).toHaveLength(10);
+    const advocates = fields.siblingPlans.find((p: any) => p.id === "changeset-advocates");
+    expect(advocates.checkouts).toHaveLength(20);
+    expect(fields.siblingPlansPage).toMatchObject({ total: 15, returned: 10, recordsLeftOut: 1 });
+    expect(fields.siblingPlansPage.more).toContain('list: "siblingPlans"');
+  });
+
+  it("keeps a record that matched this plan, and adds no page note when everything fits", () => {
+    const record = plan("wt-1", "changeset-r", "verification");
+    const fields: any = siblingPlanFields({ status: "ok", plans: [record, plan("wt-2", "changeset-p")], notes: [] }, [
+      { plan: record, reasons: ["same name"] } as any,
+    ]);
+    expect(fields.siblingPlans.map((p: any) => p.id).sort()).toEqual(["changeset-p", "changeset-r"]);
+    expect(fields.siblingPlansPage).toBeUndefined();
   });
 });

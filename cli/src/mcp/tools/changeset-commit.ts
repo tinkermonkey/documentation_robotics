@@ -744,7 +744,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "overlapped and what landing did about it (force is ignored). A changeset's dependsOn must have landed, or come " +
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
-    "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
+    "layers, the branch it landed on, and filesToCommit: the model files, the changeset folders and the README and layer reports the landing regenerates (when git keeps them) to commit with " +
     "the code. changeset_commit_preview is the read-only dry run. To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +

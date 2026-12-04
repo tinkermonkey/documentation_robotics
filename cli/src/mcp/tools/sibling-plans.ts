@@ -64,10 +64,53 @@ export function siblingPlanFields(
   }
   const notes = section.notes.length > 0 ? { siblingPlansNotRead: section.notes } : {};
   if (section.plans.length === 0) return notes;
+  const listed = listablePlans(section.plans, matches);
+  const shown = listed.plans.slice(0, SIBLING_PLANS_SHOWN);
   return {
     ...notes,
-    siblingPlans: section.plans.map(shortPlan),
+    siblingPlans: shown,
+    ...(listed.plans.length > shown.length || listed.records > 0
+      ? {
+          siblingPlansPage: {
+            total: listed.plans.length,
+            returned: shown.length,
+            ...(listed.records > 0 ? { recordsLeftOut: listed.records } : {}),
+            more: 'project_status with list: "siblingPlans" pages the rest; records (verification and upgrade records) are never plans to repeat.',
+          },
+        }
+      : {}),
     ...(matches.length > 0 ? { siblingWarning: siblingPlansWarning(matches) } : {}),
+  };
+}
+
+/** How many sibling plans changeset_create names; project_status pages the rest. */
+const SIBLING_PLANS_SHOWN = 10;
+
+const RECORD_PURPOSES = new Set(["verification", "upgrade-record"]);
+
+/**
+ * The plans to name (#1617): one entry per changeset id, naming every checkout that holds it, and
+ * no verification or upgrade record (they are never planned again) unless it matched this plan.
+ */
+function listablePlans(
+  plans: SiblingPlan[],
+  matches: SiblingPlanMatch[]
+): { plans: Array<ReturnType<typeof shortPlan> & { checkouts: string[] }>; records: number } {
+  const matched = new Set(matches.map((m) => m.plan.id));
+  const byId = new Map<string, { plan: SiblingPlan; checkouts: string[] }>();
+  const records = new Set<string>();
+  for (const plan of plans) {
+    if (plan.purpose && RECORD_PURPOSES.has(plan.purpose) && !matched.has(plan.id)) {
+      records.add(plan.id);
+      continue;
+    }
+    const entry = byId.get(plan.id);
+    if (entry) entry.checkouts.push(plan.checkout);
+    else byId.set(plan.id, { plan, checkouts: [plan.checkout] });
+  }
+  return {
+    plans: [...byId.values()].map(({ plan, checkouts }) => ({ ...shortPlan(plan), checkouts })),
+    records: records.size,
   };
 }
 
