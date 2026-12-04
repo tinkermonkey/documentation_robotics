@@ -30,6 +30,33 @@ index reports (declarations, calls, routes); you read the code and decide what i
 and which spec patterns it fits. Anything the graph can't see or confirm is yours to check by reading
 the code: it is not counted as missing, and not accepted away.
 
+**In an MCP session, ask the graph with `codebase_query`.** The graph is reached only through the dr
+MCP server, never through the analyzer's own server (the analyzer behind it is meant to be
+replaceable, so DR resolves its project name and queries its index for you). Call `codebase_index`
+first if the index is not fresh, then:
+
+- `view: "schema"` lists the node labels and edge types the graph holds, with counts. Start here when
+  you are unsure what to ask.
+- `cypher` runs a read-only graph query and returns rows: routes
+  (`MATCH (r:Route) RETURN r.name AS route, r.qualified_name AS qn`), decision records
+  (`MATCH (a:ADR) RETURN a.name AS name, a.file_path AS file`), which files import which
+  (`MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst`), counts
+  (`MATCH (r:Route) RETURN count(*) AS n`) and callers. Give every returned value an `AS` alias.
+- `view: "components"` and `"clusters"` give the analyzer's own groupings of the code, for questions
+  about architecture.
+
+Lists are pages with the true total (`page.total`) and the next offset (`page.nextOffset`): repeat
+the call with it for the rest. The `dr analyzer` commands below are the same graph for a terminal.
+
+**Tests are modelled whole and grouped.** Every test case stays in the model as a `testing.testcasesketch`; none is
+dropped by a folder or pattern rule. `codebase_tests` reads the test files the sketches come from and suggests how
+they group: a coverage target (`testing.testcoveragetarget`) per production element their cases exercise (read from
+the calls the test file's imports lead to), else per `describe` or file, and the `tests` links from each sketch to
+the elements its case exercises, including elements you added after extraction (`elements: [ids]`). Open a cluster
+(`cluster: key`), read the tests, then accept the ones you agree with (`acceptClusters`, `acceptLinks`). A cluster with
+no element behind it covers nothing yet: link its target to what it covers. Calls it could not follow (a local
+variable, a file that isn't JavaScript or TypeScript) are counted in `stats` and `notRead` for you to check.
+
 ---
 
 ## When to Activate
@@ -378,6 +405,19 @@ dr analyzer verify --json
 
 ---
 
+## Files the code writes: caches and file stores
+
+`codebase_extract` lists directories the code writes as `storeCandidates` of kind `written-directory`: where
+the directory starts (an OS lookup such as Electron's `app.getPath('userData')` is named), the code that
+writes and reads it, `keyDerivation` (the lines near a writer that digest values: a hash of a path, a size, an
+mtime) and `eviction` lines. They are evidence, never staged: read the writers, then decide. A cache's key is
+the fact most worth recording, because it decides whether the entries can move to another machine: model the
+directory as a FILE_STORE `database` with a `collection` per folder, an `accesspattern` on the writer
+(`UPSERT` or `POINT_READ`) whose `keyCondition` states the key in words (for example
+`sha256(path | size | mtime)`), and a `retentionpolicy` only if the eviction code says how long entries live.
+Do not model the hash function as an element. Paths built at run time and keys the reader could not read
+are in the candidate's `check`: read the code, and say what you could not settle.
+
 ## Federated Extraction (Multi-Repo)
 
 **Purpose:** When this code calls services in other repositories, `codebase_extract` can stage
@@ -428,7 +468,7 @@ project sees no change.
 | `callers`    | Medium     | Reverse dependency analysis             | `CALLS` only: no `CALL_REFERENCE` callbacks or reflection |
 | `callees`    | Medium     | Forward dependency analysis             | `CALLS` only: no `CALL_REFERENCE` callbacks or reflection |
 | `query`      | **HIGH**   | Custom graph traversal                  | Requires Cypher knowledge and graph schema                |
-| `verify`     | **HIGH**   | Gap/drift detection, freshness check    | High confidence on diffs; quotes changeset context        |
+| `verify`     | **HIGH**   | Leads for gaps and drift, freshness     | Evidence with an `interpret` block; you judge each lead   |
 
 ---
 

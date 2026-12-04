@@ -7,6 +7,10 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-04
+
+This release adds the spec mapping format and the C4 mapping, the catalog gaps found modelling real projects (heimdall, a cloud service, toland-cad and the viewer's C4 diagrams), and an API layer for message surfaces that are not HTTP. Everything is additive: a 0.17.0 model is valid as it is.
+
 ### Added
 
 - **Spec mappings** (`spec/mappings/`, #1398): a format for reading the spec as another vocabulary

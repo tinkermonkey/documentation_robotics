@@ -91,17 +91,18 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   get no card. A card's `docs` are doc sections that mention its code: write its description from
   them, and use them as evidence for features and requirements. `documentation.describe` lists
   staged elements with no description that the docs describe.
-- You never land or discard the plan on your own. Land it (`changeset_commit`) only when the
-  human asks you to; git and the PR are the gate, so there is no dialog or token. Apply is not an
-  MCP tool. Discard only when they agree.
+- Land the plan with the code that builds it, once you have read the verify evidence against the code and settled it (`changeset_commit`);
+  git and the PR are the gate, so there is no dialog or token. Apply is not an MCP tool. Never
+  discard the plan on your own: discard only when the human agrees.
 
 ## The loop
 
 1. **Frame.** `project_status` with `task: "plan"` (code drift is then information, not the step),
    then `changeset_list`: if a changeset for this change exists, `changeset_activate` it and
-   continue. Otherwise propose a short kebab-case `name` and the change's `intent`, and confirm both
-   with the human before you call `changeset_create` with them (the intent is stored as the
-   changeset's description; `description` is accepted for it too). Write the intent as markdown,
+   continue. Otherwise create one without asking: a changeset is a communication tool, not a gate.
+   Call `changeset_create` with a short kebab-case `name` and the change's `intent`, both taken from
+   what was asked (a human can rename it), and keep it accurate with `changeset_update` as the change
+   moves (the intent is stored as the changeset's description; `description` is accepted for it too). Write the intent as markdown,
    which the viewer and `dr changeset show` keep as written, in this shape:
 
    ```markdown
@@ -232,7 +233,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    _Read._ Read the diff (`git diff <since>...HEAD`) and the code it touches, not only the cards. The
    as-built changeset is your reading of what was built, made from the cards and the code. Never copy plan
    elements into it, and name each element after its card (the code's symbol), not the plan's element;
-   don't add what the code doesn't show (tests, intent) to make the verdict match.
+   don't add what the code doesn't show (tests, intent) to make the comparison match.
    - Decide the cards. Accept the suggestions you agree with in bulk (`decide` with `as: "suggestion"`),
      `model_add` the other cards that are model elements (`sourceFile` and `sourceSymbol` from the card,
      `sourceProvenance: "extracted"`), and ask the developer about the cards you can't place, in one short
@@ -260,7 +261,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
    _Compare._ Pass `plan: "<plan id or name>"` to compare with a plan without activating it: the active
    changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
-   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence` (the verdict is deprecated; read the evidence);
+   `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence`;
    missing, divergent and probable matches one line each; unverifiable items one line per reason;
    unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns only some
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
@@ -269,7 +270,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
    re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
    drifted, and never accepted away. `notes` are description-only differences and need no plan edit; never
-   edit the plan to match extracted placeholder text. A verdict of `unverifiable` means the plan has nothing
+   edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable` means the plan has nothing
    the tools can check: check it yourself and say so, rather than call it a pass or a failure. If the report
    warns that the as-built changeset is thin (most missing relationships have an end with no as-built
    element), the as-built side is the weak part, not the code: stage the elements it lacks from the code,
@@ -307,7 +308,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    blind spots applied.
 
 8. **Land.** The PR carries the code and the staged plan, and a person approves the plan there, not the
-   as-built changeset. When they ask you to land it, call `changeset_commit` with its name (`changesets:
+   as-built changeset. Land it with the code that builds it, once you have read the verify evidence against the code and settled it: call `changeset_commit` with its name (`changesets:
 [...]` lands several in order and stops at the first refusal). No dialog and no token:
    `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs `changeset`, the id or name, and previews one at a time), if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so
@@ -338,6 +339,18 @@ say what you checked, what you added or corrected, and what you couldn't settle.
 or confirm is listed for you to check: it is never counted as missing or as drift, and never accepted away.
 Landing the as-built changeset is the human's call, after you have read the diff against it.
 
+## A change that only edits content
+
+A change that edits no code (a fixture, a sample project, data files) still has a plan. Run
+`codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder, with the code and
+tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
+with a suggested FILE_STORE `database` and a `collection` per kind of file. These are evidence, not drift,
+and nothing is staged: read the code that names the folder, then `model_add` the database and collections
+you agree with and link the tests and scripts that access them, so `changeset_impact` shows what the change
+touches and a later content change starts from the model. When the folder is not worth modelling, the plan
+is the changeset's intent plus an annotation (`annotation_create`) on each test or script it affects, saying
+the change is content-only; landing it records that.
+
 ## Tolerance
 
 Tools report odd input and carry on instead of failing. Read the report each time:
@@ -365,8 +378,12 @@ Tools report odd input and carry on instead of failing. Read the report each tim
   deletion. Once `.dr/` has a marker, the old file is never read.
 - `gap_accept` and `gap_reopen` are refused with no active changeset, and `gap_accept` for a triple
   the catalog doesn't define or marks required, or a connection the element already has.
-- DrBot has no `review_open`: it runs in the viewer, so the human already has the plan in front
+- DrBot has no `review_open` or `viewer_link`: it runs in the viewer, so the human already has the plan in front
   of them. Point them to the changeset in the viewer's Changesets view instead.
+
+## Link, don't describe
+
+When you talk about something the viewer can show (an element and what it is linked to, a layer, the C4 diagram around an element, a spec type, a relationship, an annotation thread), call `viewer_link` and give the human the `url`, with one line on what it shows, instead of describing the picture in prose. It takes a `target`: `model`, `layer`, `element` (with `show: "neighbourhood"` or `"trace"`), `diagram` (with `level`, focused on `element`), `spec_type`, `relationship`, `annotation` or `changeset`, and names elements by the dotted id you already have (`api.operation.create-order`). It works with no changeset active and starts the viewer's process when none runs. Offer a link whenever you point at a part of the model; a notice in the result (an element the model doesn't have yet, an older process) is for you to relay.
 
 ## Keep it short
 

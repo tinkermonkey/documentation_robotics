@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-04
+
+This release moves the C4 rules out of the viewer into a spec mapping the CLI applies (maintained through Context Studio), and makes the agent workflow work across branches and checkouts: models merge with `changeset_merge`, an as-built record travels with its changeset, the code graph is reached through the dr MCP server, and `/dr-map` runs the cascade with the agent as interpreter.
+
+**Specification Support:** v0.18.0
+
 ### Added
 
 - **`changeset_merge` carries another branch's model changes onto this one (#1421):** git can't merge a model's YAML
@@ -17,33 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paired with this branch's by type and source reference as suggestions: a pairing maps ids and carries links only
   once accepted (`acceptPairings`). Accepted gaps travel with added and paired elements, and two branches' gaps on one
   element are merged. `notChecked` lists what the merge did not compare.
-
-### Changed
-
-- **The C4 view reads a person, a CLI and third-party software as a model holds them (#1385, #1386, #1387, #1402):**
-  three C4 mapping changes, each decided in Context Studio and landed through the export. An `identity` rule's source end
-  (the whole) now survives and keeps every part among its `sources`, with one survivor however the links are ordered, so
-  a persona that references roles is named after the persona and no role disappears. A new `assigned-to` identity rule
-  joins a business actor to the roles it fills as one connected Person. An application component of kind `runnable-unit`
-  (a CLI, batch job or worker) is a C4 container, ahead of the plain component rule. System software of kind `middleware`
-  or `developer-tool` is an external system the code uses; runtimes, databases, brokers and caches stay a technology line.
-- **An as-built changeset can be verified from any checkout (#1431):** `codebase_extract` now writes a small summary
-  beside the changeset (`documentation-robotics/changesets/<id>/extraction.json`: the elements it staged, the updates
-  it staged, what it left for the agent to check, `since` and `gitHead`; no cards), committed with it. When a checkout
-  has no extraction record of its own, `changeset_verify` uses the summary and says so in `notes`, instead of counting
-  every as-built element as added by hand.
-- **Extraction's "not an element" and "not a relationship" decisions are shared by every checkout of a repository
-  (#1431):** they live in `<git-common-dir>/dr/extract/decisions.json` instead of each checkout's ignored `.dr/`, so a
-  worktree's decisions outlive it. A checkout's own earlier file is merged into the shared one the first time it is
-  read or written. A folder outside git keeps the file where it was.
-- **Spec mapping round trip through Context Studio (#1400, #1551):** the C4 mapping was imported into Context Studio and a real rule change (a comment on the `serves` rule) went from proposal to `spec/mappings/c4` with no hand edit. `check` now compares content rather than bytes, and `from-bundle --write` keeps the file's key order and formatting, so a landing is a minimal diff.
-- **The Tier 1 quality targets judge ranking, not staging (#1602):** `RANKING_TARGETS` asks that a band's precision,
-  at the lower bound of its Wilson interval, is at least 10 points above that of the cards Tier 1 is unsure of
-  (`rankingMeets` in `bands.ts`), since Tier 1 only suggests and the agent decides. `held-out.ts` prints the ranking
-  table first and keeps the stage and hide verdict as a legacy table; `TIER1_TARGETS` stays only to reproduce the
-  earlier calibration. On the 2026-12-01 run both bands meet it (accept 21.4 points over, not-element 24.5).
-
-### Added
 
 - **A viewer reads a model it holds through a spec mapping (#1401):** `POST /api/projects/{project}/checkouts/{checkout}/mappings/{id}` takes a model (`nodes` and `links`, as `GET .../model` returns them) and answers the mapped graph, as `GET` does for the model the checkout holds. A viewer that has laid a changeset over the model, or a plan beside what was built, reads that model through the mapping without running the engine itself. Nothing is stored. The mapped graph's response is typed in `docs/api-spec.yaml` (it was an untyped object), and the spec lists both mapping routes.
 - **`codebase_tests` clusters the model's test case sketches and links them to what they test (#1312, #1448):** a
@@ -68,55 +47,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and delete stay there, and `annotation.*` messages for a staged annotation carry the changeset's id. The server also
   watches staged annotations, so ones the agent stages through MCP reach the viewer. With no changeset active the routes
   write the base annotations as before.
-
-### Fixed
-
-- **Two tests that failed only on Linux (#1717):** `codebase_verify` sizes its default page by measuring the whole result
-  at each candidate size, not by an estimate that could run over the 40 KB target; the viewer's checkout watcher can be
-  awaited (`watcherReady`) so a write made at startup is not lost in its first scan.
-- **Code drift finds an as-built landing's commit again (#1716):** the reconciled stamp moved into the landing files
-  (#1619), but `project_status` still looked for it only in `manifest.yaml` at HEAD, so a committed as-built landing never
-  reset drift and the baseline fell back to the last model commit. The stamp is now read from the latest landing file
-  that carries one, then from an older manifest.
-- **`changeset_verify` against the code checks test sketches by test file and title (#1684):** a `testing.testcasesketch`'s
-  source symbol is a test's title (`describe > it`), which is not a node in the code graph, so every sketch read `absent`.
-  A sketch is now looked up among the test cases read from its JS/TS test file: `found` when a case has that title, and
-  otherwise listed in `elementsNotChecked` (the file was read and no case has the title, or it isn't a file the analyzer
-  reads for tests) for the agent to check, never as `absent`. A link with a sketch at one end is listed as not checked
-  too, since a test case has no graph node to find a call path from. A symbol with whitespace in it (a title, prose) is no
-  longer split on `.`, so `hooks.json` isn't searched as `json`.
-- **The 0.15.0 to 0.16.0 migration gives every interface an `interfaceType` and says only what it wrote (#1596):** an
-  application interface with a protocol now gets `interfaceType` (`api`, or `message-channel` for brokers; an HTTP
-  interface gets `api` as a default the result flags, since one that serves pages is `user-interface`). Where the name or
-  description of an HTTP, HTTPS or REST interface plainly says MCP, GraphQL or gRPC, the protocol is that one and the
-  result lists the interface to look at. The summary counts what was written, and the `project_upgrade` preview lists the
-  attribute values each interface would get.
-- **`codebase_query` holds an answer under 8 MB (#1676):** a page whose rows would serialize past 8 MB, under the 10 MB
-  the transport carries, comes back shorter, with the true total, the next offset and a sentence saying why. A view the
-  analyzer itself refuses as too large says it can't be paged and names `clusters` and `cypher` as ways to ask for less.
-- **`/dr-plan` and the planning skills say `changeset_commit_preview` needs `changeset` (#1576).** It has no fallback to the active changeset.
-- **DrBot can ask the code graph (#1677):** `codebase_query` is on its read-only allowlist and in the `dr-architect` agent's tools.
-
-### Changed
-
-- **`/dr-map` runs the cascade, with the agent as interpreter (#1600):** the command no longer collects analyzer
-  pre-briefs and launches a separate extraction agent. It drives `codebase_index` and `codebase_extract` and has the
-  calling agent decide every card (suggestions from the rules, the node mapping and Tier 1 accepted in bulk as its own
-  decision), name the elements, infer the business, motivation and product layers from the code and the documentation
-  evidence, accept or reject the suggested links and deletes, and list what the tools could not confirm for checking.
-  There is no escalation band and no "Tier 2" any more in the command, the guides or the mapping notes; the quick start,
-  walkthrough and analyzer guides say the same.
-
-### Fixed
-
-- **Extraction stops staging what the model already has (#1559, #1561, #1562):** a route whose handler the model already
-  names as an `api.operation` (with the same method and path) matches that operation instead of staging a second one. A
-  candidate delete for a route the code no longer has names the route that is it with segments added (`replacedByRoute`,
-  or `replacementCandidates` when several are as close), so its relationships can be moved before the delete. Adopting
-  source references now offers the references of elements the agent staged (a type no extraction rule makes), copying
-  them with provenance `manual` once their planned ids are confirmed in `ids`.
-
-### Added
 
 - **`codebase_query` asks the code graph through the dr MCP server (#1343):** agents reach the code graph only through DR,
   never through the analyzer's own server, so the analyzer behind it stays replaceable. `cypher` runs a read-only graph
@@ -176,6 +106,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Spec maintainers' tooling moved out of the CLI (#1610, #1605):** landing Context Studio proposals into the spec now lives in `spec/tools`, not `cli/scripts`, and takes several decided proposal documents as one unit. The `dr` CLI is for end users only; nothing a model owner runs changed.
+- **The C4 view reads a person, a CLI and third-party software as a model holds them (#1385, #1386, #1387, #1402):**
+  three C4 mapping changes, each decided in Context Studio and landed through the export. An `identity` rule's source end
+  (the whole) now survives and keeps every part among its `sources`, with one survivor however the links are ordered, so
+  a persona that references roles is named after the persona and no role disappears. A new `assigned-to` identity rule
+  joins a business actor to the roles it fills as one connected Person. An application component of kind `runnable-unit`
+  (a CLI, batch job or worker) is a C4 container, ahead of the plain component rule. System software of kind `middleware`
+  or `developer-tool` is an external system the code uses; runtimes, databases, brokers and caches stay a technology line.
+- **An as-built changeset can be verified from any checkout (#1431):** `codebase_extract` now writes a small summary
+  beside the changeset (`documentation-robotics/changesets/<id>/extraction.json`: the elements it staged, the updates
+  it staged, what it left for the agent to check, `since` and `gitHead`; no cards), committed with it. When a checkout
+  has no extraction record of its own, `changeset_verify` uses the summary and says so in `notes`, instead of counting
+  every as-built element as added by hand.
+- **Extraction's "not an element" and "not a relationship" decisions are shared by every checkout of a repository
+  (#1431):** they live in `<git-common-dir>/dr/extract/decisions.json` instead of each checkout's ignored `.dr/`, so a
+  worktree's decisions outlive it. A checkout's own earlier file is merged into the shared one the first time it is
+  read or written. A folder outside git keeps the file where it was.
+- **Spec mapping round trip through Context Studio (#1400, #1551):** the C4 mapping was imported into Context Studio and a real rule change (a comment on the `serves` rule) went from proposal to `spec/mappings/c4` with no hand edit. `check` now compares content rather than bytes, and `from-bundle --write` keeps the file's key order and formatting, so a landing is a minimal diff.
+- **The Tier 1 quality targets judge ranking, not staging (#1602):** `RANKING_TARGETS` asks that a band's precision,
+  at the lower bound of its Wilson interval, is at least 10 points above that of the cards Tier 1 is unsure of
+  (`rankingMeets` in `bands.ts`), since Tier 1 only suggests and the agent decides. `held-out.ts` prints the ranking
+  table first and keeps the stage and hide verdict as a legacy table; `TIER1_TARGETS` stays only to reproduce the
+  earlier calibration. On the 2026-12-01 run both bands meet it (accept 21.4 points over, not-element 24.5).
+
+- **`/dr-map` runs the cascade, with the agent as interpreter (#1600):** the command no longer collects analyzer
+  pre-briefs and launches a separate extraction agent. It drives `codebase_index` and `codebase_extract` and has the
+  calling agent decide every card (suggestions from the rules, the node mapping and Tier 1 accepted in bulk as its own
+  decision), name the elements, infer the business, motivation and product layers from the code and the documentation
+  evidence, accept or reject the suggested links and deletes, and list what the tools could not confirm for checking.
+  There is no escalation band and no "Tier 2" any more in the command, the guides or the mapping notes; the quick start,
+  walkthrough and analyzer guides say the same.
+
 - **Compact answers hold to their stated size (#1587):** `changeset_unstage`'s list form lists 25 lines in all, not 25 per
   item (the rest are counted, with the call that lists them); `codebase_verify`'s `layers` entry for the API layer no longer
   repeats the top-level buckets that are its lists; `model_trace` pages 100 ids per list, not 200 (a service's trace was
@@ -208,6 +170,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is dropped (a model is as modified as its latest landing). `dr upgrade` and `project_upgrade` move an existing
   model's history over without losing any entry; a save does the same. Two branches that each land a changeset now
   merge with no conflict in `manifest.yaml`.
+
+### Fixed
+
+- **Two tests that failed only on Linux (#1717):** `codebase_verify` sizes its default page by measuring the whole result
+  at each candidate size, not by an estimate that could run over the 40 KB target; the viewer's checkout watcher can be
+  awaited (`watcherReady`) so a write made at startup is not lost in its first scan.
+
+- **Code drift finds an as-built landing's commit again (#1716):** the reconciled stamp moved into the landing files
+  (#1619), but `project_status` still looked for it only in `manifest.yaml` at HEAD, so a committed as-built landing never
+  reset drift and the baseline fell back to the last model commit. The stamp is now read from the latest landing file
+  that carries one, then from an older manifest.
+
+- **Verify and reconcile agree on API descriptions and manifests (#1556, #1557):** `codebase_verify`'s api check compares routes with operations and lists path items, info and document elements under `not_checked` for the agent to check, never as drift. A reconcile `codebase_extract` proposes, with evidence, an operation an API description no longer declares and a dependency a changed manifest no longer lists as candidate deletes, and a `since` run reports `outsideRange` (modelled elements in files the range didn't change) so a quiet reconcile isn't read as in step.
+- **`changeset_verify` against the code checks test sketches by test file and title (#1684):** a `testing.testcasesketch`'s
+  source symbol is a test's title (`describe > it`), which is not a node in the code graph, so every sketch read `absent`.
+  A sketch is now looked up among the test cases read from its JS/TS test file: `found` when a case has that title, and
+  otherwise listed in `elementsNotChecked` (the file was read and no case has the title, or it isn't a file the analyzer
+  reads for tests) for the agent to check, never as `absent`. A link with a sketch at one end is listed as not checked
+  too, since a test case has no graph node to find a call path from. A symbol with whitespace in it (a title, prose) is no
+  longer split on `.`, so `hooks.json` isn't searched as `json`.
+- **The 0.15.0 to 0.16.0 migration gives every interface an `interfaceType` and says only what it wrote (#1596):** an
+  application interface with a protocol now gets `interfaceType` (`api`, or `message-channel` for brokers; an HTTP
+  interface gets `api` as a default the result flags, since one that serves pages is `user-interface`). Where the name or
+  description of an HTTP, HTTPS or REST interface plainly says MCP, GraphQL or gRPC, the protocol is that one and the
+  result lists the interface to look at. The summary counts what was written, and the `project_upgrade` preview lists the
+  attribute values each interface would get.
+- **`codebase_query` holds an answer under 8 MB (#1676):** a page whose rows would serialize past 8 MB, under the 10 MB
+  the transport carries, comes back shorter, with the true total, the next offset and a sentence saying why. A view the
+  analyzer itself refuses as too large says it can't be paged and names `clusters` and `cypher` as ways to ask for less.
+- **`/dr-plan` and the planning skills say `changeset_commit_preview` needs `changeset` (#1576).** It has no fallback to the active changeset.
+- **DrBot can ask the code graph (#1677):** `codebase_query` is on its read-only allowlist and in the `dr-architect` agent's tools.
+
+- **Extraction stops staging what the model already has (#1559, #1561, #1562):** a route whose handler the model already
+  names as an `api.operation` (with the same method and path) matches that operation instead of staging a second one. A
+  candidate delete for a route the code no longer has names the route that is it with segments added (`replacedByRoute`,
+  or `replacementCandidates` when several are as close), so its relationships can be moved before the delete. Adopting
+  source references now offers the references of elements the agent staged (a type no extraction rule makes), copying
+  them with provenance `manual` once their planned ids are confirmed in `ids`.
 
 ## [0.11.0] - 2026-12-02
 
