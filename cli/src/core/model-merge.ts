@@ -153,6 +153,7 @@ export async function loadModelSide(projectRoot: string): Promise<ModelSide> {
  * temporary directory. Throws when the ref has no model.
  */
 export async function modelSideAtRef(projectRoot: string, ref: string): Promise<ModelSide> {
+  assertRef(ref);
   const top = (await run("git", ["rev-parse", "--show-toplevel"], { cwd: projectRoot })).stdout.trim();
   const rel = path.relative(top, projectRoot);
   const folder = path.posix.join(rel.split(path.sep).join("/"), "documentation-robotics") || "documentation-robotics";
@@ -174,8 +175,14 @@ export async function modelSideAtRef(projectRoot: string, ref: string): Promise<
   }
 }
 
+/** A ref that git would read as an option is refused: refs come from a caller. */
+function assertRef(ref: string): void {
+  if (ref.startsWith("-")) throw new Error(`'${ref}' is not a branch, tag or commit`);
+}
+
 /** The merge base of HEAD and a ref. */
 export async function mergeBaseOf(projectRoot: string, ref: string): Promise<string> {
+  assertRef(ref);
   return (await run("git", ["merge-base", "HEAD", ref], { cwd: projectRoot })).stdout.trim();
 }
 
