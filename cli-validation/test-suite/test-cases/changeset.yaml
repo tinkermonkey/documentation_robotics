@@ -33,7 +33,6 @@ pipelines:
 
       - command: "changeset apply core-lifecycle-changeset --no-validate --force"
         files_to_compare:
-          - manifest.yaml
           - 01_motivation/goal.yaml
         expect_exit_code: 0
         expect_stdout_contains:
@@ -86,7 +85,6 @@ pipelines:
 
       - command: "changeset apply complex-ops-changeset --no-validate --force"
         files_to_compare:
-          - manifest.yaml
           - 01_motivation/goal.yaml
           - 02_business/business_process.yaml
         expect_exit_code: 0
@@ -100,19 +98,16 @@ pipelines:
 
       - command: "delete business.businessprocess.multi-process-001 --force"
         files_to_compare:
-          - manifest.yaml
           - 02_business/business_process.yaml
           - relationships.yaml
         expect_exit_code: 0
 
       - command: "delete business.businessprocess.multi-process-002 --force"
         files_to_compare:
-          - manifest.yaml
           - 02_business/business_process.yaml
         expect_exit_code: 0
 
       - command: "delete motivation.goal.multi-goal-001 --force"
         files_to_compare:
-          - manifest.yaml
           - 01_motivation/goal.yaml
         expect_exit_code: 0

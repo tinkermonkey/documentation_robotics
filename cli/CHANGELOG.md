@@ -71,6 +71,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Code drift finds an as-built landing's commit again (#1716):** the reconciled stamp moved into the landing files
+  (#1619), but `project_status` still looked for it only in `manifest.yaml` at HEAD, so a committed as-built landing never
+  reset drift and the baseline fell back to the last model commit. The stamp is now read from the latest landing file
+  that carries one, then from an older manifest.
 - **`changeset_verify` against the code checks test sketches by test file and title (#1684):** a `testing.testcasesketch`'s
   source symbol is a test's title (`describe > it`), which is not a node in the code graph, so every sketch read `absent`.
   A sketch is now looked up among the test cases read from its JS/TS test file: `found` when a case has that title, and
