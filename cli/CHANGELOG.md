@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`changeset_merge` carries another branch's model changes onto this one (#1421):** git can't merge a model's YAML
+  (every file both branches touched conflicts), so the tool works on elements. Given a ref, it reads the model there,
+  at the merge base and in this checkout, and finds what the other branch added, changed and removed. What needs no
+  guess is staged as an ordinary changeset (`stage: true`); an element both branches changed, a removal against an
+  edit, and a link to an element missing here are listed for a decision. Elements only the other branch has are
+  paired with this branch's by type and source reference as suggestions: a pairing maps ids and carries links only
+  once accepted (`acceptPairings`). Accepted gaps travel with added and paired elements, and two branches' gaps on one
+  element are merged. `notChecked` lists what the merge did not compare.
+
 ### Changed
 
 - **The C4 view reads a person, a CLI and third-party software as a model holds them (#1385, #1386, #1387, #1402):**

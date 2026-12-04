@@ -1,0 +1,154 @@
+- type: add
+  elementId: application.applicationfunction.compute-model-merge
+  layerName: application
+  after:
+    id: fccc42b2-3afa-4d35-848d-0540137a8258
+    path: application.applicationfunction.compute-model-merge
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: computeModelMerge
+    description: "Computes what carrying one branch's model changes since the merge base onto another branch's model takes: staged changes for what needs no guess, overlaps and pairings (same type and source reference under another id) for the agent to decide, accepted gaps carried with elements."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/model-merge.ts
+          symbol: computeModelMerge
+    metadata:
+      created_at: 2026-12-04T14:50:08.129Z
+      updated_at: 2026-12-04T14:50:08.129Z
+      version: 1
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.load-model-side
+  layerName: application
+  after:
+    id: a3ed0d6b-a93c-40f0-b8e2-dfd4c85e5cc1
+    path: application.applicationfunction.load-model-side
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: loadModelSide
+    description: Reads every element and relationship of the model at a project root as a merge side, with link ends resolved to dotted ids.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/model-merge.ts
+          symbol: loadModelSide
+    metadata:
+      created_at: 2026-12-04T14:50:08.129Z
+      updated_at: 2026-12-04T14:50:08.129Z
+      version: 1
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.model-side-at-ref
+  layerName: application
+  after:
+    id: b02367f5-7d19-4af3-8c52-e17e0a793004
+    path: application.applicationfunction.model-side-at-ref
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: modelSideAtRef
+    description: Reads the model as a git ref holds it, from a temporary copy of its documentation-robotics folder.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/model-merge.ts
+          symbol: modelSideAtRef
+    metadata:
+      created_at: 2026-12-04T14:50:08.129Z
+      updated_at: 2026-12-04T14:50:08.129Z
+      version: 1
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationfunction.merge-base-of
+  layerName: application
+  after:
+    id: b96050c4-2bfa-4b0c-8e21-d73d45c6acef
+    path: application.applicationfunction.merge-base-of
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: mergeBaseOf
+    description: The merge base of HEAD and a ref.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/model-merge.ts
+          symbol: mergeBaseOf
+    metadata:
+      created_at: 2026-12-04T14:50:08.129Z
+      updated_at: 2026-12-04T14:50:08.129Z
+      version: 1
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 3
+- type: add
+  elementId: application.applicationfunction.changeset-merge-handler
+  layerName: application
+  after:
+    id: e528e092-9197-4db4-b6da-26704100c3a4
+    path: application.applicationfunction.changeset-merge-handler
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: changesetMergeHandler
+    description: "The changeset_merge tool: reports what another branch's model changes take, and with stage stages what needs no decision as an ordinary changeset."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-merge.ts
+          symbol: changesetMergeHandler
+    metadata:
+      created_at: 2026-12-04T14:50:08.129Z
+      updated_at: 2026-12-04T14:50:08.129Z
+      version: 1
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: application.applicationfunction.changeset-merge-handler::depends-on::application.applicationfunction.compute-model-merge
+  layerName: application
+  after:
+    source: application.applicationfunction.changeset-merge-handler
+    target: application.applicationfunction.compute-model-merge
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: application.applicationfunction.changeset-merge-handler::depends-on::application.applicationfunction.load-model-side
+  layerName: application
+  after:
+    source: application.applicationfunction.changeset-merge-handler
+    target: application.applicationfunction.load-model-side
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: application.applicationfunction.changeset-merge-handler::depends-on::application.applicationfunction.model-side-at-ref
+  layerName: application
+  after:
+    source: application.applicationfunction.changeset-merge-handler
+    target: application.applicationfunction.model-side-at-ref
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: application.applicationfunction.changeset-merge-handler::depends-on::application.applicationfunction.merge-base-of
+  layerName: application
+  after:
+    source: application.applicationfunction.changeset-merge-handler
+    target: application.applicationfunction.merge-base-of
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T14:50:08.150Z
+  sequenceNumber: 8

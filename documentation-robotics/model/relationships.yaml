@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-03T20:16:41.306Z
+# Last updated: 2026-12-04T14:50:21.357Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -84873,4 +84873,24 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changeset-merge-handler
+  target: application.applicationfunction.compute-model-merge
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-merge-handler
+  target: application.applicationfunction.load-model-side
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-merge-handler
+  target: application.applicationfunction.model-side-at-ref
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-merge-handler
+  target: application.applicationfunction.merge-base-of
+  predicate: depends-on
+  layer: application
   category: structural

@@ -85,6 +85,7 @@ const MODEL_TOOL_NAMES = [
   "spec_type",
   "changeset_impact",
   "changeset_overlaps",
+  "changeset_merge",
   "changeset_brief",
   "chat_status",
   "chat_launch",

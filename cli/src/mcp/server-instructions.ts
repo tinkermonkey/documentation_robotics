@@ -10,13 +10,13 @@ Start with project_status (task: plan, review or reconcile): it ends with nextSt
 
 Confirm with the user before you create: the model's name (project_init); whether to bootstrap the model from the code now or grow it with each change. A changeset is a communication tool, not a gate: create one without asking for any change planned or discussed, and keep it accurate.
 
-Behind on spec: project_upgrade previews; apply: true only when the user approves. Read: model_search, model_show, model_trace, model_list; spec_type. Link, don't describe: viewer_link gives the user a link to any element, layer, diagram or spec type.
+Behind on spec: project_upgrade previews; apply: true once approved. Read: model_search, model_show, model_trace, model_list; spec_type. Link, don't describe: viewer_link links any element, layer, diagram or spec type.
 
 Plan a change (the /dr-plan workflow):
 1. changeset_create opens and activates a changeset. While one is active, writes stage into it and reads show the model as the plan leaves it. Wire several at once: model_add with elements: [...] (and relationships), relationship_add with relationships: [...].
 2. Check types with spec_type; link every new element to what it serves or realizes.
-3. Pressure-test with changeset_brief (list unwired links with sections: ["unwired"], unwiredLayers: [...]) and changeset_impact. changeset_overlaps compares plans. Revise with changeset_update and changeset_unstage (changes: [...] for several). changeset_deactivate sets a plan aside; changeset_activate resumes. A link that doesn't apply: gap_accept with the reason.
-4. Review: give the user review_open's url; read their comments with annotation_list, answer with annotation_reply.
+3. Pressure-test with changeset_brief (list unwired links with sections: ["unwired"], unwiredLayers: [...]) and changeset_impact. changeset_overlaps compares plans. changeset_merge brings in another branch's model. Revise with changeset_update and changeset_unstage (changes: [...] for several). changeset_deactivate sets a plan aside; changeset_activate resumes. A link that doesn't apply: gap_accept with the reason.
+4. Review: give the user review_open's url; read with annotation_list, answer with annotation_reply.
 5. Build from changeset_brief with sections: ["changes"] (large plan: layers: ["<layer>"], one at a time). Don't extract or verify during the build.
 6. Verify as its own step, once the build's code is committed to git. It means the as-built record accounts for every change in the diff, checked by reading the code. codebase_extract with since gives the head start (interpret as below). The as-built is never written by hand or copied from the plan. changeset_verify compares the plan with it; changeset_adopt_source_references copies its sourceReferences. Its unverifiable items and notes need no plan edit; check them in the code. Report what you checked, corrected and couldn't settle. The as-built changeset is left active: changeset_activate the plan (previousActive) before editing it. The plan lands; the as-built changeset is a record, never landed: landing the plan marks a kept one recorded.
 
