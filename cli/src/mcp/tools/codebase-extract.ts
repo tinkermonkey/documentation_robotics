@@ -35,7 +35,7 @@
  * the one active before is returned as previousActive. A run that stages nothing creates and
  * activates no changeset: its cards wait in pending.json for the changeset the agent creates.
  *
- * "Not an element" decisions are kept per project (.dr/analyzers/extract/decisions.json), by file
+ * "Not an element" decisions are kept per repository (core/extraction-decisions.ts, shared by its checkouts), by file
  * and symbol: a card or staged symbol the agent rejects (`reject`, which unstages what is still
  * staged for it), and an element this tool staged that the agent then unstaged. An unstaged one
  * lasts while its changeset is staged and after it lands without the element; discarding the
@@ -62,6 +62,8 @@
  * predicate, files, confidence or id), and what it accepts carries origin agent with `suggestedBy`.
  */
 
+import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
+import { writeExtractionSummary } from "../../core/extraction-summary.js";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -774,6 +776,15 @@ const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, PRE
 
 function extractDir(projectRoot: string): string {
   return path.join(projectRoot, ".dr", "analyzers", "extract");
+}
+
+/**
+ * Writes a changeset's extraction record (`.dr/`, ignored by git) and, beside the changeset itself,
+ * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431).
+ */
+async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards): Promise<void> {
+  await writeFile(cardsPath(projectRoot, changesetId), JSON.stringify(record), "utf-8");
+  await writeExtractionSummary(projectRoot, record);
 }
 
 function cardsPath(projectRoot: string, changesetId: string): string {
@@ -1993,7 +2004,7 @@ async function keepPendingAsRecord(projectRoot: string, manager: StagingAreaMana
     cards: [],
     staged: [],
   };
-  await writeFile(cardsPath(projectRoot, named.id), JSON.stringify(record), "utf-8");
+  await writeCardsRecord(projectRoot, named.id, record);
   await declareExtractionPurpose(manager, named, record);
 }
 
@@ -2047,7 +2058,13 @@ async function runsAt(projectRoot: string, manager: StagingAreaManager, head: st
 type Decisions = DecisionsFile & { notRelationships: Record<string, NotRelationshipDecision> };
 
 async function readDecisions(projectRoot: string): Promise<Decisions> {
-  const stored = await readJson<DecisionsFile>(path.join(extractDir(projectRoot), DECISIONS_FILE));
+  const { text } = await readDecisionsText(projectRoot);
+  let stored: DecisionsFile | null = null;
+  try {
+    stored = text === null ? null : (JSON.parse(text) as DecisionsFile);
+  } catch {
+    stored = null;
+  }
   return {
     version: 1,
     notElements: stored?.notElements && typeof stored.notElements === "object" ? stored.notElements : {},
@@ -2056,10 +2073,9 @@ async function readDecisions(projectRoot: string): Promise<Decisions> {
 }
 
 async function writeDecisions(projectRoot: string, decisions: DecisionsFile): Promise<void> {
-  await mkdir(extractDir(projectRoot), { recursive: true });
   const { notRelationships, ...rest } = decisions;
   const out: DecisionsFile = { ...rest, ...(notRelationships && Object.keys(notRelationships).length ? { notRelationships } : {}) };
-  await writeFile(path.join(extractDir(projectRoot), DECISIONS_FILE), JSON.stringify(out, null, 2), "utf-8");
+  await writeDecisionsText(projectRoot, JSON.stringify(out, null, 2));
 }
 
 /**
@@ -2813,7 +2829,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         ]);
       }
 
-      // The recorded decisions are the checkout's, not a run's: listed with or without a run, whatever
+      // The recorded decisions are the repository's, not a run's: listed with or without a run, whatever
       // the index or the commit (#1332). Only decisions.json is read.
       if (args.list === "notElements" && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
         const decisions = await readDecisions(projectRoot);
@@ -2823,7 +2839,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           {
             list: "notElements",
             note:
-              "This checkout's recorded not-an-element decisions (.dr/analyzers/extract/decisions.json; git ignores it). " +
+              "The repository's recorded not-an-element decisions (shared by its checkouts, in git's common directory; git does not track it). " +
               "decide with keep: true turns them into rules other checkouts apply, and retires the records its rule covers.",
             ...pageOf(items, limit, args.offset ?? 0, (next) => `Call codebase_extract with list: "notElements", limit: ${limit} and offset: ${next} for the next ones.`),
           },
@@ -3471,7 +3487,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(updated.length ? { updated } : { updated: undefined }),
             ...(stagedRelationships.length ? { stagedRelationships } : { stagedRelationships: undefined }),
           };
-          await writeFile(cardsPath(projectRoot, changeset.id!), JSON.stringify(stored), "utf-8");
+          await writeCardsRecord(projectRoot, changeset.id!, stored);
           if (wasPending) await rm(path.join(extractDir(projectRoot), PENDING_FILE), { force: true });
         }
         if (unstaged.length || unstagedRels.length) await reloadModel(args.rootPath);
@@ -3530,7 +3546,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     ...(recordedLocally
                       ? {
                           local:
-                            "Recorded in .dr/analyzers/extract/decisions.json, which git ignores: only this checkout leaves them out. keep: true on an item writes it " +
+                            "Recorded in the decisions file the repository's checkouts share (every checkout leaves them out; git does not track it). keep: true on an item writes it " +
                             `as a rule to documentation-robotics/${PROJECT_RULES_FILE} instead (commit that file), and decide with keep: true retires the recorded decisions its rule covers.`,
                         }
                       : {}),
@@ -5132,7 +5148,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? { ...storedBefore?.lists, ...runLists } : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
-          await writeFile(cardsPath(projectRoot, changeset.id!), JSON.stringify(record), "utf-8");
+          await writeCardsRecord(projectRoot, changeset.id!, record);
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(manager, changeset, record);
           // Waiting cards this changeset now holds.
@@ -5186,7 +5202,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const record = await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!));
           if (record?.stagedRelationships) {
             record.stagedRelationships = record.stagedRelationships.filter((k) => !gone.has(k));
-            await writeFile(cardsPath(projectRoot, changeset.id!), JSON.stringify(record), "utf-8");
+            await writeCardsRecord(projectRoot, changeset.id!, record);
           }
           await reloadModel(args.rootPath);
         }

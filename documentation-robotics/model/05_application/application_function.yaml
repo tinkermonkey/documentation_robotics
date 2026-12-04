@@ -30429,6 +30429,141 @@ application.applicationfunction.scan-written-directories:
     created_at: 2026-12-03T17:39:34.429Z
     updated_at: 2026-12-03T17:39:34.429Z
     version: 1
+application.applicationfunction.summarize:
+  id: 03c64cca-774c-4658-b7d3-b98275ef66ee
+  path: application.applicationfunction.summarize
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: summarize
+  description: "The summary of a stored extraction record: its staged elements without full attributes, the updates, and what extraction left to check; no cards."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: summarize
+  metadata:
+    created_at: 2026-12-03T19:31:37.684Z
+    updated_at: 2026-12-03T19:31:37.684Z
+    version: 1
+application.applicationfunction.write-extraction-summary:
+  id: d25f1682-1cb1-4e4b-82ac-ee8a9b7ae055
+  path: application.applicationfunction.write-extraction-summary
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeExtractionSummary
+  description: Write the summary into the changeset's own folder (extraction.json), so it is committed with the changeset; nothing for a changeset with no folder.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: writeExtractionSummary
+  metadata:
+    created_at: 2026-12-03T19:31:37.684Z
+    updated_at: 2026-12-03T19:31:37.684Z
+    version: 1
+application.applicationfunction.read-extraction-summary:
+  id: 598c6a9d-f63f-49c8-a168-67ea285f7ab0
+  path: application.applicationfunction.read-extraction-summary
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readExtractionSummary
+  description: The extraction summary committed with a changeset; null when it has none or cannot be read.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: readExtractionSummary
+  metadata:
+    created_at: 2026-12-03T19:31:37.684Z
+    updated_at: 2026-12-03T19:31:37.684Z
+    version: 1
+application.applicationfunction.from-committed-summary:
+  id: 493bbb94-4584-4963-bb08-cf1a933dd3c5
+  path: application.applicationfunction.from-committed-summary
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fromCommittedSummary
+  description: The extraction record a changeset's committed summary gives when this checkout has none of its own; has no cards, and verify says so in its notes.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: fromCommittedSummary
+  metadata:
+    created_at: 2026-12-03T19:31:37.685Z
+    updated_at: 2026-12-03T19:31:37.685Z
+    version: 1
+application.applicationfunction.decisions-file-path:
+  id: 5bd2ffc7-6dbd-4ee3-ad16-216517a851fd
+  path: application.applicationfunction.decisions-file-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decisionsFilePath
+  description: "The extraction decisions file for a project root: the repository's shared one in git's common directory, else the checkout's own under .dr/."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-decisions.ts
+        symbol: decisionsFilePath
+  metadata:
+    created_at: 2026-12-03T19:31:37.685Z
+    updated_at: 2026-12-03T19:31:37.685Z
+    version: 1
+application.applicationfunction.read-decisions-text:
+  id: 8424fcb3-fd3d-475d-944c-87dfeeb8cd3c
+  path: application.applicationfunction.read-decisions-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readDecisionsText
+  description: The decisions file's text (null when nothing was decided yet), after folding the checkout's own earlier file into the shared one.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-decisions.ts
+        symbol: readDecisionsText
+  metadata:
+    created_at: 2026-12-03T19:31:37.685Z
+    updated_at: 2026-12-03T19:31:37.685Z
+    version: 1
+application.applicationfunction.write-decisions-text:
+  id: 9634b1ee-3d37-4c56-b19e-83147dfafe2e
+  path: application.applicationfunction.write-decisions-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeDecisionsText
+  description: Write the decisions file's text, to the repository's shared file.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-decisions.ts
+        symbol: writeDecisionsText
+  metadata:
+    created_at: 2026-12-03T19:31:37.685Z
+    updated_at: 2026-12-03T19:31:37.685Z
+    version: 1
+application.applicationfunction.write-cards-record:
+  id: 281009c5-adc7-4530-85a9-6769db82226c
+  path: application.applicationfunction.write-cards-record
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeCardsRecord
+  description: Write a changeset's extraction record under .dr/ and the summary of it beside the changeset.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: writeCardsRecord
+  metadata:
+    created_at: 2026-12-03T19:31:37.685Z
+    updated_at: 2026-12-03T19:31:37.685Z
 application.applicationfunction.scoped-replacements:
   id: be7fe071-2383-4d05-a4fd-34f9fec4a24a
   path: application.applicationfunction.scoped-replacements

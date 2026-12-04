@@ -81671,6 +81671,31 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: application.applicationfunction.write-cards-record
+  target: application.applicationfunction.write-extraction-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-extraction-summary
+  target: application.applicationfunction.summarize
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.from-committed-summary
+  target: application.applicationfunction.read-extraction-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-decisions-text
+  target: application.applicationfunction.decisions-file-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-decisions-text
+  target: application.applicationfunction.decisions-file-path
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.migrate-interface-protocols
   target: application.applicationfunction.migrate-interface
   predicate: depends-on
