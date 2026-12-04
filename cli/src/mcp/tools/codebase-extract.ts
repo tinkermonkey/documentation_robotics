@@ -94,6 +94,7 @@ import {
   type ImpactHint,
   needsAttributesCard,
   planElements,
+  linkTouchesRange,
   planRelationships,
   sortUndecided,
   sourceSymbolOf,
@@ -4228,7 +4229,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const elements = new Map<string, { layer: string; type: string }>();
         for (const e of before.elements.values()) if (e.status !== "deleted") elements.set(e.id, { layer: e.layer, type: e.type });
         for (const a of adds) elements.set(a.id, { layer: a.layer, type: a.type });
-        const planned = planRelationships(extraction, before, plan.elementOf, elements, hasTriple, layers, { includePresent: true });
+        const plannedAll = planRelationships(extraction, before, plan.elementOf, elements, hasTriple, layers, { includePresent: true });
+        // A since run suggests the links the range's own code makes: a link between untouched symbols that
+        // only share a changed file is left out and counted (#1640, #1674).
+        const rangeSeeds = changes && !changes.hunksError ? { seeds: changes.seeds, changed: changes.changed } : null;
+        const planned =
+          rangeSeeds?.seeds
+            ? { ...plannedAll, relationships: plannedAll.relationships.filter((r) => linkTouchesRange(r, rangeSeeds)) }
+            : plannedAll;
+        const linksOutsideRange = plannedAll.relationships.length - planned.relationships.length;
         const { alreadyPresent, weakCalls } = planned;
         // Relationships decided not to be in the code are not staged again: by a recorded decision, or by a rule.
         const notDecided = planned.relationships.filter((r) => !decisions.notRelationships[relationshipKey(r)]);
@@ -4415,6 +4424,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // as-built changeset's own add, is not in the base model, or that elements which stay still
         // reference is not staged, and says why.
         const stagedDeletes: StagedDelete[] = [];
+        // An element the plan updates whose symbol is gone was probably renamed or moved: say so on the candidate (#1712).
+        if (since && planForCards && plan.candidateDeletes.length) {
+          const verified = await manager.load(planForCards);
+          const verifiedPlan = verified ? await planFromModel(model, verified) : null;
+          const updating = new Set((verifiedPlan?.elements ?? []).filter((e) => e.op === "update").map((e) => e.id));
+          for (const d of plan.candidateDeletes) {
+            if (!updating.has(d.id)) continue;
+            d.plannedUpdate = true;
+            d.detail += " The plan updates this element, so the symbol was probably renamed or moved: find the card that is it and update the element, or name its id in acceptDeletes to delete it anyway.";
+          }
+        }
         const deleteAcceptance = acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes);
         if (deleteAcceptance.accepted.length) {
           const tracker = dependencyTracker(model);
@@ -5437,6 +5457,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                           },
                         }
                       : {}),
+                    ...(linksOutsideRange > 0 ? { linksOutsideRange: { count: linksOutsideRange, note: "Links whose calls, usages and imports the range did not touch (both ends untouched symbols that share a changed file): left out of a since run, not rejected. A run without since lists them." } } : {}),
                     ...(suggestedLinks.length
                       ? {
                           links: {

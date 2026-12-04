@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`codebase_extract` `forAdded` with `acceptLinks` reads the files of elements the run just staged (#1664):** their links are suggested in the same call.
 - **`codebase_extract` `view` and `page` still answer after a later commit that touches none of the cards' files (#1697):** the refusal names the changed files when it does.
 - **`changeset_verify` counts a card staged by a `decide` item as extraction's, whatever type it chose (#1639):** overriding the suggested type no longer makes the element `builtByAgent`.
+- **`codebase_extract` with `since` suggests the links the range's own code makes (#1640, #1674):** a link between untouched symbols that share a changed file (every import of a wiring file, a caller of an unchanged model class) is left out and counted in `suggested.linksOutsideRange`. It applies when the analyzer names the changed symbols.
+- **`codebase_extract` no longer suggests a call that crosses languages (#1642):** a TypeScript call the index resolved to a same-named Python function is not evidence.
+- **A suggested delete of an element the plan updates says the symbol was probably renamed (#1712):** `acceptDeletes` with `all` or `files` leaves it out; name its id to delete it anyway.
 
 ## [0.12.0] - 2026-12-04
 

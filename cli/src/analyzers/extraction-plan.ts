@@ -194,6 +194,12 @@ export interface CandidateDelete {
   /** The element this run stages for the same symbol at the file's new path, after a rename; or, for a route the code no longer has, the element of the route that looks like its replacement (`replacedByRoute`). */
   replacedBy?: string;
   /**
+   * The plan this run verifies updates this element: its symbol was probably renamed or moved, not
+   * removed (#1712). Listed for the agent to read; `acceptDeletes` with `all` leaves it out, and only
+   * its id names it.
+   */
+  plannedUpdate?: true;
+  /**
    * A route the code no longer has, with a route in the code that is it with segments added (scope
    * parameters: `/proposals` became `/projects/{}/proposals`): that route. Evidence for the agent, who
    * decides whether it is the same operation and moves the element's relationships before deleting it
@@ -1950,6 +1956,42 @@ export function testedStem(file: string): string | null {
   return m ? m[1] : null;
 }
 
+/**
+ * Whether a suggested link rests on code the range changed (#1640, #1674): one of its call or usage
+ * sites has a changed symbol (a detect_changes seed) at either end, or, for a file-level edge such
+ * as an import, both files are changed; a link inferred from a test file's name needs that file
+ * changed. A link between untouched symbols that only share a changed file is not the range's.
+ * Without the analyzer's seeds nothing says which symbols changed, so every link counts.
+ */
+export function linkTouchesRange(r: Pick<PlannedRelationship, "evidence">, changes: Pick<CodeChanges, "seeds" | "changed">): boolean {
+  const seeds = changes.seeds;
+  if (!seeds) return true;
+  const ev = r.evidence;
+  if (!ev) return true;
+  if (!ev.sites.length) return !ev.sourceFiles?.length || ev.sourceFiles.some((f) => changes.changed.has(f));
+  const fileLevel = ev.kind === "edge:IMPORTS";
+  return ev.sites.some(
+    (site) =>
+      seeds.has(site.from) ||
+      seeds.has(site.to) ||
+      (fileLevel && !!site.fromFile && !!site.toFile && changes.changed.has(site.fromFile) && changes.changed.has(site.toFile))
+  );
+}
+
+const LANGUAGE_FAMILIES: Record<string, string> = {
+  ts: "js", tsx: "js", js: "js", jsx: "js", mjs: "js", cjs: "js", mts: "js", cts: "js",
+  py: "python", java: "jvm", kt: "jvm", scala: "jvm", groovy: "jvm", go: "go", rs: "rust", rb: "ruby", cs: "dotnet", php: "php",
+};
+/** Edges that are calls or reads of a symbol, which never cross from one language to another. */
+const CALL_LIKE_EDGES: ReadonlySet<string> = new Set(["CALLS", "USAGE", "WRITES", "READS"]);
+
+/** The language family a source file is in (`ts`, `tsx` and `js` are one), or undefined for a file of no known one. */
+function languageFamily(file: string | null | undefined): string | undefined {
+  if (!file) return undefined;
+  const ext = file.slice(file.lastIndexOf(".") + 1).toLowerCase();
+  return LANGUAGE_FAMILIES[ext];
+}
+
 export interface PlanRelationshipsOptions {
   /** Also list the relationships the model already has (codebase_verify matches them). */
   includePresent?: boolean;
@@ -2103,6 +2145,9 @@ export function planRelationships(
   };
   type Resolved = NonNullable<ReturnType<typeof resolve>>;
   const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
+    // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
+    // a Python fixture): no call crosses languages, so it is no evidence (#1642).
+    if (languageFamily(edge.from.file) && languageFamily(edge.to.file) && languageFamily(edge.from.file) !== languageFamily(edge.to.file) && CALL_LIKE_EDGES.has(edge.type)) return;
     const isWeak = weak(edge);
     // A member rolled up to its class says nothing about that class's own members.
     if (ra.rolledUp && edge.to.qualifiedName.startsWith(ra.rolledUp + ".")) return;

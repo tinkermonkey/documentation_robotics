@@ -1,0 +1,19 @@
+id: changeset-1796416661208-qx36q37dx
+name: extract-links-from-range-as-built
+description: As-built record of the link-evidence fixes, for verifying the extract-links-from-range plan.
+created: 2026-12-04T20:37:41.258Z
+modified: 2026-12-04T20:38:03.832Z
+status: recorded
+baseSnapshot: v2:sha256:76f0b37a4ff69eacc484ef2d4c419845742a5539047248670c27c1f8d0c58e8e
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796416619635-1gw4hxw3g
+scope:
+  since: origin/main
+  codeCommit: 7e63f3ba037cfef003e5638f048e0d0c06af5814
+stats:
+  additions: 1
+  modifications: 0
+  deletions: 0
+lastSequence: 0

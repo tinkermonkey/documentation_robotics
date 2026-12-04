@@ -150,3 +150,22 @@ describe("the direction of serves from a call", () => {
     expect(triples(r)).toEqual([`${INSPECT} serves ${CLI}`]);
   });
 });
+
+describe("a call the index resolved into another language (#1642)", () => {
+  const A = "application.applicationfunction.make-taxonomy";
+  const B = "application.applicationfunction.ontology-fixture";
+  const elementOf = new Map([
+    ["p.web.make.createTaxonomy", A],
+    ["p.tests.fixtures.ontology", B],
+  ]);
+  const elements = new Map([
+    [A, { layer: "application", type: "applicationfunction" }],
+    [B, { layer: "application", type: "applicationfunction" }],
+  ]);
+  const call = (toFile: string): ExtractedEdge => ({ type: "CALLS", from: end("p.web.make.createTaxonomy", "web/make.ts"), to: end("p.tests.fixtures.ontology", toFile) });
+
+  it("suggests nothing for a TypeScript call that landed on a Python function, and keeps one inside a language", () => {
+    expect(plan([call("tests/fixtures.py")], elementOf, elements).relationships).toEqual([]);
+    expect(triples(plan([call("web/fixtures.tsx")], elementOf, elements))).toEqual([`${A} depends-on ${B}`]);
+  });
+});
