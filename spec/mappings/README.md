@@ -86,13 +86,12 @@ CI runs `build:spec` and fails when `spec/dist/` differs from what is committed,
 
 ## Changing a mapping
 
-A rule change is a proposal in Context Studio, decided by a person, then landed here. Context Studio holds the mapping in its generic bundle form (the `mappings` section of the taxonomy that owns it, `dr_spec`) and knows nothing of DR; DR does the translation, in `cli/src/mapping/context-studio.ts`, both ways, and `cli/scripts/spec-mapping/context-studio.ts` runs it:
+A rule change is a proposal in Context Studio, decided by a person, then landed here. Context Studio holds the mapping in its generic bundle form (the `mappings` section of the taxonomy that owns it, `dr_spec`) and knows nothing of DR; DR does the translation, in `cli/src/mapping/context-studio.ts`, both ways, and `spec/tools/src/mapping-context-studio.ts` runs it. That tooling is for spec maintainers and lives apart from the end-user `dr` CLI ([`spec/tools/README.md`](../tools/README.md)):
 
 ```bash
-cd cli
-bun scripts/spec-mapping/context-studio.ts to-bundle   --mapping c4 --post [--dry-run]   # first import: propose the file's rules
-bun scripts/spec-mapping/context-studio.ts from-bundle --mapping c4 --write              # after a proposal is decided: land it here
-bun scripts/spec-mapping/context-studio.ts check       --mapping c4                      # does Context Studio agree with the file?
+bun spec/tools/src/mapping-context-studio.ts to-bundle   --mapping c4 --post [--dry-run]   # first import: propose the file's rules
+bun spec/tools/src/mapping-context-studio.ts from-bundle --mapping c4 --write              # after a proposal is decided: land it here
+bun spec/tools/src/mapping-context-studio.ts check       --mapping c4                      # does Context Studio agree with the file?
 ```
 
 After `from-bundle --write`, run `npm run build:spec` at the repo root and `npm run build` in `cli/`, and commit `spec/dist/` and the bundled copy with the change. The target's taxonomy (`{id}.bundle.json`) must be in Context Studio before the mapping can be.
