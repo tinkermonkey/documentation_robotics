@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The C4 view reads a person, a CLI and third-party software as a model holds them (#1385, #1386, #1387, #1402):**
+  three C4 mapping changes, each decided in Context Studio and landed through the export. An `identity` rule's source end
+  (the whole) now survives and keeps every part among its `sources`, with one survivor however the links are ordered, so
+  a persona that references roles is named after the persona and no role disappears. A new `assigned-to` identity rule
+  joins a business actor to the roles it fills as one connected Person. An application component of kind `runnable-unit`
+  (a CLI, batch job or worker) is a C4 container, ahead of the plain component rule. System software of kind `middleware`
+  or `developer-tool` is an external system the code uses; runtimes, databases, brokers and caches stay a technology line.
 - **Spec mapping round trip through Context Studio (#1400, #1551):** the C4 mapping was imported into Context Studio and a real rule change (a comment on the `serves` rule) went from proposal to `spec/mappings/c4` with no hand edit. `check` now compares content rather than bytes, and `from-bundle --write` keeps the file's key order and formatting, so a landing is a minimal diff.
 - **The Tier 1 quality targets judge ranking, not staging (#1602):** `RANKING_TARGETS` asks that a band's precision,
   at the lower bound of its Wilson interval, is at least 10 points above that of the cards Tier 1 is unsure of

@@ -65,7 +65,7 @@ function sampleModel() {
   const operation = node('api.operation', 'Get Model');
   const pathItem = node('api.pathitem', '/api/model');
   const test = node('testing.testcasesketch', 'transform resolves links', { status: 'automated' });
-  const heimdall = node('technology.systemsoftware', 'Heimdall UI', { softwareType: 'middleware' });
+  const heimdall = node('technology.systemsoftware', 'Heimdall UI', { softwareType: 'library' });
   const vite = node('technology.node', 'Vite Dev Server', { nodeType: 'container' });
   const orphan = node('security.threat', 'Token Theft');
   const schema = node('data-model.objectschema', 'Model Payload', { type: 'object' });
@@ -136,11 +136,74 @@ describe('engine: C4 reference cases', () => {
     const { nodes, links, n } = sampleModel();
     const c = await c4Of(nodes, links);
     const people = c.mapped.elements.filter((e) => e.kind === 'person');
-    expect(people.map((p) => p.name).sort()).toEqual(['Developer', 'Model Author', 'Reviewer']);
+    expect(people.map((p) => p.name).sort()).toEqual(['Author', 'Developer', 'Reviewer']);
     const reviewer = c.byId.get(c.mapped.elementOf[n.persona.id])!;
     expect(reviewer.sources.sort()).toEqual([n.persona.id, n.role.id].sort());
     expect(c.mapped.elementOf[n.author.id]).toBe(c.mapped.elementOf[n.authorRole.id]);
-    expect(c.byId.get(c.mapped.elementOf[n.author.id])!.name).toBe('Model Author');
+    expect(c.byId.get(c.mapped.elementOf[n.author.id])!.name).toBe('Author');
+  });
+
+  test('names a merged person after the persona and keeps every role it references (#1385)', async () => {
+    const persona = node('product.persona', 'Home Woodworker');
+    const designer = node('business.businessrole', 'Cabinet Designer');
+    const builder = node('business.businessrole', 'Shop Builder');
+    const links = [link(persona, 'references', designer), link(persona, 'references', builder)];
+    const c = await c4Of([persona, designer, builder], links);
+    const people = c.mapped.elements.filter((e) => e.kind === 'person');
+    expect(people.map((p) => p.name)).toEqual(['Home Woodworker']);
+    expect(people[0].sources.sort()).toEqual([persona.id, designer.id, builder.id].sort());
+  });
+
+  test('draws a business actor as one connected person with the roles it fills (#1385)', async () => {
+    const actor = node('business.businessactor', 'Woodworker');
+    const designer = node('business.businessrole', 'Cabinet Designer');
+    const builder = node('business.businessrole', 'Shop Builder');
+    const persona = node('product.persona', 'Home Woodworker');
+    const feature = node('product.feature', 'Cut sheets');
+    const cli = node('application.applicationcomponent', 'Sheets', { type: 'internal' });
+    const links = [
+      link(actor, 'assigned-to', designer),
+      link(actor, 'assigned-to', builder),
+      link(persona, 'references', designer),
+      link(persona, 'references', builder),
+      link(feature, 'serves', persona),
+      link(cli, 'realizes', feature),
+    ];
+    const nodes = [actor, designer, builder, persona, feature, cli];
+    const forward = await c4Of(nodes, links);
+    const people = forward.mapped.elements.filter((e) => e.kind === 'person');
+    expect(people).toHaveLength(1);
+    expect(people[0].sources.sort()).toEqual([actor.id, designer.id, builder.id, persona.id].sort());
+    expect(people[0].name).toBe('Woodworker');
+    expect(rel(forward.mapped, people[0].id, ref(cli))).toBeDefined();
+    // The same graph in another order is the same picture.
+    const reversed = await c4Of([...nodes].reverse(), [...links].reverse());
+    expect(reversed.mapped.elements).toEqual(forward.mapped.elements);
+  });
+
+  test('makes a CLI or batch job a container and nests its module components in it (#1386)', async () => {
+    const cli = node('application.applicationcomponent', 'Sheets CLI', { type: 'runnable-unit' });
+    const loader = node('application.applicationcomponent', 'Loader', { type: 'internal' });
+    const writer = node('application.applicationcomponent', 'Writer', { type: 'internal' });
+    const c = await c4Of([cli, loader, writer], [link(cli, 'composes', loader), link(cli, 'composes', writer)]);
+    expect(c.byId.get(ref(cli))).toMatchObject({ kind: 'container', parentId: SYSTEM });
+    expect(parentOf(c, loader)).toBe(ref(cli));
+    expect(parentOf(c, writer)).toBe(ref(cli));
+    expect(c.mapped.issues).toEqual([]);
+    expect(c.byId.has(APP_CONTAINER)).toBe(false);
+  });
+
+  test('shows third-party middleware or a developer tool as an external system the code uses (#1387)', async () => {
+    const cli = node('application.applicationcomponent', 'Extractor', { type: 'internal' });
+    const fusion = node('technology.systemsoftware', 'Autodesk Fusion', { softwareType: 'middleware' });
+    const python = node('technology.systemsoftware', 'CPython', { softwareType: 'language-runtime' });
+    const links = [link(fusion, 'serves', cli), link(python, 'serves', cli)];
+    const c = await c4Of([cli, fusion, python], links);
+    expect(c.byId.get(ref(fusion))).toMatchObject({ kind: 'external-system', name: 'Autodesk Fusion' });
+    expect(rel(c.mapped, ref(cli), ref(fusion))?.labels).toEqual({ uses: 1 });
+    // A runtime stays a technology line on what it serves, as before.
+    expect(python.id in c.mapped.elementOf).toBe(false);
+    expect(c.byId.get(ref(cli))!.technology).toBe('CPython');
   });
 
   test('reads an actor by its type, and one external system for a same-named actor and stakeholder', async () => {
