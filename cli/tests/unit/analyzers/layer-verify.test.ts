@@ -339,6 +339,20 @@ describe("layer-verify (#1082)", () => {
     expect(result.reports[0].buckets.matched.map((e) => e.id)).toEqual(["testing.testcasesketch.owner-tests-test-show-owner"]);
   });
 
+  it("lists a test sketch the file still names, and one that names only a file, as not checked, not drift (#1645)", async () => {
+    await add("testing", "testcasesketch", "pre review class", { status: "automated" }, "tests/test_review.py", "TestPreReview");
+    await add("testing", "testcasesketch", "suite case", { status: "automated" }, "tests/test_review.py", "TestPreReview > test_runs_the_check");
+    await add("testing", "testcasesketch", "whole file", { status: "automated" }, "tests/test_whole.py");
+    await add("testing", "testcasesketch", "gone case", { status: "automated" }, "tests/test_review.py", "TestGone");
+    const texts: Record<string, string> = {
+      "tests/test_review.py": "class TestPreReview:\n    def test_runs_the_check(self):\n        pass\n",
+      "tests/test_whole.py": "def test_x():\n    pass\n",
+    };
+    const [testing] = await verify(["testing"], new Map(), { fileText: (f) => texts[f] ?? null });
+    expect(testing.buckets.in_model_only.map((e) => e.id)).toEqual(["testing.testcasesketch.gone-case"]);
+    expect(testing.summary.elements_not_checked).toBe(3);
+  });
+
   it("checks test cases and the tests relationships of the ones that match", async () => {
     await add("application", "applicationfunction", "OwnerController showOwner", {}, CONTROLLER_FILE, "OwnerController.showOwner");
     await add("application", "applicationfunction", "VetController list", {}, "src/vet/VetController.java", "VetController.list");

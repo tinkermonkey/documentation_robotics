@@ -1,0 +1,66 @@
+- type: add
+  elementId: application.applicationfunction.test-sketch-still-there
+  layerName: application
+  after:
+    id: 01c536d3-4822-4941-b3a3-bb5e73dff748
+    path: application.applicationfunction.test-sketch-still-there
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: testSketchStillThere
+    description: "Says a test case sketch the testing check could not pair with a case is still not drift: its file is there and names its title or class, or it names only a file. Returns why and what to check, or null when the file no longer names it."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/layer-verify.ts
+          symbol: testSketchStillThere
+    metadata:
+      created_at: 2026-12-04T19:08:23.394Z
+      updated_at: 2026-12-04T19:08:23.394Z
+      version: 1
+  timestamp: 2026-12-04T19:08:23.408Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.directory-components
+  layerName: application
+  after:
+    id: 2bb42bc1-a013-4c61-b688-e67ef6323214
+    path: application.applicationfunction.directory-components
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: directoryComponents
+    description: "The directories the code graph's files sit in, largest first, as component-shaped entries (basis directory): codebase_query view components pages them when the analyzer's component view is too large to carry."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/codebase-query.ts
+          symbol: directoryComponents
+    metadata:
+      created_at: 2026-12-04T19:08:23.394Z
+      updated_at: 2026-12-04T19:08:23.394Z
+      version: 1
+  timestamp: 2026-12-04T19:08:23.408Z
+  sequenceNumber: 1
+- type: relationship-add
+  elementId: application.applicationfunction.verify-layer::depends-on::application.applicationfunction.test-sketch-still-there
+  layerName: application
+  after:
+    source: application.applicationfunction.verify-layer
+    target: application.applicationfunction.test-sketch-still-there
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T19:08:23.408Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: application.applicationfunction.directory-components::realizes::application.applicationservice.create-codebase-query-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.directory-components
+    target: application.applicationservice.create-codebase-query-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T19:08:23.408Z
+  sequenceNumber: 3

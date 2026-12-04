@@ -243,8 +243,9 @@ export class VerifyEngine {
     for (const element of apiLayer.elements.values()) {
       const firstLocation = element.source_reference?.locations?.[0];
 
-      // Primary index: file:symbol
-      if (firstLocation && firstLocation.file) {
+      // Primary index: file:symbol. Only operations are routes: a responses or request body element
+      // sourced to the same handler is not one, and must not take the operation's place (#1644).
+      if (String(element.type) === "operation" && firstLocation && firstLocation.file) {
         const symbol = firstLocation.symbol || "";
         const key = `${firstLocation.file}:${symbol}`;
         primaryIndex.set(key, {

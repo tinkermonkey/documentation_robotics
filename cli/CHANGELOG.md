@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`codebase_verify` pairs a route with its operation, not with a responses element on the same handler, and reads an empty-path route (#1644):** the API check's file-and-symbol index holds operations only, so an `api.responses` element sourced to a handler no longer takes the operation's place and turns it into false drift. A route registered with an empty path (`@router.get("")` under a prefix) is read as a route at the root, paired by its handler.
+- **`codebase_verify` testing no longer reports a test sketch the file still names as drift (#1645):** a sketch whose title (the last segment of `suite > case`) or class the file names, or that names only a file, is listed under `not_checked` with what to check; one the file no longer names stays in the model only.
+- **`codebase_query` `view: components` answers on a large codebase (#1678):** when the analyzer's component view is over the transport limit, the answer is the directories its files sit in (`basis: directory`, with file counts), paged with a true total, and says it is a coarser grouping.
+
 ## [0.12.0] - 2026-12-04
 
 This release moves the C4 rules out of the viewer into a spec mapping the CLI applies (maintained through Context Studio), and makes the agent workflow work across branches and checkouts: models merge with `changeset_merge`, an as-built record travels with its changeset, the code graph is reached through the dr MCP server, and `/dr-map` runs the cascade with the agent as interpreter.

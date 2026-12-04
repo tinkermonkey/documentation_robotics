@@ -135,6 +135,30 @@ function plainLabel(cell: unknown): unknown {
   }
 }
 
+/** The directories the graph's files sit in, largest first, as component-shaped entries (`basis: directory`). */
+async function directoryComponents(
+  backend: { query: (root: string, cypher: string, opts: { codebaseRoot: string }) => Promise<unknown> },
+  projectRoot: string,
+  codebaseRoot: string
+): Promise<Array<Record<string, unknown>>> {
+  const { rows } = asQueryResult(await backend.query(projectRoot, "MATCH (f:File) RETURN f.file_path AS file", { codebaseRoot }));
+  const counts = new Map<string, number>();
+  for (const [file] of rows) {
+    if (typeof file !== "string" || !file) continue;
+    const dir = file.includes("/") ? file.slice(0, file.lastIndexOf("/")) : ".";
+    counts.set(dir, (counts.get(dir) ?? 0) + 1);
+  }
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([dir, n]) => ({
+      id: `directory:${dir}`,
+      label: dir,
+      basis: "directory",
+      file_count: n,
+      role: /(^|\/)(tests?|__tests__|spec)(\/|$)/.test(dir) ? "test" : "non_test",
+    }));
+}
+
 export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps, byteBudget: number = QUERY_BYTE_BUDGET) {
   return async function codebaseQueryHandler(args: CodebaseQueryArgs): Promise<CallToolResult> {
     return runTool(async () => {
@@ -193,6 +217,30 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
         },
         { codebaseRoot }
       );
+      if (outcome.status !== "ready" && args.view === "components" && outcome.status === "unavailable" && TOO_LARGE.test(outcome.reason)) {
+        // The analyzer's component view is too large to carry whole and takes no bound, so offer the
+        // directories the graph's files sit in instead, paged: a coarser answer, said to be one (#1678).
+        const fallback = await directoryComponents(backend, projectRoot, codebaseRoot).catch(() => null);
+        if (fallback) {
+          const { items, page, byteLimited } = pageWithinBudget(fallback, paging, byteBudget);
+          const more = moreSentence(page, byteLimited);
+          return jsonResult(
+            {
+              analyzer,
+              view: "components",
+              components: items,
+              page,
+              basis_note:
+                `The analyzer's own component view is too large to carry for this codebase (${outcome.reason}), so these are the directories its files sit in, ` +
+                "with file counts: a coarser grouping, not the analyzer's communities. Ask view: clusters, or cypher over IMPORTS, for how they connect.",
+              ...(more ? { more } : {}),
+              ...(warning ? { warning } : {}),
+              evidence: EVIDENCE,
+            },
+            { compact: true }
+          );
+        }
+      }
       if (outcome.status !== "ready") {
         throw new CLIError(
           outcome.status === "pending" ? `The analyzer is still computing ${args.view}: ${outcome.reason}` : `The analyzer can't answer ${args.view}: ${outcome.reason}`,
