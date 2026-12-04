@@ -31242,3 +31242,20 @@ application.applicationfunction.files-changed-between:
     created_at: 2026-12-04T20:14:20.171Z
     updated_at: 2026-12-04T20:14:20.171Z
     version: 1
+application.applicationfunction.link-touches-range:
+  id: cf29fcd4-6d7e-476f-8d4f-ac42b654558e
+  path: application.applicationfunction.link-touches-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linkTouchesRange
+  description: Says whether a suggested link rests on code a since range changed, so a run suggests the range's own links.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: linkTouchesRange
+  metadata:
+    created_at: 2026-12-04T20:37:01.034Z
+    updated_at: 2026-12-04T20:37:01.034Z
+    version: 1

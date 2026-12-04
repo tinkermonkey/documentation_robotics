@@ -1,0 +1,20 @@
+id: changeset-1796416619635-1gw4hxw3g
+name: extract-links-from-range
+description: |-
+  codebase_extract suggests the links the range's own code makes: a since run leaves out links between untouched symbols (#1640, #1674), ignores calls across languages (#1642), and marks a suggested delete of an element the plan updates (#1712).
+
+  **In scope:** `application.applicationfunction.link-touches-range` (new), the link planner and the extract handler.
+
+  **Done when:** those issues close with tests.
+created: 2026-12-04T20:36:59.697Z
+modified: 2026-12-04T20:38:03.323Z
+status: committed
+baseSnapshot: v2:sha256:76f0b37a4ff69eacc484ef2d4c419845742a5539047248670c27c1f8d0c58e8e
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 1
+  modifications: 0
+  deletions: 0
+lastSequence: 0
