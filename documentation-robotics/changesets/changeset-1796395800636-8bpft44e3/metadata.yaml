@@ -1,0 +1,20 @@
+id: changeset-1796395800636-8bpft44e3
+name: model-aware-merge
+description: |-
+  Carry another branch's model changes onto this one without git's line merge (#1421): `changeset_merge` reads the model at a ref, the merge base and here, stages what needs no guess as a changeset, and lists overlaps and pairings (same code element under two ids) for the agent to decide. Accepted gaps travel with the elements.
+
+  **In scope:** `cli/src/core/model-merge.ts` and the `changeset_merge` tool.
+
+  **Done when:** a model changed on another branch can be carried onto this one as a reviewable changeset, with conflicts listed and accepted gaps kept.
+created: 2026-12-04T14:50:00.693Z
+modified: 2026-12-04T14:50:21.561Z
+status: committed
+baseSnapshot: v2:sha256:acecc904a9f9d820eeee52708d898d38df260c3495498db6f175680980da89cc
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 9
+  modifications: 0
+  deletions: 0
+lastSequence: 8
