@@ -1,0 +1,99 @@
+- type: add
+  elementId: application.applicationfunction.compact-run
+  layerName: application
+  after:
+    id: 144ba5fb-6f81-417c-8904-4390b6ec2623
+    path: application.applicationfunction.compact-run
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: compactRun
+    description: "The compact answer of a codebase_extract run that decides or accepts: the cards left reduced to a count and the call that lists them, the reading guide dropped (#1650)."
+    metadata:
+      created_at: 2026-12-04T22:14:30.021Z
+      updated_at: 2026-12-04T22:14:30.021Z
+      version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract.ts
+          symbol: compactRun
+  timestamp: 2026-12-04T22:14:30.038Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.short-next
+  layerName: application
+  after:
+    id: 6dfef78d-4c51-49d3-9317-beacb8ae47e8
+    path: application.applicationfunction.short-next
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: shortNext
+    description: "next[] of a codebase_extract answer: the one next call and a pointer to the rest; detail full lists every step (#1671)."
+    metadata:
+      created_at: 2026-12-04T22:14:30.021Z
+      updated_at: 2026-12-04T22:14:30.021Z
+      version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract.ts
+          symbol: shortNext
+  timestamp: 2026-12-04T22:14:30.038Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.items-within-budget
+  layerName: application
+  after:
+    id: bec13d43-71ea-4fb1-8699-61886fc63314
+    path: application.applicationfunction.items-within-budget
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: itemsWithinBudget
+    description: "How many items of a codebase_extract list fit one answer: at most the limit, under the response budget, never fewer than one (#1671)."
+    metadata:
+      created_at: 2026-12-04T22:14:30.021Z
+      updated_at: 2026-12-04T22:14:30.021Z
+      version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract.ts
+          symbol: itemsWithinBudget
+  timestamp: 2026-12-04T22:14:30.038Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: application.applicationfunction.compact-run::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.compact-run
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T22:14:30.038Z
+  sequenceNumber: 3
+- type: relationship-add
+  elementId: application.applicationfunction.short-next::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.short-next
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T22:14:30.038Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: application.applicationfunction.items-within-budget::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.items-within-budget
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T22:14:30.038Z
+  sequenceNumber: 5

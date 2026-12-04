@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-04T19:50:30.408Z
+# Last updated: 2026-12-04T22:20:38.120Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -84905,5 +84905,20 @@
 - source: application.applicationfunction.files-to-commit
   target: application.applicationfunction.generated-files
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-run
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.short-next
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.items-within-budget
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
