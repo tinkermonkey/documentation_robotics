@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-03T20:16:41.527Z
+updated: 2026-12-04T14:44:51.237Z
 project:
   name: dr-codebase
   description: ""
@@ -74,7 +74,7 @@ layers:
     path: documentation-robotics/model/07_api/
     enabled: true
     elements:
-      operation: 31
+      operation: 32
   data-model:
     order: 8
     name: Data model
@@ -141,6 +141,9 @@ changeset_history:
     action: committed
   - name: verify-test-sketches-truthfully
     committed_at: 2026-12-03T20:16:41.525Z
+    action: committed
+  - name: mapping-endpoint-takes-a-model
+    committed_at: 2026-12-04T14:44:51.236Z
     action: committed
 reconciled:
   changeset: viewer-links-and-annotations

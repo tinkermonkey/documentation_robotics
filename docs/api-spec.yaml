@@ -1103,6 +1103,565 @@ paths:
                     description: Error message
                 required:
                   - error
+  /api/projects/:project/checkouts/:checkout/mappings/:id:
+    get:
+      tags:
+        - Model
+      summary: Get the model read through a spec mapping
+      description: "Apply a spec mapping (for example c4) to the model, with the
+        active changeset projected, and return the mapped graph: elements,
+        relationships, what each was made from, and what no rule placed. The
+        mapping is a suggestion about how the model usually reads in the target;
+        read unplaced and issues., in the named project's checkout"
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            description: The project's name in the farm
+            example: documentation-robotics
+          required: true
+          description: The project's name in the farm
+          name: project
+          in: path
+        - schema:
+            type: string
+            minLength: 1
+            description:
+              "`main` for the main worktree, else the name git gives the linked
+              worktree"
+            example: main
+          required: true
+          description:
+            "`main` for the main worktree, else the name git gives the linked
+            worktree"
+          name: checkout
+          in: path
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Mapped graph
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mapping:
+                    type: string
+                    description: The mapping's id
+                  rootId:
+                    type:
+                      - string
+                      - "null"
+                    description: The root element's id, when the mapping has one
+                  elements:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description:
+                            The `key` (else the id) of its first source node, or the
+                            structure's id for a synthetic element
+                        kind:
+                          type: string
+                          description:
+                            "A kind the mapping declares for its target (for C4: person,
+                            system, external-system, container, component)"
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        technology:
+                          type: string
+                          description:
+                            "Technology line: an attribute of the source, then the nodes folded
+                            onto it as technology"
+                        shape:
+                          type: string
+                          description: "A shape the mapping declares for its target (for C4: datastore)"
+                        parentId:
+                          type:
+                            - string
+                            - "null"
+                        sources:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of the model elements behind it
+                        folded:
+                          type: object
+                          additionalProperties:
+                            type: number
+                          description: Model elements folded onto it, counted by node type
+                        synthetic:
+                          type: boolean
+                          enum:
+                            - true
+                          description: "Not made from a model element: the root, or a stand-in home"
+                        rule:
+                          type: string
+                          description: The element rule that made it; unset for a synthetic element
+                      required:
+                        - id
+                        - kind
+                        - name
+                        - parentId
+                        - sources
+                        - folded
+                    description: Ordered by name, then id, in code-unit order
+                  relationships:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: "`sourceId>targetId`"
+                        sourceId:
+                          type: string
+                        targetId:
+                          type: string
+                        labels:
+                          type: object
+                          additionalProperties:
+                            type: number
+                          description: Label to how many model links carry it
+                        relations:
+                          type: array
+                          items:
+                            type: string
+                          description: The target relations (declared in the mapping) the rules gave it
+                        linkIds:
+                          type: array
+                          items:
+                            type: string
+                          description: The model links behind it
+                        derivedBy:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of the derived rules that made it (empty for a direct link)
+                        rules:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of every rule that made it
+                      required:
+                        - id
+                        - sourceId
+                        - targetId
+                        - labels
+                        - relations
+                        - linkIds
+                        - derivedBy
+                        - rules
+                  elementOf:
+                    type: object
+                    additionalProperties:
+                      type: string
+                    description: Model element id to the element it is
+                  anchorsOf:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                    description: Model element id to the elements it is folded onto
+                  unplaced:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      byType:
+                        type: object
+                        additionalProperties:
+                          type: number
+                    required:
+                      - total
+                      - byType
+                    description: Model elements no rule placed
+                  unresolvedLinks:
+                    type: array
+                    items:
+                      type: string
+                    description: "Links whose end is not an element of the model: not read"
+                  fired:
+                    type: object
+                    additionalProperties:
+                      type: number
+                    description: How many times each rule fired
+                  issues:
+                    type: array
+                    items:
+                      type: string
+                    description:
+                      Placements the model left open, and what the engine added to stand
+                      in
+                  specVersion:
+                    type:
+                      - string
+                      - "null"
+                    description: The spec version the mapping was compiled against
+                  sourceIssues:
+                    type: array
+                    items:
+                      type: string
+                    description: What could not be read from the model
+                required:
+                  - mapping
+                  - rootId
+                  - elements
+                  - relationships
+                  - elementOf
+                  - anchorsOf
+                  - unplaced
+                  - unresolvedLinks
+                  - fired
+                  - issues
+                  - specVersion
+                  - sourceIssues
+        "404":
+          description:
+            No such mapping; or the farm lists no such project or checkout, or
+            the checkout is not on disk
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
+    post:
+      tags:
+        - Model
+      summary: Read a model you send through a spec mapping
+      description:
+        "Apply a spec mapping (for example c4) to the model in the request
+        (`nodes` and `links`, as `GET /model` returns them) and return the
+        mapped graph, as GET does for the model this process holds. For a model
+        that is not the checkout's: a changeset laid over it, or a plan beside
+        what was built. Nothing is stored. A node may carry its dotted id as
+        `path`; the mapped graph names an element by it., in the named project's
+        checkout"
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            description: The project's name in the farm
+            example: documentation-robotics
+          required: true
+          description: The project's name in the farm
+          name: project
+          in: path
+        - schema:
+            type: string
+            minLength: 1
+            description:
+              "`main` for the main worktree, else the name git gives the linked
+              worktree"
+            example: main
+          required: true
+          description:
+            "`main` for the main worktree, else the name git gives the linked
+            worktree"
+          name: checkout
+          in: path
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nodes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        description: The element's UUID
+                      path:
+                        type: string
+                        description: Its dotted id, `layer.type.name`; derived from the name when absent
+                      type:
+                        type: string
+                      layer_id:
+                        type: string
+                      name:
+                        type: string
+                      description:
+                        type: string
+                      attributes:
+                        type: object
+                        additionalProperties: {}
+                    required:
+                      - id
+                      - type
+                      - layer_id
+                      - name
+                links:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      source:
+                        type: string
+                        description: An element's UUID or dotted id
+                      target:
+                        type: string
+                        description: An element's UUID or dotted id
+                      type:
+                        type: string
+                        description: The predicate
+                    required:
+                      - id
+                      - source
+                      - target
+                      - type
+              required:
+                - nodes
+                - links
+      responses:
+        "200":
+          description: Mapped graph
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mapping:
+                    type: string
+                    description: The mapping's id
+                  rootId:
+                    type:
+                      - string
+                      - "null"
+                    description: The root element's id, when the mapping has one
+                  elements:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description:
+                            The `key` (else the id) of its first source node, or the
+                            structure's id for a synthetic element
+                        kind:
+                          type: string
+                          description:
+                            "A kind the mapping declares for its target (for C4: person,
+                            system, external-system, container, component)"
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        technology:
+                          type: string
+                          description:
+                            "Technology line: an attribute of the source, then the nodes folded
+                            onto it as technology"
+                        shape:
+                          type: string
+                          description: "A shape the mapping declares for its target (for C4: datastore)"
+                        parentId:
+                          type:
+                            - string
+                            - "null"
+                        sources:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of the model elements behind it
+                        folded:
+                          type: object
+                          additionalProperties:
+                            type: number
+                          description: Model elements folded onto it, counted by node type
+                        synthetic:
+                          type: boolean
+                          enum:
+                            - true
+                          description: "Not made from a model element: the root, or a stand-in home"
+                        rule:
+                          type: string
+                          description: The element rule that made it; unset for a synthetic element
+                      required:
+                        - id
+                        - kind
+                        - name
+                        - parentId
+                        - sources
+                        - folded
+                    description: Ordered by name, then id, in code-unit order
+                  relationships:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: "`sourceId>targetId`"
+                        sourceId:
+                          type: string
+                        targetId:
+                          type: string
+                        labels:
+                          type: object
+                          additionalProperties:
+                            type: number
+                          description: Label to how many model links carry it
+                        relations:
+                          type: array
+                          items:
+                            type: string
+                          description: The target relations (declared in the mapping) the rules gave it
+                        linkIds:
+                          type: array
+                          items:
+                            type: string
+                          description: The model links behind it
+                        derivedBy:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of the derived rules that made it (empty for a direct link)
+                        rules:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of every rule that made it
+                      required:
+                        - id
+                        - sourceId
+                        - targetId
+                        - labels
+                        - relations
+                        - linkIds
+                        - derivedBy
+                        - rules
+                  elementOf:
+                    type: object
+                    additionalProperties:
+                      type: string
+                    description: Model element id to the element it is
+                  anchorsOf:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                    description: Model element id to the elements it is folded onto
+                  unplaced:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      byType:
+                        type: object
+                        additionalProperties:
+                          type: number
+                    required:
+                      - total
+                      - byType
+                    description: Model elements no rule placed
+                  unresolvedLinks:
+                    type: array
+                    items:
+                      type: string
+                    description: "Links whose end is not an element of the model: not read"
+                  fired:
+                    type: object
+                    additionalProperties:
+                      type: number
+                    description: How many times each rule fired
+                  issues:
+                    type: array
+                    items:
+                      type: string
+                    description:
+                      Placements the model left open, and what the engine added to stand
+                      in
+                  specVersion:
+                    type:
+                      - string
+                      - "null"
+                    description: The spec version the mapping was compiled against
+                  sourceIssues:
+                    type: array
+                    items:
+                      type: string
+                    description: What could not be read from the model
+                required:
+                  - mapping
+                  - rootId
+                  - elements
+                  - relationships
+                  - elementOf
+                  - anchorsOf
+                  - unplaced
+                  - unresolvedLinks
+                  - fired
+                  - issues
+                  - specVersion
+                  - sourceIssues
+        "404":
+          description:
+            No such mapping; or the farm lists no such project or checkout, or
+            the checkout is not on disk
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
   /api/projects/:project/checkouts/:checkout/layers/:layerName:
     get:
       tags:
@@ -1591,6 +2150,19 @@ paths:
           in: query
         - schema:
             type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
+        - schema:
+            type: string
           required: false
           name: author
           in: query
@@ -1648,6 +2220,17 @@ paths:
                         resolved:
                           type: boolean
                           description: Resolution status
+                        staged:
+                          type: object
+                          properties:
+                            changeset:
+                              type: string
+                              description: Name of the changeset holding it
+                          required:
+                            - changeset
+                          description:
+                            "Set on an annotation staged in a changeset: it lands with the plan
+                            and is discarded with it"
                         replies:
                           type: array
                           items:
@@ -1695,8 +2278,10 @@ paths:
         - Annotations
       summary: Create annotation
       description:
-        Create a new annotation on a model element, in the named project's
-        checkout
+        Create a new annotation on a model element. It is staged in the
+        changeset named by `changeset`, else the active one (it lands with the
+        plan and is discarded with it); with none, it is written to the base
+        annotations., in the named project's checkout
       security:
         - bearerAuth: []
       parameters:
@@ -1722,6 +2307,19 @@ paths:
             worktree"
           name: checkout
           in: path
+        - schema:
+            type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
       requestBody:
         content:
           application/json:
@@ -1789,6 +2387,17 @@ paths:
                   resolved:
                     type: boolean
                     description: Resolution status
+                  staged:
+                    type: object
+                    properties:
+                      changeset:
+                        type: string
+                        description: Name of the changeset holding it
+                    required:
+                      - changeset
+                    description:
+                      "Set on an annotation staged in a changeset: it lands with the plan
+                      and is discarded with it"
                   replies:
                     type: array
                     items:
@@ -1890,6 +2499,19 @@ paths:
           required: true
           name: annotationId
           in: path
+        - schema:
+            type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
       responses:
         "200":
           description: Annotation retrieved successfully
@@ -1926,6 +2548,17 @@ paths:
                   resolved:
                     type: boolean
                     description: Resolution status
+                  staged:
+                    type: object
+                    properties:
+                      changeset:
+                        type: string
+                        description: Name of the changeset holding it
+                    required:
+                      - changeset
+                    description:
+                      "Set on an annotation staged in a changeset: it lands with the plan
+                      and is discarded with it"
                   replies:
                     type: array
                     items:
@@ -2017,6 +2650,19 @@ paths:
           required: true
           name: annotationId
           in: path
+        - schema:
+            type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
       requestBody:
         content:
           application/json:
@@ -2073,6 +2719,17 @@ paths:
                   resolved:
                     type: boolean
                     description: Resolution status
+                  staged:
+                    type: object
+                    properties:
+                      changeset:
+                        type: string
+                        description: Name of the changeset holding it
+                    required:
+                      - changeset
+                    description:
+                      "Set on an annotation staged in a changeset: it lands with the plan
+                      and is discarded with it"
                   replies:
                     type: array
                     items:
@@ -2163,6 +2820,19 @@ paths:
           required: true
           name: annotationId
           in: path
+        - schema:
+            type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
       requestBody:
         content:
           application/json:
@@ -2219,6 +2889,17 @@ paths:
                   resolved:
                     type: boolean
                     description: Resolution status
+                  staged:
+                    type: object
+                    properties:
+                      changeset:
+                        type: string
+                        description: Name of the changeset holding it
+                    required:
+                      - changeset
+                    description:
+                      "Set on an annotation staged in a changeset: it lands with the plan
+                      and is discarded with it"
                   replies:
                     type: array
                     items:
@@ -2307,6 +2988,19 @@ paths:
           required: true
           name: annotationId
           in: path
+        - schema:
+            type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
       responses:
         "204":
           description: Annotation deleted successfully
@@ -2374,6 +3068,19 @@ paths:
           required: true
           name: annotationId
           in: path
+        - schema:
+            type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
       responses:
         "200":
           description: Replies retrieved successfully
@@ -2458,6 +3165,19 @@ paths:
           required: true
           name: annotationId
           in: path
+        - schema:
+            type: string
+            description:
+              "Changeset (ID or name) whose staged annotations the call reads or
+              writes. Default: the active changeset; with none active, the base
+              annotations."
+          required: false
+          description:
+            "Changeset (ID or name) whose staged annotations the call reads or
+            writes. Default: the active changeset; with none active, the base
+            annotations."
+          name: changeset
+          in: query
       requestBody:
         content:
           application/json:

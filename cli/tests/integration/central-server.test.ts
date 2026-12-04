@@ -238,6 +238,34 @@ describe("central server", () => {
     expect((await get(scoped("alpha", "main", "/mappings/nope"))).status).toBe(404);
   });
 
+  it("reads a model the caller sends through a spec mapping, as GET reads the checkout's", async () => {
+    const send = (rest: string, body: unknown) =>
+      fetch(url(scoped("alpha", "main", rest)), {
+        method: "POST",
+        headers: { ...AUTH, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    const model = await (await get(scoped("alpha", "main", "/model"))).json();
+    const read = await (await get(scoped("alpha", "main", "/mappings/c4"))).json();
+
+    // The checkout's own model, sent back, reads as the GET does.
+    const same = await send("/mappings/c4", { nodes: model.nodes, links: model.links });
+    expect(same.status).toBe(200);
+    expect(await same.json()).toEqual(read);
+
+    // A model with one element: a person, and the system's root.
+    const one = await send("/mappings/c4", {
+      nodes: [{ id: "u-1", path: "security.actor.reviewer", type: "actor", layer_id: "security", name: "Reviewer", attributes: { type: "human" } }],
+      links: [],
+    });
+    const mapped = await one.json();
+    expect(mapped.elements.map((e: { id: string; kind: string }) => [e.id, e.kind])).toContainEqual(["security.actor.reviewer", "person"]);
+    expect(mapped.elementOf["u-1"]).toBe("security.actor.reviewer");
+
+    expect((await send("/mappings/nope", { nodes: [], links: [] })).status).toBe(404);
+    expect((await send("/mappings/c4", { nodes: "no" })).status).toBe(400);
+  });
+
   it("answers 404 for an unknown project, an unknown checkout and a missing checkout", async () => {
     const unknownProject = await get(scoped("nope", "main", "/model"));
     expect(unknownProject.status).toBe(404);

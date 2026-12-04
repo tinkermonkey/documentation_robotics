@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A viewer reads a model it holds through a spec mapping (#1401):** `POST /api/projects/{project}/checkouts/{checkout}/mappings/{id}` takes a model (`nodes` and `links`, as `GET .../model` returns them) and answers the mapped graph, as `GET` does for the model the checkout holds. A viewer that has laid a changeset over the model, or a plan beside what was built, reads that model through the mapping without running the engine itself. Nothing is stored. The mapped graph's response is typed in `docs/api-spec.yaml` (it was an untyped object), and the spec lists both mapping routes.
 - **`codebase_tests` clusters the model's test case sketches and links them to what they test (#1312, #1448):** a
   codebase's tests reach the model as groups of a reviewable size, and none is dropped. The tool reads the test files the
   sketches' source references name, follows each case's calls through the file's imports to the elements sourced from

@@ -3,7 +3,8 @@
  * HTTP server with WebSocket support for real-time model updates
  */
 
-import { applyMapping, graphFromDrModel, listMappingIds, loadMapping } from '../mapping/index.js';
+import { applyMapping, graphFromDrModel, graphFromDrPayload, listMappingIds, loadMapping } from '../mapping/index.js';
+import type { SourceGraph } from '../mapping/index.js';
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { swaggerUI } from "@hono/swagger-ui";
@@ -70,6 +71,8 @@ import {
   type PublishedCommitProgress,
 } from "../core/commit-progress.js";
 import {
+  MappedGraphSchema,
+  MappingModelPayloadSchema,
   AnnotationCreateSchema,
   AnnotationUpdateSchema,
   AnnotationReplyCreateSchema,
@@ -967,33 +970,25 @@ export class VisualizationServer {
       }
     });
 
-    // The model as a spec mapping reads it (C4 first): the mapped graph, computed here
-    const getMappedModelRoute = createRoute({
-      method: 'get',
-      path: '/api/mappings/:id',
-      tags: ['Model'],
-      summary: 'Get the model read through a spec mapping',
-      description:
-        'Apply a spec mapping (for example c4) to the model, with the active changeset projected, and return the mapped graph: elements, relationships, what each was made from, and what no rule placed. The mapping is a suggestion about how the model usually reads in the target; read unplaced and issues.',
-      security: [{ bearerAuth: [] }],
-      request: { params: z.object({ id: z.string() }) },
-      responses: {
-        200: {
-          description: 'Mapped graph',
-          content: { 'application/json': { schema: z.record(z.string(), z.unknown()) } },
-        },
-        404: {
-          description: 'No such mapping',
-          content: { 'application/json': { schema: ErrorResponseSchema } },
-        },
-        500: {
-          description: 'Server error',
-          content: { 'application/json': { schema: ErrorResponseSchema } },
-        },
+    // The model as a spec mapping reads it (C4 first): the mapped graph, computed here. GET reads the
+    // model this process holds (with the active changeset projected); POST reads a model the caller
+    // sends, so a viewer can read a changeset laid over it, or a plan beside what was built, without
+    // the engine running in the browser.
+    const mappedGraphResponses = {
+      200: {
+        description: 'Mapped graph',
+        content: { 'application/json': { schema: MappedGraphSchema } },
       },
-    });
-
-    this.dataRoute(getMappedModelRoute, (async (c: any) => {
+      404: {
+        description: 'No such mapping',
+        content: { 'application/json': { schema: ErrorResponseSchema } },
+      },
+      500: {
+        description: 'Server error',
+        content: { 'application/json': { schema: ErrorResponseSchema } },
+      },
+    };
+    const mappedGraphFor = async (c: any, read: () => SourceGraph) => {
       try {
         const id = c.req.param('id');
         if (!(await listMappingIds()).includes(id)) {
@@ -1003,12 +998,46 @@ export class VisualizationServer {
         if (mapping.source.vocabulary !== 'dr-spec') {
           return c.json({ error: `Mapping '${id}' does not read a DR model` }, 404);
         }
-        const { graph, issues } = graphFromDrModel(this.model);
+        const { graph, issues } = read();
         const mapped = applyMapping(mapping, graph);
         return c.json({ ...mapped, specVersion: mapping.specVersion ?? null, sourceIssues: issues });
       } catch (error) {
         return c.json({ error: getErrorMessage(error) }, 500);
       }
+    };
+
+    const getMappedModelRoute = createRoute({
+      method: 'get',
+      path: '/api/mappings/:id',
+      tags: ['Model'],
+      summary: 'Get the model read through a spec mapping',
+      description:
+        'Apply a spec mapping (for example c4) to the model, with the active changeset projected, and return the mapped graph: elements, relationships, what each was made from, and what no rule placed. The mapping is a suggestion about how the model usually reads in the target; read unplaced and issues.',
+      security: [{ bearerAuth: [] }],
+      request: { params: z.object({ id: z.string() }) },
+      responses: mappedGraphResponses,
+    });
+
+    this.dataRoute(getMappedModelRoute, (async (c: any) => mappedGraphFor(c, () => graphFromDrModel(this.model))) as any);
+
+    const postMappedModelRoute = createRoute({
+      method: 'post',
+      path: '/api/mappings/:id',
+      tags: ['Model'],
+      summary: 'Read a model you send through a spec mapping',
+      description:
+        'Apply a spec mapping (for example c4) to the model in the request (`nodes` and `links`, as `GET /model` returns them) and return the mapped graph, as GET does for the model this process holds. For a model that is not the checkout\'s: a changeset laid over it, or a plan beside what was built. Nothing is stored. A node may carry its dotted id as `path`; the mapped graph names an element by it.',
+      security: [{ bearerAuth: [] }],
+      request: {
+        params: z.object({ id: z.string() }),
+        body: { content: { 'application/json': { schema: MappingModelPayloadSchema } } },
+      },
+      responses: mappedGraphResponses,
+    });
+
+    this.dataRoute(postMappedModelRoute, (async (c: any) => {
+      const payload = c.req.valid('json');
+      return mappedGraphFor(c, () => graphFromDrPayload(payload));
     }) as any);
 
     // Get specific layer

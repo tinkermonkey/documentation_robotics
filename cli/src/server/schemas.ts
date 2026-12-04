@@ -230,6 +230,70 @@ export const AnnotationFilterSchema = z.object({
   resolved: z.enum(['true', 'false']).optional(),
 }).strict(); // Validate only declared fields
 
+// Spec mappings (cli/src/mapping): the model read through a mapping, and a model sent to be read
+
+export const MappedElementSchema = z.object({
+  id: z.string().describe("The `key` (else the id) of its first source node, or the structure's id for a synthetic element"),
+  kind: z.string().describe('A kind the mapping declares for its target (for C4: person, system, external-system, container, component)'),
+  name: z.string(),
+  description: z.string().optional(),
+  technology: z.string().optional().describe('Technology line: an attribute of the source, then the nodes folded onto it as technology'),
+  shape: z.string().optional().describe("A shape the mapping declares for its target (for C4: datastore)"),
+  parentId: z.string().nullable(),
+  sources: z.array(z.string()).describe('Ids of the model elements behind it'),
+  folded: z.record(z.string(), z.number()).describe('Model elements folded onto it, counted by node type'),
+  synthetic: z.literal(true).optional().describe('Not made from a model element: the root, or a stand-in home'),
+  rule: z.string().optional().describe('The element rule that made it; unset for a synthetic element'),
+});
+
+export const MappedRelationshipSchema = z.object({
+  id: z.string().describe('`sourceId>targetId`'),
+  sourceId: z.string(),
+  targetId: z.string(),
+  labels: z.record(z.string(), z.number()).describe('Label to how many model links carry it'),
+  relations: z.array(z.string()).describe("The target relations (declared in the mapping) the rules gave it"),
+  linkIds: z.array(z.string()).describe('The model links behind it'),
+  derivedBy: z.array(z.string()).describe('Ids of the derived rules that made it (empty for a direct link)'),
+  rules: z.array(z.string()).describe('Ids of every rule that made it'),
+});
+
+export const MappedGraphSchema = z.object({
+  mapping: z.string().describe("The mapping's id"),
+  rootId: z.string().nullable().describe("The root element's id, when the mapping has one"),
+  elements: z.array(MappedElementSchema).describe('Ordered by name, then id, in code-unit order'),
+  relationships: z.array(MappedRelationshipSchema),
+  elementOf: z.record(z.string(), z.string()).describe('Model element id to the element it is'),
+  anchorsOf: z.record(z.string(), z.array(z.string())).describe('Model element id to the elements it is folded onto'),
+  unplaced: z.object({ total: z.number(), byType: z.record(z.string(), z.number()) }).describe('Model elements no rule placed'),
+  unresolvedLinks: z.array(z.string()).describe('Links whose end is not an element of the model: not read'),
+  fired: z.record(z.string(), z.number()).describe('How many times each rule fired'),
+  issues: z.array(z.string()).describe('Placements the model left open, and what the engine added to stand in'),
+  specVersion: z.string().nullable().describe('The spec version the mapping was compiled against'),
+  sourceIssues: z.array(z.string()).describe('What could not be read from the model'),
+});
+
+export const MappingModelPayloadSchema = z.object({
+  nodes: z.array(
+    z.object({
+      id: z.string().describe("The element's UUID"),
+      path: z.string().optional().describe('Its dotted id, `layer.type.name`; derived from the name when absent'),
+      type: z.string(),
+      layer_id: z.string(),
+      name: z.string(),
+      description: z.string().optional(),
+      attributes: z.record(z.string(), z.unknown()).optional(),
+    }),
+  ),
+  links: z.array(
+    z.object({
+      id: z.string(),
+      source: z.string().describe("An element's UUID or dotted id"),
+      target: z.string().describe("An element's UUID or dotted id"),
+      type: z.string().describe('The predicate'),
+    }),
+  ),
+});
+
 // Response schemas for OpenAPI documentation
 export const ErrorResponseSchema = z.object({
   error: z.string().describe('Error message'),
