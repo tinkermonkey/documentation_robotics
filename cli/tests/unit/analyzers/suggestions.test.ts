@@ -54,4 +54,12 @@ describe("accepting suggested deletes (#1492)", () => {
     expect(acceptedDeletes([{ all: true }], DELETES).accepted).toHaveLength(2);
     expect(acceptedDeletes([{}], DELETES)).toMatchObject({ accepted: [], empty: [0] });
   });
+
+  it("leaves a delete of an element the plan updates out of every item but its own id (#1712)", () => {
+    const renamed = { ...d("application.applicationservice.c4", "symbol-missing", "src/c4.ts"), plannedUpdate: true as const };
+    const all = [...DELETES, renamed];
+    expect(acceptedDeletes([{ all: true }], all).accepted.map((x) => x.id)).not.toContain(renamed.id);
+    expect(acceptedDeletes([{ files: "src/c4.ts" }], all).accepted).toEqual([]);
+    expect(acceptedDeletes([{ ids: [renamed.id] }], all).accepted.map((x) => x.id)).toEqual([renamed.id]);
+  });
 });

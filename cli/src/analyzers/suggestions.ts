@@ -102,6 +102,8 @@ export function acceptedLinks(
 }
 
 function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {
+  // A delete of an element the plan updates is taken only by its id: it is probably a rename (#1712).
+  if (d.plannedUpdate) return !!item.ids?.includes(d.id);
   if (item.all) return true;
   const evidence = list(item.evidence);
   const files = list(item.files);
