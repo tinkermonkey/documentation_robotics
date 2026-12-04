@@ -297,7 +297,9 @@ describe("dr mcp", () => {
       method: "tools/call",
       params: { name: "changeset_brief", arguments: { changeset: "x" } },
     });
-    const named = await waitForResponse(state, 4);
+    // This call looks the changeset up in the checkout the test runs in, which loads the repository's
+    // own model: that took more than the default five seconds on a CI runner (#1730).
+    const named = await waitForResponse(state, 4, 30000);
     expect(named.result.isError).toBe(true);
     expect(named.result.content[0].text).toContain("Changeset x not found");
 
