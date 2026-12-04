@@ -219,101 +219,95 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         };
         return { paged, top, buckets };
       };
-      // Measured as the result is printed (compact JSON), since that is what the caller receives:
-      // the lists, plus what the result carries whatever the page (the report's own fields, the
-      // scope, each layer's status line, the sentence naming the next call).
-      const fixed =
-        compactJson({ ...report, buckets: undefined, layers: undefined, scope: VERIFY_SCOPE }).length +
-        layers.reduce((n, l) => n + l.status_text.length + 300, 0) +
-        compactJson(suggestionDrift).length +
-        800;
-      const sizeOf = (p: ReturnType<typeof pageAt>) => fixed + compactJson([p.paged.map((x) => layerForResult(x.layer)), p.buckets]).length;
       // Without a limit, the page is as large as fits the size target at this offset (a later page
       // holds only the long lists, so it holds more of them: nextOffset follows whatever size was
-      // used, so the pages stay contiguous) (between VERIFY_MIN_PAGE_SIZE
-      // and VERIFY_MAX_PAGE_SIZE entries per list), so a layer of thousands pages in tens of calls,
-      // not hundreds. An explicit limit is taken as given.
+      // used, so the pages stay contiguous) (between VERIFY_MIN_PAGE_SIZE and VERIFY_MAX_PAGE_SIZE
+      // entries per list), so a layer of thousands pages in tens of calls, not hundreds. An explicit
+      // limit is taken as given. The size is measured on the whole result, built at each candidate
+      // limit and printed as the caller receives it (compact JSON): an estimate from part of it ran
+      // over the target by whatever the rest held (a long path, a warning).
+      const compose = (limit: number) => {
+        const page = pageAt({ limit, offset: args.offset });
+        const { paged, top, buckets } = page;
+        const shortened = paged.filter((p) => Object.keys(p.pager.pages).length > 0);
+        const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) ? top.offset + top.limit : undefined;
+        // The multi-list page: one offset pages every list, and totals holds each list's true length
+        // (the top-level buckets as `api.<list>`, each layer's as `<layer>.<list>`).
+        const totals: Record<string, number> = {};
+        for (const [name, n] of Object.entries(top.totals)) totals[`api.${name}`] = n;
+        for (const p of paged) for (const [name, n] of Object.entries(p.pager.totals)) totals[`${p.layer.layer}.${name}`] = n;
+        const pageInfo = { limit: top.limit, offset: top.offset, totals, ...(nextOffset !== undefined ? { nextOffset } : {}) };
+        const more =
+          shortened.length > 0
+            ? (
+                  `Lists are pages of ${top.limit} entries from ${top.offset}` +
+                  (args.limit === undefined ? ` (sized to keep this result near ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB)` : "") +
+                  "; statuses, coverage and summary counts are over everything. " +
+                  `Not whole here: ${shortened.map((p) => `${p.layer.layer} (${p.pager.describe()})`).join("; ")}. ` +
+                  (nextOffset !== undefined
+                    ? `For the next page call codebase_verify again with the same arguments and offset: ${nextOffset}` +
+                      (args.limit === undefined
+                        ? ` (later pages hold more, since the short lists are done; about ${Math.ceil(
+                            Math.max(...shortened.flatMap((p) => Object.values(p.pager.pages).map((g) => g.total - (g.offset + g.returned)))) /
+                              Math.max(top.limit, 1)
+                          )} calls at this size at most)`
+                        : "") +
+                      (shortened.length < paged.length
+                        ? ` (layers: ${JSON.stringify(shortened.filter((p) => p.pager.nextOffset !== undefined).map((p) => p.layer.layer))} is enough)`
+                        : "") +
+                      "; limit takes any size, for more at once."
+                    : "This is the last page: call again with offset: 0 for the start.")
+              )
+            : undefined;
+        const status = [
+          ...layers.map((l) => ({ layer: l.layer, status: l.status, text: l.status_text, coverage: l.coverage })),
+          ...notVerifiedAll.map((n) => ({ layer: n.layer, status: "not_checked" as const, text: `Not checked: ${n.reason}.` })),
+        ];
+        // The engine's hints name no tool (the CLI prints them too): say which tools apply here.
+        const { hints: _engineHints, ...rest } = report;
+        const hints = [
+          ...(report.buckets.in_graph_only.length > 0 ? [IN_CODE_ONLY_HINT] : []),
+        ];
+        return {
+          status,
+          page: pageInfo,
+          ...(more ? { more } : {}),
+          ...rest,
+          buckets,
+          ...(report.layers ? { layers: paged.map((p) => layerForResult(p.layer)) } : {}),
+          ...(hints.length > 0 ? { hints } : {}),
+          // The layers compared with the code: not one whose check failed, and not one whose check
+          // ran and could compare nothing (status not_checked).
+          ...(report.layers_verified
+            ? { layers_verified: report.layers_verified.filter((l) => !failed.has(l) && !layers.some((x) => x.layer === l && x.status === "not_checked")) }
+            : {}),
+          ...(acceptedGaps ? { acceptedGaps } : {}),
+          suggestionDrift,
+          ...(notVerifiedAll.length > 0 ? { layers_not_verified: notVerifiedAll } : {}),
+          scope: VERIFY_SCOPE,
+          // Counted over every list, not this page: the totals the layers' own statuses hold.
+          interpret: codebaseVerifyInterpret({ layers, buckets: report.buckets }),
+          ...(apiVerified && routesInCode === 0 ? { note: NO_ROUTES_NOTE } : {}),
+          ...(index.state === "fresh-with-uncommitted-edits"
+            ? { warning: `This report may miss uncommitted edits: ${index.reason}. Call codebase_index with wait: 30 to re-index them.` }
+            : {}),
+        };
+      };
+      const sizeOf = (limit: number) => compactJson(compose(limit)).length;
       let limit = args.limit ?? VERIFY_PAGE_SIZE;
       if (args.limit === undefined) {
         let low = VERIFY_MIN_PAGE_SIZE;
         let high = VERIFY_MAX_PAGE_SIZE;
-        if (sizeOf(pageAt({ limit: high, offset: args.offset })) <= VERIFY_SIZE_TARGET) low = high;
+        if (sizeOf(high) <= VERIFY_SIZE_TARGET) low = high;
         while (low < high) {
           const mid = Math.ceil((low + high) / 2);
-          if (sizeOf(pageAt({ limit: mid, offset: args.offset })) <= VERIFY_SIZE_TARGET) low = mid;
+          if (sizeOf(mid) <= VERIFY_SIZE_TARGET) low = mid;
           else high = mid - 1;
         }
         limit = low;
       }
-      const page = pageAt({ limit, offset: args.offset });
-      const { paged, top, buckets } = page;
-      const shortened = paged.filter((p) => Object.keys(p.pager.pages).length > 0);
-      const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) ? top.offset + top.limit : undefined;
-      // The multi-list page: one offset pages every list, and totals holds each list's true length
-      // (the top-level buckets as `api.<list>`, each layer's as `<layer>.<list>`).
-      const totals: Record<string, number> = {};
-      for (const [name, n] of Object.entries(top.totals)) totals[`api.${name}`] = n;
-      for (const p of paged) for (const [name, n] of Object.entries(p.pager.totals)) totals[`${p.layer.layer}.${name}`] = n;
-      const pageInfo = { limit: top.limit, offset: top.offset, totals, ...(nextOffset !== undefined ? { nextOffset } : {}) };
-      const more =
-        shortened.length > 0
-          ? (
-                `Lists are pages of ${top.limit} entries from ${top.offset}` +
-                (args.limit === undefined ? ` (sized to keep this result near ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB)` : "") +
-                "; statuses, coverage and summary counts are over everything. " +
-                `Not whole here: ${shortened.map((p) => `${p.layer.layer} (${p.pager.describe()})`).join("; ")}. ` +
-                (nextOffset !== undefined
-                  ? `For the next page call codebase_verify again with the same arguments and offset: ${nextOffset}` +
-                    (args.limit === undefined
-                      ? ` (later pages hold more, since the short lists are done; about ${Math.ceil(
-                          Math.max(...shortened.flatMap((p) => Object.values(p.pager.pages).map((g) => g.total - (g.offset + g.returned)))) /
-                            Math.max(top.limit, 1)
-                        )} calls at this size at most)`
-                      : "") +
-                    (shortened.length < paged.length
-                      ? ` (layers: ${JSON.stringify(shortened.filter((p) => p.pager.nextOffset !== undefined).map((p) => p.layer.layer))} is enough)`
-                      : "") +
-                    "; limit takes any size, for more at once."
-                  : "This is the last page: call again with offset: 0 for the start.")
-            )
-          : undefined;
-      const status = [
-        ...layers.map((l) => ({ layer: l.layer, status: l.status, text: l.status_text, coverage: l.coverage })),
-        ...notVerifiedAll.map((n) => ({ layer: n.layer, status: "not_checked" as const, text: `Not checked: ${n.reason}.` })),
-      ];
-      // The engine's hints name no tool (the CLI prints them too): say which tools apply here.
-      const { hints: _engineHints, ...rest } = report;
-      const hints = [
-        ...(report.buckets.in_graph_only.length > 0 ? [IN_CODE_ONLY_HINT] : []),
-      ];
-      return jsonResult(
-        {
-        status,
-        page: pageInfo,
-        ...(more ? { more } : {}),
-        ...rest,
-        buckets,
-        ...(report.layers ? { layers: paged.map((p) => layerForResult(p.layer)) } : {}),
-        ...(hints.length > 0 ? { hints } : {}),
-        // The layers compared with the code: not one whose check failed, and not one whose check
-        // ran and could compare nothing (status not_checked).
-        ...(report.layers_verified
-          ? { layers_verified: report.layers_verified.filter((l) => !failed.has(l) && !layers.some((x) => x.layer === l && x.status === "not_checked")) }
-          : {}),
-        ...(acceptedGaps ? { acceptedGaps } : {}),
-        suggestionDrift,
-        ...(notVerifiedAll.length > 0 ? { layers_not_verified: notVerifiedAll } : {}),
-        scope: VERIFY_SCOPE,
-        // Counted over every list, not this page: the totals the layers' own statuses hold.
-        interpret: codebaseVerifyInterpret({ layers, buckets: report.buckets }),
-        ...(apiVerified && routesInCode === 0 ? { note: NO_ROUTES_NOTE } : {}),
-        ...(index.state === "fresh-with-uncommitted-edits"
-          ? { warning: `This report may miss uncommitted edits: ${index.reason}. Call codebase_index with wait: 30 to re-index them.` }
-          : {}),
-        },
-        // Short objects on one line: a long list is the bulk of the result.
-        { compact: true }
-      );
+      // Short objects on one line: a long list is the bulk of the result.
+      return jsonResult(compose(limit), { compact: true });
     });
   };
 }

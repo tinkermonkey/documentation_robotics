@@ -7,6 +7,7 @@
 #   npm run test:linux                 # npm run test:integration: the quick check for development
 #   npm run test:linux -- test         # npm test: the release gate's full suite, run before tagging
 #   npm run test:linux -- test:smoke   # any other npm script in cli/package.json
+#   npm run test:linux -- bun tests/unit/mcp/codebase-tools.test.ts   # `bun test` on just those files
 #
 # What it tests: the committed HEAD, exported with `git archive` and copied into the container.
 # Nothing on the host is mounted, so the container never writes to the checkout: the host's
@@ -30,6 +31,7 @@
 set -euo pipefail
 
 SUITE="${1:-test:integration}"
+TEST_FILES="${*:2}"
 CLI_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_ROOT="$(git -C "$CLI_DIR" rev-parse --show-toplevel)"
 WORKFLOW="$REPO_ROOT/.github/workflows/release.yml"
@@ -40,7 +42,7 @@ if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   exit 2
 fi
 
-if ! grep -q "\"$SUITE\":" "$CLI_DIR/package.json"; then
+if [ "$SUITE" != "bun" ] && ! grep -q "\"$SUITE\":" "$CLI_DIR/package.json"; then
   echo "test:linux: cli/package.json has no script named '$SUITE'." >&2
   exit 2
 fi
@@ -74,7 +76,7 @@ echo "test:linux: node $(node --version), bun $(bun --version), $(uname -sm), us
 cd "$W/cli"
 npm install --loglevel=warn
 npm run build:ci
-npm run "$SUITE"
+if [ "$SUITE" = bun ]; then bun test $TEST_FILES; else npm run "$SUITE"; fi
 '
 
 set +e
@@ -85,6 +87,7 @@ git -C "$REPO_ROOT" archive --format=tar HEAD |
     -e BUN_VERSION="$BUN_VERSION" \
     -e CBM_PACKAGE="$CBM_PACKAGE" \
     -e SUITE="$SUITE" \
+    -e TEST_FILES="$TEST_FILES" \
     --user node \
     -e HOME=/home/node \
     "$IMAGE" bash -c "$CONTAINER_SCRIPT"
