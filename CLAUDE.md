@@ -11,7 +11,7 @@ The rules an agent needs before any change. **`docs/CODEBASE.md` is the detailed
 1. **CLI Tool (`cli/`)** - TypeScript implementation for managing architecture models
 2. **Metadata Model Specification** - Formal documentation defining the 13-layer model
 
-**Current Versions:** CLI v0.11.0, Spec v0.17.0
+**Current Versions:** CLI v0.12.0, Spec v0.18.0
 
 ## Founding rule: agents interpret everything
 

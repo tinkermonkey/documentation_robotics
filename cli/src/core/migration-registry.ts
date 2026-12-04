@@ -495,6 +495,30 @@ export class MigrationRegistry {
         };
       },
     });
+
+    // Migration from v0.17.0 to v0.18.0: spec mappings, new relationship types and the AsyncAPI
+    // document and channel in the api layer, values that stop being required, wider enums
+    // (Context Studio eb33a4aa, ee7ecad5, f243a214, ed030a37, 45d8bb82, c30f4c90, eb917ddd, c04e6a72,
+    // a92dc36e, 54b5c5e8, 34964d5e, b1571a42, 31f05f78, c5c9aeeb, 8e49243f)
+    this.migrations.push({
+      fromVersion: "0.17.0",
+      toVersion: "0.18.0",
+      stampsOnly: true,
+      description:
+        "Spec mappings, api.asyncapidocument and api.channel, new relationship types, a runnable-unit component type, and values that are no longer required (Spec v0.18.0)",
+      apply: async () => {
+        // Additive only: new node and relationship types, wider enums, an optional route path, and
+        // required values (role level, session timeout, OTel dropped-attribute counts) relaxed to
+        // optional. Nothing is renamed or removed and nothing becomes required, so every 0.17.0
+        // model is valid as it is and the step only stamps the version.
+        return {
+          migrationsApplied: 1,
+          filesModified: 0,
+          description:
+            "Spec version updated to 0.18.0 (api.asyncapidocument and api.channel, new relationship types, runnable-unit components, optional role and session values)",
+        };
+      },
+    });
   }
 
   /**

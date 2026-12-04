@@ -56,6 +56,26 @@ This layer supports **multiple storage paradigms**: relational (PostgreSQL, MySQ
 
 ---
 
+### Checked-in files as a store (FILE_STORE)
+
+Fixtures, sample projects and data files that tests, demos or scripts read and write are state the code
+keeps as files in a directory it owns: model that directory as a `database` with `paradigm: FILE_STORE`
+(`engine: filesystem`) and one `collection` per kind of file, and link the tests, scripts and services that
+`access` the collections. `codebase_extract` lists candidates as `storeCandidates` (each with the code that
+names the folder and a suggestion) and, with `since`, the files a range changed as `contentChanges`. Both
+are evidence for you to read the code against: whether a folder is a store is your call, and a folder that
+code only happens to name is not one.
+
+### Caches and files the code writes
+
+A directory the app writes (a per-file analysis cache, a settings folder in the OS user-data directory) is the
+same shape: a FILE_STORE `database`, a `collection` per cache folder, and an `accesspattern` on the writer
+with `patternType` `UPSERT` (or `POINT_READ` for the reader) whose `keyCondition` states how an entry is keyed.
+A key made of a hash of the source file's path, size and mtime says the cache does not survive a move to another
+machine; record that in the key, not in prose elsewhere. `codebase_extract` lists these directories as
+`storeCandidates` with the writers, readers and the lines that digest values (`keyDerivation`). Read those
+lines in the code before writing the key, and add a `retentionpolicy` only when eviction code gives a duration.
+
 ## Entity Types
 
 ### Core Data Store Entities (11 entities)
