@@ -25,10 +25,10 @@ import { isDeepStrictEqual } from 'node:util';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DrNames, fromBundleMapping, toBundleMapping, type BundleMapping, type SpecMapping } from '../../src/mapping/index.js';
+import { DrNames, fromBundleMapping, toBundleMapping, type BundleMapping, type SpecMapping } from '../../../cli/src/mapping/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const specDir = resolve(here, '../../../spec');
+const specDir = resolve(here, '../..');
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -127,7 +127,7 @@ async function main() {
       console.log(`${mappingId}: no change`);
     } else if (has('write')) {
       writeFileSync(mappingPath, next);
-      spawnSync('npx', ['prettier', '--write', mappingPath], { cwd: resolve(here, '../..'), stdio: 'ignore' });
+      spawnSync('npx', ['prettier', '--write', mappingPath], { cwd: resolve(here, '../../../cli'), stdio: 'ignore' });
       console.log(`${mappingId}: wrote ${mappingPath}. Run npm run build:spec at the repo root and npm run build in cli/, then commit spec/dist/ with it.`);
     } else {
       console.log(`${mappingId}: the file would change (pass --write):`);
