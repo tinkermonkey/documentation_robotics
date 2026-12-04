@@ -97,7 +97,7 @@ export async function adoptSourceReferences(
       skipped.push({
         planned: gap.planned,
         reason:
-          `its as-built match ${gap.built} was not staged by extraction (the agent staged it), so its source reference is the agent's reading of the code, ` +
+          `its as-built match ${gap.built} was not staged by extraction (it was added by hand, with model_add or decide, or edited after extraction), so its source reference is the agent's reading of the code, ` +
           "not extraction's evidence: confirm in the code that it names the element, then pass its planned id in ids to copy it (provenance manual)",
       });
       continue;

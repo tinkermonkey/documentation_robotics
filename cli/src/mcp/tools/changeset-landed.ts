@@ -121,3 +121,40 @@ export async function alreadyLandedResult(
         : { committed: true },
   };
 }
+
+/**
+ * The changes of a committed changeset that the base model does not show (#1662): an add or update
+ * whose element is not there, a delete whose element still is, a relationship add whose link is
+ * not there, a relationship delete whose link still is. Empty when the landing is all in the base.
+ * A change made undone by a later change reads as missing too; the answer that lists them says so.
+ */
+export function changesMissingFromBase(model: Model, changeset: Changeset): string[] {
+  const missing: string[] = [];
+  for (const change of changeset.changes) {
+    if (change.type === "relationship-add" || change.type === "relationship-delete") {
+      const [source, predicate, target] = change.elementId.split("::");
+      const there = model.relationships.find(source, target, predicate).length > 0;
+      if (there !== (change.type === "relationship-add")) missing.push(`${change.type} ${change.elementId}`);
+      continue;
+    }
+    const there = model.getElementById(change.elementId) !== undefined;
+    if (there !== (change.type !== "delete")) missing.push(`${change.type} ${change.elementId}`);
+  }
+  return missing;
+}
+
+/** The answer for a committed changeset whose changes are not all in the base: what is missing and how to land it again. */
+export function notInBaseResult(changeset: Changeset, missing: string[], listed = 10) {
+  return {
+    id: changeset.id!,
+    name: changeset.name,
+    status: "landed-not-in-base" as const,
+    missing: { total: missing.length, of: changeset.changes.length, changes: missing.slice(0, listed) },
+    note:
+      `'${changeset.name}' is marked landed, but ${missing.length} of its ${changeset.changes.length} change(s) are not in the base model ` +
+      "(a landing lost in a merge or reset of the model files, or later changes that undid them). Nothing was changed.",
+    next:
+      `If they should be there, changeset_commit with changeset: "${changeset.name}" and reland: true sets it back to staged, ` +
+      "recording that in the history, and lands it again. Check the missing changes first: one a later change undid would be put back.",
+  };
+}

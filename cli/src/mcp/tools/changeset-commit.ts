@@ -66,8 +66,9 @@ import {
   type McpToolDefinition,
 } from "./shared.js";
 import { resolveChangeset } from "./changeset-shared.js";
+import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landing-check.js";
-import { alreadyLandedResult, filesToCommit } from "./changeset-landed.js";
+import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult } from "./changeset-landed.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { landingRelayoutNote } from "../../core/model-relayout.js";
 import { choosesPart, landPart, partFields, previewPart } from "./changeset-commit-part.js";
@@ -391,7 +392,7 @@ async function landingWarnings(target: LandingTarget): Promise<string[]> {
  * a result instead when there is nothing to commit. Writes nothing.
  */
 export async function prepareLanding(
-  args: { changeset: string; rootPath?: string }
+  args: { changeset: string; rootPath?: string; reland?: boolean }
 ): Promise<{ landing: LandingTarget } | { answer: Record<string, unknown> }> {
   // A process whose installed CLI changed under it would land with the old code: refuse before the
   // person is asked anything (#1427). Only the central process has the guard on.
@@ -403,7 +404,12 @@ export async function prepareLanding(
   const changeset = await resolveChangeset(manager, args.changeset, "changeset");
   // Already landed is an answer, not a wrong name (#1441).
   if (changeset.status === "committed") {
-    return { answer: { ...(await alreadyLandedResult(model, changeset)) } };
+    // A landing whose changes are not in the base (lost in a merge, say) says so and offers reland (#1662).
+    const missing = changesMissingFromBase(model, changeset);
+    if (missing.length === 0) return { answer: { ...(await alreadyLandedResult(model, changeset)) } };
+    if (!args.reland) return { answer: notInBaseResult(changeset, missing) };
+    await setBackToStaged(model, changeset, missing.length);
+    changeset.status = "staged";
   }
   if (changeset.status !== "staged") {
     throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status}; only a staged changeset can be committed`, ErrorCategory.USER, [
@@ -430,6 +436,19 @@ export async function prepareLanding(
 
   const hash = await manager.detectDrift(changeset.id);
   return { landing: { rootPath, model, manager, changeset, hash } };
+}
+
+/** Sets a committed changeset back to staged for landing again, recording that the earlier landing did not hold (#1662). */
+async function setBackToStaged(model: Model, changeset: Changeset, missing: number): Promise<void> {
+  changeset.status = "staged";
+  changeset.updateModified();
+  await new StagedChangesetStorage(model.rootPath).save(changeset);
+  model.manifest.changeset_history = [
+    ...(model.manifest.changeset_history ?? []),
+    { name: changeset.name, committed_at: new Date().toISOString(), action: "discarded" },
+  ];
+  await model.saveManifest();
+  console.error(`[mcp] ${changeset.name} set back to staged to land again: ${missing} change(s) were not in the base`);
 }
 
 /** What a landing summary reports before the changeset lands. */
@@ -488,6 +507,19 @@ const inputSchema = {
         "stay landed. Each is checked against the base as the ones before it left it."
     ),
   ...partFields,
+  relayout: z
+    .literal("with-landing")
+    .optional()
+    .describe(
+      "Land even though the landing also lays out model files an earlier dr wrote, so its diff shows every line of them (the refusal names them and the call to run first: project_upgrade with relayout: true). " +
+        "Pass \"with-landing\" to land both together."
+    ),
+  reland: z
+    .boolean()
+    .optional()
+    .describe(
+      "For a changeset marked landed whose changes are not in the base model (the answer says so): set it back to staged, recording that in the history, and land it again."
+    ),
   force: z
     .boolean()
     .optional()
@@ -507,12 +539,28 @@ function requestedNames(args: { changeset?: string; changesets?: string[] }): st
 export type LandedChangeset = Record<string, unknown> & { status: string; name: string; filesToCommit?: string[]; warnings?: string[] };
 
 /** Lands one changeset: its answer when there is nothing to land, else the landing's result. Throws a refusal. */
-export async function landOne(name: string, rootArg: string | undefined, forceIgnored: boolean): Promise<LandedChangeset> {
-  const prepared = await prepareLanding({ changeset: name, rootPath: rootArg });
+export async function landOne(
+  name: string,
+  rootArg: string | undefined,
+  forceIgnored: boolean,
+  options: { relayout?: "with-landing"; reland?: boolean } = {}
+): Promise<LandedChangeset> {
+  const prepared = await prepareLanding({ changeset: name, rootPath: rootArg, reland: options.reland });
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const target = prepared.landing;
   const { rootPath, changeset } = target;
   const warnings = await landingWarnings(target);
+  // Files an earlier dr laid out would be laid out anew by this landing, and its diff shows every line of them:
+  // refuse, with the preview's text and the call to run first, unless the call accepts it (#1651).
+  if (options.relayout !== "with-landing") {
+    const relayout = await landingRelayoutNote(rootPath, changeset.changes).catch(() => null);
+    if (relayout) {
+      throw refusal(`Not landed: ${relayout}`, [
+        `Run project_upgrade with relayout: true (preview, then apply: true with the user's approval), commit it, then land '${changeset.name}' again`,
+        `Or land both in one commit: changeset_commit with changeset: "${changeset.name}" and relayout: "with-landing"`,
+      ]);
+    }
+  }
 
   // Hold the project's write lock from the fresh read through the landing: no other tool's write
   // lands between them, and none saves a model it read before the landing over it.
@@ -688,7 +736,7 @@ export async function changesetCommitHandler(
       try {
         const one = part
           ? await landPart({ ...args, changeset: name }, forceIgnored && !forceWarned)
-          : await landOne(name, args.rootPath, forceIgnored && !forceWarned);
+          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland });
         if (one.status === "committed") forceWarned = true;
         landed.push(one);
       } catch (error) {
@@ -736,7 +784,9 @@ export async function changesetCommitHandler(
 export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
   name: "changeset_commit",
   description:
-    "Land one or several staged changesets: write their changes to the base model and mark them committed. Call it " +
+    "Land one or several staged changesets: write their changes to the base model and mark them committed. A landing that would also " +
+    "lay out model files an earlier dr wrote is refused, with the files and the call to run first (project_upgrade with relayout: true), " +
+    "unless relayout: \"with-landing\". A changeset marked landed whose changes are not in the base answers landed-not-in-base and offers reland: true. Call it " +
     "when the user asks to land the change; git and the pull request are the gate, not a dialog or a token. Give " +
     "changeset, or changesets to land several in order (stopping at the first refusal; the ones before it stay " +
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +

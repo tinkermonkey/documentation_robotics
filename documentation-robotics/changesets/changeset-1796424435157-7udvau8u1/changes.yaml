@@ -1,0 +1,99 @@
+- type: add
+  elementId: application.applicationfunction.changes-missing-from-base
+  layerName: application
+  after:
+    id: 92f62afb-a763-40c9-a23b-82fc04954d03
+    path: application.applicationfunction.changes-missing-from-base
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: changesMissingFromBase
+    description: "The changes of a committed changeset the base model does not show: an add or update whose element is absent, a delete whose element remains, a relationship add or delete likewise."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-landed.ts
+          symbol: changesMissingFromBase
+    metadata:
+      created_at: 2026-12-04T22:47:20.556Z
+      updated_at: 2026-12-04T22:47:20.556Z
+      version: 1
+  timestamp: 2026-12-04T22:47:20.577Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.not-in-base-result
+  layerName: application
+  after:
+    id: fe4338b6-fbe2-405e-958f-881e55ced306
+    path: application.applicationfunction.not-in-base-result
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: notInBaseResult
+    description: "The answer for a committed changeset whose changes are not all in the base: what is missing and the reland: true call."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-landed.ts
+          symbol: notInBaseResult
+    metadata:
+      created_at: 2026-12-04T22:47:20.556Z
+      updated_at: 2026-12-04T22:47:20.556Z
+      version: 1
+  timestamp: 2026-12-04T22:47:20.577Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.set-back-to-staged
+  layerName: application
+  after:
+    id: 6fd48669-6059-4fcb-a781-5425be38dc00
+    path: application.applicationfunction.set-back-to-staged
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: setBackToStaged
+    description: Sets a committed changeset back to staged for landing again, recording in the history that the earlier landing did not hold.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/changeset-commit.ts
+          symbol: setBackToStaged
+    metadata:
+      created_at: 2026-12-04T22:47:20.556Z
+      updated_at: 2026-12-04T22:47:20.556Z
+      version: 1
+  timestamp: 2026-12-04T22:47:20.577Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: application.applicationfunction.changes-missing-from-base::realizes::application.applicationservice.changeset-commit-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.changes-missing-from-base
+    target: application.applicationservice.changeset-commit-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T22:47:20.577Z
+  sequenceNumber: 3
+- type: relationship-add
+  elementId: application.applicationfunction.not-in-base-result::realizes::application.applicationservice.changeset-commit-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.not-in-base-result
+    target: application.applicationservice.changeset-commit-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T22:47:20.577Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: application.applicationfunction.set-back-to-staged::realizes::application.applicationservice.changeset-commit-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.set-back-to-staged
+    target: application.applicationservice.changeset-commit-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-04T22:47:20.577Z
+  sequenceNumber: 5

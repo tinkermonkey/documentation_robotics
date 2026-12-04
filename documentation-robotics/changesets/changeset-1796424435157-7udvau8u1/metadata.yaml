@@ -1,0 +1,20 @@
+id: changeset-1796424435157-7udvau8u1
+name: relayout-refusal-and-reland
+description: |-
+  changeset_commit refuses a landing that would also lay out files the plan doesn't change unless relayout: "with-landing" (#1651), and offers reland: true for a changeset marked landed whose changes are not in the base (#1662).
+
+  **In scope:** three application functions in changeset-landed.ts and changeset-commit.ts.
+
+  **Done when:** each realizes the changeset_commit handler's service.
+created: 2026-12-04T22:47:15.208Z
+modified: 2026-12-04T22:47:30.242Z
+status: committed
+baseSnapshot: v2:sha256:d44149daf49f69350e8d3a86ef19f03c5bd1b60514b46d51cdc5adfd68af7b12
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 6
+  modifications: 0
+  deletions: 0
+lastSequence: 5
