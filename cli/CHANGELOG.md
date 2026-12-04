@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`changeset_adopt_source_references` says why it skipped a hand-added as-built element (#1647):** the `skipped` reason now says the as-built element was added by hand (`model_add` or `decide`) or edited after extraction, so its reference is not copied until the planned id is passed in `ids` once confirmed in the code.
 - **`changeset_commit` refuses a landing that would also lay out files the plan doesn't change (#1651):** the refusal names the files, carries the preview's text and the call to run first (`project_upgrade` with `relayout: true`), so the plan's diff shows only its own changes. `relayout: "with-landing"` lands both together. The preview still only warns.
 - **`changeset_commit` on a changeset marked landed whose changes are not in the base says so (#1662):** it answers `landed-not-in-base` with what is missing and offers `reland: true`, which sets it back to staged (recording that in the history) and lands it again. A changeset whose changes are all in the base is still `already-landed`.
 - **`detect_changes` is retried once on "is not a commit" (#1695):** the backend sometimes answers that a ref it has just been given is not a commit; `codebase_extract` asks again once before falling back to its own change detection.
