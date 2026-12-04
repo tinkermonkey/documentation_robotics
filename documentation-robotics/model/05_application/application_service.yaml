@@ -2210,7 +2210,7 @@ application.applicationservice.mapping-context-studio-exchange:
   type: applicationservice
   layer_id: application
   name: Mapping Context Studio exchange
-  description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. A script (cli/scripts/spec-mapping/context-studio.ts) posts the file as an import proposal, lands a decided proposal back into the file as a minimal diff, and checks the two agree by content. Run on C4 with no hand edit to the file.
+  description: Translates a spec mapping file to and from the mappings section of a Context Studio bundle, resolving names through the DR taxonomy's bundle. A script (spec/tools/src/mapping-context-studio.ts) posts the file as an import proposal, lands a decided proposal back into the file as a minimal diff, and checks the two agree by content. Run on C4 with no hand edit to the file.
   attributes:
     serviceType: synchronous
   source_reference:
@@ -2218,7 +2218,7 @@ application.applicationservice.mapping-context-studio-exchange:
     locations:
       - file: cli/src/mapping/context-studio.ts
         symbol: toBundleMapping
-      - file: cli/scripts/spec-mapping/context-studio.ts
+      - file: spec/tools/src/mapping-context-studio.ts
   metadata:
     created_at: 2026-12-03T16:00:09.032Z
     updated_at: 2026-12-03T16:00:09.032Z
