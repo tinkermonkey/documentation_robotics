@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-04T19:32:02.070Z
+updated: 2026-12-04T19:50:30.606Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 112
       applicationevent: 2
-      applicationfunction: 1839
+      applicationfunction: 1842
       applicationinterface: 4
       applicationservice: 124
       dataobject: 13
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 3126
+      testcasesketch: 3125
       testcoveragemodel: 1
       testcoveragetarget: 11
 changeset_history:
@@ -129,4 +129,7 @@ changeset_history:
     action: committed
   - name: model-calls-consistent
     committed_at: 2026-12-04T19:32:02.069Z
+    action: committed
+  - name: changeset-calls-reliable
+    committed_at: 2026-12-04T19:50:30.604Z
     action: committed
