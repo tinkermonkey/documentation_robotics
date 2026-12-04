@@ -163,7 +163,7 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
 }
 
 /** changeset_commit for a part: lands it, and leaves the rest of the plan staged. */
-export async function landPart(args: PartArgs & { changeset: string }, forceIgnored: boolean): Promise<LandedChangeset> {
+export async function landPart(args: PartArgs & { changeset: string; relayout?: "with-landing" }, forceIgnored: boolean): Promise<LandedChangeset> {
   const prepared = await prepareLanding({ changeset: args.changeset, rootPath: args.rootPath });
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const { rootPath, model, manager, changeset, hash } = prepared.landing;
@@ -173,7 +173,7 @@ export async function landPart(args: PartArgs & { changeset: string }, forceIgno
   const part = await manager.createPart(changeset, changesOfPart(changeset, plan), describePart(plan, changeset));
   let landed: LandedChangeset;
   try {
-    landed = await landOne(part.id!, args.rootPath, forceIgnored);
+    landed = await landOne(part.id!, args.rootPath, forceIgnored, { relayout: args.relayout });
   } catch (error) {
     // Nothing landed: the plan is as it was, and the part's changeset goes.
     await manager.discard(part.id!).catch(() => undefined);
