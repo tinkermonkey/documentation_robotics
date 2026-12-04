@@ -1057,6 +1057,35 @@ describe("codebase_extract reject, keep and the files path (PR 1453 review)", ()
     expect(Object.keys(JSON.parse(await readFile(decisionsFile(), "utf-8")).notElements)).not.toContain("src/app/report.ts#renderReport");
   }, SLOW);
 
+  it("an except entry naming a card this call's decide staged is satisfied, and the rest is recorded (#1692)", async () => {
+    const h = harness();
+    h.project.nodes.push(fn("src/ui/save.tsx", "SaveButton", 1), local("src/ui/save.tsx", "noop", 10));
+    const handler = createCodebaseExtractHandler(h.deps);
+    ok(await handler({ changeset: "except-try", rootPath }));
+    const cards = ok(await handler({ changeset: "except-try", view: { files: "src/ui/save.tsx" }, rootPath })).undecided.items as Array<{ cardId: string; symbol: string }>;
+    const button = cards.find((c) => c.symbol === "SaveButton")!;
+    const result = ok(
+      await handler({
+        changeset: "except-try",
+        decide: [{ card: button.cardId, as: "ux.actioncomponent", attributes: { type: "button" }, reason: "a button" }],
+        reject: [{ files: "src/ui/save.tsx", except: [button.cardId], reason: "helpers" }],
+        verbose: true,
+        rootPath,
+      })
+    );
+    expect(result.reject.results[0]).toMatchObject({ status: "recorded", recorded: 1 });
+    expect(Object.keys(JSON.parse(await readFile(decisionsFile(), "utf-8")).notElements)).toEqual(["src/ui/save.tsx#noop"]);
+  }, SLOW);
+
+  it("acceptLinks and reject go in one run (#1641)", async () => {
+    const h = harness();
+    h.project.nodes.push(fn("src/ui/save.tsx", "SaveButton", 1), local("src/ui/save.tsx", "noop", 10));
+    const handler = createCodebaseExtractHandler(h.deps);
+    ok(await handler({ changeset: "accept-try", rootPath }));
+    const result = ok(await handler({ changeset: "accept-try", acceptLinks: [{ all: true }], reject: [{ card: "noop", reason: "a helper" }], verbose: true, rootPath }));
+    expect(result.reject.results[0]).toMatchObject({ status: "recorded" });
+  }, SLOW);
+
   it("marks the cards the plan's elements name, lists them by view, and a files reject leaves them to the plan (#1394)", async () => {
     const h = harness();
     h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"]]) };

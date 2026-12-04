@@ -1,0 +1,20 @@
+id: changeset-1796415256493-pa0axrcq8
+name: extract-calls-compact
+description: |-
+  codebase_extract call surface fixes: acceptLinks with reject is a run (#1641), reject files except accepts a card the same call decided (#1692), forAdded acceptLinks reads the files of freshly staged elements (#1664), view/page survives a later commit that touches none of the cards' files (#1697), and changeset_verify counts a decide-staged card as extraction's (#1639).
+
+  **In scope:** `application.applicationfunction.filesChangedBetween` (new), codebase_extract handler, changeset-verify asBuiltShare.
+
+  **Done when:** the issues above close with tests.
+created: 2026-12-04T20:14:16.549Z
+modified: 2026-12-04T20:27:02.353Z
+status: committed
+baseSnapshot: v2:sha256:32655b09c6e01b2fa15ac6a3a3fa000186a8a0929f2c108ac6a9c2d238f3914d
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 1
+  modifications: 0
+  deletions: 0
+lastSequence: 0

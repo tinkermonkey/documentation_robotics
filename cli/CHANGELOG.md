@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`changeset_create` lists sibling plans briefly (#1617):** each plan appears once with the checkouts that hold it, verification and upgrade records are left out unless they match the new plan, and the list is a page of 10 with the true total and the call that reads the rest.
 - **`changeset_verify` treats a description rewritten in the build's own words as a note for an update too (#1643):** the match is not counted as divergent. An update that clears a description, or that the build left alone, is still checked.
 - **`changeset_commit`'s `filesToCommit` names the README and layer reports it regenerates (#1649):** when git keeps them, so committing exactly the list leaves nothing dirty.
+- **`codebase_extract` takes `acceptLinks` and `reject` in one call (#1641):** the call is a run, so the links are suggested and accepted in it; a call with only `reject` or `clearRejected` still records and returns.
+- **`codebase_extract` `reject` with `except` accepts a card the same call's `decide` staged (#1692):** the entry is satisfied by the decision, and the rest of the `except` is recorded.
+- **`codebase_extract` `forAdded` with `acceptLinks` reads the files of elements the run just staged (#1664):** their links are suggested in the same call.
+- **`codebase_extract` `view` and `page` still answer after a later commit that touches none of the cards' files (#1697):** the refusal names the changed files when it does.
+- **`changeset_verify` counts a card staged by a `decide` item as extraction's, whatever type it chose (#1639):** overriding the suggested type no longer makes the element `builtByAgent`.
 
 ## [0.12.0] - 2026-12-04
 

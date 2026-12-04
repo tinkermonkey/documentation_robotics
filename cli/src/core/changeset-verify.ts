@@ -3262,7 +3262,10 @@ export function asBuiltShare(
       c.candidates?.length ? c.candidates.some((t) => t === type || t === `${e.layer}.*`) : producible.observable;
     const fitting = cards.filter(allowed);
     const withCandidates = cards.filter((c) => c.candidates?.length);
-    if (withCandidates.length > 0 && !withCandidates.some(allowed)) {
+    // A card the agent's decide item staged (the run's own record has it, origin agent) is extraction's
+    // staging whatever type it chose: overriding the suggested type is the agent's job (#1639).
+    const decidedFromCard = staged?.origin?.by === "agent" && cards.length > 0;
+    if (!decidedFromCard && withCandidates.length > 0 && !withCandidates.some(allowed)) {
       return `its card allows ${[...new Set(withCandidates.flatMap((c) => c.candidates!))].join(", ")}, not ${type}`;
     }
     if (!producible.observable && withCandidates.length === 0) {

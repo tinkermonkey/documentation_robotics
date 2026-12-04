@@ -814,6 +814,20 @@ describe("changeset_verify PR 1066 review", () => {
     ]);
   });
 
+  it("2: a card a decide item staged with a type other than its suggestion counts as extraction's staging (#1639)", async () => {
+    await stagePlan();
+    const id = await asBuiltChangeset("decided");
+    const TEST_FILE = "src/utils/graphDegree.test.ts";
+    await writeExtractionRecord(id, {
+      staged: [{ id: "application.dataobject.degree-suite", file: TEST_FILE, symbol: "degreeSuite", label: "Function", name: "degree-suite", origin: { by: "agent" } }],
+      earlierCards: [{ file: TEST_FILE, symbol: "degreeSuite", label: "Function", candidates: ["application.applicationfunction"] }],
+    });
+    await add({ layer: "application", type: "dataobject", name: "degree-suite", sourceFile: TEST_FILE, sourceSymbol: "degreeSuite", sourceProvenance: "extracted" });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "decided" }, rootPath }));
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
+    expect(report.extraction.asBuilt.elements).toMatchObject({ fromExtraction: 1, agentAdded: 0 });
+  });
+
   it("2: cards modelled in earlier runs (earlierCards) still confirm the elements staged from them", async () => {
     await stagePlan();
     const id = await ok(await changesetCreateHandler({ name: "earlier-cards", description: "Staged by codebase_extract.", rootPath }));
