@@ -7,6 +7,8 @@ import ansis from "ansis";
 import * as fs from "fs/promises";
 import * as path from "path";
 import { Model } from "../core/model.js";
+import { CANONICAL_LAYER_NAMES } from "../core/layers.js";
+import { getLayerReportFileName } from "../reports/model-report-utils.js";
 import { ModelReportOrchestrator } from "../reports/model-report-orchestrator.js";
 import { findProjectRoot } from "../utils/project-paths.js";
 import { getErrorMessage } from "../utils/errors.js";
@@ -14,12 +16,12 @@ import { getErrorMessage } from "../utils/errors.js";
 export function reportsCommands(parent: Command): void {
   parent
     .command("regenerate")
-    .description("Delete existing layer reports and regenerate all 13 markdown reports")
+    .description("Regenerate all 13 markdown layer reports and the README; a report that differs only in its Generated: line is left alone")
     .addHelpText(
       "after",
       `
 Examples:
-  $ dr reports regenerate    # Delete existing reports and regenerate all 13 layer reports`
+  $ dr reports regenerate    # Regenerate the 13 layer reports and the README`
     )
     .action(async () => {
       await reportsRegenerateCommand();
@@ -45,9 +47,17 @@ export async function reportsRegenerateCommand(): Promise<void> {
   }
 }
 
+/** What a regeneration did: the files it wrote and the stale reports it removed (paths relative to the project root). */
+export interface RegenerateResult {
+  written: string[];
+  removed: string[];
+}
+
 /**
- * Delete existing reports directory and regenerate all 13 layer reports and the README.
- * Exported for use in the upgrade command.
+ * Regenerate all 13 layer reports and the README. A report whose only difference is its `Generated:` line (or the
+ * README's `Last Updated` row) is left as it is, so regenerating after a git merge of the model leaves no diff
+ * where nothing changed (#1658). Reports of removed or renamed layers are deleted. Exported for use in the
+ * upgrade command and `model_validate`.
  *
  * @param log - where the progress lines go (default stdout); the MCP server passes its own,
  *   since its stdout carries the protocol
@@ -55,16 +65,9 @@ export async function reportsRegenerateCommand(): Promise<void> {
 export async function regenerateLayerReports(
   projectRoot: string,
   log: (message: string) => void = (message) => console.log(message)
-): Promise<void> {
+): Promise<RegenerateResult> {
   const reportDir = path.join(projectRoot, "documentation-robotics", "reports");
 
-  // Remove the entire reports directory so stale reports from removed/renamed layers don't linger.
-  // force: true means no error if the directory doesn't exist yet.
-  // ModelReportOrchestrator.regenerateAll() recreates the directory before writing.
-  log(ansis.dim("Removing existing reports..."));
-  await fs.rm(reportDir, { recursive: true, force: true });
-
-  // Load model and regenerate all reports
   log(ansis.dim("Loading model..."));
   const model = await Model.load(projectRoot);
 
@@ -72,9 +75,21 @@ export async function regenerateLayerReports(
   log(ansis.dim("Generating 13 layer reports and README..."));
   await orchestrator.regenerateAll();
 
-  log(ansis.green("✓ All 13 layer reports and README regenerated"));
+  // Stale reports (a removed or renamed layer) don't linger; the reports just generated stay as they are.
+  const current = new Set(CANONICAL_LAYER_NAMES.map((layer) => getLayerReportFileName(layer)));
+  const removed: string[] = [];
+  for (const entry of await fs.readdir(reportDir)) {
+    if (entry.endsWith(".md") && !current.has(entry)) {
+      await fs.rm(path.join(reportDir, entry), { force: true });
+      removed.push(path.join("documentation-robotics", "reports", entry));
+    }
+  }
+
+  const unchanged = 14 - orchestrator.written.length;
+  log(ansis.green(`✓ 13 layer reports and README regenerated: ${orchestrator.written.length} written, ${unchanged} unchanged${removed.length ? `, ${removed.length} stale removed` : ""}`));
   log(ansis.dim("  Reports written to: documentation-robotics/reports/"));
   log(ansis.dim("  README written to: documentation-robotics/README.md"));
+  return { written: orchestrator.written, removed };
 }
 
 /**

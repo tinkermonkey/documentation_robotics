@@ -830,7 +830,7 @@ application.applicationservice.reports-regenerate-command:
   type: applicationservice
   layer_id: application
   name: reportsRegenerateCommand
-  description: Delete existing layer reports and regenerate all 13 markdown reports.
+  description: "Regenerate all 13 markdown layer reports and the README, leaving a report that differs only in its Generated: line as it is."
   attributes:
     serviceType: synchronous
   source_reference:

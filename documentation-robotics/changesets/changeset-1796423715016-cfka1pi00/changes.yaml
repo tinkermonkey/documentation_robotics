@@ -1,0 +1,67 @@
+- type: update
+  elementId: application.applicationfunction.regenerate-layer-reports
+  layerName: application
+  before:
+    id: b08ea733-2a29-447d-b658-e18041e7fcfd
+    path: application.applicationfunction.regenerate-layer-reports
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: regenerateLayerReports
+    description: Delete existing reports directory and regenerate all 13 layer reports and the README.
+    source_reference: &a1
+      provenance: extracted
+      locations:
+        - file: cli/src/commands/reports.ts
+          symbol: regenerateLayerReports
+    metadata: &a2
+      created_at: 2026-11-20T15:06:32.643Z
+      updated_at: 2026-11-20T15:06:32.643Z
+      version: 1
+  after:
+    id: b08ea733-2a29-447d-b658-e18041e7fcfd
+    path: application.applicationfunction.regenerate-layer-reports
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: regenerateLayerReports
+    description: "Regenerate all 13 layer reports and the README without deleting the reports folder: a report whose only difference is its Generated: line is left alone, stale reports of removed layers are deleted, and the files written and removed are returned (#1658)."
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-04T22:35:19.544Z
+  sequenceNumber: 0
+- type: update
+  elementId: application.applicationservice.reports-regenerate-command
+  layerName: application
+  before:
+    id: 586b5673-d57c-4f13-8589-05cbdc5e7687
+    path: application.applicationservice.reports-regenerate-command
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: reportsRegenerateCommand
+    description: Delete existing layer reports and regenerate all 13 markdown reports.
+    attributes: &a3
+      serviceType: synchronous
+    source_reference: &a4
+      provenance: extracted
+      locations:
+        - file: cli/src/commands/reports.ts
+          symbol: reportsRegenerateCommand
+    metadata: &a5
+      created_at: 2026-11-20T15:05:23.845Z
+      updated_at: 2026-11-20T15:05:23.845Z
+      version: 1
+  after:
+    id: 586b5673-d57c-4f13-8589-05cbdc5e7687
+    path: application.applicationservice.reports-regenerate-command
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: reportsRegenerateCommand
+    description: "Regenerate all 13 markdown layer reports and the README, leaving a report that differs only in its Generated: line as it is."
+    attributes: *a3
+    source_reference: *a4
+    metadata: *a5
+  timestamp: 2026-12-04T22:35:19.550Z
+  sequenceNumber: 1

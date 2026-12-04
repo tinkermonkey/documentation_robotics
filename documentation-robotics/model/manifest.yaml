@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-04T22:20:38.342Z
+updated: 2026-12-04T22:35:30.189Z
 project:
   name: dr-codebase
   description: ""
@@ -141,4 +141,7 @@ changeset_history:
     action: committed
   - name: compact-answers
     committed_at: 2026-12-04T22:20:38.341Z
+    action: committed
+  - name: retry-and-reports
+    committed_at: 2026-12-04T22:35:30.188Z
     action: committed

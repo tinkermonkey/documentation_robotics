@@ -19,6 +19,8 @@ export class ModelReportOrchestrator {
   private collector: ModelReportDataCollector;
   private generator: ModelLayerReportGenerator;
   private readmeGenerator: ModelReadmeGenerator;
+  /** The report files (relative to the project root) this orchestrator wrote: one whose content only differs in its timestamps is left alone (#1658). */
+  readonly written: string[] = [];
 
   constructor(private model: Model, private rootPath: string) {
     this.collector = new ModelReportDataCollector();
@@ -192,7 +194,7 @@ export class ModelReportOrchestrator {
     // Write to file (may throw for I/O errors like ENOSPC, EACCES, EIO)
     // Let write errors propagate so callers can handle them with proper telemetry
     const filePath = this.getReportFilePath(layerName);
-    await writeIfChanged(filePath, markdown);
+    if (await writeIfChanged(filePath, markdown)) this.written.push(path.relative(this.rootPath, filePath));
   }
 
   /**
@@ -221,7 +223,7 @@ export class ModelReportOrchestrator {
     // Write to file (may throw for I/O errors like ENOSPC, EACCES, EIO)
     // Let write errors propagate so callers can handle them with proper telemetry
     const filePath = path.join(this.rootPath, 'documentation-robotics', 'README.md');
-    await writeIfChanged(filePath, markdown);
+    if (await writeIfChanged(filePath, markdown)) this.written.push(path.relative(this.rootPath, filePath));
   }
 }
 
@@ -241,7 +243,7 @@ function withoutTimestamps(markdown: string): string {
  * timestamps, so regenerating a report nothing changed leaves no diff. A file that cannot be read
  * is written.
  */
-async function writeIfChanged(filePath: string, markdown: string): Promise<void> {
+async function writeIfChanged(filePath: string, markdown: string): Promise<boolean> {
   let current: string | undefined;
   try {
     current = await fs.readFile(filePath, 'utf-8');
@@ -249,7 +251,8 @@ async function writeIfChanged(filePath: string, markdown: string): Promise<void>
     current = undefined;
   }
   if (current !== undefined && withoutTimestamps(current) === withoutTimestamps(markdown)) {
-    return;
+    return false;
   }
   await fs.writeFile(filePath, markdown, 'utf-8');
+  return true;
 }

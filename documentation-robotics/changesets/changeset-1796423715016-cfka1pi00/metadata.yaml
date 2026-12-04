@@ -1,0 +1,20 @@
+id: changeset-1796423715016-cfka1pi00
+name: retry-and-reports
+description: |-
+  Retry detect_changes once on "is not a commit" (#1695); regenerate reports without deleting the folder, so a report differing only in its Generated: line is left alone (#1658), and let model_validate do it with reports: true.
+
+  **In scope:** `application.applicationfunction.regenerate-layer-reports`, `application.applicationservice.reports-regenerate-command`.
+
+  **Done when:** their descriptions say what they now do.
+created: 2026-12-04T22:35:15.066Z
+modified: 2026-12-04T22:35:30.188Z
+status: committed
+baseSnapshot: v2:sha256:bf7aa8b74688bb5ef17f4c88f51e7aa0a5b3e75f942a48550830b1126daec8fe
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 0
+  modifications: 2
+  deletions: 0
+lastSequence: 1

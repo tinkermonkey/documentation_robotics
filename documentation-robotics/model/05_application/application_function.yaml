@@ -10001,7 +10001,7 @@ application.applicationfunction.regenerate-layer-reports:
   type: applicationfunction
   layer_id: application
   name: regenerateLayerReports
-  description: Delete existing reports directory and regenerate all 13 layer reports and the README.
+  description: "Regenerate all 13 layer reports and the README without deleting the reports folder: a report whose only difference is its Generated: line is left alone, stale reports of removed layers are deleted, and the files written and removed are returned (#1658)."
   source_reference:
     provenance: extracted
     locations:
