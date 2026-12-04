@@ -133,7 +133,7 @@
         },
         "identities": {
           "type": "array",
-          "description": "Two target elements of one kind that a predicate joins are one thing; the link's target end survives.",
+          "description": "Two target elements of one kind that a predicate joins are one thing; the link's source end (the whole: an actor assigned to roles, a persona referencing them) survives and keeps every part among its sources.",
           "items": { "$ref": "#/definitions/identityRule" }
         },
         "containment": {

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The C4 view reads a person, a CLI and third-party software as a model holds them (#1385, #1386, #1387, #1402):**
+  three C4 mapping changes, each decided in Context Studio and landed through the export. An `identity` rule's source end
+  (the whole) now survives and keeps every part among its `sources`, with one survivor however the links are ordered, so
+  a persona that references roles is named after the persona and no role disappears. A new `assigned-to` identity rule
+  joins a business actor to the roles it fills as one connected Person. An application component of kind `runnable-unit`
+  (a CLI, batch job or worker) is a C4 container, ahead of the plain component rule. System software of kind `middleware`
+  or `developer-tool` is an external system the code uses; runtimes, databases, brokers and caches stay a technology line.
 - **An as-built changeset can be verified from any checkout (#1431):** `codebase_extract` now writes a small summary
   beside the changeset (`documentation-robotics/changesets/<id>/extraction.json`: the elements it staged, the updates
   it staged, what it left for the agent to check, `since` and `gitHead`; no cards), committed with it. When a checkout

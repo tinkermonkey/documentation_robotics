@@ -129,6 +129,18 @@
         }
       },
       {
+        "id": "element.application-applicationcomponent-runnable-unit",
+        "curation": {
+          "comment": "A CLI, batch job or worker is started and run as a unit of its own, so it is a container; its module components sit inside it."
+        },
+        "type": "application.applicationcomponent",
+        "kind": "container",
+        "when": {
+          "attribute": "type",
+          "in": ["runnable-unit"]
+        }
+      },
+      {
         "id": "element.ux-uxapplication",
         "type": "ux.uxapplication",
         "kind": "container",
@@ -185,12 +197,32 @@
         "curation": {
           "comment": "Front-end components live in the ux layer (spec 0.16: a UI component is a library component, not also an application component), so they are components too."
         }
+      },
+      {
+        "id": "element.technology-systemsoftware-product",
+        "curation": {
+          "comment": "A third-party product the code calls or runs inside (Autodesk Fusion, git) is outside the system's own scope, so it is an external system; a runtime, database, broker, cache or operating system stays a technology line on what it serves."
+        },
+        "type": "technology.systemsoftware",
+        "kind": "external-system",
+        "when": {
+          "attribute": "softwareType",
+          "in": ["middleware", "developer-tool"]
+        }
       }
     ],
     "identities": [
       {
         "id": "identity.references-person",
         "predicate": "references",
+        "kind": "person"
+      },
+      {
+        "id": "identity.assigned-to-person",
+        "curation": {
+          "comment": "A business actor assigned to a business role is the person behind it: one Person, with the roles it fills listed among its sources."
+        },
+        "predicate": "assigned-to",
         "kind": "person"
       }
     ],
