@@ -84874,6 +84874,18 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: api.operation.read-a-sent-model-through-a-mapping
+  target: product.feature.spec-mappings
+  predicate: exposes
+  layer: api
+  targetLayer: product
+  category: structural
+- source: api.operation.read-a-sent-model-through-a-mapping
+  target: application.applicationservice.spec-mapping-engine
+  predicate: references
+  layer: api
+  targetLayer: application
+  category: structural
 - source: application.applicationfunction.changeset-merge-handler
   target: application.applicationfunction.compute-model-merge
   predicate: depends-on

@@ -1,0 +1,20 @@
+id: changeset-1796395466304-6uey6y8n8
+name: mapping-endpoint-takes-a-model
+description: |-
+  A viewer reads a model it holds (a changeset laid over it, a plan beside what was built) through a spec mapping on the CLI, so the mapping engine stays the CLI's (#1401).
+
+  **In scope:** a new `api.operation` for `POST .../mappings/{id}` beside `api.operation.get-model-through-a-mapping`.
+
+  **Done when:** the model has the operation, exposing `product.feature.spec-mappings` and referencing the engine, and the code at `cli/src/server/server.ts` is the source.
+created: 2026-12-04T14:44:26.357Z
+modified: 2026-12-04T14:44:51.236Z
+status: committed
+baseSnapshot: v2:sha256:fa6978a4207ffab5a323d995b3b85beac14cddaa4b15f55d90e08186913a68f3
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 3
+  modifications: 0
+  deletions: 0
+lastSequence: 2
