@@ -85043,6 +85043,11 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: data-model.objectschema.mapping-rules
+  target: data-model.objectschema.instance-relationship-rule
+  predicate: references
+  layer: data-model
+  category: structural
 - source: application.applicationcomponent.spec-tools
   target: application.applicationservice.land-context-studio-proposals
   predicate: realizes

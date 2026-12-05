@@ -149,6 +149,34 @@ export interface DerivedRule {
   curation?: Curation;
 }
 
+/**
+ * A relationship between two hosted elements, drawn between their instances: the application layer
+ * says container A uses container B, and the deployment diagram draws it between the instances of
+ * A and the instances of B. Applied after `derived`, because `connected` reads the arrows between
+ * hosts.
+ *
+ * `pairs: "all"` draws every instance of the source to every instance of the target (3 callers and 3
+ * callees are 9 arrows). `pairs: "connected"` (the default) keeps a pair only when their hosts are
+ * connected: the host chains (a host and each element containing it, a synthetic root left out)
+ * share an element (the same host, one hosting the other, or a common containing node), or an
+ * element of one chain and an element of the other are joined by a relationship carrying the
+ * `connected_by` relation (either way round). Without `connected_by`, only a shared element connects.
+ */
+export interface InstanceRelationshipRule {
+  id: string;
+  /** Links with one of these predicates between two elements of `of_kind` are read. */
+  predicates: string[];
+  direction: 'keep' | 'flip';
+  /** The kind of both ends (the hosted element the instances are of). */
+  of_kind: string;
+  pairs?: 'all' | 'connected';
+  /** A target relation (declared in target.relations) whose relationships between hosts connect them. */
+  connected_by?: string;
+  label?: string;
+  relation?: string;
+  curation?: Curation;
+}
+
 export interface MappingRules {
   elements?: ElementRule[];
   identities?: IdentityRule[];
@@ -157,6 +185,7 @@ export interface MappingRules {
   folds?: FoldRule[];
   relationships?: RelationshipRule[];
   derived?: DerivedRule[];
+  instance_relationships?: InstanceRelationshipRule[];
 }
 
 /**

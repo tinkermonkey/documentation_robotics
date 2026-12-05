@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1101
+      objectschema: 1102
       schemacomposition: 35
       schemadefinition: 78
   data-store:
@@ -159,6 +159,9 @@ changeset_history:
     action: committed
   - name: spec-tools-context-studio-exchange
     committed_at: 2026-12-05T13:03:49.591Z
+    action: committed
+  - name: c4-deployment-instance-arrows
+    committed_at: 2026-12-05T13:05:28.138Z
     action: committed
   - name: spec-tools-reflection-plans
     committed_at: 2026-12-05T13:12:17.447Z

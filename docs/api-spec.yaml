@@ -1248,6 +1248,7 @@ paths:
                           description: "`sourceId>targetId`"
                         sourceId:
                           type: string
+                          description: An element's id; an instance's id (`<element>@<host>`) for an arrow an `instance_relationships` rule drew between container instances
                         targetId:
                           type: string
                         labels:
@@ -1580,6 +1581,7 @@ paths:
                           description: "`sourceId>targetId`"
                         sourceId:
                           type: string
+                          description: An element's id; an instance's id (`<element>@<host>`) for an arrow an `instance_relationships` rule drew between container instances
                         targetId:
                           type: string
                         labels:

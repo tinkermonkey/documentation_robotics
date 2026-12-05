@@ -55,6 +55,7 @@ export function namedBy(mapping: SpecMapping): { types: Set<string>; predicates:
     for (const t of x.types ?? []) types.add(t);
   }
   for (const x of r.relationships ?? []) predicates.add(x.predicate);
+  for (const x of r.instance_relationships ?? []) for (const p of x.predicates) predicates.add(p);
   for (const x of r.derived ?? []) {
     for (const t of x.via) types.add(t);
     predicates.add(x.from.predicate);

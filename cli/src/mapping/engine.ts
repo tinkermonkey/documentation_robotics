@@ -17,6 +17,8 @@
  *                    realizes, accesses, ...
  *  6. relationships  which predicates become relationships, and which way
  *  7. derived        relationships the graph holds only as a two-link path
+ *  8. instance_relationships  a relationship between two hosted elements, drawn between their
+ *                    instances (all pairs, or only those whose hosts are connected)
  *
  * Every element and relationship keeps the nodes and links it came from, so
  * nothing is drawn that the input doesn't hold. What no rule places is counted in
@@ -519,6 +521,59 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
           // A symmetric rule reads the ends as a set: one relationship per pair, lower id first.
           if (rule.symmetric && compare(a.elementId, b.elementId) >= 0) continue;
           addRelationship(a.elementId, b.elementId, rule.label, [a.linkId, b.linkId], rule.id, rule.relation, true);
+        }
+      }
+    }
+  }
+
+  // ── 7. Instance relationships ─────────────────────────────────────────────
+  // The model relates the hosted elements (container A uses container B); the diagram draws it
+  // between instances. Read last: `connected` asks which hosts the rules above joined.
+  const instancesOf = new Map<string, MappedElement[]>();
+  for (const element of byId.values()) {
+    if (!element.instanceOf) continue;
+    let list = instancesOf.get(element.instanceOf);
+    if (!list) instancesOf.set(element.instanceOf, (list = []));
+    list.push(element);
+  }
+  // A host and each element that contains it; a synthetic root (an environment) is not a node.
+  const chainOf = (instance: MappedElement): Set<string> => {
+    const chain = new Set<string>();
+    let current = instance.parentId ? byId.get(instance.parentId) : undefined;
+    while (current && !current.synthetic && !chain.has(current.id)) {
+      chain.add(current.id);
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+    }
+    return chain;
+  };
+  for (const rule of rules.instance_relationships ?? []) {
+    const pairs = rule.pairs ?? 'connected';
+    const joined = new Set<string>();
+    if (pairs === 'connected' && rule.connected_by) {
+      for (const rel of relationships.values()) {
+        if (!rel.relations.includes(rule.connected_by)) continue;
+        joined.add(`${rel.sourceId}|${rel.targetId}`);
+        joined.add(`${rel.targetId}|${rel.sourceId}`);
+      }
+    }
+    const connected = (a: Set<string>, b: Set<string>): boolean => {
+      for (const id of a) {
+        if (b.has(id)) return true;
+        for (const other of b) if (joined.has(`${id}|${other}`)) return true;
+      }
+      return false;
+    };
+    for (const link of links) {
+      if (!rule.predicates.includes(link.predicate)) continue;
+      const from = byId.get(elementOf.get(link.source) ?? '');
+      const to = byId.get(elementOf.get(link.target) ?? '');
+      if (!from || !to || from === to || from.kind !== rule.of_kind || to.kind !== rule.of_kind) continue;
+      const [caller, callee] = rule.direction === 'flip' ? [to, from] : [from, to];
+      for (const a of instancesOf.get(caller.id) ?? []) {
+        const chainA = pairs === 'connected' ? chainOf(a) : undefined;
+        for (const b of instancesOf.get(callee.id) ?? []) {
+          if (chainA && !connected(chainA, chainOf(b))) continue;
+          addRelationship(a.id, b.id, rule.label ?? link.predicate, [link.id], rule.id, rule.relation, false);
         }
       }
     }

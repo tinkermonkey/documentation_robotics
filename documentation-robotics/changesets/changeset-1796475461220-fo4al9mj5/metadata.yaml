@@ -1,0 +1,48 @@
+id: changeset-1796475461220-fo4al9mj5
+name: c4-deployment-instance-arrows
+description: |-
+  Arrows between container instances on the C4 Deployment diagram, from a small engine rule (`instance_relationships`) rather than a viewer lift (#1769). The rule maps a relationship between two hosted elements onto their instances; `pairs` is `connected` (default) or `all`.
+
+  **In scope:** the mapping engine's new rule kind, its schema, the conformance check, the c4-deployment mapping's use of it, tests.
+
+  **Done when:** GET .../mappings/c4-deployment returns instance-to-instance relationships.
+created: 2026-12-05T12:57:41.276Z
+modified: 2026-12-05T13:05:28.138Z
+status: committed
+baseSnapshot: v2:sha256:1e163ec4c5766f9acdc32ef90c361be79d3f4d4d146c61ac009a756ee3a9a846
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 2
+  modifications: 3
+  deletions: 0
+lastSequence: 5
+unstaged:
+  - sequence: 0
+    removedAt: 5
+    change:
+      type: add
+      elementId: data-model.objectschema.instance-relationship-rule
+      layerName: data-model
+      after:
+        id: 02766042-aa9c-4f81-8038-cb9da2cf73d9
+        path: data-model.objectschema.instance-relationship-rule
+        spec_node_id: data-model.objectschema
+        type: objectschema
+        layer_id: data-model
+        name: InstanceRelationshipRule
+        description: "A rule of the instance_relationships kind: a link with one of its predicates between two elements of `of_kind` is drawn between their instances, every pair (`pairs: all`) or only those whose hosts share a node or are joined by a relationship carrying `connected_by` (`connected`, the default)."
+        attributes:
+          type: object
+        source_reference:
+          provenance: manual
+          locations:
+            - file: cli/src/mapping/types.ts
+              symbol: InstanceRelationshipRule
+        metadata:
+          created_at: 2026-12-05T13:03:08.409Z
+          updated_at: 2026-12-05T13:03:08.409Z
+          version: 1
+      timestamp: 2026-12-05T13:03:08.414Z
+    rewritten: true

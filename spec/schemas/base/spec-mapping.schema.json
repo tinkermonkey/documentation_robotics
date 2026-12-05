@@ -163,7 +163,7 @@
     },
     "rules": {
       "type": "object",
-      "description": "The rules, in the order the engine applies them: elements, identities, containment, placements, folds, relationships, derived.",
+      "description": "The rules, in the order the engine applies them: elements, identities, containment, placements, folds, relationships, derived, instance_relationships.",
       "additionalProperties": false,
       "properties": {
         "elements": {
@@ -200,6 +200,11 @@
           "type": "array",
           "description": "Relationships the model holds only as a two-link path through a node that is not a target element.",
           "items": { "$ref": "#/definitions/derivedRule" }
+        },
+        "instance_relationships": {
+          "type": "array",
+          "description": "A relationship between two hosted elements, drawn between their instances (container A uses container B: an arrow from each instance of A to each instance of B, or only to those whose hosts are connected). Applied last, after derived, because `connected` reads the arrows between hosts.",
+          "items": { "$ref": "#/definitions/instanceRelationshipRule" }
         }
       }
     }
@@ -471,6 +476,46 @@
         "direction": {
           "enum": ["keep", "flip"],
           "description": "keep: the relationship runs source to target as the model has it. flip: the model reads provider to consumer ('A serves B') and the target reads the other way, so it runs B to A."
+        },
+        "label": {
+          "type": "string",
+          "description": "The relationship's label; the predicate's name when unset."
+        },
+        "relation": {
+          "type": "string",
+          "description": "A relation declared in target.relations."
+        },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "instanceRelationshipRule": {
+      "type": "object",
+      "required": ["id", "predicates", "direction", "of_kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "predicates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/predicate" },
+          "description": "Links with one of these predicates between two elements of of_kind are read."
+        },
+        "direction": {
+          "enum": ["keep", "flip"],
+          "description": "As in a relationship rule: keep runs source to target as the model has it; flip runs target to source."
+        },
+        "of_kind": {
+          "type": "string",
+          "description": "The kind of both ends of the link: the hosted element the instances are of. A link whose ends are of another kind (a hosting link) is not read."
+        },
+        "pairs": {
+          "enum": ["all", "connected"],
+          "default": "connected",
+          "description": "all: every instance of the source to every instance of the target (3 callers and 3 callees are 9 arrows). connected (the default): only pairs whose hosts are connected, that is, the hosts' chains (a host and each element containing it, a synthetic root left out) share an element (the same host, one hosting the other, a common containing node) or an element of one chain is joined to an element of the other by a relationship carrying the connected_by relation."
+        },
+        "connected_by": {
+          "type": "string",
+          "description": "A relation declared in target.relations whose relationships between hosts connect them (for pairs: connected). Unset, only a shared element connects."
         },
         "label": {
           "type": "string",
