@@ -283,6 +283,13 @@ const rejectItemSchema = strictItem("A reject[] item", {
           .array(z.string().min(1))
           .optional()
           .describe("With files: cards to leave out of it (cardId, symbol or file#symbol), such as the ones you will model."),
+        untouched: z
+          .boolean()
+          .optional()
+          .describe(
+            "With files, in a since run: also record the symbols the range did not touch in those files (undecided.untouched). Without it, files covers the cards the range changed, " +
+              "the ones you were shown, and leaves the untouched symbols alone (counted per item as untouched)."
+          ),
         keep: z
           .boolean()
           .optional()
@@ -2132,6 +2139,19 @@ function recordedPurpose(decision: ExtractionPurposeDecision | undefined): Pick<
 /** The purposes of the changesets codebase_extract stages. */
 const EXTRACTION_PURPOSES = new Set<ChangesetPurpose>(["bootstrap", "reconcile", "verification"]);
 
+/**
+ * What to do when a call asks for another purpose than the changeset it names has (#1685): the purpose
+ * is decided once, when the changeset is made, and no call changes it afterwards.
+ */
+function purposeFixedHint(changesetName: string, held: ChangesetPurpose, asked: string): string {
+  return (
+    `A changeset's purpose is fixed when it is made: '${changesetName}' is a ${held} and purpose: ${asked} does not change it. ` +
+    `To get a ${asked}, call again with purpose: "${asked}" and since, into another changeset name (the run's cards are read again); ` +
+    (asked === "reconcile" ? "or give the since that is the commit the model was last reconciled with (project_status codeDrift.reconciledBy.codeCommit). " : "") +
+    `Discard '${changesetName}' with changeset_discard if you no longer need it`
+  );
+}
+
 /** The staged changesets with an extraction run at this commit. */
 async function runsAt(projectRoot: string, manager: StagingAreaManager, head: string): Promise<Changeset[]> {
   let entries: string[];
@@ -2540,6 +2560,13 @@ function splitRejects(items: RejectItem[]) {
         status: "malformed",
         message: "except goes with files: it leaves cards out of a files item",
       });
+    } else if (item.untouched !== undefined && item.files === undefined) {
+      problems.push({
+        index,
+        item: "card or relationship with untouched",
+        status: "malformed",
+        message: "untouched goes with files: it says a files item also covers the symbols a since run's range did not touch",
+      });
     } else if (item.keep && item.except?.length) {
       problems.push({
         index,
@@ -2548,17 +2575,17 @@ function splitRejects(items: RejectItem[]) {
         message: "keep can't carry except: a kept rule covers its whole pattern. Keep a narrower pattern, or decide with a where",
       });
     } else if (item.card !== undefined) cards.push({ card: item.card, reason: item.reason, index });
-    else if (item.files !== undefined) files.push({ files: item.files, reason: item.reason, index, ...(item.except ? { except: item.except } : {}) });
+    else if (item.files !== undefined) files.push({ files: item.files, reason: item.reason, index, ...(item.except ? { except: item.except } : {}), ...(item.untouched ? { untouched: true } : {}) });
     else relationships.push({ relationship: item.relationship!, reason: item.reason, index });
   });
   return { cards, files, relationships, groups, problems };
 }
 
 /** A `files` reject item: the pattern, and the cards it must leave out (`except`). */
-type FilesRef = { files: string; reason: string; index: number; except?: string[] };
+type FilesRef = { files: string; reason: string; index: number; except?: string[]; untouched?: boolean };
 
 /** Why a files reject leaves a card out: an element names it, the plan names it, this call's decide items decided it, or except names it. */
-type FilesSkip = "modelled" | "planned" | "decided" | "excepted";
+type FilesSkip = "modelled" | "planned" | "decided" | "excepted" | "untouched";
 type FilesSkipped = Partial<Record<FilesSkip, number>>;
 
 /**
@@ -2574,9 +2601,14 @@ function filesReject(
   cards: readonly UndecidedCard[],
   refs: FilesRef[],
   changesetName: string,
-  skip: (card: UndecidedCard) => Exclude<FilesSkip, "excepted"> | null,
+  skip: (card: UndecidedCard) => Exclude<FilesSkip, "excepted" | "untouched"> | null,
   /** Whether an `except` entry names a card this call's decide items already took: satisfied, not a typo (#1692). */
-  namesDecided: (entry: string) => boolean = () => false
+  namesDecided: (entry: string) => boolean = () => false,
+  /**
+   * Whether a card is a symbol a since run's range did not touch (#1648): the record holds those too,
+   * and a files item leaves them alone unless it says `untouched`.
+   */
+  untouchedCard: (card: UndecidedCard) => boolean = () => false
 ): { refs: Array<{ card: string; reason: string; index: number }>; problems: RejectProblem[]; skipped: Map<number, FilesSkipped> } {
   const out = new Map<string, { reason: string; index: number }>();
   const problems: RejectProblem[] = [];
@@ -2606,7 +2638,11 @@ function filesReject(
     const excepted = new Set((ref.except ?? []).flatMap((x) => cardsNamed(hits, x).map((c) => c.cardId)));
     const counts: FilesSkipped = {};
     for (const c of hits) {
-      const why: FilesSkip | null = excepted.has(c.cardId) ? "excepted" : skip(c);
+      const why: FilesSkip | null = excepted.has(c.cardId)
+        ? "excepted"
+        : !ref.untouched && untouchedCard(c)
+          ? "untouched"
+          : skip(c);
       if (why) counts[why] = (counts[why] ?? 0) + 1;
       else if (!out.has(c.cardId)) out.set(c.cardId, { reason: ref.reason, index: ref.index });
     }
@@ -3069,6 +3105,19 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         stored = pending;
       }
 
+      // A changeset's purpose is fixed when it is made (#1685), also when its run's record is gone.
+      if (
+        !stored &&
+        args.purpose &&
+        changeset?.status === "staged" &&
+        changeset.purpose &&
+        EXTRACTION_PURPOSES.has(changeset.purpose) &&
+        changeset.purpose !== args.purpose
+      ) {
+        throw new CLIError(`'${changeset.name}' is a ${changeset.purpose}: this call names purpose: ${args.purpose}`, ErrorCategory.USER, [
+          purposeFixedHint(changeset.name, changeset.purpose, args.purpose),
+        ]);
+      }
       // A run or page into an extraction changeset (or the cards waiting for it) keeps its run's
       // since and layers; a call that names others is refused.
       let since = args.since;
@@ -3087,7 +3136,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           conflicts.push(`layers: ${outsideRun.join(", ")} (its run had layers: ${stored.layers!.join(", ")}; a re-run may name some of those)`);
         }
         if (conflicts.length) {
+          const purposeFixed = !!(args.purpose && stored.purpose && args.purpose !== stored.purpose);
           throw new CLIError(`'${stored.changesetName}' holds another run's extraction: this call names ${conflicts.join(" and ")}`, ErrorCategory.USER, [
+            ...(purposeFixed ? [purposeFixedHint(stored.changesetName, stored.purpose!, args.purpose!)] : []),
             "Leave since and layers out to use that run's",
             "Or pass another changeset name for a run with these arguments",
           ]);
@@ -3374,7 +3425,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ? "planned"
                 : modelled?.has(decisionKey(normFile(c.file), c.symbol))
                   ? "modelled"
-                  : null
+                  : null,
+          undefined,
+          (c) => !!stored?.rangeOnly && !stagedElementCards.has(c.cardId) && !c.changedInRange
           );
           for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
           // A card a decide item of this call names is decide's: the reject item says so and records nothing.
@@ -3630,7 +3683,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const rejectSection = () => {
           const results = rejectItems.map((_, index) => rejectItemResult(index));
           const recordedLocally = !preview && results.some((r) => r.status === "recorded" || r.recordedLocally);
-          const skippedModelled = results.reduce((n, r) => n + (r.modelled ?? 0) + (r.planned ?? 0) + (r.decided ?? 0), 0);
+          const skippedModelled = results.reduce((n, r) => n + (r.modelled ?? 0) + (r.planned ?? 0) + (r.decided ?? 0) + (r.untouched ?? 0), 0);
           return {
             ...(rejectItems.length
               ? {
@@ -3641,7 +3694,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       ? {
                           leftOut:
                             `${skippedModelled} card(s) in the files named were left out, counted per item: modelled (an element names the symbol now), ` +
-                            "planned (an element of the plan names it: stage it as the plan's type) or decided (this call's decide items decided it).",
+                            "planned (an element of the plan names it: stage it as the plan's type), decided (this call's decide items decided it) or untouched (a symbol a since run's range did not touch: " +
+                            "files covers the cards the range changed; add untouched: true to the item to record those too).",
                         }
                       : {}),
                     ...(recordedLocally
@@ -4280,7 +4334,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ]);
             const inFiles = filesReject(undecided, deferredFiles, changeset?.name ?? name, (c) =>
               decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : c.planned ? "planned" : null,
-              (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry))
+              (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry)),
+              (c) => !!rangeChanged && !c.changedInRange
             );
             for (const p of inFiles.problems) problemAt.set(p.index, { ...p, message: `${p.message} once this call's decide items applied` });
             for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
@@ -5840,7 +5895,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "decide from the code whether a folder is state the code uses as files, then model_add it and link the code and tests that access it. " +
     "Code that is not an element goes in reject (with a reason): a card, or a symbol or element it staged, which is then " +
     "unstaged; or files (a path or glob) for every undecided card in them, except what an element or the plan names, what except lists, and, " +
-    "with decide in the call, what decide decided. keep: true writes a reject as a rule instead of this checkout's record (not for a files item that left out " +
+    "with decide in the call, what decide decided; in a since run files covers the cards the range changed (the ones listed), and the symbols it did not touch only with untouched: true on the item. keep: true writes a reject as a rule instead of this checkout's record (not for a files item that left out " +
     "planned or decided cards, a decision record or a card with no file: those are recorded, and notKept says why). A wrong relationship goes in reject as " +
     "relationship: {source, predicate, target}, or a file's links of one predicate as a group in files + predicate (a test file's tests links). Kept until clearRejected in this checkout, later runs leave them out. An element " +
     "or relationship it staged that you unstage from a changeset is also left out, while that changeset is staged and " +
