@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-ee9f1502-48b5-4172-9584-303ae4c2f089",
+  "select": {
+    "proposal_id": "ee9f1502-48b5-4172-9584-303ae4c2f089",
+    "title": "technology.node: environment attribute (production, staging, ...)"
+  },
+  "applied_at": "2026-12-05T12:14:38.463Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

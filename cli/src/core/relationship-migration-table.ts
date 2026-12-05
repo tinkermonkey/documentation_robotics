@@ -79,7 +79,12 @@ export const RELATIONSHIP_REWRITE_TABLE: RelationshipRewriteTable = {
     "spec/tools/data/cs-decisions/applied-cs-8e49243f-b9f2-4113-a8eb-1c095e2883ce.json",
     "spec/tools/data/cs-decisions/applied-cs-ed030a37-b963-4012-8536-ecf2fd558d27.json",
     "spec/tools/data/cs-decisions/applied-cs-45d8bb82-0529-4760-990c-b53dad449209.json",
-    "spec/tools/data/cs-decisions/applied-cs-c30f4c90-c4c6-445d-82c2-cce02c149436.json"
+    "spec/tools/data/cs-decisions/applied-cs-c30f4c90-c4c6-445d-82c2-cce02c149436.json",
+    "spec/tools/data/cs-decisions/applied-cs-c3a0378d-2082-4624-8e1d-cd9a269edf71.json",
+    "spec/tools/data/cs-decisions/applied-cs-437c1939-f41f-4593-8e1b-2c51431d8ba1.json",
+    "spec/tools/data/cs-decisions/applied-cs-ee9f1502-48b5-4172-9584-303ae4c2f089.json",
+    "spec/tools/data/cs-decisions/applied-cs-b38e5e3c-b142-49b6-af78-82019df36b23.json",
+    "spec/tools/data/cs-decisions/applied-cs-4e48e387-3220-4c65-b6a7-9582ad44de4f.json"
   ],
   "predicateRenames": {
     "consumes": "accesses",

@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-b38e5e3c-b142-49b6-af78-82019df36b23",
+  "select": {
+    "proposal_id": "b38e5e3c-b142-49b6-af78-82019df36b23",
+    "title": "technology.node: zone attribute (region, availability zone, data centre)"
+  },
+  "applied_at": "2026-12-05T12:14:38.638Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

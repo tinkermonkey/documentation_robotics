@@ -257,10 +257,12 @@
                 "physical-server",
                 "virtual-machine",
                 "container",
-                "kubernetes-cluster",
-                "bare-metal"
+                "cluster",
+                "bare-metal",
+                "serverless-runtime",
+                "network-infrastructure"
               ],
-              "description": "Computational resource category of the node, per ArchiMate 3.2 Node element."
+              "description": "Computational resource category of the node, per ArchiMate 3.2 Node element, named by its role in the deployment hierarchy, not by a vendor or product (put EKS, Lambda or Nomad in the technology text instead). physical-server is a physical host that runs other nodes (a hypervisor, a container host); bare-metal is a physical or provisioned bare-metal host whose workload runs on it directly, with no virtualization layer. virtual-machine is a virtualized host. container is a running container instance. cluster is a managed group of hosts that schedules workloads across them, such as Kubernetes, ECS, Nomad, Swarm or a database cluster; model each member as its own node nested in it. serverless-runtime is a managed runtime that runs your code with no host, VM or container you operate, such as a cloud function, a managed container service or an edge worker. network-infrastructure is a managed or virtual network function that carries traffic to the system's own hosts without running its software, such as a cloud load balancer, a managed DNS zone, a CDN or a firewall service; use technology.device with deviceType network-device instead for a specific physical switch, router or firewall appliance."
             },
             "properties": {
               "type": "object",
@@ -269,6 +271,18 @@
             "source": {
               "type": "object",
               "description": "Source code reference"
+            },
+            "environment": {
+              "type": "string",
+              "description": "The deployment environment the node belongs to, named as the team names it: production, staging, development, test. Set it for a node that exists in one environment only, so a deployment view can be drawn per environment. Matches the OpenTelemetry resource attribute deployment.environment.name and apm.resource.deploymentEnvironment."
+            },
+            "zone": {
+              "type": "string",
+              "description": "Where the node sits, in the team's own words: a cloud region, availability zone, VPC or network, data centre, rack or account. Free text, so a deployment view can group nodes by place. Use environment for production, staging or development, and technology.node composes technology.node when the place is itself modelled as a node."
+            },
+            "instanceCount": {
+              "type": "integer",
+              "description": "How many identical instances this one node stands for, such as the replicas of a deployment or the hosts behind a scaling group. Leave it out for a single instance. Set it instead of modelling each interchangeable instance as its own node; model them separately when they differ or must be referred to one by one."
             }
           },
           "required": ["nodeType"],
@@ -1059,6 +1073,18 @@
       "strength": "medium",
       "required": false,
       "description": "The node runs on the device, such as a host on a physical server."
+    },
+    "technology.node.composes.technology.node": {
+      "id": "technology.node.composes.technology.node",
+      "source_spec_node_id": "technology.node",
+      "source_layer": "technology",
+      "destination_spec_node_id": "technology.node",
+      "destination_layer": "technology",
+      "predicate": "composes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The node is made up of nodes nested inside it, as parts that exist only within it: a Kubernetes cluster containing virtual machines, a virtual machine hosting containers, a region or data center containing its hosts. The whole is the outer host. Use depends-on instead when one node must be running before another starts, with no nesting."
     },
     "technology.node.composes.technology.systemsoftware": {
       "id": "technology.node.composes.technology.systemsoftware",
