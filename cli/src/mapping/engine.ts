@@ -11,10 +11,12 @@
  *  1. elements       a node type (plus an attribute guard) becomes a target kind
  *  2. identities     two elements of one kind that a predicate joins are one
  *  3. containment    which element is inside which
- *  4. folds          a node that isn't an element attaches to the one it tests,
+ *  4. placements     a hosting link makes an instance of the hosted element in each host
+ *                    (after `structure.environments` has grouped the top-level hosts)
+ *  5. folds          a node that isn't an element attaches to the one it tests,
  *                    realizes, accesses, ...
- *  5. relationships  which predicates become relationships, and which way
- *  6. derived        relationships the graph holds only as a two-link path
+ *  6. relationships  which predicates become relationships, and which way
+ *  7. derived        relationships the graph holds only as a two-link path
  *
  * Every element and relationship keeps the nodes and links it came from, so
  * nothing is drawn that the input doesn't hold. What no rule places is counted in
@@ -254,13 +256,14 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     }
   }
 
+  const titleOf = (id: string) => (mapping.target.kinds.find((k) => k.id === id)?.title ?? id).toLowerCase();
+
   // Elements nothing owns go to the home the mapping names.
   const orphans = structure?.orphans;
   if (orphans) {
     const homes = [...byId.values()].filter((e) => e.kind === orphans.home_kind && !(orphans.home_excludes_shape && e.shape === orphans.home_excludes_shape));
     const unowned = [...byId.values()].filter((e) => e.kind === orphans.kind && !e.parentId);
     if (unowned.length > 0) {
-      const titleOf = (id: string) => (mapping.target.kinds.find((k) => k.id === id)?.title ?? id).toLowerCase();
       let home: MappedElement;
       if (homes.length === 1) {
         home = homes[0];
@@ -295,6 +298,74 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     }
   }
   if (root) byId.set(root.id, root);
+
+  // Environments: one synthetic root per value of the attribute, for the top-level elements of the
+  // kinds the mapping names. The value is read from the element's first source node.
+  const environments = structure?.environments;
+  const rootIds = root ? [root.id] : [];
+  if (environments) {
+    const roots = new Map<string, MappedElement>();
+    const rootFor = (id: string, name: string): MappedElement => {
+      let made = roots.get(id);
+      if (!made) {
+        made = { id, kind: environments.kind, name, parentId: null, sources: [], folded: {}, synthetic: true };
+        roots.set(id, made);
+        byId.set(id, made);
+      }
+      return made;
+    };
+    const unassigned: MappedElement[] = [];
+    for (const element of [...byId.values()]) {
+      if (element.synthetic || element.parentId || !environments.kinds.includes(element.kind)) continue;
+      const raw = nodeById.get(element.sources[0] ?? '')?.attributes?.[environments.attribute];
+      const value = typeof raw === 'string' || typeof raw === 'number' ? String(raw).trim() : '';
+      if (value) element.parentId = rootFor(`${environments.id}:${value}`, value).id;
+      else unassigned.push(element);
+    }
+    if (unassigned.length > 0) {
+      const home = rootFor(environments.unassigned.id, environments.unassigned.name);
+      for (const element of unassigned) element.parentId = home.id;
+      issues.push(`${unassigned.length} ${titleOf(unassigned[0].kind)}(s) carry no ${environments.attribute}, so they sit in the ${home.name} ${titleOf(environments.kind)}`);
+    }
+    rootIds.push(...[...roots.keys()].sort(compare));
+  }
+
+  // Placements: one instance of the hosted element for each host that holds it. An instance is an
+  // element of its own (its id is `<element>@<host>`), `instanceOf` the hosted element, with the
+  // host as its parent. Two links between one pair are one instance.
+  for (const rule of rules.placements ?? []) {
+    for (const link of links) {
+      if (link.predicate !== rule.predicate) continue;
+      if (sourceNode(link).type !== rule.source_type || targetNode(link).type !== rule.target_type) continue;
+      const hostedNode = rule.host === 'source' ? link.target : link.source;
+      const hostNode = rule.host === 'source' ? link.source : link.target;
+      const hosted = byId.get(elementOf.get(hostedNode) ?? '');
+      const host = byId.get(elementOf.get(hostNode) ?? '');
+      if (!hosted || !host || hosted === host) continue;
+      if (hosted.kind !== rule.of_kind || host.kind !== rule.host_kind) continue;
+      const id = `${hosted.id}@${host.id}`;
+      const existing = byId.get(id);
+      if (existing) {
+        if (existing.linkIds && !existing.linkIds.includes(link.id)) existing.linkIds.push(link.id);
+        continue;
+      }
+      byId.set(id, {
+        id,
+        kind: rule.kind,
+        name: hosted.name,
+        description: hosted.description,
+        shape: hosted.shape,
+        parentId: host.id,
+        sources: [...hosted.sources],
+        folded: {},
+        rule: rule.id,
+        instanceOf: hosted.id,
+        linkIds: [link.id],
+      });
+      hosted.instanceCount = (hosted.instanceCount ?? 0) + 1;
+      fire(rule.id);
+    }
+  }
 
   // ── 4. Folds ──────────────────────────────────────────────────────────────
   const anchors = new Map<string, Set<string>>();
@@ -369,6 +440,10 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     if (!element) continue;
     const list = [...names].sort(compare);
     element.technology = [element.technology, ...list].filter(Boolean).join(', ');
+  }
+  // An instance shows what its element runs on, folded technology included, so it is read last.
+  for (const element of byId.values()) {
+    if (element.instanceOf) element.technology = byId.get(element.instanceOf)?.technology;
   }
 
   // ── 5. Relationships ──────────────────────────────────────────────────────
@@ -459,6 +534,7 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
   return {
     mapping: mapping.id,
     rootId: root?.id ?? null,
+    rootIds,
     elements: [...byId.values()].sort(byName),
     relationships: [...relationships.values()],
     elementOf: Object.fromEntries(elementOf),

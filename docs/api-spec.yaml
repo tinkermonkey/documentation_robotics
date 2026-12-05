@@ -1158,7 +1158,14 @@ paths:
                     type:
                       - string
                       - "null"
-                    description: The root element's id, when the mapping has one
+                    description:
+                      The root element's id, when the mapping has one (null when it
+                      groups by environment)
+                  rootIds:
+                    type: array
+                    items:
+                      type: string
+                    description: "Every synthetic root: the root, or one per environment"
                   elements:
                     type: array
                     items:
@@ -1207,7 +1214,22 @@ paths:
                           description: "Not made from a model element: the root, or a stand-in home"
                         rule:
                           type: string
-                          description: The element rule that made it; unset for a synthetic element
+                          description:
+                            The element rule (or placement rule) that made it; unset for a
+                            synthetic element
+                        instanceOf:
+                          type: string
+                          description:
+                            "For an instance a placement rule made (one per host that holds an
+                            element): the element it is an instance of"
+                        linkIds:
+                          type: array
+                          items:
+                            type: string
+                          description: "For an instance: the hosting links behind it"
+                        instanceCount:
+                          type: number
+                          description: How many instances placements made of this element; unset when none
                       required:
                         - id
                         - kind
@@ -1317,6 +1339,7 @@ paths:
                 required:
                   - mapping
                   - rootId
+                  - rootIds
                   - elements
                   - relationships
                   - elementOf
@@ -1467,7 +1490,14 @@ paths:
                     type:
                       - string
                       - "null"
-                    description: The root element's id, when the mapping has one
+                    description:
+                      The root element's id, when the mapping has one (null when it
+                      groups by environment)
+                  rootIds:
+                    type: array
+                    items:
+                      type: string
+                    description: "Every synthetic root: the root, or one per environment"
                   elements:
                     type: array
                     items:
@@ -1516,7 +1546,22 @@ paths:
                           description: "Not made from a model element: the root, or a stand-in home"
                         rule:
                           type: string
-                          description: The element rule that made it; unset for a synthetic element
+                          description:
+                            The element rule (or placement rule) that made it; unset for a
+                            synthetic element
+                        instanceOf:
+                          type: string
+                          description:
+                            "For an instance a placement rule made (one per host that holds an
+                            element): the element it is an instance of"
+                        linkIds:
+                          type: array
+                          items:
+                            type: string
+                          description: "For an instance: the hosting links behind it"
+                        instanceCount:
+                          type: number
+                          description: How many instances placements made of this element; unset when none
                       required:
                         - id
                         - kind
@@ -1626,6 +1671,7 @@ paths:
                 required:
                   - mapping
                   - rootId
+                  - rootIds
                   - elements
                   - relationships
                   - elementOf

@@ -13,7 +13,9 @@
  *    folded node's name. They come back the same way.
  *  - A containment rule's `parent_kind` and `child_kind` are not in Context Studio: they are read
  *    from the element rules (the kind the type is mapped to).
- *  - `structure` (the root, what sits under it, where orphans go), the target's `shapes` and the
+ *  - `placements` rules have no kind in Context Studio's bundle yet, so they stay in the file as it
+ *    has them (`toBundleMapping` lists each as not carried) and `fromBundleMapping` keeps them.
+ *  - `structure` (the root or the environments, what sits under it, where orphans go), the target's `shapes` and the
  *    mapping-level curation are DR's reading of how to build a diagram. Context Studio has no place
  *    for them, so they stay as the file has them: `fromBundleMapping` applies a bundle's rules onto
  *    the existing file and carries them over.
@@ -240,6 +242,9 @@ export function toBundleMapping(mapping: SpecMapping, dr: DrNames): Translated<B
       rule.id,
     );
   }
+  for (const rule of mapping.rules.placements ?? []) {
+    issues.push(`rule ${rule.id} is a placement, which Context Studio has no rule kind for, so it stays in the file`);
+  }
   for (const rule of mapping.rules.folds ?? []) {
     const params: Record<string, any> = { predicate: rule.predicate, folded: rule.folded };
     if (rule.types?.length) params.classes = rule.types.map((t) => dr.classOf(t));
@@ -321,8 +326,16 @@ export function fromBundleMapping(entry: BundleMapping, dr: DrNames, existing: S
     return id;
   };
 
-  const out: Required<SpecMapping['rules']> = { elements: [], identities: [], containment: [], folds: [], relationships: [], derived: [] };
-  const used = new Set<string>();
+  const out: Required<SpecMapping['rules']> = {
+    elements: [],
+    identities: [],
+    containment: [],
+    placements: [...(existing.rules.placements ?? [])],
+    folds: [],
+    relationships: [],
+    derived: [],
+  };
+  const used = new Set<string>(out.placements.map((r) => r.id));
   let counter = 0;
   const idOf = (rule: BundleRule): string => {
     let id = rule.identifier ?? `${rule.kind}.${++counter}`;

@@ -1,0 +1,226 @@
+- type: add
+  elementId: data-model.objectschema.placement-rule
+  layerName: data-model
+  after:
+    id: 71872da4-add9-4079-96b0-c37b27f20b1c
+    path: data-model.objectschema.placement-rule
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: PlacementRule
+    description: "A rule of the placements kind: a hosting link (predicate, source and target types, which end hosts) makes one instance element per host, of kind `kind`, with instanceOf the hosted element and the host element as parent."
+    attributes:
+      type: object
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/types.ts
+          symbol: PlacementRule
+    metadata:
+      created_at: 2026-12-05T11:58:53.234Z
+      updated_at: 2026-12-05T11:58:53.234Z
+      version: 1
+    accepted_gaps:
+      - direction: incoming
+        predicate: accesses
+        other_spec_node_id: application.applicationfunction
+        reason: Read by the engine service (applyMapping) as a whole, which already accesses it; no single function owns the rule type.
+        decided_by: agent
+        decided_at: 2026-12-05T11:59:09.776Z
+        changeset: changeset-1796471924752-1r0ps4myx
+  timestamp: 2026-12-05T11:59:09.778Z
+  sequenceNumber: 0
+- type: add
+  elementId: data-model.objectschema.environment-grouping
+  layerName: data-model
+  after:
+    id: 18b39433-7a2e-4ce2-ae56-c937468780a5
+    path: data-model.objectschema.environment-grouping
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: EnvironmentGrouping
+    description: "structure.environments: groups the top-level elements of the listed kinds by an attribute of their source node, one synthetic root per value, instead of a single root."
+    attributes:
+      type: object
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/types.ts
+          symbol: EnvironmentGrouping
+    metadata:
+      created_at: 2026-12-05T11:58:53.234Z
+      updated_at: 2026-12-05T11:58:53.234Z
+      version: 1
+    accepted_gaps:
+      - direction: incoming
+        predicate: accesses
+        other_spec_node_id: application.applicationfunction
+        reason: Read by the engine service (applyMapping) as a whole, which already accesses it; no single function owns the structure option.
+        decided_by: agent
+        decided_at: 2026-12-05T11:59:11.096Z
+        changeset: changeset-1796471924752-1r0ps4myx
+  timestamp: 2026-12-05T11:59:11.101Z
+  sequenceNumber: 1
+- type: update
+  elementId: application.applicationservice.spec-mapping-engine
+  layerName: application
+  before:
+    id: 5b7e821f-ee3b-4e7d-8cad-78ce599959da
+    path: application.applicationservice.spec-mapping-engine
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Spec mapping engine
+    description: "Reads a typed graph through a spec mapping and returns the mapped graph: deterministic to the byte, with what each element was made from, how often each rule fired and what no rule placed. Rules are suggestions; what they leave open is listed for an agent to decide."
+    attributes: &a1
+      serviceType: synchronous
+    source_reference: &a2
+      provenance: manual
+      locations:
+        - file: cli/src/mapping/engine.ts
+          symbol: applyMapping
+    metadata: &a3
+      created_at: 2026-12-03T15:47:04.269Z
+      updated_at: 2026-12-03T15:47:04.269Z
+      version: 1
+  after:
+    id: 5b7e821f-ee3b-4e7d-8cad-78ce599959da
+    path: application.applicationservice.spec-mapping-engine
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Spec mapping engine
+    description: "Reads a typed graph through a spec mapping and returns the mapped graph: deterministic to the byte, with what each element was made from, how often each rule fired and what no rule placed. Placement rules make one instance element per hosting link (C4 Deployment) and structure.environments gives one synthetic root per environment. Rules are suggestions; what they leave open is listed for an agent to decide."
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-12-05T11:58:54.471Z
+  sequenceNumber: 4
+- type: update
+  elementId: product.feature.spec-mappings
+  layerName: product
+  before:
+    id: d971c7d0-b50e-4a60-b345-3059a620ca4a
+    path: product.feature.spec-mappings
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Spec mappings
+    description: "A mapping reads the DR spec as another vocabulary (C4 first), as data in spec/mappings: six rule kinds (elements, identities, containment, folds, relationships, derived) with SSSOM curation fields. `npm run build:spec` compiles mappings into spec/dist/mappings and stops the build when a rule names a node type, predicate, attribute or guard value the spec doesn't have."
+    attributes: &a4
+      priority: high
+      status: developing
+    source_reference: &a5
+      provenance: manual
+      locations:
+        - file: spec/mappings/README.md
+    metadata: &a6
+      created_at: 2026-12-03T15:15:22.805Z
+      updated_at: 2026-12-03T15:15:22.805Z
+      version: 1
+  after:
+    id: d971c7d0-b50e-4a60-b345-3059a620ca4a
+    path: product.feature.spec-mappings
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Spec mappings
+    description: "A mapping reads the DR spec as another vocabulary (C4 first), as data in spec/mappings: seven rule kinds (elements, identities, containment, placements, folds, relationships, derived) and a structure that can group by environment, with SSSOM curation fields. `npm run build:spec` compiles mappings into spec/dist/mappings and stops the build when a rule names a node type, predicate, attribute or guard value the spec doesn't have."
+    attributes: *a4
+    source_reference: *a5
+    metadata: *a6
+  timestamp: 2026-12-05T11:59:00.815Z
+  sequenceNumber: 5
+- type: update
+  elementId: data-model.jsonschema.spec-mapping-format
+  layerName: data-model
+  before:
+    id: 7c6620a2-b473-4032-8821-16942fef4da9
+    path: data-model.jsonschema.spec-mapping-format
+    spec_node_id: data-model.jsonschema
+    type: jsonschema
+    layer_id: data-model
+    name: SpecMapping format
+    description: "The JSON Schema of a spec mapping file (spec/schemas/base/spec-mapping.schema.json): target vocabulary, options, structure and the six rule kinds."
+    attributes: &a7
+      $schema: http://json-schema.org/draft-07/schema#
+      $id: spec-mapping.schema.json
+      type: object
+    source_reference: &a8
+      provenance: manual
+      locations:
+        - file: spec/schemas/base/spec-mapping.schema.json
+    metadata: &a9
+      created_at: 2026-12-03T15:15:27.481Z
+      updated_at: 2026-12-03T15:15:27.481Z
+      version: 1
+  after:
+    id: 7c6620a2-b473-4032-8821-16942fef4da9
+    path: data-model.jsonschema.spec-mapping-format
+    spec_node_id: data-model.jsonschema
+    type: jsonschema
+    layer_id: data-model
+    name: SpecMapping format
+    description: "The JSON Schema of a spec mapping file (spec/schemas/base/spec-mapping.schema.json): target vocabulary, options, structure (root or environments) and the seven rule kinds."
+    attributes: *a7
+    source_reference: *a8
+    metadata: *a9
+  timestamp: 2026-12-05T11:59:02.031Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: data-model.objectschema.mapping-rules::references::data-model.objectschema.placement-rule
+  layerName: data-model
+  after:
+    source: data-model.objectschema.mapping-rules
+    target: data-model.objectschema.placement-rule
+    predicate: references
+    layer: data-model
+    category: structural
+  timestamp: 2026-12-05T12:06:04.250Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: data-model.objectschema.mapping-structure::references::data-model.objectschema.environment-grouping
+  layerName: data-model
+  after:
+    source: data-model.objectschema.mapping-structure
+    target: data-model.objectschema.environment-grouping
+    predicate: references
+    layer: data-model
+    category: structural
+  timestamp: 2026-12-05T12:06:04.250Z
+  sequenceNumber: 11
+- type: delete
+  elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+  layerName: testing
+  before:
+    id: ef594225-258f-431f-848e-60e3ca5de2da
+    path: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+    metadata:
+      created_at: 2026-12-03T19:22:58.804Z
+      updated_at: 2026-12-03T19:22:58.804Z
+      version: 1
+  timestamp: 2026-12-05T12:06:11.427Z
+  sequenceNumber: 12
+- type: relationship-delete
+  elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment::tests::application.applicationfunction.check-mapping-conformance
+  layerName: testing
+  before:
+    source: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+    target: application.applicationfunction.check-mapping-conformance
+    predicate: tests
+    layer: testing
+    targetLayer: application
+  timestamp: 2026-12-05T12:06:11.441Z
+  sequenceNumber: 13

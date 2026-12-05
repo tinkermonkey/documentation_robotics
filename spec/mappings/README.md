@@ -42,27 +42,57 @@ So the rules are our own, and each carries SSSOM's fields (`justification`, `con
   "curation": { "justification": "semapv:ManualMappingCuration", "author": "..." },
   "options": { "fold_depth": 2, "merge_by_name": ["person", "external-system"] },
   "structure": { "root": {...}, "under_root": ["container"], "orphans": {...} },
-  "rules": { "elements": [], "identities": [], "containment": [], "folds": [], "relationships": [], "derived": [] }
+  "rules": { "elements": [], "identities": [], "containment": [], "placements": [], "folds": [], "relationships": [], "derived": [] }
 }
 ```
 
 - `source` names the vocabulary the rules are written in. `dr-spec` is the only one defined: node types are `layer.type` ids, predicates and attributes are the spec's.
 - `target` declares what the mapping reads into: its `kinds` (C4's person, system, external system, container, component), its `relations` and the `shapes` a box can take. `class` and `property` give the term in the Context Studio taxonomy that owns the target.
 - `curation` is the default curation block for every rule; a rule's own `curation` overrides field by field.
-- `options` and `structure` hold what is true of the whole reading: how far a fold may travel, which kinds merge by name, the synthetic root, the kinds that sit under it, and where an element with no owner goes. Nothing is invented silently: what the model doesn't say is a stand-in, flagged `synthetic`, with an issue.
+- `options` and `structure` hold what is true of the whole reading: how far a fold may travel, which kinds merge by name, the synthetic root (or one root per environment, see below), the kinds that sit under it, and where an element with no owner goes. Nothing is invented silently: what the model doesn't say is a stand-in, flagged `synthetic`, with an issue.
 
 ### Rules
 
 Every rule has an `id`, stable and unique in the mapping, so a Context Studio proposal and an audit finding name the same rule. They are applied in this order:
 
-| Kind            | Says                                                                                                                                                                                                                                                                                          |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `elements`      | A node type, with an optional attribute guard (`when`: `in` or `not_in` values), becomes a target kind. First match wins, so a guarded rule precedes the unguarded one for its type. May set a `shape` and take a technology line from an attribute (`technology_from`, `technology_suffix`). |
-| `identities`    | Two target elements of one kind joined by a predicate are one thing; the link's source end, the whole, survives and keeps every part among its sources (a persona that `references` business roles, an actor `assigned-to` the roles it fills).                                               |
-| `containment`   | Which element is inside which, by predicate and the two node types, with the `parent` end and a `mode`. `strict`: the first parent claimed wins. `shared`: an element claimed by several parents goes to their nearest common ancestor. Strict rules run first.                               |
-| `folds`         | A node that is not a target element attaches to the one it tests, realizes, accesses and so on, up to `fold_depth` links away. `technology: true` puts the node's name on the technology line instead.                                                                                        |
-| `relationships` | Which predicates become target relationships, `keep` (as the model has it) or `flip` (the model reads provider to consumer, the target the other way), with a `label` and the target `relation`.                                                                                              |
-| `derived`       | A relationship the model holds only as a two-link path through a node that is not a target element (`via`): each element at the far end of the `from` leg gets one to each at the far end of the `to` leg.                                                                                    |
+| Kind            | Says                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elements`      | A node type, with an optional attribute guard (`when`: `in` or `not_in` values), becomes a target kind. First match wins, so a guarded rule precedes the unguarded one for its type. May set a `shape` and take a technology line from an attribute (`technology_from`, `technology_suffix`).                                                                                                                                                                                                                          |
+| `identities`    | Two target elements of one kind joined by a predicate are one thing; the link's source end, the whole, survives and keeps every part among its sources (a persona that `references` business roles, an actor `assigned-to` the roles it fills).                                                                                                                                                                                                                                                                        |
+| `containment`   | Which element is inside which, by predicate and the two node types, with the `parent` end and a `mode`. `strict`: the first parent claimed wins. `shared`: an element claimed by several parents goes to their nearest common ancestor. Strict rules run first.                                                                                                                                                                                                                                                        |
+| `placements`    | A hosting link makes one element per host: a container hosted on three nodes is three instances, each with its own id (`<element>@<host>`), `instanceOf` the container and the node as its `parent`. The rule names the link (`predicate`, `source_type`, `target_type`), which end is the `host`, the kinds of the hosted element (`of_kind`) and of the host (`host_kind`), and the `kind` an instance gets. Runs after containment, so a node's own nesting is settled. The hosted element gets an `instanceCount`. |
+| `folds`         | A node that is not a target element attaches to the one it tests, realizes, accesses and so on, up to `fold_depth` links away. `technology: true` puts the node's name on the technology line instead.                                                                                                                                                                                                                                                                                                                 |
+| `relationships` | Which predicates become target relationships, `keep` (as the model has it) or `flip` (the model reads provider to consumer, the target the other way), with a `label` and the target `relation`.                                                                                                                                                                                                                                                                                                                       |
+| `derived`       | A relationship the model holds only as a two-link path through a node that is not a target element (`via`): each element at the far end of the `from` leg gets one to each at the far end of the `to` leg.                                                                                                                                                                                                                                                                                                             |
+
+A placement rule, as C4 Deployment needs it (the names are mapping data; the hosting predicate and types are whatever the spec has):
+
+```json
+{
+  "id": "placement.container-on-node",
+  "predicate": "serves",
+  "source_type": "technology.node",
+  "target_type": "application.applicationcomponent",
+  "host": "source",
+  "of_kind": "container",
+  "host_kind": "deployment-node",
+  "kind": "container-instance"
+}
+```
+
+`structure.environments` is the alternative to `structure.root`: instead of one synthetic root, one per value of an attribute of the source node, for the parentless elements of the listed kinds. Elements that carry no value go to the `unassigned` root, with an issue. The mapped graph lists the roots in `rootIds` (`rootId` is null).
+
+```json
+"structure": {
+  "environments": {
+    "kind": "deployment-environment",
+    "id": "environment",
+    "attribute": "environment",
+    "kinds": ["deployment-node"],
+    "unassigned": { "id": "environment:unassigned", "name": "Unassigned" }
+  }
+}
+```
 
 The engine that applies them is the CLI's (`cli/src/mapping/`): a pure function, `applyMapping(mapping, graph)`, from a mapping and a typed graph to the mapped graph, the same to the byte for the same graph in any order. It reports how often each rule fired, what each element was made from and what no rule placed. Nothing is dropped silently, and what the rules leave open is listed for an agent or a person to decide.
 
@@ -96,7 +126,7 @@ bun spec/tools/src/mapping-context-studio.ts check       --mapping c4           
 
 After `from-bundle --write`, run `npm run build:spec` at the repo root and `npm run build` in `cli/`, and commit `spec/dist/` and the bundled copy with the change. The target's taxonomy (`{id}.bundle.json`) must be in Context Studio before the mapping can be.
 
-Context Studio's rules have no place for `structure` (the root, what sits under it, where orphans go), the target's `shapes` or the mapping-level `curation`: those stay as the file has them and are edited here. A containment rule's `parent_kind` and `child_kind` are read from the element rules. What the translation could not carry is printed, not dropped silently.
+Context Studio's rules have no place for `structure` (the root or the environments, what sits under it, where orphans go) or for `placements` rules, the target's `shapes` or the mapping-level `curation`: those stay as the file has them and are edited here (`to-bundle` lists each placement rule as not carried; `from-bundle` keeps them). A containment rule's `parent_kind` and `child_kind` are read from the element rules. What the translation could not carry is printed, not dropped silently.
 
 The round trip has been run twice on C4, with no hand edit to the mapping file (2026-12-03, #1400 and #1551). The first imported the file's 50 rules into Context Studio (`to-bundle --post`, 1 mapping and 50 rules, accepted by a person) and `check` agreed. The second was a real rule change: an agent proposed a comment on the `serves` rule saying why it flips direction, a person accepted it, and `from-bundle --write` landed it as a five-line change to `c4.mapping.json`. After the rebuild, `check` agreed again and a re-import dry run proposed nothing. `check` compares content, not bytes, and `from-bundle` keeps the file's key order, so a landing changes only what the proposal changed.
 

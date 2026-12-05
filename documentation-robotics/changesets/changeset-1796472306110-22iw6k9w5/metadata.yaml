@@ -1,0 +1,19 @@
+id: changeset-1796472306110-22iw6k9w5
+name: mapping-placements-environments-as-built
+description: As-built record for mapping-placements-environments
+created: 2026-12-05T12:05:06.188Z
+modified: 2026-12-05T12:08:47.897Z
+status: recorded
+baseSnapshot: v2:sha256:47f78c61223ecc03d0863ab21deb56816e07ac05c0beb838c0a2d0ace1497b79
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796471924752-1r0ps4myx
+scope:
+  since: 26ce0d14
+  codeCommit: 66cccf469eba143a1a2ba0c794ec7d8e7f024794
+stats:
+  additions: 18
+  modifications: 0
+  deletions: 2
+lastSequence: 19

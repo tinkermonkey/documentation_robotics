@@ -91,6 +91,25 @@ export interface ContainmentRule {
   curation?: Curation;
 }
 
+/**
+ * A hosting link makes one element per host: a container hosted on three nodes is three instances,
+ * each with its own id, `instanceOf` the container and the host node as its parent. The link's two
+ * ends are element rules' kinds: `of_kind` is the hosted element's and `host_kind` the host's.
+ */
+export interface PlacementRule {
+  id: string;
+  predicate: string;
+  source_type: string;
+  target_type: string;
+  /** Which end of the link is the host. */
+  host: 'source' | 'target';
+  of_kind: string;
+  host_kind: string;
+  /** The kind each instance gets. */
+  kind: string;
+  curation?: Curation;
+}
+
 export interface FoldRule {
   id: string;
   predicate: string;
@@ -129,13 +148,32 @@ export interface MappingRules {
   elements?: ElementRule[];
   identities?: IdentityRule[];
   containment?: ContainmentRule[];
+  placements?: PlacementRule[];
   folds?: FoldRule[];
   relationships?: RelationshipRule[];
   derived?: DerivedRule[];
 }
 
+/**
+ * One synthetic root per value of an attribute, instead of the single `root`: the top-level
+ * elements of `kinds` (a deployment node nothing contains) go under the root of their environment.
+ * The attribute is read from the element's first source node, and is mapping data.
+ */
+export interface EnvironmentGrouping {
+  /** The kind each environment root gets. */
+  kind: string;
+  /** Prefix of a root's id: `<id>:<value>`. */
+  id: string;
+  attribute: string;
+  /** Kinds whose parentless elements are grouped. */
+  kinds: string[];
+  /** The root made for elements that carry no value. */
+  unassigned: { id: string; name: string };
+}
+
 export interface MappingStructure {
   root?: { kind: string; id: string; name: string };
+  environments?: EnvironmentGrouping;
   under_root?: string[];
   orphans?: {
     kind: string;
@@ -185,8 +223,14 @@ export interface MappedElement {
   folded: Record<string, number>;
   /** Not made from an input node: the root, or a stand-in home. */
   synthetic?: true;
-  /** The element rule that made it (unset for a synthetic element). */
+  /** The element rule (or placement rule) that made it (unset for a synthetic element). */
   rule?: string;
+  /** For an instance a placement rule made: the element it is an instance of. */
+  instanceOf?: string;
+  /** For an instance: the input links (hosting links) behind it. */
+  linkIds?: string[];
+  /** How many instances placements made of this element (unset when none). */
+  instanceCount?: number;
 }
 
 export interface MappedRelationship {
@@ -209,8 +253,10 @@ export interface MappedRelationship {
 export interface MappedGraph {
   /** The mapping's id. */
   mapping: string;
-  /** The root element's id, when the mapping has one. */
+  /** The root element's id, when the mapping has one (null when it groups by environment). */
   rootId: string | null;
+  /** Every synthetic root: the root, or one per environment. */
+  rootIds: string[];
   /** Ordered by name, then id, in code-unit order (never by locale), so the output is the same everywhere. */
   elements: MappedElement[];
   relationships: MappedRelationship[];

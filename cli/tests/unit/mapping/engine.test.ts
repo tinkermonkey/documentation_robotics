@@ -18,6 +18,8 @@ import {
   type MappedGraph,
   type SpecMapping,
 } from '../../../src/mapping/index.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { toKebabCase } from '../../../src/utils/id-generator.js';
 
 // ─── The hand-built model ────────────────────────────────────────────────────
@@ -446,5 +448,174 @@ describe('engine: a mapping the other way round', () => {
     // Two individuals with one name would be one id: only the first is proposed, and it says so.
     expect(ops.issues.join(' ')).toMatch(/would both be business\.businessprocess\.order-fulfilment/);
     expect(ops.issues.join(' ')).toMatch(/no rule placed/);
+  });
+});
+
+// ─── Placements and environments (C4 Deployment) ─────────────────────────────
+
+describe('engine: placements and environments', () => {
+  const fixture = (): SpecMapping =>
+    JSON.parse(readFileSync(join(import.meta.dir, '../../fixtures/mapping/deployment.mapping.json'), 'utf-8'));
+  const hosts = (name: string, environment?: string) =>
+    node('technology.node', name, environment ? { environment } : {});
+  const run = (mapping: SpecMapping, nodes: DrPayloadNode[], links: DrPayloadLink[]) => {
+    const { graph } = graphFromDrPayload({ nodes, links });
+    const mapped = applyMapping(mapping, graph);
+    return { mapped, byId: new Map(mapped.elements.map((e) => [e.id, e])), graph };
+  };
+
+  function threeHosts() {
+    const api = node('application.applicationcomponent', 'API', { type: 'internal' }, 'The API.');
+    const worker = node('application.applicationcomponent', 'Worker');
+    const a = hosts('Prod EU', 'production');
+    const b = hosts('Prod US', 'production');
+    const c = hosts('Laptop', 'dev');
+    const d = hosts('Shared Box');
+    const links = [link(a, 'serves', api), link(b, 'serves', api), link(c, 'serves', api), link(d, 'serves', worker)];
+    return { api, worker, a, b, c, d, nodes: [api, worker, a, b, c, d], links };
+  }
+
+  test('makes one instance per hosting link, each with its own id, instanceOf the source and the host as parent', () => {
+    const m = threeHosts();
+    const { mapped, byId } = run(fixture(), m.nodes, m.links);
+    const instances = mapped.elements.filter((e) => e.kind === 'container-instance');
+    expect(instances.length).toBe(4);
+    const apiId = mapped.elementOf[m.api.id];
+    const ofApi = instances.filter((e) => e.instanceOf === apiId);
+    expect(ofApi.length).toBe(3);
+    expect(new Set(ofApi.map((e) => e.id)).size).toBe(3);
+    expect(ofApi.map((e) => e.parentId).sort()).toEqual([m.a, m.b, m.c].map((h) => mapped.elementOf[h.id]).sort());
+    for (const instance of ofApi) {
+      expect(instance.id).toBe(`${apiId}@${instance.parentId}`);
+      expect(instance.name).toBe('API');
+      expect(instance.description).toBe('The API.');
+      expect(instance.rule).toBe('placement.container-on-node');
+      expect(instance.sources).toEqual(byId.get(apiId)!.sources);
+      expect(instance.linkIds!.length).toBe(1);
+    }
+    expect(mapped.fired['placement.container-on-node']).toBe(4);
+  });
+
+  test('gives an instance the technology line of its element, what is folded onto it included', async () => {
+    const c4 = await loadMapping('c4');
+    const mapping: SpecMapping = { ...c4, structure: undefined, rules: { ...c4.rules, elements: [...c4.rules.elements!, { id: 'element.node', type: 'technology.node', kind: 'component' }], placements: [
+      { id: 'placement.on-node', predicate: 'serves', source_type: 'technology.node', target_type: 'application.applicationcomponent', host: 'source', of_kind: 'component', host_kind: 'component', kind: 'component' },
+    ] } };
+    const lib = node('technology.systemsoftware', 'Runtime', { softwareType: 'library' });
+    const comp = node('application.applicationcomponent', 'Svc', { type: 'internal' });
+    const hostNode = node('technology.node', 'Box');
+    const { mapped } = run(mapping, [lib, comp, hostNode], [link(lib, 'serves', comp), link(hostNode, 'serves', comp)]);
+    const instance = mapped.elements.find((e) => e.instanceOf)!;
+    const element = mapped.elements.find((e) => e.id === instance.instanceOf)!;
+    expect(element.technology).toBeTruthy();
+    expect(instance.technology).toBe(element.technology);
+  });
+
+  test('counts the instances on the element they are instances of', () => {
+    const m = threeHosts();
+    const { mapped, byId } = run(fixture(), m.nodes, m.links);
+    expect(byId.get(mapped.elementOf[m.api.id])!.instanceCount).toBe(3);
+    expect(byId.get(mapped.elementOf[m.worker.id])!.instanceCount).toBe(1);
+    expect(byId.get(mapped.elementOf[m.a.id])!.instanceCount).toBeUndefined();
+  });
+
+  test('two links between one element and one host are one instance that keeps both links', () => {
+    const m = threeHosts();
+    const extra = { ...link(m.a, 'serves', m.api), id: 'second-link' };
+    const { mapped } = run(fixture(), m.nodes, [...m.links, extra]);
+    const instances = mapped.elements.filter((e) => e.instanceOf === mapped.elementOf[m.api.id]);
+    expect(instances.length).toBe(3);
+    expect(instances.find((e) => e.parentId === mapped.elementOf[m.a.id])!.linkIds!.length).toBe(2);
+  });
+
+  test('reads the host from the end the rule names, and applies only the declared types and kinds', () => {
+    const m = threeHosts();
+    const flipped = fixture();
+    flipped.rules.placements![0] = { ...flipped.rules.placements![0], host: 'target' };
+    // With the host on the wrong end the kinds don't match: no instance, rather than a wrong one.
+    expect(run(flipped, m.nodes, m.links).mapped.elements.some((e) => e.instanceOf)).toBe(false);
+    const wrongKind = fixture();
+    wrongKind.rules.placements![0].host_kind = 'container';
+    expect(run(wrongKind, m.nodes, m.links).mapped.elements.some((e) => e.instanceOf)).toBe(false);
+    // An unrelated predicate between the same types places nothing.
+    const other = fixture();
+    other.rules.placements![0].predicate = 'depends-on';
+    expect(run(other, m.nodes, m.links).mapped.fired['placement.container-on-node']).toBe(0);
+  });
+
+  test('puts an instance under the node that holds it, however that node is nested', () => {
+    const m = threeHosts();
+    const mapping = fixture();
+    // Nesting is containment's: a node inside a node (the spec's composition of nodes is being proposed separately).
+    mapping.rules.containment = [
+      { id: 'containment.node-in-node', predicate: 'depends-on', source_type: 'technology.node', target_type: 'technology.node', parent: 'source', mode: 'strict', parent_kind: 'deployment-node', child_kind: 'deployment-node' },
+    ];
+    const inner = hosts('Pod');
+    const placed = link(inner, 'serves', m.worker);
+    const { mapped, byId } = run(mapping, [...m.nodes, inner], [...m.links, placed, link(m.d, 'depends-on', inner)]);
+    const podId = mapped.elementOf[inner.id];
+    expect(byId.get(podId)!.parentId).toBe(mapped.elementOf[m.d.id]);
+    const instance = mapped.elements.find((e) => e.parentId === podId)!;
+    expect(instance.instanceOf).toBe(mapped.elementOf[m.worker.id]);
+    expect(ancestorsOf(mapped, instance.id)).toEqual([instance.id, podId, mapped.elementOf[m.d.id], 'environment:unassigned']);
+  });
+
+  test('gives one synthetic root per environment, and says what has no environment', () => {
+    const m = threeHosts();
+    const { mapped, byId } = run(fixture(), m.nodes, m.links);
+    expect(mapped.rootId).toBeNull();
+    expect(mapped.rootIds).toEqual(['environment:dev', 'environment:production', 'environment:unassigned']);
+    for (const id of mapped.rootIds) {
+      const root = byId.get(id)!;
+      expect(root.synthetic).toBe(true);
+      expect(root.kind).toBe('deployment-environment');
+      expect(root.parentId).toBeNull();
+    }
+    expect(byId.get('environment:production')!.name).toBe('production');
+    const parent = (n: DrPayloadNode) => byId.get(mapped.elementOf[n.id])!.parentId;
+    expect(parent(m.a)).toBe('environment:production');
+    expect(parent(m.b)).toBe('environment:production');
+    expect(parent(m.c)).toBe('environment:dev');
+    expect(parent(m.d)).toBe('environment:unassigned');
+    expect(byId.get(mapped.elementOf[m.api.id])!.parentId).toBeNull(); // a container is not a node: not grouped
+    expect(mapped.issues.some((i) => i.includes('carry no environment'))).toBe(true);
+  });
+
+  test('names the attribute in the mapping, not in the engine', () => {
+    const m = threeHosts();
+    const mapping = fixture();
+    mapping.structure!.environments!.attribute = 'stage';
+    const { mapped } = run(mapping, m.nodes, m.links);
+    expect(mapped.rootIds).toEqual(['environment:unassigned']);
+    const staged = hosts('Staged');
+    staged.attributes = { stage: 'canary' };
+    expect(run(mapping, [staged], []).mapped.rootIds).toEqual(['environment:canary']);
+  });
+
+  test('keeps the single root when the mapping has one, and the same bytes for the same input in any order', () => {
+    const m = threeHosts();
+    const forward = JSON.stringify(run(fixture(), m.nodes, m.links).mapped);
+    const reversed = JSON.stringify(run(fixture(), [...m.nodes].reverse(), [...m.links].reverse()).mapped);
+    expect(reversed).toBe(forward);
+    const c4 = sampleModel();
+    return loadMapping('c4').then((mapping) => {
+      const mapped = applyMapping(mapping, graphFromDrPayload({ nodes: c4.nodes, links: c4.links }).graph);
+      expect(mapped.rootId).toBe('system');
+      expect(mapped.rootIds).toEqual(['system']);
+      expect(mapped.elements.some((e) => e.instanceOf)).toBe(false);
+    });
+  });
+
+  test('leaves instances out of the operations staged for DR', () => {
+    const m = threeHosts();
+    const { mapped } = run(fixture(), m.nodes, m.links);
+    // Read the kinds as DR node types, as a mapping onto the spec would.
+    const asDr = {
+      ...mapped,
+      elements: mapped.elements.map((e) => ({ ...e, kind: e.kind === 'container-instance' || e.kind === 'container' ? 'application.applicationcomponent' : 'technology.node' })),
+    };
+    const ops = toDrOperations(asDr);
+    expect(ops.elements.filter((e) => e.name === 'API').length).toBe(1);
+    expect(ops.elements.length).toBe(m.nodes.length);
   });
 });

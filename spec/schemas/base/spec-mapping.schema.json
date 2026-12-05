@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "spec-mapping.schema.json",
   "title": "SpecMapping",
-  "description": "A mapping from the DR spec to another spec or ontology: one JSON file of rules, in six kinds, that a deterministic engine reads to turn a model into the target's elements and relationships. The rules name DR spec ids (node types as 'layer.type', predicates) and the target's own kinds, which the file declares. A rule is a suggestion about how one thing reads in the target; the mapping is the common case, never the last word. Every rule can carry the curation fields of SSSOM (the Simple Standard for Sharing Ontological Mappings) so a person's review is recorded beside it. See spec/mappings/README.md.",
+  "description": "A mapping from the DR spec to another spec or ontology: one JSON file of rules, in seven kinds, that a deterministic engine reads to turn a model into the target's elements and relationships. The rules name DR spec ids (node types as 'layer.type', predicates) and the target's own kinds, which the file declares. A rule is a suggestion about how one thing reads in the target; the mapping is the common case, never the last word. Every rule can carry the curation fields of SSSOM (the Simple Standard for Sharing Ontological Mappings) so a person's review is recorded beside it. See spec/mappings/README.md.",
   "type": "object",
   "required": ["format", "version", "id", "title", "source", "target", "rules"],
   "additionalProperties": false,
@@ -61,8 +61,9 @@
     },
     "structure": {
       "type": "object",
-      "description": "Target structure the DR model doesn't hold and the mapping therefore adds: a root element, which kinds sit directly under it, and where an element with no owner goes. Nothing is invented silently: a stand-in is flagged synthetic and an issue says why it exists.",
+      "description": "Target structure the DR model doesn't hold and the mapping therefore adds: a root element (or one root per environment), which kinds sit directly under it, and where an element with no owner goes. Nothing is invented silently: a stand-in is flagged synthetic and an issue says why it exists.",
       "additionalProperties": false,
+      "not": { "required": ["root", "environments"] },
       "properties": {
         "root": {
           "type": "object",
@@ -76,6 +77,45 @@
               "type": "string",
               "minLength": 1,
               "description": "The name when the caller gives none."
+            }
+          }
+        },
+        "environments": {
+          "type": "object",
+          "description": "One synthetic root per value of an attribute, instead of the single root (C4 Deployment: one per environment). The top-level elements of the listed kinds (the ones no containment rule put inside another) go under the root of their value, read from the element's first source node. Those with no value go to the unassigned root and an issue says so. Not with root.",
+          "required": ["kind", "id", "attribute", "kinds", "unassigned"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "The kind each environment root gets, declared in target.kinds."
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The prefix of a root's id: a root is '<id>:<value>'."
+            },
+            "attribute": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The attribute of the source node that names the environment ('environment'). Mapping data, checked against the spec when the rule's kinds are built from spec types."
+            },
+            "kinds": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string" },
+              "description": "Kinds whose parentless elements are grouped."
+            },
+            "unassigned": {
+              "type": "object",
+              "description": "The root made for elements that carry no value.",
+              "required": ["id", "name"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "name": { "type": "string", "minLength": 1 }
+              }
             }
           }
         },
@@ -123,7 +163,7 @@
     },
     "rules": {
       "type": "object",
-      "description": "The rules, in the order the engine applies them: elements, identities, containment, folds, relationships, derived.",
+      "description": "The rules, in the order the engine applies them: elements, identities, containment, placements, folds, relationships, derived.",
       "additionalProperties": false,
       "properties": {
         "elements": {
@@ -140,6 +180,11 @@
           "type": "array",
           "description": "Which element is inside which. Applied in order; strict rules first so shared ones can use the tree they build.",
           "items": { "$ref": "#/definitions/containmentRule" }
+        },
+        "placements": {
+          "type": "array",
+          "description": "A hosting link makes one element per host: an element hosted on three hosts is three instances, each with its own id, instanceOf the hosted element and the host as its parent. Applied after containment, so a host's own nesting is settled.",
+          "items": { "$ref": "#/definitions/placementRule" }
         },
         "folds": {
           "type": "array",
@@ -352,6 +397,43 @@
           "description": "Both ends must be elements of these kinds for the rule to apply."
         },
         "child_kind": { "type": "string" },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "placementRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "predicate",
+        "source_type",
+        "target_type",
+        "host",
+        "of_kind",
+        "host_kind",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "predicate": { "$ref": "#/definitions/predicate" },
+        "source_type": { "$ref": "#/definitions/specType" },
+        "target_type": { "$ref": "#/definitions/specType" },
+        "host": {
+          "enum": ["source", "target"],
+          "description": "Which end of the link is the host (the node); the other end is the hosted element."
+        },
+        "of_kind": {
+          "type": "string",
+          "description": "The kind of the hosted element: both ends must be elements of these kinds for the rule to apply."
+        },
+        "host_kind": {
+          "type": "string",
+          "description": "The kind of the host element."
+        },
+        "kind": {
+          "type": "string",
+          "description": "The kind each instance gets, declared in target.kinds."
+        },
         "curation": { "$ref": "#/definitions/curation" }
       }
     },

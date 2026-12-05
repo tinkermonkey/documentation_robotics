@@ -50,6 +50,7 @@ export function toDrOperations(mapped: MappedGraph): DrOperations {
 
   for (const element of mapped.elements) {
     if (element.synthetic) continue;
+    if (element.instanceOf) continue; // an instance is a hosting link in DR, not an element of its own
     const [layer, ...rest] = element.kind.split('.');
     const type = rest.join('.');
     if (!layer || !type) {

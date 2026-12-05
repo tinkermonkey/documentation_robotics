@@ -89,6 +89,7 @@ export interface MappingLike {
   options?: { merge_by_name?: string[] };
   structure?: {
     root?: { kind: string };
+    environments?: { kind: string; attribute: string; kinds: string[] };
     under_root?: string[];
     orphans?: { kind: string; home_kind: string; home_excludes_shape?: string };
   };
@@ -109,6 +110,16 @@ export interface MappingLike {
       target_type: string;
       parent_kind: string;
       child_kind: string;
+    }[];
+    placements?: {
+      id: string;
+      predicate: string;
+      source_type: string;
+      target_type: string;
+      host: 'source' | 'target';
+      of_kind: string;
+      host_kind: string;
+      kind: string;
     }[];
     folds?: { id: string; predicate: string; types?: string[] }[];
     relationships?: { id: string; predicate: string; relation?: string }[];
@@ -200,6 +211,14 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
     checkKind(rule.id, rule.child_kind);
   }
 
+  for (const rule of mapping.rules.placements ?? []) {
+    const triple = `${rule.source_type}|${rule.predicate}|${rule.target_type}`;
+    if (readsSpec && !catalog.relationships.has(triple)) {
+      at(rule.id, `the spec has no relationship ${rule.source_type} ${rule.predicate} ${rule.target_type}`);
+    }
+    for (const kind of [rule.of_kind, rule.host_kind, rule.kind]) checkKind(rule.id, kind);
+  }
+
   for (const rule of mapping.rules.folds ?? []) {
     checkPredicate(rule.id, rule.predicate);
     for (const type of rule.types ?? []) checkType(rule.id, type);
@@ -220,8 +239,21 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
   }
 
   for (const kind of mapping.options?.merge_by_name ?? []) checkKind('options.merge_by_name', kind);
-  const { root, under_root, orphans } = mapping.structure ?? {};
+  const { root, environments, under_root, orphans } = mapping.structure ?? {};
   checkKind('structure.root', root?.kind);
+  checkKind('structure.environments', environments?.kind);
+  for (const kind of environments?.kinds ?? []) checkKind('structure.environments', kind);
+  if (root && environments) at('structure', 'root and environments are alternatives: a mapping has one or the other');
+  if (environments && readsSpec) {
+    // The attribute is read from the first source node of a grouped element, so it should exist on the types behind those kinds.
+    const types = (mapping.rules.elements ?? []).filter((e) => environments.kinds.includes(e.kind)).map((e) => e.type);
+    for (const type of new Set(types)) {
+      const attributes = catalog.types.get(type);
+      if (attributes && !attributes.has(environments.attribute)) {
+        at('structure.environments', `${type} has no attribute ${environments.attribute} to group by`);
+      }
+    }
+  }
   for (const kind of under_root ?? []) checkKind('structure.under_root', kind);
   checkKind('structure.orphans', orphans?.kind);
   checkKind('structure.orphans', orphans?.home_kind);
