@@ -6,5 +6,8 @@
   "description": "Spec-maintainer tooling: exchange the DR spec and its mappings with Context Studio through its standard formats. Not part of the end-user dr CLI.",
   "scripts": {
     "test": "bun test tests"
+  },
+  "dependencies": {
+    "yaml": "^2.8.2"
   }
 }

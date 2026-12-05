@@ -12,6 +12,8 @@ Context Studio holds nothing specific to DR. This package does the translation, 
 | `src/cs-landed.ts`              | Tells Context Studio a proposal has landed, and lists the decided proposals not yet landed.                                                                  |
 | `src/spec-to-bundle.ts`         | Exports the spec as a v3 bundle (`export`, `--post` to send it) and checks it against Context Studio's copy (`check`).                                       |
 | `src/reflection-plan.ts`        | Turns a reflection plan into a `context-studio-proposal` document (`to-document`, `--post`) and reads the reviewed document back as decisions (`decisions`). |
+| `src/claims-file.ts`            | Writes DR's enrichment claims as a `context-studio-claims` file (`export`) and its triage categories for a pipeline configuration (`categories`).            |
+| `src/model-to-dataset.ts`       | Exports a DR model as a dataset bundle against the spec (`export`, `--post` to send it).                                                                     |
 | `src/mapping-context-studio.ts` | Exchanges each spec mapping with Context Studio: `list`, `to-bundle`, `from-bundle` and `check`, one mapping at a time.                                      |
 | `src/lib/`                      | Reading and writing the spec's files, and building and comparing bundles, shared by the above.                                                               |
 | `data/cs-decisions/`            | One record per landed proposal, so a later landing can tell what an earlier one changed.                                                                     |
@@ -55,6 +57,23 @@ bun spec/tools/src/reflection-plan.ts decisions --plan <same plan> --document re
 
 `proposal-export.ts` in `cli/scripts/spec-enrich` still writes the pipeline's own record of a plan (`dr-reflection-plan/1`); Context Studio no longer reads it. `to-document` names each relationship type by its bundle identifier and each end by its class, and stops, listing them, if an operation names something the spec no longer has (`--skip-missing` leaves those out, listed). `decisions` turns the reviewed document Context Studio exports (`GET /api/proposals/{id}/document`) into what `proposal-import.ts --decisions` takes, a reviewer's edits included.
 
+## Claims
+
+```bash
+bun spec/tools/src/claims-file.ts export --gold cli/scripts/spec-enrich/data/triage/bench-gold.jsonl --out claims.context-studio-claims.jsonl
+bun spec/tools/src/claims-file.ts categories --out categories.json
+```
+
+`export` reads the claims `split-notes.ts` writes and names what each is about as the spec bundle does (`api_callback`, `api_callback.operation_id`, a relationship type's identifier). `--gold` carries a gold set's verdicts on the claims it judged. A name that matches nothing in the spec stays on the claim and is listed: Context Studio keeps it as an unresolved reference. Import the file with Context Studio's `scripts/import_claims.py`. `categories` writes DR's triage categories, `{category: when it applies}`, for the pipeline configuration a triage run uses: the categories belong to DR, not to the format.
+
+## Datasets
+
+```bash
+bun spec/tools/src/model-to-dataset.ts export --model documentation-robotics/model --dataset my-project --post --dry-run
+```
+
+A DR model becomes a dataset bundle: the spec's schema, one individual per element (its DR path is its id and a `documentation_robotics` reference), and one relationship per `relationships.yaml` entry, against the spec's relationship types. What doesn't resolve against the spec (an unknown type, an endpoint that isn't an element, a self loop, a second element with a class's title) is left out and listed. `--post` creates the dataset in Context Studio if it is missing, then plans the bundle for a person to review; `--dry-run` only reports what it would propose. The model reader needs this package's dependencies: run `bun install` here once.
+
 ## Where it stands
 
-Done: the move out of `cli/scripts`, reading the proposal document, landing several as one unit, attribute names from identifiers, exporting the spec as a bundle, the round trip check, and mappings checked and posted one at a time. Reflection plans as proposal documents (#1606) are done. Still to do in this package: send claims in the claims format (#1608), and export a model as a dataset (#1609).
+Done: the move out of `cli/scripts`, reading the proposal document, landing several as one unit, attribute names from identifiers, exporting the spec as a bundle, the round trip check, and mappings checked and posted one at a time. Reflection plans as proposal documents (#1606), claims in the claims format (#1608) and a model as a dataset (#1609) are done.
