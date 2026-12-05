@@ -2123,3 +2123,21 @@ application.applicationcomponent.dr-names:
     created_at: 2026-12-03T19:25:21.278Z
     updated_at: 2026-12-03T19:25:21.278Z
     version: 1
+application.applicationcomponent.spec-tools:
+  id: a8eeb377-ae28-4526-8b65-1269385effc3
+  path: application.applicationcomponent.spec-tools
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Spec tools
+  description: The spec-maintainer package beside spec/scripts. It exchanges the DR spec and each spec mapping with Context Studio in its standard formats (taxonomy bundle, proposal document, claims). Not part of the end-user dr CLI.
+  attributes:
+    type: internal
+  source_reference:
+    provenance: manual
+    locations:
+      - file: spec/tools/package.json
+  metadata:
+    created_at: 2026-12-05T13:03:09.218Z
+    updated_at: 2026-12-05T13:03:09.218Z
+    version: 1

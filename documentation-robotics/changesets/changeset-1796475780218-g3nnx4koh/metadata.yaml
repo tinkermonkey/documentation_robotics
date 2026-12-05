@@ -7,8 +7,8 @@ description: |-
 
   **Done when:** the model names each tool and its source file.
 created: 2026-12-05T13:03:00.266Z
-modified: 2026-12-05T13:03:22.127Z
-status: staged
+modified: 2026-12-05T13:03:49.592Z
+status: committed
 baseSnapshot: v2:sha256:1e163ec4c5766f9acdc32ef90c361be79d3f4d4d146c61ac009a756ee3a9a846
 origin:
   kind: plan
