@@ -62,30 +62,6 @@
         changeset: changeset-1796471924752-1r0ps4myx
   timestamp: 2026-12-05T11:59:11.101Z
   sequenceNumber: 1
-- type: relationship-add
-  elementId: application.applicationservice.spec-mapping-engine::accesses::data-model.objectschema.placement-rule
-  layerName: application
-  after:
-    source: application.applicationservice.spec-mapping-engine
-    target: data-model.objectschema.placement-rule
-    predicate: accesses
-    layer: application
-    targetLayer: data-model
-    category: structural
-  timestamp: 2026-12-05T11:58:53.246Z
-  sequenceNumber: 2
-- type: relationship-add
-  elementId: application.applicationservice.spec-mapping-engine::accesses::data-model.objectschema.environment-grouping
-  layerName: application
-  after:
-    source: application.applicationservice.spec-mapping-engine
-    target: data-model.objectschema.environment-grouping
-    predicate: accesses
-    layer: application
-    targetLayer: data-model
-    category: structural
-  timestamp: 2026-12-05T11:58:53.246Z
-  sequenceNumber: 3
 - type: update
   elementId: application.applicationservice.spec-mapping-engine
   layerName: application
@@ -192,3 +168,59 @@
     metadata: *a9
   timestamp: 2026-12-05T11:59:02.031Z
   sequenceNumber: 6
+- type: relationship-add
+  elementId: data-model.objectschema.mapping-rules::references::data-model.objectschema.placement-rule
+  layerName: data-model
+  after:
+    source: data-model.objectschema.mapping-rules
+    target: data-model.objectschema.placement-rule
+    predicate: references
+    layer: data-model
+    category: structural
+  timestamp: 2026-12-05T12:06:04.250Z
+  sequenceNumber: 10
+- type: relationship-add
+  elementId: data-model.objectschema.mapping-structure::references::data-model.objectschema.environment-grouping
+  layerName: data-model
+  after:
+    source: data-model.objectschema.mapping-structure
+    target: data-model.objectschema.environment-grouping
+    predicate: references
+    layer: data-model
+    category: structural
+  timestamp: 2026-12-05T12:06:04.250Z
+  sequenceNumber: 11
+- type: delete
+  elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+  layerName: testing
+  before:
+    id: ef594225-258f-431f-848e-60e3ca5de2da
+    path: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+    metadata:
+      created_at: 2026-12-03T19:22:58.804Z
+      updated_at: 2026-12-03T19:22:58.804Z
+      version: 1
+  timestamp: 2026-12-05T12:06:11.427Z
+  sequenceNumber: 12
+- type: relationship-delete
+  elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment::tests::application.applicationfunction.check-mapping-conformance
+  layerName: testing
+  before:
+    source: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+    target: application.applicationfunction.check-mapping-conformance
+    predicate: tests
+    layer: testing
+    targetLayer: application
+  timestamp: 2026-12-05T12:06:11.441Z
+  sequenceNumber: 13

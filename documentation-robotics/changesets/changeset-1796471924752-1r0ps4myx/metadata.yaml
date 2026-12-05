@@ -7,7 +7,7 @@ description: |-
 
   **Done when:** the engine, schema, conformance check and tests cover both, a second mapping registers with no code change, and the PR is merged.
 created: 2026-12-05T11:58:44.799Z
-modified: 2026-12-05T11:59:11.104Z
+modified: 2026-12-05T12:06:11.448Z
 status: staged
 baseSnapshot: v2:sha256:47f78c61223ecc03d0863ab21deb56816e07ac05c0beb838c0a2d0ace1497b79
 origin:
@@ -16,8 +16,8 @@ purpose: plan
 stats:
   additions: 4
   modifications: 3
-  deletions: 0
-lastSequence: 8
+  deletions: 2
+lastSequence: 13
 unstaged:
   - sequence: 0
     removedAt: 7
@@ -73,3 +73,31 @@ unstaged:
           version: 1
       timestamp: 2026-12-05T11:58:53.246Z
     rewritten: true
+  - sequence: 2
+    removedAt: 9
+    change:
+      type: relationship-add
+      elementId: application.applicationservice.spec-mapping-engine::accesses::data-model.objectschema.placement-rule
+      layerName: application
+      after:
+        source: application.applicationservice.spec-mapping-engine
+        target: data-model.objectschema.placement-rule
+        predicate: accesses
+        layer: application
+        targetLayer: data-model
+        category: structural
+      timestamp: 2026-12-05T11:58:53.246Z
+  - sequence: 3
+    removedAt: 9
+    change:
+      type: relationship-add
+      elementId: application.applicationservice.spec-mapping-engine::accesses::data-model.objectschema.environment-grouping
+      layerName: application
+      after:
+        source: application.applicationservice.spec-mapping-engine
+        target: data-model.objectschema.environment-grouping
+        predicate: accesses
+        layer: application
+        targetLayer: data-model
+        category: structural
+      timestamp: 2026-12-05T11:58:53.246Z

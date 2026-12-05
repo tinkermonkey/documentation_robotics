@@ -1,0 +1,526 @@
+- type: add
+  elementId: data-model.objectschema.environment-grouping
+  layerName: data-model
+  after:
+    id: 2f5fc009-21a2-4ba0-8533-53d184085081
+    path: data-model.objectschema.environment-grouping
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: EnvironmentGrouping
+    description: "One synthetic root per value of an attribute, instead of the single `root`: the top-level elements of `kinds` (a deployment node nothing contains) go under the root of their environment. The attribute is read from the element's first source node, and is mapping data."
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mapping/types.ts
+          symbol: EnvironmentGrouping
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:decide-card-0
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 0
+- type: add
+  elementId: data-model.objectschema.placement-rule
+  layerName: data-model
+  after:
+    id: 07f8a421-61e0-4c5a-bb6d-e1cf7e87fbe8
+    path: data-model.objectschema.placement-rule
+    spec_node_id: data-model.objectschema
+    type: objectschema
+    layer_id: data-model
+    name: PlacementRule
+    description: "A hosting link makes one element per host: a container hosted on three nodes is three instances, each with its own id, `instanceOf` the container and the host node as its parent. The link's two ends are element rules' kinds: `of_kind` is the hosted element's and `host_kind` th..."
+    attributes:
+      type: object
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mapping/types.ts
+          symbol: PlacementRule
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:decide-card-1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 1
+- type: add
+  elementId: testing.testcasesketch.mapping-audit-counts-the-types-and-predicate-a-placement-rule-names-and-a-placement-that-places-8f685fef
+  layerName: testing
+  after:
+    id: dc2750de-06c8-4940-8b6f-6457e01b8d59
+    path: testing.testcasesketch.mapping-audit-counts-the-types-and-predicate-a-placement-rule-names-and-a-placement-that-places-8f685fef
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: mapping audit > counts the types and predicate a placement rule names, and a placement that places nothing as unfired
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/audit.test.ts
+          symbol: mapping audit > counts the types and predicate a placement rule names, and a placement that places nothing as unfired
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 2
+- type: add
+  elementId: testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-placement-rules-in-the-file-not-carried-to-the-bundle-00a59cf9
+  layerName: testing
+  after:
+    id: 562aaeaa-08ef-4e07-a88e-2d9407a8cf87
+    path: testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-placement-rules-in-the-file-not-carried-to-the-bundle-00a59cf9
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "mapping file and Context Studio bundle > keeps placement rules in the file: not carried to the bundle, not lost on the way back"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/context-studio.test.ts
+          symbol: "mapping file and Context Studio bundle > keeps placement rules in the file: not carried to the bundle, not lost on the way back"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 3
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-counts-the-instances-on-the-element-they-are-instances-of
+  layerName: testing
+  after:
+    id: 8372edb0-0806-41cb-b25d-3e4665131254
+    path: testing.testcasesketch.engine-placements-and-environments-counts-the-instances-on-the-element-they-are-instances-of
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > counts the instances on the element they are instances of"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > counts the instances on the element they are instances of"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 4
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-gives-one-synthetic-root-per-environment-and-says-what-has-no-2aec1995
+  layerName: testing
+  after:
+    id: 3f7f1b9b-c94f-4f6a-b830-66c7db2b7378
+    path: testing.testcasesketch.engine-placements-and-environments-gives-one-synthetic-root-per-environment-and-says-what-has-no-2aec1995
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > gives one synthetic root per environment, and says what has no environment"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > gives one synthetic root per environment, and says what has no environment"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 5
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-keeps-the-single-root-when-the-mapping-has-one-and-the-same-659476da
+  layerName: testing
+  after:
+    id: 72d32c59-527c-46aa-b3f5-46f9487d0008
+    path: testing.testcasesketch.engine-placements-and-environments-keeps-the-single-root-when-the-mapping-has-one-and-the-same-659476da
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > keeps the single root when the mapping has one, and the same bytes for the same input in any order"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > keeps the single root when the mapping has one, and the same bytes for the same input in any order"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 6
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-leaves-instances-out-of-the-operations-staged-for-dr
+  layerName: testing
+  after:
+    id: a4999034-b905-4957-8cce-7f5e7e4a1ae3
+    path: testing.testcasesketch.engine-placements-and-environments-leaves-instances-out-of-the-operations-staged-for-dr
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > leaves instances out of the operations staged for DR"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > leaves instances out of the operations staged for DR"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 7
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-makes-one-instance-per-hosting-link-each-with-its-own-id-958371ed
+  layerName: testing
+  after:
+    id: f21f5473-1a23-46e6-b962-2b127081b3a3
+    path: testing.testcasesketch.engine-placements-and-environments-makes-one-instance-per-hosting-link-each-with-its-own-id-958371ed
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > makes one instance per hosting link, each with its own id, instanceOf the source and the host as parent"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > makes one instance per hosting link, each with its own id, instanceOf the source and the host as parent"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 8
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-names-the-attribute-in-the-mapping-not-in-the-engine
+  layerName: testing
+  after:
+    id: 09d36506-689d-407f-8b12-91fdc5f244cb
+    path: testing.testcasesketch.engine-placements-and-environments-names-the-attribute-in-the-mapping-not-in-the-engine
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > names the attribute in the mapping, not in the engine"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > names the attribute in the mapping, not in the engine"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 9
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-puts-an-instance-under-the-node-that-holds-it-however-that-node-aa37001b
+  layerName: testing
+  after:
+    id: 1ed755e3-6469-492e-b1b0-56d2188fdab8
+    path: testing.testcasesketch.engine-placements-and-environments-puts-an-instance-under-the-node-that-holds-it-however-that-node-aa37001b
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > puts an instance under the node that holds it, however that node is nested"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > puts an instance under the node that holds it, however that node is nested"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 10
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-reads-the-host-from-the-end-the-rule-names-and-applies-only-the-0f5f72b7
+  layerName: testing
+  after:
+    id: 063b7f6d-9712-4168-8e94-6ba5a24922be
+    path: testing.testcasesketch.engine-placements-and-environments-reads-the-host-from-the-end-the-rule-names-and-applies-only-the-0f5f72b7
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > reads the host from the end the rule names, and applies only the declared types and kinds"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > reads the host from the end the rule names, and applies only the declared types and kinds"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 11
+- type: add
+  elementId: testing.testcasesketch.engine-placements-and-environments-two-links-between-one-element-and-one-host-are-one-instance-that-3ffc028e
+  layerName: testing
+  after:
+    id: caeeef3d-3959-4384-ba5f-29d6b7ad7d44
+    path: testing.testcasesketch.engine-placements-and-environments-two-links-between-one-element-and-one-host-are-one-instance-that-3ffc028e
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "engine: placements and environments > two links between one element and one host are one instance that keeps both links"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mapping/engine.test.ts
+          symbol: "engine: placements and environments > two links between one element and one host are one instance that keeps both links"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 12
+- type: add
+  elementId: testing.testcasesketch.placements-and-environments-accepts-a-placement-rule-and-environments-and-conforms-when-the-spec-24a279bc
+  layerName: testing
+  after:
+    id: 3a905d34-6e6f-4d51-a493-2bab620e74c2
+    path: testing.testcasesketch.placements-and-environments-accepts-a-placement-rule-and-environments-and-conforms-when-the-spec-24a279bc
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: placements and environments > accepts a placement rule and environments, and conforms when the spec has the pieces
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: placements and environments > accepts a placement rule and environments, and conforms when the spec has the pieces
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 13
+- type: add
+  elementId: testing.testcasesketch.placements-and-environments-names-the-rule-when-the-spec-has-no-such-hosting-relationship-or-a-kind-ae8a9e18
+  layerName: testing
+  after:
+    id: 133aa390-dba5-45fb-a5f2-73fdbb284c70
+    path: testing.testcasesketch.placements-and-environments-names-the-rule-when-the-spec-has-no-such-hosting-relationship-or-a-kind-ae8a9e18
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: placements and environments > names the rule when the spec has no such hosting relationship, or a kind isn't declared
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: placements and environments > names the rule when the spec has no such hosting relationship, or a kind isn't declared
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 14
+- type: add
+  elementId: testing.testcasesketch.placements-and-environments-refuses-a-placement-rule-missing-a-field-with-a-field-it-doesnt-define-5f251cdd
+  layerName: testing
+  after:
+    id: 11fb3a6c-8bbe-443b-8e7a-26dba8da2ba5
+    path: testing.testcasesketch.placements-and-environments-refuses-a-placement-rule-missing-a-field-with-a-field-it-doesnt-define-5f251cdd
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: placements and environments > refuses a placement rule missing a field, with a field it doesn't define, or beside a root
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: placements and environments > refuses a placement rule missing a field, with a field it doesn't define, or beside a root
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 15
+- type: add
+  elementId: testing.testcasesketch.placements-and-environments-says-when-the-spec-doesnt-have-the-attribute-the-environments-group-by-2b39c2ec
+  layerName: testing
+  after:
+    id: b8ddb331-bcc6-44f3-b340-e7dd91eedbdc
+    path: testing.testcasesketch.placements-and-environments-says-when-the-spec-doesnt-have-the-attribute-the-environments-group-by-2b39c2ec
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: placements and environments > says when the spec doesn't have the attribute the environments group by, until the spec change lands
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: placements and environments > says when the spec doesn't have the attribute the environments group by, until the spec change lands
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 16
+- type: add
+  elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-its-kinds-the-ux-components-and-their-containment
+  layerName: testing
+  after:
+    id: 46526605-dbe5-4708-9a9e-3d6425d7b207
+    path: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-its-kinds-the-ux-components-and-their-containment
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "the C4 mapping > is the viewer's rules: its kinds, the ux components and their containment"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: "the C4 mapping > is the viewer's rules: its kinds, the ux components and their containment"
+    metadata:
+      created_at: 2026-12-05T12:05:37.982Z
+      updated_at: 2026-12-05T12:05:37.982Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 17
+- type: delete
+  elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+  layerName: testing
+  before:
+    id: ef594225-258f-431f-848e-60e3ca5de2da
+    path: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+          symbol: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
+    metadata:
+      created_at: 2026-12-03T19:22:58.804Z
+      updated_at: 2026-12-03T19:22:58.804Z
+      version: 1
+  origin:
+    by: agent
+    suggestedBy: candidate-delete:symbol-missing
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 18
+- type: relationship-delete
+  elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment::tests::application.applicationfunction.check-mapping-conformance
+  layerName: testing
+  before:
+    source: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
+    target: application.applicationfunction.check-mapping-conformance
+    predicate: tests
+    layer: testing
+    targetLayer: application
+  origin:
+    by: agent
+    suggestedBy: candidate-delete:symbol-missing
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 19
