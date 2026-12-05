@@ -6,14 +6,16 @@ Context Studio holds nothing specific to DR. This package does the translation, 
 
 ## What is here
 
-| File                            | What it does                                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `src/cs-decisions-to-spec.ts`   | Lands one or several decided proposals, in order, into `spec/schemas` and `spec/layers`.             |
-| `src/cs-landed.ts`              | Tells Context Studio a proposal has landed, and lists the decided proposals not yet landed.          |
-| `src/mapping-context-studio.ts` | Exchanges one spec mapping with Context Studio: `to-bundle`, `from-bundle` and `check`, per mapping. |
-| `src/lib/`                      | Reading and writing the spec's files, shared by the above.                                           |
-| `data/cs-decisions/`            | One record per landed proposal, so a later landing can tell what an earlier one changed.             |
-| `tests/`                        | Unit tests. Run `bun test tests` here, or `npm run test:spec-tools` at the repo root.                |
+| File                            | What it does                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `src/cs-decisions-to-spec.ts`   | Lands one or several decided proposals, in order, into `spec/schemas` and `spec/layers`.                                |
+| `src/cs-landed.ts`              | Tells Context Studio a proposal has landed, and lists the decided proposals not yet landed.                             |
+| `src/spec-to-bundle.ts`         | Exports the spec as a v3 bundle (`export`, `--post` to send it) and checks it against Context Studio's copy (`check`).  |
+| `src/mapping-context-studio.ts` | Exchanges each spec mapping with Context Studio: `list`, `to-bundle`, `from-bundle` and `check`, one mapping at a time. |
+| `src/lib/`                      | Reading and writing the spec's files, and building and comparing bundles, shared by the above.                          |
+| `data/cs-decisions/`            | One record per landed proposal, so a later landing can tell what an earlier one changed.                                |
+| `data/dr_spec.identifiers.json` | The identifiers Context Studio already holds where the computed ones differ, so a re-import recreates nothing.          |
+| `tests/`                        | Unit tests. Run `bun test tests` here, or `npm run test:spec-tools` at the repo root.                                   |
 
 The spec and each mapping have their own lifecycle: a proposal against one lands without touching the others.
 
@@ -25,6 +27,24 @@ bun spec/tools/src/cs-decisions-to-spec.ts --changes proposal-a.json proposal-b.
 
 Each file is a decided `context-studio-proposal` document, exported from Context Studio (`src/proposal-document.ts` reads it: layers, node types, attributes, relationship types, predicates and layer descriptions; mappings are landed separately). Several files land in order as one unit: a refusal part-way undoes the ones before it. A new attribute needs no DR reference, its DR name comes from its identifier. The proposal's `base_revision` is checked against the spec as it is.
 
+## Exporting the spec
+
+```bash
+bun spec/tools/src/spec-to-bundle.ts export --out dr_spec.bundle.json   # the spec as a v3 bundle
+bun spec/tools/src/spec-to-bundle.ts export --post --dry-run            # what Context Studio would plan from it
+bun spec/tools/src/spec-to-bundle.ts check                              # the round trip: exits 1 on any difference
+```
+
+The bundle holds the taxonomy with the design charter as its vision, a scheme per layer, the predicate catalog (each predicate's inverse and OWL characteristics from its semantics, the rest in its DR reference's metadata), a class per node type with its attributes, and a relationship type per relationship schema with its source and destination types, predicate and cardinality. Context Studio's loader named things in a way this export repeats, and `data/dr_spec.identifiers.json` keeps the eight identifiers that differ, from the bundle Context Studio handed over (context-studio#1901): re-importing an unchanged spec plans no creates and no deletes.
+
+`check` is the round trip, and replaces Context Studio's `dr_spec_drift`: it exports the spec, reads the bundle Context Studio holds (`--cs URL`, or `--bundle FILE`) and lists each difference, as a spec change not yet landed in Context Studio or one landed there and not yet here.
+
+The bundle format has no place for a node type's `x-dr-standard`, `x-dr-evidence` and `x-dr-distinguish`, or for an attribute's JSON Schema beyond its type, description, enum and required flag. They are not carried, and the export says so each time.
+
+## Mappings
+
+Each mapping under `spec/mappings/` has its own lifecycle. `mapping-context-studio.ts list` says whether Context Studio holds each one and whether they agree, `check --mapping all` checks them one at a time (one that fails stops only itself), and `to-bundle --mapping ID --post` posts one mapping on top of the spec Context Studio holds, so it plans that mapping's rules and nothing else. A mapping can name only what Context Studio's spec already has, so a spec change lands there first (`spec-to-bundle.ts export --post`).
+
 ## Where it stands
 
-Done: the move out of `cli/scripts`, reading the proposal document, landing several as one unit, attribute names from identifiers. Still to do in this package: export the spec and the predicate catalog as a bundle (#1604, #1607) and check the round trip (#1704), export and land each mapping on its own (#1703), write reflection plans and read decisions as proposal documents (#1606), send claims in the claims format (#1608), and export a model as a dataset (#1609).
+Done: the move out of `cli/scripts`, reading the proposal document, landing several as one unit, attribute names from identifiers, exporting the spec as a bundle, the round trip check, and mappings checked and posted one at a time. Still to do in this package: write reflection plans and read decisions as proposal documents (#1606), send claims in the claims format (#1608), and export a model as a dataset (#1609).

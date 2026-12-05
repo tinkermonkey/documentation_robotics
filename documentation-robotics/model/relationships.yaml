@@ -85048,3 +85048,28 @@
   predicate: references
   layer: data-model
   category: structural
+- source: application.applicationcomponent.spec-tools
+  target: application.applicationservice.land-context-studio-proposals
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.spec-tools
+  target: application.applicationservice.report-landed-proposals-to-context-studio
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.spec-tools
+  target: application.applicationservice.export-spec-as-context-studio-bundle
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.spec-tools
+  target: application.applicationservice.exchange-each-spec-mapping-with-context-studio
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationservice.exchange-each-spec-mapping-with-context-studio
+  target: application.applicationservice.mapping-context-studio-exchange
+  predicate: depends-on
+  layer: application
+  category: structural

@@ -1,0 +1,36 @@
+- type: update
+  elementId: product.feature.changeset-verify
+  layerName: product
+  before:
+    id: 21a1374f-9a3b-4120-a8a8-65d5701fc5c6
+    path: product.feature.changeset-verify
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Changeset verify
+    description: "MCP: changeset_verify against an as-built changeset or the base, and changeset_adopt_source_references. CLI: dr changeset verify. It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing; a call extraction gives to another function (one made in a closure or through an unmodelled helper) is still reported missing, or listed in callPathsToCheck when the code joins the ends through other calls (#1464). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference come with candidate files, and adopt takes the references the agent confirmed. Every list is a page with its true total."
+    attributes: &a1
+      priority: high
+      status: delivered
+      documentation: "MCP: changeset_verify (limit and offset page every list; without limit a page holds the default (30 lines of the compact report, 50 items of a section), fewer when that would take the answer past about 40 KB, and sized says so; page.totals gives true lengths) and changeset_adopt_source_references (references: {id, sourceFile, sourceSymbol} for elements with no as-built match, stored root-relative with provenance manual; result counts over everything, items past limit still accounted for). CLI: dr changeset verify. Every output opens with the interpret block (who judges, what each list is and where it came from, how to start); the verdict and verdictText fields are gone (#1579), and what they said that the lists don't is in notes. Unverifiable: intent, re-exports, planned JS/TS test cases, relationships no code edge maps to, and a planned service, interface, function, event, process or operation a code file names only as a call argument or name property (reason gives file and line)."
+    source_reference: &a2
+      provenance: manual
+      locations:
+        - file: cli/src/core/changeset-verify.ts
+    metadata: &a3
+      created_at: 2026-11-09T21:54:57.790Z
+      updated_at: 2026-11-09T21:54:57.790Z
+      version: 1
+  after:
+    id: 21a1374f-9a3b-4120-a8a8-65d5701fc5c6
+    path: product.feature.changeset-verify
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Changeset verify
+    description: "MCP: changeset_verify against an as-built changeset or the base, and changeset_adopt_source_references. CLI: dr changeset verify. It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing; a call extraction gives to another function (one made in a closure or through an unmodelled helper) is still reported missing, or listed in callPathsToCheck when the code joins the ends through other calls (#1464). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference pair with the as-built by id, then by name (#1647), and come with candidate files, and adopt takes the references the agent confirmed. When the as-built side has no relationships at all, confidence says the planned links between matched elements listed as missing were never compared with the code (#1759). Every list is a page with its true total."
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-12-05T13:01:18.838Z
+  sequenceNumber: 0

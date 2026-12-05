@@ -50,11 +50,11 @@ layers:
     path: documentation-robotics/model/05_application/
     enabled: true
     elements:
-      applicationcomponent: 112
+      applicationcomponent: 113
       applicationevent: 2
       applicationfunction: 1853
       applicationinterface: 4
-      applicationservice: 124
+      applicationservice: 128
       dataobject: 13
       message: 1
   technology:
@@ -156,6 +156,9 @@ changeset_history:
     action: committed
   - name: c4-deployment-mapping
     committed_at: 2026-12-05T12:43:53.548Z
+    action: committed
+  - name: spec-tools-context-studio-exchange
+    committed_at: 2026-12-05T13:03:49.591Z
     action: committed
   - name: c4-deployment-instance-arrows
     committed_at: 2026-12-05T13:05:28.138Z
