@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Node composes Node",
+  "description": "The node is made up of nodes nested inside it, as parts that exist only within it: a Kubernetes cluster containing virtual machines, a virtual machine hosting containers, a region or data center containing its hosts. The whole is the outer host. Use depends-on instead when one node must be running before another starts, with no nesting.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node-relationship.schema.json"
+    }
+  ],
+  "properties": {
+    "id": {
+      "const": "technology.node.composes.technology.node"
+    },
+    "source_spec_node_id": {
+      "const": "technology.node"
+    },
+    "source_layer": {
+      "const": "technology"
+    },
+    "destination_spec_node_id": {
+      "const": "technology.node"
+    },
+    "destination_layer": {
+      "const": "technology"
+    },
+    "predicate": {
+      "const": "composes"
+    },
+    "cardinality": {
+      "const": "many-to-many"
+    },
+    "strength": {
+      "const": "medium"
+    }
+  }
+}

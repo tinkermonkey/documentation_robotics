@@ -80,7 +80,7 @@ This layer uses **ArchiMate 3.2 Technology Layer** standard with optional proper
 
 | Entity Type                 | Description                                             | Key Attributes                                                                                                                              |
 | --------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Node**                    | Computational or physical resource that hosts artifacts | Types: server, container, vm, kubernetes-cluster, serverless-function, database-cluster                                                     |
+| **Node**                    | Computational or physical resource that hosts artifacts | nodeType: physical-server, virtual-machine, container, cluster, bare-metal, serverless-runtime, network-infrastructure                      |
 | **Device**                  | Physical IT resource with processing capability         | Types: server, workstation, mobile, iot-device, network-device, storage-appliance                                                           |
 | **SystemSoftware**          | Software that provides platform for applications        | Types: operating-system, container-runtime, language-runtime, web-browser, middleware, dbms, message-broker, cache, developer-tool, library |
 | **TechnologyCollaboration** | Aggregate of nodes working together                     | Examples: HA Cluster, CDN Network, Service Mesh                                                                                             |
@@ -397,7 +397,7 @@ spec:
 
 **Maps to:**
 
-- Node: "K8s Cluster Production" (type: kubernetes-cluster)
+- Node: "K8s Cluster Production" (type: cluster)
 - Node: "User Service Pod" (type: container)
 - Artifact: "myregistry/user-service:1.0.0" (type: docker-image)
 - TechnologyInterface: "Port 8080" (protocol: HTTP)
@@ -752,7 +752,7 @@ Model the cluster as a Node; namespaces, deployments and pods are usually attrib
 of the application components it serves, since the catalog has no Node-to-Node composition.
 
 ```
-Node: "Kubernetes Cluster" (nodeType: kubernetes-cluster)
+Node: "Kubernetes Cluster" (nodeType: cluster)
 ├── composes → SystemSoftware: "containerd"
 ├── composes → Artifact: "ConfigMap: app-config"
 ├── assigned-to → TechnologyFunction: "Auto-scaling" (HPA)
@@ -793,7 +793,7 @@ When infrastructure is managed as code:
 ```yaml
 technology-node:
   id: "k8s-cluster-prod"
-  type: "kubernetes-cluster"
+  type: "cluster"
   properties:
     iac-tool: "terraform"
     iac-file: "infrastructure/eks-cluster.tf"

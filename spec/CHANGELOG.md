@@ -7,6 +7,21 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Added
+
+- **technology.node describes a deployment (Context Studio c3a0378d, ee9f1502, b38e5e3c, 4e48e387).** For the C4
+  Deployment diagram: `technology.node composes technology.node` nests a host inside a host (region, cluster, virtual
+  machine, container host), where `depends-on` only ever meant start-up order. Three optional attributes, so existing
+  models stay valid: `environment` (production, staging, ...), `zone` (region, availability zone, data centre) and
+  `instanceCount` (how many identical instances one node stands for).
+
+### Changed
+
+- **`technology.node.nodeType` is named by role, not product (Context Studio 437c1939).** `kubernetes-cluster` becomes
+  `cluster`, which also covers ECS, Nomad, Swarm and database clusters; `serverless-runtime` and
+  `network-infrastructure` (a managed load balancer, DNS zone, CDN or firewall service) are new. A model that uses
+  `kubernetes-cluster` must change it to `cluster`.
+
 ## [0.18.0] - 2026-12-04
 
 This release adds the spec mapping format and the C4 mapping, the catalog gaps found modelling real projects (heimdall, a cloud service, toland-cad and the viewer's C4 diagrams), and an API layer for message surfaces that are not HTTP. Everything is additive: a 0.17.0 model is valid as it is.

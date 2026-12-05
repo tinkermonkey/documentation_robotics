@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-4e48e387-3220-4c65-b6a7-9582ad44de4f",
+  "select": {
+    "proposal_id": "4e48e387-3220-4c65-b6a7-9582ad44de4f",
+    "title": "technology.node: instanceCount attribute (C4 container instance count)"
+  },
+  "applied_at": "2026-12-05T12:14:38.777Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}
