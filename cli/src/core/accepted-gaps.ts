@@ -35,6 +35,13 @@ export type GapDirection = "outgoing" | "incoming";
 /** The brief's and the graph's spelling of a direction, from the element's side. */
 export type ShortDirection = "out" | "in";
 
+/**
+ * What an accepted gap says (#1713): `not-applicable` (the default) the connection does not apply to
+ * the element; `flagged` it applies and is missing, a known open gap that tools show as a red flag
+ * and that clears when the connection appears.
+ */
+export type GapDisposition = "not-applicable" | "flagged";
+
 /** One accepted gap, as stored on the element (snake_case, as the spec names the fields). */
 export interface AcceptedGap {
   direction: GapDirection;
@@ -47,6 +54,13 @@ export interface AcceptedGap {
   decided_at: string;
   /** Id of the changeset the gap was staged in. */
   changeset: string;
+  /** Absent means `not-applicable`. */
+  disposition?: GapDisposition;
+}
+
+/** Whether a gap is a flagged (real, open) one. */
+export function isFlaggedGap(gap: Pick<AcceptedGap, "disposition">): boolean {
+  return gap.disposition === "flagged";
 }
 
 /** The field on an element (and in a staged snapshot) that holds its accepted gaps. */
@@ -148,6 +162,7 @@ export function readAcceptedGaps(value: unknown): AcceptedGap[] {
         decided_by: e.decided_by,
         decided_at: e.decided_at,
         changeset: e.changeset,
+        ...(e.disposition ? { disposition: e.disposition } : {}),
       };
     });
 }
@@ -227,6 +242,8 @@ export interface AcceptedGapView {
   decidedBy: string;
   decidedAt: string;
   changeset: string;
+  /** Present only when `flagged`; absent means not-applicable. */
+  disposition?: "flagged";
 }
 
 export function acceptedGapView(gap: AcceptedGap): AcceptedGapView {
@@ -238,6 +255,7 @@ export function acceptedGapView(gap: AcceptedGap): AcceptedGapView {
     decidedBy: gap.decided_by,
     decidedAt: gap.decided_at,
     changeset: gap.changeset,
+    ...(isFlaggedGap(gap) ? { disposition: "flagged" as const } : {}),
   };
 }
 

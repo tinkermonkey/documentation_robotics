@@ -617,6 +617,7 @@ export async function validateCommand(options: ValidateOptions): Promise<void> {
       const gaps = ValidationFormatter.acceptedGaps(modelToValidate);
       if (gaps) {
         console.log(ansis.dim(`Accepted gaps (informational): ${gaps.total} recorded`));
+        for (const flag of gaps.flagged) console.log(ansis.red(`  ${flag.elementId}: ${flag.message}`));
         for (const notice of gaps.notices) console.log(ansis.dim(`  ${notice.elementId}: ${notice.message}`));
       }
     }

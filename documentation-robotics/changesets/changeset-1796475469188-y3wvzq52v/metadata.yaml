@@ -1,0 +1,19 @@
+id: changeset-1796475469188-y3wvzq52v
+name: flagged-gaps-red-flags
+description: |-
+  Issue #1713 (CLI 0.13.0). Accepted gaps gain a `disposition` (`not-applicable` default, `flagged`). A flagged gap shows as a red flag in changeset_brief, model_validate warnings, project_status and the viewer, and clears when the link appears. Waits on Context Studio proposal bbeb3639 (spec adds `disposition` to accepted_gaps entries).
+
+  **In scope:** cli/src/core/accepted-gaps.ts, changeset-brief, model-validate, project_status, gap_accept, viewer.
+
+  **Done when:** flagged gaps are flagged in all four surfaces and clear when the link exists.
+created: 2026-12-05T12:57:49.239Z
+modified: 2026-12-05T12:57:49.239Z
+status: staged
+baseSnapshot: v2:sha256:1e163ec4c5766f9acdc32ef90c361be79d3f4d4d146c61ac009a756ee3a9a846
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 0
+  modifications: 0
+  deletions: 0

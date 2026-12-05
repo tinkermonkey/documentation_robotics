@@ -358,7 +358,7 @@ export class ValidationFormatter {
    */
   static acceptedGaps(model: Model): (AcceptedGapInfo & { informational: true }) | undefined {
     const gaps = acceptedGapInfo(model);
-    if (gaps.total === 0 && gaps.notices.length === 0) return undefined;
+    if (gaps.total === 0 && gaps.notices.length === 0 && gaps.flagged.length === 0) return undefined;
     return { ...gaps, informational: true };
   }
 
@@ -441,10 +441,10 @@ export class ValidationFormatter {
       lines.push("");
       lines.push(`${acceptedGaps.total} recorded. Accepted gaps are never counted as errors or warnings.`);
       lines.push("");
-      for (const notice of acceptedGaps.notices) {
+      for (const notice of [...acceptedGaps.flagged, ...acceptedGaps.notices]) {
         lines.push(`- \`${notice.elementId}\`: ${notice.message}`);
       }
-      if (acceptedGaps.notices.length > 0) lines.push("");
+      if (acceptedGaps.notices.length + acceptedGaps.flagged.length > 0) lines.push("");
     }
 
     return lines.join("\n");

@@ -26,7 +26,7 @@ import { originLabel } from "./changeset.js";
 import type { ChangesetDrift } from "./changeset-base-index.js";
 import { changesetRevisionToken } from "./changeset-graph.js";
 import type { ChangesetGraph, GraphElement, GraphRelationship, Neighbor } from "./changeset-graph.js";
-import { acceptedGapKey, acceptedGapView, findAcceptedGap, gapTripleKey, toShortDirection, type AcceptedGapView } from "./accepted-gaps.js";
+import { acceptedGapKey, acceptedGapView, findAcceptedGap, isFlaggedGap, gapTripleKey, toShortDirection, type AcceptedGapView } from "./accepted-gaps.js";
 
 import { INTENT_LAYERS } from "./layers.js";
 
@@ -278,8 +278,9 @@ export interface BriefGap {
    *   have a connection this one lacks. The model's own convention, not a spec rule.
    * - `contradicted-accepted`: an accepted gap (decided against) that the plan wires anyway; the
    *   decision is stale or the relationship is wrong. `reopen` is the call that reopens it.
+   * - `flagged`: a flagged accepted gap (#1713): a known, open gap, a red flag until the link exists.
    */
-  kind: "unconnected" | "missing-required" | "peer-pattern" | "contradicted-accepted";
+  kind: "unconnected" | "missing-required" | "peer-pattern" | "contradicted-accepted" | "flagged";
   element: string;
   detail: string;
   /** For `contradicted-accepted`: the gap_reopen call that takes the stale decision back. */
@@ -653,7 +654,13 @@ export function buildBrief({
         return !!other && other.status !== "deleted" && specNodeId(other) === gap.other_spec_node_id;
       });
       const answered = answeredPeerPatterns.get(`${element.id}|${direction}|${gap.predicate}|${gap.other_spec_node_id}`);
-      if (wired) {
+      if (isFlaggedGap(gap)) {
+        // A flagged gap is an open flag until the connection exists; then it is cleared, not contradicted.
+        if (!wired) {
+          const triple = gap.direction === "outgoing" ? `--${gap.predicate}--> ${gap.other_spec_node_id}` : `${gap.other_spec_node_id} --${gap.predicate}--> it`;
+          gaps.push({ kind: "flagged", element: element.id, detail: `RED FLAG: ${triple} is missing: ${gap.reason}` });
+        }
+      } else if (wired) {
         // A decision the plan contradicts is something to resolve, so it is a gap, not only a note.
         const view = acceptedGapView(gap);
         const triple = `${gap.direction === "outgoing" ? `--${gap.predicate}--> ${gap.other_spec_node_id}` : `${gap.other_spec_node_id} --${gap.predicate}--> it`}`;
