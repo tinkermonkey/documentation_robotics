@@ -393,7 +393,7 @@ export interface VerifyConfidence {
   because: string[];
 }
 
-export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction" | "alreadyInBase"> & { elements?: Pick<VerifyReport["elements"], "matched" | "divergent"> }): VerifyConfidence {
+export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction" | "alreadyInBase" | "noBuiltRelationships"> & { elements?: Pick<VerifyReport["elements"], "matched" | "divergent"> }): VerifyConfidence {
   const { elements: e, relationships: r } = report.summary;
   const because: string[] = [];
   let low = false;
@@ -409,6 +409,11 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   if (unverifiable > 0) because.push(`${unverifiable} planned change(s) extraction can't see: read them in the code`);
   const probable = e.probable + r.probable;
   if (probable > 0) because.push(`${probable} probable (not exact) match(es): confirm them in the code`);
+  if (report.noBuiltRelationships) {
+    because.push(
+      `the as-built side has no relationships at all, so ${report.noBuiltRelationships} planned link(s) between matched elements listed as missing were never compared with the code: read them in the code`
+    );
+  }
   const toCheck = (r.testsToCheck ?? 0) + (r.suggestedToCheck ?? 0) + (e.suggestedToCheck ?? 0) + (r.callPathsToCheck ?? 0);
   if (toCheck > 0) because.push(`${toCheck} item(s) listed for the agent to check, counted in no other category`);
   return { level: low ? "low" : because.length > 0 ? "medium" : "high", because };
@@ -757,6 +762,12 @@ export interface VerifyReport {
    * codebase_extract offers their symbols again. Present only when there are some.
    */
   sourceReferences?: SourceReferenceGaps;
+  /**
+   * Set when the as-built side holds no relationships at all and planned links between matched elements
+   * are reported missing (#1759): extraction found no edge between any two elements, so those links were
+   * never compared with the code, whatever the build holds. The count of such missing links.
+   */
+  noBuiltRelationships?: number;
   notes: string[];
   /**
    * The plan's accepted gaps (`accepted_gaps` on its added and updated elements) and those the build
@@ -2922,6 +2933,13 @@ export async function verifyChangesetInModel(
     if (thin) warning = warning ? `${warning} ${thin}` : thin;
     const handStaged = extraction.asBuilt ? handStagedNote(report, built, extraction.asBuilt) : undefined;
     if (handStaged) report.notes.push(handStaged);
+    // An as-built side with no relationship at all says nothing about the plan's links between matched elements (#1759).
+    const builtLinks = built.changedRelationships ?? built.relationships;
+    if (builtLinks.length === 0) {
+      const matchedIds = new Set([...report.elements.matched, ...report.elements.divergent].map((m) => m.planned));
+      const unchecked = report.relationships.missing.filter(({ planned }) => matchedIds.has(planned.source) && matchedIds.has(planned.target)).length;
+      if (unchecked > 0) report.noBuiltRelationships = unchecked;
+    }
   }
   const share = extraction.asBuilt;
   if (share) {

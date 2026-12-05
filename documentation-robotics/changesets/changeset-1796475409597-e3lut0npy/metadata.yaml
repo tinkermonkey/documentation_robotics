@@ -1,0 +1,15 @@
+id: changeset-1796475409597-e3lut0npy
+name: verify-pairs-unreferenced-and-unverifiable-links
+description: Make changeset_verify pair plan elements that have no source reference with the as-built (by id, then layer+type+name), and report planned links between matched elements as unverifiable (not missing) when extraction produced no relationship at all. Also check whether the old-manifest-shape defect (#1711) remains on main.
+created: 2026-12-05T12:56:49.658Z
+modified: 2026-12-05T13:01:18.850Z
+status: staged
+baseSnapshot: v2:sha256:1e163ec4c5766f9acdc32ef90c361be79d3f4d4d146c61ac009a756ee3a9a846
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 0
+  modifications: 1
+  deletions: 0
+lastSequence: 0
