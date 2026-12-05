@@ -150,7 +150,9 @@ describe("model writes keep files whose data is unchanged (#1246)", () => {
         join(changesetDir, "changes.yaml"),
       ];
       for (const file of written) {
-        const text = await readFile(file, "utf-8");
+        // changes.yaml ends each entry with a blank line (git's union merge, #1705), which prettier
+        // trims at the end of a file; the layout is otherwise the one prettier keeps
+        const text = (await readFile(file, "utf-8")).replace(/\n+$/, "\n");
         expect({ file, text: await prettier.format(text, { parser: "yaml" }) }).toEqual({ file, text });
       }
       // The long string is on its key's line

@@ -4,7 +4,8 @@
  * Manages the new storage structure:
  * documentation-robotics/changesets/{changeset-id}/
  * ├── metadata.yaml       # Name, description, dates, status, base snapshot, origin, purpose
- * ├── changes.yaml        # Delta-only change records
+ * ├── changes.yaml        # Delta-only change records (appended to; merged by git's union rule)
+ * ├── unstaged.yaml       # Optional: tombstones of unstaged changes (also union-merged)
  * └── review.yaml         # Optional: the reviewer's per-change verdicts (see changeset-review.ts)
  */
 
@@ -18,7 +19,7 @@ import path from "path";
 import yaml from "yaml";
 import ansis from "ansis";
 import type { StagedChangesetData, StagedChange, UnstagedChange, LandedPart } from "./changeset.js";
-import { Changeset, compactChange, nextSequenceNumber, withSequenceNumbers } from "./changeset.js";
+import { Changeset, compactChange, nextSequenceNumber, renumberDuplicateSequences, withSequenceNumbers } from "./changeset.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { ChangesetOrigin, ChangesetReview, ReviewDecision } from "./changeset-review.js";
 import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changeset-review.js";
@@ -26,6 +27,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
+import { ensureChangesetMergeRule } from "./git-attributes.js";
 
 /**
  * How many unstaged changes a changeset keeps as tombstones. Older ones are dropped (and
@@ -42,6 +44,24 @@ export const MAX_UNSTAGED_TOMBSTONES = 200;
  */
 export function stringifyStaged(value: unknown): string {
   return stringifyDrYaml(value, { quoteYaml11Booleans: true });
+}
+
+/**
+ * A list of entries as the text of changes.yaml or unstaged.yaml: each entry as a block of its own
+ * followed by a blank line, and nothing for an empty list (not `[]`). Git's union merge (see
+ * git-attributes.ts) works on lines. The blank line after every entry keeps one branch's edit
+ * inside an entry (amending its `after`) from touching the lines the other branch appends after
+ * it, which union would otherwise join into a duplicated key; with it, a branch's appended entries
+ * join the other's whole. The text is the same YAML list a reader of `[...]` or plain items gets.
+ */
+export function stringifyEntries(entries: readonly unknown[]): string {
+  return entries
+    .map((entry) => {
+      const text = stringifyStaged([entry]);
+      // A keep-chomped block scalar (`|+`) would take the blank line as content: no separator then
+      return text.includes("|+") ? text : `${text}\n`;
+    })
+    .join("");
 }
 
 /**
@@ -83,6 +103,27 @@ function addTombstones(changeset: Changeset, tombstones: UnstagedChange[]): void
     changeset.unstaged = changeset.unstaged.slice(-MAX_UNSTAGED_TOMBSTONES);
     changeset.unstagedPrunedThrough = Math.max(changeset.unstagedPrunedThrough ?? -1, ...dropped.map((t) => t.removedAt));
   }
+}
+
+/** The file holding a changeset's tombstones, beside metadata.yaml (#1705). */
+export const UNSTAGED_FILE = "unstaged.yaml";
+
+/**
+ * How far `modified` may trail the newest change's timestamp and still be taken from it. A plan
+ * that stages changes updates `modified` with every write, which two branches would conflict on in
+ * metadata.yaml; within this window it is not stored and is read back as the newest change's time.
+ */
+const MODIFIED_FOLLOWS_CHANGES_MS = 5000;
+
+function timeOf(value: unknown): number {
+  const ms = typeof value === "string" ? Date.parse(value) : NaN;
+  return Number.isNaN(ms) ? -Infinity : ms;
+}
+
+/** The newest timestamp among the changes (and the creation time), or undefined when none parses. */
+function newestChangeTime(created: unknown, changes: Array<{ timestamp?: string }>): number | undefined {
+  const newest = Math.max(timeOf(created), ...changes.map((c) => timeOf(c.timestamp)));
+  return Number.isFinite(newest) ? newest : undefined;
 }
 
 /** A changeset folder's id and the status its metadata.yaml gives (null when it can't be read). */
@@ -171,7 +212,7 @@ async function cachedMetadataStatus(metadataPath: string, counts?: StatusCounts)
  */
 export async function changesetFilesStamp(changesetPath: string): Promise<string> {
   const parts: string[] = [];
-  for (const file of ["metadata.yaml", REVIEW_FILE]) {
+  for (const file of ["metadata.yaml", UNSTAGED_FILE, REVIEW_FILE]) {
     try {
       parts.push(createHash("sha1").update(await readFile(path.join(changesetPath, file))).digest("hex"));
     } catch {
@@ -252,18 +293,15 @@ export class StagedChangesetStorage {
       baseSnapshot,
       ...(origin ? { origin } : {}),
       ...purposeFields(purpose),
-      stats: {
-        additions: 0,
-        modifications: 0,
-        deletions: 0,
-      },
     };
 
     // Write metadata.yaml
     await writeFile(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata), "utf-8");
 
-    // Write empty changes.yaml
-    await writeFile(path.join(changesetPath, "changes.yaml"), stringifyStaged([]), "utf-8");
+    // Write empty changes.yaml: an empty file, not `[]`, so entries that two branches append
+    // (merged by git's union rule, see git-attributes.ts) join into one list
+    await writeFile(path.join(changesetPath, "changes.yaml"), "", "utf-8");
+    await ensureChangesetMergeRule(this.rootPath);
 
     // Return constructed changeset object
     return new Changeset({
@@ -275,7 +313,6 @@ export class StagedChangesetStorage {
       status: "staged",
       baseSnapshot,
       changes: [],
-      stats: metadata.stats,
       ...(origin ? { origin } : {}),
       ...purposeFields(purpose),
     });
@@ -319,7 +356,39 @@ export class StagedChangesetStorage {
 
       // Load changes
       const changesContent = await readFile(changesPath, "utf-8");
-      const changes = yaml.parse(changesContent) || [];
+      const changes = (yaml.parse(changesContent) || []) as StagedChange[];
+
+      // Tombstones: their own file; an older changeset kept them in metadata.yaml
+      const unstagedPath = path.join(changesetPath, UNSTAGED_FILE);
+      const unstaged = readTombstones(
+        (await fileExists(unstagedPath)) ? yaml.parse(await readFile(unstagedPath, "utf-8")) : metadata.unstaged,
+        id
+      );
+      const prunedThrough = typeof metadata.unstagedPrunedThrough === "number" ? metadata.unstagedPrunedThrough : undefined;
+      const stored = typeof metadata.lastSequence === "number" ? metadata.lastSequence : undefined;
+      const bookkeeping = {
+        lastSequence: stored,
+        unstaged,
+        unstagedPrunedThrough: prunedThrough,
+      };
+
+      // Two branches that staged into one changeset number their changes from the same point: a
+      // later change repeating a number takes a new one (deterministic by file order, #1705)
+      const numbered = renumberDuplicateSequences(changes, nextSequenceNumber({ changes, ...bookkeeping }));
+
+      // lastSequence is computed, not stored: one below the next number (a stored value, from an
+      // older changeset or one that landed a part, is kept when it is higher)
+      const lastSequence = nextSequenceNumber({ changes: numbered, ...bookkeeping }) - 1;
+
+      // modified follows the newest change unless a later write (a status flip, an unstage) set it
+      const newest = newestChangeTime(metadata.created, numbered);
+      const storedModified = typeof metadata.modified === "string" ? metadata.modified : undefined;
+      const modified =
+        storedModified !== undefined && (newest === undefined || timeOf(storedModified) >= newest)
+          ? storedModified
+          : newest !== undefined
+            ? new Date(newest).toISOString()
+            : metadata.created;
 
       // Construct changeset object
       const data: StagedChangesetData = {
@@ -327,17 +396,14 @@ export class StagedChangesetStorage {
         name: metadata.name,
         description: metadata.description,
         created: metadata.created,
-        modified: metadata.modified,
+        modified,
         status: metadata.status,
         baseSnapshot: metadata.baseSnapshot,
-        changes: changes as StagedChange[],
+        changes: numbered,
         stats: metadata.stats || { additions: 0, modifications: 0, deletions: 0 },
-        ...(typeof metadata.lastSequence === "number" ? { lastSequence: metadata.lastSequence } : {}),
-        ...(typeof metadata.unstagedPrunedThrough === "number"
-          ? { unstagedPrunedThrough: metadata.unstagedPrunedThrough }
-          : {}),
+        ...(lastSequence >= 0 ? { lastSequence } : {}),
+        ...(prunedThrough !== undefined ? { unstagedPrunedThrough: prunedThrough } : {}),
       };
-      const unstaged = readTombstones(metadata.unstaged, id);
       if (unstaged) data.unstaged = unstaged;
       const origin = readOrigin(metadata.origin);
       if (origin) data.origin = origin;
@@ -381,12 +447,22 @@ export class StagedChangesetStorage {
     await ensureDir(changesetPath);
 
     // A change staged in memory without a number gets the next unused one (never one an unstaged
-    // change or unstage event took); lastSequence then covers it.
+    // change or unstage event took).
     const numbered = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
+
+    // What is computed on load is not stored, so two branches that each stage into one changeset
+    // do not conflict in metadata.yaml (#1705): `lastSequence` is kept only when a number was used
+    // that the changes and tombstones do not show (a part landed, an unstage was undone), and
+    // `modified` only when a later write than the newest change set it. `stats` is never stored.
+    const derivedLast = nextSequenceNumber({
+      changes: numbered,
+      unstaged: changeset.unstaged,
+      unstagedPrunedThrough: changeset.unstagedPrunedThrough,
+    }) - 1;
     const lastSequence =
-      changeset.lastSequence !== undefined
-        ? Math.max(changeset.lastSequence, ...numbered.map((c) => c.sequenceNumber))
-        : undefined;
+      changeset.lastSequence !== undefined && changeset.lastSequence > derivedLast ? changeset.lastSequence : undefined;
+    const newest = newestChangeTime(changeset.created, numbered);
+    const keepModified = newest === undefined || timeOf(changeset.modified) - newest > MODIFIED_FOLLOWS_CHANGES_MS;
 
     // Prepare metadata (all fields except changes)
     const metadata = {
@@ -394,7 +470,7 @@ export class StagedChangesetStorage {
       name: changeset.name,
       description: changeset.description,
       created: changeset.created,
-      modified: changeset.modified,
+      ...(keepModified ? { modified: changeset.modified } : {}),
       status: changeset.status,
       baseSnapshot: changeset.baseSnapshot,
       ...(changeset.origin ? { origin: changeset.origin } : {}),
@@ -403,24 +479,30 @@ export class StagedChangesetStorage {
         : {}),
       ...(changeset.landed?.length ? { landed: changeset.landed } : {}),
       ...(changeset.dependsOn?.length ? { dependsOn: changeset.dependsOn } : {}),
-      stats: changeset.stats || { additions: 0, modifications: 0, deletions: 0 },
-      // Sequence bookkeeping (see nextSequenceNumber); absent on changesets never unstaged from.
       ...(lastSequence !== undefined ? { lastSequence } : {}),
       ...(changeset.unstagedPrunedThrough !== undefined
         ? { unstagedPrunedThrough: changeset.unstagedPrunedThrough }
         : {}),
-      ...(changeset.unstaged.length > 0 ? { unstaged: changeset.unstaged } : {}),
     };
 
-    // Write metadata.yaml (its tombstones carry staged values too)
     await writeFile(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata), "utf-8");
 
-    // Write changes.yaml
+    // The tombstones carry staged values too; their own file, which git merges by union. Once a
+    // changeset has had the file it keeps it, empty when nothing is unstaged.
+    const unstagedPath = path.join(changesetPath, UNSTAGED_FILE);
+    if (changeset.unstaged.length > 0) {
+      await writeFile(unstagedPath, stringifyEntries(changeset.unstaged), "utf-8");
+    } else if (await fileExists(unstagedPath)) {
+      await writeFile(unstagedPath, "", "utf-8");
+    }
+
+    // changes.yaml: an empty plan is an empty file, so appended entries from two branches join
     await writeFile(
       path.join(changesetPath, "changes.yaml"),
-      stringifyStaged(numbered),
+      stringifyEntries(numbered),
       "utf-8"
     );
+    await ensureChangesetMergeRule(this.rootPath);
   }
 
   /**

@@ -1,0 +1,20 @@
+id: changeset-1796466753839-a125tmvza
+name: changeset-git-merge-1705
+description: |-
+  Two branches that stage into the same changeset merge in git without a conflict (#1705).
+
+  **In scope:** metadata.yaml holds no stats; lastSequence and modified computed on load; tombstones in unstaged.yaml; changes.yaml/unstaged.yaml union merge rule (.gitattributes in the changesets folder, written by init/upgrade/first write); duplicate sequence numbers renumbered on load; back-compat reading.
+
+  **Done when:** a real two-branch git merge of one changeset has no conflict, validates and lands.
+created: 2026-12-05T10:32:33.895Z
+modified: 2026-12-05T10:48:42.019Z
+status: committed
+baseSnapshot: v2:sha256:831341c47ad8cde6e73377aeefbe2b1201e651c381bda0f8002cd45730325022
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 3
+  modifications: 1
+  deletions: 0
+lastSequence: 3

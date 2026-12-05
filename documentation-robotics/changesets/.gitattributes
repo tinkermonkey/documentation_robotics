@@ -1,0 +1,3 @@
+# Documentation Robotics: two branches that stage into one changeset append entries to these files; keep both sides
+*/changes.yaml merge=union
+*/unstaged.yaml merge=union

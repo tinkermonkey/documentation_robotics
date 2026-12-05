@@ -38,6 +38,7 @@ import {
   type DotDrIgnoreResult,
 } from "../../core/dot-dr-ignore.js";
 import { PRETTIER_IGNORE_BY_HAND, ensurePrettierIgnoresDrFiles } from "../../core/prettier-ignore.js";
+import { ensureChangesetMergeRule } from "../../core/git-attributes.js";
 import { commitHookNotes } from "../../core/commit-hooks.js";
 import { scanOutsideModel, type OutsideModel } from "../../core/upgrade-outside-model.js";
 import { retireLegacyActiveMarker, retiredMarkerClause } from "../../core/active-changeset-marker.js";
@@ -1313,6 +1314,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
         } catch (error) {
           warnings.push(`.prettierignore was not updated: ${getErrorMessage(error)}. Ask the user to add ${PRETTIER_IGNORE_BY_HAND} to it.`);
         }
+        await keepChangesetsMergeable(projectRoot, warnings);
       } else if (!args.modelOnly) {
         if (outside.gitignore?.add) {
           gitignore = { gitignore: { path: join(projectRoot, outside.gitignore.path), missing: outside.gitignore.add } };
@@ -1503,6 +1505,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
           `.prettierignore was not updated: ${getErrorMessage(error)}. Ask the user to add ${PRETTIER_IGNORE_BY_HAND} to it.`
         );
       }
+      await keepChangesetsMergeable(projectRoot, warnings);
     }
     const commitHooks = args.modelOnly ? [] : await hookNotes(projectRoot);
 
@@ -1586,3 +1589,14 @@ export const projectUpgradeTool: McpToolDefinition<typeof upgradeInputSchema> = 
   inputSchema: upgradeInputSchema,
   handler: projectUpgradeHandler,
 };
+
+/** The union merge rule for the changesets folder (#1705): best effort, a failure is a warning. */
+async function keepChangesetsMergeable(projectRoot: string, warnings: string[]): Promise<void> {
+  try {
+    await ensureChangesetMergeRule(projectRoot);
+  } catch (error) {
+    warnings.push(
+      `The changesets folder's .gitattributes was not written: ${getErrorMessage(error)}. Without it, two branches that stage into one changeset conflict at git merge.`
+    );
+  }
+}
