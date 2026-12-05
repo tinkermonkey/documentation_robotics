@@ -251,7 +251,7 @@ export const MappedElementSchema = z.object({
 
 export const MappedRelationshipSchema = z.object({
   id: z.string().describe('`sourceId>targetId`'),
-  sourceId: z.string(),
+  sourceId: z.string().describe("An element's id; an instance's id (`<element>@<host>`) for an arrow an `instance_relationships` rule drew between container instances"),
   targetId: z.string(),
   labels: z.record(z.string(), z.number()).describe('Label to how many model links carry it'),
   relations: z.array(z.string()).describe("The target relations (declared in the mapping) the rules gave it"),

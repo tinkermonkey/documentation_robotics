@@ -15,6 +15,8 @@
  *    from the element rules (the kind the type is mapped to).
  *  - `placements` rules have no kind in Context Studio's bundle yet, so they stay in the file as it
  *    has them (`toBundleMapping` lists each as not carried) and `fromBundleMapping` keeps them.
+ *  - `instance_relationships` rules (a relationship drawn between the instances of its two ends) have
+ *    no kind in Context Studio's bundle either (context-studio#2018): they stay in the file the same way.
  *  - `structure` (the root or the environments, what sits under it, where orphans go), the target's `shapes` and the
  *    mapping-level curation are DR's reading of how to build a diagram. Context Studio has no place
  *    for them, so they stay as the file has them: `fromBundleMapping` applies a bundle's rules onto
@@ -245,6 +247,9 @@ export function toBundleMapping(mapping: SpecMapping, dr: DrNames): Translated<B
   for (const rule of mapping.rules.placements ?? []) {
     issues.push(`rule ${rule.id} is a placement, which Context Studio has no rule kind for, so it stays in the file`);
   }
+  for (const rule of mapping.rules.instance_relationships ?? []) {
+    issues.push(`rule ${rule.id} is an instance relationship, which Context Studio has no rule kind for, so it stays in the file`);
+  }
   for (const rule of mapping.rules.folds ?? []) {
     const params: Record<string, any> = { predicate: rule.predicate, folded: rule.folded };
     if (rule.types?.length) params.classes = rule.types.map((t) => dr.classOf(t));
@@ -335,8 +340,9 @@ export function fromBundleMapping(entry: BundleMapping, dr: DrNames, existing: S
     folds: [],
     relationships: [],
     derived: [],
+    instance_relationships: [...(existing.rules.instance_relationships ?? [])],
   };
-  const used = new Set<string>(out.placements.map((r) => r.id));
+  const used = new Set<string>([...out.placements, ...out.instance_relationships].map((r) => r.id));
   let counter = 0;
   const idOf = (rule: BundleRule): string => {
     let id = rule.identifier ?? `${rule.kind}.${++counter}`;

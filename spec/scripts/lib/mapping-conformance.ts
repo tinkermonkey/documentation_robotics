@@ -124,6 +124,14 @@ export interface MappingLike {
     folds?: { id: string; predicate: string; types?: string[] }[];
     relationships?: { id: string; predicate: string; relation?: string }[];
     derived?: { id: string; via: string[]; from: Leg; to: Leg; relation?: string }[];
+    instance_relationships?: {
+      id: string;
+      predicates: string[];
+      of_kind: string;
+      pairs?: 'all' | 'connected';
+      connected_by?: string;
+      relation?: string;
+    }[];
   };
 }
 
@@ -236,6 +244,20 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
       for (const kind of leg.kinds ?? []) checkKind(rule.id, kind);
     }
     checkRelation(rule.id, rule.relation);
+  }
+
+  for (const rule of mapping.rules.instance_relationships ?? []) {
+    for (const predicate of rule.predicates) checkPredicate(rule.id, predicate);
+    checkKind(rule.id, rule.of_kind);
+    checkRelation(rule.id, rule.relation);
+    checkRelation(rule.id, rule.connected_by);
+    if (rule.connected_by !== undefined && rule.pairs === 'all') {
+      at(rule.id, 'connected_by has no effect with pairs: all');
+    }
+    // An instance exists only if a placement rule makes instances of this kind.
+    if (!(mapping.rules.placements ?? []).some((p) => p.of_kind === rule.of_kind)) {
+      at(rule.id, `no placement rule makes instances of ${rule.of_kind}, so there is nothing to draw between`);
+    }
   }
 
   for (const kind of mapping.options?.merge_by_name ?? []) checkKind('options.merge_by_name', kind);
