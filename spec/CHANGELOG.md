@@ -9,6 +9,9 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ### Added
 
+- **Accepted gaps can be flagged (Context Studio bbeb3639, #1713).** An `accepted_gaps` entry takes an optional
+  `disposition`: `not-applicable` (the default, today's meaning) or `flagged`, a connection that applies and is missing,
+  kept visible with its reason until it appears in the model. Optional, so existing models stay valid.
 - **technology.node describes a deployment (Context Studio c3a0378d, ee9f1502, b38e5e3c, 4e48e387).** For the C4
   Deployment diagram: `technology.node composes technology.node` nests a host inside a host (region, cluster, virtual
   machine, container host), where `depends-on` only ever meant start-up order. Three optional attributes, so existing
