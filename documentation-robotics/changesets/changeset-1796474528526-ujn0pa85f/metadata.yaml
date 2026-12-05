@@ -2,8 +2,8 @@ id: changeset-1796474528526-ujn0pa85f
 name: extract-1b82b53..329fbfd
 description: "As-built record of the c4-deployment mapping (#1766): the new tests, and the engine and conformance changes."
 created: 2026-12-05T12:42:08.569Z
-modified: 2026-12-05T12:42:08.580Z
-status: staged
+modified: 2026-12-05T12:43:54.111Z
+status: recorded
 baseSnapshot: v2:sha256:c047a10368652645b0301600fd56f4c391d02a361051ff45d26e05279261855d
 origin:
   kind: extract

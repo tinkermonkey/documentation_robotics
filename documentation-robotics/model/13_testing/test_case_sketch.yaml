@@ -56214,3 +56214,309 @@ testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-
     created_at: 2026-12-03T20:16:27.692Z
     updated_at: 2026-12-03T20:16:27.692Z
     version: 1
+testing.testcasesketch.a-symmetric-derived-rule-with-it-each-pair-is-one-relationship-from-the-lower-id:
+  id: 27be14ff-b8c2-4488-96d8-5bd3969dcb31
+  path: testing.testcasesketch.a-symmetric-derived-rule-with-it-each-pair-is-one-relationship-from-the-lower-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symmetric derived rule > with it, each pair is one relationship from the lower id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: a symmetric derived rule > with it, each pair is one relationship from the lower id
+  metadata:
+    created_at: 2026-12-05T12:42:39.816Z
+    updated_at: 2026-12-05T12:42:39.816Z
+    version: 1
+testing.testcasesketch.a-symmetric-derived-rule-without-symmetric-a-path-reads-both-ways-round:
+  id: da36cd5c-1d94-42e3-b18e-a91590a8e3c7
+  path: testing.testcasesketch.a-symmetric-derived-rule-without-symmetric-a-path-reads-both-ways-round
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symmetric derived rule > without symmetric, a path reads both ways round
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: a symmetric derived rule > without symmetric, a path reads both ways round
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-draws-no-arrow-from-a-network-that-joins-many-and-none-to-or-from-an-09a36162:
+  id: 5c8a1419-8f71-49fa-8e19-1a49064c2cf0
+  path: testing.testcasesketch.the-c4-deployment-mapping-draws-no-arrow-from-a-network-that-joins-many-and-none-to-or-from-an-09a36162
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > draws no arrow from a network that joins many, and none to or from an instance
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > draws no arrow from a network that joins many, and none to or from an instance
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-draws-one-arrow-for-each-pair-of-nodes-a-path-joins-not-one-each-way:
+  id: d8e74a76-7000-4247-981e-190ccb3dbadc
+  path: testing.testcasesketch.the-c4-deployment-mapping-draws-one-arrow-for-each-pair-of-nodes-a-path-joins-not-one-each-way
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > draws one arrow for each pair of nodes a path joins, not one each way
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > draws one arrow for each pair of nodes a path joins, not one each way
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-has-no-rule-another-shadows:
+  id: 089be60d-e282-4ae7-955b-e4d35388c022
+  path: testing.testcasesketch.the-c4-deployment-mapping-has-no-rule-another-shadows
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > has no rule another shadows
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > has no rule another shadows
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-is-carried-beside-c4:
+  id: e2bca08c-0101-43ff-a15c-0c6db960dc5b
+  path: testing.testcasesketch.the-c4-deployment-mapping-is-carried-beside-c4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > is carried beside c4
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > is carried beside c4
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-is-the-same-for-the-same-graph-in-any-order:
+  id: 13582bbc-1958-4dd0-b9fb-b1b4a22b673f
+  path: testing.testcasesketch.the-c4-deployment-mapping-is-the-same-for-the-same-graph-in-any-order
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > is the same for the same graph in any order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > is the same for the same graph in any order
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-leaves-c4-as-it-was-the-technology-line-fold-and-the-external-system-rule:
+  id: 7b83c78d-84d6-4136-aa46-fd003e1115ec
+  path: testing.testcasesketch.the-c4-deployment-mapping-leaves-c4-as-it-was-the-technology-line-fold-and-the-external-system-rule
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the c4-deployment mapping > leaves c4 as it was: the technology-line fold and the external-system rule"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: "the c4-deployment mapping > leaves c4 as it was: the technology-line fold and the external-system rule"
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-makes-one-instance-of-a-container-on-each-node-that-serves-it:
+  id: 91421989-c75b-44b6-9cd8-ceeb472dec54
+  path: testing.testcasesketch.the-c4-deployment-mapping-makes-one-instance-of-a-container-on-each-node-that-serves-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > makes one instance of a container on each node that serves it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > makes one instance of a container on each node that serves it
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-nests-hosts-by-composition-and-groups-the-top-ones-under-one-root-per-d88ce67b:
+  id: 6f3f56fd-3143-4d8d-ad72-dd82a2ff5347
+  path: testing.testcasesketch.the-c4-deployment-mapping-nests-hosts-by-composition-and-groups-the-top-ones-under-one-root-per-d88ce67b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > nests hosts by composition and groups the top ones under one root per environment
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > nests hosts by composition and groups the top ones under one root per environment
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-places-a-container-on-system-software-that-hosts-it-and-leaves-an-689c278b:
+  id: ef82008f-30f9-4d77-9c05-d3fd1d835540
+  path: testing.testcasesketch.the-c4-deployment-mapping-places-a-container-on-system-software-that-hosts-it-and-leaves-an-689c278b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > places a container on system software that hosts it, and leaves an unserved one without instances
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > places a container on system software that hosts it, and leaves an unserved one without instances
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-puts-what-runs-a-container-without-being-a-box-on-its-technology-line-a834c941:
+  id: 7a74fc64-75d5-4aeb-8cfb-1637c959d741
+  path: testing.testcasesketch.the-c4-deployment-mapping-puts-what-runs-a-container-without-being-a-box-on-its-technology-line-a834c941
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > puts what runs a container without being a box on its technology line, instances included
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > puts what runs a container without being a box on its technology line, instances included
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-reads-hosts-as-deployment-nodes-and-managed-or-appliance-network-gear-as-d1a2a2f6:
+  id: 8f7990ac-6d6f-4b6e-b6b5-5b6a23d9b19a
+  path: testing.testcasesketch.the-c4-deployment-mapping-reads-hosts-as-deployment-nodes-and-managed-or-appliance-network-gear-as-d1a2a2f6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > reads hosts as deployment nodes and managed or appliance network gear as infrastructure nodes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > reads hosts as deployment nodes and managed or appliance network gear as infrastructure nodes
+  metadata:
+    created_at: 2026-12-05T12:42:39.817Z
+    updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.the-c4-deployment-mapping-shows-the-zone-on-the-technology-line:
+  id: 80ab91ed-50ad-46c3-ae9e-86bfe0e3ad3f
+  path: testing.testcasesketch.the-c4-deployment-mapping-shows-the-zone-on-the-technology-line
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the c4-deployment mapping > shows the zone on the technology line
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/c4-deployment.test.ts
+        symbol: the c4-deployment mapping > shows the zone on the technology line
+  metadata:
+    created_at: 2026-12-05T12:42:39.818Z
+    updated_at: 2026-12-05T12:42:39.818Z
+    version: 1
+testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-a-derived-rules-symmetric-in-the-file-said-not-to-be-9df3a81d:
+  id: 33307ccd-da37-4b1d-8751-b5c2e6dcf0f6
+  path: testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-a-derived-rules-symmetric-in-the-file-said-not-to-be-9df3a81d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "mapping file and Context Studio bundle > keeps a derived rule's symmetric in the file: said not to be carried, not lost on the way back"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mapping/context-studio.test.ts
+        symbol: "mapping file and Context Studio bundle > keeps a derived rule's symmetric in the file: said not to be carried, not lost on the way back"
+  metadata:
+    created_at: 2026-12-05T12:42:39.818Z
+    updated_at: 2026-12-05T12:42:39.818Z
+    version: 1
+testing.testcasesketch.placements-and-environments-lets-a-type-without-the-attribute-sit-beside-one-that-has-it-a-device-3dac8a29:
+  id: 5384e220-b3c1-4711-b79f-565856a96bd5
+  path: testing.testcasesketch.placements-and-environments-lets-a-type-without-the-attribute-sit-beside-one-that-has-it-a-device-3dac8a29
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: placements and environments > lets a type without the attribute sit beside one that has it (a device goes to the unassigned root)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: placements and environments > lets a type without the attribute sit beside one that has it (a device goes to the unassigned root)
+  metadata:
+    created_at: 2026-12-05T12:42:39.818Z
+    updated_at: 2026-12-05T12:42:39.818Z
+    version: 1
+testing.testcasesketch.placements-and-environments-says-when-none-of-the-types-behind-the-grouped-kinds-has-the-attribute-8f391f68:
+  id: 1d31a9b4-eabc-4180-bcea-05d0f7f3840d
+  path: testing.testcasesketch.placements-and-environments-says-when-none-of-the-types-behind-the-grouped-kinds-has-the-attribute-8f391f68
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: placements and environments > says when none of the types behind the grouped kinds has the attribute the environments group by
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
+        symbol: placements and environments > says when none of the types behind the grouped kinds has the attribute the environments group by
+  metadata:
+    created_at: 2026-12-05T12:42:39.818Z
+    updated_at: 2026-12-05T12:42:39.818Z
+    version: 1
