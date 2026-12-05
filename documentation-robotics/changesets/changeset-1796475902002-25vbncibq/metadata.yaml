@@ -1,0 +1,19 @@
+id: changeset-1796475902002-25vbncibq
+name: extract-0f9f635..2be7e1b
+description: "As-built record of the instance_relationships rule (#1769): the one new type, InstanceRelationshipRule."
+created: 2026-12-05T13:05:02.045Z
+modified: 2026-12-05T13:05:28.646Z
+status: recorded
+baseSnapshot: v2:sha256:1e163ec4c5766f9acdc32ef90c361be79d3f4d4d146c61ac009a756ee3a9a846
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796475461220-fo4al9mj5
+scope:
+  since: 0f9f6359
+  codeCommit: 2be7e1bf381697a311ff8042e80e92ac4a2c9de7
+stats:
+  additions: 1
+  modifications: 0
+  deletions: 0
+lastSequence: 0

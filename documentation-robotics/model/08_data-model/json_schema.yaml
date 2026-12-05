@@ -5,7 +5,7 @@ data-model.jsonschema.spec-mapping-format:
   type: jsonschema
   layer_id: data-model
   name: SpecMapping format
-  description: "The JSON Schema of a spec mapping file (spec/schemas/base/spec-mapping.schema.json): target vocabulary, options, structure (root or environments) and the seven rule kinds."
+  description: "The JSON Schema of a spec mapping file (spec/schemas/base/spec-mapping.schema.json): target vocabulary, options, structure (root or environments) and the eight rule kinds."
   attributes:
     $schema: http://json-schema.org/draft-07/schema#
     $id: spec-mapping.schema.json
