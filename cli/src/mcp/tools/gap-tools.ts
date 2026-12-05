@@ -48,6 +48,12 @@ const tripleSchema = {
 const acceptInputSchema = {
   ...tripleSchema,
   reason: z.string().min(1).describe("Why the connection doesn't apply to this element. Shown wherever the gap is reported."),
+  disposition: z
+    .enum(["not-applicable", "flagged"])
+    .optional()
+    .describe(
+      "'not-applicable' (default): the connection doesn't apply to this element. 'flagged': it applies and is missing, a known open gap shown as a red flag in changeset_brief, model_validate, project_status and the viewer until the link appears."
+    ),
   decidedBy: z
     .string()
     .optional()
@@ -168,9 +174,10 @@ export async function gapAcceptHandler(args: GapAcceptArgs): Promise<CallToolRes
       decided_by: args.decidedBy?.trim() || "agent",
       decided_at: new Date().toISOString(),
       changeset: target.changeset.id!,
+      ...(args.disposition === "flagged" ? { disposition: "flagged" as const } : {}),
     };
     const existing = target.gaps[indexOfGap(target.gaps, wanted)] as AcceptedGap | undefined;
-    if (existing && existing.reason === gap.reason && existing.decided_by === gap.decided_by) {
+    if (existing && existing.reason === gap.reason && existing.decided_by === gap.decided_by && existing.disposition === gap.disposition) {
       return jsonResult({
         status: "already-accepted",
         element: target.elementId,

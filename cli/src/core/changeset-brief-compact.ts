@@ -246,6 +246,7 @@ const gapLine = (g: BriefGap) => `${g.element}: ${g.kind}: ${g.detail}`;
 
 /** `element: accepted: --predicate--> type: reason`, marked when it is staged here or contradicted. */
 export function acceptedGapLine(g: Pick<BriefAcceptedGap, "element" | "predicate" | "otherType" | "reason"> & {
+  disposition?: "flagged";
   direction: string;
   stagedHere?: true;
   contradictedBy?: BriefAcceptedGap["contradictedBy"];
@@ -254,11 +255,14 @@ export function acceptedGapLine(g: Pick<BriefAcceptedGap, "element" | "predicate
     g.direction === "outgoing" || g.direction === "out"
       ? `--${g.predicate}--> ${g.otherType}`
       : `${g.otherType} --${g.predicate}--> it`;
+  // A flagged gap is an open red flag; the connection appearing clears it rather than contradicting it.
+  const flagged = g.disposition === "flagged";
   const marks = [
     ...(g.stagedHere ? ["staged here"] : []),
-    ...(g.contradictedBy ? [`contradicted by ${rel(g.contradictedBy)}`] : []),
+    ...(g.contradictedBy ? [`${flagged ? "cleared by" : "contradicted by"} ${rel(g.contradictedBy)}`] : []),
   ];
-  return `${g.element}: accepted: ${triple}: ${g.reason}${marks.length > 0 ? ` (${marks.join("; ")})` : ""}`;
+  const label = flagged ? (g.contradictedBy ? "flag cleared" : "RED FLAG") : "accepted";
+  return `${g.element}: ${label}: ${triple}: ${g.reason}${marks.length > 0 ? ` (${marks.join("; ")})` : ""}`;
 }
 
 /**

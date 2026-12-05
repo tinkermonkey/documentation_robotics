@@ -109,6 +109,12 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Id of the changeset the gap was staged in"
+              },
+              "disposition": {
+                "type": "string",
+                "enum": ["not-applicable", "flagged"],
+                "default": "not-applicable",
+                "description": "'not-applicable' (the default): the connection does not apply to this node. 'flagged': it applies and is missing, a known open gap that tools show as a flag until the connection appears in the model"
               }
             }
           }
