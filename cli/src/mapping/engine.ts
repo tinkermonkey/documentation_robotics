@@ -354,7 +354,6 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
         kind: rule.kind,
         name: hosted.name,
         description: hosted.description,
-        technology: hosted.technology,
         shape: hosted.shape,
         parentId: host.id,
         sources: [...hosted.sources],
@@ -441,6 +440,10 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     if (!element) continue;
     const list = [...names].sort(compare);
     element.technology = [element.technology, ...list].filter(Boolean).join(', ');
+  }
+  // An instance shows what its element runs on, folded technology included, so it is read last.
+  for (const element of byId.values()) {
+    if (element.instanceOf) element.technology = byId.get(element.instanceOf)?.technology;
   }
 
   // ── 5. Relationships ──────────────────────────────────────────────────────

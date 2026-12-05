@@ -496,6 +496,21 @@ describe('engine: placements and environments', () => {
     expect(mapped.fired['placement.container-on-node']).toBe(4);
   });
 
+  test('gives an instance the technology line of its element, what is folded onto it included', async () => {
+    const c4 = await loadMapping('c4');
+    const mapping: SpecMapping = { ...c4, structure: undefined, rules: { ...c4.rules, elements: [...c4.rules.elements!, { id: 'element.node', type: 'technology.node', kind: 'component' }], placements: [
+      { id: 'placement.on-node', predicate: 'serves', source_type: 'technology.node', target_type: 'application.applicationcomponent', host: 'source', of_kind: 'component', host_kind: 'component', kind: 'component' },
+    ] } };
+    const lib = node('technology.systemsoftware', 'Runtime', { softwareType: 'library' });
+    const comp = node('application.applicationcomponent', 'Svc', { type: 'internal' });
+    const hostNode = node('technology.node', 'Box');
+    const { mapped } = run(mapping, [lib, comp, hostNode], [link(lib, 'serves', comp), link(hostNode, 'serves', comp)]);
+    const instance = mapped.elements.find((e) => e.instanceOf)!;
+    const element = mapped.elements.find((e) => e.id === instance.instanceOf)!;
+    expect(element.technology).toBeTruthy();
+    expect(instance.technology).toBe(element.technology);
+  });
+
   test('counts the instances on the element they are instances of', () => {
     const m = threeHosts();
     const { mapped, byId } = run(fixture(), m.nodes, m.links);
