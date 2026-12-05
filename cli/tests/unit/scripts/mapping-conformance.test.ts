@@ -262,10 +262,18 @@ describe("placements and environments", () => {
     expect(problems.some((p) => p.includes("target kind nowhere is not declared"))).toBe(true);
   });
 
-  it("says when the spec doesn't have the attribute the environments group by, until the spec change lands", () => {
-    const problems = checkMappingConformance(fixture() as MappingLike, catalog);
-    expect(problems.filter((p) => p.includes("environment"))).toEqual([
-      "deployment-fixture: rule structure.environments: technology.node has no attribute environment to group by",
+  it("says when none of the types behind the grouped kinds has the attribute the environments group by", () => {
+    const m = fixture();
+    m.structure.environments.attribute = "region";
+    const problems = checkMappingConformance(m as MappingLike, withEnvironment);
+    expect(problems.filter((p) => p.includes("region"))).toEqual([
+      "deployment-fixture: rule structure.environments: technology.node has no attribute region to group by",
     ]);
+  });
+
+  it("lets a type without the attribute sit beside one that has it (a device goes to the unassigned root)", () => {
+    const m = fixture();
+    m.rules.elements.push({ id: "element.device", type: "technology.device", kind: "deployment-node" });
+    expect(checkMappingConformance(m as MappingLike, withEnvironment)).toEqual([]);
   });
 });

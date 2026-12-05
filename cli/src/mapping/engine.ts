@@ -325,7 +325,7 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     if (unassigned.length > 0) {
       const home = rootFor(environments.unassigned.id, environments.unassigned.name);
       for (const element of unassigned) element.parentId = home.id;
-      issues.push(`${unassigned.length} ${titleOf(unassigned[0].kind)}(s) carry no ${environments.attribute}, so they sit in the ${home.name} ${titleOf(environments.kind)}`);
+      issues.push(`${unassigned.length} ${[...new Set(unassigned.map((e) => titleOf(e.kind)))].join('/')}(s) carry no ${environments.attribute}, so they sit in the ${home.name} ${titleOf(environments.kind)}`);
     }
     rootIds.push(...[...roots.keys()].sort(compare));
   }
@@ -515,7 +515,11 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
       if (from.length === 0) continue;
       const to = farEnds(via, rule.to);
       for (const a of from) {
-        for (const b of to) addRelationship(a.elementId, b.elementId, rule.label, [a.linkId, b.linkId], rule.id, rule.relation, true);
+        for (const b of to) {
+          // A symmetric rule reads the ends as a set: one relationship per pair, lower id first.
+          if (rule.symmetric && compare(a.elementId, b.elementId) >= 0) continue;
+          addRelationship(a.elementId, b.elementId, rule.label, [a.linkId, b.linkId], rule.id, rule.relation, true);
+        }
       }
     }
   }

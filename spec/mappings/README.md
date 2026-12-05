@@ -63,7 +63,7 @@ Every rule has an `id`, stable and unique in the mapping, so a Context Studio pr
 | `placements`    | A hosting link makes one element per host: a container hosted on three nodes is three instances, each with its own id (`<element>@<host>`), `instanceOf` the container and the node as its `parent`. The rule names the link (`predicate`, `source_type`, `target_type`), which end is the `host`, the kinds of the hosted element (`of_kind`) and of the host (`host_kind`), and the `kind` an instance gets. Runs after containment, so a node's own nesting is settled. The hosted element gets an `instanceCount`. |
 | `folds`         | A node that is not a target element attaches to the one it tests, realizes, accesses and so on, up to `fold_depth` links away. `technology: true` puts the node's name on the technology line instead.                                                                                                                                                                                                                                                                                                                 |
 | `relationships` | Which predicates become target relationships, `keep` (as the model has it) or `flip` (the model reads provider to consumer, the target the other way), with a `label` and the target `relation`.                                                                                                                                                                                                                                                                                                                       |
-| `derived`       | A relationship the model holds only as a two-link path through a node that is not a target element (`via`): each element at the far end of the `from` leg gets one to each at the far end of the `to` leg.                                                                                                                                                                                                                                                                                                             |
+| `derived`       | A relationship the model holds only as a two-link path through a node that is not a target element (`via`): each element at the far end of the `from` leg gets one to each at the far end of the `to` leg. `symmetric: true` reads the two legs as an unordered set (the ends of a path, which has no direction): each pair gets one relationship, from the lower element id, not one each way.                                                                                                                        |
 
 A placement rule, as C4 Deployment needs it (the names are mapping data; the hosting predicate and types are whatever the spec has):
 
@@ -80,7 +80,7 @@ A placement rule, as C4 Deployment needs it (the names are mapping data; the hos
 }
 ```
 
-`structure.environments` is the alternative to `structure.root`: instead of one synthetic root, one per value of an attribute of the source node, for the parentless elements of the listed kinds. Elements that carry no value go to the `unassigned` root, with an issue. The mapped graph lists the roots in `rootIds` (`rootId` is null).
+`structure.environments` is the alternative to `structure.root`: instead of one synthetic root, one per value of an attribute of the source node, for the parentless elements of the listed kinds. Elements that carry no value go to the `unassigned` root, with an issue. The attribute need only exist on one of the node types behind the kinds (a device has no `environment`; its box goes to `unassigned`). The mapped graph lists the roots in `rootIds` (`rootId` is null).
 
 ```json
 "structure": {
@@ -126,7 +126,7 @@ bun spec/tools/src/mapping-context-studio.ts check       --mapping c4           
 
 After `from-bundle --write`, run `npm run build:spec` at the repo root and `npm run build` in `cli/`, and commit `spec/dist/` and the bundled copy with the change. The target's taxonomy (`{id}.bundle.json`) must be in Context Studio before the mapping can be.
 
-Context Studio's rules have no place for `structure` (the root or the environments, what sits under it, where orphans go) or for `placements` rules, the target's `shapes` or the mapping-level `curation`: those stay as the file has them and are edited here (`to-bundle` lists each placement rule as not carried; `from-bundle` keeps them). A containment rule's `parent_kind` and `child_kind` are read from the element rules. What the translation could not carry is printed, not dropped silently.
+Context Studio's rules have no place for `structure` (the root or the environments, what sits under it, where orphans go), for `placements` rules or for a derived rule's `symmetric`, the target's `shapes` or the mapping-level `curation`: those stay as the file has them and are edited here (`to-bundle` lists each placement rule as not carried; `from-bundle` keeps them). A containment rule's `parent_kind` and `child_kind` are read from the element rules. What the translation could not carry is printed, not dropped silently.
 
 The round trip has been run twice on C4, with no hand edit to the mapping file (2026-12-03, #1400 and #1551). The first imported the file's 50 rules into Context Studio (`to-bundle --post`, 1 mapping and 50 rules, accepted by a person) and `check` agreed. The second was a real rule change: an agent proposed a comment on the `serves` rule saying why it flips direction, a person accepted it, and `from-bundle --write` landed it as a five-line change to `c4.mapping.json`. After the rebuild, `check` agreed again and a re-import dry run proposed nothing. `check` compares content, not bytes, and `from-bundle` keeps the file's key order, so a landing changes only what the proposal changed.
 
@@ -137,6 +137,20 @@ The round trip has been run twice on C4, with no hand edit to the mapping file (
 ```bash
 cd cli && bun scripts/spec-mapping/audit.ts --mapping c4 --models ../../heimdall,../../stagecraft
 ```
+
+## The C4 Deployment mapping
+
+`c4-deployment` is a second reading of the same model next to `c4`, for the [C4 Deployment diagram](https://c4model.com/diagrams/deployment). It is a mapping of its own so that `c4` keeps its technology-line fold and its external-system rule; both mappings have the C4 taxonomy (`c4/c4.bundle.json`) as their target.
+
+| Kind                     | Made from                                                                                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deployment-environment` | One synthetic root per `environment` value of the top-level nodes (`structure.environments`); nodes without one go to `Unassigned`.                                                                                                                                 |
+| `deployment-node`        | `technology.node` (except `network-infrastructure`), `technology.device` (except `network-device`), and `technology.systemsoftware` that other things run in (operating system, container runtime, browser, DBMS, broker, cache, middleware). Nested by `composes`. |
+| `infrastructure-node`    | `technology.node` with `nodeType` `network-infrastructure`; `technology.device` with `deviceType` `network-device`.                                                                                                                                                 |
+| `container`              | `application.applicationcomponent`. Not drawn itself: it is what instances are of, with `instanceCount`; one no node serves has no instance.                                                                                                                        |
+| `container-instance`     | A `placements` rule on `serves` from a node, device or system software to the component: one instance per host, `<container>@<host>`, with the host as its parent.                                                                                                  |
+
+The technology line of a node is its `zone`; its `nodeType` and `instanceCount` stay on the source node (the mapped element lists it in `sources`). Software that runs a container without being a box (language runtime, library) is the container's technology line, and its instances show it. Arrows are `connects` between nodes, derived through a `technology.path` and made once per pair (`symmetric`). A `communicationnetwork` is not read as arrows: one network joining ten hosts would draw forty-five. Arrows between container instances are not made yet: the engine reads relationships between elements, and an instance is not one of them.
 
 ## Adding a mapping
 

@@ -1,0 +1,280 @@
+{
+  "specVersion": "0.18.0",
+  "format": "dr-spec-mapping",
+  "version": 1,
+  "id": "c4-deployment",
+  "title": "C4 Deployment",
+  "description": "How a DR model reads as a C4 Deployment diagram (Simon Brown, https://c4model.com/diagrams/deployment): the technology layer as deployment nodes and infrastructure nodes, nested by composition and grouped by environment, with the containers hosted on them as container instances. It is a second reading beside c4, not a change to it: the C4 mapping keeps its technology-line fold and its external-system rule, and this one reads the same technology elements as boxes. Arrows run between nodes, derived from the paths that join them; arrows between container instances are not made yet.",
+  "source": {
+    "vocabulary": "dr-spec"
+  },
+  "target": {
+    "vocabulary": "c4",
+    "kinds": [
+      {
+        "id": "deployment-environment",
+        "title": "Deployment environment",
+        "class": "c4_deployment_environment"
+      },
+      {
+        "id": "deployment-node",
+        "title": "Deployment node",
+        "class": "c4_deployment_node"
+      },
+      {
+        "id": "infrastructure-node",
+        "title": "Infrastructure node",
+        "class": "c4_infrastructure_node"
+      },
+      {
+        "id": "container",
+        "title": "Container",
+        "class": "c4_container"
+      },
+      {
+        "id": "container-instance",
+        "title": "Container instance",
+        "class": "c4_container_instance"
+      }
+    ],
+    "relations": [
+      {
+        "id": "connects",
+        "title": "connects",
+        "property": "c4_connects"
+      }
+    ]
+  },
+  "curation": {
+    "justification": "semapv:ManualMappingCuration",
+    "author": "tinkermonkey",
+    "comment": "Written for the C4 Deployment diagram (viewer #658) on the engine's placements and environments (#1756) and the technology.node spec changes (#1762)."
+  },
+  "options": {
+    "fold_depth": 1
+  },
+  "structure": {
+    "environments": {
+      "kind": "deployment-environment",
+      "id": "environment",
+      "attribute": "environment",
+      "kinds": ["deployment-node", "infrastructure-node"],
+      "unassigned": {
+        "id": "environment:unassigned",
+        "name": "Unassigned"
+      }
+    }
+  },
+  "rules": {
+    "elements": [
+      {
+        "id": "element.node-network-infrastructure",
+        "type": "technology.node",
+        "kind": "infrastructure-node",
+        "when": {
+          "attribute": "nodeType",
+          "in": ["network-infrastructure"]
+        },
+        "technology_from": "zone",
+        "curation": {
+          "comment": "A managed load balancer, DNS zone, CDN or firewall service carries traffic to the system's own hosts without running its software: an infrastructure node."
+        }
+      },
+      {
+        "id": "element.node",
+        "type": "technology.node",
+        "kind": "deployment-node",
+        "technology_from": "zone",
+        "curation": {
+          "comment": "The technology line carries the zone (region, VPC, data centre): where a node sits is what its name and kind rarely say. Its nodeType stays on the source node."
+        }
+      },
+      {
+        "id": "element.device-network-device",
+        "type": "technology.device",
+        "kind": "infrastructure-node",
+        "when": {
+          "attribute": "deviceType",
+          "in": ["network-device"]
+        },
+        "curation": {
+          "comment": "A switch, router or firewall appliance is an infrastructure node."
+        }
+      },
+      {
+        "id": "element.device",
+        "type": "technology.device",
+        "kind": "deployment-node"
+      },
+      {
+        "id": "element.systemsoftware-host",
+        "type": "technology.systemsoftware",
+        "kind": "deployment-node",
+        "when": {
+          "attribute": "softwareType",
+          "in": [
+            "operating-system",
+            "container-runtime",
+            "web-browser",
+            "dbms",
+            "message-broker",
+            "cache",
+            "middleware"
+          ]
+        },
+        "curation": {
+          "comment": "An operating system, container runtime, browser, database server, broker, cache or middleware is a box that other things run in, so it nests between a host and what it runs. A language runtime, library or developer tool stays a technology line on what it serves (fold.serves-source)."
+        }
+      },
+      {
+        "id": "element.application-applicationcomponent",
+        "type": "application.applicationcomponent",
+        "kind": "container",
+        "curation": {
+          "comment": "What a node serves is deployed, so it is a container; the diagram draws its instances. A container no node serves has no instance."
+        }
+      }
+    ],
+    "containment": [
+      {
+        "id": "containment.node-composes-node",
+        "predicate": "composes",
+        "source_type": "technology.node",
+        "target_type": "technology.node",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "deployment-node",
+        "child_kind": "deployment-node"
+      },
+      {
+        "id": "containment.node-composes-node-infrastructure",
+        "predicate": "composes",
+        "source_type": "technology.node",
+        "target_type": "technology.node",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "deployment-node",
+        "child_kind": "infrastructure-node"
+      },
+      {
+        "id": "containment.node-composes-device",
+        "predicate": "composes",
+        "source_type": "technology.node",
+        "target_type": "technology.device",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "deployment-node",
+        "child_kind": "deployment-node"
+      },
+      {
+        "id": "containment.node-composes-device-infrastructure",
+        "predicate": "composes",
+        "source_type": "technology.node",
+        "target_type": "technology.device",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "deployment-node",
+        "child_kind": "infrastructure-node"
+      },
+      {
+        "id": "containment.node-composes-systemsoftware",
+        "predicate": "composes",
+        "source_type": "technology.node",
+        "target_type": "technology.systemsoftware",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "deployment-node",
+        "child_kind": "deployment-node"
+      },
+      {
+        "id": "containment.device-composes-systemsoftware",
+        "predicate": "composes",
+        "source_type": "technology.device",
+        "target_type": "technology.systemsoftware",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "deployment-node",
+        "child_kind": "deployment-node"
+      },
+      {
+        "id": "containment.systemsoftware-composes-systemsoftware",
+        "predicate": "composes",
+        "source_type": "technology.systemsoftware",
+        "target_type": "technology.systemsoftware",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "deployment-node",
+        "child_kind": "deployment-node"
+      }
+    ],
+    "placements": [
+      {
+        "id": "placement.container-on-node",
+        "predicate": "serves",
+        "source_type": "technology.node",
+        "target_type": "application.applicationcomponent",
+        "host": "source",
+        "of_kind": "container",
+        "host_kind": "deployment-node",
+        "kind": "container-instance",
+        "curation": {
+          "comment": "The hosting link: a container served by three nodes is three instances, one in each."
+        }
+      },
+      {
+        "id": "placement.container-on-device",
+        "predicate": "serves",
+        "source_type": "technology.device",
+        "target_type": "application.applicationcomponent",
+        "host": "source",
+        "of_kind": "container",
+        "host_kind": "deployment-node",
+        "kind": "container-instance"
+      },
+      {
+        "id": "placement.container-on-systemsoftware",
+        "predicate": "serves",
+        "source_type": "technology.systemsoftware",
+        "target_type": "application.applicationcomponent",
+        "host": "source",
+        "of_kind": "container",
+        "host_kind": "deployment-node",
+        "kind": "container-instance"
+      }
+    ],
+    "folds": [
+      {
+        "id": "fold.serves-source",
+        "predicate": "serves",
+        "folded": "source",
+        "types": ["technology.systemsoftware"],
+        "technology": true,
+        "curation": {
+          "comment": "Software that runs a container without being a box of its own (a language runtime, a library) is the container's technology line, as in the C4 mapping; instances show it too."
+        }
+      }
+    ],
+    "derived": [
+      {
+        "id": "derived.nodes-joined-by-a-path",
+        "via": ["technology.path"],
+        "from": {
+          "predicate": "connects",
+          "via_end": "source",
+          "kinds": ["deployment-node", "infrastructure-node"]
+        },
+        "to": {
+          "predicate": "connects",
+          "via_end": "source",
+          "kinds": ["deployment-node", "infrastructure-node"]
+        },
+        "label": "connects",
+        "relation": "connects",
+        "symmetric": true,
+        "curation": {
+          "comment": "A path joins its endpoints without a direction, so each pair gets one arrow (lower id first), not one each way. A communication network is left out: one network joining ten hosts would draw forty-five arrows."
+        }
+      }
+    ]
+  }
+}

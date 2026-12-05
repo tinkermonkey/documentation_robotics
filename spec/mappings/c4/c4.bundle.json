@@ -5,8 +5,8 @@
   "taxonomy": {
     "identifier": "c4",
     "title": "C4",
-    "description": "The C4 model's building blocks for describing a software system's architecture: people, software systems, containers and components, and the uses relation between them.",
-    "vision": "C4 is Simon Brown's model for describing software architecture as a set of maps at four levels of zoom: context, containers, components and code. Each level names the same few kinds of thing, so a diagram needs no legend. A person is a human user of the system. A software system is the thing being described and delivers value to its users; an external system is one it depends on or serves but does not own. A container is a separately running or deployable unit inside a software system, such as a web app, an API service or a database, and a component is a grouping of related code inside a container behind a well-defined interface. Elements are joined by one relation, uses, which says what depends on what. A container and a component name the technology they are built with. A C4 view is a way to read an architecture, not the architecture itself: taxonomies for other models map onto these kinds, and this one holds only the target they map to. See https://c4model.com."
+    "description": "The C4 model's building blocks for describing a software system's architecture: people, software systems, containers and components and the uses relation between them, and, for a deployment diagram, the environments, nodes and container instances they run as.",
+    "vision": "C4 is Simon Brown's model for describing software architecture as a set of maps at four levels of zoom: context, containers, components and code. Each level names the same few kinds of thing, so a diagram needs no legend. A person is a human user of the system. A software system is the thing being described and delivers value to its users; an external system is one it depends on or serves but does not own. A container is a separately running or deployable unit inside a software system, such as a web app, an API service or a database, and a component is a grouping of related code inside a container behind a well-defined interface. Elements are joined by one relation, uses, which says what depends on what. A container and a component name the technology they are built with. A C4 view is a way to read an architecture, not the architecture itself: taxonomies for other models map onto these kinds, and this one holds only the target they map to. A deployment diagram shows where containers run: a deployment environment (such as production or staging) holds deployment nodes, which nest (a server, a virtual machine, a container runtime) and hold container instances, each one running of a container; an infrastructure node is a network element, such as a load balancer, a DNS service or a firewall, that carries traffic without running the system's software. Nodes are joined by connects. See https://c4model.com and https://c4model.com/diagrams/deployment."
   },
   "schemes": [
     {
@@ -20,6 +20,11 @@
       "identifier": "uses",
       "title": "uses",
       "description": "The source depends on the target to do its work: a person uses a system, a container calls another container, a component reads a database."
+    },
+    {
+      "identifier": "connects",
+      "title": "connects",
+      "description": "Two deployment or infrastructure nodes are joined by a network link over which they exchange traffic. The link has no direction of its own, so the relation is read both ways."
     }
   ],
   "classes": [
@@ -75,6 +80,54 @@
           "description": "The technology the component is built with, such as Spring MVC controller or React hook."
         }
       ]
+    },
+    {
+      "identifier": "c4_deployment_environment",
+      "scheme": "c4_elements",
+      "title": "Deployment environment",
+      "description": "A named setting in which a copy of the software system runs, such as production, staging, development or a customer's own site, holding the deployment nodes of that copy."
+    },
+    {
+      "identifier": "c4_deployment_node",
+      "scheme": "c4_elements",
+      "title": "Deployment node",
+      "description": "Something that software runs in, at any scale: a physical server, a virtual machine, a container runtime, a cluster or an application server. Nodes nest, so a node holds the nodes and the container instances running inside it.",
+      "attributes": [
+        {
+          "identifier": "technology",
+          "title": "Technology",
+          "datatype": "string",
+          "description": "What the node is or where it sits, such as Ubuntu 22.04, Amazon EC2 or eu-west-1."
+        }
+      ]
+    },
+    {
+      "identifier": "c4_infrastructure_node",
+      "scheme": "c4_elements",
+      "title": "Infrastructure node",
+      "description": "A network element on the way to the system's own hosts that runs none of its software, such as a load balancer, a DNS service, a CDN, a firewall, a switch or a router.",
+      "attributes": [
+        {
+          "identifier": "technology",
+          "title": "Technology",
+          "datatype": "string",
+          "description": "What the element is or where it sits, such as AWS ALB, Route 53 or eu-west-1."
+        }
+      ]
+    },
+    {
+      "identifier": "c4_container_instance",
+      "scheme": "c4_elements",
+      "title": "Container instance",
+      "description": "One running copy of a container in a deployment node. A container run on three nodes is three container instances, each of the same container.",
+      "attributes": [
+        {
+          "identifier": "technology",
+          "title": "Technology",
+          "datatype": "string",
+          "description": "The technology the container is built with or runs on, as the container names it."
+        }
+      ]
     }
   ],
   "properties": [
@@ -83,6 +136,12 @@
       "title": "uses",
       "description": "Any C4 element uses another: a person uses a software system, a container calls another container, a component reads a database. It is the only relation between elements, so it has no domain or range.",
       "predicate": "uses"
+    },
+    {
+      "identifier": "c4_connects",
+      "title": "connects",
+      "description": "A deployment or infrastructure node is joined to another by a network link, such as a load balancer to the web server behind it. It has no direction of its own.",
+      "predicate": "connects"
     }
   ]
 }

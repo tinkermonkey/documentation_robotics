@@ -108,4 +108,15 @@ describe('mapping file and Context Studio bundle', () => {
     const back = fromBundleMapping(value, names, original);
     expect(back.value.rules.placements).toEqual(original.rules.placements);
   });
+
+  test('keeps a derived rule\'s symmetric in the file: said not to be carried, not lost on the way back', () => {
+    const original = c4();
+    const rule = original.rules.derived![0]!;
+    rule.symmetric = true;
+    const { value, issues } = toBundleMapping(original, names);
+    expect(issues.some((i) => i.includes(rule.id) && i.includes('symmetric'))).toBe(true);
+    const back = fromBundleMapping(value, names, original);
+    expect(back.value.rules.derived!.find((r) => r.id === rule.id)!.symmetric).toBe(true);
+    expect(back.value.rules.derived!.filter((r) => r.id !== rule.id).some((r) => r.symmetric)).toBe(false);
+  });
 });

@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-05T12:08:47.121Z
+# Last updated: 2026-12-05T12:43:53.345Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -84940,4 +84940,106 @@
   target: data-model.objectschema.environment-grouping
   predicate: references
   layer: data-model
+  category: structural
+- source: testing.testcasesketch.a-symmetric-derived-rule-with-it-each-pair-is-one-relationship-from-the-lower-id
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symmetric-derived-rule-without-symmetric-a-path-reads-both-ways-round
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-draws-no-arrow-from-a-network-that-joins-many-and-none-to-or-from-an-09a36162
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-draws-one-arrow-for-each-pair-of-nodes-a-path-joins-not-one-each-way
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-has-no-rule-another-shadows
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-is-carried-beside-c4
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-is-the-same-for-the-same-graph-in-any-order
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-leaves-c4-as-it-was-the-technology-line-fold-and-the-external-system-rule
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-makes-one-instance-of-a-container-on-each-node-that-serves-it
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-nests-hosts-by-composition-and-groups-the-top-ones-under-one-root-per-d88ce67b
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-places-a-container-on-system-software-that-hosts-it-and-leaves-an-689c278b
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-puts-what-runs-a-container-without-being-a-box-on-its-technology-line-a834c941
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-reads-hosts-as-deployment-nodes-and-managed-or-appliance-network-gear-as-d1a2a2f6
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-c4-deployment-mapping-shows-the-zone-on-the-technology-line
+  target: application.applicationservice.spec-mapping-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-a-derived-rules-symmetric-in-the-file-said-not-to-be-9df3a81d
+  target: application.applicationservice.mapping-context-studio-exchange
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.placements-and-environments-lets-a-type-without-the-attribute-sit-beside-one-that-has-it-a-device-3dac8a29
+  target: application.applicationfunction.check-mapping-conformance
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.placements-and-environments-says-when-none-of-the-types-behind-the-grouped-kinds-has-the-attribute-8f391f68
+  target: application.applicationfunction.check-mapping-conformance
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural

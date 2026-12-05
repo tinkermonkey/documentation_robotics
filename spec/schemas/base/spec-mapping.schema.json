@@ -521,6 +521,10 @@
           "type": "string",
           "description": "A relation declared in target.relations."
         },
+        "symmetric": {
+          "type": "boolean",
+          "description": "The two legs read the middle node's ends as an unordered set, as a path that joins nodes does: each pair gets one relationship, from the element with the lower id to the other, instead of one each way. Context Studio's rules have no place for it, so it stays in the file."
+        },
         "curation": { "$ref": "#/definitions/curation" }
       }
     }
