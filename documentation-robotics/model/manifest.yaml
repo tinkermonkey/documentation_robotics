@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-04T22:47:30.242Z
+updated: 2026-12-05T10:48:42.020Z
 project:
   name: dr-codebase
   description: ""
@@ -52,7 +52,7 @@ layers:
     elements:
       applicationcomponent: 112
       applicationevent: 2
-      applicationfunction: 1850
+      applicationfunction: 1853
       applicationinterface: 4
       applicationservice: 124
       dataobject: 13
@@ -147,4 +147,7 @@ changeset_history:
     action: committed
   - name: relayout-refusal-and-reland
     committed_at: 2026-12-04T22:47:30.241Z
+    action: committed
+  - name: changeset-git-merge-1705
+    committed_at: 2026-12-05T10:48:42.017Z
     action: committed

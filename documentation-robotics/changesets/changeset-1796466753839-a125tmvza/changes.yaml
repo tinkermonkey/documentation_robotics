@@ -1,0 +1,101 @@
+- type: add
+  elementId: application.applicationfunction.ensure-changeset-merge-rule
+  layerName: application
+  after:
+    id: a2b02e13-9e99-4ace-9219-8bd7c0ffb2eb
+    path: application.applicationfunction.ensure-changeset-merge-rule
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: ensureChangesetMergeRule
+    description: Writes documentation-robotics/changesets/.gitattributes with merge=union for */changes.yaml and */unstaged.yaml so two branches staging into one changeset merge without a conflict (#1705)
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/git-attributes.ts
+          symbol: ensureChangesetMergeRule
+    metadata:
+      created_at: 2026-12-05T10:32:49.094Z
+      updated_at: 2026-12-05T10:32:49.094Z
+      version: 1
+  timestamp: 2026-12-05T10:32:49.105Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationfunction.renumber-duplicate-sequences
+  layerName: application
+  after:
+    id: 1424de65-1604-4725-9db5-3c2cf6402868
+    path: application.applicationfunction.renumber-duplicate-sequences
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: renumberDuplicateSequences
+    description: Gives a later change repeating a sequence number the next unused one, deterministic by file order, so a merged changeset has one number per change (#1705)
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/changeset.ts
+          symbol: renumberDuplicateSequences
+    metadata:
+      created_at: 2026-12-05T10:32:49.094Z
+      updated_at: 2026-12-05T10:32:49.094Z
+      version: 1
+  timestamp: 2026-12-05T10:32:49.105Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationfunction.stringify-entries
+  layerName: application
+  after:
+    id: d67bd683-a61b-4fd9-8b84-a6ccdbb7217f
+    path: application.applicationfunction.stringify-entries
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: stringifyEntries
+    description: Writes changes.yaml and unstaged.yaml as one block per entry, each followed by a blank line, an empty list as an empty file, so git's union merge joins appended entries whole (#1705)
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/staged-changeset-storage.ts
+          symbol: stringifyEntries
+    metadata:
+      created_at: 2026-12-05T10:32:49.094Z
+      updated_at: 2026-12-05T10:32:49.094Z
+      version: 1
+  timestamp: 2026-12-05T10:32:49.105Z
+  sequenceNumber: 2
+- type: update
+  elementId: application.applicationcomponent.staged-changeset-storage
+  layerName: application
+  before:
+    id: ab122d1d-95bf-4739-9f48-a83658ed52c5
+    path: application.applicationcomponent.staged-changeset-storage
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: StagedChangesetStorage
+    description: Storage manager for staged changesets using YAML format
+    attributes: &a1
+      type: internal
+    source_reference: &a2
+      provenance: extracted
+      locations:
+        - file: cli/src/core/staged-changeset-storage.ts
+          symbol: StagedChangesetStorage
+    metadata: &a3
+      created_at: 2026-11-20T15:04:48.804Z
+      updated_at: 2026-11-20T15:04:48.804Z
+      version: 1
+  after:
+    id: ab122d1d-95bf-4739-9f48-a83658ed52c5
+    path: application.applicationcomponent.staged-changeset-storage
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: StagedChangesetStorage
+    description: Storage manager for staged changesets using YAML format. metadata.yaml holds no stats; lastSequence and modified are computed on load; tombstones live in unstaged.yaml; duplicate sequence numbers are renumbered on load (#1705).
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-12-05T10:32:52.368Z
+  sequenceNumber: 3

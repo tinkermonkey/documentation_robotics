@@ -1,0 +1,19 @@
+id: changeset-1796467704537-r5zsxaz9o
+name: extract-1705-as-built
+description: "As-built record of #1705: the functions the build added, read from the code."
+created: 2026-12-05T10:48:24.578Z
+modified: 2026-12-05T10:48:42.531Z
+status: recorded
+baseSnapshot: v2:sha256:831341c47ad8cde6e73377aeefbe2b1201e651c381bda0f8002cd45730325022
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1796466753839-a125tmvza
+scope:
+  since: origin/main
+  codeCommit: 93cf92255043e1aeedf17ff6b9961ce2769e1095
+stats:
+  additions: 3
+  modifications: 0
+  deletions: 0
+lastSequence: 2

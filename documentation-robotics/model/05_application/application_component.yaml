@@ -1146,7 +1146,7 @@ application.applicationcomponent.staged-changeset-storage:
   type: applicationcomponent
   layer_id: application
   name: StagedChangesetStorage
-  description: Storage manager for staged changesets using YAML format
+  description: Storage manager for staged changesets using YAML format. metadata.yaml holds no stats; lastSequence and modified are computed on load; tombstones live in unstaged.yaml; duplicate sequence numbers are renumbered on load (#1705).
   attributes:
     type: internal
   source_reference:

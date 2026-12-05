@@ -1,0 +1,75 @@
+- type: add
+  elementId: application.applicationfunction.renumber-duplicate-sequences
+  layerName: application
+  after:
+    id: 9982a822-7fe7-4f32-b1c1-8b21890e00e9
+    path: application.applicationfunction.renumber-duplicate-sequences
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: renumberDuplicateSequences
+    description: Gives a later change that repeats an earlier change's sequence number a new one, so every number names one change (#1705). Two branches that each stage into one changeset number their changes from the same point, and git's union merge of `changes.yaml` keeps both sides' entrie...
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/changeset.ts
+          symbol: renumberDuplicateSequences
+    metadata:
+      created_at: 2026-12-05T10:48:23.396Z
+      updated_at: 2026-12-05T10:48:23.396Z
+      version: 1
+  timestamp: 2026-12-05T10:48:24.589Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:decide-card-1
+- type: add
+  elementId: application.applicationfunction.ensure-changeset-merge-rule
+  layerName: application
+  after:
+    id: 9e4bb67c-4572-4ed1-9e8e-eec08510a159
+    path: application.applicationfunction.ensure-changeset-merge-rule
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: ensureChangesetMergeRule
+    description: Makes sure the changesets folder carries the union merge rule for `changes.yaml` and `unstaged.yaml`. Creates the folder when the project has a `documentation-robotics/` folder (a project with no model gets nothing), keeps any lines already in the file, and never removes one.
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/git-attributes.ts
+          symbol: ensureChangesetMergeRule
+    metadata:
+      created_at: 2026-12-05T10:48:23.396Z
+      updated_at: 2026-12-05T10:48:23.396Z
+      version: 1
+  timestamp: 2026-12-05T10:48:24.589Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:decide-card-0
+- type: add
+  elementId: application.applicationfunction.stringify-entries
+  layerName: application
+  after:
+    id: a62afe1e-a219-4f53-8aa2-04b109f01a7b
+    path: application.applicationfunction.stringify-entries
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: stringifyEntries
+    description: "A list of entries as the text of changes.yaml or unstaged.yaml: each entry as a block of its own followed by a blank line, and nothing for an empty list (not `[]`). Git's union merge (see git-attributes.ts) works on lines. The blank line after every entry keeps one branch's ed..."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/core/staged-changeset-storage.ts
+          symbol: stringifyEntries
+    metadata:
+      created_at: 2026-12-05T10:48:23.396Z
+      updated_at: 2026-12-05T10:48:23.396Z
+      version: 1
+  timestamp: 2026-12-05T10:48:24.589Z
+  sequenceNumber: 2
+  origin:
+    by: agent
+    rule: project:decide-card-2
