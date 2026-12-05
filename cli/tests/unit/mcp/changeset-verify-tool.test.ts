@@ -452,3 +452,39 @@ describe("dr changeset verify", () => {
     expect(text).toContain(`✓ ${OPERATION}`);
   });
 });
+
+describe("changeset_verify, a plan with no source references (#1647, #1759)", () => {
+  async function stageAsBuiltWithoutLinks(): Promise<void> {
+    await ok(await changesetCreateHandler({ name: "as-built", rootPath }));
+    await ok(
+      await modelAddHandler({ layer: "application", type: "applicationfunction", name: "export-orders", sourceFile: "src/export.ts", sourceSymbol: "exportOrders", sourceProvenance: "extracted", rootPath })
+    );
+    await ok(
+      await modelAddHandler({ layer: "api", type: "operation", name: "export-orders", attributes: OP_ATTRS, sourceFile: "src/routes.ts", sourceSymbol: "exportOrders", sourceProvenance: "extracted", rootPath })
+    );
+    await ok(await changesetDeactivateHandler({ rootPath }));
+  }
+
+  it("pairs plan elements that name no source file with the as-built by id, and adopt copies their references (#1647)", async () => {
+    await stagePlan("plan");
+    await stageAsBuiltWithoutLinks();
+    const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, rootPath }));
+    expect(report.summary.elements).toMatchObject({ planned: 2, matched: 2, missing: 0 });
+    expect(report.sourceReferences.missing).toHaveLength(2);
+
+    const adopted = await ok(
+      await changesetAdoptSourceReferencesHandler({ changeset: "plan", against: { changeset: "as-built" }, ids: [FUNCTION, OPERATION], rootPath })
+    );
+    expect(JSON.stringify(adopted)).toContain(FUNCTION);
+    const again = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, rootPath }));
+    expect(again.sourceReferences).toBeUndefined();
+  });
+
+  it("says in confidence that planned links were never compared when the as-built has no relationships at all (#1759)", async () => {
+    await stagePlan("plan");
+    await stageAsBuiltWithoutLinks();
+    const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, rootPath }));
+    expect(report.confidence.because.join(" ")).toContain("no relationships at all");
+    expect(report.confidence.because.join(" ")).toContain("1 planned link");
+  });
+});
