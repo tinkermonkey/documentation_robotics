@@ -1,0 +1,170 @@
+- type: add
+  elementId: application.applicationcomponent.spec-tools
+  layerName: application
+  after:
+    id: a8eeb377-ae28-4526-8b65-1269385effc3
+    path: application.applicationcomponent.spec-tools
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: Spec tools
+    description: The spec-maintainer package beside spec/scripts. It exchanges the DR spec and each spec mapping with Context Studio in its standard formats (taxonomy bundle, proposal document, claims). Not part of the end-user dr CLI.
+    attributes:
+      type: internal
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/package.json
+    metadata:
+      created_at: 2026-12-05T13:03:09.218Z
+      updated_at: 2026-12-05T13:03:09.218Z
+      version: 1
+  timestamp: 2026-12-05T13:03:09.817Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationservice.land-context-studio-proposals
+  layerName: application
+  after:
+    id: eeeee239-2d3a-4a4e-b7e8-5f10065e80fb
+    path: application.applicationservice.land-context-studio-proposals
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Land Context Studio proposals
+    description: Lands one or several decided context-studio-proposal documents, in order and as one unit, into spec/schemas and spec/layers; checks each proposal's base revision and derives attribute names from identifiers.
+    attributes:
+      serviceType: batch
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/src/cs-decisions-to-spec.ts
+    metadata:
+      created_at: 2026-12-05T13:03:17.850Z
+      updated_at: 2026-12-05T13:03:17.850Z
+      version: 1
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 1
+- type: add
+  elementId: application.applicationservice.report-landed-proposals-to-context-studio
+  layerName: application
+  after:
+    id: c14fcc5a-00a0-449e-874c-884ac8b4cce1
+    path: application.applicationservice.report-landed-proposals-to-context-studio
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Report landed proposals to Context Studio
+    description: Tells Context Studio a proposal has landed (commit, spec version, repository) and lists decided proposals not yet landed.
+    attributes:
+      serviceType: batch
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/src/cs-landed.ts
+    metadata:
+      created_at: 2026-12-05T13:03:17.850Z
+      updated_at: 2026-12-05T13:03:17.850Z
+      version: 1
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 2
+- type: add
+  elementId: application.applicationservice.export-spec-as-context-studio-bundle
+  layerName: application
+  after:
+    id: ab382e26-30f7-4937-bc5e-587ac2c7e890
+    path: application.applicationservice.export-spec-as-context-studio-bundle
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Export spec as Context Studio bundle
+    description: Writes the spec (layers, node types with attributes, relationship schemas, predicate catalog, design charter) as a v3 taxonomy bundle, keeping the identifiers Context Studio already holds, posts it for review, and checks it against Context Studio's copy (the round trip).
+    attributes:
+      serviceType: batch
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/src/spec-to-bundle.ts
+    metadata:
+      created_at: 2026-12-05T13:03:17.850Z
+      updated_at: 2026-12-05T13:03:17.850Z
+      version: 1
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 3
+- type: add
+  elementId: application.applicationservice.exchange-each-spec-mapping-with-context-studio
+  layerName: application
+  after:
+    id: eb573f55-3f07-4547-879d-237fa6fda5ba
+    path: application.applicationservice.exchange-each-spec-mapping-with-context-studio
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Exchange each spec mapping with Context Studio
+    description: Lists, posts, reads back and checks each spec mapping on its own lifecycle, riding on the spec Context Studio already holds so a mapping's bundle plans only that mapping's rules.
+    attributes:
+      serviceType: batch
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/src/mapping-context-studio.ts
+    metadata:
+      created_at: 2026-12-05T13:03:17.850Z
+      updated_at: 2026-12-05T13:03:17.850Z
+      version: 1
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 4
+- type: relationship-add
+  elementId: application.applicationcomponent.spec-tools::realizes::application.applicationservice.land-context-studio-proposals
+  layerName: application
+  after:
+    source: application.applicationcomponent.spec-tools
+    target: application.applicationservice.land-context-studio-proposals
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 5
+- type: relationship-add
+  elementId: application.applicationcomponent.spec-tools::realizes::application.applicationservice.report-landed-proposals-to-context-studio
+  layerName: application
+  after:
+    source: application.applicationcomponent.spec-tools
+    target: application.applicationservice.report-landed-proposals-to-context-studio
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 6
+- type: relationship-add
+  elementId: application.applicationcomponent.spec-tools::realizes::application.applicationservice.export-spec-as-context-studio-bundle
+  layerName: application
+  after:
+    source: application.applicationcomponent.spec-tools
+    target: application.applicationservice.export-spec-as-context-studio-bundle
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 7
+- type: relationship-add
+  elementId: application.applicationcomponent.spec-tools::realizes::application.applicationservice.exchange-each-spec-mapping-with-context-studio
+  layerName: application
+  after:
+    source: application.applicationcomponent.spec-tools
+    target: application.applicationservice.exchange-each-spec-mapping-with-context-studio
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:03:17.866Z
+  sequenceNumber: 8
+- type: relationship-add
+  elementId: application.applicationservice.exchange-each-spec-mapping-with-context-studio::depends-on::application.applicationservice.mapping-context-studio-exchange
+  layerName: application
+  after:
+    source: application.applicationservice.exchange-each-spec-mapping-with-context-studio
+    target: application.applicationservice.mapping-context-studio-exchange
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:03:22.126Z
+  sequenceNumber: 9

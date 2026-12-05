@@ -1,14 +1,21 @@
 /**
- * Exchange a spec mapping with Context Studio (#1400). DR owns the translation; Context Studio holds
- * mappings in its generic bundle (the `mappings` section of the taxonomy that owns them).
+ * Exchange a spec mapping with Context Studio (#1400, #1703). DR owns the translation; Context Studio
+ * holds mappings in its generic bundle (the `mappings` section of the taxonomy that owns them). Each
+ * mapping has its own bundle, proposals and landing, independent of the spec's and of the others': a
+ * bundle posted for one mapping rides on the spec Context Studio already holds, so it plans that
+ * mapping's rules and nothing else.
  *
- *   bun scripts/spec-mapping/context-studio.ts to-bundle   --mapping c4 [--out FILE] [--post [--dry-run]]
- *   bun scripts/spec-mapping/context-studio.ts from-bundle --mapping c4 [--write]
- *   bun scripts/spec-mapping/context-studio.ts check       --mapping c4
+ *   bun spec/tools/src/mapping-context-studio.ts list
+ *   bun spec/tools/src/mapping-context-studio.ts to-bundle   --mapping c4 [--out FILE] [--post [--dry-run]]
+ *   bun spec/tools/src/mapping-context-studio.ts from-bundle --mapping c4 [--write]
+ *   bun spec/tools/src/mapping-context-studio.ts check       [--mapping c4 | --mapping all]
  *
  * Common options: `--cs URL` (default http://localhost:3100) and `--dr-bundle FILE` (the DR taxonomy's
- * bundle, instead of fetching it from Context Studio's `dr_spec` taxonomy).
+ * bundle, instead of fetching it from Context Studio's `dr_spec` taxonomy). `--mapping` defaults to c4;
+ * `all` (for `check` and `from-bundle`) takes every mapping under spec/mappings/ one at a time, so a
+ * mapping Context Studio doesn't hold yet fails its own check and no other.
  *
+ *  - `list` says, for each mapping file, whether Context Studio holds it and whether they agree.
  *  - `to-bundle` puts the mapping file's rules into the DR bundle's `mappings` section. `--post` sends
  *    that bundle to Context Studio, which plans it against the workspace and proposes the difference for a
  *    person to review (`--dry-run` plans without storing). The target taxonomy (C4's bundle,
@@ -22,7 +29,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DrNames, fromBundleMapping, toBundleMapping, type BundleMapping, type SpecMapping } from '../../../cli/src/mapping/index.js';
@@ -38,9 +45,18 @@ const flag = (name: string): string | undefined => {
 };
 const has = (name: string) => args.includes(`--${name}`);
 
-const mappingId = flag('mapping') ?? 'c4';
+const mappingOption = flag('mapping') ?? 'c4';
+let mappingId = mappingOption;
 const cs = (flag('cs') ?? 'http://localhost:3100').replace(/\/$/, '');
-const mappingPath = join(specDir, 'mappings', mappingId, `${mappingId}.mapping.json`);
+const mappingPathOf = (id: string) => join(specDir, 'mappings', id, `${id}.mapping.json`);
+let mappingPath = mappingPathOf(mappingId);
+
+/** Every mapping under spec/mappings/ (a directory holding {id}.mapping.json), sorted. */
+const mappingIds = (): string[] =>
+  readdirSync(join(specDir, 'mappings'), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(mappingPathOf(d.name)))
+    .map((d) => d.name)
+    .sort();
 
 async function drBundle(): Promise<any> {
   const file = flag('dr-bundle');
@@ -73,13 +89,13 @@ const report = (issues: string[]) => {
   for (const issue of issues) console.error(`  - ${issue}`);
 };
 
-function entryOf(bundle: any): BundleMapping {
-  const entry = (bundle.mappings ?? []).find((m: BundleMapping) => m.identifier === mappingId);
-  if (!entry) throw new Error(`The bundle has no mapping '${mappingId}' (it has: ${(bundle.mappings ?? []).map((m: any) => m.identifier).join(', ') || 'none'})`);
+function entryOf(bundle: any, id: string = mappingId): BundleMapping {
+  const entry = (bundle.mappings ?? []).find((m: BundleMapping) => m.identifier === id);
+  if (!entry) throw new Error(`The bundle has no mapping '${id}' (it has: ${(bundle.mappings ?? []).map((m: any) => m.identifier).join(', ') || 'none'})`);
   return entry;
 }
 
-async function main() {
+async function exchange(): Promise<number> {
   if (!existsSync(mappingPath)) throw new Error(`No mapping file at ${mappingPath}`);
   if (command === 'to-bundle') {
     const bundle = await drBundle();
@@ -88,7 +104,7 @@ async function main() {
       console.error('Not carried to the bundle:');
       report(issues);
     }
-    bundle.version = 2;
+    bundle.version = Math.max(bundle.version ?? 2, 2);
     bundle.mappings = [...(bundle.mappings ?? []).filter((m: BundleMapping) => m.identifier !== mappingId), value];
     const out = flag('out');
     if (out) writeFileSync(out, JSON.stringify(bundle));
@@ -104,7 +120,7 @@ async function main() {
     } else if (!out) {
       console.log(JSON.stringify(value, null, 2));
     }
-    return;
+    return 0;
   }
   if (command === 'from-bundle' || command === 'check') {
     const bundle = await drBundle();
@@ -121,7 +137,7 @@ async function main() {
     const same = isDeepStrictEqual(value, existing);
     if (command === 'check') {
       console.log(same ? `${mappingId}: Context Studio and the file agree` : `${mappingId}: Context Studio and the file differ`);
-      process.exit(same ? 0 : 1);
+      return same ? 0 : 1;
     }
     if (same) {
       console.log(`${mappingId}: no change`);
@@ -131,6 +147,9 @@ async function main() {
       console.log(`${mappingId}: wrote ${mappingPath}. Run npm run build:spec at the repo root and npm run build in cli/, then commit spec/dist/ with it.`);
     } else {
       console.log(`${mappingId}: the file would change (pass --write):`);
+      for (const field of Object.keys({ ...existing, ...value }).filter((k) => k !== 'rules')) {
+        if (!isDeepStrictEqual((existing as any)[field], (value as any)[field])) console.log(`  changed: ${field}`);
+      }
       const before = new Map(Object.values(existing.rules).flat().map((r: any) => [r.id, JSON.stringify(r)]));
       for (const r of Object.values(value.rules).flat() as any[]) {
         if (before.get(r.id) !== JSON.stringify(r)) console.log(`  ${before.has(r.id) ? 'changed' : 'new'}: ${r.id}`);
@@ -139,12 +158,48 @@ async function main() {
         if (!(Object.values(value.rules).flat() as any[]).some((r) => r.id === id)) console.log(`  removed: ${id}`);
       }
     }
-    return;
+    return 0;
   }
-  throw new Error('Usage: context-studio.ts to-bundle | from-bundle | check --mapping <id>');
+  throw new Error('Usage: mapping-context-studio.ts list | to-bundle | from-bundle | check [--mapping <id>|all]');
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(2);
-});
+/** One mapping's state against the bundle Context Studio holds: 'agree', 'differ' or 'not held'. */
+async function state(id: string): Promise<'agree' | 'differ' | 'not held'> {
+  const bundle = await drBundle();
+  if (!(bundle.mappings ?? []).some((m: BundleMapping) => m.identifier === id)) return 'not held';
+  const existing = JSON.parse(readFileSync(mappingPathOf(id), 'utf-8')) as SpecMapping;
+  const translated = fromBundleMapping(entryOf(bundle, id), new DrNames(bundle), existing);
+  return isDeepStrictEqual(inOrderOf(translated.value, existing), existing) ? 'agree' : 'differ';
+}
+
+async function main(): Promise<number> {
+  if (command === 'list') {
+    const ids = mappingIds();
+    if (!ids.length) throw new Error(`No mappings under ${join(specDir, 'mappings')}`);
+    for (const id of ids) console.log(`${id}: ${await state(id)}`);
+    return 0;
+  }
+  const ids = mappingOption === 'all' ? mappingIds() : [mappingOption];
+  if (mappingOption === 'all' && command === 'to-bundle') throw new Error('to-bundle posts one mapping at a time: pass --mapping <id>');
+  let worst = 0;
+  for (const id of ids) {
+    mappingId = id;
+    mappingPath = mappingPathOf(id);
+    // A mapping that fails stops only itself: the others have their own lifecycle
+    try {
+      worst = Math.max(worst, await exchange());
+    } catch (error) {
+      console.error(`${id}: ${error instanceof Error ? error.message : error}`);
+      worst = 2;
+    }
+  }
+  return worst;
+}
+
+main().then(
+  (code) => process.exit(code),
+  (error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(2);
+  },
+);
