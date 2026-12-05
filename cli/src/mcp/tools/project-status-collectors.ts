@@ -6,6 +6,7 @@
  * Nothing here touches the network or starts the code analyzer.
  */
 
+import { acceptedGapInfo } from "../../validators/accepted-gap-info.js";
 import { readdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { Model } from "../../core/model.js";
@@ -136,7 +137,15 @@ async function gitTopLevel(git: GitRunner, dir: string): Promise<{ top: string }
 
 export type ModelSection =
   | { status: "absent"; reason: string }
-  | { status: "present"; path: string; name?: string; elements?: number; loadError?: string };
+  | {
+      status: "present";
+      path: string;
+      name?: string;
+      elements?: number;
+      /** Open flagged accepted gaps (#1713): known missing connections, one RED FLAG line each. Absent when there are none. */
+      flaggedGaps?: { count: number; items: Array<{ element: string; message: string }> };
+      loadError?: string;
+    };
 
 export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
   if (!ctx.modelDir) {
@@ -152,6 +161,10 @@ export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
     const model = await ctx.model();
     section.name = model.manifest.name;
     section.elements = [...model.layers.values()].reduce((sum, layer) => sum + layer.listElements().length, 0);
+    const { flagged } = acceptedGapInfo(model);
+    if (flagged.length > 0) {
+      section.flaggedGaps = { count: flagged.length, items: flagged.map((f) => ({ element: f.elementId, message: f.message })) };
+    }
   } catch (error) {
     section.loadError = getErrorMessage(error);
   }

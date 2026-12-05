@@ -1323,6 +1323,15 @@ travels with the element and every later plan, extraction and verification reads
   contradicts, counts; an inherited gap an older relationship contradicts is `acceptedGaps.preexisting`. `codebase_verify` reports one on a matched API operation whose route
   handler (its file and symbol) the model holds as an application function, for the gap
   `--realizes--> application.applicationfunction` (the triple a route's handler maps to).
+- **Flagged gaps (#1713).** An entry's optional `disposition` is `not-applicable` (the default: the
+  connection doesn't apply) or `flagged`: the connection applies and is missing, a known open gap.
+  `gap_accept` takes `disposition: "flagged"`. A flagged gap is not hidden: `changeset_brief` lists it
+  under `gaps` as `flagged` (a RED FLAG line with the reason) and in `acceptedGaps`, `model_validate`
+  and `dr validate` list it in the `acceptedGaps` block (`flagged`, red on the console) and
+  `project_status` lists it on its model section (`flaggedGaps`). When the connection appears the
+  flag is cleared, not contradicted: the brief shows it as cleared, and validation says to remove the
+  flag with `gap_reopen`. Flags are not warnings, so `strict` is unaffected. The viewer shows them
+  once it reads the field.
 - **Validation is informational.** A gap never makes validation fail. `model_validate` returns
   `acceptedGaps` beside the result (how many, and notices: malformed entries, triples the catalog
   doesn't define or marks required, the same triple twice, gaps the model's own relationships

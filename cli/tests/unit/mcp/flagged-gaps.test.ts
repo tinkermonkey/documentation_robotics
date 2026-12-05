@@ -18,6 +18,8 @@ import { modelValidateHandler } from "../../../src/mcp/tools/model-validate.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetBriefHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { projectStatus } from "../../../src/mcp/tools/project-status.js";
 import { gapAcceptHandler } from "../../../src/mcp/tools/gap-tools.js";
 
 const parse = (r: any) => JSON.parse(r.content[0].text);
@@ -87,5 +89,21 @@ describe("flagged gaps", () => {
     const cleared = parse(await changesetBriefHandler({ sections: ["gaps", "acceptedGaps"], detail: "full", rootPath }));
     expect(cleared.gaps.some((g: any) => g.kind === "flagged" || g.kind === "contradicted-accepted")).toBe(false);
     expect(cleared.acceptedGaps[0].contradictedBy).toBeDefined();
+  }, 120_000);
+
+  it("project_status lists a landed flagged gap on the model section", async () => {
+    await gapAcceptHandler({ element: FUNCTION, ...TRIPLE, reason: "No API yet", disposition: "flagged", rootPath } as any);
+    clearModelCache();
+    let model = await Model.load(rootPath, { lazyLoad: false });
+    let manager = new StagingAreaManager(model.rootPath, model);
+    const changeset = await manager.load("export-orders");
+    expect((await manager.commit(model, changeset!.id, { validate: true })).failed).toBe(0);
+    await manager.clearActive();
+    clearModelCache();
+
+    const status: any = await projectStatus({ rootPath } as any);
+    expect(status.model.flaggedGaps.count).toBe(1);
+    expect(status.model.flaggedGaps.items[0]).toMatchObject({ element: FUNCTION });
+    expect(status.model.flaggedGaps.items[0].message).toContain("RED FLAG");
   }, 120_000);
 });
