@@ -1,0 +1,75 @@
+id: changeset-1796471924752-1r0ps4myx
+name: mapping-placements-environments
+description: |-
+  Add a `placements` rule kind and a `structure.environments` option to the spec mapping engine so C4 Deployment can be read from the DR model: one instance element per hosting link (with `instanceOf` and the host as parent), and one synthetic root per environment instead of the single root.
+
+  **In scope:** `application.applicationservice.spec-mapping-engine`, `product.feature.spec-mappings`, `data-model.jsonschema.spec-mapping-format`, `data-model.objectschema.mapping-rules`, `data-model.objectschema.mapping-structure`, the mapped-graph API schema, Context Studio exchange (placements stay in the file), conformance check, audit. Not the c4-deployment mapping data (waits on the spec change).
+
+  **Done when:** the engine, schema, conformance check and tests cover both, a second mapping registers with no code change, and the PR is merged.
+created: 2026-12-05T11:58:44.799Z
+modified: 2026-12-05T11:59:11.104Z
+status: staged
+baseSnapshot: v2:sha256:47f78c61223ecc03d0863ab21deb56816e07ac05c0beb838c0a2d0ace1497b79
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 4
+  modifications: 3
+  deletions: 0
+lastSequence: 8
+unstaged:
+  - sequence: 0
+    removedAt: 7
+    change:
+      type: add
+      elementId: data-model.objectschema.placement-rule
+      layerName: data-model
+      after:
+        id: 71872da4-add9-4079-96b0-c37b27f20b1c
+        path: data-model.objectschema.placement-rule
+        spec_node_id: data-model.objectschema
+        type: objectschema
+        layer_id: data-model
+        name: PlacementRule
+        description: "A rule of the placements kind: a hosting link (predicate, source and target types, which end hosts) makes one instance element per host, of kind `kind`, with instanceOf the hosted element and the host element as parent."
+        attributes:
+          type: object
+        source_reference:
+          provenance: manual
+          locations:
+            - file: cli/src/mapping/types.ts
+              symbol: PlacementRule
+        metadata:
+          created_at: 2026-12-05T11:58:53.234Z
+          updated_at: 2026-12-05T11:58:53.234Z
+          version: 1
+      timestamp: 2026-12-05T11:58:53.246Z
+    rewritten: true
+  - sequence: 1
+    removedAt: 8
+    change:
+      type: add
+      elementId: data-model.objectschema.environment-grouping
+      layerName: data-model
+      after:
+        id: 18b39433-7a2e-4ce2-ae56-c937468780a5
+        path: data-model.objectschema.environment-grouping
+        spec_node_id: data-model.objectschema
+        type: objectschema
+        layer_id: data-model
+        name: EnvironmentGrouping
+        description: "structure.environments: groups the top-level elements of the listed kinds by an attribute of their source node, one synthetic root per value, instead of a single root."
+        attributes:
+          type: object
+        source_reference:
+          provenance: manual
+          locations:
+            - file: cli/src/mapping/types.ts
+              symbol: EnvironmentGrouping
+        metadata:
+          created_at: 2026-12-05T11:58:53.234Z
+          updated_at: 2026-12-05T11:58:53.234Z
+          version: 1
+      timestamp: 2026-12-05T11:58:53.246Z
+    rewritten: true

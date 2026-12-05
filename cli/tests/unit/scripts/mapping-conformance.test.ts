@@ -66,7 +66,7 @@ describe("the C4 mapping", () => {
     expect(checkMappingConformance(c4() as MappingLike, catalog)).toEqual([]);
   });
 
-  it("is the viewer's rules: six kinds, the ux components and their containment", () => {
+  it("is the viewer's rules: its kinds, the ux components and their containment", () => {
     const m = c4();
     expect(Object.keys(m.rules)).toEqual(["elements", "identities", "containment", "folds", "relationships", "derived"]);
     const elementTypes = m.rules.elements.map((r: any) => `${r.type}>${r.kind}`);
@@ -220,6 +220,52 @@ describe("a mapping the other way round (a taxonomy onto the spec)", () => {
     expect(problems).toEqual([
       expect.stringContaining("the spec has no node type business.nothing"),
       expect.stringContaining("the spec has no predicate not-a-predicate"),
+    ]);
+  });
+});
+
+describe("placements and environments", () => {
+  const fixture = (): any =>
+    JSON.parse(readFileSync(resolve(import.meta.dir, "../../fixtures/mapping/deployment.mapping.json"), "utf-8"));
+  const ajv = new Ajv({ strict: false });
+  const validate = ajv.compile(readJson("schemas", "base", "spec-mapping.schema.json"));
+  // The spec change that gives technology.node an environment attribute is proposed separately, so the
+  // catalog here carries it: the check is of the mapping, not of the spec as it is today.
+  const withEnvironment: SpecCatalog = {
+    ...catalog,
+    types: new Map([...catalog.types, ["technology.node", new Map([...catalog.types.get("technology.node")!, ["environment", {}]])]]),
+  };
+
+  it("accepts a placement rule and environments, and conforms when the spec has the pieces", () => {
+    expect(validate(fixture())).toBe(true);
+    expect(checkMappingConformance(fixture() as MappingLike, withEnvironment)).toEqual([]);
+  });
+
+  it("refuses a placement rule missing a field, with a field it doesn't define, or beside a root", () => {
+    const missing = fixture();
+    delete missing.rules.placements[0].host;
+    expect(validate(missing)).toBe(false);
+    const extra = fixture();
+    extra.rules.placements[0].count = 3;
+    expect(validate(extra)).toBe(false);
+    const both = fixture();
+    both.structure.root = { kind: "deployment-environment", id: "system", name: "System" };
+    expect(validate(both)).toBe(false);
+  });
+
+  it("names the rule when the spec has no such hosting relationship, or a kind isn't declared", () => {
+    const m = fixture();
+    m.rules.placements[0].predicate = "composes";
+    m.rules.placements[0].kind = "nowhere";
+    const problems = checkMappingConformance(m as MappingLike, withEnvironment);
+    expect(problems.some((p) => p.includes("placement.container-on-node") && p.includes("the spec has no relationship"))).toBe(true);
+    expect(problems.some((p) => p.includes("target kind nowhere is not declared"))).toBe(true);
+  });
+
+  it("says when the spec doesn't have the attribute the environments group by, until the spec change lands", () => {
+    const problems = checkMappingConformance(fixture() as MappingLike, catalog);
+    expect(problems.filter((p) => p.includes("environment"))).toEqual([
+      "deployment-fixture: rule structure.environments: technology.node has no attribute environment to group by",
     ]);
   });
 });

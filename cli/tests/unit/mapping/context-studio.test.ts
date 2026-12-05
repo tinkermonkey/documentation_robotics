@@ -87,4 +87,25 @@ describe('mapping file and Context Studio bundle', () => {
     expect(issues.join('\n')).toMatch(/element\.made-up: no DR node type for the class no_such_class, so it was left out/);
     expect(issues.join('\n')).toMatch(/element\.odd-setter: setter of c4:c4_person\.colour/);
   });
+
+  test('keeps placement rules in the file: not carried to the bundle, not lost on the way back', () => {
+    const original = c4();
+    original.rules.placements = [
+      {
+        id: 'placement.container-on-node',
+        predicate: 'serves',
+        source_type: 'technology.node',
+        target_type: 'application.applicationcomponent',
+        host: 'source',
+        of_kind: 'container',
+        host_kind: 'component',
+        kind: 'component',
+      },
+    ];
+    const { value, issues } = toBundleMapping(original, names);
+    expect(value.rules.some((r) => r.identifier === 'placement.container-on-node')).toBe(false);
+    expect(issues.some((i) => i.includes('placement.container-on-node'))).toBe(true);
+    const back = fromBundleMapping(value, names, original);
+    expect(back.value.rules.placements).toEqual(original.rules.placements);
+  });
 });

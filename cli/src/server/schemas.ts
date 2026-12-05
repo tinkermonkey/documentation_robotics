@@ -243,7 +243,10 @@ export const MappedElementSchema = z.object({
   sources: z.array(z.string()).describe('Ids of the model elements behind it'),
   folded: z.record(z.string(), z.number()).describe('Model elements folded onto it, counted by node type'),
   synthetic: z.literal(true).optional().describe('Not made from a model element: the root, or a stand-in home'),
-  rule: z.string().optional().describe('The element rule that made it; unset for a synthetic element'),
+  rule: z.string().optional().describe('The element rule (or placement rule) that made it; unset for a synthetic element'),
+  instanceOf: z.string().optional().describe('For an instance a placement rule made (one per host that holds an element): the element it is an instance of'),
+  linkIds: z.array(z.string()).optional().describe('For an instance: the hosting links behind it'),
+  instanceCount: z.number().optional().describe('How many instances placements made of this element; unset when none'),
 });
 
 export const MappedRelationshipSchema = z.object({
@@ -259,7 +262,8 @@ export const MappedRelationshipSchema = z.object({
 
 export const MappedGraphSchema = z.object({
   mapping: z.string().describe("The mapping's id"),
-  rootId: z.string().nullable().describe("The root element's id, when the mapping has one"),
+  rootId: z.string().nullable().describe("The root element's id, when the mapping has one (null when it groups by environment)"),
+  rootIds: z.array(z.string()).describe('Every synthetic root: the root, or one per environment'),
   elements: z.array(MappedElementSchema).describe('Ordered by name, then id, in code-unit order'),
   relationships: z.array(MappedRelationshipSchema),
   elementOf: z.record(z.string(), z.string()).describe('Model element id to the element it is'),

@@ -1,0 +1,53 @@
+{
+  "format": "dr-spec-mapping",
+  "version": 1,
+  "id": "deployment-fixture",
+  "title": "Deployment (test fixture)",
+  "description": "A small deployment reading for the engine's tests: not a shipped mapping. The environment attribute is named here, not in the engine.",
+  "source": { "vocabulary": "dr-spec" },
+  "target": {
+    "vocabulary": "c4",
+    "kinds": [
+      { "id": "container", "title": "Container" },
+      { "id": "deployment-node", "title": "Deployment node" },
+      { "id": "container-instance", "title": "Container instance" },
+      { "id": "deployment-environment", "title": "Deployment environment" }
+    ],
+    "relations": [{ "id": "uses", "title": "uses" }]
+  },
+  "structure": {
+    "environments": {
+      "kind": "deployment-environment",
+      "id": "environment",
+      "attribute": "environment",
+      "kinds": ["deployment-node"],
+      "unassigned": { "id": "environment:unassigned", "name": "Unassigned" }
+    }
+  },
+  "rules": {
+    "elements": [
+      {
+        "id": "element.node",
+        "type": "technology.node",
+        "kind": "deployment-node"
+      },
+      {
+        "id": "element.component",
+        "type": "application.applicationcomponent",
+        "kind": "container"
+      }
+    ],
+    "placements": [
+      {
+        "id": "placement.container-on-node",
+        "predicate": "serves",
+        "source_type": "technology.node",
+        "target_type": "application.applicationcomponent",
+        "host": "source",
+        "of_kind": "container",
+        "host_kind": "deployment-node",
+        "kind": "container-instance"
+      }
+    ]
+  }
+}

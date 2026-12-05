@@ -41,4 +41,20 @@ describe('mapping audit', () => {
     const c4 = await loadMapping('c4');
     expect(auditMapping(c4, { types: [], predicates: [] }, []).unreachable).toEqual([]);
   });
+
+  test('counts the types and predicate a placement rule names, and a placement that places nothing as unfired', () => {
+    const placed: SpecMapping = {
+      ...mapping,
+      rules: {
+        ...mapping.rules,
+        placements: [
+          { id: 'p.host', predicate: 'hosts', source_type: 'x.host', target_type: 'x.one', host: 'source', of_kind: 'a', host_kind: 'b', kind: 'a' },
+        ],
+      },
+    };
+    const found = auditMapping(placed, { types: ['x.host', 'x.one'], predicates: ['hosts'] }, [applyMapping(placed, graph)]);
+    expect(found.unmappedTypes).toEqual([]);
+    expect(found.unusedPredicates).toEqual([]);
+    expect(found.neverFired).toContain('p.host');
+  });
 });

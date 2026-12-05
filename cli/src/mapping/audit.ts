@@ -44,6 +44,11 @@ export function namedBy(mapping: SpecMapping): { types: Set<string>; predicates:
     types.add(x.target_type);
     predicates.add(x.predicate);
   }
+  for (const x of r.placements ?? []) {
+    types.add(x.source_type);
+    types.add(x.target_type);
+    predicates.add(x.predicate);
+  }
   for (const x of r.identities ?? []) predicates.add(x.predicate);
   for (const x of r.folds ?? []) {
     predicates.add(x.predicate);
