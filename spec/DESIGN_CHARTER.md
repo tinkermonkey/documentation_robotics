@@ -69,7 +69,12 @@ endpoint, a schema, a table, a view, a route, a metric, a test case.
   apart from "not modelled yet": planning and extraction stop proposing the connection, and
   verification reports the gap as contradicted when the code shows the connection exists. A gap
   never makes validation fail, does not expire (it stays until reopened), and cannot be accepted
-  for a relationship the catalog marks `required`.
+  for a relationship the catalog marks `required`. An entry also carries an optional `disposition`,
+  `not-applicable` (the default, and the meaning above: the connection does not apply to this
+  element) or `flagged` (the connection does apply and is missing, a known gap not yet closed). A
+  flagged gap is not hidden: planning, verification and the viewer show it as an open flag with
+  its reason, where a `not-applicable` one is listed as decided. A flagged gap is cleared when the
+  connection appears in the model, not contradicted by it, and it still never makes validation fail.
 
 ## What a relationship models
 
