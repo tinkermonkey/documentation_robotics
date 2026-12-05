@@ -87,6 +87,7 @@ import {
   decisionKey,
   ownerTypeResolver,
   impactedElements,
+  weakCallKeys,
   isTier1Rule,
   tier1Askable,
   withTier1Decided,
@@ -1487,6 +1488,8 @@ interface ChangeDetection {
   fallback?: string;
   /** Changed symbols by full qualified name (detect_changes only). */
   seeds?: Set<string>;
+  /** The files of the changed symbols, by qualified name (detect_changes only). */
+  seedFiles?: Map<string, string>;
   /** Files the analyzer seeded whole though git places their changed lines: their cards keep the line rule. */
   lineRuleFiles?: Set<string>;
   impacted: ImpactedSymbol[];
@@ -1566,6 +1569,7 @@ async function detectChangedSymbols(
   return {
     method: "detect_changes",
     seeds: new Set(detected.seeds.map((s) => s.qualifiedName)),
+    seedFiles: new Map(detected.seeds.filter((s) => s.file).map((s) => [s.qualifiedName, s.file] as const)),
     ...(lineRuleFiles.size ? { lineRuleFiles } : {}),
     impacted: detected.impacted,
   };
@@ -4654,7 +4658,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             const id = plan.elementOf.get(qn);
             if (id) ownCodeChanged.add(id);
           }
-          impactHints = impactedElements(before, detection.impacted, extraction.project, { layers, exclude: ownCodeChanged });
+          impactHints = impactedElements(before, detection.impacted, extraction.project, {
+            layers,
+            exclude: ownCodeChanged,
+            seedFiles: detection.seedFiles,
+            weakCalls: weakCallKeys(extraction),
+          });
         }
 
         // Cross-model references to the configured repositories' models, on the callers' elements.
