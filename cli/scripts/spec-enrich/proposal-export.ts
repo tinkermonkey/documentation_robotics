@@ -1,5 +1,9 @@
 /**
- * Export a layer's reflection-plan rows as a Context Studio change proposal.
+ * Export a layer's reflection-plan rows as DR's own reflection-plan record (`dr-reflection-plan/1`).
+ *
+ * Context Studio no longer reads this format: spec/tools/src/reflection-plan.ts turns it into Context
+ * Studio's `context-studio-proposal` document (to-document) and reads the reviewed document back as the
+ * decisions proposal-import.ts takes (decisions) (#1606).
  *
  *   bun proposal-export.ts --layer api [--out data/triage/reflect/clef/proposals/api.json]
  *

@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-05T13:03:49.593Z
+updated: 2026-12-05T13:12:17.449Z
 project:
   name: dr-codebase
   description: ""
@@ -54,7 +54,7 @@ layers:
       applicationevent: 2
       applicationfunction: 1853
       applicationinterface: 4
-      applicationservice: 128
+      applicationservice: 129
       dataobject: 13
       message: 1
   technology:
@@ -159,4 +159,7 @@ changeset_history:
     action: committed
   - name: spec-tools-context-studio-exchange
     committed_at: 2026-12-05T13:03:49.591Z
+    action: committed
+  - name: spec-tools-reflection-plans
+    committed_at: 2026-12-05T13:12:17.447Z
     action: committed

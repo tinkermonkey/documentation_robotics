@@ -1,0 +1,34 @@
+- type: add
+  elementId: application.applicationservice.exchange-reflection-plans-with-context-studio
+  layerName: application
+  after:
+    id: 0cabeea9-8e47-4293-b601-0802283b62e4
+    path: application.applicationservice.exchange-reflection-plans-with-context-studio
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Exchange reflection plans with Context Studio
+    description: Turns a reflection plan into a context-studio-proposal document (relationship types by bundle identifier, ends by class) and reads the reviewed document back as the decisions the walk import takes.
+    attributes:
+      serviceType: batch
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/src/reflection-plan.ts
+    metadata:
+      created_at: 2026-12-05T13:12:00.641Z
+      updated_at: 2026-12-05T13:12:00.641Z
+      version: 1
+  timestamp: 2026-12-05T13:12:00.663Z
+  sequenceNumber: 0
+- type: relationship-add
+  elementId: application.applicationcomponent.spec-tools::realizes::application.applicationservice.exchange-reflection-plans-with-context-studio
+  layerName: application
+  after:
+    source: application.applicationcomponent.spec-tools
+    target: application.applicationservice.exchange-reflection-plans-with-context-studio
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:12:00.663Z
+  sequenceNumber: 1
