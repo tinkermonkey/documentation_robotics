@@ -1985,6 +1985,23 @@ const LANGUAGE_FAMILIES: Record<string, string> = {
 /** Edges that are calls or reads of a symbol, which never cross from one language to another. */
 const CALL_LIKE_EDGES: ReadonlySet<string> = new Set(["CALLS", "USAGE", "WRITES", "READS"]);
 
+/** Key of a call between two symbols, as {@link weakCallKeys} holds it. */
+const callKey = (from: string, to: string): string => `${from}\n${to}`;
+
+/**
+ * The calls the index resolved by name alone, with nothing to corroborate them (the call gate's
+ * verdict, as the links' `name-matched`): from-symbol and to-symbol of each, for {@link impactedElements}.
+ */
+export function weakCallKeys(extraction: Pick<ExtractionGraph, "edges" | "config">): Set<string> {
+  const gate = extraction.config.callGate ?? null;
+  const out = new Set<string>();
+  if (!gate) return out;
+  for (const e of extraction.edges) {
+    if (e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep) out.add(callKey(e.from.qualifiedName, e.to.qualifiedName));
+  }
+  return out;
+}
+
 /** The language family a source file is in (`ts`, `tsx` and `js` are one), or undefined for a file of no known one. */
 function languageFamily(file: string | null | undefined): string | undefined {
   if (!file) return undefined;
@@ -2104,6 +2121,20 @@ export function planRelationships(
     }
     return findBySymbol(index, file, symbolSpellings(qualifiedName, name, project))?.id;
   };
+  // The symbols a test sketch stands for: a sketch is one case (#1642), so the calls of another case in
+  // its file, a case no element stands for, are not its own and it is no owner of them.
+  const symbolsOf = new Map<string, Set<string>>();
+  for (const [qn, id] of elementOf) (symbolsOf.get(id) ?? symbolsOf.set(id, new Set()).get(id)!).add(qn);
+  for (const e of index.live) {
+    for (const loc of codeLocations(e)) if (loc.symbol) (symbolsOf.get(e.id) ?? symbolsOf.set(e.id, new Set()).get(e.id)!).add(loc.symbol);
+  }
+  const standsForOther = (owner: string, end: EdgeEnd): boolean => {
+    if (elements.get(owner)?.layer !== "testing") return false;
+    const symbols = symbolsOf.get(owner);
+    if (!symbols?.size) return false;
+    const spellings = new Set([end.qualifiedName, end.name, ...symbolSpellings(end.qualifiedName, end.name, project)]);
+    return ![...symbols].some((s) => spellings.has(s));
+  };
   // An edge end: its own element; for a file-joined edge, the one element its file declares; else,
   // for a member with no element of its own (a method), the class it is in.
   // An edge end: its own element; for a file-joined edge, the one element its file declares; else,
@@ -2124,6 +2155,7 @@ export function planRelationships(
       if (id) return { id, rolledUp: parent };
     }
     const owner = fileOwner(end.file);
+    if (owner && standsForOther(owner, end)) return undefined;
     return owner ? { id: owner, viaFile: true } : undefined;
   };
   /** Layers whose elements cite code they are about rather than implement: a test of that code tests its implementation. */
@@ -2142,6 +2174,18 @@ export function planRelationships(
   const candidatesOf = new Map<string, Set<string>>();
   const candidate = (file: string | null | undefined, id: string | undefined) => {
     if (file && id) (candidatesOf.get(file) ?? candidatesOf.set(file, new Set()).get(file)!).add(id);
+  };
+  // The class a member's qualified name sits under, when its parent is a class (#1665): the symbol
+  // table says so for a symbol it holds, else the parent's name is a type's (Rule, not rule).
+  const labelOf = new Map(extraction.symbols.map((s) => [s.qualifiedName, s.card.label] as const));
+  const CLASS_LABELS: ReadonlySet<string> = new Set(["Class", "Interface", "Type", "Enum", "Struct", "Trait"]);
+  const classOfMember = (qualifiedName: string): string | undefined => {
+    const cut = qualifiedName.lastIndexOf(".");
+    const parent = cut > 0 ? qualifiedName.slice(0, cut) : "";
+    if (!parent || parent === project) return undefined;
+    const label = labelOf.get(parent);
+    if (label) return CLASS_LABELS.has(label) ? parent : undefined;
+    return /^[A-Z]/.test(parent.slice(parent.lastIndexOf(".") + 1)) ? parent : undefined;
   };
   type Resolved = NonNullable<ReturnType<typeof resolve>>;
   const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
@@ -2177,12 +2221,16 @@ export function planRelationships(
     // believed; so is one inside the class's own file. A test's call is held to it whatever the
     // strategy (the index matches `view().name(..)` to an entity's `name`). The rest is listed for
     // the agent to check.
+    // A member with no element of its own whose class has none either lands on the one element its
+    // file has (viaFile): that element stands for the file, not for the class the member is in (#1665),
+    // so the same guard holds for it.
+    const memberClass = rb.rolledUp ?? (rb.viaFile ? classOfMember(edge.to.qualifiedName) : undefined);
     const unreferencedMember =
       !inferred &&
-      rb.rolledUp &&
+      !!memberClass &&
       edge.from.file !== edge.to.file &&
       (ea.layer === "testing" || nameResolved(edge)) &&
-      !(edge.from.file && (refersToClass(referencedIn.get(edge.from.file), rb.rolledUp) || (edge.to.file && importsFiles.get(edge.from.file)?.has(edge.to.file))));
+      !(edge.from.file && (refersToClass(referencedIn.get(edge.from.file), memberClass) || (edge.to.file && importsFiles.get(edge.from.file)?.has(edge.to.file))));
     const rel = relationshipFor(m, `${ea.layer}.${ea.type}`, `${eb.layer}.${eb.type}`, hasTriple, edge.evidence?.strategy ? { strategy: edge.evidence.strategy } : undefined);
     if (!rel) return;
     const [sourceId, destinationId] = rel.inverted ? [b, a] : [a, b];
@@ -2460,14 +2508,38 @@ export function impactedElements(
   existing: ChangesetGraph,
   impacted: readonly ImpactedSymbol[],
   project: string,
-  options: { layers?: string[]; exclude?: ReadonlySet<string> } = {}
+  options: {
+    layers?: string[];
+    exclude?: ReadonlySet<string>;
+    /** The changed symbols' files, by qualified name: where a caller's chain starts (#1642). */
+    seedFiles?: ReadonlyMap<string, string>;
+    /** The calls the index resolved by name alone ({@link weakCallKeys}): a caller reached through one is not impacted (#1642). */
+    weakCalls?: ReadonlySet<string>;
+  } = {}
 ): ImpactHint[] {
   const index = indexExisting(existing);
   const layers = options.layers?.length ? new Set(options.layers) : null;
   const short = (qn: string) => shortQualifiedName(qn, project);
   const lastName = (qn: string) => qn.slice(qn.lastIndexOf(".") + 1);
   const hints = new Map<string, ImpactHint>();
+  // A caller the index reached by matching a name across languages (a TypeScript `narrow` onto a Rust
+  // one) or by a name alone is no caller of the change, and nothing reached through it is either (#1642).
+  const fileOf = new Map<string, string>(options.seedFiles ?? []);
+  for (const c of impacted) if (c.file) fileOf.set(c.qualifiedName, c.file);
+  const dropped = new Set<string>();
+  for (const caller of [...impacted].sort((a, b) => a.hop - b.hop)) {
+    const via = caller.viaQualifiedName;
+    if (via) {
+      const family = languageFamily(caller.file);
+      const viaFamily = languageFamily(fileOf.get(via));
+      const crosses = !!family && !!viaFamily && family !== viaFamily;
+      if (dropped.has(via) || crosses || options.weakCalls?.has(callKey(caller.qualifiedName, via))) {
+        dropped.add(caller.qualifiedName);
+      }
+    }
+  }
   for (const caller of impacted) {
+    if (dropped.has(caller.qualifiedName)) continue;
     const file = caller.file.replace(/\\/g, "/").replace(/^\.\//, "");
     if (!file) continue;
     let element = findBySymbol(index, file, symbolSpellings(caller.qualifiedName, lastName(caller.qualifiedName), project));

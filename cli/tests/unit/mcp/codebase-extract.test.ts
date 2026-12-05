@@ -3335,6 +3335,7 @@ describe("codebase_extract infrastructure (#1081)", () => {
   });
 });
 
+const SLOW_IMPACT = 120_000;
 describe("codebase_extract since: detect_changes (#1084)", () => {
   const CONTROLLER_QN = `${P}.src.owner.OwnerController.OwnerController`;
   const FORMAT_QN = `${P}.src.util.Helpers.Helpers.format`;
@@ -3501,6 +3502,27 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     expect(result.impacted.total).toBe(0);
     expect(result.next.join(" ")).not.toContain("call code this range changed");
   });
+
+  it("leaves out a caller the index reached across languages, and one reached by a name alone (#1642)", async () => {
+    // The changed symbol is in a Python file; its "caller" is Java code that only shares the name.
+    const cross = await setup(async () => detected({ seeds: [{ qualifiedName: FORMAT_QN, label: "Method", file: "src/util/helpers.py", startLine: 4, endLine: 8, reason: "hunk" }] }));
+    const crossRun = ok(await createCodebaseExtractHandler(cross.deps)({ since: "main", rootPath }));
+    expect(crossRun.impacted.total).toBe(0);
+  }, SLOW_IMPACT);
+
+  it("leaves out a caller whose call to the changed code the index resolved by name alone, and what is reached through it (#1642)", async () => {
+    const h = await setup(async () => detected());
+    // showOwner -> format was matched by the callee's name (a different `format`): low confidence, nothing corroborating.
+    h.project.edges.push({
+      type: "CALLS",
+      from: `${CONTROLLER_QN}.showOwner`,
+      to: FORMAT_QN,
+      evidence: { strategy: "unique_name", confidence: 0.38, candidates: 1, callee: "format", importance: 4 },
+    });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    // initBinder reaches the change only through showOwner, so it goes too.
+    expect(result.impacted.total).toBe(0);
+  }, SLOW_IMPACT);
 
   it("falls back to the hunk mapping when the analyzer has no detect_changes", async () => {
     const h = await setup();

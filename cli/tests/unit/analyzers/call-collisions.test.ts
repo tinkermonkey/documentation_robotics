@@ -169,3 +169,77 @@ describe("a call the index resolved into another language (#1642)", () => {
     expect(triples(plan([call("web/fixtures.tsx")], elementOf, elements))).toEqual([`${A} depends-on ${B}`]);
   });
 });
+
+describe("a write to a member of a class that has no element, in a file with one element (#1665)", () => {
+  // context-studio #1867: RuleScope.ids (a dataclass property) and RuleEffect live in effect.py; only RuleEffect is modelled.
+  // dr_drift._plan_schemes and ListRelationshipsTool touch something named `ids`, not a rule effect.
+  const SCHEMA = "data-model.objectschema.rule-effect";
+  const PLAN = "application.applicationfunction.plan-schemes";
+  const EFFECT_FILE = "local-server/domain/mapping/effect.py";
+  const elementOf = new Map([
+    ["p.local-server.domain.mapping.effect.RuleEffect", SCHEMA],
+    ["p.local-server.dr_drift._plan_schemes", PLAN],
+  ]);
+  const elements = new Map([
+    [SCHEMA, { layer: "data-model", type: "objectschema" }],
+    [PLAN, { layer: "application", type: "applicationfunction" }],
+  ]);
+  const symbols = [
+    { qualifiedName: "p.local-server.domain.mapping.effect.RuleEffect", card: { file_path: EFFECT_FILE, name: "RuleEffect", label: "Class" } },
+    { qualifiedName: "p.local-server.domain.mapping.effect.RuleScope", card: { file_path: EFFECT_FILE, name: "RuleScope", label: "Class" } },
+    { qualifiedName: "p.local-server.domain.mapping.effect.RuleScope.ids", card: { file_path: EFFECT_FILE, name: "ids", label: "Method", parent_class: "RuleScope" } },
+  ];
+  const write = (strategy: string): ExtractedEdge => ({
+    type: "WRITES",
+    from: end("p.local-server.dr_drift._plan_schemes", "local-server/dr_drift.py"),
+    to: end("p.local-server.domain.mapping.effect.RuleScope.ids", EFFECT_FILE),
+    evidence: { strategy, confidence: 0.75, candidates: 1, callee: "ids", calleeImportance: 3 },
+  });
+  const run = (edges: ExtractedEdge[]) => {
+    const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols, edges, fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
+    return planRelationships(extraction, model, elementOf, elements, hasTriple);
+  };
+
+  it("does not link the schema the file's only element stands for from a name-only write to another class's member", () => {
+    const r = run([write("unique_name")]);
+    expect(triples(r).filter((t) => t.includes(SCHEMA))).toEqual([]);
+    expect(r.weakCallPairs.map((w) => w.reason)).toEqual(["member-of-unreferenced-class"]);
+  });
+
+  it("links it when the caller's file imports the class's module", () => {
+    const imports: ExtractedEdge = { type: "IMPORTS", from: end("p.local-server.dr_drift.py", "local-server/dr_drift.py"), to: end("p.local-server.domain.mapping.effect", EFFECT_FILE) };
+    expect(triples(run([imports, write("unique_name")])).some((t) => t.includes(SCHEMA))).toBe(true);
+  });
+});
+
+describe("a test sketch's links rest on its own case's calls (#1642)", () => {
+  // context-studio #1922: two cases in one Python test file, only the first has a sketch.
+  const SKETCH = "testing.testcasesketch.test-the-offline-ontology-embeds-without-the-model";
+  const REGISTRY = "application.applicationservice.pipeline-registry";
+  const FILE = "tests/test_extraction_benchmark_replay.py";
+  const elementOf = new Map([
+    ["p.tests.test_extraction_benchmark_replay.test_the_offline_ontology_embeds_without_the_model", SKETCH],
+    ["p.src.pipeline.registry.PipelineRegistry", REGISTRY],
+  ]);
+  const elements = new Map([
+    [SKETCH, { layer: "testing", type: "testcasesketch" }],
+    [REGISTRY, { layer: "application", type: "applicationservice" }],
+  ]);
+  const symbols = [
+    { qualifiedName: "p.tests.test_extraction_benchmark_replay.test_the_offline_ontology_embeds_without_the_model", card: { file_path: FILE, name: "test_the_offline_ontology_embeds_without_the_model", label: "Function" } },
+    { qualifiedName: "p.tests.test_extraction_benchmark_replay.test_a_new_default_configuration_does_not_move_the_default_benchmark", card: { file_path: FILE, name: "test_a_new_default_configuration_does_not_move_the_default_benchmark", label: "Function" } },
+  ];
+  const call = (fromName: string): ExtractedEdge => ({
+    type: "CALLS",
+    from: end(`p.tests.test_extraction_benchmark_replay.${fromName}`, FILE),
+    to: end("p.src.pipeline.registry.PipelineRegistry", "src/pipeline/registry.py"),
+    evidence: { strategy: "lsp_py_import", confidence: 0.95, candidates: 1, callee: "PipelineRegistry", calleeImportance: 3 },
+  });
+  const run = (edges: ExtractedEdge[]) =>
+    planRelationships({ analyzer: "cbm", project: "p", config: CONFIG, symbols, edges, fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph, model, elementOf, elements, hasTriple);
+
+  it("gives the sketch no link from another case's call, and keeps one from its own", () => {
+    expect(triples(run([call("test_a_new_default_configuration_does_not_move_the_default_benchmark")])).filter((t) => t.includes(SKETCH))).toEqual([]);
+    expect(triples(run([call("test_the_offline_ontology_embeds_without_the_model")]))).toContain(`${SKETCH} tests ${REGISTRY}`);
+  });
+});
