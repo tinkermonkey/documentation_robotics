@@ -5,6 +5,11 @@
       "id": "c4",
       "title": "C4",
       "target": "c4"
+    },
+    {
+      "id": "c4-deployment",
+      "title": "C4 Deployment",
+      "target": "c4"
     }
   ]
 }

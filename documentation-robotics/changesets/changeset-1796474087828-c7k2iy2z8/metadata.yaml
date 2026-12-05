@@ -1,0 +1,20 @@
+id: changeset-1796474087828-c7k2iy2z8
+name: c4-deployment-mapping
+description: |-
+  Add the `c4-deployment` spec mapping beside `c4` (#1766): the C4 Deployment diagram read from the technology layer.
+
+  **In scope:** `spec/mappings/c4-deployment/c4-deployment.mapping.json` and its compiled copy; the new target kinds in the C4 taxonomy bundle; a `symmetric` option on derived rules so an undirected path makes one arrow, not two; engine and mapping tests; the bundled CLI copy.
+
+  **Done when:** a model with nodes, nested hosts, a container on three nodes, two environments and a path reads as nodes, nesting, three instances, one root per environment and one arrow per path; `GET /api/mappings/c4-deployment` answers; `c4` is unchanged; instance-to-instance arrows are left for a decision.
+created: 2026-12-05T12:34:47.880Z
+modified: 2026-12-05T12:39:44.301Z
+status: staged
+baseSnapshot: v2:sha256:c047a10368652645b0301600fd56f4c391d02a361051ff45d26e05279261855d
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 0
+  modifications: 3
+  deletions: 0
+lastSequence: 2

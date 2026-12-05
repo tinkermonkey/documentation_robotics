@@ -141,6 +141,11 @@ export interface DerivedRule {
   to: DerivedLeg;
   label: string;
   relation?: string;
+  /**
+   * The two legs read the middle node's ends as an unordered set (a path joining nodes): each pair
+   * gets one relationship, from the element with the lower id to the other, not one each way.
+   */
+  symmetric?: boolean;
   curation?: Curation;
 }
 

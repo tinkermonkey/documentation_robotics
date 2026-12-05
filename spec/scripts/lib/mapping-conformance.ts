@@ -245,13 +245,13 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
   for (const kind of environments?.kinds ?? []) checkKind('structure.environments', kind);
   if (root && environments) at('structure', 'root and environments are alternatives: a mapping has one or the other');
   if (environments && readsSpec) {
-    // The attribute is read from the first source node of a grouped element, so it should exist on the types behind those kinds.
-    const types = (mapping.rules.elements ?? []).filter((e) => environments.kinds.includes(e.kind)).map((e) => e.type);
-    for (const type of new Set(types)) {
-      const attributes = catalog.types.get(type);
-      if (attributes && !attributes.has(environments.attribute)) {
-        at('structure.environments', `${type} has no attribute ${environments.attribute} to group by`);
-      }
+    // The attribute is read from the first source node of a grouped element. Some of the types behind
+    // the kinds may lack it (a device has no environment: it goes to the unassigned root), so one type
+    // carrying it is enough; none is a mapping that can never group.
+    const types = [...new Set((mapping.rules.elements ?? []).filter((e) => environments.kinds.includes(e.kind)).map((e) => e.type))];
+    const known = types.filter((type) => catalog.types.has(type));
+    if (known.length > 0 && !known.some((type) => catalog.types.get(type)!.has(environments.attribute))) {
+      at('structure.environments', `${known.join(', ')} ${known.length === 1 ? 'has' : 'have'} no attribute ${environments.attribute} to group by`);
     }
   }
   for (const kind of under_root ?? []) checkKind('structure.under_root', kind);

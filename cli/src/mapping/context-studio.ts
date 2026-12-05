@@ -264,6 +264,7 @@ export function toBundleMapping(mapping: SpecMapping, dr: DrNames): Translated<B
   for (const rule of mapping.rules.derived ?? []) {
     const target = relation(rule.relation, rule.id);
     if (!target) continue;
+    if (rule.symmetric) issues.push(`rule ${rule.id} is symmetric (one relationship per pair), which Context Studio has no setting for, so it stays in the file`);
     const leg = (l: DerivedRule['from']) => ({
       predicate: l.predicate,
       via_end: l.via_end,
@@ -419,6 +420,10 @@ export function fromBundleMapping(entry: BundleMapping, dr: DrNames, existing: S
       issues.push(`rule ${base.id}: ${error.message}, so it was left out`);
     }
   }
+
+  // A derived rule's `symmetric` is not in the bundle: the file's setting stays.
+  const wasSymmetric = new Set((existing.rules.derived ?? []).filter((r) => r.symmetric).map((r) => r.id));
+  for (const rule of out.derived) if (wasSymmetric.has(rule.id)) rule.symmetric = true;
 
   // A containment rule's kinds are the kinds its two types are mapped to.
   const kindOfType = (type: string): string | undefined =>
