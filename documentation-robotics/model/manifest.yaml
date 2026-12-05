@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-05T13:03:49.593Z
+updated: 2026-12-05T13:05:28.139Z
 project:
   name: dr-codebase
   description: ""
@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1101
+      objectschema: 1102
       schemacomposition: 35
       schemadefinition: 78
   data-store:
@@ -159,4 +159,7 @@ changeset_history:
     action: committed
   - name: spec-tools-context-studio-exchange
     committed_at: 2026-12-05T13:03:49.591Z
+    action: committed
+  - name: c4-deployment-instance-arrows
+    committed_at: 2026-12-05T13:05:28.138Z
     action: committed

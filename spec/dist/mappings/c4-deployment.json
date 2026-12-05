@@ -4,7 +4,7 @@
   "version": 1,
   "id": "c4-deployment",
   "title": "C4 Deployment",
-  "description": "How a DR model reads as a C4 Deployment diagram (Simon Brown, https://c4model.com/diagrams/deployment): the technology layer as deployment nodes and infrastructure nodes, nested by composition and grouped by environment, with the containers hosted on them as container instances. It is a second reading beside c4, not a change to it: the C4 mapping keeps its technology-line fold and its external-system rule, and this one reads the same technology elements as boxes. Arrows run between nodes, derived from the paths that join them; arrows between container instances are not made yet.",
+  "description": "How a DR model reads as a C4 Deployment diagram (Simon Brown, https://c4model.com/diagrams/deployment): the technology layer as deployment nodes and infrastructure nodes, nested by composition and grouped by environment, with the containers hosted on them as container instances. It is a second reading beside c4, not a change to it: the C4 mapping keeps its technology-line fold and its external-system rule, and this one reads the same technology elements as boxes. Arrows run between nodes, derived from the paths that join them; and between container instances, drawn from the relationships between their containers.",
   "source": {
     "vocabulary": "dr-spec"
   },
@@ -42,6 +42,11 @@
         "id": "connects",
         "title": "connects",
         "property": "c4_connects"
+      },
+      {
+        "id": "uses",
+        "title": "uses",
+        "property": "c4_uses"
       }
     ]
   },
@@ -273,6 +278,20 @@
         "symmetric": true,
         "curation": {
           "comment": "A path joins its endpoints without a direction, so each pair gets one arrow (lower id first), not one each way. A communication network is left out: one network joining ten hosts would draw forty-five arrows."
+        }
+      }
+    ],
+    "instance_relationships": [
+      {
+        "id": "instance-relationship.container-uses-container",
+        "predicates": ["uses"],
+        "direction": "keep",
+        "of_kind": "container",
+        "pairs": "connected",
+        "connected_by": "connects",
+        "relation": "uses",
+        "curation": {
+          "comment": "The spec allows one predicate between two application components that C4 reads as use: uses (composes and specializes are structure). Drawn between instances, and only between instances whose hosts share a node or are joined by a path: three callers and three callees on separate hosts would otherwise draw nine arrows."
         }
       }
     ]

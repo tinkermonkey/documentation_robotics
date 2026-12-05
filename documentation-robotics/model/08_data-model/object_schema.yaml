@@ -20439,3 +20439,30 @@ data-model.objectschema.environment-grouping:
     created_at: 2026-12-05T11:58:53.234Z
     updated_at: 2026-12-05T11:58:53.234Z
     version: 1
+data-model.objectschema.instance-relationship-rule:
+  id: 02766042-aa9c-4f81-8038-cb9da2cf73d9
+  path: data-model.objectschema.instance-relationship-rule
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstanceRelationshipRule
+  description: "A rule of the instance_relationships kind: a link with one of its predicates between two elements of `of_kind` is drawn between their instances, every pair (`pairs: all`) or only those whose hosts share a node or are joined by a relationship carrying `connected_by` (`connected`, the default)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/types.ts
+        symbol: InstanceRelationshipRule
+  accepted_gaps:
+    - direction: incoming
+      predicate: accesses
+      other_spec_node_id: application.applicationfunction
+      reason: Read by the engine service (applyMapping) as a whole, which already accesses it; no single function owns the rule type.
+      decided_by: agent
+      decided_at: 2026-12-05T13:03:27.875Z
+      changeset: changeset-1796475461220-fo4al9mj5
+  metadata:
+    created_at: 2026-12-05T13:03:08.409Z
+    updated_at: 2026-12-05T13:03:08.409Z
+    version: 1

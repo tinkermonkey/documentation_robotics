@@ -2191,7 +2191,7 @@ application.applicationservice.spec-mapping-engine:
   type: applicationservice
   layer_id: application
   name: Spec mapping engine
-  description: "Reads a typed graph through a spec mapping and returns the mapped graph: deterministic to the byte, with what each element was made from, how often each rule fired and what no rule placed. Placement rules make one instance element per hosting link (C4 Deployment) and structure.environments gives one synthetic root per environment. A derived rule can be symmetric: one relationship per pair, lower id first, for a path that joins nodes without a direction. Rules are suggestions; what they leave open is listed for an agent to decide."
+  description: "Reads a typed graph through a spec mapping and returns the mapped graph: deterministic to the byte, with what each element was made from, how often each rule fired and what no rule placed. Placement rules make one instance element per hosting link (C4 Deployment) and structure.environments gives one synthetic root per environment. A derived rule can be symmetric: one relationship per pair, lower id first, for a path that joins nodes without a direction. An instance_relationships rule, applied last, draws a relationship between two hosted elements between their instances: every pair, or only those whose hosts share a node or are joined by an arrow. Rules are suggestions; what they leave open is listed for an agent to decide."
   attributes:
     serviceType: synchronous
   source_reference:

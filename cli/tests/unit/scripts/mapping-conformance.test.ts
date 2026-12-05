@@ -262,6 +262,34 @@ describe("placements and environments", () => {
     expect(problems.some((p) => p.includes("target kind nowhere is not declared"))).toBe(true);
   });
 
+  it("accepts an instance_relationships rule, and names it when a field is missing, unknown or undeclared", () => {
+    const rule = { id: "instance-relationship.uses", predicates: ["depends-on"], direction: "keep", of_kind: "container", connected_by: "connects" };
+    const m = fixture();
+    m.target.relations = [...(m.target.relations ?? []), { id: "connects", title: "connects" }];
+    m.rules.instance_relationships = [rule];
+    expect(validate(m)).toBe(true);
+    expect(checkMappingConformance(m as MappingLike, withEnvironment)).toEqual([]);
+
+    const noPredicates: any = structuredClone(m);
+    delete noPredicates.rules.instance_relationships[0].predicates;
+    expect(validate(noPredicates)).toBe(false);
+    const extra: any = structuredClone(m);
+    extra.rules.instance_relationships[0].count = 2;
+    expect(validate(extra)).toBe(false);
+    const badPairs: any = structuredClone(m);
+    badPairs.rules.instance_relationships[0].pairs = "some";
+    expect(validate(badPairs)).toBe(false);
+
+    const bad: any = structuredClone(m);
+    Object.assign(bad.rules.instance_relationships[0], { predicates: ["nonesuch"], of_kind: "nowhere", connected_by: "gone", pairs: "all" });
+    const problems = checkMappingConformance(bad as MappingLike, withEnvironment).join("\n");
+    expect(problems).toContain("the spec has no predicate nonesuch");
+    expect(problems).toContain("target kind nowhere is not declared");
+    expect(problems).toContain("target relation gone is not declared");
+    expect(problems).toContain("connected_by has no effect with pairs: all");
+    expect(problems).toContain("no placement rule makes instances of nowhere");
+  });
+
   it("says when none of the types behind the grouped kinds has the attribute the environments group by", () => {
     const m = fixture();
     m.structure.environments.attribute = "region";

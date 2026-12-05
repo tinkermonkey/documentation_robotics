@@ -109,6 +109,18 @@ describe('mapping file and Context Studio bundle', () => {
     expect(back.value.rules.placements).toEqual(original.rules.placements);
   });
 
+  test('keeps instance_relationships rules in the file: said not to be carried, not lost on the way back', () => {
+    const original = c4();
+    original.rules.instance_relationships = [
+      { id: 'instance-relationship.uses', predicates: ['depends-on'], direction: 'keep', of_kind: 'component', pairs: 'connected', relation: 'uses' },
+    ];
+    const { value, issues } = toBundleMapping(original, names);
+    expect(value.rules.some((r) => r.identifier === 'instance-relationship.uses')).toBe(false);
+    expect(issues.some((i) => i.includes('instance-relationship.uses'))).toBe(true);
+    const back = fromBundleMapping(value, names, original);
+    expect(back.value.rules.instance_relationships).toEqual(original.rules.instance_relationships);
+  });
+
   test('keeps a derived rule\'s symmetric in the file: said not to be carried, not lost on the way back', () => {
     const original = c4();
     const rule = original.rules.derived![0]!;
