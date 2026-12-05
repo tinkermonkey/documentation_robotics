@@ -20385,3 +20385,57 @@ data-model.objectschema.ranking-targets:
     created_at: 2026-12-03T20:12:19.846Z
     updated_at: 2026-12-03T20:12:19.846Z
     version: 1
+data-model.objectschema.placement-rule:
+  id: 71872da4-add9-4079-96b0-c37b27f20b1c
+  path: data-model.objectschema.placement-rule
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlacementRule
+  description: "A rule of the placements kind: a hosting link (predicate, source and target types, which end hosts) makes one instance element per host, of kind `kind`, with instanceOf the hosted element and the host element as parent."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/types.ts
+        symbol: PlacementRule
+  accepted_gaps:
+    - direction: incoming
+      predicate: accesses
+      other_spec_node_id: application.applicationfunction
+      reason: Read by the engine service (applyMapping) as a whole, which already accesses it; no single function owns the rule type.
+      decided_by: agent
+      decided_at: 2026-12-05T11:59:09.776Z
+      changeset: changeset-1796471924752-1r0ps4myx
+  metadata:
+    created_at: 2026-12-05T11:58:53.234Z
+    updated_at: 2026-12-05T11:58:53.234Z
+    version: 1
+data-model.objectschema.environment-grouping:
+  id: 18b39433-7a2e-4ce2-ae56-c937468780a5
+  path: data-model.objectschema.environment-grouping
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: EnvironmentGrouping
+  description: "structure.environments: groups the top-level elements of the listed kinds by an attribute of their source node, one synthetic root per value, instead of a single root."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/types.ts
+        symbol: EnvironmentGrouping
+  accepted_gaps:
+    - direction: incoming
+      predicate: accesses
+      other_spec_node_id: application.applicationfunction
+      reason: Read by the engine service (applyMapping) as a whole, which already accesses it; no single function owns the structure option.
+      decided_by: agent
+      decided_at: 2026-12-05T11:59:11.096Z
+      changeset: changeset-1796471924752-1r0ps4myx
+  metadata:
+    created_at: 2026-12-05T11:58:53.234Z
+    updated_at: 2026-12-05T11:58:53.234Z
+    version: 1

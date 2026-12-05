@@ -7,8 +7,8 @@ description: |-
 
   **Done when:** the engine, schema, conformance check and tests cover both, a second mapping registers with no code change, and the PR is merged.
 created: 2026-12-05T11:58:44.799Z
-modified: 2026-12-05T12:06:11.448Z
-status: staged
+modified: 2026-12-05T12:08:47.371Z
+status: committed
 baseSnapshot: v2:sha256:47f78c61223ecc03d0863ab21deb56816e07ac05c0beb838c0a2d0ace1497b79
 origin:
   kind: plan

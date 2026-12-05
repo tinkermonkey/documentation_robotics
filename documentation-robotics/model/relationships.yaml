@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-04T22:47:30.032Z
+# Last updated: 2026-12-05T12:08:47.121Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -83823,12 +83823,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
-  target: application.applicationfunction.check-mapping-conformance
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-element-rules-before-the-unguarded-one-for-ef4a1446
   target: application.applicationfunction.check-mapping-conformance
   predicate: tests
@@ -84936,4 +84930,14 @@
   target: application.applicationservice.changeset-commit-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: data-model.objectschema.mapping-rules
+  target: data-model.objectschema.placement-rule
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.mapping-structure
+  target: data-model.objectschema.environment-grouping
+  predicate: references
+  layer: data-model
   category: structural

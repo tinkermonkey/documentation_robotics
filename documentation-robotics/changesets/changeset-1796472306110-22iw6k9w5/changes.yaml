@@ -20,11 +20,11 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 0
   origin:
     by: agent
     rule: project:decide-card-0
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 0
 - type: add
   elementId: data-model.objectschema.placement-rule
   layerName: data-model
@@ -47,11 +47,11 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 1
   origin:
     by: agent
     rule: project:decide-card-1
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 1
 - type: add
   elementId: testing.testcasesketch.mapping-audit-counts-the-types-and-predicate-a-placement-rule-names-and-a-placement-that-places-8f685fef
   layerName: testing
@@ -73,12 +73,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 2
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 2
 - type: add
   elementId: testing.testcasesketch.mapping-file-and-context-studio-bundle-keeps-placement-rules-in-the-file-not-carried-to-the-bundle-00a59cf9
   layerName: testing
@@ -100,12 +100,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 3
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 3
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-counts-the-instances-on-the-element-they-are-instances-of
   layerName: testing
@@ -127,12 +127,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 4
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 4
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-gives-one-synthetic-root-per-environment-and-says-what-has-no-2aec1995
   layerName: testing
@@ -154,12 +154,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 5
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 5
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-keeps-the-single-root-when-the-mapping-has-one-and-the-same-659476da
   layerName: testing
@@ -181,12 +181,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 6
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 6
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-leaves-instances-out-of-the-operations-staged-for-dr
   layerName: testing
@@ -208,12 +208,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 7
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 7
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-makes-one-instance-per-hosting-link-each-with-its-own-id-958371ed
   layerName: testing
@@ -235,12 +235,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 8
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 8
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-names-the-attribute-in-the-mapping-not-in-the-engine
   layerName: testing
@@ -262,12 +262,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 9
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 9
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-puts-an-instance-under-the-node-that-holds-it-however-that-node-aa37001b
   layerName: testing
@@ -289,12 +289,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 10
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 10
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-reads-the-host-from-the-end-the-rule-names-and-applies-only-the-0f5f72b7
   layerName: testing
@@ -316,12 +316,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 11
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 11
 - type: add
   elementId: testing.testcasesketch.engine-placements-and-environments-two-links-between-one-element-and-one-host-are-one-instance-that-3ffc028e
   layerName: testing
@@ -343,12 +343,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 12
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 12
 - type: add
   elementId: testing.testcasesketch.placements-and-environments-accepts-a-placement-rule-and-environments-and-conforms-when-the-spec-24a279bc
   layerName: testing
@@ -370,12 +370,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 13
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 13
 - type: add
   elementId: testing.testcasesketch.placements-and-environments-names-the-rule-when-the-spec-has-no-such-hosting-relationship-or-a-kind-ae8a9e18
   layerName: testing
@@ -397,12 +397,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 14
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 14
 - type: add
   elementId: testing.testcasesketch.placements-and-environments-refuses-a-placement-rule-missing-a-field-with-a-field-it-doesnt-define-5f251cdd
   layerName: testing
@@ -424,12 +424,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 15
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 15
 - type: add
   elementId: testing.testcasesketch.placements-and-environments-says-when-the-spec-doesnt-have-the-attribute-the-environments-group-by-2b39c2ec
   layerName: testing
@@ -451,12 +451,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 16
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 16
 - type: add
   elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-its-kinds-the-ux-components-and-their-containment
   layerName: testing
@@ -478,12 +478,12 @@
       created_at: 2026-12-05T12:05:37.982Z
       updated_at: 2026-12-05T12:05:37.982Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 17
   origin:
     by: agent
     rule: project:suggestion
     suggestedBy: js_test_case_call
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 17
 - type: delete
   elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
   layerName: testing
@@ -505,11 +505,11 @@
       created_at: 2026-12-03T19:22:58.804Z
       updated_at: 2026-12-03T19:22:58.804Z
       version: 1
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 18
   origin:
     by: agent
     suggestedBy: candidate-delete:symbol-missing
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 18
 - type: relationship-delete
   elementId: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment::tests::application.applicationfunction.check-mapping-conformance
   layerName: testing
@@ -519,8 +519,8 @@
     predicate: tests
     layer: testing
     targetLayer: application
+  timestamp: 2026-12-05T12:05:39.252Z
+  sequenceNumber: 19
   origin:
     by: agent
     suggestedBy: candidate-delete:symbol-missing
-  timestamp: 2026-12-05T12:05:39.252Z
-  sequenceNumber: 19

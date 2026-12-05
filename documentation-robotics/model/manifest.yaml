@@ -3,7 +3,7 @@ schema: documentation-robotics-v1
 cli_version: 0.11.0
 spec_version: 0.17.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-05T10:48:42.020Z
+updated: 2026-12-05T12:08:47.373Z
 project:
   name: dr-codebase
   description: ""
@@ -82,7 +82,7 @@ layers:
     enabled: true
     elements:
       jsonschema: 1
-      objectschema: 1099
+      objectschema: 1101
       schemacomposition: 35
       schemadefinition: 78
   data-store:
@@ -120,7 +120,7 @@ layers:
     path: documentation-robotics/model/13_testing/
     enabled: true
     elements:
-      testcasesketch: 3125
+      testcasesketch: 3124
       testcoveragemodel: 1
       testcoveragetarget: 11
 changeset_history:
@@ -150,4 +150,7 @@ changeset_history:
     action: committed
   - name: changeset-git-merge-1705
     committed_at: 2026-12-05T10:48:42.017Z
+    action: committed
+  - name: mapping-placements-environments
+    committed_at: 2026-12-05T12:08:47.371Z
     action: committed

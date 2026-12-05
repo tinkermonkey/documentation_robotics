@@ -55386,24 +55386,6 @@ testing.testcasesketch.the-c4-mapping-is-compiled-into-spec-dist-mappings-with-t
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
-testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment:
-  id: ef594225-258f-431f-848e-60e3ca5de2da
-  path: testing.testcasesketch.the-c4-mapping-is-the-viewers-rules-six-kinds-the-ux-components-and-their-containment
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/scripts/mapping-conformance.test.ts
-        symbol: "the C4 mapping > is the viewer's rules: six kinds, the ux components and their containment"
-  metadata:
-    created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-03T19:22:58.804Z
-    version: 1
 testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-element-rules-before-the-unguarded-one-for-ef4a1446:
   id: 2e4fb30e-8954-4e1f-8dfd-602f8db275d6
   path: testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-element-rules-before-the-unguarded-one-for-ef4a1446

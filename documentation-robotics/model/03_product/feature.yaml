@@ -859,7 +859,7 @@ product.feature.spec-mappings:
   type: feature
   layer_id: product
   name: Spec mappings
-  description: "A mapping reads the DR spec as another vocabulary (C4 first), as data in spec/mappings: six rule kinds (elements, identities, containment, folds, relationships, derived) with SSSOM curation fields. `npm run build:spec` compiles mappings into spec/dist/mappings and stops the build when a rule names a node type, predicate, attribute or guard value the spec doesn't have."
+  description: "A mapping reads the DR spec as another vocabulary (C4 first), as data in spec/mappings: seven rule kinds (elements, identities, containment, placements, folds, relationships, derived) and a structure that can group by environment, with SSSOM curation fields. `npm run build:spec` compiles mappings into spec/dist/mappings and stops the build when a rule names a node type, predicate, attribute or guard value the spec doesn't have."
   attributes:
     priority: high
     status: developing
