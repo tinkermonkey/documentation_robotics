@@ -1,0 +1,68 @@
+- type: add
+  elementId: application.applicationservice.send-claims-in-the-context-studio-claims-format
+  layerName: application
+  after:
+    id: 37ba41a8-1fd9-42e7-ae50-4ff89770c5e0
+    path: application.applicationservice.send-claims-in-the-context-studio-claims-format
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: send-claims-in-the-context-studio-claims-format
+    description: Writes DR's enrichment claims, their gold verdicts and triage categories as a context-studio-claims file.
+    attributes:
+      serviceType: batch
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/src/claims-file.ts
+    metadata:
+      created_at: 2026-12-05T13:34:28.151Z
+      updated_at: 2026-12-05T13:34:28.151Z
+      version: 1
+  timestamp: 2026-12-05T13:34:28.167Z
+  sequenceNumber: 0
+- type: add
+  elementId: application.applicationservice.export-model-as-context-studio-dataset
+  layerName: application
+  after:
+    id: 6d8044f9-87db-4695-ad47-bba5c7d32267
+    path: application.applicationservice.export-model-as-context-studio-dataset
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: export-model-as-context-studio-dataset
+    description: Exports a DR model as a dataset bundle against the spec taxonomy and posts it for review.
+    attributes:
+      serviceType: batch
+    source_reference:
+      provenance: manual
+      locations:
+        - file: spec/tools/src/model-to-dataset.ts
+    metadata:
+      created_at: 2026-12-05T13:34:28.152Z
+      updated_at: 2026-12-05T13:34:28.152Z
+      version: 1
+  timestamp: 2026-12-05T13:34:28.167Z
+  sequenceNumber: 1
+- type: relationship-add
+  elementId: application.applicationcomponent.spec-tools::realizes::application.applicationservice.send-claims-in-the-context-studio-claims-format
+  layerName: application
+  after:
+    source: application.applicationcomponent.spec-tools
+    target: application.applicationservice.send-claims-in-the-context-studio-claims-format
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:34:28.167Z
+  sequenceNumber: 2
+- type: relationship-add
+  elementId: application.applicationcomponent.spec-tools::realizes::application.applicationservice.export-model-as-context-studio-dataset
+  layerName: application
+  after:
+    source: application.applicationcomponent.spec-tools
+    target: application.applicationservice.export-model-as-context-studio-dataset
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-05T13:34:28.167Z
+  sequenceNumber: 3

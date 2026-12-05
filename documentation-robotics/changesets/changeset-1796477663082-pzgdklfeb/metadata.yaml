@@ -1,0 +1,20 @@
+id: changeset-1796477663082-pzgdklfeb
+name: spec-tools-claims-and-datasets
+description: |-
+  spec/tools hands DR's enrichment claims and a DR model to Context Studio in its standard formats (#1608, #1609).
+
+  **In scope:** services `send-claims-in-the-context-studio-claims-format` and `export-model-as-context-studio-dataset`, both realized by `application.applicationcomponent.spec-tools`.
+
+  **Done when:** the claims file and dataset bundle exports are in `spec/tools` with tests.
+created: 2026-12-05T13:34:23.162Z
+modified: 2026-12-05T13:34:44.608Z
+status: committed
+baseSnapshot: v2:sha256:1102da79773231bb80ffbae24a6c9ba425b837e57b8ae97a4ee64fcb82264da4
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 4
+  modifications: 0
+  deletions: 0
+lastSequence: 3

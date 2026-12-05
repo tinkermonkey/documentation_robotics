@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-05T13:12:17.119Z
+# Last updated: 2026-12-05T13:34:44.150Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -85075,6 +85075,16 @@
   category: structural
 - source: application.applicationcomponent.spec-tools
   target: application.applicationservice.exchange-reflection-plans-with-context-studio
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.spec-tools
+  target: application.applicationservice.send-claims-in-the-context-studio-claims-format
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.spec-tools
+  target: application.applicationservice.export-model-as-context-studio-dataset
   predicate: realizes
   layer: application
   category: structural
