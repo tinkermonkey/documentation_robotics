@@ -1,0 +1,14 @@
+{
+  "relationships": {
+    "technology.node.assigned-to.technology.technologyprocess": "node_assignedto_technologyprocess",
+    "testing.testcasesketch.tests.data-store.validationrule": "testcasesketch_tests_validationrule",
+    "testing.testcasesketch.tests.data-store.view": "testcasesketch_tests_data_store_view",
+    "testing.testcasesketch.tests.security.validationrule": "testcasesketch_tests_security_validationrule",
+    "testing.testcasesketch.tests.ux.view": "testcasesketch_tests_view",
+    "testing.testcoveragetarget.covers.data-store.view": "testcoveragetarget_covers_data_store_view",
+    "testing.testcoveragetarget.covers.ux.view": "testcoveragetarget_covers_view"
+  },
+  "attributes": {
+    "application.applicationinterface.interfaceType": "interfacetype"
+  }
+}
