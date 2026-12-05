@@ -6,16 +6,17 @@ Context Studio holds nothing specific to DR. This package does the translation, 
 
 ## What is here
 
-| File                            | What it does                                                                                                            |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `src/cs-decisions-to-spec.ts`   | Lands one or several decided proposals, in order, into `spec/schemas` and `spec/layers`.                                |
-| `src/cs-landed.ts`              | Tells Context Studio a proposal has landed, and lists the decided proposals not yet landed.                             |
-| `src/spec-to-bundle.ts`         | Exports the spec as a v3 bundle (`export`, `--post` to send it) and checks it against Context Studio's copy (`check`).  |
-| `src/mapping-context-studio.ts` | Exchanges each spec mapping with Context Studio: `list`, `to-bundle`, `from-bundle` and `check`, one mapping at a time. |
-| `src/lib/`                      | Reading and writing the spec's files, and building and comparing bundles, shared by the above.                          |
-| `data/cs-decisions/`            | One record per landed proposal, so a later landing can tell what an earlier one changed.                                |
-| `data/dr_spec.identifiers.json` | The identifiers Context Studio already holds where the computed ones differ, so a re-import recreates nothing.          |
-| `tests/`                        | Unit tests. Run `bun test tests` here, or `npm run test:spec-tools` at the repo root.                                   |
+| File                            | What it does                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/cs-decisions-to-spec.ts`   | Lands one or several decided proposals, in order, into `spec/schemas` and `spec/layers`.                                                                     |
+| `src/cs-landed.ts`              | Tells Context Studio a proposal has landed, and lists the decided proposals not yet landed.                                                                  |
+| `src/spec-to-bundle.ts`         | Exports the spec as a v3 bundle (`export`, `--post` to send it) and checks it against Context Studio's copy (`check`).                                       |
+| `src/reflection-plan.ts`        | Turns a reflection plan into a `context-studio-proposal` document (`to-document`, `--post`) and reads the reviewed document back as decisions (`decisions`). |
+| `src/mapping-context-studio.ts` | Exchanges each spec mapping with Context Studio: `list`, `to-bundle`, `from-bundle` and `check`, one mapping at a time.                                      |
+| `src/lib/`                      | Reading and writing the spec's files, and building and comparing bundles, shared by the above.                                                               |
+| `data/cs-decisions/`            | One record per landed proposal, so a later landing can tell what an earlier one changed.                                                                     |
+| `data/dr_spec.identifiers.json` | The identifiers Context Studio already holds where the computed ones differ, so a re-import recreates nothing.                                               |
+| `tests/`                        | Unit tests. Run `bun test tests` here, or `npm run test:spec-tools` at the repo root.                                                                        |
 
 The spec and each mapping have their own lifecycle: a proposal against one lands without touching the others.
 
@@ -45,6 +46,15 @@ The bundle format has no place for a node type's `x-dr-standard`, `x-dr-evidence
 
 Each mapping under `spec/mappings/` has its own lifecycle. `mapping-context-studio.ts list` says whether Context Studio holds each one and whether they agree, `check --mapping all` checks them one at a time (one that fails stops only itself), and `to-bundle --mapping ID --post` posts one mapping on top of the spec Context Studio holds, so it plans that mapping's rules and nothing else. A mapping can name only what Context Studio's spec already has, so a spec change lands there first (`spec-to-bundle.ts export --post`).
 
+## Reflection plans
+
+```bash
+bun spec/tools/src/reflection-plan.ts to-document --plan cli/scripts/spec-enrich/data/triage/reflect/clef/proposals/api.json --out api.document.json
+bun spec/tools/src/reflection-plan.ts decisions --plan <same plan> --document reviewed.json --out decisions.json
+```
+
+`proposal-export.ts` in `cli/scripts/spec-enrich` still writes the pipeline's own record of a plan (`dr-reflection-plan/1`); Context Studio no longer reads it. `to-document` names each relationship type by its bundle identifier and each end by its class, and stops, listing them, if an operation names something the spec no longer has (`--skip-missing` leaves those out, listed). `decisions` turns the reviewed document Context Studio exports (`GET /api/proposals/{id}/document`) into what `proposal-import.ts --decisions` takes, a reviewer's edits included.
+
 ## Where it stands
 
-Done: the move out of `cli/scripts`, reading the proposal document, landing several as one unit, attribute names from identifiers, exporting the spec as a bundle, the round trip check, and mappings checked and posted one at a time. Still to do in this package: write reflection plans and read decisions as proposal documents (#1606), send claims in the claims format (#1608), and export a model as a dataset (#1609).
+Done: the move out of `cli/scripts`, reading the proposal document, landing several as one unit, attribute names from identifiers, exporting the spec as a bundle, the round trip check, and mappings checked and posted one at a time. Reflection plans as proposal documents (#1606) are done. Still to do in this package: send claims in the claims format (#1608), and export a model as a dataset (#1609).

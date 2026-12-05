@@ -1,0 +1,15 @@
+id: changeset-1796476318058-mgz184qfg
+name: spec-tools-reflection-plans
+description: Reflection plans travel to and from Context Studio in its proposal document format, translated in spec/tools (#1606). **In scope:** the Exchange reflection plans service. **Done when:** the model names it and its source file.
+created: 2026-12-05T13:11:58.136Z
+modified: 2026-12-05T13:12:17.448Z
+status: committed
+baseSnapshot: v2:sha256:c01d87f2f46611bf76622da27ec9e1926c04b989784338bca0d2f6008e7654ab
+origin:
+  kind: plan
+purpose: plan
+stats:
+  additions: 2
+  modifications: 0
+  deletions: 0
+lastSequence: 1
