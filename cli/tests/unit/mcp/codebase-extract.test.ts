@@ -4118,6 +4118,26 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     expect(reconcile.changeset.purpose).toBe("reconcile");
   }, SLOW);
 
+  it("refuses a later purpose for an existing changeset and says what to do instead (#1685)", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, "4".repeat(40), { "release-base": "3".repeat(40) });
+    const verification = ok(await sinceRun(h, { changeset: "as-built-record" }));
+    expect(verification.changeset.purpose).toBe("verification");
+
+    const again = fail(await sinceRun(h, { purpose: "reconcile", changeset: "as-built-record" }));
+    expect(again.error).toContain("holds another run's extraction");
+    expect(again.error).toContain("purpose: reconcile (its run was a verification)");
+    expect(JSON.stringify(again)).toContain("A changeset's purpose is fixed when it is made");
+    expect(JSON.stringify(again)).toContain("another changeset name");
+    // The changeset is as it was.
+    expect(await changesetOf(verification.changeset.id)).toMatchObject({ purpose: "verification" });
+
+    // The way forward it names works.
+    const reconcile = ok(await sinceRun(h, { purpose: "reconcile", changeset: "as-reconcile" }));
+    expect(reconcile.changeset.purpose).toBe("reconcile");
+  }, SLOW);
+
   it("keeps the decision for a changeset the agent creates for waiting cards", async () => {
     await indexed();
     const h = harness();

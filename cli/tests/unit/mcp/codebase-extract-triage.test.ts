@@ -474,6 +474,33 @@ describe("codebase_extract since: the range's pile", () => {
     expect(ok(await handler({ view: {}, rootPath })).undecided.untouched.total).toBe(3);
   }, SLOW);
 
+  it("reject by files covers the cards the range changed, and the untouched symbols only with untouched: true (#1648)", async () => {
+    const h = harness();
+    changedPlanFile(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    const run = ok(await handler({ since: "main", rootPath }));
+    expect(run.undecided.untouched.total).toBe(3);
+
+    const first = ok(await handler({ reject: [{ files: "src/app/plan.ts", reason: "not elements" }], rootPath }));
+    const decisions = JSON.parse(await readFile(decisionsFile(), "utf-8"));
+    expect(Object.keys(decisions.notElements).sort()).toEqual(["src/app/plan.ts#PlanOptions", "src/app/plan.ts#applyPlan"]);
+    expect(first.reject.leftOut).toContain("untouched");
+    // The untouched symbols are still there to read, undecided.
+    const rest = ok(await handler({ view: { changed: false }, rootPath }));
+    expect(rest.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["buildPlan", "pluralize", "tally"]);
+
+    const second = ok(await handler({ reject: [{ files: "src/app/plan.ts", untouched: true, reason: "meant" }], rootPath }));
+    expect(second.reject.counts).toMatchObject({ recorded: 1 });
+    const after = JSON.parse(await readFile(decisionsFile(), "utf-8"));
+    expect(Object.keys(after.notElements).sort()).toEqual([
+      "src/app/plan.ts#PlanOptions",
+      "src/app/plan.ts#applyPlan",
+      "src/app/plan.ts#buildPlan",
+      "src/app/plan.ts#pluralize",
+      "src/app/plan.ts#tally",
+    ]);
+  }, SLOW);
+
   it("a typed rule stages only what the range changed; a none rule applies to all", async () => {
     const h = harness();
     changedPlanFile(h);
