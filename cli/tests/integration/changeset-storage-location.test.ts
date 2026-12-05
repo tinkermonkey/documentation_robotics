@@ -148,7 +148,8 @@ describe("Changeset Storage Location", () => {
       expect(metadata).toHaveProperty("modified");
       expect(metadata).toHaveProperty("status");
       expect(metadata).toHaveProperty("baseSnapshot");
-      expect(metadata).toHaveProperty("stats");
+      // Stats are computed on load, never stored (#1705)
+      expect(metadata).not.toHaveProperty("stats");
 
       // Verify field values
       expect(metadata.id).toBe(changesetId);
@@ -157,7 +158,7 @@ describe("Changeset Storage Location", () => {
       // Status is 'staged' at the StagedChangesetStorage level (low-level storage layer).
       expect(metadata.status).toBe("staged");
       expect(metadata.baseSnapshot).toBe(baseSnapshot);
-      expect(metadata.stats).toEqual({
+      expect((await storage.load(changesetId))!.stats).toEqual({
         additions: 0,
         modifications: 0,
         deletions: 0,
@@ -182,11 +183,9 @@ describe("Changeset Storage Location", () => {
 
       // Read and parse changes
       const changesContent = await readFile(changesPath, "utf-8");
-      const changes = yaml.parse(changesContent);
-
-      // Verify it's an empty array initially
-      expect(Array.isArray(changes)).toBe(true);
-      expect(changes).toHaveLength(0);
+      // An empty plan is an empty file, so entries two branches append join into one list (#1705)
+      expect(changesContent).toBe("");
+      expect((await storage.load(changesetId))!.changes).toHaveLength(0);
     });
 
     it("should have exactly two files in changeset directory", async () => {
@@ -487,7 +486,7 @@ describe("Changeset Storage Location", () => {
 
       // Verify structure
       const changesetsDir = join(tempDir, "documentation-robotics", "changesets");
-      const dirs = await readdir(changesetsDir);
+      const dirs = (await readdir(changesetsDir)).filter((name) => name !== ".gitattributes");
       expect(dirs.sort()).toEqual(ids.sort());
 
       // Load all and verify each has correct files

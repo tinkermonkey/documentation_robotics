@@ -16,6 +16,7 @@ import { getErrorMessage } from "../utils/errors.js";
 import { regenerateLayerReports } from "../commands/reports.js";
 import { ensureDotDrIgnored, type DotDrIgnoreResult } from "./dot-dr-ignore.js";
 import { ensurePrettierIgnoresDrFiles, type PrettierIgnoreResult } from "./prettier-ignore.js";
+import { ensureChangesetMergeRule } from "./git-attributes.js";
 
 export interface ProjectInitOptions {
   name: string;
@@ -116,6 +117,14 @@ export async function initProject(rootPath: string, options: ProjectInitOptions)
   } catch (error) {
     prettierignoreError = getErrorMessage(error);
     logDebug(`Updating .prettierignore failed (non-fatal): ${prettierignoreError}`);
+  }
+
+  // Two branches that stage into one changeset merge in git without a conflict (#1705).
+  try {
+    const rule = await ensureChangesetMergeRule(rootPath);
+    if (rule?.status === "added") logVerbose(`Wrote the changeset merge rule to ${rule.path}`);
+  } catch (error) {
+    logDebug(`Writing the changeset merge rule failed (non-fatal): ${getErrorMessage(error)}`);
   }
 
   let reportError: string | undefined;

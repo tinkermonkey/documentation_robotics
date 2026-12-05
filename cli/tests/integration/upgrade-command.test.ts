@@ -1507,7 +1507,10 @@ describe("upgrade command - unified flow", () => {
       assertOutputContains(dryRun, "required, value would be staged for review: operationId, summary");
       assertOutputContains(dryRun, "would be derived and staged in the changeset 'upgrade-fills-0.18.0'");
       assertOutputContains(dryRun, 'api.operation.create-order: operationId = "createOrder"');
-      expect(await fileExists(join(tempDir.path, "documentation-robotics/changesets"))).toBe(false);
+      // No changeset made (the folder holds only the merge rule `dr init` wrote, #1705)
+      expect(
+        (await readdir(join(tempDir.path, "documentation-robotics/changesets"))).filter((n) => n !== ".gitattributes")
+      ).toEqual([]);
 
       const result = await runDr(["upgrade", "--yes"], { cwd: tempDir.path });
       expect(result.exitCode).toBe(0);

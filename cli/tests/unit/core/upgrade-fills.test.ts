@@ -232,6 +232,7 @@ describe("upgrade fills (#1166)", () => {
       expect(rehearsal.result.fills).toMatchObject({ name: "upgrade-fills-0.14.0", count: 2 });
       // The new changeset's files are named by the changeset, not by the copy's throwaway id
       expect(rehearsal.otherFiles.added).toEqual([
+        "documentation-robotics/changesets/.gitattributes",
         "documentation-robotics/changesets/<new: upgrade-fills-0.14.0>/base-index.json",
         "documentation-robotics/changesets/<new: upgrade-fills-0.14.0>/changes.yaml",
         "documentation-robotics/changesets/<new: upgrade-fills-0.14.0>/metadata.yaml",

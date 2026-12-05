@@ -223,6 +223,43 @@ export function withSequenceNumbers(changes: Change[], floor = 0): StagedChange[
 }
 
 /**
+ * Gives a later change that repeats an earlier change's sequence number a new one, so every number
+ * names one change (#1705). Two branches that each stage into one changeset number their changes
+ * from the same point, and git's union merge of `changes.yaml` keeps both sides' entries: the
+ * duplicates are the second side's, which sit after the first side's in the file. Walking the file
+ * in order, the first change with a number keeps it and a later one takes the next number not used
+ * by any change (never below `floor`: pass `nextSequenceNumber(changeset)` so a number an unstaged
+ * change used is not reused). The result depends only on the file's order, so both checkouts of a
+ * merged changeset renumber it the same way. Changes with no number are left alone.
+ */
+export function renumberDuplicateSequences<T extends Change>(changes: T[], floor = 0): T[] {
+  const seen = new Set<number>();
+  let duplicates = false;
+  let max = floor - 1;
+  for (const change of changes) {
+    const sequence = (change as Partial<StagedChange>).sequenceNumber;
+    if (typeof sequence !== "number") continue;
+    max = Math.max(max, sequence);
+    if (seen.has(sequence)) duplicates = true;
+    seen.add(sequence);
+  }
+  if (!duplicates) return changes;
+  const taken = new Set<number>();
+  let next = max + 1;
+  return changes.map((change) => {
+    const sequence = (change as Partial<StagedChange>).sequenceNumber;
+    if (typeof sequence !== "number") return change;
+    if (!taken.has(sequence)) {
+      taken.add(sequence);
+      return change;
+    }
+    const assigned = next++;
+    taken.add(assigned);
+    return { ...change, sequenceNumber: assigned } as T;
+  });
+}
+
+/**
  * Status values for changesets in the staging workflow.
  *
  * - 'staged': Created and active for staging changes (can accept new changes)
