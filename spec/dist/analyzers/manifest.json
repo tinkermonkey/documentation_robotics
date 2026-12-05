@@ -1,9 +1,9 @@
 {
-  "specVersion": "0.18.0",
+  "specVersion": "0.19.0",
   "analyzers": [
     {
       "name": "cbm",
-      "version": "0.18.0"
+      "version": "0.19.0"
     }
   ]
 }

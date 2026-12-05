@@ -7,6 +7,10 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-05
+
+This release lets a technology node describe a deployment, for the C4 Deployment diagram, and names `nodeType` by role instead of product. One value is renamed: a model that uses `nodeType: kubernetes-cluster` must say `cluster`, and `dr upgrade` rewrites it.
+
 ### Added
 
 - **Accepted gaps can be flagged (Context Studio bbeb3639, #1713).** An `accepted_gaps` entry takes an optional
@@ -23,7 +27,7 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 - **`technology.node.nodeType` is named by role, not product (Context Studio 437c1939).** `kubernetes-cluster` becomes
   `cluster`, which also covers ECS, Nomad, Swarm and database clusters; `serverless-runtime` and
   `network-infrastructure` (a managed load balancer, DNS zone, CDN or firewall service) are new. A model that uses
-  `kubernetes-cluster` must change it to `cluster`.
+  `kubernetes-cluster` must change it to `cluster`; `dr upgrade` does it.
 
 ## [0.18.0] - 2026-12-04
 
