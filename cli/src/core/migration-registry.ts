@@ -10,6 +10,7 @@ import { getErrorMessage } from "../utils/errors.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
 import { applyCatalogMigrations } from "./catalog-migration.js";
 import { migrateInterface, type InterfaceMigration } from "./interface-protocol.js";
+import { migrateRenamedValues, summarizeRenamedValues } from "./attribute-value-migration.js";
 
 /**
  * Represents a single version migration
@@ -516,6 +517,31 @@ export class MigrationRegistry {
           filesModified: 0,
           description:
             "Spec version updated to 0.18.0 (api.asyncapidocument and api.channel, new relationship types, runnable-unit components, optional role and session values)",
+        };
+      },
+    });
+
+    // Migration from v0.18.0 to v0.19.0: the technology.node deployment attributes and nesting, and
+    // nodeType named by role (Context Studio c3a0378d, ee9f1502, b38e5e3c, 4e48e387, 437c1939, bbeb3639)
+    this.migrations.push({
+      fromVersion: "0.18.0",
+      toVersion: "0.19.0",
+      description:
+        "technology.node describes a deployment (environment, zone, instanceCount, nesting), nodeType kubernetes-cluster becomes cluster, and accepted gaps can be flagged (Spec v0.19.0)",
+      apply: async (model: Model) => {
+        // Everything is additive (composes between nodes, three optional attributes, the optional
+        // disposition on accepted gaps, two new nodeType values) except one value: nodeType
+        // `kubernetes-cluster` is now `cluster`, a one-to-one rename made on elements and staged
+        // changesets.
+        const renamed = await migrateRenamedValues(model);
+        return {
+          migrationsApplied: 1,
+          filesModified: renamed.layersModified + renamed.changesetsModified,
+          description: `Spec version updated to 0.19.0 (technology.node describes a deployment; ${
+            renamed.changes.length > 0 ? `values renamed: ${summarizeRenamedValues(renamed.changes)}` : "no renamed values to rewrite"
+          })`,
+          ...(renamed.errors.length > 0 && { error: renamed.errors.join("; ") }),
+          details: { renamedValues: renamed.changes },
         };
       },
     });
