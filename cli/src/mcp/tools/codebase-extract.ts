@@ -1832,6 +1832,7 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
       "Accept suggestions you agree with in bulk, as your decision: decide: [{where: {suggestedBy: \"<rule>\"} or {suggestedAs: \"<layer.type>\", confidence: \"high\"} or files, as: \"suggestion\", reason}] (preview: true first), or one card: {card, as: \"suggestion\", reason}.",
       "A suggestion from label-default:<Label> (source label-default, confidence low) is only the node mapping's default type for every symbol of that label. A sweep never takes it, not by files, not by suggestedBy \".\", not by a type: take it on a card (card, as: \"suggestion\") or by asking for it (suggestedBy naming label-default, or confidence: low), after reading the code.",
       "Decide the rest yourself: decide with as: <layer.type> or none for a stated rule, model_add for one element, reject for one that is not.",
+      "A navigation flow step is drawn in the c4-dynamic diagram only with its links: model the flow composes its step, the step navigates-to its route, and the step uses the application service it relies on or an api.operation serves the step. Not call chains behind it: runtime call chains belong to APM.",
       "What a tool cannot see or confirm is yours to check in the code; it is never counted as missing.",
     ],
   };

@@ -162,6 +162,8 @@ For each step, ordered by its `sequence`: the person opens the view the step `na
 
 What it cannot draw is listed, not guessed. A flow with no steps is a scenario with an issue. A step with no route link, or a service no container realizes, draws nothing for that interaction. Calls beyond the first container (the API writing to a database) are not read: the model has no ordered, step-scoped calls. Few models carry the links yet: of the models on the maintainer's machine, five have flows (eight steps in one, two in another, none in the rest) and none has a step that uses a service or is served by an operation, so today a scenario is mostly a person opening views.
 
+To give a scenario its calls, an agent models, for each step: the flow `composes` the step, the step `navigates-to` its route, and either the step `uses` the application service it relies on or an `api.operation` `serves` the step (and `references` its service). The `dr_11_navigation_layer` and `dr_07_api_layer` skills and the extraction `interpret` text say so. The diagram shows the one call a step makes; DR does not model call cascades or span-like call chains, and runtime call chains belong to APM (decided 2026-12-07).
+
 ## Adding a mapping
 
 Create `spec/mappings/{id}/{id}.mapping.json`, declare the target's kinds and relations, write the rules, and build. If the target has a taxonomy in Context Studio, put its bundle beside the mapping and name each kind's `class` and each relation's `property`.

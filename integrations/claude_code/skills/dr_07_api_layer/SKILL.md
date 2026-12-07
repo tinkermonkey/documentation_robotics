@@ -224,21 +224,22 @@ attributes (see [Custom Extension Reference](#custom-extension-reference)).
 
 ### Outgoing References (API → Other Layers)
 
-| Source Type     | Predicate  | Target Type                       | Example                                              |
-| --------------- | ---------- | --------------------------------- | ---------------------------------------------------- |
-| OpenAPIDocument | realizes   | `application.applicationservice`  | "Payment API" realizes "Payment Service"             |
-| Operation       | realizes   | `application.applicationfunction` | "processPayment" realizes "Authorize Payment"        |
-| Operation       | references | `application.applicationservice`  | "submitOrder" references "Order Service"             |
-| Operation       | exposes    | `product.feature`                 | "exportReport" exposes "CSV Export"                  |
-| Operation       | triggers   | `application.applicationevent`    | "createOrder" triggers "Order Created"               |
-| Server          | depends-on | `technology.node`                 | "Production Server" depends on "EKS Cluster"         |
-| Operation       | requires   | `security.permission`             | "refundPayment" requires "payments:refund"           |
-| Operation       | references | `security.secureresource`         | "getPayment" references "Payment Records"            |
-| SecurityScheme  | realizes   | `security.securitypolicy`         | "oauth2-auth" realizes "Authenticated Access Policy" |
-| RateLimit       | realizes   | `security.countermeasure`         | "Login Rate Limit" realizes "Brute-force Throttling" |
-| Operation       | supports   | `motivation.goal`                 | "processPayment" supports "Reduce Checkout Time"     |
-| Operation       | satisfies  | `motivation.requirement`          | "refundPayment" satisfies "Self-service Refunds"     |
-| Operation       | satisfies  | `motivation.constraint`           | "exportUserData" satisfies "GDPR Data Portability"   |
+| Source Type     | Predicate  | Target Type                       | Example                                                    |
+| --------------- | ---------- | --------------------------------- | ---------------------------------------------------------- |
+| OpenAPIDocument | realizes   | `application.applicationservice`  | "Payment API" realizes "Payment Service"                   |
+| Operation       | realizes   | `application.applicationfunction` | "processPayment" realizes "Authorize Payment"              |
+| Operation       | references | `application.applicationservice`  | "submitOrder" references "Order Service"                   |
+| Operation       | serves     | `navigation.flowstep`             | "POST /payments" serves "Payment Step" (the step calls it) |
+| Operation       | exposes    | `product.feature`                 | "exportReport" exposes "CSV Export"                        |
+| Operation       | triggers   | `application.applicationevent`    | "createOrder" triggers "Order Created"                     |
+| Server          | depends-on | `technology.node`                 | "Production Server" depends on "EKS Cluster"               |
+| Operation       | requires   | `security.permission`             | "refundPayment" requires "payments:refund"                 |
+| Operation       | references | `security.secureresource`         | "getPayment" references "Payment Records"                  |
+| SecurityScheme  | realizes   | `security.securitypolicy`         | "oauth2-auth" realizes "Authenticated Access Policy"       |
+| RateLimit       | realizes   | `security.countermeasure`         | "Login Rate Limit" realizes "Brute-force Throttling"       |
+| Operation       | supports   | `motivation.goal`                 | "processPayment" supports "Reduce Checkout Time"           |
+| Operation       | satisfies  | `motivation.requirement`          | "refundPayment" satisfies "Self-service Refunds"           |
+| Operation       | satisfies  | `motivation.constraint`           | "exportUserData" satisfies "GDPR Data Portability"         |
 
 ### Incoming References (Other Layers → API)
 
@@ -256,6 +257,8 @@ attributes (see [Custom Extension Reference](#custom-extension-reference)).
 | `apm.span`                    | monitors  | Operation      | "POST /payments span" monitors "processPayment"        |
 | `testing.testcasesketch`      | tests     | Operation      | "Declined Card Sketch" tests "processPayment"          |
 | `testing.testcasesketch`      | tests     | Response       | "Declined Card Sketch" tests "402 Payment Required"    |
+
+**Operations and navigation flow steps.** When a navigation flow step calls an operation (a form submit or a loader that fetches `POST /payments`), link them with `api.operation serves navigation.flowstep` and keep the operation's `references` link to the application service it fronts. The c4-dynamic mapping draws that call in the flow's Dynamic diagram. Record the one operation the step calls; DR does not model call cascades or span-like call chains, which belong to APM.
 
 ---
 
