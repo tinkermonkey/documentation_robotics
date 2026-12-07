@@ -7,6 +7,7 @@ import { loadOTLPConfig } from "../../../src/telemetry/config";
 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { writeFileSync, unlinkSync } from "node:fs";
 
 // Store original env variables
 const originalOTLPEndpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT;
@@ -54,7 +55,9 @@ afterEach(() => {
   delete process.env.DR_OTLP_SERVICE_NAME;
 });
 
-describe("loadOTLPConfig()", () => {
+// Serial: every test mutates process.env (OTEL_*/DR_OTLP_*/DR_CONFIG_PATH), which is shared by the
+// tests of a file under `bun test --concurrent`; concurrent runs reset each other's values mid-test.
+describe.serial("loadOTLPConfig()", () => {
   describe("Default Configuration", () => {
     it("should return defaults when no env vars or config file", async () => {
       const config = await loadOTLPConfig();
@@ -279,9 +282,6 @@ describe("loadOTLPConfig()", () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "invalid-url-string";
 
       // Create a temporary config file with valid URL
-      const { tmpdir } = await import("node:os");
-      const { writeFileSync, unlinkSync } = await import("node:fs");
-      const { join } = await import("node:path");
 
       const configPath = join(tmpdir(), `.dr-config-test-${Date.now()}.yaml`);
       process.env.DR_CONFIG_PATH = configPath;
@@ -311,9 +311,6 @@ describe("loadOTLPConfig()", () => {
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "not a url";
 
       // Create config file with valid logs endpoint
-      const { tmpdir } = await import("node:os");
-      const { writeFileSync, unlinkSync } = await import("node:fs");
-      const { join } = await import("node:path");
 
       const configPath = join(tmpdir(), `.dr-config-test-${Date.now()}.yaml`);
       process.env.DR_CONFIG_PATH = configPath;

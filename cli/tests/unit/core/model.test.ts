@@ -461,7 +461,8 @@ modified: ${now}
     });
   });
 
-  describe("DR_MODEL_PATH branch", () => {
+  // Serial: these tests set process.env.DR_MODEL_PATH, shared by concurrent tests in this file.
+  describe.serial("DR_MODEL_PATH branch", () => {
     it("should silently handle ENOENT errors with DR_MODEL_PATH env var", async () => {
       const { mkdir, writeFile } = await import("fs/promises");
       const path = await import("path");
@@ -493,7 +494,8 @@ modified: ${now}
         expect(model).toBeDefined();
         expect(model.manifest.name).toBe("Test Model");
       } finally {
-        process.env.DR_MODEL_PATH = oldEnv;
+        if (oldEnv === undefined) delete process.env.DR_MODEL_PATH;
+        else process.env.DR_MODEL_PATH = oldEnv;
       }
     });
 
@@ -507,7 +509,8 @@ modified: ${now}
         // Should get model not found error
         expect((err as Error).message).toContain("Model not found");
       } finally {
-        process.env.DR_MODEL_PATH = oldEnv;
+        if (oldEnv === undefined) delete process.env.DR_MODEL_PATH;
+        else process.env.DR_MODEL_PATH = oldEnv;
       }
     });
   });
