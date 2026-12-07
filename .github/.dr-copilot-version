@@ -1,19 +1,19 @@
-version: 0.9.0
-installed_at: 2026-11-26T14:26:41.668Z
+version: 0.13.0
+installed_at: 2026-12-07T20:16:33.117Z
 components:
   agents:
     dr-advisor.md:
-      hash: 8d32c44b
+      hash: da39e7c9
       modified: false
     dr-architect.md:
-      hash: 31f73198
+      hash: b559ff83
       modified: false
   skills:
     dr_01_motivation_layer/SKILL.md:
-      hash: ade9f349
+      hash: f47ee444
       modified: false
     dr_02_business_layer/SKILL.md:
-      hash: b9f8620f
+      hash: 5fc96b15
       modified: false
     dr_03_product_layer/SKILL.md:
       hash: f4cb826d
@@ -22,34 +22,34 @@ components:
       hash: 65f4b6d4
       modified: false
     dr_05_application_layer/SKILL.md:
-      hash: 93a3f167
+      hash: 271efd3d
       modified: false
     dr_06_technology_layer/SKILL.md:
-      hash: 671e7f75
+      hash: 8e1dc348
       modified: false
     dr_07_api_layer/SKILL.md:
-      hash: 12ca7bc2
+      hash: 9d5e4482
       modified: false
     dr_08_data_model_layer/SKILL.md:
-      hash: 87cb44ca
+      hash: 560396df
       modified: false
     dr_09_dataset_layer/SKILL.md:
-      hash: 1f25ccd6
+      hash: 4bfd2a16
       modified: false
     dr_10_ux_layer/SKILL.md:
-      hash: 0aa60452
+      hash: eeaee4b7
       modified: false
     dr_11_navigation_layer/SKILL.md:
-      hash: aeaa9f36
+      hash: e34f247e
       modified: false
     dr_12_apm_layer/SKILL.md:
-      hash: 7870c2a6
+      hash: 1275677e
       modified: false
     dr_13_testing_layer/SKILL.md:
-      hash: 04f573af
+      hash: 2712c908
       modified: false
     dr_change_planning/SKILL.md:
-      hash: 6b6ecd14
+      hash: 6d71a223
       modified: false
     dr_changeset_reviewer/SKILL.md:
       hash: "78519395"

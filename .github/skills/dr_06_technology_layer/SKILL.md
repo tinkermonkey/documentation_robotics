@@ -241,7 +241,7 @@ The browser that runs a React SPA is the primary Node (host):
 
 ## Coverage Completeness Checklist
 
-Before declaring technology layer extraction complete, verify each type was considered:
+Before you report the technology layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 ```
 □ systemsoftware — runtimes (Node.js), frameworks (React), compilers (TypeScript), Docker
