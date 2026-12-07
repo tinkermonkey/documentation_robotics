@@ -189,7 +189,10 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
   };
 
   const seen = new Set<string>();
-  const all = Object.values(mapping.rules).flat() as { id: string }[];
+  const all = [
+    ...(Object.values(mapping.rules).flat() as { id: string }[]),
+    ...(mapping.rules.sequences ?? []).flatMap((rule) => rule.interactions),
+  ];
   for (const rule of all) {
     if (seen.has(rule.id)) at(rule.id, 'the id is used by more than one rule');
     seen.add(rule.id);
