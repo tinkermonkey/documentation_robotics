@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`dr claude install` installs the Claude Code plugin itself:** it adds the marketplace bundled with the CLI and installs `dr` from it, so the GitHub marketplace need not be added first. `--plugin-only` does just that, from any folder; `--no-plugin` skips it; `dr claude upgrade` refreshes it and `dr claude remove --plugin` removes it. A `dr` plugin already installed from the GitHub marketplace is left alone, and installing from the GitHub marketplace still works on its own.
+
 ## [0.13.0] - 2026-12-05
 
 This release draws the C4 Deployment diagram: a `c4-deployment` spec mapping and the viewer that reads it. It makes the agent calls that read or change a model answer smaller and more exactly (`codebase_extract`, `changeset_brief`, `changeset_verify`, `changeset_commit`), lets two branches stage into one changeset without a git conflict, and adds flagged accepted gaps.
