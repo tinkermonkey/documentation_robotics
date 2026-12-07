@@ -274,7 +274,7 @@ dr relationship add data-model.schemaproperty.user-email security.dataclassifica
 
 ## Coverage Completeness Checklist
 
-Before declaring data-model layer extraction complete, verify each type was considered:
+Before you report the data-model layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 - [ ] **arrayschema** — Array definitions with item constraints (e.g., list of strings, paginated results)
 - [ ] **jsonschema** — Root schema documents (top-level `$schema` + `$id` declarations)

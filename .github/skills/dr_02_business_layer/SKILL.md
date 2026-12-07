@@ -354,7 +354,7 @@ services:
 
 ## Coverage Completeness Checklist
 
-Before declaring business layer extraction complete, verify ALL 13 entity types have been considered:
+Before you report the business layer as read from the code, check ALL 13 entity types have been considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 ```
 □ BusinessActor      — people, orgs, or systems that act (Customer, Supplier, Partner)
