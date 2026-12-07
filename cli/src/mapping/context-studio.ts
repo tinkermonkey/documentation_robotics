@@ -17,6 +17,9 @@
  *    has them (`toBundleMapping` lists each as not carried) and `fromBundleMapping` keeps them.
  *  - `instance_relationships` rules (a relationship drawn between the instances of its two ends) have
  *    no kind in Context Studio's bundle either (context-studio#2018): they stay in the file the same way.
+ *  - `sequences` rules (an ordered scenario of interactions between elements) have no kind in Context
+ *    Studio's bundle either: they stay in the file the same way. A containment rule's `through` hop is
+ *    not carried either (`toBundleMapping` lists it).
  *  - `structure` (the root or the environments, what sits under it, where orphans go), the target's `shapes` and the
  *    mapping-level curation are DR's reading of how to build a diagram. Context Studio has no place
  *    for them, so they stay as the file has them: `fromBundleMapping` applies a bundle's rules onto
@@ -235,6 +238,10 @@ export function toBundleMapping(mapping: SpecMapping, dr: DrNames): Translated<B
     push({ kind: 'identity', params: { predicate: rule.predicate, target_class: kind(rule.kind) } }, rule.curation, rule.id);
   }
   for (const rule of mapping.rules.containment ?? []) {
+    if (rule.through) {
+      issues.push(`rule ${rule.id} reads a containment through a second link, which Context Studio has no rule kind for, so it stays in the file`);
+      continue;
+    }
     push(
       {
         kind: 'containment',
@@ -249,6 +256,9 @@ export function toBundleMapping(mapping: SpecMapping, dr: DrNames): Translated<B
   }
   for (const rule of mapping.rules.instance_relationships ?? []) {
     issues.push(`rule ${rule.id} is an instance relationship, which Context Studio has no rule kind for, so it stays in the file`);
+  }
+  for (const rule of mapping.rules.sequences ?? []) {
+    issues.push(`rule ${rule.id} is a sequence, which Context Studio has no rule kind for, so it stays in the file`);
   }
   for (const rule of mapping.rules.folds ?? []) {
     const params: Record<string, any> = { predicate: rule.predicate, folded: rule.folded };
@@ -341,8 +351,9 @@ export function fromBundleMapping(entry: BundleMapping, dr: DrNames, existing: S
     relationships: [],
     derived: [],
     instance_relationships: [...(existing.rules.instance_relationships ?? [])],
+    sequences: [...(existing.rules.sequences ?? [])],
   };
-  const used = new Set<string>([...out.placements, ...out.instance_relationships].map((r) => r.id));
+  const used = new Set<string>([...out.placements, ...out.instance_relationships, ...out.sequences].map((r) => r.id));
   let counter = 0;
   const idOf = (rule: BundleRule): string => {
     let id = rule.identifier ?? `${rule.kind}.${++counter}`;

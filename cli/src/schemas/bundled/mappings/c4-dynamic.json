@@ -1,0 +1,499 @@
+{
+  "specVersion": "0.19.0",
+  "format": "dr-spec-mapping",
+  "version": 1,
+  "id": "c4-dynamic",
+  "title": "C4 Dynamic",
+  "description": "How a DR model reads as a C4 Dynamic diagram (Simon Brown, https://c4model.com/diagrams/dynamic): one scenario for each navigation flow, as numbered interactions between a person and containers. A flow's steps are ordered by their `sequence`; each step is the person opening the view its route maps to (an arrow to the container that holds the view), then that container calling the application service the step or its route uses, or the service of an operation that serves the step (an arrow to the container that realizes the service). It is a third reading beside c4 and c4-deployment: it keeps c4's element, identity and containment rules, so an element has the id c4 gives it and a viewer joins the two by id, adds the containment c4 lacks for views, UX applications and containers, and has no folds, relationships or derived arrows, because a Dynamic diagram's arrows are the scenario's steps. A model with no flow has no scenario. Calls beyond the first container are not read: the model has no ordered, step-scoped calls.",
+  "source": {
+    "vocabulary": "dr-spec"
+  },
+  "target": {
+    "vocabulary": "c4",
+    "kinds": [
+      {
+        "id": "person",
+        "title": "Person",
+        "class": "c4_person"
+      },
+      {
+        "id": "system",
+        "title": "Software system",
+        "class": "c4_software_system"
+      },
+      {
+        "id": "external-system",
+        "title": "External system",
+        "class": "c4_external_system"
+      },
+      {
+        "id": "container",
+        "title": "Container",
+        "class": "c4_container"
+      },
+      {
+        "id": "component",
+        "title": "Component",
+        "class": "c4_component"
+      }
+    ],
+    "relations": [
+      {
+        "id": "uses",
+        "title": "uses",
+        "property": "c4_uses"
+      }
+    ],
+    "shapes": ["datastore"]
+  },
+  "curation": {
+    "justification": "semapv:ManualMappingCuration",
+    "author": "tinkermonkey",
+    "comment": "Written for the C4 Dynamic diagram (viewer #659) on the engine's sequences rule kind and containment through a second link."
+  },
+  "options": {
+    "fold_depth": 2,
+    "merge_by_name": ["person", "external-system"]
+  },
+  "structure": {
+    "root": {
+      "kind": "system",
+      "id": "system",
+      "name": "Software system"
+    },
+    "under_root": ["container"],
+    "orphans": {
+      "kind": "component",
+      "home_kind": "container",
+      "home_excludes_shape": "datastore",
+      "stand_in": {
+        "id": "container:app"
+      },
+      "unassigned": {
+        "id": "container:unassigned",
+        "name": "Unassigned"
+      }
+    }
+  },
+  "rules": {
+    "elements": [
+      {
+        "id": "element.product-persona",
+        "type": "product.persona",
+        "kind": "person"
+      },
+      {
+        "id": "element.business-businessrole",
+        "type": "business.businessrole",
+        "kind": "person"
+      },
+      {
+        "id": "element.business-businessactor",
+        "type": "business.businessactor",
+        "kind": "person"
+      },
+      {
+        "id": "element.security-actor-human",
+        "type": "security.actor",
+        "kind": "person",
+        "when": {
+          "attribute": "type",
+          "in": ["human"]
+        }
+      },
+      {
+        "id": "element.security-actor-not-human",
+        "type": "security.actor",
+        "kind": "external-system",
+        "when": {
+          "attribute": "type",
+          "not_in": ["human"]
+        }
+      },
+      {
+        "id": "element.motivation-stakeholder-system-external",
+        "type": "motivation.stakeholder",
+        "kind": "external-system",
+        "when": {
+          "attribute": "type",
+          "in": ["system", "external"]
+        }
+      },
+      {
+        "id": "element.application-applicationcomponent-external",
+        "type": "application.applicationcomponent",
+        "kind": "external-system",
+        "when": {
+          "attribute": "type",
+          "in": ["external"]
+        }
+      },
+      {
+        "id": "element.application-applicationcomponent-runnable-unit",
+        "curation": {
+          "comment": "A CLI, batch job or worker is started and run as a unit of its own, so it is a container; its module components sit inside it."
+        },
+        "type": "application.applicationcomponent",
+        "kind": "container",
+        "when": {
+          "attribute": "type",
+          "in": ["runnable-unit"]
+        }
+      },
+      {
+        "id": "element.ux-uxapplication",
+        "type": "ux.uxapplication",
+        "kind": "container",
+        "technology_from": "channel",
+        "technology_suffix": " app"
+      },
+      {
+        "id": "element.data-store-database",
+        "type": "data-store.database",
+        "kind": "container",
+        "shape": "datastore",
+        "technology_from": "engine"
+      },
+      {
+        "id": "element.application-applicationcomponent",
+        "type": "application.applicationcomponent",
+        "kind": "component"
+      },
+      {
+        "id": "element.application-applicationservice",
+        "type": "application.applicationservice",
+        "kind": "component"
+      },
+      {
+        "id": "element.application-applicationfunction",
+        "type": "application.applicationfunction",
+        "kind": "component"
+      },
+      {
+        "id": "element.application-applicationprocess",
+        "type": "application.applicationprocess",
+        "kind": "component"
+      },
+      {
+        "id": "element.ux-view",
+        "type": "ux.view",
+        "kind": "component",
+        "curation": {
+          "comment": "Front-end components live in the ux layer (spec 0.16: a UI component is a library component, not also an application component), so they are components too."
+        }
+      },
+      {
+        "id": "element.ux-subview",
+        "type": "ux.subview",
+        "kind": "component",
+        "curation": {
+          "comment": "Front-end components live in the ux layer (spec 0.16: a UI component is a library component, not also an application component), so they are components too."
+        }
+      },
+      {
+        "id": "element.ux-librarycomponent",
+        "type": "ux.librarycomponent",
+        "kind": "component",
+        "curation": {
+          "comment": "Front-end components live in the ux layer (spec 0.16: a UI component is a library component, not also an application component), so they are components too."
+        }
+      },
+      {
+        "id": "element.technology-systemsoftware-product",
+        "curation": {
+          "comment": "A third-party product the code calls or runs inside (Autodesk Fusion, git) is outside the system's own scope, so it is an external system; a runtime, database, broker, cache or operating system stays a technology line on what it serves."
+        },
+        "type": "technology.systemsoftware",
+        "kind": "external-system",
+        "when": {
+          "attribute": "softwareType",
+          "in": ["middleware", "developer-tool"]
+        }
+      }
+    ],
+    "identities": [
+      {
+        "id": "identity.references-person",
+        "predicate": "references",
+        "kind": "person"
+      },
+      {
+        "id": "identity.assigned-to-person",
+        "curation": {
+          "comment": "A business actor assigned to a business role is the person behind it: one Person, with the roles it fills listed among its sources."
+        },
+        "predicate": "assigned-to",
+        "kind": "person"
+      }
+    ],
+    "containment": [
+      {
+        "id": "containment.application-applicationcomponent-composes-application-applicationcomponent",
+        "predicate": "composes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationcomponent",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.ux-librarycomponent-composes-ux-librarycomponent",
+        "predicate": "composes",
+        "source_type": "ux.librarycomponent",
+        "target_type": "ux.librarycomponent",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationcomponent-assigned-to-application-applicationfunction",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationfunction",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationcomponent-assigned-to-application-applicationprocess",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationprocess",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationcomponent-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.ux-view-composes-ux-subview",
+        "predicate": "composes",
+        "source_type": "ux.view",
+        "target_type": "ux.subview",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component",
+        "curation": {
+          "comment": "A sub-view several views compose (a page shared by two views) goes to what holds them all."
+        }
+      },
+      {
+        "id": "containment.application-applicationfunction-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationfunction",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.application-applicationprocess-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationprocess",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "component",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.ux-uxapplication-aggregates-ux-uxspec-aggregates-ux-view",
+        "predicate": "aggregates",
+        "source_type": "ux.uxapplication",
+        "target_type": "ux.view",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component",
+        "through": {
+          "predicate": "aggregates",
+          "type": "ux.uxspec"
+        },
+        "curation": {
+          "comment": "A view is in the UX application whose spec includes it: the container a person opens it in. c4 leaves it unowned."
+        }
+      },
+      {
+        "id": "containment.ux-uxapplication-aggregates-application-applicationcomponent",
+        "predicate": "aggregates",
+        "source_type": "ux.uxapplication",
+        "target_type": "application.applicationcomponent",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component",
+        "curation": {
+          "comment": "The spec says this link places a component inside a UX application, which is a container."
+        }
+      },
+      {
+        "id": "containment.runnable-unit-composes-application-applicationcomponent",
+        "predicate": "composes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationcomponent",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "container",
+        "child_kind": "component",
+        "curation": {
+          "comment": "The spec says to nest a component under a runnable-unit component with composes; c4 reads it only between components."
+        }
+      },
+      {
+        "id": "containment.runnable-unit-assigned-to-application-applicationfunction",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationfunction",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.runnable-unit-assigned-to-application-applicationprocess",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationprocess",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.runnable-unit-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component"
+      }
+    ],
+    "sequences": [
+      {
+        "id": "sequence.navigation-flow",
+        "scenario": {
+          "type": "navigation.navigationflow"
+        },
+        "steps": {
+          "predicate": "composes",
+          "type": "navigation.flowstep",
+          "order_by": "sequence"
+        },
+        "participants": "container",
+        "actor": {
+          "kind": "person",
+          "paths": [
+            [
+              {
+                "predicate": "navigates-to",
+                "direction": "out",
+                "type": "navigation.route"
+              },
+              {
+                "predicate": "maps-to",
+                "direction": "out",
+                "type": "ux.view"
+              },
+              {
+                "predicate": "serves",
+                "direction": "out",
+                "type": "business.businessrole"
+              }
+            ]
+          ],
+          "stand_in": {
+            "id": "person:user",
+            "name": "User"
+          }
+        },
+        "interactions": [
+          {
+            "id": "interaction.opens-view",
+            "from": "actor",
+            "to": [
+              [
+                {
+                  "predicate": "navigates-to",
+                  "direction": "out",
+                  "type": "navigation.route"
+                },
+                {
+                  "predicate": "maps-to",
+                  "direction": "out",
+                  "type": "ux.view"
+                }
+              ]
+            ],
+            "label": {
+              "from": "step",
+              "attributes": ["description", "name"]
+            },
+            "curation": {
+              "comment": "The person opens the view the step's route renders: an arrow to the container that holds the view."
+            }
+          },
+          {
+            "id": "interaction.calls-service",
+            "from": "interaction.opens-view",
+            "to": [
+              [
+                {
+                  "predicate": "uses",
+                  "direction": "out",
+                  "type": "application.applicationservice"
+                }
+              ],
+              [
+                {
+                  "predicate": "navigates-to",
+                  "direction": "out",
+                  "type": "navigation.route"
+                },
+                {
+                  "predicate": "uses",
+                  "direction": "out",
+                  "type": "application.applicationservice"
+                }
+              ],
+              [
+                {
+                  "predicate": "serves",
+                  "direction": "in",
+                  "type": "api.operation"
+                },
+                {
+                  "predicate": "references",
+                  "direction": "out",
+                  "type": "application.applicationservice"
+                }
+              ]
+            ],
+            "label": {
+              "from": "end",
+              "attributes": ["name"]
+            },
+            "curation": {
+              "comment": "The container that holds the view calls the service the step uses, its route uses, or the service of an operation that serves the step: an arrow to the container that realizes the service."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

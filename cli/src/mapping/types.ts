@@ -88,6 +88,12 @@ export interface ContainmentRule {
   mode: 'strict' | 'shared';
   parent_kind: string;
   child_kind: string;
+  /**
+   * A second link: the rule's link joins the parent to a node of `type`, and `predicate` joins that
+   * node to the child (a UX application aggregates a UX spec that aggregates a view, so the view is
+   * inside the application). The middle node need not be a target element.
+   */
+  through?: { predicate: string; type: string };
   curation?: Curation;
 }
 
@@ -177,6 +183,52 @@ export interface InstanceRelationshipRule {
   curation?: Curation;
 }
 
+/** One step of a path through the input graph, from the node reached so far. */
+export interface Hop {
+  predicate: string;
+  /** `out`: the node is the link's source; `in`: it is the target. */
+  direction: 'out' | 'in';
+  /** The type the node reached must have. */
+  type?: string;
+}
+
+/** A path is a list of hops; the nodes it ends on are what the rule reads. */
+export type HopPath = Hop[];
+
+/** Which attribute of a node a label reads: the first of `attributes` it has (`name` is its name). */
+export interface LabelSource {
+  from: 'step' | 'end';
+  attributes: string[];
+}
+
+export interface SequenceInteraction {
+  id: string;
+  /** `actor`, or the id of an earlier interaction: its target is where this one starts. */
+  from: string;
+  /** Every path is walked; each end node gives one interaction. */
+  to: HopPath[];
+  label: LabelSource;
+  curation?: Curation;
+}
+
+/**
+ * An ordered scenario for each node of `scenario.type` (a C4 Dynamic diagram). Its steps are the
+ * nodes `steps.type` its `steps.predicate` links reach, ordered by `steps.order_by`. For each step
+ * every interaction's hops are walked from the step node, and each end (and the start) lifts to the
+ * nearest element of kind `participants` at or above the element it reached. Applied after
+ * containment and placements, so the tree it lifts through is settled.
+ */
+export interface SequenceRule {
+  id: string;
+  scenario: { type: string };
+  steps: { predicate: string; type: string; order_by: string };
+  /** The kind interactions run between (`container`). */
+  participants: string;
+  actor: { kind: string; paths: HopPath[]; stand_in: { id: string; name: string } };
+  interactions: SequenceInteraction[];
+  curation?: Curation;
+}
+
 export interface MappingRules {
   elements?: ElementRule[];
   identities?: IdentityRule[];
@@ -186,6 +238,7 @@ export interface MappingRules {
   relationships?: RelationshipRule[];
   derived?: DerivedRule[];
   instance_relationships?: InstanceRelationshipRule[];
+  sequences?: SequenceRule[];
 }
 
 /**
@@ -284,6 +337,39 @@ export interface MappedRelationship {
   rules: string[];
 }
 
+/** One numbered interaction of a scenario. */
+export interface MappedInteraction {
+  /** The diagram number: 1..n over the scenario, with no gaps. */
+  sequence: number;
+  /** An element id of the mapped graph (a participant, or the actor). */
+  sourceId: string;
+  targetId: string;
+  label: string;
+  /** The input step it comes from: its `key` (else id), and its own `sequence` attribute. */
+  stepId: string;
+  stepSequence: number | null;
+  /** The interaction rule that made it. */
+  rule: string;
+  /** The input links walked to find its ends. */
+  linkIds: string[];
+}
+
+/** One scenario: a navigation flow read as ordered interactions between elements. */
+export interface MappedSequence {
+  /** The `key` (else the id) of the scenario node. */
+  id: string;
+  name: string;
+  description?: string;
+  rule: string;
+  /** Ids of the input nodes behind it. */
+  sources: string[];
+  /** Element ids in order of first appearance. */
+  participants: string[];
+  steps: MappedInteraction[];
+  /** What the rule could not place for this scenario. */
+  issues: string[];
+}
+
 export interface MappedGraph {
   /** The mapping's id. */
   mapping: string;
@@ -306,4 +392,6 @@ export interface MappedGraph {
   fired: Record<string, number>;
   /** Placements the input left open, and what the engine added to stand in. */
   issues: string[];
+  /** One scenario per node a `sequences` rule reads; empty when the mapping has none. */
+  sequences: MappedSequence[];
 }

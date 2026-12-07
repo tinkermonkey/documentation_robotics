@@ -110,6 +110,7 @@ export interface MappingLike {
       target_type: string;
       parent_kind: string;
       child_kind: string;
+      through?: { predicate: string; type: string };
     }[];
     placements?: {
       id: string;
@@ -124,6 +125,14 @@ export interface MappingLike {
     folds?: { id: string; predicate: string; types?: string[] }[];
     relationships?: { id: string; predicate: string; relation?: string }[];
     derived?: { id: string; via: string[]; from: Leg; to: Leg; relation?: string }[];
+    sequences?: {
+      id: string;
+      scenario: { type: string };
+      steps: { predicate: string; type: string; order_by: string };
+      participants: string;
+      actor: { kind: string; paths: Hop[][] };
+      interactions: { id: string; from: string; to: Hop[][] }[];
+    }[];
     instance_relationships?: {
       id: string;
       predicates: string[];
@@ -136,6 +145,13 @@ export interface MappingLike {
 }
 
 /** One line per rule the spec or the mapping itself doesn't support. Empty when it conforms. */
+/** A hop of a sequence path: the link's predicate, the direction the walk takes it, the type reached. */
+interface Hop {
+  predicate: string;
+  direction: 'out' | 'in';
+  type?: string;
+}
+
 export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatalog): string[] {
   const problems: string[] = [];
   const at = (rule: string, what: string) => problems.push(`${mapping.id}: rule ${rule}: ${what}`);
@@ -211,9 +227,17 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
   }
 
   for (const rule of mapping.rules.containment ?? []) {
-    const triple = `${rule.source_type}|${rule.predicate}|${rule.target_type}`;
-    if (readsSpec && !catalog.relationships.has(triple)) {
-      at(rule.id, `the spec has no relationship ${rule.source_type} ${rule.predicate} ${rule.target_type}`);
+    // With `through`, two links: source_type predicate through.type, then through.type through.predicate target_type.
+    const links = rule.through
+      ? [
+          [rule.source_type, rule.predicate, rule.through.type],
+          [rule.through.type, rule.through.predicate, rule.target_type],
+        ]
+      : [[rule.source_type, rule.predicate, rule.target_type]];
+    for (const [from, predicate, to] of links) {
+      if (readsSpec && !catalog.relationships.has(`${from}|${predicate}|${to}`)) {
+        at(rule.id, `the spec has no relationship ${from} ${predicate} ${to}`);
+      }
     }
     checkKind(rule.id, rule.parent_kind);
     checkKind(rule.id, rule.child_kind);
@@ -257,6 +281,43 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
     // An instance exists only if a placement rule makes instances of this kind.
     if (!(mapping.rules.placements ?? []).some((p) => p.of_kind === rule.of_kind)) {
       at(rule.id, `no placement rule makes instances of ${rule.of_kind}, so there is nothing to draw between`);
+    }
+  }
+
+  for (const rule of mapping.rules.sequences ?? []) {
+    checkType(rule.id, rule.scenario.type);
+    checkType(rule.id, rule.steps.type);
+    checkPredicate(rule.id, rule.steps.predicate);
+    if (readsSpec && !catalog.relationships.has(`${rule.scenario.type}|${rule.steps.predicate}|${rule.steps.type}`)) {
+      at(rule.id, `the spec has no relationship ${rule.scenario.type} ${rule.steps.predicate} ${rule.steps.type}`);
+    }
+    const order = readsSpec ? catalog.types.get(rule.steps.type) : undefined;
+    if (order && !order.has(rule.steps.order_by)) at(rule.id, `${rule.steps.type} has no attribute ${rule.steps.order_by} to order by`);
+    checkKind(rule.id, rule.participants);
+    checkKind(rule.id, rule.actor.kind);
+    // A path's hops must be links the spec has, in the direction the hop names, from the type reached so far.
+    const checkPaths = (start: string, paths: Hop[][]) => {
+      for (const path of paths) {
+        let at_: string | undefined = start;
+        for (const hop of path) {
+          checkPredicate(rule.id, hop.predicate);
+          if (hop.type) checkType(rule.id, hop.type);
+          if (readsSpec && at_ && hop.type) {
+            const triple = hop.direction === 'out' ? `${at_}|${hop.predicate}|${hop.type}` : `${hop.type}|${hop.predicate}|${at_}`;
+            if (!catalog.relationships.has(triple)) {
+              at(rule.id, `the spec has no relationship ${triple.split('|').join(' ')} (a ${hop.direction} hop from ${at_})`);
+            }
+          }
+          at_ = hop.type;
+        }
+      }
+    };
+    checkPaths(rule.steps.type, rule.actor.paths);
+    const known = new Set(['actor']);
+    for (const interaction of rule.interactions) {
+      if (!known.has(interaction.from)) at(rule.id, `interaction ${interaction.id} starts from ${interaction.from}, which is not the actor or an earlier interaction`);
+      known.add(interaction.id);
+      checkPaths(rule.steps.type, interaction.to);
     }
   }
 

@@ -1012,7 +1012,7 @@ export class VisualizationServer {
       tags: ['Model'],
       summary: 'Get the model read through a spec mapping',
       description:
-        'Apply a spec mapping (for example c4) to the model, with the active changeset projected, and return the mapped graph: elements, relationships, what each was made from, and what no rule placed. The mapping is a suggestion about how the model usually reads in the target; read unplaced and issues.',
+        'Apply a spec mapping (for example c4) to the model, with the active changeset projected, and return the mapped graph: elements, relationships, what each was made from, and what no rule placed; for a mapping with `sequences` rules (c4-dynamic), one scenario per navigation flow with its numbered interactions between elements of the graph. The mapping is a suggestion about how the model usually reads in the target; read unplaced and issues.',
       security: [{ bearerAuth: [] }],
       request: { params: z.object({ id: z.string() }) },
       responses: mappedGraphResponses,
