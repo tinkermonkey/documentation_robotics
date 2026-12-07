@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The `c4-dynamic` spec mapping (#1798, #1799):** each navigation flow read as a C4 Dynamic scenario, beside `c4` and `c4-deployment` (unchanged). The mapped graph gains `sequences`: for each flow, numbered interactions (`sequence`, `sourceId`, `targetId`, `label`, `stepId`, `linkIds`) between a person and containers, ordered by the steps' `sequence`; a person opens the view a step's route renders, then that container calls the service the step, its route or an operation that serves it uses. Element ids are `c4`'s, so a viewer joins them by id. The engine gains the `sequences` rule kind and a `through` second link on `containment` rules (a view inside the UX application whose spec aggregates it).
+
 ## [0.13.0] - 2026-12-05
 
 This release draws the C4 Deployment diagram: a `c4-deployment` spec mapping and the viewer that reads it. It makes the agent calls that read or change a model answer smaller and more exactly (`codebase_extract`, `changeset_brief`, `changeset_verify`, `changeset_commit`), lets two branches stage into one changeset without a git conflict, and adds flagged accepted gaps.

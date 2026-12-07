@@ -31412,3 +31412,20 @@ application.applicationfunction.stringify-entries:
     created_at: 2026-12-05T10:32:49.094Z
     updated_at: 2026-12-05T10:32:49.094Z
     version: 1
+application.applicationfunction.read-scenarios-through-sequence-rules:
+  id: 85f6b407-67a3-4608-9c76-f8faed322333
+  path: application.applicationfunction.read-scenarios-through-sequence-rules
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Read scenarios through sequence rules
+  description: "Applies a mapping's sequences rules after its elements and containment: one scenario per scenario node, steps ordered by an attribute, each step's interactions found by walking the rule's hops and lifting both ends to the participant kind. Interactions inside one container are counted, not drawn."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mapping/engine.ts
+        symbol: applyMapping
+  metadata:
+    created_at: 2026-12-07T19:59:06.891Z
+    updated_at: 2026-12-07T19:59:06.891Z
+    version: 1

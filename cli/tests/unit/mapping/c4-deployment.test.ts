@@ -122,7 +122,7 @@ describe("the c4-deployment mapping", () => {
     mapped.elements.filter((e) => e.instanceOf === id);
 
   test("is carried beside c4", async () => {
-    expect(await listMappingIds()).toEqual(["c4", "c4-deployment"]);
+    expect(await listMappingIds()).toEqual(["c4", "c4-deployment", "c4-dynamic"]);
     mapping = await loadMapping("c4-deployment");
     mapped = applyMapping(mapping, graph());
     expect(mapping.id).toBe("c4-deployment");

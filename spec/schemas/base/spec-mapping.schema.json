@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "spec-mapping.schema.json",
   "title": "SpecMapping",
-  "description": "A mapping from the DR spec to another spec or ontology: one JSON file of rules, in seven kinds, that a deterministic engine reads to turn a model into the target's elements and relationships. The rules name DR spec ids (node types as 'layer.type', predicates) and the target's own kinds, which the file declares. A rule is a suggestion about how one thing reads in the target; the mapping is the common case, never the last word. Every rule can carry the curation fields of SSSOM (the Simple Standard for Sharing Ontological Mappings) so a person's review is recorded beside it. See spec/mappings/README.md.",
+  "description": "A mapping from the DR spec to another spec or ontology: one JSON file of rules, in eight kinds, that a deterministic engine reads to turn a model into the target's elements and relationships. The rules name DR spec ids (node types as 'layer.type', predicates) and the target's own kinds, which the file declares. A rule is a suggestion about how one thing reads in the target; the mapping is the common case, never the last word. Every rule can carry the curation fields of SSSOM (the Simple Standard for Sharing Ontological Mappings) so a person's review is recorded beside it. See spec/mappings/README.md.",
   "type": "object",
   "required": ["format", "version", "id", "title", "source", "target", "rules"],
   "additionalProperties": false,
@@ -163,7 +163,7 @@
     },
     "rules": {
       "type": "object",
-      "description": "The rules, in the order the engine applies them: elements, identities, containment, placements, folds, relationships, derived, instance_relationships.",
+      "description": "The rules, in the order the engine applies them: elements, identities, containment, placements, folds, relationships, derived, instance_relationships, sequences.",
       "additionalProperties": false,
       "properties": {
         "elements": {
@@ -205,6 +205,11 @@
           "type": "array",
           "description": "A relationship between two hosted elements, drawn between their instances (container A uses container B: an arrow from each instance of A to each instance of B, or only to those whose hosts are connected). Applied last, after derived, because `connected` reads the arrows between hosts.",
           "items": { "$ref": "#/definitions/instanceRelationshipRule" }
+        },
+        "sequences": {
+          "type": "array",
+          "description": "An ordered scenario for each node of a type (a navigation flow): numbered interactions between a person and containers, found by walking paths from each step. Applied after instance_relationships.",
+          "items": { "$ref": "#/definitions/sequenceRule" }
         }
       }
     }
@@ -402,6 +407,16 @@
           "description": "Both ends must be elements of these kinds for the rule to apply."
         },
         "child_kind": { "type": "string" },
+        "through": {
+          "type": "object",
+          "required": ["predicate", "type"],
+          "additionalProperties": false,
+          "description": "A second link: the rule's link joins the parent to a node of this type, and this predicate joins that node to the child (a UX application aggregates a UX spec that aggregates a view, so the view is inside the application). The middle node need not be a target element.",
+          "properties": {
+            "predicate": { "$ref": "#/definitions/predicate" },
+            "type": { "$ref": "#/definitions/specType" }
+          }
+        },
         "curation": { "$ref": "#/definitions/curation" }
       }
     },
@@ -484,6 +499,121 @@
         "relation": {
           "type": "string",
           "description": "A relation declared in target.relations."
+        },
+        "curation": { "$ref": "#/definitions/curation" }
+      }
+    },
+    "hop": {
+      "type": "object",
+      "required": ["predicate", "direction"],
+      "additionalProperties": false,
+      "description": "One step of a path through the model's links, from the node reached so far.",
+      "properties": {
+        "predicate": { "$ref": "#/definitions/predicate" },
+        "direction": {
+          "enum": ["out", "in"],
+          "description": "out: the node reached is the link's source; in: it is the link's target."
+        },
+        "type": { "$ref": "#/definitions/specType" }
+      }
+    },
+    "hopPaths": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Paths from the step node; every path is walked and the nodes they end on are what the rule reads.",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "$ref": "#/definitions/hop" }
+      }
+    },
+    "sequenceRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "scenario",
+        "steps",
+        "participants",
+        "actor",
+        "interactions"
+      ],
+      "additionalProperties": false,
+      "description": "An ordered scenario for each node of scenario.type (a C4 Dynamic diagram). Its steps are the nodes of steps.type that its steps.predicate links reach, ordered by steps.order_by. For each step every interaction's paths are walked from the step node, and each end lifts to the nearest element of kind `participants` at or above the element it reached.",
+      "properties": {
+        "id": { "$ref": "#/definitions/ruleId" },
+        "scenario": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": { "type": { "$ref": "#/definitions/specType" } }
+        },
+        "steps": {
+          "type": "object",
+          "required": ["predicate", "type", "order_by"],
+          "additionalProperties": false,
+          "properties": {
+            "predicate": { "$ref": "#/definitions/predicate" },
+            "type": { "$ref": "#/definitions/specType" },
+            "order_by": {
+              "type": "string",
+              "description": "A numeric attribute of the step that orders the scenario; steps without one come last, ties by id."
+            }
+          }
+        },
+        "participants": {
+          "type": "string",
+          "description": "The target kind interactions run between (C4 Dynamic at container level: container)."
+        },
+        "actor": {
+          "type": "object",
+          "required": ["kind", "paths", "stand_in"],
+          "additionalProperties": false,
+          "description": "Who starts an interaction that comes `from` the actor: an element of this kind that a path reaches, else the stand-in (synthetic, with an issue).",
+          "properties": {
+            "kind": { "type": "string" },
+            "paths": { "$ref": "#/definitions/hopPaths" },
+            "stand_in": {
+              "type": "object",
+              "required": ["id", "name"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" }
+              }
+            }
+          }
+        },
+        "interactions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "from", "to", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/definitions/ruleId" },
+              "from": {
+                "type": "string",
+                "description": "`actor`, or the id of an earlier interaction in this rule: its targets are where this one starts."
+              },
+              "to": { "$ref": "#/definitions/hopPaths" },
+              "label": {
+                "type": "object",
+                "required": ["from", "attributes"],
+                "additionalProperties": false,
+                "description": "The text of the arrow: the first of these attributes (`name` and `description` are the node's own) that the step, or the node the path ended on, has.",
+                "properties": {
+                  "from": { "enum": ["step", "end"] },
+                  "attributes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "type": "string" }
+                  }
+                }
+              },
+              "curation": { "$ref": "#/definitions/curation" }
+            }
+          }
         },
         "curation": { "$ref": "#/definitions/curation" }
       }

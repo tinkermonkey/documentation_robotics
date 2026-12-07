@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-05T13:34:44.150Z
+# Last updated: 2026-12-07T20:05:18.255Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -85087,4 +85087,37 @@
   target: application.applicationservice.export-model-as-context-studio-dataset
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.read-scenarios-through-sequence-rules
+  target: application.applicationservice.spec-mapping-engine
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationservice.spec-mapping-engine
+  target: product.feature.dynamic-diagram-scenarios
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationfunction.read-scenarios-through-sequence-rules
+  target: data-model.objectschema.sequence-rule
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-scenarios-through-sequence-rules
+  target: data-model.objectschema.mapped-sequence
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: data-model.objectschema.mapped-sequence
+  target: data-model.objectschema.mapped-interaction
+  predicate: references
+  layer: data-model
+  category: structural
+- source: product.feature.dynamic-diagram-scenarios
+  target: product.feature.spec-mappings
+  predicate: depends-on
+  layer: product
   category: structural
