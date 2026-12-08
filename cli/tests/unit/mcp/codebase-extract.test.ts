@@ -1768,6 +1768,9 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(result.undecided.untouched).toBeUndefined();
     expect(result.message).toContain(`changeset_create with name: "${name}"`);
     expect(result.next[0]).toContain(`'owner-page' is still active`);
+    // The purpose note says how the verification purpose gets onto a changeset: changeset_create takes no purpose argument (#1731).
+    expect(result.purposeNote).toContain("A verification record");
+    expect(result.purposeNote).toContain(`changeset_create with name: "${name}" (it takes no purpose argument)`);
     clearModelCache();
     const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
     expect(await manager.getActiveId()).toBe(plan.id);
