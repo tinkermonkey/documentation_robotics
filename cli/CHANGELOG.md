@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`cs-landed.ts mark --commit <sha>` marks a proposal landed by hand (#1786):** with no `applied-cs-<id>.json` record, the commit is the evidence and the spec version is read at it. The spec tools README lists the proposal kinds `cs-decisions-to-spec.ts` lands (layers, node types, attributes, relationship types, predicates, layer descriptions) and says charter text and base-node fields are landed by hand, then marked with `--commit`.
 - **`model_show` with `id` takes `detail: "compact"` and `maxConnections` (#1784):** the card `ids` gives (counts per predicate, a few connections listed) for one element, so a read of a busy element's description doesn't list every connection. Without `detail` an `id` is still read whole.
 
 ### Fixed

@@ -64,7 +64,24 @@ describe("cs-landed.ts", () => {
     expect(() => landingFor(repo, record)).toThrow(/uncommitted changes/);
     git("add", ".");
     git("commit", "-qm", "land");
-    expect(() => landingFor(repo, record, { commit: "HEAD~1" })).toThrow(/doesn't hold this landing/);
+    expect(() => landingFor(repo, record, { commit: "HEAD~1", recordNamed: true })).toThrow(/doesn't hold this landing/);
     expect(landingFor(repo, record, { commit: "HEAD", repo: "other/repo" }).repo).toBe("other/repo");
+  });
+
+  it("takes a commit as the evidence of a landing made by hand, when no change record exists (#1786)", () => {
+    write("spec/VERSION", "0.13.0\n");
+    write("spec/DESIGN_CHARTER.md", "charter\n");
+    git("add", ".");
+    git("commit", "-qm", "land p-1 by hand");
+    const sha = git("rev-parse", "HEAD");
+    write("README.md", "later\n");
+    git("add", ".");
+    git("commit", "-qm", "later");
+
+    expect(landingFor(repo, record, { commit: sha })).toEqual({ repo: "git@github.com:tinkermonkey/documentation_robotics.git", commit: sha, spec_version: "0.13.0" });
+    // Without a commit there is nothing to go on, and a record the caller named must be in the commit.
+    expect(() => landingFor(repo, record)).toThrow(/is not committed/);
+    expect(() => landingFor(repo, record, { commit: sha, recordNamed: true })).toThrow(/doesn't hold this landing/);
+    expect(() => landingFor(repo, record, { commit: "nope" })).toThrow(/is not a commit here/);
   });
 });

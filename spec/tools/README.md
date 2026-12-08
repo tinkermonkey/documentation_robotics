@@ -48,7 +48,7 @@ Start to finish:
 2. **Land them** with the command above. It formats the JSON it writes with the repo's prettier, so run `npm ci` at the repo root first; without it the tool only warns and the files are left unformatted.
 3. **Rebuild** `spec/dist` with `npm run build:spec`, then the CLI's bundled copy with `cd cli && bash scripts/sync-spec-schemas.sh`. A landing PR carries both, the layer skills' copies of any value it renamed, and the relationship rewrite table: run `bun scripts/generate-relationship-migration.ts` in `cli/` (a test fails when a landing leaves it stale).
 4. **Record it** in `spec/CHANGELOG.md` under `[Unreleased]`. Leave `spec/VERSION` alone: the `release:` commit sets it.
-5. **Mark it landed** once the commit holding `data/cs-decisions/applied-cs-<id>.json` is on main: `bun spec/tools/src/cs-landed.ts mark <proposal-id>`. A change the tool can't land (charter text, base-node fields) is made by hand and has no such record, so it can't be marked yet (#1786).
+5. **Mark it landed** once the commit holding `data/cs-decisions/applied-cs-<id>.json` is on main: `bun spec/tools/src/cs-landed.ts mark <proposal-id>`. `cs-decisions-to-spec.ts` lands layers, node types, attributes, relationship types, predicates and layer descriptions. Charter text and base-node fields it does not land: make them by hand, then mark the proposal with the commit as the evidence, `bun spec/tools/src/cs-landed.ts mark <proposal-id> --commit <sha>` (the spec version is read at that commit).
 
 ## Exporting the spec
 

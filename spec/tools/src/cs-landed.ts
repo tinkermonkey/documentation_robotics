@@ -18,6 +18,10 @@
  * pass's change record with --record (a path from the repository root, e.g.
  * spec/tools/data/applied-security-principles.json) and the commit with --commit.
  *
+ * A proposal landed by hand (charter text and base-node fields, which cs-decisions-to-spec.ts does
+ * not land) has no applied-cs-<id>.json: with --commit and no --record, the commit is the evidence,
+ * and `mark` reports it with the spec version at that commit, as it does for a recorded landing.
+ *
  * --cs-url defaults to $CONTEXT_STUDIO_URL, else http://localhost:8000.
  */
 import path from "node:path";
@@ -43,9 +47,12 @@ export function recordFor(repo: string, proposalId: string): string {
  * The landing to report for a proposal: the commit that holds its change record, the spec
  * version there, and the repository.
  *
+ * With a commit and no record the caller named (`recordNamed`), a commit that doesn't hold the
+ * default change record is the evidence of a landing made by hand.
+ *
  * @throws Error when the change record is missing, uncommitted or not in the named commit
  */
-export function landingFor(repo: string, recordRel: string, opts: { commit?: string; repo?: string } = {}): Landing {
+export function landingFor(repo: string, recordRel: string, opts: { commit?: string; repo?: string; recordNamed?: boolean } = {}): Landing {
   const dirty = git(repo, "status", "--porcelain", "--", recordRel);
   if (dirty.out) throw new Error(`${recordRel} has uncommitted changes: commit the landing first`);
   let commit: string;
@@ -53,7 +60,10 @@ export function landingFor(repo: string, recordRel: string, opts: { commit?: str
     const resolved = git(repo, "rev-parse", "--verify", `${opts.commit}^{commit}`);
     if (!resolved.ok) throw new Error(`${opts.commit} is not a commit here`);
     commit = resolved.out;
-    if (!git(repo, "cat-file", "-e", `${commit}:${recordRel}`).ok) throw new Error(`${recordRel} is not in ${commit.slice(0, 12)}: that commit doesn't hold this landing`);
+    if (!git(repo, "cat-file", "-e", `${commit}:${recordRel}`).ok) {
+      if (!opts.recordNamed) return { repo: opts.repo ?? originUrl(repo), commit, spec_version: specVersion(repo, commit) };
+      throw new Error(`${recordRel} is not in ${commit.slice(0, 12)}: that commit doesn't hold this landing`);
+    }
   } else {
     commit = git(repo, "log", "-1", "--format=%H", "--", recordRel).out;
     if (!commit) throw new Error(`${recordRel} is not committed: land the proposal with cs-decisions-to-spec.ts and commit it first`);
@@ -75,7 +85,7 @@ async function request(url: string, init?: RequestInit): Promise<any> {
 
 async function mark(csUrl: string, repo: string, proposalId: string, flags: Record<string, string | boolean>) {
   const record = flagStr(flags, "record") ?? recordFor(repo, proposalId);
-  const landing = landingFor(repo, record, { commit: flagStr(flags, "commit"), repo: flagStr(flags, "repo") });
+  const landing = landingFor(repo, record, { commit: flagStr(flags, "commit"), repo: flagStr(flags, "repo"), recordNamed: flagStr(flags, "record") !== undefined });
   const url = `${csUrl}/api/proposals/${encodeURIComponent(proposalId)}/landed`;
   if (flags["dry-run"]) {
     console.log(`[dry run] PUT ${url} ${JSON.stringify(landing)}`);
