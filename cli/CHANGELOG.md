@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **A landing commits on the first try (#1816):** a changeset's `changes.yaml` and `unstaged.yaml` ended in a blank line, which the end-of-file-fixer hook trims, so the first commit of a landing failed and had to be repeated. Entries are now separated by a lone `#` comment line, which the hook leaves alone and git's union merge treats as before. Files written with blank separators still load. A test lands a plan and checks every file under `documentation-robotics/` ends with exactly one newline; `filesToCommit` already lists the landing record (#1811).
+- **`changeset_verify` hands what extraction can't see to the agent, with what to check (#1757, #1719, #1728, #1760):** a planned update of fields extraction never writes (an api attribute) with no as-built card is `unverifiable`, not missing, and so are the links that depend on it. Compared with the base model, a staged plan's add whose source reference names a symbol the code declares is `unverifiable` with the reason that the base can't hold the plan. A relationship delete that the plan's own element delete carries out counts as done. A link whose end is staged by a `dependsOn` plan is `unverifiable`, naming that plan. `/dr-plan` step 6 and the verify skills say how to check each.
 
 ## [0.15.0] - 2026-12-08
 

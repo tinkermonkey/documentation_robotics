@@ -69,7 +69,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    the developer about the cards you can't place with confidence, batched in one short list, instead of
    guessing. Fix what diverges, in the code or in the plan, and `changeset_activate` the plan again.
    `unverifiable` items (what the tools can't see) are yours to check by reading the code; they are
-   never counted as missing or drifted, and never accepted away. `notes` (description-only
+   never counted as missing or drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. Say in the report what you checked and how, never just that it is unverifiable. `notes` (description-only
    differences) need no plan edit; never edit the plan to match extracted placeholder text. End with
    a report: what you checked against the diff, what you added or corrected, and what you couldn't
    settle. Then the plan is what lands; ask the human whether to discard the as-built changeset or keep
