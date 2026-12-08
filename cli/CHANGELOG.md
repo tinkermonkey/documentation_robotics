@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A landing commits on the first try (#1816):** a changeset's `changes.yaml` and `unstaged.yaml` ended in a blank line, which the end-of-file-fixer hook trims, so the first commit of a landing failed and had to be repeated. Entries are now separated by a lone `#` comment line, which the hook leaves alone and git's union merge treats as before. Files written with blank separators still load. A test lands a plan and checks every file under `documentation-robotics/` ends with exactly one newline; `filesToCommit` already lists the landing record (#1811).
+
 ## [0.15.0] - 2026-12-08
 
 This release bundles specification 0.20.0, which adds `motivation.pattern`, an obligation on requirements and constraints, two deployment node types and a few links between technology, ux and api. Nothing in 0.19.0 models changes: `dr upgrade` only stamps the version. It also makes `changeset_verify` offer ready calls for what a build added, keeps `relationships.yaml` mergeable, and trims two MCP reads. The bundled viewer stays at 0.21.0.
