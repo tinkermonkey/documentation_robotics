@@ -92,9 +92,10 @@ Other commands:
 - `dr export <format>`: ArchiMate, OpenAPI, JSON Schema, PlantUML, GraphML, Markdown, Mermaid.
 - `dr analyzer` indexes a codebase with codebase-memory-mcp.
 - `dr farm` manages a set of models across repositories.
-- `dr claude install` installs the Claude Code plugin and copies the agents, commands and skills into a
-  project. `dr copilot install` copies the agents and skills into a project and registers the dr MCP
-  server in `.mcp.json`, so GitHub Copilot reaches the same tools and the extract and plan prompts.
+- `dr claude install` / `dr copilot install` copy the agents, commands and skills into a project, for
+  GitHub Copilot or a project-scoped Claude Code setup. With Claude Code, the plugin above is simpler.
+  `dr copilot install` doesn't edit your MCP config: to give Copilot the dr tools and the extract and plan
+  prompts, add the `dr mcp` server to its MCP config yourself.
 
 The full command reference is in [`cli/README.md`](cli/README.md).
 

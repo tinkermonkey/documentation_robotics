@@ -8,8 +8,6 @@
 import { Command } from "commander";
 import { CopilotIntegrationManager } from "../integrations/copilot-manager.js";
 import ansis from "ansis";
-import { describeMcpOutcome, registerMcpServer, unregisterMcpServer } from "../integrations/mcp-config.js";
-import { findProjectRoot } from "../utils/project-paths.js";
 import { CLIError } from "../utils/errors.js";
 import { getErrorMessage } from "../utils/errors.js";
 
@@ -37,16 +35,12 @@ export function copilotCommands(program: Command): void {
     .description("Install GitHub Copilot integration files")
     .option("--agents-only", "Install only agents")
     .option("--skills-only", "Install only skills")
-    .option("--no-mcp", "Don't register the dr MCP server in .mcp.json")
     .option("-f, --force", "Skip confirmation prompts")
     .addHelpText(
       "after",
       `
-The dr MCP server is registered in the project's .mcp.json (merged, never replaced) so Copilot
-CLI and VS Code reach the dr tools and the extract and plan prompts without a plugin.
-
 Examples:
-  $ dr copilot install                    # Install all components and register the MCP server
+  $ dr copilot install                    # Install all components
   $ dr copilot install --agents-only      # Install only agents
   $ dr copilot install --skills-only -f   # Force install only skills
   $ dr copilot install --agents-only --skills-only  # Install specific components`
@@ -64,14 +58,6 @@ Examples:
           components: components.length > 0 ? components : undefined,
           force: options.force,
         });
-        if (options.mcp !== false && components.length === 0) {
-          const root = await findProjectRoot();
-          if (root) {
-            const outcome = await registerMcpServer(root);
-            const line = describeMcpOutcome(outcome);
-            console.log(outcome.status === "unreadable" ? ansis.yellow("⚠ " + line) : ansis.green("✓ " + line));
-          }
-        }
       } catch (error) {
         console.error(ansis.red("Error:"), getErrorMessage(error));
         process.exit(1);
@@ -121,7 +107,6 @@ Examples:
     .description("Remove GitHub Copilot integration files")
     .option("--agents", "Remove only agents")
     .option("--skills", "Remove only skills")
-    .option("--mcp", "Remove the dr MCP server dr registered in .mcp.json")
     .option("-f, --force", "Skip confirmation prompts")
     .addHelpText(
       "after",
@@ -140,11 +125,6 @@ Examples:
       if (options.skills) components.push("skills");
 
       try {
-        if (options.mcp) {
-          const root = await findProjectRoot();
-          if (root) console.log(describeMcpOutcome(await unregisterMcpServer(root)));
-          if (components.length === 0) return;
-        }
         await manager.remove({
           components: components.length > 0 ? components : undefined,
           force: options.force,
