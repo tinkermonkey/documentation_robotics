@@ -7,9 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`GET /api/projects/{project}/checkouts/{checkout}/mappings` lists the spec mappings (#1781):** `{ mappings: [{ id, title, target }] }`, so a viewer can enable a mapping option up front rather than learn one is missing from a 404 on `.../mappings/{id}`. The other two points in #1781 (`/health` reporting cli 0.1.0 from a source build, and the `dr add` required-attributes error) stay open.
+- **The `c4-dynamic` spec mapping (#1798, #1799):** each navigation flow read as a C4 Dynamic scenario, beside `c4` and `c4-deployment` (unchanged). The mapped graph gains `sequences`: for each flow, numbered interactions (`sequence`, `sourceId`, `targetId`, `label`, `stepId`, `linkIds`) between a person and containers, ordered by the steps' `sequence`; a person opens the view a step's route renders, then that container calls the service the step, its route or an operation that serves it uses. Element ids are `c4`'s, so a viewer joins them by id. The engine gains the `sequences` rule kind and a `through` second link on `containment` rules (a view inside the UX application whose spec aggregates it).
+
 ### Fixed
 
+- **`codebase_extract` `acceptLinks` and `acceptDeletes` take `view` and `pageSize` (#1739):** the accept is applied in the run, then the answer is that view's page of the cards left, as with `decide`, so `acceptLinks` with `view: {}` and `pageSize: 1` keeps the answer small. `list`, and `page` without `view`, are still refused (they read the last run), and the refusal says to add `view` or drop `list`.
+
+- **`codebase_extract` says when a `decide` item's attribute value is invalid (#1750):** an item whose `attributes` carry a value the schema refuses (`type: component` for an application component, an array for a string) now comes back `invalid-attributes`, naming the attribute, the value sent and what is allowed (the enum or the expected type), with `requiredAttributes`. `needs-attributes` is kept for attributes that were not sent.
+- **`codebase_extract` with `plan` says which changeset is still active (#1761):** a run that names its plan leaves the active changeset alone and answers `previousActive: null` (it replaced nothing), which read as if no changeset were active. The answer now carries `stillActive` (the changeset active after the call, or null) and its first next step names it, so the agent knows what to reactivate. Which changeset ends up active is unchanged.
+- **`changeset_commit`'s `filesToCommit` names every file a landing writes (#1754):** it now lists the landing record (`model/landings/<time>-committed-<name>.yaml`) and the folder of each kept as-built (verification) changeset the landing marked `recorded`, so committing the list leaves the model folder clean.
 - **`dr claude install` installs the Claude Code plugin itself:** it adds the marketplace bundled with the CLI and installs `dr` from it, so the GitHub marketplace need not be added first. `--plugin-only` does just that, from any folder; `--no-plugin` skips it; `dr claude upgrade` refreshes it and `dr claude remove --plugin` removes it. A `dr` plugin already installed from the GitHub marketplace is left alone, and installing from the GitHub marketplace still works on its own.
+
+### Changed
+
+- **A fresh git worktree now says what to run (#1740):** `npm run type-check`, `npm run lint` and `npm run build` in `cli/`, and `npm run build:spec` at the repo root, stop with one line naming `npm ci` (root and `cli/`) and `npm run build` when `node_modules` or `cli/src/generated/` is missing, instead of a bare `Cannot find module` or `Cannot find package 'ajv'`. `bun test` already did this.
+- **Refusing attributes names the kind the item used (#1764):** `codebase_extract` `decide` and project rules refused attributes with `as: "suggestion"` by saying "not with as: none". The message now names the kind actually given and says to give `as: "<layer.type>"` (the suggested type) with the attributes it requires. Attributes are still not accepted with `as: "suggestion"`.
+- **`model_update` names the attributes an `attributes` update drops (#1808):** `attributes` still replaces all of an element's attributes; the result now lists the ones it had that the update left out (`attributesDropped`) with a note to use `attributePatch` to change some and keep the rest, and the parameter says so.
+- **Guidance for navigation flow steps (#1801):** the navigation and API layer skills and the extraction `interpret` text now ask agents to compose each step into its flow, link it to its route, and record the service it `uses` or the operation that `serves` it, so the `c4-dynamic` mapping has a call for each step. They say runtime call chains belong to APM; DR does not model them.
 
 ## [0.13.0] - 2026-12-05
 

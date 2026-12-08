@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
+import { spawnSync } from "node:child_process";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -264,6 +265,38 @@ describe("changeset_commit", () => {
     expect(result.filesToCommit).toContain(join("documentation-robotics", "model", "manifest.yaml"));
     expect(result.filesToCommit).toContain(join("documentation-robotics", "model", "relationships.yaml"));
     expect(result.next).toContain("Commit these with the code");
+  });
+
+  it("names the landing record and the kept as-built changeset, so committing the list leaves the model folder clean (#1754)", async () => {
+    const id = await planId();
+    // A kept as-built (verification) record of the plan: landing the plan marks it recorded.
+    const record = parse(await changesetCreateHandler({ name: "asbuilt-export-orders", description: "As built", activate: false, rootPath }));
+    const metadataPath = join(rootPath, "documentation-robotics", "changesets", record.id, "metadata.yaml");
+    const metadata = yaml.parse(await readFile(metadataPath, "utf-8"));
+    await writeFile(metadataPath, yaml.stringify({ ...metadata, purpose: "verification", verifies: id }));
+    const git = (...args: string[]) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: rootPath, encoding: "utf-8" });
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-q", "-m", "before landing");
+
+    const c = await connect();
+    const result = parse(await c.callTool({ name: "changeset_commit", arguments: { changeset: "export-orders", rootPath } }));
+    expect(result.status).toBe("committed");
+    const landings = (await readdir(join(rootPath, "documentation-robotics", "model", "landings"))).filter((f) => f.endsWith("-committed-export-orders.yaml"));
+    expect(landings).toHaveLength(1);
+    expect(result.filesToCommit).toContain(join("documentation-robotics", "model", "landings", landings[0]));
+    expect(result.filesToCommit).toContain(join("documentation-robotics", "changesets", record.id));
+    expect(yaml.parse(await readFile(metadataPath, "utf-8")).status).toBe("recorded");
+
+    // Every file the landing changed in the model folder is in the list (.dr/ is local state git ignores).
+    const changed = git("status", "--porcelain", "--untracked-files=all")
+      .stdout.split("\n")
+      .filter(Boolean)
+      .map((l) => l.slice(3))
+      .filter((file) => file.startsWith("documentation-robotics/"));
+    expect(changed.length).toBeGreaterThan(0);
+    const unlisted = changed.filter((file) => !result.filesToCommit.some((listed: string) => file === listed || file.startsWith(`${listed}/`)));
+    expect(unlisted).toEqual([]);
   });
 
   it("the preview is a read-only dry run: the same summary, the files, no token", async () => {

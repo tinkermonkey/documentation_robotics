@@ -260,6 +260,28 @@ export const MappedRelationshipSchema = z.object({
   rules: z.array(z.string()).describe('Ids of every rule that made it'),
 });
 
+export const MappedInteractionSchema = z.object({
+  sequence: z.number().describe('The diagram number, 1..n over the scenario with no gaps'),
+  sourceId: z.string().describe("An element's id in this graph (a participant, or the actor)"),
+  targetId: z.string().describe("An element's id in this graph"),
+  label: z.string(),
+  stepId: z.string().describe("The model step it comes from: its dotted id"),
+  stepSequence: z.number().nullable().describe("The step's own `sequence` attribute"),
+  rule: z.string().describe('The interaction rule that made it'),
+  linkIds: z.array(z.string()).describe('The model links walked to find its ends'),
+});
+
+export const MappedSequenceSchema = z.object({
+  id: z.string().describe("The scenario node's dotted id"),
+  name: z.string(),
+  description: z.string().optional(),
+  rule: z.string(),
+  sources: z.array(z.string()).describe('Ids of the model elements behind it'),
+  participants: z.array(z.string()).describe('Element ids in order of first appearance'),
+  steps: z.array(MappedInteractionSchema).describe('The interactions, in diagram order'),
+  issues: z.array(z.string()).describe('What the rule could not place for this scenario'),
+});
+
 export const MappedGraphSchema = z.object({
   mapping: z.string().describe("The mapping's id"),
   rootId: z.string().nullable().describe("The root element's id, when the mapping has one (null when it groups by environment)"),
@@ -272,8 +294,19 @@ export const MappedGraphSchema = z.object({
   unresolvedLinks: z.array(z.string()).describe('Links whose end is not an element of the model: not read'),
   fired: z.record(z.string(), z.number()).describe('How many times each rule fired'),
   issues: z.array(z.string()).describe('Placements the model left open, and what the engine added to stand in'),
+  sequences: z.array(MappedSequenceSchema).describe('One scenario per model element a `sequences` rule reads (a navigation flow); empty when the mapping has none'),
   specVersion: z.string().nullable().describe('The spec version the mapping was compiled against'),
   sourceIssues: z.array(z.string()).describe('What could not be read from the model'),
+});
+
+export const MappingListSchema = z.object({
+  mappings: z.array(
+    z.object({
+      id: z.string().describe("The mapping's id: the `:id` of GET and POST /mappings/{id}"),
+      title: z.string(),
+      target: z.string().describe('The vocabulary it reads the model into (for example c4)'),
+    })
+  ).describe('The spec mappings this server carries, in manifest order'),
 });
 
 export const MappingModelPayloadSchema = z.object({

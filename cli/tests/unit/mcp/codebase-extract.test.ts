@@ -299,6 +299,31 @@ describe("codebase_extract", () => {
     expect(changeset.changes.some((c) => c.elementId.includes(item.id))).toBe(false);
   });
 
+  it("a decide item whose attribute value is invalid says which value and what is allowed, not needs-attributes (#1750)", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath, pageSize: 10 }));
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
+    const decideWith = async (attributes: Record<string, unknown>) =>
+      ok(await handler({ rootPath, verbose: true, decide: [{ card: helpers.cardId, as: "application.applicationcomponent", attributes, reason: "test" }] })).decide.results[0];
+
+    // An enum value outside the allowed ones
+    const enumResult = await decideWith({ type: "component" });
+    expect(enumResult.status).toBe("invalid-attributes");
+    expect(enumResult.reason).toContain("attribute 'type' was sent as \"component\"");
+    expect(enumResult.reason).toContain("value must be one of [generic, external, internal, service-component");
+    expect(enumResult.requiredAttributes).toBeDefined();
+
+    // A value of the wrong type
+    const typeResult = await decideWith({ type: ["generic"] });
+    expect(typeResult.status).toBe("invalid-attributes");
+    expect(typeResult.reason).toContain("attribute 'type' was sent as [\"generic\"]");
+    expect(typeResult.reason).toContain("expected string");
+
+    // A valid value stages it
+    expect((await decideWith({ type: "internal" })).status).toBe("applied");
+  });
+
   it("bootstraps an empty model into a new changeset, never the base model", async () => {
     await indexed();
     const h = harness();
@@ -4230,6 +4255,26 @@ describe("codebase_extract: links and deletes are suggestions the agent accepts 
     const again = ok(await handler({ changeset: first.changeset.name, rootPath }));
     expect(again.suggested.links.total).toBe(3);
     expect((await changesetOf(first.changeset.id)).changes.filter((c) => c.type === "relationship-add")).toEqual([]);
+  }, SLOW);
+
+  it("acceptLinks with view and pageSize accepts the links and answers with a bounded page (#1739)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], view: {}, pageSize: 1, rootPath }));
+    expect(run.staged.relationships).toBe(1);
+    expect(await relationshipIds(first.changeset.id)).toEqual([INFERRED_TEST]);
+    expect(run.undecided.items.length).toBeLessThanOrEqual(1);
+    expect(run.undecided.pageSize).toBe(1);
+
+    // A page without view, or a list, is still a read of the last run: refused, naming what to add or drop.
+    const paged = await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], page: 2, rootPath });
+    expect(JSON.stringify(paged)).toContain("page without view");
+    const listed = await handler({ changeset: first.changeset.name, acceptDeletes: [{ all: true }], list: {}, rootPath } as any);
+    expect(JSON.stringify(listed)).toContain("drop list");
   }, SLOW);
 
   it("accepts suggested links in bulk, by evidence, as the agent's own decision", async () => {

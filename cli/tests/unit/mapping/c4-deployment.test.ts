@@ -3,7 +3,7 @@
  * technology-layer model: nodes and their nesting, instances of a container on each host, one
  * root per environment, and one arrow per path. The engine's own behaviour is in engine.test.ts.
  */
-import { describe, test, expect } from "bun:test";
+import { beforeAll, describe, test, expect } from "bun:test";
 import {
   applyMapping,
   auditMapping,
@@ -121,10 +121,14 @@ describe("the c4-deployment mapping", () => {
   const instancesOf = (id: string) =>
     mapped.elements.filter((e) => e.instanceOf === id);
 
-  test("is carried beside c4", async () => {
-    expect(await listMappingIds()).toEqual(["c4", "c4-deployment"]);
+  // Loaded once for every test below, so they hold in any order and under --concurrent.
+  beforeAll(async () => {
     mapping = await loadMapping("c4-deployment");
     mapped = applyMapping(mapping, graph());
+  });
+
+  test("is carried beside c4", async () => {
+    expect(await listMappingIds()).toEqual(["c4", "c4-deployment", "c4-dynamic"]);
     expect(mapping.id).toBe("c4-deployment");
     expect(mapping.specVersion).toBeDefined();
     expect(mapped.mapping).toBe("c4-deployment");
@@ -395,8 +399,11 @@ describe("the c4-deployment mapping: arrows between container instances", () => 
     m.relationships.filter((r) => r.rules.includes(rule)).map((r) => r.id).sort();
   const uses = "instance-relationship.container-uses-container";
 
-  test("connected (the default) draws only between hosts that share a node or are joined by a path", async () => {
+  beforeAll(async () => {
     mapping = await loadMapping("c4-deployment");
+  });
+
+  test("connected (the default) draws only between hosts that share a node or are joined by a path", async () => {
     const m = applyMapping(mapping, model());
     const ids = arrows(m, uses);
     expect(ids).toEqual([

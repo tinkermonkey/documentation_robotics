@@ -43,6 +43,21 @@ export function namedBy(mapping: SpecMapping): { types: Set<string>; predicates:
     types.add(x.source_type);
     types.add(x.target_type);
     predicates.add(x.predicate);
+    if (x.through) {
+      types.add(x.through.type);
+      predicates.add(x.through.predicate);
+    }
+  }
+  for (const x of r.sequences ?? []) {
+    types.add(x.scenario.type);
+    types.add(x.steps.type);
+    predicates.add(x.steps.predicate);
+    for (const paths of [x.actor.paths, ...x.interactions.map((i) => i.to)])
+      for (const path of paths)
+        for (const hop of path) {
+          predicates.add(hop.predicate);
+          if (hop.type) types.add(hop.type);
+        }
   }
   for (const x of r.placements ?? []) {
     types.add(x.source_type);

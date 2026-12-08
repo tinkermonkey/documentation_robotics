@@ -319,7 +319,7 @@ dr relationship add testing.testcasesketch.valid-login api.operation.login --pre
 
 ## Coverage Completeness Checklist
 
-Before declaring testing layer extraction complete, verify each type was considered:
+Before you report the testing layer as read from the code, check each type was considered. Read the code for any you skipped; a type with nothing in the code is a finding to report, not a gap to fill by guessing:
 
 - [ ] **testcoveragemodel** — Root coverage model exists for each major system or component under test
 - [ ] **testcoveragetarget** — All APIs, features, workflows, and data paths being tested are captured

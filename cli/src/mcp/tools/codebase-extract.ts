@@ -506,7 +506,7 @@ const inputSchema = {
       "Accept suggested relationships (suggested.links lists them, each with its evidence: the CBM edge, the call sites and the resolution confidence) as your own decision, " +
         "in bulk: by edge, predicate, files, source, target, minConfidence or keys, or all: true. Each is staged with origin agent. " +
         "Nothing is staged without it: a link is a suggestion until you read its evidence and accept it, and one you don't accept is left out of the model (reject it to stop it coming back). " +
-        "A suggestion whose end is not in the model (or this run's adds) is not staged and says so. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with page, list or view."
+        "A suggestion whose end is not in the model (or this run's adds) is not staged and says so. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
     ),
   acceptDeletes: z
     .array(acceptDeleteItemSchema)
@@ -515,7 +515,7 @@ const inputSchema = {
       "Accept suggested deletions (candidateDeletes lists them, each with its evidence) as your own decision: by evidence, files or ids, or all: true. " +
         "Each is staged as a delete with the relationships that name it, origin agent. An element that is the as-built changeset's own add, is not in the base model, " +
         "or is still referenced by an element that stays is not staged and says why. Nothing is deleted without it: check the code, then accept. " +
-        "A run with acceptDeletes needs the run's own arguments; it can't be combined with page, list or view."
+        "A run with acceptDeletes needs the run's own arguments; it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left."
     ),
   decide: z
     .array(decideItemSchema)
@@ -1218,11 +1218,15 @@ async function validateAdds(
 ) {
   const valid: Array<{ add: PlannedElement; element: Element }> = [];
   const invalid: UndecidedCard[] = [];
-  for (const { add, element, errors } of await validatePlannedAdds(adds, now)) {
-    if (errors.length) invalid.push(needsAttributesCard(add, errors, hunks, seeds));
-    else valid.push({ add, element });
+  // Per add id: the attribute values the agent sent that the schema refuses (not the ones it lacks).
+  const sentInvalid = new Map<string, string[]>();
+  for (const { add, element, errors, sentInvalid: sent } of await validatePlannedAdds(adds, now)) {
+    if (errors.length) {
+      invalid.push(needsAttributesCard(add, errors, hunks, seeds));
+      if (sent.length) sentInvalid.set(add.id, sent);
+    } else valid.push({ add, element });
   }
-  return { valid, invalid };
+  return { valid, invalid, sentInvalid };
 }
 
 /** The element as the changeset currently has it, in the on-disk shape. */
@@ -1832,6 +1836,7 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
       "Accept suggestions you agree with in bulk, as your decision: decide: [{where: {suggestedBy: \"<rule>\"} or {suggestedAs: \"<layer.type>\", confidence: \"high\"} or files, as: \"suggestion\", reason}] (preview: true first), or one card: {card, as: \"suggestion\", reason}.",
       "A suggestion from label-default:<Label> (source label-default, confidence low) is only the node mapping's default type for every symbol of that label. A sweep never takes it, not by files, not by suggestedBy \".\", not by a type: take it on a card (card, as: \"suggestion\") or by asking for it (suggestedBy naming label-default, or confidence: low), after reading the code.",
       "Decide the rest yourself: decide with as: <layer.type> or none for a stated rule, model_add for one element, reject for one that is not.",
+      "A navigation flow step is drawn in the c4-dynamic diagram only with its links: model the flow composes its step, the step navigates-to its route, and the step uses the application service it relies on or an api.operation serves the step. Not call chains behind it: runtime call chains belong to APM.",
       "What a tool cannot see or confirm is yours to check in the code; it is never counted as missing.",
     ],
   };
@@ -1847,11 +1852,14 @@ function nextSteps(
   readOn?: string,
   grouped = false,
   /** A plan was named in the call, so the as-built changeset was not made active (#1352). */
-  leftActive = false
+  leftActive = false,
+  /** With a plan named: the changeset still active after the call (#1761), null when none. */
+  stillActive?: { id: string; name: string } | null
 ): string[] {
   const steps = [
     leftActive
-      ? `The as-built changeset '${changeset.name}' was staged into without becoming active: the plan was named, so the active changeset is as you left it. ` +
+      ? `The as-built changeset '${changeset.name}' was staged into without becoming active: the plan was named, so the active changeset is as you left it` +
+        `${stillActive ? `: '${stillActive.name}' (${stillActive.id}) is still active` : ": none is active"}. ` +
         `model_add, model_update, model_delete and relationship_add stage into the active changeset: call changeset_activate with "${changeset.id}" to stage by hand into this one, and activate yours again after. Nothing reaches the base model until the user lands it.`
       : `The as-built changeset '${changeset.name}' is active: model_add, model_update, model_delete and relationship_add stage into it. Nothing reaches the base model until the user lands it.`,
   ];
@@ -3022,19 +3030,19 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         rejectItems = fromFile.reject ?? [];
         decideItems = fromFile.decide ?? [];
       }
-      // decide with view is a run that answers with that view's page of the cards left (#1350).
-      const viewAfterRun = decideItems.length > 0 && args.view !== undefined && args.list === undefined;
+      // decide, acceptLinks or acceptDeletes with view is a run that answers with that view's page of the cards left (#1350, #1739).
+      const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
+      const viewAfterRun = (decideItems.length > 0 || acceptsInRun) && args.view !== undefined && args.list === undefined;
       // A view or a list reads the last run's record, as a later page does: nothing is extracted or staged.
       const reading = !viewAfterRun && (args.view !== undefined || args.list !== undefined);
       const paging = !viewAfterRun && ((args.page ?? 1) > 1 || reading);
       if (paging && decideItems.length) {
         throw new CLIError("decide is applied in a run; it can't be combined with list, or with page without view", ErrorCategory.USER, [
-          "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left",
+          "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left; drop list",
         ]);
       }
       // A call that only rejects cards or clears decisions records them and runs nothing.
       // With acceptLinks or acceptDeletes it is a run (#1641): they are accepted in it, and the rejects are recorded in it.
-      const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
       const decisionsOnly = !paging && !decideItems.length && !acceptsInRun && (rejectItems.length > 0 || args.clearRejected !== undefined);
       // A preview counts what a run would do, and stages and records nothing: with reject or
       // clearRejected only, it says what they would record or clear (#1322).
@@ -3048,9 +3056,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           "Call codebase_extract with acceptTier1: true and the run's own arguments (changeset, or since and layers)",
         ]);
       }
-      if ((args.acceptLinks?.length || args.acceptDeletes?.length) && (paging || decisionsOnly || args.list)) {
-        throw new CLIError("acceptLinks and acceptDeletes accept suggestions in a run; they can't be combined with page, list, reject-only or clearRejected-only calls", ErrorCategory.USER, [
-          "Call codebase_extract with acceptLinks or acceptDeletes and the run's own arguments (changeset, or since and layers)",
+      if (acceptsInRun && paging) {
+        throw new CLIError("acceptLinks and acceptDeletes accept suggestions in a run; they can't be combined with list, or with page without view", ErrorCategory.USER, [
+          "Call codebase_extract with acceptLinks or acceptDeletes and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left, with pageSize to bound it; drop list",
         ]);
       }
       const rejects = rejectItems.length ? splitRejects(rejectItems) : null;
@@ -4272,7 +4280,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
 
         const now = new Date().toISOString();
-        const { valid: validAll, invalid: invalidAll } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
+        const { valid: validAll, invalid: invalidAll, sentInvalid } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
         // A type or relationship type the spec the model declares lacks is not staged: a landing
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also
@@ -4292,9 +4300,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // An add a rule decided whose attributes don't validate is a needs-attributes card, not something the rule staged.
         const validAddIds = new Set(adds.map((a) => a.id));
         const needsAttributesByRule = new Map<string, number>();
+        const sentInvalidByRule = new Map<string, string[]>();
         for (const [ruleName, d] of plan.byRule) {
           const kept = d.staged.filter((id) => validAddIds.has(id));
           if (kept.length !== d.staged.length) needsAttributesByRule.set(ruleName, d.staged.length - kept.length);
+          const sent = d.staged.flatMap((id) => sentInvalid.get(id) ?? []);
+          if (sent.length) sentInvalidByRule.set(ruleName, sent);
           d.staged = kept;
         }
         // Staged adds with no description that a doc section describes (cards carry their own docs).
@@ -4516,21 +4527,25 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         for (const d of decided.byCard.values()) {
           const got = plan.byRule.get(cardRuleName(d.index));
           const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
+          const sentBad = sentInvalidByRule.get(cardRuleName(d.index)) ?? [];
           const done = (got?.staged.length ?? 0) + (got?.none.length ?? 0);
           decideResults.push({
             index: d.index,
-            status: done ? (preview ? "would-apply" : "applied") : needs ? "needs-attributes" : "no-match",
+            status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
             as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
             ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
             ...(got?.none.length ? { notElements: 1 } : {}),
             ...(done
               ? {}
               : {
-                  reason: needs
+                  reason: sentBad.length
+                    ? `${d.card.symbol} was not staged: ${sentBad.join("; ")}. Send the item again with a value the schema accepts ` +
+                      "(requiredAttributes says what the type requires and the values each takes)"
+                    : needs
                     ? `${d.card.symbol} needs attributes the code can't give for that type: it is a needs-attributes card. Send the item again with attributes ` +
                       "(requiredAttributes says what the type requires and the values each takes)"
                     : `${d.card.symbol} is no longer an undecided card of this run (it has an element, or a recorded decision)`,
-                  ...(needs && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
+                  ...((needs || sentBad.length) && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
                 }),
           });
         }
@@ -5121,6 +5136,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // verifies, even when a later run happens while another changeset is active. The next
         // steps verify against it too; the result's previousActive still says what this run replaced.
         let recordedPrevious = previousActive;
+        // With a plan named the active changeset is untouched; say which one it is (#1761), since previousActive is null then.
+        const stillActive = namedPlan && activeId ? { id: activeId, name: (await manager.load(activeId))?.name ?? activeId } : null;
         // A plan named in the call is the plan, and nothing was replaced as the active changeset.
         if (namedPlan) {
           previousActive = null;
@@ -5485,6 +5502,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         return {
             changeset: changesetRef ? { ...changesetRef, created, active, ...(changeset?.purpose ? { purpose: changeset.purpose } : {}) } : null,
             previousActive,
+            ...(namedPlan ? { stillActive } : {}),
             ...(message ? { message } : {}),
             ...(purposeDecision ? { purposeNote: purposeDecision.note } : {}),
             ...(warnings.length ? { ruleWarnings: warnings } : {}),
@@ -5823,12 +5841,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(!hasWork
                 ? verifyMode
                   ? changesetRef
-                    ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, !!namedPlan)
+                    ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, !!namedPlan, stillActive)
                     : verifyNothingSteps(recordedPrevious!, since!)
                   : []
                 : withCardHints(
                     changesetRef
-                      ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan)
+                      ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan, stillActive)
                       : pendingSteps(name, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan),
                     [
                       ...(range?.long && shown.length ? [rangeStep(range, since!)] : []),
@@ -5914,7 +5932,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "A run or page into an extraction changeset keeps that run's since and layers; a re-run may narrow inside them (fewer layers, files, or forAdded: true for the files of elements you added) to get suggested links for new elements fast, and a run that runs past its budget says how far it got and the exact narrower call. " +
     "The changeset (default extract-<sha>) is created and made active when the run stages something, or when intent is given (the confirmed purpose, used as its description); " +
     "a run that only leaves cards or candidate deletes creates nothing and says which changeset to create first. previousActive is the one " +
-    "active before the first run. A run indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; " +
+    "active before the first run (null when plan is named: the run replaces nothing, and stillActive says which changeset is active after it). A run indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; " +
     "a run that outlasts this call's budget is left running and the error says how to wait; autoIndex: false refuses instead). Never writes the base model or commits. " +
     "When the checkout opted in to Tier 1 (a decision model; the user enables it), cards Tier 0 narrowed or left open carry its " +
     "suggestion (tier1: band, layer, type, p), the accept band first, and the tier1 block says who received code and the month's " +

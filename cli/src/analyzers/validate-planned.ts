@@ -32,21 +32,29 @@ export function elementOfAdd(add: PlannedElement, now: string): Element {
 export async function validatePlannedAdds(
   adds: readonly PlannedElement[],
   now: string = new Date().toISOString()
-): Promise<Array<{ add: PlannedElement; element: Element; errors: string[] }>> {
+): Promise<Array<{ add: PlannedElement; element: Element; errors: string[]; sentInvalid: string[] }>> {
   const validator = new SchemaValidator();
-  const out = adds.map((add) => ({ add, element: elementOfAdd(add, now), errors: [] as string[] }));
+  const out = adds.map((add) => ({ add, element: elementOfAdd(add, now), errors: [] as string[], sentInvalid: [] as string[] }));
   const byLayer = new Map<string, typeof out>();
   for (const item of out) (byLayer.get(item.add.layer) ?? byLayer.set(item.add.layer, []).get(item.add.layer)!).push(item);
   for (const [layerName, items] of byLayer) {
     const layer = new Layer(layerName);
     for (const item of items) layer.addElement(item.element);
     const result = await validator.validateLayer(layer);
-    const errors = new Map<string, string[]>();
+    const byId = new Map(items.map((item) => [item.add.id, item]));
     for (const e of result.errors) {
-      if (!e.elementId) continue;
-      (errors.get(e.elementId) ?? errors.set(e.elementId, []).get(e.elementId)!).push(e.message);
+      const item = e.elementId ? byId.get(e.elementId) : undefined;
+      if (!item) continue;
+      // An error under /attributes/<name> for an attribute the add carries is a value that was
+      // sent and is invalid; say so, with the value, instead of reading as one never sent (#1750).
+      const name = /^\/attributes\/([^/]+)/.exec(e.location ?? "")?.[1];
+      if (name !== undefined && name in item.add.attributes) {
+        const detail = e.message.replace(/^Element '[^']*':\s*At \/attributes\/[^:]*:\s*/, "");
+        const message = `attribute '${name}' was sent as ${JSON.stringify(item.add.attributes[name])} but is invalid: ${detail}`;
+        item.sentInvalid.push(message);
+        item.errors.push(message);
+      } else item.errors.push(e.message);
     }
-    for (const item of items) item.errors = errors.get(item.add.id) ?? [];
   }
   return [...byLayer.values()].flat();
 }

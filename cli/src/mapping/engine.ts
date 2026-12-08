@@ -19,6 +19,8 @@
  *  7. derived        relationships the graph holds only as a two-link path
  *  8. instance_relationships  a relationship between two hosted elements, drawn between their
  *                    instances (all pairs, or only those whose hosts are connected)
+ *  9. sequences      one ordered scenario per scenario node (a navigation flow): numbered interactions
+ *                    between elements, found by walking hops from each step and lifting to a kind
  *
  * Every element and relationship keeps the nodes and links it came from, so
  * nothing is drawn that the input doesn't hold. What no rule places is counted in
@@ -31,8 +33,12 @@
 import type {
   AttributeGuard,
   DerivedLeg,
+  HopPath,
+  LabelSource,
   MappedElement,
   MappedGraph,
+  MappedInteraction,
+  MappedSequence,
   MappedRelationship,
   NeutralGraph,
   NeutralLink,
@@ -214,6 +220,24 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     return out;
   };
 
+  // A containment rule `through` a second link reads the two-link path `a predicate m through.predicate b`
+  // as one link from `a` to `b` (a UX application aggregates a UX spec that aggregates a view).
+  const throughLinks = (
+    sourceType: string,
+    predicate: string,
+    through: { predicate: string; type: string },
+    targetType: string,
+  ): NeutralLink[] => {
+    const out: NeutralLink[] = [];
+    for (const first of links) {
+      if (first.predicate !== predicate || sourceNode(first).type !== sourceType || targetNode(first).type !== through.type) continue;
+      for (const second of links) {
+        if (second.source !== first.target || second.predicate !== through.predicate || targetNode(second).type !== targetType) continue;
+        out.push({ id: `${first.id}+${second.id}`, source: first.source, predicate, target: second.target });
+      }
+    }
+    return out;
+  };
   for (const rule of rules.containment ?? []) {
     const ends = (link: NeutralLink) => {
       const parentNode = rule.parent === 'source' ? link.source : link.target;
@@ -224,12 +248,14 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
       if (parentEl.kind !== rule.parent_kind || childEl.kind !== rule.child_kind) return null;
       return { parentEl, childEl };
     };
-    const matching = links.filter(
-      (l) =>
-        l.predicate === rule.predicate &&
-        sourceNode(l).type === rule.source_type &&
-        targetNode(l).type === rule.target_type,
-    );
+    const matching = rule.through
+      ? throughLinks(rule.source_type, rule.predicate, rule.through, rule.target_type)
+      : links.filter(
+          (l) =>
+            l.predicate === rule.predicate &&
+            sourceNode(l).type === rule.source_type &&
+            targetNode(l).type === rule.target_type,
+        );
     if (rule.mode === 'strict') {
       for (const link of matching) {
         const pair = ends(link);
@@ -579,6 +605,156 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     }
   }
 
+  // ── 8. Sequences ──────────────────────────────────────────────────────────
+  // One scenario for each scenario node, read after containment so the tree it lifts through is settled.
+  const sequences: MappedSequence[] = [];
+  for (const rule of rules.sequences ?? []) {
+    const outLinks = new Map<string, NeutralLink[]>();
+    const inLinks = new Map<string, NeutralLink[]>();
+    for (const link of links) {
+      for (const [map, id] of [[outLinks, link.source], [inLinks, link.target]] as const) {
+        const list = map.get(id) ?? [];
+        list.push(link);
+        map.set(id, list);
+      }
+    }
+    /** The nodes a path ends on from `start`, each with the links walked to reach it. */
+    const walk = (start: NeutralNode, paths: HopPath[]): Array<{ node: NeutralNode; linkIds: string[] }> => {
+      const found = new Map<string, { node: NeutralNode; linkIds: string[] }>();
+      for (const path of paths) {
+        let frontier = [{ node: start, linkIds: [] as string[] }];
+        for (const hop of path) {
+          const next: typeof frontier = [];
+          for (const at of frontier) {
+            for (const link of (hop.direction === 'out' ? outLinks : inLinks).get(at.node.id) ?? []) {
+              if (link.predicate !== hop.predicate) continue;
+              const node = hop.direction === 'out' ? targetNode(link) : sourceNode(link);
+              if (hop.type && node.type !== hop.type) continue;
+              next.push({ node, linkIds: [...at.linkIds, link.id] });
+            }
+          }
+          frontier = next;
+        }
+        for (const end of frontier) if (!found.has(end.node.id)) found.set(end.node.id, end);
+      }
+      return [...found.values()].sort((a, b) => compare(keyOf(a.node), keyOf(b.node)));
+    };
+    /** The nearest element of the rule's participant kind at or above the one this node is. */
+    const lift = (node: NeutralNode, kind: string): MappedElement | undefined => {
+      let current = byId.get(elementOf.get(node.id) ?? '');
+      const seen = new Set<string>();
+      while (current && !seen.has(current.id)) {
+        if (current.kind === kind) return current;
+        seen.add(current.id);
+        current = current.parentId ? byId.get(current.parentId) : undefined;
+      }
+      return undefined;
+    };
+    const labelOf = (label: LabelSource, step: NeutralNode, end: NeutralNode): string => {
+      const node = label.from === 'step' ? step : end;
+      for (const attribute of label.attributes) {
+        const value = attribute === 'name' ? node.name : attribute === 'description' ? node.description || node.attributes?.description : node.attributes?.[attribute];
+        if (typeof value === 'string' && value.trim()) return value.trim();
+      }
+      return node.name;
+    };
+    const order = (node: NeutralNode): number | null => {
+      const raw = node.attributes?.[rule.steps.order_by];
+      return typeof raw === 'number' ? raw : null;
+    };
+
+    for (const scenario of graph.nodes.filter((n) => n.type === rule.scenario.type)) {
+      const issues: string[] = [];
+      const steps = (outLinks.get(scenario.id) ?? [])
+        .filter((l) => l.predicate === rule.steps.predicate && targetNode(l).type === rule.steps.type)
+        .map((l) => targetNode(l))
+        .sort((a, b) => (order(a) ?? Infinity) - (order(b) ?? Infinity) || compare(keyOf(a), keyOf(b)));
+      const interactions: MappedInteraction[] = [];
+      const participants: string[] = [];
+      const seenParticipant = (id: string) => void (participants.includes(id) || participants.push(id));
+      let inside = 0;
+      let standIn = false;
+
+      for (const step of steps) {
+        const label = (what: string) => `step ${keyOf(step)}: ${what}`;
+        // Who acts: a person the step's own paths reach, else the rule's stand-in.
+        const people = walk(step, rule.actor.paths)
+          .map((end) => ({ end, element: byId.get(elementOf.get(end.node.id) ?? '') }))
+          .filter((x) => x.element?.kind === rule.actor.kind);
+        let actor: MappedElement;
+        let actorLinks: string[] = [];
+        if (people.length > 0) {
+          actor = people[0].element!;
+          actorLinks = people[0].end.linkIds;
+          if (new Set(people.map((p) => p.element!.id)).size > 1) issues.push(label(`${people.length} people could act, the first by id (${actor.name}) is drawn`));
+        } else {
+          const spec = rule.actor.stand_in;
+          let made = byId.get(spec.id);
+          if (!made) {
+            made = { id: spec.id, kind: rule.actor.kind, name: spec.name, parentId: null, sources: [], folded: {}, synthetic: true };
+            byId.set(made.id, made);
+          }
+          actor = made;
+          standIn = true;
+        }
+        const starts = new Map<string, MappedElement[]>([['actor', [actor]]]);
+        for (const interaction of rule.interactions) {
+          const origin = starts.get(interaction.from) ?? [];
+          const targets: Array<{ element: MappedElement; text: string; linkIds: string[] }> = [];
+          for (const end of walk(step, interaction.to)) {
+            const element = lift(end.node, rule.participants);
+            if (!element) {
+              issues.push(label(`${end.node.name} sits in no ${rule.participants}, so ${interaction.id} skips it`));
+              continue;
+            }
+            if (element.synthetic) issues.push(label(`${end.node.name} is in the stand-in ${element.name} ${rule.participants}, nothing says which one holds it`));
+            targets.push({ element, text: labelOf(interaction.label, step, end.node), linkIds: end.linkIds });
+          }
+          starts.set(interaction.id, [...new Map(targets.map((t) => [t.element.id, t.element])).values()]);
+          for (const from of origin) {
+            for (const to of targets) {
+              if (from.id === to.element.id) {
+                inside++;
+                continue;
+              }
+              if (interactions.some((i) => i.stepId === keyOf(step) && i.rule === interaction.id && i.sourceId === from.id && i.targetId === to.element.id && i.label === to.text)) continue;
+              interactions.push({
+                sequence: 0,
+                sourceId: from.id,
+                targetId: to.element.id,
+                label: to.text,
+                stepId: keyOf(step),
+                stepSequence: order(step),
+                rule: interaction.id,
+                linkIds: [...new Set([...actorLinks, ...to.linkIds])],
+              });
+              seenParticipant(from.id);
+              seenParticipant(to.element.id);
+              fire(interaction.id);
+            }
+          }
+        }
+      }
+      issues.splice(0, issues.length, ...new Set(issues));
+      interactions.forEach((interaction, index) => (interaction.sequence = index + 1));
+      if (standIn) issues.push(`no person acts in this scenario, so a stand-in ${rule.actor.stand_in.name} does`);
+      if (inside > 0) issues.push(`${inside} interaction(s) stay inside one ${rule.participants} and are not drawn`);
+      if (steps.length === 0) issues.push(`no ${rule.steps.type} step is linked to it by ${rule.steps.predicate}`);
+      fire(rule.id);
+      sequences.push({
+        id: keyOf(scenario),
+        name: scenario.name,
+        description: scenario.description || undefined,
+        rule: rule.id,
+        sources: [scenario.id],
+        participants,
+        steps: interactions,
+        issues,
+      });
+    }
+  }
+  sequences.sort((a, b) => compare(a.name, b.name) || compare(a.id, b.id));
+
   // ── Result ────────────────────────────────────────────────────────────────
   const unplaced = { total: 0, byType: {} as Record<string, number> };
   for (const node of graph.nodes) {
@@ -602,6 +778,7 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
     unresolvedLinks,
     fired,
     issues,
+    sequences,
   };
 }
 

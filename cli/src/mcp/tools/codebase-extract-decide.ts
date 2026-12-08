@@ -17,6 +17,7 @@ import type { ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { ElementPlan, UndecidedCard } from "../../analyzers/extraction-plan.js";
 import {
   PROJECT_RULE_PREFIX,
+  attributesNeedTypeMessage,
   compileRule,
   parseDecision,
   ruleNameFor,
@@ -214,7 +215,7 @@ export function compileDecide(
       }
       try {
         const decision = parseDecision(`card ${ref}`, item.as);
-        if (item.attributes && decision.kind !== "type") throw new Error(`card ${ref}: attributes go with a layer.type, not with as: none`);
+        if (item.attributes && decision.kind !== "type") throw new Error(`card ${ref}: ${attributesNeedTypeMessage(decision)}`);
         out.byCard.set(matches[0].cardId, {
           index,
           decision,

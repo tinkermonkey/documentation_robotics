@@ -1,0 +1,10 @@
+id: changeset-1796673537670-ea9efwafc
+name: c4-dynamic-sequences
+description: "Read navigation flows as C4 Dynamic scenarios through the spec mapping system (built, #1798 and #1799). A third mapping, `c4-dynamic`, and a new rule kind, `sequences`, make one ordered scenario per `navigation.navigationflow`: numbered interactions between a person and containers, from each flow step (`composes`, ordered by `sequence`) through its route and view to the container that holds it, and through `uses` application service (the step's or its route's) or an operation that `serves` the step and `references` the service, to the container that realizes it. `containment` rules gain an optional `through` second link (a UX application that aggregates a spec that aggregates a view), and `c4-dynamic` adds the containment c4 lacks for views, UX applications and runnable units. The mapped graph gains `sequences`; elements keep the c4 mapping's ids so the viewer joins them by id. No spec change: every link already exists in spec 0.19.0. Source references were set by hand (the code was not indexed); the elements are the engine function, three schemas and the feature."
+created: 2026-12-07T19:58:57.713Z
+modified: 2026-12-07T20:05:18.447Z
+status: committed
+baseSnapshot: v2:sha256:f735a5a67e1599b8476518501092f3e986fe59ca0e8fd7be322699b7b9c25b97
+origin:
+  kind: plan
+purpose: plan

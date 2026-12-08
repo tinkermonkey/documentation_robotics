@@ -173,6 +173,7 @@ flows and steps realize.
 | Route                | uses       | `application.applicationservice`   | "Order Detail Route" uses "Order Service" (resolver)             |
 | NavigationFlow       | realizes   | `product.userworkflow`             | "Onboarding Flow" realizes "New User Onboarding"                 |
 | FlowStep             | realizes   | `product.workflowstep`             | "Payment Step" realizes "Enter Payment Details"                  |
+| FlowStep             | uses       | `application.applicationservice`   | "Payment Step" uses "Payment Service" (the call the step makes)  |
 | Route                | satisfies  | `motivation.requirement`           | "Order History Route" satisfies "Customers Can View Past Orders" |
 
 ### Incoming References (Other Layers → Navigation)
@@ -180,6 +181,7 @@ flows and steps realize.
 | Source Type                  | Predicate | Target Type          | Example                                                             |
 | ---------------------------- | --------- | -------------------- | ------------------------------------------------------------------- |
 | `api.operation`              | serves    | Route                | "GET /users/{id}" serves "User Profile Route" (its loader calls it) |
+| `api.operation`              | serves    | FlowStep             | "POST /payments" serves "Payment Step" (the step calls it)          |
 | `api.operation`              | serves    | NavigationGuard      | "GET /auth/session" serves "Auth Guard"                             |
 | `apm.span`                   | monitors  | Route                | "Route Change Span" monitors "User Profile Route"                   |
 | `apm.span`                   | monitors  | NavigationFlow       | "Checkout Journey Span" monitors "Checkout Flow"                    |
@@ -189,6 +191,29 @@ flows and steps realize.
 | `testing.testcasesketch`     | tests     | NavigationGuard      | "Anonymous User Redirected" tests "Auth Guard"                      |
 | `testing.testcasesketch`     | tests     | NavigationFlow       | "Complete Checkout" tests "Checkout Flow"                           |
 | `testing.testcoveragetarget` | covers    | Route                | "User Profile" target covers "User Profile Route"                   |
+
+---
+
+## Flow Steps and the Services They Call
+
+A navigation flow is read as a C4 Dynamic scenario (the `c4-dynamic` mapping): for each flow, the steps in `sequence` order, each one a person opening a view and the container that holds the view calling a service. The diagram can show a call only where the model records it, so when you model a `flowstep`, also record:
+
+1. The flow: `navigationflow` **composes** every step. A step outside its flow is not drawn.
+2. The route: the step **navigates-to** its `route` (the route `maps-to` a `ux.view`). This is the view the person opens.
+3. The call, by one of two links:
+   - `flowstep` **uses** `application.applicationservice`, the service the step relies on, or
+   - `api.operation` **serves** `flowstep`, the operation the step calls (the operation `references` the service it fronts).
+
+```bash
+dr relationship add navigation.navigationflow.checkout navigation.flowstep.payment --predicate composes
+dr relationship add navigation.flowstep.payment navigation.route.payment --predicate navigates-to
+dr relationship add navigation.flowstep.payment application.applicationservice.payment --predicate uses
+dr relationship add api.operation.post-payments navigation.flowstep.payment --predicate serves
+```
+
+Read the step's handler, loader or submit code for the call. A step with a route and no call is shown as a person opening a view and nothing more; say so in your report rather than guessing a service.
+
+Record the one service or operation a step relies on, not what happens behind it. DR does not model call cascades or span-like call chains (the API calling a second service, then a database): runtime call chains belong to APM, where traces record them as they happen.
 
 ---
 
@@ -372,6 +397,8 @@ If any type has ZERO elements, explicitly decide:
 - ❌ Using `navigation.guard.*` or `navigation.flow.*` as element IDs — correct types are `navigationguard` and `navigationflow`
 - ❌ Not decomposing guards into conditions (`guardcondition`) and actions (`guardaction`) — model these as separate elements
 - ❌ Complex flows without explicit `flowstep` elements — each step in a flow should be a distinct `flowstep`
+- ❌ A `flowstep` with no `navigates-to` route, no `composes` link from its flow, or no `uses` service / `serves` operation — the Dynamic diagram has nothing to draw for it
+- ❌ Modeling a step's downstream call chain — record the one service or operation the step uses; runtime call chains belong to APM
 - ❌ Missing `routemeta` for protected routes — auth requirements belong in `routemeta`, not embedded in route properties
 - ❌ Missing cross-layer links — each route should `maps-to` a `ux.view`, and flows should `realizes` a `business.businessprocess` or `product.userworkflow`
 - ❌ No error/fallback routes defined — model these as `route` with `type: redirect`

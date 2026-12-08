@@ -10,6 +10,11 @@
       "id": "c4-deployment",
       "title": "C4 Deployment",
       "target": "c4"
+    },
+    {
+      "id": "c4-dynamic",
+      "title": "C4 Dynamic",
+      "target": "c4"
     }
   ]
 }

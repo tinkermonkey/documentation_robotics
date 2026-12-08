@@ -3,7 +3,7 @@
  * HTTP server with WebSocket support for real-time model updates
  */
 
-import { applyMapping, graphFromDrModel, graphFromDrPayload, listMappingIds, loadMapping } from '../mapping/index.js';
+import { applyMapping, graphFromDrModel, graphFromDrPayload, listMappingIds, listMappings, loadMapping } from '../mapping/index.js';
 import type { SourceGraph } from '../mapping/index.js';
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
@@ -72,6 +72,7 @@ import {
 } from "../core/commit-progress.js";
 import {
   MappedGraphSchema,
+  MappingListSchema,
   MappingModelPayloadSchema,
   AnnotationCreateSchema,
   AnnotationUpdateSchema,
@@ -1006,13 +1007,41 @@ export class VisualizationServer {
       }
     };
 
+    const listMappingsRoute = createRoute({
+      method: 'get',
+      path: '/api/mappings',
+      tags: ['Model'],
+      summary: 'List the spec mappings',
+      description:
+        'The spec mappings this server carries (id, title, target), so a client can offer a mapping up front instead of learning one is missing from a 404 on GET /mappings/{id}.',
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: {
+          description: 'Mappings',
+          content: { 'application/json': { schema: MappingListSchema } },
+        },
+        500: {
+          description: 'Server error',
+          content: { 'application/json': { schema: ErrorResponseSchema } },
+        },
+      },
+    });
+
+    this.dataRoute(listMappingsRoute, (async (c: any) => {
+      try {
+        return c.json({ mappings: await listMappings() });
+      } catch (error) {
+        return c.json({ error: getErrorMessage(error) }, 500);
+      }
+    }) as any);
+
     const getMappedModelRoute = createRoute({
       method: 'get',
       path: '/api/mappings/:id',
       tags: ['Model'],
       summary: 'Get the model read through a spec mapping',
       description:
-        'Apply a spec mapping (for example c4) to the model, with the active changeset projected, and return the mapped graph: elements, relationships, what each was made from, and what no rule placed. The mapping is a suggestion about how the model usually reads in the target; read unplaced and issues.',
+        'Apply a spec mapping (for example c4) to the model, with the active changeset projected, and return the mapped graph: elements, relationships, what each was made from, and what no rule placed; for a mapping with `sequences` rules (c4-dynamic), one scenario per navigation flow with its numbered interactions between elements of the graph. The mapping is a suggestion about how the model usually reads in the target; read unplaced and issues.',
       security: [{ bearerAuth: [] }],
       request: { params: z.object({ id: z.string() }) },
       responses: mappedGraphResponses,

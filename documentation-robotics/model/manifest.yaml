@@ -1,9 +1,8 @@
 version: 0.1.0
 schema: documentation-robotics-v1
-cli_version: 0.11.0
-spec_version: 0.17.0
+cli_version: 0.13.0
+spec_version: 0.19.0
 created: 2026-02-20T15:28:17.945Z
-updated: 2026-12-05T13:34:44.610Z
 project:
   name: dr-codebase
   description: ""
@@ -15,13 +14,6 @@ layers:
     name: Motivation
     path: documentation-robotics/model/01_motivation/
     enabled: true
-    elements:
-      assessment: 6
-      constraint: 2
-      goal: 3
-      outcome: 6
-      principle: 11
-      requirement: 37
   business:
     order: 2
     name: Business
@@ -32,13 +24,6 @@ layers:
     name: Product
     path: documentation-robotics/model/03_product/
     enabled: true
-    elements:
-      feature: 50
-      milestone: 1
-      persona: 3
-      softwarecapability: 8
-      userworkflow: 15
-      workflowstep: 52
   security:
     order: 4
     name: Security
@@ -49,50 +34,26 @@ layers:
     name: Application
     path: documentation-robotics/model/05_application/
     enabled: true
-    elements:
-      applicationcomponent: 113
-      applicationevent: 2
-      applicationfunction: 1853
-      applicationinterface: 4
-      applicationservice: 131
-      dataobject: 13
-      message: 1
   technology:
     order: 6
     name: Technology
     path: documentation-robotics/model/06_technology/
     enabled: true
-    elements:
-      artifact: 4
-      device: 1
-      systemsoftware: 6
-      technologyinterface: 2
-      technologyservice: 2
   api:
     order: 7
     name: Api
     path: documentation-robotics/model/07_api/
     enabled: true
-    elements:
-      operation: 32
   data-model:
     order: 8
     name: Data model
     path: documentation-robotics/model/08_data-model/
     enabled: true
-    elements:
-      jsonschema: 1
-      objectschema: 1102
-      schemacomposition: 35
-      schemadefinition: 78
   data-store:
     order: 9
     name: Data store
     path: documentation-robotics/model/09_data-store/
     enabled: true
-    elements:
-      collection: 9
-      database: 3
   ux:
     order: 10
     name: Ux
@@ -108,64 +69,8 @@ layers:
     name: Apm
     path: documentation-robotics/model/12_apm/
     enabled: true
-    elements:
-      exporterconfig: 1
-      instrumentationscope: 1
-      resource: 1
-      span: 4
-      traceconfiguration: 1
   testing:
     order: 13
     name: Testing
     path: documentation-robotics/model/13_testing/
     enabled: true
-    elements:
-      testcasesketch: 3141
-      testcoveragemodel: 1
-      testcoveragetarget: 11
-changeset_history:
-  - name: verify-drift-honest
-    committed_at: 2026-12-04T19:10:06.356Z
-    action: committed
-  - name: model-calls-consistent
-    committed_at: 2026-12-04T19:32:02.069Z
-    action: committed
-  - name: changeset-calls-reliable
-    committed_at: 2026-12-04T19:50:30.604Z
-    action: committed
-  - name: extract-calls-compact
-    committed_at: 2026-12-04T20:27:02.352Z
-    action: committed
-  - name: extract-links-from-range
-    committed_at: 2026-12-04T20:38:03.322Z
-    action: committed
-  - name: compact-answers
-    committed_at: 2026-12-04T22:20:38.341Z
-    action: committed
-  - name: retry-and-reports
-    committed_at: 2026-12-04T22:35:30.188Z
-    action: committed
-  - name: relayout-refusal-and-reland
-    committed_at: 2026-12-04T22:47:30.241Z
-    action: committed
-  - name: changeset-git-merge-1705
-    committed_at: 2026-12-05T10:48:42.017Z
-    action: committed
-  - name: mapping-placements-environments
-    committed_at: 2026-12-05T12:08:47.371Z
-    action: committed
-  - name: c4-deployment-mapping
-    committed_at: 2026-12-05T12:43:53.548Z
-    action: committed
-  - name: spec-tools-context-studio-exchange
-    committed_at: 2026-12-05T13:03:49.591Z
-    action: committed
-  - name: c4-deployment-instance-arrows
-    committed_at: 2026-12-05T13:05:28.138Z
-    action: committed
-  - name: spec-tools-reflection-plans
-    committed_at: 2026-12-05T13:12:17.447Z
-    action: committed
-  - name: spec-tools-claims-and-datasets
-    committed_at: 2026-12-05T13:34:44.606Z
-    action: committed
