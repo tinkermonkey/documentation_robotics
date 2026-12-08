@@ -299,6 +299,34 @@ describe("changeset_commit", () => {
     expect(unlisted).toEqual([]);
   });
 
+  it("every file DR writes in a landing ends with a newline, so the first commit passes end-of-file-fixer (#1816)", async () => {
+    const id = await planId();
+    const record = parse(await changesetCreateHandler({ name: "asbuilt-export-orders", description: "As built", activate: false, rootPath }));
+    const metadataPath = join(rootPath, "documentation-robotics", "changesets", record.id, "metadata.yaml");
+    const metadata = yaml.parse(await readFile(metadataPath, "utf-8"));
+    await writeFile(metadataPath, yaml.stringify({ ...metadata, purpose: "verification", verifies: id }));
+    const git = (...args: string[]) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: rootPath, encoding: "utf-8" });
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-q", "-m", "before landing");
+
+    const c = await connect();
+    const result = parse(await c.callTool({ name: "changeset_commit", arguments: { changeset: "export-orders", rootPath } }));
+    expect(result.status).toBe("committed");
+
+    // Every file under documentation-robotics/ (changesets and model; .dr/ is git-ignored local state).
+    const tracked = git("ls-files", "--others", "--modified", "--cached", "--exclude-standard")
+      .stdout.split("\n")
+      .filter((file) => file.startsWith("documentation-robotics/"));
+    expect(tracked.length).toBeGreaterThan(0);
+    const missing: string[] = [];
+    for (const file of tracked) {
+      const content = await readFile(join(rootPath, file), "utf-8").catch(() => undefined);
+      if (content && (!content.endsWith("\n") || content.endsWith("\n\n"))) missing.push(file);
+    }
+    expect(missing).toEqual([]);
+  });
+
   it("the preview is a read-only dry run: the same summary, the files, no token", async () => {
     const before = await baseModelText();
     const c = await connect();

@@ -48,18 +48,22 @@ export function stringifyStaged(value: unknown): string {
 
 /**
  * A list of entries as the text of changes.yaml or unstaged.yaml: each entry as a block of its own
- * followed by a blank line, and nothing for an empty list (not `[]`). Git's union merge (see
- * git-attributes.ts) works on lines. The blank line after every entry keeps one branch's edit
+ * followed by a separator line, and nothing for an empty list (not `[]`). Git's union merge (see
+ * git-attributes.ts) works on lines. The separator after every entry keeps one branch's edit
  * inside an entry (amending its `after`) from touching the lines the other branch appends after
  * it, which union would otherwise join into a duplicated key; with it, a branch's appended entries
  * join the other's whole. The text is the same YAML list a reader of `[...]` or plain items gets.
+ *
+ * The separator is a lone `#` comment line, not a blank one: a blank last line is trimmed by the
+ * end-of-file-fixer hook, so the first commit of a landing would fail and rewrite the file (#1816),
+ * and the committed file would no longer hold the separator the merge relies on.
  */
 export function stringifyEntries(entries: readonly unknown[]): string {
   return entries
     .map((entry) => {
       const text = stringifyStaged([entry]);
-      // A keep-chomped block scalar (`|+`) would take the blank line as content: no separator then
-      return text.includes("|+") ? text : `${text}\n`;
+      // A keep-chomped block scalar (`|+`) would take the separator as content: none then
+      return text.includes("|+") ? text : `${text}#\n`;
     })
     .join("");
 }

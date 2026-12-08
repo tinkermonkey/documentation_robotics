@@ -5,9 +5,9 @@
  * `changes.yaml` (and, when they unstage, to `unstaged.yaml`). Git sees both sides add lines after
  * the same context and reports a conflict, though nothing is in dispute. Git's built-in `union`
  * merge keeps both sides' lines, which is right for these files: each is a list of whole entries,
- * written one block per entry in block style, each followed by a blank line (an empty one is an
+ * written one block per entry in block style, each followed by a `#` separator line (an empty one is an
  * empty file, never `[]`; see stringifyEntries), so the lines one side adds are complete entries
- * and the joined file is still one YAML list. The blank line keeps one branch's edit inside an
+ * and the joined file is still one YAML list. The separator keeps one branch's edit inside an
  * entry from touching the lines the other appends after it. The one case union cannot honour is a
  * branch that removes an entry beside the other appending after it: both sides' lines are kept, so
  * the entry is back, staged, with its tombstone in `unstaged.yaml`; unstage it again. Entries that
