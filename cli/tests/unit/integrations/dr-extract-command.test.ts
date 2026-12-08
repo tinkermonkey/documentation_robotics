@@ -74,3 +74,31 @@ describe("/dr-extract command", () => {
     }
   });
 });
+
+describe("/dr-verify command and the dr_verify skill", () => {
+  const command = read("integrations/claude_code/commands/dr-verify.md");
+  const skill = read("integrations/shared/skills/dr_verify/SKILL.md");
+
+  it("is carried by the plugin and is read-only", () => {
+    const manifest = JSON.parse(read("integrations/claude_code/.claude-plugin/plugin.json"));
+    expect(manifest.commands).toContain("./commands/dr-verify.md");
+    expect(command).toContain("read-only");
+    expect(skill).toContain("reports; it changes nothing");
+    for (const writer of ["changeset_create", "decide", "model_add", "acceptLinks"]) {
+      expect(skill.replace(/`dr_extract`[^\n]*/g, "")).not.toContain(`\`${writer}\``);
+    }
+  });
+
+  it("hands fixing to /dr-extract and is named where an agent starts", () => {
+    expect(command).toContain("/dr-extract");
+    expect(skill).toContain("dr_extract");
+    expect(read("cli/src/mcp/server-instructions.ts")).toContain("/dr-verify");
+    expect(read("integrations/shared/skills/dr_extract/SKILL.md")).toContain("dr_verify");
+  });
+
+  it("has a copy in both integrations", () => {
+    for (const target of ["claude_code", "github_copilot"]) {
+      expect(read(`integrations/${target}/skills/dr_verify/SKILL.md`)).toContain("Generated from integrations/shared/skills/dr_verify/SKILL.md");
+    }
+  });
+});

@@ -1,6 +1,6 @@
 ---
 name: dr_extract
-description: Extract a codebase into the DR model, or reconcile the model with code that changed, through the dr MCP server. DR reads the code into cards with evidence and suggestions; you interpret them. Use when asked to extract, map, import, bootstrap or reconcile a model, to check the model against the code, or to bring it up to date after code changes.
+description: Extract a codebase into the DR model, or reconcile the model with code that changed, through the dr MCP server. DR reads the code into cards with evidence and suggestions; you interpret them. Use when asked to extract, map, import, bootstrap or reconcile a model, or to bring it up to date after code changes. To only check the model without writing, use dr_verify.
 triggers:
   [
     "extract the model",
@@ -10,8 +10,6 @@ triggers:
     "bootstrap the model",
     "reconcile the model",
     "update the model from the code",
-    "is the model up to date",
-    "check the model against the code",
     "sync the model"
   ]
 ---
@@ -126,4 +124,5 @@ builds it; git and the PR are the gate.
 ## Related
 
 - `dr_change_planning`: plan a change as a changeset, then verify the build against it.
+- `dr_verify`: check the model against the code and the spec, read-only; it reports and this workflow fixes.
 - `dr_codebase_memory`: ask the code graph questions with `codebase_query`.

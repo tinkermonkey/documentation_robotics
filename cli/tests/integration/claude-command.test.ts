@@ -741,9 +741,9 @@ describe("Claude Integration Commands", () => {
     /**
      * Verify all four new artifacts are discovered and installed correctly
      * Tests the asset pipeline discovery mechanism:
-     * - dr-verify.md discovered by "commands" component with dr-* prefix filter
      * - dr-extract.md discovered by "commands" component with dr-* prefix filter
-     * - dr-extractor.md discovered by "agents" component with dr-* prefix filter
+     * - dr-architect.md discovered by "agents" component with dr-* prefix filter
+     * - dr-verify.md is installed (read-only verify); the retired dr-sync.md and dr-extractor.md are not
      * - dr_codebase_memory/SKILL.md discovered by "skills" component with type: "dirs"
      */
     it("should install and track all four artifacts during fresh install", async () => {
@@ -757,19 +757,19 @@ describe("Claude Integration Commands", () => {
       const versionData = yaml.parse(content);
 
       // Verify the four key artifacts are tracked in version file:
-      // 1. dr-verify.md (new command, discovered by dr-* prefix)
+      // 1. dr-verify.md (the read-only verify command) is installed; /dr-sync is retired
       expect(versionData.components.commands).toBeDefined();
       expect(versionData.components.commands["dr-verify.md"]).toBeDefined();
-      expect(versionData.components.commands["dr-verify.md"].hash).toBeDefined();
+      expect(versionData.components.commands["dr-sync.md"]).toBeUndefined();
 
       // 2. dr-extract.md (modified command, discovered by dr-* prefix)
       expect(versionData.components.commands["dr-extract.md"]).toBeDefined();
       expect(versionData.components.commands["dr-extract.md"].hash).toBeDefined();
 
-      // 3. dr-extractor.md (new agent, discovered by dr-* prefix)
+      // 3. dr-architect.md (agent, discovered by dr-* prefix); dr-extractor.md is retired
       expect(versionData.components.agents).toBeDefined();
-      expect(versionData.components.agents["dr-extractor.md"]).toBeDefined();
-      expect(versionData.components.agents["dr-extractor.md"].hash).toBeDefined();
+      expect(versionData.components.agents["dr-architect.md"]).toBeDefined();
+      expect(versionData.components.agents["dr-extractor.md"]).toBeUndefined();
 
       // 4. dr_codebase_memory/SKILL.md (new skill, discovered by type: "dirs")
       expect(versionData.components.skills).toBeDefined();
@@ -778,8 +778,10 @@ describe("Claude Integration Commands", () => {
 
       // Verify files physically exist in .claude directory
       expect(await fileExists(join(claudeDir, "commands", "dr-verify.md"))).toBe(true);
+      expect(await fileExists(join(claudeDir, "commands", "dr-sync.md"))).toBe(false);
       expect(await fileExists(join(claudeDir, "commands", "dr-extract.md"))).toBe(true);
-      expect(await fileExists(join(claudeDir, "agents", "dr-extractor.md"))).toBe(true);
+      expect(await fileExists(join(claudeDir, "agents", "dr-extractor.md"))).toBe(false);
+      expect(await fileExists(join(claudeDir, "agents", "dr-architect.md"))).toBe(true);
       expect(await fileExists(join(claudeDir, "skills", "dr_codebase_memory", "SKILL.md"))).toBe(
         true
       );
@@ -808,13 +810,12 @@ describe("Claude Integration Commands", () => {
       const content = await readFile(versionFile, "utf-8");
       const versionData = yaml.parse(content);
 
-      // Both dr-verify.md and dr-extract.md should be discovered by the dr-* prefix filter
+      // dr-extract.md should be discovered by the dr-* prefix filter
       // without any manifest changes or TypeScript code updates
-      expect(versionData.components.commands["dr-verify.md"]).toBeDefined();
       expect(versionData.components.commands["dr-extract.md"]).toBeDefined();
 
-      // dr-extractor.md should be discovered by the dr-* prefix filter in agents component
-      expect(versionData.components.agents["dr-extractor.md"]).toBeDefined();
+      // dr-architect.md should be discovered by the dr-* prefix filter in agents component
+      expect(versionData.components.agents["dr-architect.md"]).toBeDefined();
     });
 
     /**

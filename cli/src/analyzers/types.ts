@@ -725,7 +725,7 @@ export interface VerifyBuckets {
 /**
  * Detailed verification report for a project
  *
- * This is a public API contract consumed by /dr-verify Claude Code command.
+ * This is a public API contract consumed by the dr MCP codebase_verify tool and /dr-extract.
  * Treat as stable from issue #654 forward.
  */
 export interface VerifyReport {
