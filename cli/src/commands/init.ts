@@ -97,7 +97,7 @@ export async function initCommand(options: InitOptions): Promise<void> {
       (span as any).setAttribute("model.specVersion", getCliBundledSpecVersion());
     }
 
-    // Create the model, spec reference and reports (shared with the project_init MCP tool)
+    // Create the model and spec reference (shared with the project_init MCP tool)
     const result = await initProject(rootPath, {
       name: name as string,
       description: (description as string) || undefined,
@@ -128,16 +128,6 @@ export async function initCommand(options: InitOptions): Promise<void> {
         : []),
     ]) {
       console.warn(ansis.yellow(`⚠ Warning: ${warning}`));
-    }
-
-    if (result.reportError !== undefined) {
-      console.warn(
-        ansis.yellow(
-          `⚠ Warning: Failed to generate reports and README: ${result.reportError}\n` +
-          `  Model initialized successfully. To regenerate reports later, run:\n` +
-          `  dr reports regenerate`
-        )
-      );
     }
 
     if (isTelemetryEnabled && span) {

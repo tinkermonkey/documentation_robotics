@@ -13,7 +13,6 @@ import { logVerbose as globalLogVerbose, logDebug as globalLogDebug } from "../u
 import { installSpecReference } from "../utils/spec-installer.js";
 import { getCliBundledSpecVersion } from "../utils/spec-version.js";
 import { getErrorMessage } from "../utils/errors.js";
-import { regenerateLayerReports } from "../commands/reports.js";
 import { ensureDotDrIgnored, type DotDrIgnoreResult } from "./dot-dr-ignore.js";
 import { ensurePrettierIgnoresDrFiles, type PrettierIgnoreResult } from "./prettier-ignore.js";
 import { ensureChangesetMergeRule } from "./git-attributes.js";
@@ -22,8 +21,6 @@ export interface ProjectInitOptions {
   name: string;
   description?: string;
   author?: string;
-  /** Where progress lines go; `dr init` prints them, the MCP server must not write stdout. */
-  log?: (message: string) => void;
   /** Where --verbose lines go (default: stdout when verbose is on). */
   logVerbose?: (message: string) => void;
   /** Where --debug lines go (default: console.debug when debug is on). */
@@ -36,8 +33,6 @@ export interface ProjectInitResult {
   name: string;
   version: string;
   specVersion: string;
-  /** Set when the model was created but its layer reports and README could not be generated. */
-  reportError?: string;
   /** How `.dr/` was kept out of git; unset when checking or updating .gitignore failed (gitignoreError). */
   gitignore?: DotDrIgnoreResult;
   /** Set when `.gitignore` could not be read or written. Not fatal: the model was created. */
@@ -60,9 +55,9 @@ export async function hasModel(rootPath: string): Promise<boolean> {
 
 /**
  * Create the model in rootPath, install the spec reference (.dr/), keep .dr/ out of git, keep
- * prettier off the changeset files (when the project uses prettier) and generate the layer
- * reports and README. Throws when the folder already has a model. A report failure doesn't
- * fail the init: it comes back as reportError.
+ * prettier off the changeset files (when the project uses prettier). Throws when the folder
+ * already has a model. The layer reports and README are not generated: `dr reports regenerate`
+ * and the model_reports tool write them on request (#1748).
  */
 export async function initProject(rootPath: string, options: ProjectInitOptions): Promise<ProjectInitResult> {
   if (await hasModel(rootPath)) {
@@ -127,23 +122,12 @@ export async function initProject(rootPath: string, options: ProjectInitOptions)
     logDebug(`Writing the changeset merge rule failed (non-fatal): ${getErrorMessage(error)}`);
   }
 
-  let reportError: string | undefined;
-  logDebug("Generating reports and README...");
-  try {
-    await regenerateLayerReports(rootPath, options.log);
-    logVerbose("Reports and README generated");
-  } catch (error) {
-    reportError = getErrorMessage(error);
-    logDebug(`Report generation failed (non-fatal): ${reportError}`);
-  }
-
   return {
     rootPath,
     modelPath,
     name: model.manifest.name,
     version: "0.1.0",
     specVersion,
-    ...(reportError !== undefined ? { reportError } : {}),
     ...(gitignore ? { gitignore } : {}),
     ...(gitignoreError !== undefined ? { gitignoreError } : {}),
     ...(prettierignore ? { prettierignore } : {}),

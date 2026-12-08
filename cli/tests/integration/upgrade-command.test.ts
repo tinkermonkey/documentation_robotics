@@ -1393,6 +1393,31 @@ describe("upgrade command - unified flow", () => {
       expect(await readFile(join(tempDir.path, "documentation-robotics/model/01_motivation/goal.yaml"), "utf-8")).toBe(goal);
     });
 
+    it("removes the generated README and layer reports, and keeps a hand-written README (#1748)", async () => {
+      await runDr(["init", "--name", "Test Model"], { cwd: tempDir.path });
+      expect(await fileExists(join(tempDir.path, "documentation-robotics/README.md"))).toBe(false);
+      await runDr(["reports", "regenerate"], { cwd: tempDir.path });
+      const readme = join(tempDir.path, "documentation-robotics/README.md");
+      expect(await fileExists(readme)).toBe(true);
+
+      const dryRun = await runDr(["upgrade", "--dry-run"], { cwd: tempDir.path });
+      expect(dryRun.exitCode).toBe(0);
+      assertOutputContains(dryRun, "Remove 14 generated report file(s)");
+      assertOutputContains(dryRun, "documentation-robotics/reports/05-application-layer-report.md");
+      assertOutputContains(dryRun, "dr reports regenerate");
+      expect(await fileExists(readme)).toBe(true);
+
+      const applied = await runDr(["upgrade", "--yes"], { cwd: tempDir.path });
+      expect(applied.exitCode).toBe(0);
+      expect(await fileExists(readme)).toBe(false);
+      expect(await fileExists(join(tempDir.path, "documentation-robotics/reports"))).toBe(false);
+
+      await writeFile(readme, "# Our model\n\nWritten by hand.\n");
+      const again = await runDr(["upgrade", "--yes"], { cwd: tempDir.path });
+      expect(again.exitCode).toBe(0);
+      expect(await readFile(readme, "utf-8")).toContain("Written by hand.");
+    });
+
     it("lists every file outside the model by group before it writes, and --model-only leaves them alone (#1165)", async () => {
       await runDr(["init", "--name", "Test Model"], { cwd: tempDir.path });
       await runDr(["copilot", "install", "--force"], { cwd: tempDir.path });
@@ -1417,7 +1442,6 @@ describe("upgrade command - unified flow", () => {
       await mkdir(join(tempDir.path, ".github/skills/dr_house_style"), { recursive: true });
       await writeFile(join(tempDir.path, ".github/skills/dr_house_style/SKILL.md"), "ours\n");
       await writeFile(join(tempDir.path, ".github/agents/dr-who.md"), "ours\n");
-      await rm(join(tempDir.path, "documentation-robotics/reports"), { recursive: true, force: true });
       gitInit(tempDir.path);
       git(tempDir.path, "add", "-A");
       git(tempDir.path, "commit", "-q", "-m", "before upgrade");
@@ -1433,8 +1457,6 @@ describe("upgrade command - unified flow", () => {
       assertOutputContains(dryRun, "changed   .github/skills/dr_03_security_layer/");
       expect(dryRun.stdout).not.toContain("dr_house_style");
       expect(dryRun.stdout).not.toContain("dr-who.md");
-      assertOutputContains(dryRun, "Reports (none yet)");
-      assertOutputContains(dryRun, "generate  documentation-robotics/README.md");
       assertOutputContains(dryRun, "documentation-robotics/ to .prettierignore");
       assertOutputContains(dryRun, "--model-only leaves all of these alone");
       expect(git(tempDir.path, "status", "--short").trim()).toBe("");
@@ -1456,7 +1478,6 @@ describe("upgrade command - unified flow", () => {
       expect(await fileExists(join(tempDir.path, ".github/agents/dr-advisor.md"))).toBe(true);
       expect(await fileExists(join(tempDir.path, ".github/skills/dr_layer_02_business/SKILL.md"))).toBe(true);
       expect(await fileExists(join(tempDir.path, ".prettierignore"))).toBe(true);
-      expect(await fileExists(join(tempDir.path, "documentation-robotics/README.md"))).toBe(true);
 
       // Everything is up to date now; the leftovers are still offered, and one goes when it is named
       const one = await runDr(["upgrade", "--yes", "--remove-stale", ".github/skills/dr_layer_02_business"], {

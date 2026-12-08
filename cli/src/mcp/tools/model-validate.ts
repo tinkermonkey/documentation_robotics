@@ -82,7 +82,7 @@ const inputSchema = {
     .literal(true)
     .optional()
     .describe(
-      "Also regenerate the README and the 13 layer reports from the model on disk, as dr reports regenerate does, so no CLI is needed after a git merge of the model. " +
+      "Also regenerate the README and the 13 layer reports from the model on disk, as dr reports regenerate does, to the default location (model_reports writes them elsewhere). " +
         "A report whose only difference is its Generated: line is left alone; the answer's reports lists the files written and the stale ones removed. " +
         "The README's totals are then this call's totals."
     ),

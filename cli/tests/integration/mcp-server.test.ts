@@ -69,6 +69,7 @@ const MODEL_TOOL_NAMES = [
   "model_stats",
   "model_info",
   "model_trace",
+  "model_reports",
   "model_add",
   "model_update",
   "model_delete",

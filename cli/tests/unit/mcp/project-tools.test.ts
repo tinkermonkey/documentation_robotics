@@ -621,7 +621,7 @@ describe("project_upgrade: what it writes, derived values and files git tracks u
 
     const preview = parse(await projectUpgradeHandler({ rootPath: dir }));
     expect(preview.outsideModel.prettierignore.add).toEqual(["documentation-robotics/"]);
-    expect(preview.outsideModel.reports.generate).toHaveLength(2);
+    expect(preview.outsideModel.reports).toBeUndefined();
     expect(preview.outsideModel.gitignore).toEqual({ path: ".gitignore", add: ["/.dr/"] });
 
     const applied = parse(await projectUpgradeHandler({ rootPath: dir, apply: true, modelOnly: true }));
@@ -681,7 +681,7 @@ describe("project_upgrade: what it writes, derived values and files git tracks u
     expect(preview.gitignore.more).toContain("git ls-files .dr lists them all");
     const full = parse(await projectUpgradeHandler({ rootPath: dir, detail: "full" }));
     expect(full.gitignore.trackedFiles).toHaveLength(tracked);
-    expect(preview.outsideModel.gitignore).toBeUndefined();
+    expect(preview.outsideModel?.gitignore).toBeUndefined();
 
     // Apply without a choice: the model moves, .gitignore and the index don't
     const applied = parse(await projectUpgradeHandler({ rootPath: dir, apply: true }));
@@ -867,7 +867,7 @@ describe("project_upgrade and per-project integration files (#1252)", () => {
     expect(body.status).toBe("applied");
     expect(body.integrations.claude.state).toBe("upgraded");
     expect(await fileExists(command("dr-model.md"))).toBe(true);
-    // A real migration, with the layer reports a model without them gets: slower than the others
+    // A real migration: slower than the others
   }, 120_000);
 
   it("says upgradeIntegrations was not applied when the model can't be checked", async () => {
