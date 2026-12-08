@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`dr relationship delete` shows what it staged (#1864):** the success output listed `Relationships: [object Object]`; it now lists each deleted link as `source --[predicate]--> target`, and any other object detail prints as JSON.
+
 ### Changed
 
 - **The `c4` mapping reads a UX application's views and components, and a runnable unit's components, into their container (#1800):** it gains the six containment rules `c4-dynamic` has: `ux.uxapplication aggregates ux.uxspec aggregates ux.view` (through a second link), `ux.uxapplication aggregates application.applicationcomponent`, and a runnable unit `composes` a component, `assigned-to` a function or process, `realizes` a service. A view no longer lands in `container:Unassigned` when a UX application's spec aggregates it. Context Studio carries every one but the `through` rule; proposal first, per the mapping README.

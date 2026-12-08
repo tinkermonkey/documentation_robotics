@@ -304,10 +304,26 @@ export function handleSuccess(message: string, details?: Record<string, unknown>
       // Convert camelCase keys to PascalCase for display
       for (const [key, value] of Object.entries(details)) {
         const displayKey = keyToDisplayName(key);
-        console.log(ansis.dim(`  ${displayKey}: ${value}`));
+        console.log(ansis.dim(`  ${displayKey}: ${formatDetailValue(value)}`));
       }
     }
   }
+}
+
+/**
+ * A detail value as one line of text. A relationship row (source, predicate, target) reads as the
+ * link it is; any other object or list is JSON, never "[object Object]" (#1864).
+ */
+export function formatDetailValue(value: unknown): string {
+  if (Array.isArray(value)) return value.map(formatDetailValue).join("; ");
+  if (value && typeof value === "object") {
+    const row = value as { source?: unknown; predicate?: unknown; target?: unknown };
+    if (typeof row.source === "string" && typeof row.predicate === "string" && typeof row.target === "string") {
+      return `${row.source} --[${row.predicate}]--> ${row.target}`;
+    }
+    return JSON.stringify(value);
+  }
+  return String(value);
 }
 
 function keyToDisplayName(key: string): string {
