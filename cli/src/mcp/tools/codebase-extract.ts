@@ -5504,7 +5504,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             previousActive,
             ...(namedPlan ? { stillActive } : {}),
             ...(message ? { message } : {}),
-            ...(purposeDecision ? { purposeNote: purposeDecision.note } : {}),
+            // No changeset yet (nothing staged): say how the purpose gets onto one, since changeset_create takes no purpose argument (#1731).
+            ...(purposeDecision
+              ? {
+                  purposeNote: changesetRef
+                    ? purposeDecision.note
+                    : `${purposeDecision.note} Nothing was staged, so no changeset has this purpose yet: changeset_create with name: "${name}" (it takes no purpose argument) ` +
+                      `makes it a ${purposeDecision.declaration.purpose} from this run's record, or call codebase_extract again with changeset: "${name}" and intent.`,
+                }
+              : {}),
             ...(warnings.length ? { ruleWarnings: warnings } : {}),
             interpret,
             ...fitNotes(fit),
