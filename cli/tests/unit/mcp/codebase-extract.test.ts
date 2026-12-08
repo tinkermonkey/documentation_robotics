@@ -4257,6 +4257,26 @@ describe("codebase_extract: links and deletes are suggestions the agent accepts 
     expect((await changesetOf(first.changeset.id)).changes.filter((c) => c.type === "relationship-add")).toEqual([]);
   }, SLOW);
 
+  it("acceptLinks with view and pageSize accepts the links and answers with a bounded page (#1739)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], view: {}, pageSize: 1, rootPath }));
+    expect(run.staged.relationships).toBe(1);
+    expect(await relationshipIds(first.changeset.id)).toEqual([INFERRED_TEST]);
+    expect(run.undecided.items.length).toBeLessThanOrEqual(1);
+    expect(run.undecided.pageSize).toBe(1);
+
+    // A page without view, or a list, is still a read of the last run: refused, naming what to add or drop.
+    const paged = await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], page: 2, rootPath });
+    expect(JSON.stringify(paged)).toContain("page without view");
+    const listed = await handler({ changeset: first.changeset.name, acceptDeletes: [{ all: true }], list: {}, rootPath } as any);
+    expect(JSON.stringify(listed)).toContain("drop list");
+  }, SLOW);
+
   it("accepts suggested links in bulk, by evidence, as the agent's own decision", async () => {
     await indexed();
     const h = harness();

@@ -506,7 +506,7 @@ const inputSchema = {
       "Accept suggested relationships (suggested.links lists them, each with its evidence: the CBM edge, the call sites and the resolution confidence) as your own decision, " +
         "in bulk: by edge, predicate, files, source, target, minConfidence or keys, or all: true. Each is staged with origin agent. " +
         "Nothing is staged without it: a link is a suggestion until you read its evidence and accept it, and one you don't accept is left out of the model (reject it to stop it coming back). " +
-        "A suggestion whose end is not in the model (or this run's adds) is not staged and says so. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with page, list or view."
+        "A suggestion whose end is not in the model (or this run's adds) is not staged and says so. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
     ),
   acceptDeletes: z
     .array(acceptDeleteItemSchema)
@@ -515,7 +515,7 @@ const inputSchema = {
       "Accept suggested deletions (candidateDeletes lists them, each with its evidence) as your own decision: by evidence, files or ids, or all: true. " +
         "Each is staged as a delete with the relationships that name it, origin agent. An element that is the as-built changeset's own add, is not in the base model, " +
         "or is still referenced by an element that stays is not staged and says why. Nothing is deleted without it: check the code, then accept. " +
-        "A run with acceptDeletes needs the run's own arguments; it can't be combined with page, list or view."
+        "A run with acceptDeletes needs the run's own arguments; it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left."
     ),
   decide: z
     .array(decideItemSchema)
@@ -3030,19 +3030,19 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         rejectItems = fromFile.reject ?? [];
         decideItems = fromFile.decide ?? [];
       }
-      // decide with view is a run that answers with that view's page of the cards left (#1350).
-      const viewAfterRun = decideItems.length > 0 && args.view !== undefined && args.list === undefined;
+      // decide, acceptLinks or acceptDeletes with view is a run that answers with that view's page of the cards left (#1350, #1739).
+      const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
+      const viewAfterRun = (decideItems.length > 0 || acceptsInRun) && args.view !== undefined && args.list === undefined;
       // A view or a list reads the last run's record, as a later page does: nothing is extracted or staged.
       const reading = !viewAfterRun && (args.view !== undefined || args.list !== undefined);
       const paging = !viewAfterRun && ((args.page ?? 1) > 1 || reading);
       if (paging && decideItems.length) {
         throw new CLIError("decide is applied in a run; it can't be combined with list, or with page without view", ErrorCategory.USER, [
-          "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left",
+          "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left; drop list",
         ]);
       }
       // A call that only rejects cards or clears decisions records them and runs nothing.
       // With acceptLinks or acceptDeletes it is a run (#1641): they are accepted in it, and the rejects are recorded in it.
-      const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
       const decisionsOnly = !paging && !decideItems.length && !acceptsInRun && (rejectItems.length > 0 || args.clearRejected !== undefined);
       // A preview counts what a run would do, and stages and records nothing: with reject or
       // clearRejected only, it says what they would record or clear (#1322).
@@ -3056,9 +3056,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           "Call codebase_extract with acceptTier1: true and the run's own arguments (changeset, or since and layers)",
         ]);
       }
-      if ((args.acceptLinks?.length || args.acceptDeletes?.length) && (paging || decisionsOnly || args.list)) {
-        throw new CLIError("acceptLinks and acceptDeletes accept suggestions in a run; they can't be combined with page, list, reject-only or clearRejected-only calls", ErrorCategory.USER, [
-          "Call codebase_extract with acceptLinks or acceptDeletes and the run's own arguments (changeset, or since and layers)",
+      if (acceptsInRun && paging) {
+        throw new CLIError("acceptLinks and acceptDeletes accept suggestions in a run; they can't be combined with list, or with page without view", ErrorCategory.USER, [
+          "Call codebase_extract with acceptLinks or acceptDeletes and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left, with pageSize to bound it; drop list",
         ]);
       }
       const rejects = rejectItems.length ? splitRejects(rejectItems) : null;
