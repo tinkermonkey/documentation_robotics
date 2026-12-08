@@ -46,7 +46,7 @@ Start to finish:
 
 1. **Export each decided proposal** as a document: `GET /api/proposals/{id}/document` on a running Context Studio, or its `local-server/scripts/export_proposal_document.py PROPOSAL_ID OUT.json`. A 404 on the route means the server runs older code than the document export; restart it on current main. The script stops, naming the command, when its database is behind the code. `--bundle` takes the bundle Context Studio holds (`GET /api/v1/interchange/bundles/{taxonomy_id}`). `cs-landed.ts unlanded` lists the decided proposals not landed yet.
 2. **Land them** with the command above. It formats the JSON it writes with the repo's prettier, so run `npm ci` at the repo root first; without it the tool only warns and the files are left unformatted.
-3. **Rebuild** `spec/dist` with `npm run build:spec`, then the CLI's bundled copy with `cd cli && bash scripts/sync-spec-schemas.sh`. A landing PR carries both, and the layer skills' copies of any value it renamed.
+3. **Rebuild** `spec/dist` with `npm run build:spec`, then the CLI's bundled copy with `cd cli && bash scripts/sync-spec-schemas.sh`. A landing PR carries both, the layer skills' copies of any value it renamed, and the relationship rewrite table: run `bun scripts/generate-relationship-migration.ts` in `cli/` (a test fails when a landing leaves it stale).
 4. **Record it** in `spec/CHANGELOG.md` under `[Unreleased]`. Leave `spec/VERSION` alone: the `release:` commit sets it.
 5. **Mark it landed** once the commit holding `data/cs-decisions/applied-cs-<id>.json` is on main: `bun spec/tools/src/cs-landed.ts mark <proposal-id>`. A change the tool can't land (charter text, base-node fields) is made by hand and has no such record, so it can't be marked yet (#1786).
 
