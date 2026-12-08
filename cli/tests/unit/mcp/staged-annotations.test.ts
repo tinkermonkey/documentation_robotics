@@ -90,6 +90,24 @@ describe("annotations staged in a changeset", () => {
     expect(inBase?.tags).toEqual(["later"]);
   });
 
+  it("says an update to a base annotation is written to the base while a changeset is active (#1724)", async () => {
+    await setUp();
+    const base = parse(await annotationCreateHandler({ elementId: SERVICE, content: "Base note", rootPath }));
+    const plain = parse(await annotationUpdateHandler({ annotationId: base.id, resolved: true, rootPath }));
+    expect(plain.note).toBeUndefined();
+
+    parse(await changesetCreateHandler({ name: "plan-f", description: "Plan F", rootPath }));
+    const updated = parse(await annotationUpdateHandler({ annotationId: base.id, resolved: false, rootPath }));
+    expect(updated.staged).toBeUndefined();
+    expect(updated.note).toContain("written to the base");
+    expect((await new AnnotationStore(rootPath).get(base.id))?.resolved).toBe(false);
+
+    const staged = parse(await annotationCreateHandler({ elementId: SERVICE, content: "Staged", rootPath }));
+    const stagedUpdate = parse(await annotationUpdateHandler({ annotationId: staged.id, resolved: true, rootPath }));
+    expect(stagedUpdate.staged).toEqual({ changeset: "plan-f" });
+    expect(stagedUpdate.note).toBeUndefined();
+  });
+
   it("is discarded with the plan", async () => {
     await setUp();
     parse(await changesetCreateHandler({ name: "plan-b", description: "Plan B", rootPath }));

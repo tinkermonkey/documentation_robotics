@@ -61,7 +61,7 @@ cpSync('src/viewer', join('dist', 'viewer'), { recursive: true, force: true });
 
 // Copy integration directories to dist/integrations/
 // These are bundled with the CLI so they're available in production
-const integrationDirs = ['claude_code', 'github_copilot'];
+const integrationDirs = ['claude_code', 'github_copilot', 'shared'];
 for (const dir of integrationDirs) {
   const srcPath = join('..', 'integrations', dir);
   const destPath = join('dist', 'integrations', dir);
@@ -70,6 +70,16 @@ for (const dir of integrationDirs) {
   } catch (error) {
     // Silently ignore if integration directory doesn't exist yet
   }
+}
+
+// The marketplace the bundled dr plugin installs from (`dr claude install`)
+try {
+  cpSync(join('..', 'integrations', '.claude-plugin'), join('dist', 'integrations', '.claude-plugin'), {
+    recursive: true,
+    force: true,
+  });
+} catch (error) {
+  // Silently ignore if it doesn't exist yet
 }
 
 console.log(

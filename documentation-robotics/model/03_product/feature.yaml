@@ -967,3 +967,127 @@ product.feature.dynamic-diagram-scenarios:
     created_at: 2026-12-07T19:59:12.729Z
     updated_at: 2026-12-07T19:59:12.729Z
     version: 1
+product.feature.mcp-workflow-prompts:
+  id: 2ef5d3e9-e9d4-43ff-9521-819b7e89fcbb
+  path: product.feature.mcp-workflow-prompts
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: MCP workflow prompts
+  description: The dr MCP server serves the extract, verify and plan workflows as MCP prompts (Claude Code /mcp__dr__extract, VS Code and Copilot /mcp.dr.extract), so any MCP client gets the same entry points with no plugin and no copied files. Each prompt is the shared skill itself.
+  attributes:
+    priority: high
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/workflow-prompts.ts
+        symbol: registerWorkflowPrompts
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-07T18:51:15.893Z
+    version: 1
+product.feature.shared-skill-source-for-claude-and-copilot:
+  id: 712fca1c-c67c-401c-827b-b8f082261e2c
+  path: product.feature.shared-skill-source-for-claude-and-copilot
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Shared skill source for Claude and Copilot
+  description: The workflow skills (dr_extract, dr_verify) are authored once in integrations/shared and built into the Claude Code and GitHub Copilot integrations, with a CI check that the copies match. The commands are thin Claude-only entry points that load the skill.
+  attributes:
+    priority: medium
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/shared-skills.ts
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-07T18:51:15.893Z
+    version: 1
+product.feature.retire-cli-driven-extraction-guidance:
+  id: 78179334-b0eb-4dbb-8254-a6f05aa9aa37
+  path: product.feature.retire-cli-driven-extraction-guidance
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Retire CLI-driven extraction guidance
+  description: "Remove the dr-extractor agent and the /dr-sync command, and the CLI-driven extraction step lists and code-pattern mapping tables in the dr-architect agents, so every shipped text agrees: the agent interprets cards from codebase_extract (dr_extract skill). dr claude upgrade removes the old files."
+  attributes:
+    priority: medium
+    status: proposed
+    size: s
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/claude_code/agents/dr-architect.md
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-07T18:51:15.893Z
+    version: 1
+product.feature.extract-and-reconcile-workflow:
+  id: 3cf81c2a-0da8-488d-9fe1-e2b6043f91d5
+  path: product.feature.extract-and-reconcile-workflow
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Extract and reconcile workflow
+  description: "One workflow, written once as the dr_extract skill and reached as /dr-extract (Claude Code, carried by the plugin) or the extract MCP prompt: it extracts the model from the code when it has no elements and reconciles it with the code that changed when it does. DR's cards and suggestions are evidence; the agent interprets every card. Replaces /dr-map and /dr-sync."
+  attributes:
+    priority: high
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/shared/skills/dr_extract/SKILL.md
+      - file: integrations/claude_code/commands/dr-extract.md
+  metadata:
+    created_at: 2026-12-07T18:51:15.876Z
+    updated_at: 2026-12-08T14:03:34.457Z
+    version: 1
+product.feature.copilot-mcp-server-guidance:
+  id: a9514f9f-2e39-4307-beed-c4af0d71bd00
+  path: product.feature.copilot-mcp-server-guidance
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Copilot MCP server guidance
+  description: dr copilot install copies the agents and the shared skills, and its next steps say how to add the dr MCP server to Copilot's MCP config to reach the dr tools and prompts. It does not edit the user's MCP config.
+  attributes:
+    priority: high
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/integrations/copilot-manager.ts
+        symbol: printNextSteps
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-08T14:03:34.584Z
+    version: 1
+product.feature.verify-the-model-against-the-code:
+  id: 0ad07fb2-890e-4594-83ed-35f12879c35f
+  path: product.feature.verify-the-model-against-the-code
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Verify the model against the code
+  description: A read-only workflow (the dr_verify skill, /dr-verify, the verify MCP prompt) that validates the model and compares it with the code. DR's analytics (codebase_verify, model_validate, changeset_verify) are source material; the agent investigates each difference in the code and reports what it established, what it could not settle and what no tool could check. It writes nothing; /dr-extract fixes what it finds.
+  attributes:
+    priority: high
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/shared/skills/dr_verify/SKILL.md
+      - file: integrations/claude_code/commands/dr-verify.md
+  metadata:
+    created_at: 2026-12-08T14:03:40.352Z
+    updated_at: 2026-12-08T14:03:40.352Z
+    version: 1

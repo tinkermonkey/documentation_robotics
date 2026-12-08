@@ -134,13 +134,13 @@ describe("checkPluginAgents", () => {
     const root = fixture("drift");
     const outDir = join(root, "integrations/claude_code/plugin-agents");
     writeFileSync(join(outDir, "dr-advisor.md"), "edited by hand\n");
-    writeFileSync(join(outDir, "dr-extractor.md"), "stray\n");
+    writeFileSync(join(outDir, "dr-stray.md"), "stray\n");
     const manifest = join(root, "integrations/claude_code/.claude-plugin/plugin.json");
     writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, "utf8")), agents: [] }));
     const problems = checkPluginAgents(root);
     expect(problems).toHaveLength(3);
     expect(problems.join("\n")).toMatch(/dr-advisor\.md differs/);
-    expect(problems.join("\n")).toMatch(/dr-extractor\.md is not a plugin agent/);
+    expect(problems.join("\n")).toMatch(/dr-stray\.md is not a plugin agent/);
     expect(problems.join("\n")).toMatch(/plugin\.json "agents"/);
   });
 });
@@ -177,10 +177,9 @@ describe("the committed plugin agents", () => {
     expect(checkPluginAgents(REPO_ROOT)).toEqual([]);
   });
 
-  it("are the agents plugin.json lists, and dr-extractor is not one of them", () => {
+  it("are the agents plugin.json lists", () => {
     const manifest = JSON.parse(readFileSync(join(PLUGIN_DIR, ".claude-plugin", "plugin.json"), "utf8"));
     expect(manifest.agents).toEqual(manifestAgentPaths(REPO_ROOT));
-    expect(JSON.stringify(manifest.agents)).not.toContain("dr-extractor");
   });
 
   it("give dr-architect the plugin server's names for every dr tool its source lists", () => {

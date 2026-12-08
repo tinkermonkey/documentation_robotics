@@ -394,6 +394,25 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
     expect(staged).toContain("data-model.objectschema.plan-options");
   }, SLOW);
 
+  it("says a none item took the cards a typed item covers, whatever the order of the items (#1741)", async () => {
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ rootPath }));
+    const run = ok(
+      await handler({
+        decide: [
+          { where: { label: "Interface" }, as: "data-model.objectschema", reason: "the planner's options" },
+          { where: { label: "Interface" }, as: "none", reason: "interfaces are not elements" },
+        ],
+        verbose: true,
+        rootPath,
+      })
+    );
+    expect(run.decide.results[0]).toMatchObject({ status: "no-match" });
+    expect(run.decide.results[0].reason).toContain("taken by the none item");
+    expect(run.decide.results[0].reason).toContain("whatever the order");
+    expect(run.decide.results[1]).toMatchObject({ status: "applied", notElements: 2 });
+  }, SLOW);
+
   it("decides one card, and reports an item that cannot be applied without refusing the others", async () => {
     const handler = createCodebaseExtractHandler(harness().deps);
     ok(await handler({ decide: [NOT_PRODUCT, LOCAL_FUNCTIONS, EXPORTED_FUNCTIONS], rootPath }));
