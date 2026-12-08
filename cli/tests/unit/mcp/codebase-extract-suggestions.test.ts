@@ -215,6 +215,10 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     for (const i of left.items) expect(i.why.length).toBeGreaterThan(20);
     expect(left.note).toContain("None was decided");
     expect(scoped.message).toContain("unchanged.outsideLayers");
+    // detail: "compact" shows its total only, as it does for suggested.links (#1779).
+    const compact = ok(await handler({ rootPath, layers: ["motivation"], detail: "compact" }));
+    expect(compact.outsideLayers.total).toBe(left.total);
+    expect(compact.outsideLayers.items).toEqual([]);
     // The layer a default is in shows its card, with the suggestion, and does not list it as left out.
     const app = ok(await handler({ rootPath, layers: ["application"], pageSize: 200 }));
     expect((app.undecided.items as any[]).some((c) => c.symbol === "Helpers" && c.suggestion?.source === "label-default")).toBe(true);

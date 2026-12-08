@@ -97,6 +97,8 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
 ## The loop
 
+A changeset is for a change to the model; a change to behavior only, which leaves the model as it is, needs none.
+
 1. **Frame.** `project_status` with `task: "plan"` (code drift is then information, not the step),
    then `changeset_list`: if a changeset for this change exists, `changeset_activate` it and
    continue. Otherwise create one without asking: a changeset is a communication tool, not a gate.

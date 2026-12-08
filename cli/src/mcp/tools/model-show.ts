@@ -1,7 +1,7 @@
 /**
  * model_show — show an element with its relationships. Mirrors `dr show`.
  *
- * `id` reads one element whole. `ids` reads several in one call (#1395): a compact card each
+ * `id` reads one element whole (or, with `detail: "compact"`, as the card `ids` gives). `ids` reads several in one call (#1395): a compact card each
  * (`elementCard`: name, the first sentence of its description, its change status and its
  * connections as lines), or with `detail: "full"` each as `id` returns it, a page at a time with the
  * true count. Ids not in the model are listed apart, never dropped.
@@ -26,7 +26,10 @@ import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition 
 export const SHOW_IDS_LIMITS = { compact: 25, full: 5 } as const;
 
 const inputSchema = {
-  id: z.string().optional().describe("Element ID or path (e.g. 'api.operation.create-order'). Use id or ids."),
+  id: z.string().optional().describe(
+      "Element ID or path (e.g. 'api.operation.create-order'). Use id or ids. Read whole by default; " +
+        'detail: "compact" gives the card ids gives (counts per predicate, a few connections listed).'
+    ),
   ids: z
     .array(z.string())
     .min(1)
@@ -39,13 +42,16 @@ const inputSchema = {
   detail: z
     .enum(["compact", "full"])
     .optional()
-    .describe(`With ids: "compact" (default, ${SHOW_IDS_LIMITS.compact} a page) or "full" (${SHOW_IDS_LIMITS.full} a page).`),
+    .describe(
+      `With ids: "compact" (default, ${SHOW_IDS_LIMITS.compact} a page) or "full" (${SHOW_IDS_LIMITS.full} a page). ` +
+        'With id: "full" (default) or "compact", the card.'
+    ),
   maxConnections: z
     .number()
     .int()
     .min(0)
     .optional()
-    .describe(`With ids, compact: connections listed per predicate and direction on a card (default ${CARD_CONNECTIONS}).`),
+    .describe(`With ids, or id with detail "compact": connections listed per predicate and direction on a card (default ${CARD_CONNECTIONS}).`),
   limit: z
     .number()
     .int()
@@ -191,6 +197,12 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
     const view = await showView(model);
 
     if (args.id !== undefined) {
+      // One element as the card the ids form gives (#1784); without detail: "compact" it is read whole.
+      if (args.detail === "compact") {
+        const card = await cardOf(view, args.id, args.maxConnections);
+        if (!card) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
+        return jsonResult(card, { compact: true, lineWidth: 400 });
+      }
       const shown = await showOne(view, args.id);
       if (!shown) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
       return jsonResult(shown);

@@ -423,7 +423,8 @@ export async function prepareLanding(
   // A reconcile or bootstrap with nothing staged still lands: it records that the model matches the
   // code it read, and moves the drift baseline there (#1331). Any other purpose has nothing to land.
   if (changeset.changes.length === 0 && !(await landsEmpty(rootPath, changeset))) {
-    const hold = RECONCILING_PURPOSES.includes((await purposeOf(rootPath, changeset)).purpose) ? await emptyLandingHold(rootPath, changeset) : undefined;
+    const reconciling = RECONCILING_PURPOSES.includes((await purposeOf(rootPath, changeset)).purpose);
+    const hold = reconciling ? await emptyLandingHold(rootPath, changeset) : undefined;
     return {
       answer: {
         id: changeset.id,
@@ -431,6 +432,8 @@ export async function prepareLanding(
         status: "nothing-to-commit",
         stagedChanges: 0,
         ...(hold ? { note: `It stages nothing, and it can't land as the record that the model matches the code: ${hold}.` } : {}),
+        // A plan that stages nothing is a change that touches no model element (#1778): it gets no changeset.
+        ...(reconciling ? {} : { next: EMPTY_PLAN_NEXT }),
       },
     };
   }
@@ -438,6 +441,12 @@ export async function prepareLanding(
   const hash = await manager.detectDrift(changeset.id);
   return { landing: { rootPath, model, manager, changeset, hash } };
 }
+
+/** What to do with a plan that stages no change: the agent decides whether the model is missing something, then the changeset goes. */
+const EMPTY_PLAN_NEXT =
+  "This changeset stages no change. First check the model isn't missing something the change should have touched. " +
+  "If it isn't, call changeset_discard and say in the PR that the model is unchanged: a changeset is for a change to the model, " +
+  "and a change to behavior only needs none.";
 
 /** Sets a committed changeset back to staged for landing again, recording that the earlier landing did not hold (#1662). */
 async function setBackToStaged(model: Model, changeset: Changeset, missing: number): Promise<void> {
