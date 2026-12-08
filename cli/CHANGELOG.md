@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **An empty plan's next step is to discard it (#1778):** `changeset_commit_preview` and `changeset_commit` on a changeset with no staged changes now answer `nothing-to-commit` with a `next` that says to check the model isn't missing something the change should have touched, then `changeset_discard` it and note in the PR that the model is unchanged. `/dr-plan` and the `dr_change_planning` skill say a changeset is for a change to the model; a behavior-only change needs none.
+
 ### Fixed
 
 - **A session root with no model says which root, where it came from, and to pass `rootPath` (#1723):** when an MCP session's project root has no `documentation-robotics/model` (the client opened a parent folder, or `dr mcp` was launched outside a checkout), tool calls fail naming that root, whether it came from `DR_MCP_ROOT_PATH`, the client's roots or the launch folder, and any checkouts the project registry knows under it, and tell the caller to pass `rootPath`; `project_status` puts the same fix first in its next step. The server still never picks a checkout.

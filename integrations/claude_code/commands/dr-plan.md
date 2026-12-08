@@ -12,6 +12,8 @@ Plan `$ARGUMENTS` as a staged DR changeset instead of a prose plan.
 Follow the `dr_change_planning` skill for this change.
 In short:
 
+A changeset is for a change to the model; a change to behavior only, which leaves the model as it is, needs none.
+
 1. **Frame**: start with `project_status` with `task: "plan"`. Create a changeset without asking
    (it is a communication tool, not a gate): `changeset_create` with a kebab-case `name` and the
    change's `intent` taken from what was asked, which a human can rename (or `changeset_activate`
