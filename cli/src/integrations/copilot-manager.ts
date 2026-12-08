@@ -524,7 +524,8 @@ export class CopilotIntegrationManager extends BaseIntegrationManager {
     console.log(ansis.bold("\nNext steps:"));
     console.log("1. Agents available in: .github/agents/");
     console.log("2. Skills available in: .github/skills/");
-    console.log("3. Run: dr copilot status");
+    console.log("3. Extract or reconcile the model: the dr MCP server (.mcp.json) serves the extract prompt (/mcp.dr.extract in VS Code) or ask for the dr_extract skill");
+    console.log("4. Run: dr copilot status");
     console.log(ansis.dim("\nNote: Restart Copilot to load new files"));
   }
 }
