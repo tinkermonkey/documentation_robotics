@@ -91,79 +91,21 @@ Confirm if ambiguous. Check current changeset state before acting.
 
 ## Extraction Workflow
 
-> **You interpret the code.** When the `dr` MCP server is available, start from `codebase_extract`
-> (`codebase_index` first): it returns a card per declaration with its evidence and, where a rule has one,
-> a suggestion. Suggestions are a head start, never decisions; nothing is staged until you decide, and you
-> accept the ones you agree with in bulk. Read the code and the diff for what the cards miss, and report
-> what you checked, added or corrected, and couldn't settle. The `dr_change_planning` skill has the
-> details. What the tools can't see is listed for you to check, never counted as drift.
+> **You interpret the code.** Follow the `dr_extract` skill (the `/dr-extract` command, or the `extract` prompt
+> of the `dr` MCP server): it extracts when the model is empty and reconciles when it is not. Start from
+> `project_status` with `task: "reconcile"`, then `codebase_index` and `codebase_extract`. The cards carry
+> evidence and, where a rule has one, a suggestion. Suggestions are a head start, never decisions; nothing is
+> staged until you decide, and you accept the ones you agree with in bulk. Read the code for what the cards
+> miss, and report what you checked, added or corrected, and couldn't settle. What the tools can't see is
+> listed for you to check, never counted as drift.
 
-### Step 1: Assess model state
+When you add an element the cards don't show, use `model_add` with `sourceFile`, `sourceSymbol` and
+`sourceProvenance: "extracted"` so it stays traceable. Check the type with `spec_type` first: only types in
+the spec are valid (the technology layer has 13, the application layer 9; each layer's skill has a
+classification guide). Work in an active changeset and run `model_validate` after each batch.
 
-```bash
-dr info
-```
-
-- **Blank slate (all layers empty)**: use inside-out strategy below
-- **Partially populated**: use `dr info` to see per-layer counts, identify gaps, then fill them in the same inside-out order
-
-### Step 2: Inside-Out Extraction Strategy
-
-Extract in order of **factual certainty** — start with what the code proves, end with what the evidence suggests. This gives the most reliable basis for inferring the abstract layers.
-
-| Phase | Layer           | Extract from                                    | Consult skill file                                                                                         | Certainty                 |
-| ----- | --------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 1     | **API**         | Route files, controllers, OpenAPI specs         | —                                                                                                          | High — directly in code   |
-| 2     | **Data Model**  | Type files, DTOs, ORM models, schema files      | —                                                                                                          | High — directly in code   |
-| 3     | **Data Store**  | Migration files, ORM table definitions          | —                                                                                                          | High — directly in code   |
-| 4     | **Application** | Service classes, stores, core logic directories | `dr_04_application_layer` SKILL.md — use ALL 9 entity types; use decision tree before assigning type       | High — directly in code   |
-| 5     | **Technology**  | `package.json`, Dockerfiles, infra configs      | `dr_05_technology_layer` SKILL.md — **only 13 valid spec types**; no `stack`, `framework`, `library`, etc. | High — directly in config |
-| 6     | **Business**    | Infer from API groupings + application services | —                                                                                                          | Medium — inferred         |
-| 7     | **Security**    | Auth middleware, permission guards (if present) | —                                                                                                          | Medium — inferred         |
-| 8     | **UX**          | Component directories, page files (if present)  | —                                                                                                          | Medium — inferred         |
-| 9     | **Motivation**  | Infer from patterns across all layers above     | —                                                                                                          | Low — speculative         |
-
-Navigation, APM, and Testing: add when the codebase clearly surfaces them. Do not force them.
-
-**Rationale**: By the time you reach Business and Motivation, you have factual evidence from 5–8 layers to ground your inferences. Guessing goals before reading the code produces speculation, not traceability.
-
-### Step 2a: Type Compliance Check (before each layer changeset)
-
-Before starting the changeset for each layer:
-
-1. Run `dr schema types <layer>` — verify what types the CLI accepts for this layer
-2. **Technology layer**: every element MUST use one of the 13 valid spec types (`artifact`, `communicationnetwork`, `device`, `node`, `path`, `systemsoftware`, `technologycollaboration`, `technologyevent`, `technologyfunction`, `technologyinteraction`, `technologyinterface`, `technologyprocess`, `technologyservice`). If unsure how to classify something, consult `dr_05_technology_layer/SKILL.md`'s Classification Guide.
-3. **Application layer**: ensure all 9 entity types are represented. If any type has zero elements, explicitly reason why this codebase doesn't need it before proceeding.
-
-### Step 3: One changeset per phase
-
-```bash
-# Phase 1 example
-dr changeset create "extract-api-layer"
-dr changeset activate "extract-api-layer"
-# add elements in batches of ~5, validate after each batch
-dr add api operation "Create Order" \
-  --source-file "src/api/orders.ts" --source-symbol "createOrder" \
-  --source-provenance "extracted" \
-  --attributes '{"operationId":"createOrder","summary":"Create a new order","tags":["orders"]}'
-dr validate --layers api
-dr changeset commit
-```
-
-**Source tracking is mandatory during extraction**: always include `--source-file`, `--source-symbol`, `--source-provenance "extracted"`.
-
-### Confidence reporting
-
-Report confidence as you extract:
-
-```
-✅ api.operation.create-order (HIGH) — direct route mapping
-✅ data-model.entity.order (HIGH) — explicit ORM model
-⚠️  business.service.order-management (MEDIUM) — inferred from API grouping, please verify
-⚠️  motivation.goal.reduce-checkout-friction (LOW) — speculative, confirm with team
-🚫 type-invalid: technology.framework.react — 'framework' is not a valid spec type
-   → Reclassify as: technology.systemsoftware.react
-```
+Report confidence as you go: HIGH where the code states it, MEDIUM where you inferred it from several places,
+LOW where it is speculative and needs the team's confirmation.
 
 ## Changeset Lifecycle
 

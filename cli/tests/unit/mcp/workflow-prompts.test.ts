@@ -20,7 +20,7 @@ describe("workflow prompts", () => {
   it("lists extract and plan", async () => {
     const client = await connect();
     const { prompts } = await client.listPrompts();
-    expect(prompts.map((p) => p.name).sort()).toEqual(["extract", "plan"]);
+    expect(prompts.map((p) => p.name).sort()).toEqual(["extract", "plan", "verify"]);
   });
 
   it("serves the extract workflow with the user's arguments", async () => {
@@ -31,6 +31,16 @@ describe("workflow prompts", () => {
     expect(text).toContain("## 4. Decide every card");
     expect(text).not.toContain("triggers:");
     expect(text).not.toContain("Generated from");
+  });
+
+  it("serves the verify workflow, read-only", async () => {
+    const client = await connect();
+    const result = await client.getPrompt({ name: "verify", arguments: { layers: "api" } });
+    const text = (result.messages[0].content as { text: string }).text;
+    expect(text).toContain("for the layers api");
+    expect(text).toContain("read-only");
+    expect(text).toContain("codebase_verify");
+    expect(text).not.toContain("changeset_create");
   });
 
   it("serves the plan workflow", async () => {

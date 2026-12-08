@@ -826,7 +826,7 @@ Validation: ✓ Passed
 - `/dr-extract` — Extract and create model elements (nodes); run before `/dr-relate`
 - `/dr-model` — Manually add, adjust, or describe individual elements
 - `/dr-validate` — Run deeper model validation after wiring
-- `/dr-sync` — Update model after code changes (re-run `/dr-relate` after if structure changed)
+- `/dr-extract --since <ref>` — Update model after code changes (re-run `/dr-relate` after if structure changed)
 - `dr validate --orphans` — List unconnected elements grouped by layer with suggestions
 - `dr validate --orphans --output orphans.json` — Machine-readable orphan report for scripting
 - `dr relationship list <id>` — Inspect relationships for a specific element

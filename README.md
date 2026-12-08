@@ -62,14 +62,15 @@ per project. To update later, run `npm update -g @documentation-robotics/cli`, t
 Open Claude Code in your repository and work through these in order. Each step is useful on its
 own; the [overview](https://tinkermonkey.github.io/documentation_robotics/#get-started) says what each one unlocks.
 
-| Step                   | Ask Claude                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| 1. Set up              | `What's the DR status of this repo?`                                                 |
-| 2. Extract             | `/dr-extract` (or: `Index this repo and extract a DR model from the code.`)          |
-| 3. Refine              | `Open the extraction for review, then help me add the goals and features it serves.` |
-| 4. Explore             | `Which API operations have no test sketch or span?`                                  |
-| 5. Plan a change       | `/dr-plan let admins export orders as CSV`                                           |
-| 6. Build, verify, land | `Build it from the brief, then verify the branch against the plan.`                  |
+| Step                   | Ask Claude                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| 1. Set up              | `What's the DR status of this repo?`                                                   |
+| 2. Extract             | `/dr-extract` (or: `Index this repo and extract a DR model from the code.`)            |
+| 3. Refine              | `Open the extraction for review, then help me add the goals and features it serves.`   |
+| 4. Explore             | `Which API operations have no test sketch or span?`                                    |
+| Check any time         | `/dr-verify` (read-only: reports where the model and the code differ, changes nothing) |
+| 5. Plan a change       | `/dr-plan let admins export orders as CSV`                                             |
+| 6. Build, verify, land | `Build it from the brief, then verify the branch against the plan.`                    |
 
 Steps 2, 3 and 5 stage their work in a changeset. You review it on the graph in the viewer
 (`review_open` gives the link) and confirm the commit yourself; for a planned change, that happens

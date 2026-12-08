@@ -65,7 +65,7 @@ This skill activates when:
 
 - User asks **structural codebase questions**: "What endpoints exist?", "What services are in this codebase?", "Is the model complete?", "What calls what?"
 - User asks about **call graphs and dependencies**: "Who calls this function?", "What does this endpoint depend on?"
-- **Before extraction workflows**: Agent is about to grep the codebase to discover elements
+- **Before extraction workflows**: Agent is about to grep the codebase to discover elements (the `dr_extract` skill is the workflow; this skill is the graph it reads)
 - **After code changes**: User asks "Is this fresh?", "Did I miss anything?", "What changed?" — check with analyzer before manual inspection
 - User mentions **analyzer**, **codebase memory**, **reindex**, or **freshness**
 - User mentions **verification** or **verification scenarios**

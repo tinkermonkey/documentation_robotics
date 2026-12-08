@@ -367,7 +367,7 @@ Staging SOC2 controls mapped to existing elements...
 
 ## Related Commands
 
-- `/dr-sync` — Update model from actual code changes after implementation
+- `/dr-extract --since <ref>` — Update model from actual code changes after implementation
 - `/dr-changeset` — Manage changeset lifecycle directly
 - `/dr-model` — Add individual elements manually
 - `/dr-advisor` — Get architectural advice before designing
