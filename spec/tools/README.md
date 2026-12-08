@@ -66,7 +66,7 @@ The bundle format has no place for a node type's `x-dr-standard`, `x-dr-evidence
 
 ## Mappings
 
-Each mapping under `spec/mappings/` has its own lifecycle. `mapping-context-studio.ts list` says whether Context Studio holds each one and whether they agree, `check --mapping all` checks them one at a time (one that fails stops only itself), and `to-bundle --mapping ID --post` posts one mapping on top of the spec Context Studio holds, so it plans that mapping's rules and nothing else. A mapping can name only what Context Studio's spec already has, so a spec change lands there first (`spec-to-bundle.ts export --post`).
+Each mapping under `spec/mappings/` has its own lifecycle. `mapping-context-studio.ts list` says whether Context Studio holds each one and whether they agree, `check --mapping all` checks them one at a time (one that fails stops only itself), and `to-bundle --mapping ID --post` posts one mapping on top of the spec Context Studio holds, so it plans that mapping's rules and nothing else. Context Studio's identifiers are lowercase letters, digits and underscores, so a mapping whose id has a hyphen is held there with an underscore (`c4-deployment` is `c4_deployment` in the bundle's `mappings[].identifier`); the tool makes the change at that boundary, both ways, and the file's id, its directory, the viewer's route and the manifest keep the hyphen. A mapping can name only what Context Studio's spec already has, so a spec change lands there first (`spec-to-bundle.ts export --post`).
 
 ## Reflection plans
 
