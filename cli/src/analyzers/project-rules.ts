@@ -213,6 +213,11 @@ function strings(ruleName: string, key: string, v: unknown): string[] | undefine
   return items as string[];
 }
 
+/** Why attributes are refused on a decision that names no type: names the kind the rule or item used and what to give instead. */
+export function attributesNeedTypeMessage(decision: CompiledRule["decision"]): string {
+  return `attributes go with a type, not with as: ${decision.kind}; give as: "<layer.type>" (the suggested type) with the attributes it requires`;
+}
+
 /** `layer.type` as a decision, or an Error saying what is wrong with it. */
 export function parseDecision(ruleName: string, as: unknown): CompiledRule["decision"] {
   if (as === "none") return { kind: "none" };
@@ -240,7 +245,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
     if (!r.attributes || typeof r.attributes !== "object" || Array.isArray(r.attributes)) {
       throw new Error(`rule '${name}': attributes must be an object ({type: "button"})`);
     }
-    if (decision.kind !== "type") throw new Error(`rule '${name}': attributes go with a rule that names a type, not with as: none`);
+    if (decision.kind !== "type") throw new Error(`rule '${name}': ${attributesNeedTypeMessage(decision)}`);
   }
   // overrideTier0 (CLI 0.9.0) is read and dropped: Tier 0 only suggests (#1492), so a rule always decides.
   if (r.overrideTier0 !== undefined && typeof r.overrideTier0 !== "boolean") throw new Error(`rule '${name}': overrideTier0 must be true or false`);
