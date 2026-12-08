@@ -524,7 +524,10 @@ export class CopilotIntegrationManager extends BaseIntegrationManager {
     console.log(ansis.bold("\nNext steps:"));
     console.log("1. Agents available in: .github/agents/");
     console.log("2. Skills available in: .github/skills/");
-    console.log("3. Run: dr copilot status");
+    console.log(
+      "3. Optional: add the dr MCP server (command `dr`, args `mcp`) to your MCP config yourself to reach the dr tools and the extract and plan prompts; `dr copilot install` doesn't edit it"
+    );
+    console.log("4. Run: dr copilot status");
     console.log(ansis.dim("\nNote: Restart Copilot to load new files"));
   }
 }

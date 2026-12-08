@@ -893,7 +893,7 @@ Stdio (the default):
 MCP is served by the DR process for your farm (dr serve), one process for every project
 and checkout. dr mcp finds it, or starts it detached, and forwards the client's messages
 to it with its token. In Claude Code, install the dr plugin
-(claude plugin install dr@documentation-robotics); other clients use:
+(dr claude install --plugin-only); other clients use:
 
   {
     "command": "dr",

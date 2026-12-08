@@ -19,7 +19,7 @@ dr analyzer discover      # Detect and select it
 dr analyzer index         # Wait for indexing
 
 # 3. Extract (2-5 minutes depending on codebase)
-/dr-map ./src
+/dr-extract ./src
 
 # 4. Verify (1 minute)
 /dr-verify
@@ -31,10 +31,10 @@ dr analyzer index         # Wait for indexing
 
 ## The Three Essential Commands
 
-### 1️⃣ Extract: `/dr-map <path>`
+### 1️⃣ Extract: `/dr-extract <path>`
 
 ```bash
-/dr-map ./src
+/dr-extract ./src
 ```
 
 **What it does:** Reads your codebase into cards with evidence and suggestions; the agent decides each one and stages the model in a changeset for you to review.
@@ -64,7 +64,7 @@ dr analyzer index         # Wait for indexing
 - ⚠ **Graph-only** — Routes in code but missing from model (gaps)
 - ? **Model-only** — Operations in model but not in code (drift)
 
-**Interactive:** Prompts you to add gaps or remove drift.
+**Read-only:** reports gaps and drift; `/dr-extract` fixes them.
 
 **Time:** 1-2 minutes
 
@@ -119,7 +119,7 @@ Extract Specific Layers → Verify → Reconcile → Done
 | **Initialize** | `dr init <name>`       | 30s  | Creates empty model                                                                                                  |
 | **Discover**   | `dr analyzer discover` | 2m   | Detects and selects the installed analyzer (install it first: `npm install -g codebase-memory-mcp`, 0.12.1 or later) |
 | **Index**      | `dr analyzer index`    | 1-2m | Scans codebase & builds graph                                                                                        |
-| **Extract**    | `/dr-map <path>`       | 2-5m | Maps code into the model                                                                                             |
+| **Extract**    | `/dr-extract <path>`   | 2-5m | Maps code into the model                                                                                             |
 | **Verify**     | `/dr-verify`           | 1-2m | Cross-checks against code                                                                                            |
 | **Reconcile**  | Interactive prompts    | 2-5m | Fix gaps and drift                                                                                                   |
 | **Validate**   | `dr validate --strict` | 30s  | Final integrity check                                                                                                |
@@ -137,7 +137,7 @@ dr init my-service
 npm install -g codebase-memory-mcp   # Install the analyzer (0.12.1 or later)
 dr analyzer discover      # Detect and select it
 dr analyzer index
-/dr-map ./src
+/dr-extract ./src
 /dr-verify --layer api
 ```
 
@@ -152,14 +152,14 @@ dr analyzer index         # (if not already indexed)
 /dr-verify --layer api
 ```
 
-**Result:** See gaps and drift, reconcile interactively.
+**Result:** See gaps and drift; reconcile with `/dr-extract`.
 
 ---
 
 ### "I want to extract just one layer"
 
 ```bash
-/dr-map ./src --layers api
+/dr-extract ./src --layers api
 /dr-verify --layer api
 ```
 
@@ -173,8 +173,8 @@ dr analyzer index         # (if not already indexed)
 dr init my-project
 dr analyzer discover
 dr analyzer index
-/dr-map ./src
-/dr-verify               # Answer prompts interactively
+/dr-extract ./src
+/dr-verify               # Read-only report of gaps and drift
 ```
 
 **Pro tip:** A first map asks you only about the cards the agent cannot place; the rest is decided in bulk and reported.
@@ -184,9 +184,9 @@ dr analyzer index
 ## Key Concepts in 30 Seconds
 
 - **Source Provenance:** Every extracted element includes `source_file`, `source_symbol`, `source_provenance` — the link back to code
-- **Cards:** `/dr-map` reads the analyzer's graph into cards with evidence and suggestions, which the agent interprets
+- **Cards:** `/dr-extract` reads the analyzer's graph into cards with evidence and suggestions, which the agent interprets
 - **Three Buckets:** Verification lists **matched** (pairings to check), **graph-only** (possible gaps) and **model-only** (possible drift): leads the agent reads the code to judge
-- **Interactive Reconciliation:** `/dr-verify` walks you through each lead, one by one, and you add or remove only what the code confirms
+- **Read-only verification:** `/dr-verify` reports each lead and changes nothing; you read the code behind it, then `/dr-extract` adds or removes only what the code confirms
 - **Dual-Root Architecture:** Your model (metadata) and codebase (source code) can be in different directories. Configure via `codebase_path` in `manifest.yaml` if needed (relative to the directory that contains `documentation-robotics/`).
 
 ---
@@ -220,7 +220,7 @@ For complete details, see [dr-analyzer.md dual-root documentation](../commands/d
 
 ## Output You'll See
 
-### After `/dr-map`
+### After `/dr-extract`
 
 ```
 ✓ Extraction complete!
@@ -266,7 +266,7 @@ Ready for export/sharing
 | "No analyzer"       | `npm install -g codebase-memory-mcp`, then `dr analyzer discover`      |
 | "Not indexed"       | `dr analyzer index` to build graph                                     |
 | "Index stale"       | `dr analyzer index` to refresh                                         |
-| "Many gaps"         | `/dr-map ./src --layers api` to re-extract                             |
+| "Many gaps"         | `/dr-extract ./src --layers api` to re-extract                         |
 | "Wrong codebase"    | Set `codebase_path` in manifest.yaml, then `dr analyzer index --force` |
 | "Validation errors" | `dr validate --strict` to see details, then `/dr-model` to fix         |
 | "Lost in process"   | Read `END_TO_END_WALKTHROUGH.md` for detailed guide                    |
@@ -277,9 +277,9 @@ Ready for export/sharing
 
 1. **Map in one pass** — the agent decides every card, then infers the upper layers from what it accepted
 2. **Review the changeset in the viewer** before landing it
-3. **Always run `/dr-verify`** after `/dr-map` — catches gaps and drift immediately
-4. **Use Interactive Prompts** — `/dr-verify` offers pre-populated `dr add` commands
-5. **Commit `source_provenance`** — Makes `/dr-sync` work later when code changes
+3. **Always run `/dr-verify`** after `/dr-extract` — catches gaps and drift immediately
+4. **Verify, then reconcile** — `/dr-verify` only reports; `/dr-extract` makes the changes
+5. **Commit `source_provenance`** — Makes `/dr-extract --since <ref>` work later when code changes
 
 ---
 
@@ -291,7 +291,7 @@ Ready for export/sharing
 
 **Need command reference?**
 
-- `/dr-map` — See `commands/dr-map.md`
+- `/dr-extract` — See `commands/dr-extract.md`
 - `/dr-verify` — See `commands/dr-verify.md`
 - `dr validate` — See `commands/dr-validate.md`
 

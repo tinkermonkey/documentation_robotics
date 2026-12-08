@@ -1340,8 +1340,9 @@ travels with the element and every later plan, extraction and verification reads
 
 ## Using it from Claude Code
 
-Install the `dr` Claude Code plugin once per machine (`claude plugin marketplace add
-tinkermonkey/documentation_robotics`, then `claude plugin install dr@documentation-robotics`). It
+Install the `dr` Claude Code plugin once per machine (`dr claude install --plugin-only`, or from
+GitHub: `claude plugin marketplace add tinkermonkey/documentation_robotics`, then
+`claude plugin install dr@documentation-robotics`). It
 registers `dr mcp` for every project. The server serves the project the session has open, which
 it learns from the client's MCP roots, and needs no API key over stdio. `DR_MCP_ROOT_PATH` pins it
 to one model instead. Registering the server by hand is in

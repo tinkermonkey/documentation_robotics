@@ -203,7 +203,7 @@ PITFALLS TO AVOID
   - Don't return internal entity types from API operations — use DTOs
 
 RECOMMENDED NEXT STEP
-  When implementation is complete, run: /dr-sync --branch <your-branch>
+  When implementation is complete, run: /dr-extract --since <base-branch>
   to update the model with the new elements.
 ```
 
@@ -255,7 +255,7 @@ Implementation Critique: [Feature/PR Name]
 
 MODEL DRIFT
   ⚠️ Untracked: PaymentProcessorService (src/services/payment-processor.ts)
-     → No model element for this class. Add it with /dr-model or /dr-sync
+     → No model element for this class. Add it with /dr-model or /dr-extract --since <ref>
   ✓ Tracked: OrderService matches application.service.order-service
   ⚠️ Ghost: application.service.legacy-billing still in model (billing.ts was deleted)
      → Remove with: dr delete application.service.legacy-billing --force
@@ -276,7 +276,7 @@ VERDICT
   [Pass / Pass with warnings / Needs fixes before merge]
 
 RECOMMENDED NEXT STEP
-  Run /dr-sync to update the model to match this implementation:
+  Run /dr-extract --since <ref> to update the model to match this implementation:
     - Add application.service.payment-processor
     - Add api.operation.create-payment
     - Remove application.service.legacy-billing
@@ -297,4 +297,4 @@ RECOMMENDED NEXT STEP
 
 **Prioritize actionability.** Don't overwhelm with every possible issue. Lead with the highest-impact concerns, then list lower-priority items.
 
-**Close the loop.** Every mode ends with a "RECOMMENDED NEXT STEP" that tells the user exactly what to do next — whether it's `/dr-design`, `/dr-sync`, a specific code fix, or `/dr-changeset commit`.
+**Close the loop.** Every mode ends with a "RECOMMENDED NEXT STEP" that tells the user exactly what to do next — whether it's `/dr-design`, `/dr-extract --since <ref>`, a specific code fix, or `/dr-changeset commit`.

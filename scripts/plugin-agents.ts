@@ -22,7 +22,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-/** Agents the plugin ships. dr-extractor stays out: codebase_extract replaces it. */
+/** Agents the plugin ships. */
 export const PLUGIN_AGENTS = ["dr-architect", "dr-advisor"] as const;
 
 /**

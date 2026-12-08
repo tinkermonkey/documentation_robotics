@@ -36,28 +36,41 @@ package installs were broken).
 
 ```bash
 npm install -g @documentation-robotics/cli codebase-memory-mcp
+dr claude install --plugin-only
+```
+
+`dr claude install --plugin-only` installs the Claude Code plugin from the copy bundled with the CLI, so
+the marketplace need not be added first. To install it from GitHub instead (or to follow the plugin
+without the CLI's version):
+
+```bash
 claude plugin marketplace add tinkermonkey/documentation_robotics
 claude plugin install dr@documentation-robotics
 ```
 
+If a `dr` plugin is already installed from either place, `dr claude install` leaves it as it is.
+`dr claude remove --plugin` uninstalls the one it added.
+
 The plugin serves whichever project a Claude Code session has open; there is nothing to configure
 per project. To update later, run `npm update -g @documentation-robotics/cli`, then
+`dr claude upgrade` (a plugin installed from GitHub updates with
 `claude plugin marketplace update documentation-robotics` and
-`claude plugin update dr@documentation-robotics`.
+`claude plugin update dr@documentation-robotics`).
 
 ## Quick start
 
 Open Claude Code in your repository and work through these in order. Each step is useful on its
 own; the [overview](https://tinkermonkey.github.io/documentation_robotics/#get-started) says what each one unlocks.
 
-| Step                   | Ask Claude                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| 1. Set up              | `What's the DR status of this repo?`                                                 |
-| 2. Extract             | `Index this repo and extract a DR model from the code.`                              |
-| 3. Refine              | `Open the extraction for review, then help me add the goals and features it serves.` |
-| 4. Explore             | `Which API operations have no test sketch or span?`                                  |
-| 5. Plan a change       | `/dr-plan let admins export orders as CSV`                                           |
-| 6. Build, verify, land | `Build it from the brief, then verify the branch against the plan.`                  |
+| Step                   | Ask Claude                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| 1. Set up              | `What's the DR status of this repo?`                                                   |
+| 2. Extract             | `/dr-extract` (or: `Index this repo and extract a DR model from the code.`)            |
+| 3. Refine              | `Open the extraction for review, then help me add the goals and features it serves.`   |
+| 4. Explore             | `Which API operations have no test sketch or span?`                                    |
+| Check any time         | `/dr-verify` (read-only: reports where the model and the code differ, changes nothing) |
+| 5. Plan a change       | `/dr-plan let admins export orders as CSV`                                             |
+| 6. Build, verify, land | `Build it from the brief, then verify the branch against the plan.`                    |
 
 Steps 2, 3 and 5 stage their work in a changeset. You review it on the graph in the viewer
 (`review_open` gives the link) and confirm the commit yourself; for a planned change, that happens
@@ -94,6 +107,8 @@ Other commands:
 - `dr farm` manages a set of models across repositories.
 - `dr claude install` / `dr copilot install` copy the agents, commands and skills into a project, for
   GitHub Copilot or a project-scoped Claude Code setup. With Claude Code, the plugin above is simpler.
+  `dr copilot install` doesn't edit your MCP config: to give Copilot the dr tools and the extract and plan
+  prompts, add the `dr mcp` server to its MCP config yourself.
 
 The full command reference is in [`cli/README.md`](cli/README.md).
 
