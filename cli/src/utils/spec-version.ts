@@ -44,6 +44,21 @@ export function getCliVersion(): string {
 }
 
 /**
+ * Whether this is a released build (the version was substituted at build time) and not a run from
+ * a checkout or a local build, where {@link getCliVersion} reads package.json and can name a version
+ * nobody released (#1781).
+ */
+export function isReleaseBuild(): boolean {
+  return typeof CLI_VERSION !== "undefined";
+}
+
+/** The CLI version as `/health` reports it: the release's version, or `unknown` from a checkout or local build. */
+export const UNKNOWN_CLI_VERSION = "unknown";
+export function getReportedCliVersion(): string {
+  return isReleaseBuild() ? getCliVersion() : UNKNOWN_CLI_VERSION;
+}
+
+/**
  * Get the CLI's bundled spec version
  *
  * This is the version of the DR specification that is bundled with this CLI.

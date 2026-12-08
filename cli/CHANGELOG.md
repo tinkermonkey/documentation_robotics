@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`/health` says `unknown` for a source build, and `dr add --help` is accurate (#1781):** `cliVersion` is the release's version only for a released build; from a checkout or a local build it is `unknown`, so a recorded fixture can tell a release from a source build. The `dr add` help examples now pass (an application component needs `type`, a security policy `priority` and `target`) and say that `dr add` does not list required attributes before it runs, with `dr schema node <layer>.<type>` to look them up first.
+
 ### Changed
 
 - **`changeset_verify` hands "which of these is it?" to the agent (#1776, #1725, #1722):** a planned element with no as-built match that has several candidates (a module the plan models as one element against per-symbol cards), or whose source file holds unplanned as-built elements (a test sketch the plan named for the behaviour, an element staged by hand), is `unverifiable` with its `candidates` and what to read, no longer `missing`; `missing` means the code lacks it. The warning for an as-built side staged mostly by hand no longer advises discarding the changeset: those elements are the agent's reading of the code, to confirm, and `changeset_adopt_source_references` takes their references once confirmed (`ids`). The `/dr-plan` step 6 and `dr_verify` text says how to check them.
