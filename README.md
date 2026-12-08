@@ -106,6 +106,8 @@ Other commands:
 - `dr farm` manages a set of models across repositories.
 - `dr claude install` / `dr copilot install` copy the agents, commands and skills into a project, for
   GitHub Copilot or a project-scoped Claude Code setup. With Claude Code, the plugin above is simpler.
+  `dr copilot install` doesn't edit your MCP config: to give Copilot the dr tools and the extract and plan
+  prompts, add the `dr mcp` server to its MCP config yourself.
 
 The full command reference is in [`cli/README.md`](cli/README.md).
 

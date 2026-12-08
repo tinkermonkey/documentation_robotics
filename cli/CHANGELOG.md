@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`dr copilot install` points to the dr MCP server and doesn't edit your MCP config (#1796):** the next steps say to add the `dr mcp` server (command `dr`, args `mcp`) yourself to reach the dr tools and the `extract` and `plan` prompts; the `dr_extract` skill the install copies works without it.
+
 - **`/dr-map` is now `/dr-extract`, and the plugin carries it (#1794):** one command extracts the model when it has no elements and reconciles it with the code that changed when it does. The workflow is the new `dr_extract` skill, written once in `integrations/shared/skills/` and built (`npm run build:shared-skills`, checked in CI) into the Claude Code and GitHub Copilot integrations. `dr claude upgrade` removes an unedited `dr-map.md`.
 
 ### Added
