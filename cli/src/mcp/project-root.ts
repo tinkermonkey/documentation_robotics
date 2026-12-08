@@ -1,4 +1,16 @@
 /**
+ * The refusal for a root with no model (#1723): the root, where it came from, the checkouts the
+ * project registry knows under it, and the fix. The server never picks one of them for the caller.
+ */
+export function noModelAtRootMessage(root: string, from: string, checkouts: readonly string[]): string {
+  const known = checkouts.length > 0 ? ` Checkouts registered under it: ${checkouts.join(", ")}.` : "";
+  return (
+    `No DR model at ${root} (from ${from}): no documentation-robotics/model/manifest.yaml in it or above it.${known} ` +
+    `Pass rootPath with the checkout you are working in.`
+  );
+}
+
+/**
  * Which project an MCP session serves when a tool call doesn't name one with `rootPath`
  * (issue 1279, `docs/design/USER_LEVEL_DR.md` sections 7 and 9).
  *
@@ -21,11 +33,18 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CheckoutRef, ResolvedCheckout } from "../core/checkout-types.js";
+import type { CheckoutRef, ProjectListEntry, ResolvedCheckout } from "../core/checkout-types.js";
 import { findProjectRoot } from "../utils/project-paths.js";
 import { getErrorMessage } from "../utils/errors.js";
 
 export type ProjectRootSource = "env" | "client-roots" | "cwd";
+
+/** Where a session's root came from, in words for an error message. */
+export const PROJECT_ROOT_SOURCE_TEXT: Record<ProjectRootSource, string> = {
+  env: "DR_MCP_ROOT_PATH",
+  "client-roots": "the MCP client's roots",
+  cwd: "the folder the server was launched in",
+};
 
 export interface ProjectRoot {
   /** Directory the session serves: tools load the model from here when no rootPath is given. */
@@ -42,14 +61,34 @@ export interface ProjectRoot {
  */
 export interface SessionCheckoutResolver {
   resolve(target: string, options: { register: boolean }): Promise<ResolvedCheckout | null>;
+  /** The registered checkouts whose folder is the given one or inside it (paths); none when the registry can't list. */
+  checkoutsUnder?(root: string): Promise<string[]>;
 }
 
 /** A SessionCheckoutResolver over a project registry. */
 export function registryCheckoutResolver(registry: {
   resolvePath(target: string): Promise<ResolvedCheckout | null>;
   resolveOrRegister(target: string): Promise<ResolvedCheckout>;
+  listProjects?(): Promise<ProjectListEntry[]>;
 }): SessionCheckoutResolver {
   return {
+    async checkoutsUnder(root) {
+      if (!registry.listProjects) return [];
+      const top = realOrResolved(root);
+      try {
+        const found: string[] = [];
+        for (const project of await registry.listProjects()) {
+          for (const checkout of project.checkouts) {
+            if (checkout.state !== "present") continue;
+            const at = realOrResolved(checkout.path);
+            if (at === top || at.startsWith(top + path.sep)) found.push(at);
+          }
+        }
+        return found.sort();
+      } catch {
+        return [];
+      }
+    },
     async resolve(target, { register }) {
       try {
         return register ? await registry.resolveOrRegister(target) : await registry.resolvePath(target);
@@ -120,6 +159,11 @@ export class McpSessionRoot {
   /** The directory the session serves, where it came from and its checkout. */
   get(): ProjectRoot {
     return { ...this.current, ...(this.current.checkout ? { checkout: { ...this.current.checkout } } : {}) };
+  }
+
+  /** The registered checkouts under `root` (none when the session has no registry). */
+  async checkoutsUnder(root: string): Promise<string[]> {
+    return (await this.resolver?.checkoutsUnder?.(root).catch(() => [])) ?? [];
   }
 
   /** Resolves once the session knows which project it serves. */
