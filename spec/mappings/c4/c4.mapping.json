@@ -309,6 +309,79 @@
         "mode": "shared",
         "parent_kind": "component",
         "child_kind": "component"
+      },
+      {
+        "id": "containment.ux-uxapplication-aggregates-ux-uxspec-aggregates-ux-view",
+        "predicate": "aggregates",
+        "source_type": "ux.uxapplication",
+        "target_type": "ux.view",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component",
+        "through": {
+          "predicate": "aggregates",
+          "type": "ux.uxspec"
+        },
+        "curation": {
+          "comment": "A view is in the UX application whose spec includes it: the container a person opens it in. Without this rule it sits in the Unassigned container."
+        }
+      },
+      {
+        "id": "containment.ux-uxapplication-aggregates-application-applicationcomponent",
+        "predicate": "aggregates",
+        "source_type": "ux.uxapplication",
+        "target_type": "application.applicationcomponent",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component",
+        "curation": {
+          "comment": "The spec says this link places a component inside a UX application, which is a container."
+        }
+      },
+      {
+        "id": "containment.runnable-unit-composes-application-applicationcomponent",
+        "predicate": "composes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationcomponent",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "container",
+        "child_kind": "component",
+        "curation": {
+          "comment": "The spec says to nest a component under a runnable-unit component with composes; a runnable unit is a container, so its module components sit inside it."
+        }
+      },
+      {
+        "id": "containment.runnable-unit-assigned-to-application-applicationfunction",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationfunction",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.runnable-unit-assigned-to-application-applicationprocess",
+        "predicate": "assigned-to",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationprocess",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component"
+      },
+      {
+        "id": "containment.runnable-unit-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "container",
+        "child_kind": "component"
       }
     ],
     "folds": [

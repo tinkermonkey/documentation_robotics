@@ -24,7 +24,10 @@ const names = new DrNames(drBundle);
 describe('mapping file and Context Studio bundle', () => {
   test('the C4 mapping goes to a bundle entry in Context Studio terms', () => {
     const { value, issues } = toBundleMapping(c4(), names);
-    expect(issues).toEqual([]);
+    // the only thing it cannot carry is the containment through a second link (#1800)
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatch(/containment\.ux-uxapplication-aggregates-ux-uxspec-aggregates-ux-view reads a containment through a second link/);
+    expect(value.rules.some((r) => r.identifier.includes('uxspec'))).toBe(false);
     expect(value).toMatchObject({ identifier: 'c4', target: 'c4', settings: { fold_depth: 2, merge_by_name: ['c4:c4_person', 'c4:c4_external_system'] } });
     const persona = value.rules.find((r) => r.identifier === 'element.product-persona')!;
     expect(persona).toEqual({ kind: 'element', identifier: 'element.product-persona', params: { source_class: 'product_persona', target_class: 'c4:c4_person' } });
@@ -43,6 +46,7 @@ describe('mapping file and Context Studio bundle', () => {
     const { value: entry } = toBundleMapping(original, names);
     const { value: back, issues } = fromBundleMapping(entry, names, original);
     expect(issues).toEqual([]);
+    // the containment through a second link and the runnable-unit rules (same types, container parent) come back as the file has them
     expect(back).toEqual(original);
   });
 
@@ -86,6 +90,17 @@ describe('mapping file and Context Studio bundle', () => {
     expect(back.rules.elements!.some((r) => r.id === 'element.made-up')).toBe(false);
     expect(issues.join('\n')).toMatch(/element\.made-up: no DR node type for the class no_such_class, so it was left out/);
     expect(issues.join('\n')).toMatch(/element\.odd-setter: setter of c4:c4_person\.colour/);
+  });
+
+  test('a containment rule with a through hop stays where the file had it when a rule is added or removed in the bundle', () => {
+    const original = c4();
+    const { value: entry } = toBundleMapping(original, names);
+    const dropped = entry.rules.filter((r) => r.identifier !== 'containment.ux-uxapplication-aggregates-application-applicationcomponent');
+    const { value: back } = fromBundleMapping({ ...entry, rules: dropped }, names, original);
+    const ids = back.rules.containment!.map((r) => r.id);
+    expect(ids).toContain('containment.ux-uxapplication-aggregates-ux-uxspec-aggregates-ux-view');
+    expect(ids).not.toContain('containment.ux-uxapplication-aggregates-application-applicationcomponent');
+    expect(back.rules.containment!.find((r) => r.through)?.through).toEqual({ predicate: 'aggregates', type: 'ux.uxspec' });
   });
 
   test('keeps placement rules in the file: not carried to the bundle, not lost on the way back', () => {

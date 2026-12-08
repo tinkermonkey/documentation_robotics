@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The `c4` mapping reads a UX application's views and components, and a runnable unit's components, into their container (#1800):** it gains the six containment rules `c4-dynamic` has: `ux.uxapplication aggregates ux.uxspec aggregates ux.view` (through a second link), `ux.uxapplication aggregates application.applicationcomponent`, and a runnable unit `composes` a component, `assigned-to` a function or process, `realizes` a service. A view no longer lands in `container:Unassigned` when a UX application's spec aggregates it. Context Studio carries every one but the `through` rule; proposal first, per the mapping README.
+
+### Fixed
+
+- **`from-bundle` keeps a mapping's `through` containment rules and a rule's own `parent_kind`:** a containment rule with a second link was dropped on the way back from Context Studio, and a rule on a type with several element rules (a runnable unit and a library component are both application components) came back with the first one's kind. Both stay as the file has them.
+
 ## [0.16.0] - 2026-12-08
 
 CLI 0.15.0 was never published: its release gate failed on a flaky test, and this release carries everything it held. It bundles specification 0.20.0, which adds `motivation.pattern`, an obligation on requirements and constraints, two deployment node types and a few links between technology, ux and api; nothing in 0.19.0 models changes, so `dr upgrade` only stamps the version. It also makes `changeset_verify` hand what extraction can't settle to the agent, with what to check, makes a landing commit on the first try and keep `relationships.yaml` mergeable, and trims two MCP reads. The bundled viewer stays at 0.21.0.
