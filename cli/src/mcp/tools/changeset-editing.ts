@@ -306,6 +306,7 @@ function checkUnstageSpec(spec: UnstageSpec): void {
     throw new CLIError("Name either an element or a relationship to unstage", ErrorCategory.USER, [
       'Pass "elementId" to drop an element\'s staged changes',
       'Or pass "source" and/or "target" (and optionally "predicate") to drop staged relationship changes',
+      "These are flat fields, at the top level or in a changes item: not a nested relationship object",
     ]);
   }
   if (byRelationship && !spec.source && !spec.target) {
@@ -600,7 +601,9 @@ export const changesetUnstageTool: McpToolDefinition<typeof unstageInputSchema> 
     "Undo part of a staged changeset: drop the staged changes to one element (elementId), or the staged " +
     "relationship adds/deletes between source and target, or every one from source alone or to target alone " +
     "(optionally one predicate). To drop several, send changes: [...] (one write, a result per item). The base " +
-    "model is not touched. Defaults to the active changeset. The result counts what was removed per operation and " +
+    "model is not touched. Defaults to the active changeset. Accepted shapes, all flat (no nested relationship object): " +
+    "{elementId}, {source, predicate?, target}, {source} or {target}, each alone or as items of changes (also keepRelationships with elementId). " +
+    "The result counts what was removed per operation and " +
     'lists it one line per change (the first 25 of the whole call, the rest counted); detail: "full" lists each ' +
     "removed change as an object. Use changeset_show to see what is staged.",
   inputSchema: unstageInputSchema,
