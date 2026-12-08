@@ -28,6 +28,7 @@ import {
   readActiveMarker,
 } from "../../core/active-changeset-marker.js";
 import type { ProjectListCheckout, SiblingPlan } from "../../core/checkout-types.js";
+import { currentMcpSession, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, type ProjectRootSource } from "../project-root.js";
 import { shortPlan } from "./sibling-plans.js";
 import { DEFAULT_CENTRAL_DEPS, runningCentralLink, type CentralDeps, type SessionCheckout } from "./central-viewer.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
@@ -136,7 +137,7 @@ async function gitTopLevel(git: GitRunner, dir: string): Promise<{ top: string }
 // model
 
 export type ModelSection =
-  | { status: "absent"; reason: string }
+  | { status: "absent"; reason: string; /** The fix, first in nextStep (#1723): names the root, its source and the registered checkouts under it. */ fix: string }
   | {
       status: "present";
       path: string;
@@ -147,10 +148,19 @@ export type ModelSection =
       loadError?: string;
     };
 
+const SOURCE_OF: Record<Exclude<RootResolution, "rootPath">, ProjectRootSource> = {
+  DR_MCP_ROOT_PATH: "env",
+  "mcp-roots": "client-roots",
+  cwd: "cwd",
+};
+
 export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
   if (!ctx.modelDir) {
+    const from = ctx.resolvedBy === "rootPath" ? "the rootPath of this call" : PROJECT_ROOT_SOURCE_TEXT[SOURCE_OF[ctx.resolvedBy]];
+    const checkouts = await currentMcpSession().checkoutsUnder(ctx.root);
     return {
       status: "absent",
+      fix: noModelAtRootMessage(ctx.root, from, checkouts),
       reason: ctx.projectRoot
         ? `${path.join(ctx.projectRoot, "documentation-robotics")} has no model/manifest.yaml`
         : `no documentation-robotics/ folder at or above ${ctx.root}`,

@@ -394,7 +394,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
 
   if (model.status === "absent") {
     return {
-      summary: `There is no DR model in ${ctx.root}. Create one with project_init.`,
+      summary: `${model.fix} Only if ${ctx.root} itself should hold a model, create one with project_init.`,
       tool: "project_init",
     };
   }
