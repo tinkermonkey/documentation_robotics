@@ -21,6 +21,7 @@ import { Model } from "../../../src/core/model.js";
 import { trackModelWrite } from "../../../src/core/model-write-tracker.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { McpSessionRoot, runInMcpSession } from "../../../src/mcp/project-root.js";
 import { createTestWorkdir } from "../../helpers/golden-copy.js";
 
 function tmpProjectDir(): string {
@@ -78,6 +79,51 @@ describe("MCP shared tool helpers", () => {
         });
       } finally {
         await rm(rootPath, { recursive: true, force: true });
+      }
+    });
+  });
+
+  describe("a session root with no model (#1723)", () => {
+    it("names the root, where it came from and the registered checkouts, and says to pass rootPath", async () => {
+      const root = tmpProjectDir();
+      await mkdir(root, { recursive: true });
+      const checkout = join(root, "repo");
+      const session = new McpSessionRoot({
+        fallback: root,
+        resolver: {
+          resolve: async () => null,
+          checkoutsUnder: async (under) => (under === root ? [checkout] : []),
+        },
+      });
+      try {
+        const error = await runInMcpSession(session, () => loadModel()).then(
+          () => null,
+          (e) => e
+        );
+        expect(error).toBeInstanceOf(ModelNotFoundError);
+        expect(error.message).toContain(`No DR model at ${root}`);
+        expect(error.message).toContain("the folder the server was launched in");
+        expect(error.message).toContain(`Checkouts registered under it: ${checkout}`);
+        expect(error.message).toContain("Pass rootPath");
+        expect(error.mcpSuggestions[0]).toContain("Pass rootPath");
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    });
+
+    it("lists no checkouts when the registry knows none", async () => {
+      const root = tmpProjectDir();
+      await mkdir(root, { recursive: true });
+      const session = new McpSessionRoot({ fallback: root });
+      try {
+        const error = await runInMcpSession(session, () => loadModel()).then(
+          () => null,
+          (e) => e
+        );
+        expect(error.message).not.toContain("registered under");
+        expect(error.message).toContain("Pass rootPath");
+      } finally {
+        await rm(root, { recursive: true, force: true });
       }
     });
   });
