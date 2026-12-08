@@ -10,15 +10,24 @@
 
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { adoptVerifiedSourceReferences, type ConfirmedReference, type VerifiedAdoptionReport } from "../../core/source-reference-adoption.js";
+import { adoptVerifiedSourceReferences, type ConfirmedReference, type VerifiedAdoptionInputs, type VerifiedAdoptionReport } from "../../core/source-reference-adoption.js";
 import { jsonResult, reloadModel, runTool, type McpToolDefinition } from "./shared.js";
 import { milestoneFilter, runVerify, verifyComparisonInputs } from "./changeset-verify.js";
 import { narrowVerifyReport } from "../../core/changeset-verify.js";
-import { milestoneField } from "./changeset-shared.js";
+import { changesetArg, milestoneField, resolveChangeset } from "./changeset-shared.js";
+import { StagingAreaManager } from "../../core/staging-area.js";
+import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { strictItem } from "../strict-schema.js";
 
 const inputSchema = {
   ...verifyComparisonInputs,
+  // Optional here: references the caller confirmed in the code need no comparison with an as-built side (#1742).
+  against: verifyComparisonInputs.against
+    .optional()
+    .describe(
+      'What was built: {"changeset": "..."} or {"base": true} (with "extracted": true after an extraction landed), as for changeset_verify. ' +
+        "Required unless you pass references and no ids: references you confirmed in the code are set on the plan without a comparison."
+    ),
   ids: z
     .array(z.string())
     .optional()
@@ -78,7 +87,8 @@ export async function changesetAdoptSourceReferencesHandler(
   args: ChangesetAdoptSourceReferencesArgs
 ): Promise<CallToolResult> {
   return runTool(async () => {
-    const { model, manager, planned, plannedName, asBuilt, report: whole } = await runVerify(args);
+    if (!args.against) return adoptConfirmedOnly(args);
+    const { model, manager, planned, plannedName, asBuilt, report: whole } = await runVerify({ ...args, against: args.against });
     // With milestone: only the references of the elements in its scope (the rest stay as they are).
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const report = milestone ? narrowVerifyReport(whole, { milestone }) : whole;
@@ -95,6 +105,31 @@ export async function changesetAdoptSourceReferencesHandler(
     if (result.written.copied + result.written.fromReferences > 0) await reloadModel(args.rootPath);
     return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.verbose, references: flattenReferences(args.references)?.length ?? 0 }));
   });
+}
+
+/**
+ * A call with references and no `against`: the references are set on the plan with nothing to compare
+ * (no as-built side to copy from, so nothing is "missing" or "unreferenced" to report).
+ */
+async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Promise<CallToolResult> {
+  const references = flattenReferences(args.references);
+  if (!references?.length || args.ids?.length) {
+    throw new CLIError("Nothing to verify against", ErrorCategory.USER, [
+      'Pass "against": {"changeset": "<as-built changeset>"} or {"base": true} to copy references from what was built (ids confirm probable matches there)',
+      "Or pass references alone ({id, sourceFile, sourceSymbol}) to set the references you confirmed in the code, with no against",
+    ]);
+  }
+  const model = await reloadModel(args.rootPath);
+  const manager = new StagingAreaManager(model.rootPath, model);
+  const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");
+  const result = await adoptVerifiedSourceReferences(model, manager, {
+    planned,
+    report: { sourceReferences: { missing: [], unreferenced: [] } } as unknown as VerifiedAdoptionInputs["report"],
+    references,
+    sameChangesetHint: 'Pass the plan as "changeset"',
+  });
+  if (result.written.fromReferences > 0) await reloadModel(args.rootPath);
+  return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.verbose, references: references.length }));
 }
 
 /** The call's references as one location per entry: an item's sourceFile and each of its locations. */
@@ -211,7 +246,7 @@ export const changesetAdoptSourceReferencesTool: McpToolDefinition<typeof inputS
   description:
     "Copy onto a planned changeset the source references changeset_verify lists in sourceReferences.missing: " +
     "as-built matches that name a source file and symbol the plan's element lacks. Takes the same changeset (the plan) and " +
-    "against as changeset_verify, compares them again, and stages the copies into the plan in one write (an add " +
+    "against as changeset_verify (against is optional when you pass references and no ids: references you confirmed in the code are set with no comparison), compares them again, and stages the copies into the plan in one write (an add " +
     "is rewritten in place, an update gets one more update). Do it before the plan lands, so the landed model ties " +
     "those elements to the code. It takes the matches changeset_verify lists in sourceReferences.missing: every exact one, and a probable one, or one against an element extraction didn't stage (builtByAgent: a type no extraction rule makes, staged with decide), only when its planned id is in ids (once you have confirmed it in the code); an id that names none of them comes back in unknownIds with unknownIdReasons saying why. " +
     "An agent-staged one is copied with provenance manual. " +
