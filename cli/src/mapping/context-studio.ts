@@ -19,7 +19,7 @@
  *    no kind in Context Studio's bundle either (context-studio#2018): they stay in the file the same way.
  *  - `sequences` rules (an ordered scenario of interactions between elements) have no kind in Context
  *    Studio's bundle either: they stay in the file the same way. A containment rule's `through` hop is
- *    not carried either (`toBundleMapping` lists it).
+ *    not carried either (`toBundleMapping` lists it): `fromBundleMapping` keeps it where the file had it.
  *  - `structure` (the root or the environments, what sits under it, where orphans go), the target's `shapes` and the
  *    mapping-level curation are DR's reading of how to build a diagram. Context Studio has no place
  *    for them, so they stay as the file has them: `fromBundleMapping` applies a bundle's rules onto
@@ -445,16 +445,33 @@ export function fromBundleMapping(entry: BundleMapping, dr: DrNames, existing: S
   // A containment rule's kinds are the kinds its two types are mapped to.
   const kindOfType = (type: string): string | undefined =>
     (out.elements.find((e) => e.type === type && !e.when) ?? out.elements.find((e) => e.type === type))?.kind;
+  // A type with several element rules (a runnable unit and a library component are both application
+  // components) can be several kinds: the file's own kind for the rule stays when the type can still be it.
+  const kindsOfType = (type: string): string[] => out.elements.filter((e) => e.type === type).map((e) => e.kind);
   const previous = new Map((existing.rules.containment ?? []).map((r) => [r.id, r]));
   for (const rule of out.containment) {
     const parentType = rule.parent === 'source' ? rule.source_type : rule.target_type;
     const childType = rule.parent === 'source' ? rule.target_type : rule.source_type;
     const before = previous.get(rule.id);
-    rule.parent_kind = kindOfType(parentType) ?? before?.parent_kind ?? '';
-    rule.child_kind = kindOfType(childType) ?? before?.child_kind ?? '';
+    const kindFor = (type: string, was: string | undefined): string =>
+      (was && kindsOfType(type).includes(was) ? was : kindOfType(type)) ?? was ?? '';
+    rule.parent_kind = kindFor(parentType, before?.parent_kind);
+    rule.child_kind = kindFor(childType, before?.child_kind);
     if (!rule.parent_kind || !rule.child_kind) {
       issues.push(`rule ${rule.id}: no element rule maps ${!rule.parent_kind ? parentType : childType}, so the rule's kinds are not known`);
     }
+  }
+
+  // A containment rule with a `through` hop has no kind in Context Studio: the file's rule stays where it was.
+  if ((existing.rules.containment ?? []).some((r) => r.through)) {
+    const returned = new Map(out.containment.map((r) => [r.id, r]));
+    const merged: ContainmentRule[] = [];
+    for (const rule of existing.rules.containment ?? []) {
+      const kept = rule.through ? rule : returned.get(rule.id);
+      if (kept) merged.push(kept);
+      returned.delete(rule.id);
+    }
+    out.containment = [...merged, ...returned.values()];
   }
 
   const options: NonNullable<SpecMapping['options']> = {};

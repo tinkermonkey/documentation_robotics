@@ -1263,6 +1263,29 @@
           "identifier": "ux.view.composes.ux.subview"
         }
       ]
+    },
+    {
+      "identifier": "uxapplication_aggregates_applicationcomponent",
+      "title": "ux.uxapplication aggregates application.applicationcomponent",
+      "description": "A UX application aggregates the application components it contains.",
+      "predicate": "aggregates",
+      "domain": "ux_uxapplication",
+      "range": "application_applicationcomponent",
+      "derived": false,
+      "cardinality": {
+        "min_per_source": 0,
+        "max_per_source": null,
+        "max_per_target": null
+      },
+      "hierarchy": false,
+      "symmetric": false,
+      "constraints": {},
+      "external_references": [
+        {
+          "source": "documentation_robotics",
+          "identifier": "ux.uxapplication.aggregates.application.applicationcomponent"
+        }
+      ]
     }
   ],
   "mappings": []

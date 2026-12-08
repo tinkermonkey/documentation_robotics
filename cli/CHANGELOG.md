@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The `c4` mapping reads a UX application's views and components, and a runnable unit's components, into their container (#1800):** it gains the six containment rules `c4-dynamic` has: `ux.uxapplication aggregates ux.uxspec aggregates ux.view` (through a second link), `ux.uxapplication aggregates application.applicationcomponent`, and a runnable unit `composes` a component, `assigned-to` a function or process, `realizes` a service. A view no longer lands in `container:Unassigned` when a UX application's spec aggregates it. Context Studio carries every one but the `through` rule; proposal first, per the mapping README.
+
+### Fixed
+
+- **`from-bundle` keeps a mapping's `through` containment rules and a rule's own `parent_kind`:** a containment rule with a second link was dropped on the way back from Context Studio, and a rule on a type with several element rules (a runnable unit and a library component are both application components) came back with the first one's kind. Both stay as the file has them.
+
 ### Added
 
 - **`GET /api/layers/{layerName}/report` serves a layer's report as structured data (#1853):** the layer's statistics and upstream and downstream layers, its relationships classified (category, directionality, ArchiMate alignment, spec compliance), the cycles through it, quality figures (documentation coverage, orphaned elements, spec and ArchiMate compliance) and, for the data-model layer, its entity notes. Counts are true totals; the relationship and entity lists are pages (`limit`/`offset`, `entityLimit`/`entityOffset`) that carry their total and `nextOffset`. It is built from the data the markdown layer reports and `dr report` use, so the viewer's layer page and the export agree. Under a checkout it is `/api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report`.

@@ -7,6 +7,10 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Changed
+
+- **The `c4` mapping reads a UX application's views and components, and a runnable unit's components, into their container (#1800).** Six containment rules, the ones `c4-dynamic` has, so a view whose spec a UX application aggregates no longer sits in `container:Unassigned`. The spec itself is unchanged.
+
 ### Added
 
 - **`technology.artifact` `realizes` `ux.uxapplication` (Context Studio b624df13).** The build artifact of a
