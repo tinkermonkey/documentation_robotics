@@ -60,7 +60,7 @@ describe("Claude Integration Commands", () => {
 
   describe("dr claude install", () => {
     it("should install all components", async () => {
-      const result = await runDr("claude", "install", "--force");
+      const result = await runDr("claude", "install", "--no-plugin", "--force");
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain("Claude integration installed successfully");
@@ -77,7 +77,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should create .claude subdirectories for components", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const claudeDir = join(tempDir.path, ".claude");
       // These are the component target directories
@@ -170,7 +170,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should record CLI version in version file", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const claudeDir = join(tempDir.path, ".claude");
       const versionFile = join(claudeDir, ".dr-version");
@@ -191,10 +191,10 @@ describe("Claude Integration Commands", () => {
 
     it("should prompt for confirmation if already installed", async () => {
       // First install
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Try to install again without force
-      const result = await runDr("claude", "install");
+      const result = await runDr("claude", "install", "--no-plugin");
 
       // Should be rejected due to missing confirmation
       expect(result.exitCode).toBeGreaterThan(0);
@@ -211,7 +211,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should show installation status after install", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "status");
 
@@ -223,7 +223,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should list all installed components", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "status");
 
@@ -237,7 +237,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should show file counts per component", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "status");
 
@@ -249,7 +249,7 @@ describe("Claude Integration Commands", () => {
 
   describe("dr claude upgrade", () => {
     it("should indicate no upgrades needed if freshly installed", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "upgrade");
 
@@ -265,7 +265,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should support --dry-run flag", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "upgrade", "--dry-run");
 
@@ -275,7 +275,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should support --force flag", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "upgrade", "--force");
 
@@ -286,7 +286,7 @@ describe("Claude Integration Commands", () => {
   describe("dr claude remove", () => {
     beforeEach(async () => {
       // Install before trying to remove
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
     });
 
     it("should remove all components with force flag", async () => {
@@ -357,7 +357,7 @@ describe("Claude Integration Commands", () => {
   describe("Claude integration workflow", () => {
     it("should support install -> status -> upgrade -> remove workflow", async () => {
       // Install
-      let result = await runDr("claude", "install", "--force");
+      let result = await runDr("claude", "install", "--no-plugin", "--force");
       expect(result.exitCode).toBe(0);
 
       // Status
@@ -640,7 +640,7 @@ describe("Claude Integration Commands", () => {
   describe("Unknown component handling (regression test)", () => {
     it("should gracefully handle unknown components in version file during upgrade", async () => {
       // Install normally
-      let result = await runDr("claude", "install", "--force");
+      let result = await runDr("claude", "install", "--no-plugin", "--force");
       expect(result.exitCode).toBe(0);
 
       // Manually inject an unknown component into the version file
@@ -680,11 +680,11 @@ describe("Claude Integration Commands", () => {
   describe("Non-TTY error handling", () => {
     it("should throw error when install requires confirmation in non-TTY without --force", async () => {
       // First install with force to set up state
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Try to install again without --force (requires confirmation)
       // The test runner uses stdio: ["pipe", "pipe", "pipe"], which means non-TTY
-      const result = await runDr("claude", "install");
+      const result = await runDr("claude", "install", "--no-plugin");
 
       // In non-TTY without --force, should fail with proper error message
       expect(result.exitCode).toBeGreaterThan(0);
@@ -694,7 +694,7 @@ describe("Claude Integration Commands", () => {
 
     it("should throw error when upgrade requires confirmation in non-TTY without --force", async () => {
       // Install with force first
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Modify version file to clear hash for a file to trigger "modified" change
       // When hash is missing from version file but file exists in source,
@@ -725,7 +725,7 @@ describe("Claude Integration Commands", () => {
 
     it("should throw error when remove requires confirmation in non-TTY without --force", async () => {
       // Install first to have something to remove
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Try to remove without --force (requires confirmation)
       const result = await runDr("claude", "remove");
@@ -748,7 +748,7 @@ describe("Claude Integration Commands", () => {
      */
     it("should install and track all four artifacts during fresh install", async () => {
       // Action: Fresh install of all components
-      const result = await runDr("claude", "install", "--force");
+      const result = await runDr("claude", "install", "--no-plugin", "--force");
       expect(result.exitCode).toBe(0);
 
       const claudeDir = join(tempDir.path, ".claude");

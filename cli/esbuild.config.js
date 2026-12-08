@@ -72,6 +72,16 @@ for (const dir of integrationDirs) {
   }
 }
 
+// The marketplace the bundled dr plugin installs from (`dr claude install`)
+try {
+  cpSync(join('..', 'integrations', '.claude-plugin'), join('dist', 'integrations', '.claude-plugin'), {
+    recursive: true,
+    force: true,
+  });
+} catch (error) {
+  // Silently ignore if it doesn't exist yet
+}
+
 console.log(
   `✓ Build complete (${isDebug ? 'debug with telemetry' : 'production without telemetry'})`
 );
