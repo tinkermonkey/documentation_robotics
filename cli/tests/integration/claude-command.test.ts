@@ -743,7 +743,7 @@ describe("Claude Integration Commands", () => {
      * Tests the asset pipeline discovery mechanism:
      * - dr-extract.md discovered by "commands" component with dr-* prefix filter
      * - dr-architect.md discovered by "agents" component with dr-* prefix filter
-     * - the retired dr-verify.md, dr-sync.md and dr-extractor.md are not installed
+     * - dr-verify.md is installed (read-only verify); the retired dr-sync.md and dr-extractor.md are not
      * - dr_codebase_memory/SKILL.md discovered by "skills" component with type: "dirs"
      */
     it("should install and track all four artifacts during fresh install", async () => {
@@ -757,9 +757,9 @@ describe("Claude Integration Commands", () => {
       const versionData = yaml.parse(content);
 
       // Verify the four key artifacts are tracked in version file:
-      // 1. The retired commands and agent are gone
+      // 1. dr-verify.md (the read-only verify command) is installed; /dr-sync is retired
       expect(versionData.components.commands).toBeDefined();
-      expect(versionData.components.commands["dr-verify.md"]).toBeUndefined();
+      expect(versionData.components.commands["dr-verify.md"]).toBeDefined();
       expect(versionData.components.commands["dr-sync.md"]).toBeUndefined();
 
       // 2. dr-extract.md (modified command, discovered by dr-* prefix)
@@ -777,7 +777,7 @@ describe("Claude Integration Commands", () => {
       expect(versionData.components.skills["dr_codebase_memory/SKILL.md"].hash).toBeDefined();
 
       // Verify files physically exist in .claude directory
-      expect(await fileExists(join(claudeDir, "commands", "dr-verify.md"))).toBe(false);
+      expect(await fileExists(join(claudeDir, "commands", "dr-verify.md"))).toBe(true);
       expect(await fileExists(join(claudeDir, "commands", "dr-sync.md"))).toBe(false);
       expect(await fileExists(join(claudeDir, "commands", "dr-extract.md"))).toBe(true);
       expect(await fileExists(join(claudeDir, "agents", "dr-extractor.md"))).toBe(false);

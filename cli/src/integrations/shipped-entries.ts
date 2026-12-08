@@ -68,7 +68,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["264902cff7cfc845","3874c684022d22a7","4216c7dda120a4ba","61a5d807e5e9cbd6","927ce48953ac898f","a2794b9fc7eed7e0","b90dc1ca9b363585","de29098cb67e8053","f3d9fda8a51dd8fd","fe5730308faa0cc3"],
       },
       "dr-extract.md": {
-        "": ["55dbf60b8c93b45f"],
+        "": ["55dbf60b8c93b45f","72477140027427fe"],
       },
       "dr-info.md": {
         "": ["0d2cdac0b146750f","0dc4a3bff2db362c","5970c10096137ae0","b69c30d15138de19"],
@@ -110,7 +110,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["1329cb929ddfe5bd","31e6c06178da7563","3851417f3cadd5f7","5ba57f08fc28dc41","5d81fbba9cf4e0f7","626e5d0ff9bbd105","8bf145f5e9eded65","8d1039a7e3de2d0b","c8d6b3071d0d2d00","daee36c0acb8cb46","f8ff3fb4ee3016f1","fc2ee179abe22656"],
       },
       "dr-verify.md": {
-        "": ["2c520cab9c94320b","651b6ec4a92c5fd7","67dfc0e0f621eef9","6de47af7dacee9aa","72f3cd70d9d6e684","96aa853c91a1b7e8","a8321c7cb8bf6da2","a8c50ed98115f1db","e19d3fcf1cbf279a"],
+        "": ["2c520cab9c94320b","651b6ec4a92c5fd7","67dfc0e0f621eef9","6de47af7dacee9aa","72f3cd70d9d6e684","96aa853c91a1b7e8","a8321c7cb8bf6da2","a8c50ed98115f1db","d7fffc0c964ff796","e19d3fcf1cbf279a"],
       },
     },
     knowledge: {
@@ -201,7 +201,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["03164d3dd710a583","21798e4c2b6c3c91","cc08dc3f8f06069f","df17ca1f4ccfa025","e16d5f8e10eea7d5","e65327c7c26fdf54","ed32ce206db43c36"],
       },
       "dr_extract": {
-        "SKILL.md": ["a34a45b31e748d19"],
+        "SKILL.md": ["9ca5168e3bc7f5b6","a34a45b31e748d19"],
       },
       "dr_layer_01_motiv": {
         "SKILL.md": ["1532f79eac8a3e43"],
@@ -220,6 +220,9 @@ export const SHIPPED_ENTRIES: Readonly<
       },
       "dr_layer_06_api": {
         "SKILL.md": ["40f213e2d915a3c0"],
+      },
+      "dr_verify": {
+        "SKILL.md": ["3f505ac5450f9b48"],
       },
     },
   },
@@ -309,13 +312,16 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["78519395bb910936","88c2ff5e00fa3001"],
       },
       "dr_extract": {
-        "SKILL.md": ["a34a45b31e748d19"],
+        "SKILL.md": ["9ca5168e3bc7f5b6","a34a45b31e748d19"],
       },
       "dr_layer_02_business": {
         "SKILL.md": ["f452f09f430e7909"],
       },
       "dr_layer_04_app": {
         "SKILL.md": ["e1b747c04a225c4c"],
+      },
+      "dr_verify": {
+        "SKILL.md": ["3f505ac5450f9b48"],
       },
     },
   },
