@@ -57,10 +57,6 @@ describe("scanOutsideModel (#1165)", () => {
       );
       expect(outside.errors).toEqual([]);
       expect(outside.specReference!.description).toContain("Install spec reference (v0.14.0): .dr/spec/");
-      expect(outside.reports!.files).toEqual([
-        "documentation-robotics/reports/ (13 layer reports)",
-        "documentation-robotics/README.md",
-      ]);
       expect(outside.gitignore).toEqual({ path: ".gitignore", add: ["/.dr/"] });
       expect(outside.prettierignore).toEqual({
         path: ".prettierignore",
@@ -97,7 +93,6 @@ describe("scanOutsideModel (#1165)", () => {
 describe("outsideModelLines (#1165)", () => {
   const outside: OutsideModel = {
     specReference: { folder: ".dr/", description: "Install spec reference (v0.14.0): .dr/spec/ (15 files)" },
-    reports: { files: ["documentation-robotics/reports/ (13 layer reports)", "documentation-robotics/README.md"] },
     gitignore: { path: ".gitignore", add: ["/.dr/"] },
     prettierignore: { path: ".prettierignore", add: ["documentation-robotics/"] },
     errors: [],
@@ -114,7 +109,6 @@ describe("outsideModelLines (#1165)", () => {
     expect(text).toContain("    update    .github/.dr-copilot-version");
     expect(text).toContain("    stale     .github/skills/dr_layer_02_business/");
     expect(text).toContain("--remove-stale");
-    expect(text).toContain("  Reports (none yet)\n    generate  documentation-robotics/reports/ (13 layer reports)");
     expect(text).toContain("    add       /.dr/ to .gitignore");
     expect(text).toContain("    add       documentation-robotics/ to .prettierignore");
   });

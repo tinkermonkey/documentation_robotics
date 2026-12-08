@@ -72,7 +72,7 @@ import { relayoutModelFiles } from "../core/model-relayout.js";
 import { moveManifestVolatileData } from "../core/manifest-migration.js";
 import { rewriteRelationshipsFile } from "../core/relationships-file-migration.js";
 import { startSpan, endSpan } from "../telemetry/index.js";
-import { hasLayerReports, regenerateLayerReports } from "./reports.js";
+import { removeGeneratedReports } from "../core/generated-reports.js";
 import { errorsByElement } from "../core/upgrade-validation.js";
 
 // Build-time constant for telemetry feature detection
@@ -178,52 +178,6 @@ async function buildIntegrationActions(
   }
 
   return { actions, upToDate, plans };
-}
-
-/**
- * Check if layer reports exist; if not, offer to generate them.
- * Defaults to generating (yes) — including in non-interactive/programmatic mode.
- * The plan has already listed them (printOutsideModelPlan); a dry run never gets here.
- */
-async function checkAndGenerateReports(
-  projectRoot: string,
-  options: UpgradeOptions
-): Promise<void> {
-  if (await hasLayerReports(projectRoot)) {
-    return;
-  }
-
-  console.log(ansis.yellow("\n⚠ No layer reports found"));
-
-  // Determine whether to generate: default is yes
-  let shouldGenerate: boolean;
-  const isInteractive = process.stdin.isTTY && process.stdout.isTTY;
-
-  if (options.yes) {
-    shouldGenerate = true;
-  } else if (isInteractive) {
-    const response = await confirm({
-      message: "Generate layer reports?",
-      initialValue: true,
-    });
-    shouldGenerate = response === true;
-  } else {
-    // Non-interactive / programmatic: auto-generate since default is yes
-    shouldGenerate = true;
-  }
-
-  if (!shouldGenerate) {
-    console.log(ansis.dim("Skipping report generation\n"));
-    return;
-  }
-
-  try {
-    console.log();
-    await regenerateLayerReports(projectRoot);
-  } catch (error) {
-    // Warn but don't block upgrade success
-    console.warn(ansis.yellow(`\n⚠ Failed to generate reports: ${getErrorMessage(error)}\n`));
-  }
 }
 
 /** What the run found outside the model before it wrote anything */
@@ -559,6 +513,10 @@ async function handleUpgrade(
       await rewriteRelationshipsFile(projectRoot);
       console.log(ansis.green("✓ Wrote relationships.yaml sorted and without a timestamp"));
       console.log();
+    } else if (action.type === "reports") {
+      const removed = await removeGeneratedReports(projectRoot);
+      console.log(ansis.green(`✓ Removed ${removed.length} generated report file(s): dr reports regenerate writes them on request`));
+      console.log();
     } else if (action.type === "relayout") {
       const relayout = await relayoutModelFiles(projectRoot);
       console.log(ansis.green(`✓ Laid out ${relayout.files.length} model file(s) as this dr writes them (data unchanged)`));
@@ -574,7 +532,7 @@ async function handleUpgrade(
 
   if (!options.modelOnly) {
     // The scan is passed only when the project has a readable model
-    await applyOutsideModel(projectRoot, options, context, scan !== undefined);
+    await applyOutsideModel(projectRoot, options, context);
   }
 
   if (modelResult) {
@@ -671,13 +629,12 @@ function printOutsideModelPlan(context: OutsideContext, options: UpgradeOptions)
 
 /**
  * The steps outside the model, after the actions ran: the ignore files, the stale integration
- * files (an offer, never a silent removal) and the layer reports.
+ * files (an offer, never a silent removal).
  */
 async function applyOutsideModel(
   projectRoot: string,
   options: UpgradeOptions,
-  context: OutsideContext,
-  hasModel: boolean = true
+  context: OutsideContext
 ): Promise<void> {
   await keepDotDrOutOfGit(projectRoot, options);
   await keepPrettierOffDrFiles(projectRoot);
@@ -691,10 +648,6 @@ async function applyOutsideModel(
     console.log(ansis.dim("  The marker is per checkout now, in .dr/active-changeset. git tracked the old file: commit the deletion."));
   }
   await offerStaleRemoval(options, context.integrations);
-  // No readable model: there is nothing to report on
-  if (hasModel) {
-    await checkAndGenerateReports(projectRoot, options);
-  }
 }
 
 /**

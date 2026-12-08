@@ -7,6 +7,7 @@
  * Pipeline tools: model_validate, model_export (via the shared validator
  * pipeline and export handlers).
  * Lifecycle tools: model_reload (force a full re-read from disk).
+ * Report tools: model_reports (write the README and layer reports as files, on request).
  * Changeset tools: changeset_list, changeset_show (via StagingAreaManager).
  * Change-modeling tools (docs/CHANGE_MODELING.md): changeset_create, changeset_activate,
  * changeset_deactivate, relationship_add, relationship_delete, spec_type, changeset_impact,
@@ -66,6 +67,7 @@ import {
   modelInfoTool,
   modelListTool,
   modelReloadTool,
+  modelReportsTool,
   modelSearchTool,
   modelShowTool,
   modelStatsTool,
@@ -112,6 +114,7 @@ const MODEL_TOOLS: McpToolDefinition[] = [
   modelValidateTool,
   modelExportTool,
   modelReloadTool,
+  modelReportsTool,
   changesetListTool,
   changesetShowTool,
   changesetCreateTool,

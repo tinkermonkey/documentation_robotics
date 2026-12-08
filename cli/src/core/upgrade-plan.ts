@@ -16,13 +16,14 @@ import { droppedRelationshipsOf, planDropRecord, type UpgradeDropRecord } from "
 import { relayoutModelFiles, type RelayoutResult } from "./model-relayout.js";
 import { manifestVolatileData, type ManifestVolatileData } from "./manifest-migration.js";
 import { relationshipsNeedRewrite } from "./relationships-file-migration.js";
+import { findGeneratedReports } from "./generated-reports.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { fileExists } from "../utils/file-io.js";
 import { join } from "path";
 
 export interface UpgradeAction {
   /** relayout: model files an earlier dr wrote, laid out in dr's layout with their data unchanged (#1439) */
-  type: "spec" | "model" | "relayout" | "manifest" | "relationships" | "integration";
+  type: "spec" | "model" | "relayout" | "manifest" | "relationships" | "reports" | "integration";
   description: string;
   fromVersion?: string;
   toVersion: string;
@@ -256,6 +257,11 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
   // timestamp, so landings on two branches merge (#1748)
   if (await relationshipsNeedRewrite(projectRoot)) actions.push(relationshipsAction(targetSpecVersion));
 
+  // The README and layer reports an earlier dr generated are no longer kept on disk: they are written
+  // on request, so the copies in the project are removed (#1748)
+  const generatedReports = await findGeneratedReports(projectRoot);
+  if (generatedReports.length > 0) actions.push(reportsAction(generatedReports, targetSpecVersion));
+
   // Model files an earlier dr laid out (long strings folded at 80 columns): counted, and with the
   // relayout option laid out as a step of their own, so the next landing that touches one carries
   // only its own changes (#1439)
@@ -318,6 +324,18 @@ function relationshipsAction(toVersion: string): UpgradeAction {
     toVersion,
     details: [
       "rows are sorted by source, predicate and target and the `# Last updated` line is dropped; the relationships are unchanged",
+    ],
+  };
+}
+
+function reportsAction(files: string[], toVersion: string): UpgradeAction {
+  return {
+    type: "reports",
+    description: `Remove ${files.length} generated report file(s): the README and layer reports are written on request, not kept in the project`,
+    toVersion,
+    details: [
+      ...files,
+      "`dr reports regenerate [--out <dir>]` or the model_reports tool writes them again when you want them; the model is unchanged",
     ],
   };
 }
