@@ -332,6 +332,7 @@ Networks realize paths, and networks and paths `connects` nodes and devices.
 | TechnologyService  | serves    | `application.applicationservice`   | "Database Service" serves "Customer Management Service"        |
 | TechnologyService  | serves    | `application.applicationfunction`  | "Object Storage" serves "saveAttachment"                       |
 | Artifact           | realizes  | `application.applicationcomponent` | "user-service:1.4 image" realizes "User Service"               |
+| Artifact           | realizes  | `ux.uxapplication`                 | "embedded-app-bundle" realizes the "Embedded Viewer" UX app    |
 | TechnologyService  | serves    | `api.operation`                    | "S3 Object Storage" serves "uploadAvatar"                      |
 | TechnologyService  | serves    | `data-store.database`              | "Amazon RDS" serves "orders-db"                                |
 | TechnologyService  | serves    | `apm.exporterconfig`               | "OpenTelemetry Collector" serves "OTLP Trace Exporter"         |

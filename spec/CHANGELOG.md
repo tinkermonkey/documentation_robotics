@@ -7,6 +7,12 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Added
+
+- **`technology.artifact` `realizes` `ux.uxapplication` (Context Studio b624df13).** The build artifact of a
+  user-facing client (a web bundle, a desktop installer) links to its UX application, as an artifact already does to an
+  application component, so a model that has only a UX application no longer needs a stand-in component to hold it.
+
 ## [0.20.0] - 2026-12-08
 
 This release adds a pattern element, an obligation on requirements and constraints, two deployment node types and a few links between technology, ux and api, from Context Studio proposals f8f93de0, f226b999, 6bbe57e1, c30a50a5, 761c7018 and 2efb6420, decided 2026-12-08. The catalog goes from 1,050 relationship types to 1,091 and from 197 node types to 198. Everything is additive: nothing is renamed, removed or newly required, so every 0.19.0 model stays valid and `dr upgrade` only stamps the version.

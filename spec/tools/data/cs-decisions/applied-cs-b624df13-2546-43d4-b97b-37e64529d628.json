@@ -1,0 +1,31 @@
+{
+  "backend": "context-studio",
+  "record": "cs-b624df13-2546-43d4-b97b-37e64529d628",
+  "select": {
+    "proposal_id": "b624df13-2546-43d4-b97b-37e64529d628",
+    "title": "technology.artifact realizes ux.uxapplication: the build artifact of a UX application"
+  },
+  "applied_at": "2026-12-08T20:16:37.026Z",
+  "counts": {
+    "rename": 0,
+    "create": 1,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.artifact.realizes.ux.uxapplication",
+      "to": "technology.artifact.realizes.ux.uxapplication",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal b624df13-2546-43d4-b97b-37e64529d628 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/technology/artifact.realizes.uxapplication.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}
