@@ -1,0 +1,15 @@
+{
+  "name": "documentation-robotics-bundled",
+  "owner": {
+    "name": "Documentation Robotics",
+    "url": "https://github.com/tinkermonkey/documentation_robotics"
+  },
+  "description": "The dr Claude Code plugin as bundled with the dr CLI, installed by `dr claude install`. Installing from the GitHub marketplace (documentation-robotics) gives the same plugin.",
+  "plugins": [
+    {
+      "name": "dr",
+      "source": "./claude_code",
+      "description": "The dr MCP server, /dr-plan, the DR layer skills and the dr-architect and dr-advisor agents, installed once per user. Needs the dr CLI on PATH (npm install -g @documentation-robotics/cli)."
+    }
+  ]
+}

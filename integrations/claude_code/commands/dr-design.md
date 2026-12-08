@@ -47,7 +47,7 @@ Check that a DR model exists:
 ls -la documentation-robotics/model/manifest.yaml 2>/dev/null
 ```
 
-If no model, prompt: "Initialize a model first with /dr-init, then extract your baseline with /dr-map."
+If no model, prompt: "Initialize a model first with /dr-init, then extract your baseline with /dr-extract."
 
 ### Step 2: Parse Intent
 
@@ -367,7 +367,7 @@ Staging SOC2 controls mapped to existing elements...
 
 ## Related Commands
 
-- `/dr-sync` — Update model from actual code changes after implementation
+- `/dr-extract --since <ref>` — Update model from actual code changes after implementation
 - `/dr-changeset` — Manage changeset lifecycle directly
 - `/dr-model` — Add individual elements manually
 - `/dr-advisor` — Get architectural advice before designing

@@ -8,7 +8,7 @@ argument-hint: "[--layers <layers>] [--intra-only | --inter-only]"
 Analyze the current model state, discover valid predicates per element-type pair, and wire
 intra-layer and inter-layer relationships across every populated layer.
 
-This command is the relationship counterpart to `/dr-map`. Where `/dr-map` creates elements
+This command is the relationship counterpart to `/dr-extract`. Where `/dr-extract` creates elements
 (nodes), `/dr-relate` wires how those elements connect to each other.
 
 ## What This Command Does
@@ -63,7 +63,7 @@ the spec and rejects combinations not present in the relationship index.
 - `--inter-only` — Skip Phase A; only wire inter-layer relationships.
 - `--orphans` — Orphan-focused mode: start from `dr validate --orphans` output and
   work through each unconnected element systematically. Faster than a full pass when
-  most elements are already wired. Use this after `/dr-map` or after a partial
+  most elements are already wired. Use this after `/dr-extract` or after a partial
   `/dr-relate` run.
 
 **Examples:**
@@ -94,13 +94,13 @@ If no model exists, stop and inform the user:
 ```
 No DR model found. Initialize and populate one first:
   /dr-init <project-name>
-  /dr-map <path>
+  /dr-extract <path>
 ```
 
 If the model exists but has 0 elements, stop:
 
 ```
-The model has no elements yet. Run /dr-map first to populate nodes,
+The model has no elements yet. Run /dr-extract first to populate nodes,
 then re-run /dr-relate to wire their relationships.
 ```
 
@@ -634,7 +634,7 @@ deciding provenance basis.
 ```
 No populated layers found. The model has no elements to wire.
 
-Run /dr-map first, then re-run /dr-relate.
+Run /dr-extract first, then re-run /dr-relate.
 ```
 
 ### No valid relationships for a layer
@@ -752,7 +752,7 @@ Inter-layer complete. 19 relationships created.
 Validation: ✓ Passed
 ```
 
-### Example 4: Orphan-focused pass after /dr-map
+### Example 4: Orphan-focused pass after /dr-extract
 
 ```
 User: /dr-relate --orphans
@@ -823,10 +823,10 @@ Validation: ✓ Passed
 
 ## Related Commands
 
-- `/dr-map` — Extract and create model elements (nodes); run before `/dr-relate`
+- `/dr-extract` — Extract and create model elements (nodes); run before `/dr-relate`
 - `/dr-model` — Manually add, adjust, or describe individual elements
 - `/dr-validate` — Run deeper model validation after wiring
-- `/dr-sync` — Update model after code changes (re-run `/dr-relate` after if structure changed)
+- `/dr-extract --since <ref>` — Update model after code changes (re-run `/dr-relate` after if structure changed)
 - `dr validate --orphans` — List unconnected elements grouped by layer with suggestions
 - `dr validate --orphans --output orphans.json` — Machine-readable orphan report for scripting
 - `dr relationship list <id>` — Inspect relationships for a specific element

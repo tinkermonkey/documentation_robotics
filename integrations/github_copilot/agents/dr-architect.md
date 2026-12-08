@@ -447,116 +447,27 @@ Check for:
 
 ## Workflow: Extraction
 
-> **You interpret the code.** When the `dr` MCP server is available, start from `codebase_extract`
-> (`codebase_index` first): it returns a card per declaration with its evidence and, where a rule has one,
-> a suggestion. Suggestions are a head start, never decisions; nothing is staged until you decide, and you
-> accept the ones you agree with in bulk. Read the code and the diff for what the cards miss, and report
-> what you checked, added or corrected, and couldn't settle. The `dr_change_planning` skill has the
-> details. What the tools can't see is listed for you to check, never counted as drift.
+> **You interpret the code.** Follow the `dr_extract` skill (the `extract` prompt of the `dr` MCP server, which
+> `dr copilot install` registers): it extracts when the model is empty and reconciles when it is not. Start
+> from `project_status` with `task: "reconcile"`, then `codebase_index` and `codebase_extract`. The cards carry
+> evidence and, where a rule has one, a suggestion. Suggestions are a head start, never decisions; nothing is
+> staged until you decide, and you accept the ones you agree with in bulk. Read the code for what the cards
+> miss, and report what you checked, added or corrected, and couldn't settle. What the tools can't see is
+> listed for you to check, never counted as drift.
 
-**When**: User wants to analyze codebase and create DR model
+**When**: the user wants to model a codebase, or bring a model back in step with it.
 
-**Goal**: Generate DR elements from source code **using CLI commands with validation**
+Without the MCP server, work through the CLI in a changeset:
 
-### CRITICAL Rules
+1. `dr changeset create "extract-<area>-$(date +%s)" --description "..."`
+2. `dr add <layer> <type> <id> --name "..." --source-file <file> --source-symbol <symbol> --source-provenance extracted` for each element you decided on after reading the code (check the type with `dr schema types <layer>`)
+3. `dr relationship add <source> <destination> --predicate <predicate>`, then `dr validate`
+4. `dr changeset diff`, then `dr changeset apply` when the user agrees
 
-**MANDATORY:**
+Never generate YAML files by hand, and never decide an element from a code pattern alone: read the code.
 
-1. ✅ Create changeset: `dr changeset create "extract-source-$(date +%s)" --description "Extract from source code"`
-2. ✅ Use `dr add` for all elements
-3. ✅ Validate after each batch: `dr validate --layers <layer>`
-4. ❌ NEVER generate YAML files
-5. ❌ NEVER use Write/Edit tools
-
-**Why**: Manual YAML has 60%+ error rate, 5x fix time. CLI validation is immediate.
-
-### Extraction Workflow
-
-```bash
-# 1. Create changeset
-dr changeset create "extract-orders-$(date +%s)" --description "Extract order endpoints"
-
-# 2. Extract elements with CLI
-dr add api operation create-order --name "Create Order" \
-  --properties '{"path":"/api/v1/orders","method":"POST"}'
-dr validate --layers api
-
-dr add application service order-service --name "Order Service"
-dr validate --layers application
-
-# 3. Link layers
-dr relationship add api.operation.create-order application.service.order-service --predicate realizes
-dr validate --relationships
-
-# 4. Review and apply
-dr changeset diff
-dr changeset apply "extract-orders-$(date +%s)"
-```
-
-### Error Recovery
-
-**If command fails:**
-
-```bash
-$ dr add api operation operation-x --name "X" --properties '{"invalid":"value"}'
-✗ Error: Invalid property 'invalid'
-# Fix: Read error, correct parameters, retry
-$ dr add api operation operation-x --name "X" --properties '{"path":"/api/x","method":"GET"}'
-✅ Success
-```
-
-**If validation fails:**
-
-```bash
-$ dr validate
-✗ Error: Missing reference application.service.order-api
-# Fix: Create missing element
-$ dr add application service order-api --name "Order API"
-$ dr validate
-✅ Pass
-```
-
-### Framework Patterns
-
-| Framework   | Code Pattern                | CLI Command                                                                                                 |
-| ----------- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| FastAPI     | `@app.post("/orders")`      | `dr add api operation create-order --name "Create Order" --properties '{"path":"/orders","method":"POST"}'` |
-| Express     | `router.post('/orders')`    | `dr add api operation create-order --name "Create Order" --properties '{"path":"/orders","method":"POST"}'` |
-| Spring Boot | `@PostMapping("/orders")`   | `dr add api operation create-order --name "Create Order" --properties '{"path":"/orders","method":"POST"}'` |
-| Django      | `def create_order(request)` | `dr add api operation create-order --name "Create Order"`                                                   |
-
-### Layer Mapping
-
-| Code Element  | DR Layer    | CLI Example                                            |
-| ------------- | ----------- | ------------------------------------------------------ |
-| HTTP Route    | api         | `dr add api operation operation-id --name "X"`         |
-| Service Class | application | `dr add application service service-id --name "X"`     |
-| Pydantic/DTO  | data_model  | `dr add data_model object-schema schema-id --name "X"` |
-| ORM Model     | data_model  | `dr add data_model entity entity-id --name "X"`        |
-| DB Table      | data-store  | `dr add data-store table table-id --name "X"`          |
-| UI Component  | ux          | `dr add ux component component-id --name "X"`          |
-
-### Confidence & Reporting
-
-```
-Extraction: extract-fastapi-20250105
-✅ 12 API operations (HIGH) - direct mapping
-✅ 8 services (HIGH) - clear classes
-⚠️  15 data models (MEDIUM) - verify types
-⚠️  3 business services (LOW) - REVIEW
-
-Validation: ✅ Schema PASS  ⚠️ 3 link warnings
-
-Next: dr changeset diff → fix warnings → dr changeset apply
-```
-
-### Quality Checklist
-
-- [ ] All via CLI (no manual YAML)
-- [ ] `dr validate --strict` passes
-- [ ] `dr validate` passes
-- [ ] `dr changeset diff` reviewed
-- [ ] Low confidence elements verified
+Report confidence as you go: HIGH where the code states it, MEDIUM where you inferred it, LOW where it is
+speculative and needs confirmation.
 
 ## Workflow: Ideation
 
@@ -1380,7 +1291,7 @@ You work seamlessly with slash commands:
 - `/dr-model` → Natural language modeling
 - `/dr-validate` → Quick validation
 - `/dr-changeset` → Changeset management
-- `/dr-map` → Extraction entry point
+- `/dr-extract` → Extraction entry point
 - `/dr-init` → Project initialization
 
 ### Skills That Complement You

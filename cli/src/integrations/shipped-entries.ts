@@ -27,7 +27,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["1b23cfd770dade90","2d555d1e942601a8","3a1dbb397f20febf","94f8b916295f8fee","b3443a3a2cd48cf2","b57f64a5b6d44b9e","bdb9799f81a08db9","c5c8090b2390fc07","f88d9f2440193928"],
       },
       "dr-architect.md": {
-        "": ["013ec8e850c4a076","08762872d0a4f500","08ff0a690e66a3ce","1851b9183c0c25c9","1e779a660261ceaf","2798ac3e6d67a64b","2805f1afd501de70","28b45dacf255ce2a","2b668c96069ec2b9","2d4b46a9863bc6cf","2e04118e8658b124","396bdc3e5361e8b5","3efc64a7f519f1eb","431933779dabb6eb","452a3f00819af079","4874f4bf392f4acc","4994a86357bea733","4b960db75caae41f","510a145c3359cd77","535d1ed7a72cd577","54383d4f6ce71406","569b5695d12b736a","58030b19762a82e6","79e014ed2b914ff0","863495ba6e055586","8789ebbbc552c6e8","8d7ca97c8f5d3efb","8ee1a7b142456d35","91b2eb0eaf87309b","928585646f474173","93c040895735e026","959eb262fcb475f2","9cb9f519892faf9f","a20120366566ed36","aa490ce33054f04c","ab73b4315855d7c4","acce95c98a1fb4ba","af67a1bee22b9ff0","b9921907f502e13f","bdab3b57e46f207d","bfd19ce00b0db258","c6d4f0f1f91ad942","cdd5be4538c577e9","d041a42f37251f50","e0ed9a3306aeca99","e1d4b499ee2953a8","e712144a6a46b81f","eedb833c72c5f184","f0410d4f83b98b94","f32d38dee05d15d5","f5f2139683d8b547","fcb79bf56877b733"],
+        "": ["013ec8e850c4a076","08762872d0a4f500","08ff0a690e66a3ce","1851b9183c0c25c9","1e779a660261ceaf","2798ac3e6d67a64b","2805f1afd501de70","286231576b765218","28b45dacf255ce2a","2b668c96069ec2b9","2d4b46a9863bc6cf","2e04118e8658b124","396bdc3e5361e8b5","3efc64a7f519f1eb","431933779dabb6eb","452a3f00819af079","4874f4bf392f4acc","4994a86357bea733","4b960db75caae41f","510a145c3359cd77","535d1ed7a72cd577","54383d4f6ce71406","569b5695d12b736a","58030b19762a82e6","79e014ed2b914ff0","863495ba6e055586","8789ebbbc552c6e8","8d7ca97c8f5d3efb","8ee1a7b142456d35","91b2eb0eaf87309b","928585646f474173","93c040895735e026","959eb262fcb475f2","9cb9f519892faf9f","a20120366566ed36","aa490ce33054f04c","ab73b4315855d7c4","acce95c98a1fb4ba","af67a1bee22b9ff0","b9921907f502e13f","bdab3b57e46f207d","bfd19ce00b0db258","c6d4f0f1f91ad942","cdd5be4538c577e9","d041a42f37251f50","e0ed9a3306aeca99","e1d4b499ee2953a8","e712144a6a46b81f","eedb833c72c5f184","f0410d4f83b98b94","f32d38dee05d15d5","f5f2139683d8b547","fcb79bf56877b733"],
       },
       "dr-documenter.md": {
         "": ["127c3d7bcca6f730","215fa25027e4af45","2237c3925697001b","9ca097f765de1894","ec5c6c6e1928a5b9"],
@@ -59,13 +59,16 @@ export const SHIPPED_ENTRIES: Readonly<
     },
     commands: {
       "dr-analyzer.md": {
-        "": ["1389e15abf04b93b","3c16b282a7548974","6392e78ce8b6bc74","a9bf71d2aacf00c8","b8cf540093b73a6c","e1157d789602674b","f16a0801d5eef77d"],
+        "": ["1389e15abf04b93b","32d5a79f3bae76b8","3c16b282a7548974","6392e78ce8b6bc74","a9bf71d2aacf00c8","b8cf540093b73a6c","e1157d789602674b","e8ef903a4dc476f3","f16a0801d5eef77d"],
       },
       "dr-changeset.md": {
         "": ["105e9964dacad3d7","2597e67a9faa1bf2","299fbd0f04ace2cf","50062aa826be982d","5a679f719dca51e1","5bae1064b3e861fa","6c2ff15e224cbd84","6dcb7cc69f9895d6","8258d3c5beb0fa57","8b9b0560f7553444","a36fcd36dc5b8686","bf73a4151b83fd48","cd86b340813f2585","d501d73770fc3e0c","f2c13ab8797fe84c","fc1247d7658d56c4","ff3d7894ada65fc4"],
       },
       "dr-design.md": {
-        "": ["264902cff7cfc845","4216c7dda120a4ba","61a5d807e5e9cbd6","927ce48953ac898f","a2794b9fc7eed7e0","b90dc1ca9b363585","f3d9fda8a51dd8fd","fe5730308faa0cc3"],
+        "": ["264902cff7cfc845","3874c684022d22a7","4216c7dda120a4ba","61a5d807e5e9cbd6","927ce48953ac898f","a2794b9fc7eed7e0","b90dc1ca9b363585","de29098cb67e8053","f3d9fda8a51dd8fd","fe5730308faa0cc3"],
+      },
+      "dr-extract.md": {
+        "": ["55dbf60b8c93b45f","72477140027427fe"],
       },
       "dr-info.md": {
         "": ["0d2cdac0b146750f","0dc4a3bff2db362c","5970c10096137ae0","b69c30d15138de19"],
@@ -74,7 +77,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["0173f97476d42778","3da0c48397721fe2","41b339ed9688b05a","4bd7961d4053afa7","739ff75551c6fe12","811bed9409773967","a561fe90fabda2d3","ac178f905457600e","e2633926bad190b8"],
       },
       "dr-init.md": {
-        "": ["04628cf3dec4704a","0c2e49e0e5d6ccfe","11c56b2baa391485","1f5653cf28ab0045","237b9f0b3929fa81","2d40a7f51115d867","2dcdd68dd7400c52","332dccad11fff2fa","a58846a79fb15783","c1a83b3da1bc0ea6","cfa0927a20a4a1b4"],
+        "": ["04628cf3dec4704a","0c2e49e0e5d6ccfe","11c56b2baa391485","1f5653cf28ab0045","237b9f0b3929fa81","2d40a7f51115d867","2dcdd68dd7400c52","332dccad11fff2fa","9b261572eb79cbd2","a58846a79fb15783","c1a83b3da1bc0ea6","cfa0927a20a4a1b4"],
       },
       "dr-links.md": {
         "": ["1478d3b03f9e38e4","9ca5772d38d653ce","c8f4bb829e698449"],
@@ -83,16 +86,16 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["18840f14599275a7","1ee233b9b06832b0","38ac7c5dfb825082","3ad869f159b42adb","4e816e9972a8f69d","5e26ce6deb09af20","6059d220f7cefe5b","79b8ba56b99602c4","7f5964dd1eacede2","9eec7a5fc761f9d4","9fc510634c777ee8","a8615af01b1b8056","af4d0e45f28be851","bf5a0e0396add77c","c37aee65fbc22d3f","cc5b6e2ea59a07ed","e73f24d2874a4e7c","e762a8a0454264ed","f60c6e97ddfc54d7"],
       },
       "dr-model.md": {
-        "": ["4bee75e26ab46420","4d65a3eb510bb9f6","6dffdbade2b9f7fd","8cade6c235392537","9486419add07f290","a3bbcd476403b837","afcb23bfdc710d59","bc3cfdeefbf52fe3","e9af5d4a3a153336","f3f58993c55ece07"],
+        "": ["4bee75e26ab46420","4d65a3eb510bb9f6","62a2bfe7bd7be827","6dffdbade2b9f7fd","8cade6c235392537","9486419add07f290","a3bbcd476403b837","afcb23bfdc710d59","bc3cfdeefbf52fe3","e9af5d4a3a153336","f3f58993c55ece07"],
       },
       "dr-plan.md": {
-        "": ["009141da2b92dcb0","07bb367386d390a2","1db549a658ad6020","1f95f863644c02a2","21e2adb92b200bf0","23131cbe0acc87dd","31b0a6fb0a3aab92","34f761ddf8d80c3d","3ed6997132108f38","4409440f90830719","48fd6adbc4a15c4d","4becab60394d324e","4ea50f1548c31881","50fec33e0be2c57a","5e12e66f6d8d16fc","67c553197e55356d","7d715d414a4820a3","8174554fba5d2d6f","8232c843e83feb08","8e8bca1f0f22db59","960c7b4483ce7dac","a944370b51f0b561","a973437ff89c5999","ccccf97b371fbf46","d2935d31f487b2b9","d7047b0bb3776652","d94f7a77c056ebb6","e4ca201a9c8d0450","e87ad1ebd0ca5172","f277d52e60df8e3e","f451f22334af0fa1","fa905e1be208189c","fb05120809092bba"],
+        "": ["009141da2b92dcb0","07bb367386d390a2","1db549a658ad6020","1f95f863644c02a2","21e2adb92b200bf0","23131cbe0acc87dd","31b0a6fb0a3aab92","34f761ddf8d80c3d","3ed6997132108f38","435eb6b25ae10348","4409440f90830719","48fd6adbc4a15c4d","4becab60394d324e","4ea50f1548c31881","50fec33e0be2c57a","5e12e66f6d8d16fc","67c553197e55356d","7d715d414a4820a3","8174554fba5d2d6f","8232c843e83feb08","8e8bca1f0f22db59","960c7b4483ce7dac","a944370b51f0b561","a973437ff89c5999","ccccf97b371fbf46","d2935d31f487b2b9","d7047b0bb3776652","d94f7a77c056ebb6","e4ca201a9c8d0450","e87ad1ebd0ca5172","f277d52e60df8e3e","f451f22334af0fa1","fa905e1be208189c","fb05120809092bba"],
       },
       "dr-project.md": {
         "": ["3cb18e34d46f54c5","a149e6e1aeb8099f","ce4c2768a331b77e"],
       },
       "dr-relate.md": {
-        "": ["0c58a769bf609fd2","1989ecca0f070f6a","1cc7ae3e157cd126","2d17963dd9098183","434818fe56598beb","4851948a81638217","4852569814e81545","66113ef3f6bbdfd7","6fe9036a12ff9a8d","70cd8414c8ead162","a410fd8d2e4bd42e","af9619024db752dd","d02419c26e54d2d5","d889abafcff8052f","e6e28f9bb1e7a2c8","e6ee102ef1456fb1","ea3be6b94a2b88c4"],
+        "": ["0c58a769bf609fd2","1989ecca0f070f6a","1cc7ae3e157cd126","2d17963dd9098183","42eb2e3685cd76a4","434818fe56598beb","4851948a81638217","4852569814e81545","66113ef3f6bbdfd7","6fe9036a12ff9a8d","70cd8414c8ead162","8e90bed831809166","a410fd8d2e4bd42e","af9619024db752dd","d02419c26e54d2d5","d889abafcff8052f","e6e28f9bb1e7a2c8","e6ee102ef1456fb1","ea3be6b94a2b88c4"],
       },
       "dr-scan-session.md": {
         "": ["ee30eff14f52028b"],
@@ -101,13 +104,13 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["7a94772fb251cfb5","ada36f9dfaea6fff"],
       },
       "dr-sync.md": {
-        "": ["068664444c25b796","084fed33316edfa6","18588155421d0b64","646fca1343373d1a","64b46e9c3d4e0e3c","64fbdf15477661d3","d72f724d9872f32f"],
+        "": ["068664444c25b796","084fed33316edfa6","18588155421d0b64","646fca1343373d1a","64b46e9c3d4e0e3c","64fbdf15477661d3","bc223105a92a2975","d72f724d9872f32f"],
       },
       "dr-validate.md": {
         "": ["1329cb929ddfe5bd","31e6c06178da7563","3851417f3cadd5f7","5ba57f08fc28dc41","5d81fbba9cf4e0f7","626e5d0ff9bbd105","8bf145f5e9eded65","8d1039a7e3de2d0b","c8d6b3071d0d2d00","daee36c0acb8cb46","f8ff3fb4ee3016f1","fc2ee179abe22656"],
       },
       "dr-verify.md": {
-        "": ["2c520cab9c94320b","651b6ec4a92c5fd7","67dfc0e0f621eef9","6de47af7dacee9aa","72f3cd70d9d6e684","96aa853c91a1b7e8","a8321c7cb8bf6da2","a8c50ed98115f1db"],
+        "": ["2c520cab9c94320b","651b6ec4a92c5fd7","67dfc0e0f621eef9","6de47af7dacee9aa","72f3cd70d9d6e684","7b12ff9096ec511b","96aa853c91a1b7e8","a8321c7cb8bf6da2","a8c50ed98115f1db","d7fffc0c964ff796","e19d3fcf1cbf279a"],
       },
     },
     knowledge: {
@@ -144,10 +147,10 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["37b184bdd4fc8939","404e48423de31194","40f213e2d915a3c0","4d22d919db8774cb","4e73ab69269c5184","69817afef13e9f0a","79f94abf97fc55e4","849501539cfcbdb8","90a501386ca2ae58","d3816362a269fc06","e9b407a916a5e0fe"],
       },
       "dr_06_technology_layer": {
-        "SKILL.md": ["02a4aa7b3d12ffc1","05f2885bc1c4bffd","242521f4c7d0824a","3f479c0aa25a1e64","671e7f75a63bfe72","9986d34146ec715a","c074b3ba55e3ad99","cdc91c7ad3975354","d1889e9b21405d56","d1b399cfe116dadc","e88f277c2a64cd09"],
+        "SKILL.md": ["02a4aa7b3d12ffc1","05f2885bc1c4bffd","242521f4c7d0824a","3f479c0aa25a1e64","671e7f75a63bfe72","8e1dc34823191beb","9986d34146ec715a","c074b3ba55e3ad99","cdc91c7ad3975354","d1889e9b21405d56","d1b399cfe116dadc","e88f277c2a64cd09"],
       },
       "dr_07_api_layer": {
-        "SKILL.md": ["12ca7bc2f68dd2d3","4d22d919db8774cb","6f6e44a89b4d52c0","7e366c2900101ca7","9d5e448243a5bd62","a8bd81b1f45cce32","c5b2892d268c537d","e327ffe09dc69e78","ff72bdf5f6246d7b"],
+        "SKILL.md": ["12ca7bc2f68dd2d3","4d22d919db8774cb","6f6e44a89b4d52c0","77ad800a882613d3","7e366c2900101ca7","9d5e448243a5bd62","a8bd81b1f45cce32","c5b2892d268c537d","e327ffe09dc69e78","ff72bdf5f6246d7b"],
       },
       "dr_07_data_model_layer": {
         "SKILL.md": ["37afbb23188a919a","492751916d9b34d9","5488b7ba9c0a0f38","6c86943e82e6d7ae","8a1819638fb370d0","a152a9b3b4f5c46a","a9d345c2abfb23ed","d418ddbc9449dd20","f12a5198ff66b069"],
@@ -174,7 +177,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["01c3714e8310befd","04d7601e970e71f2","075cb3811362b3aa","1721fbb234571387","2c45641f0ac440d7","35dcf7d50535e66b","73e4abd120437a46","d00c995da67ec574","d3f956a9aecbb8c4","e448ebf7841d51e9"],
       },
       "dr_11_navigation_layer": {
-        "SKILL.md": ["39365396e7315a7f","51ed832096156f1d","6147c46c9ac92c75","aeaa9f36ef2a9058","e34f247efaacfa80"],
+        "SKILL.md": ["0874061985eb700d","39365396e7315a7f","51ed832096156f1d","6147c46c9ac92c75","aeaa9f36ef2a9058","e34f247efaacfa80"],
       },
       "dr_12_apm_layer": {
         "SKILL.md": ["1275677e15ddcc84","1ceea9042d11f2ee","2c45641f0ac440d7","400b7409a07fe335","7870c2a6c24776c2","9243bbc5bcf0bf40","aef7320f79a9e992"],
@@ -186,16 +189,19 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["04f573af5fb9b884","0cf4152e9d075297","151ee2388b2b2840","2712c9089a211bdc","4ebc47aa02eb8d9c","601a1d0ebf80436e","6ab6377f21b95686","8e9174831d1c638d","bedb8419afacf81d"],
       },
       "dr_change_planning": {
-        "SKILL.md": ["014610558065fbb8","06ee535a0b0a24e5","0c30aaff29dae43d","1156d83633ed4614","11670110ae17fce4","13b130a3ac77991e","149048cfaf01c7bc","171f43ec0b22a34c","1d84a50b6be35ef1","227ff5c25310065d","24728ce5209fdc23","24b32bbf9401bd6b","39fad86f561cf180","40da378bc7abf12b","40edc38a59aba6f7","436ddd781df73b11","479b9cc8a4195991","4a0c5cbd92175d39","4cb7f7625a1e170e","500810b2b3384159","5009358712d819a7","544357f8b4f7ed2d","5655fb9d7954b122","5914b31c9c3d54d9","5b75c9626aac7419","6066b36628a37b3e","62066b954ec4843d","64f686210da5489c","68db5bfcb99d4bb1","69914c07ec1149d5","69977f83d799bc84","6a575dd2d6e1e403","7457def8630c563d","7eed6271bf2a1550","7fc1a81fde14d032","807ee980ce86c646","81818f5352c38e66","8291d681d265d616","90f2289d97a2a964","92475284dbc3c663","981ce8842655d1ca","99e28bb67f139a0c","9d5bc95b5f64c2c1","9ebba9c26b8915d5","a111565e81372053","a699a7ae65dbdb90","aaf916569ea98f36","bb128ea1c19c43dc","bd47bd5ec251f49c","c0aac60e1bc5deb7","c16be830eece9616","c2670a28136bada6","ca813a3bf6f427af","d01aaf4f42f82784","d0f88ab361913ec8","d2a0dc8291897dbd","dbd4d563d7163bfd","dc45e9f3532d0b4e","dc8286c5f5541231","e3037188b213a5a6","ea4d070ec2315bb7","ed46a2f0e6ebaff4","edafbe663ceb4e55","ef9f056f677aa903","f05acb4438d9b6fa","f2f3b140d8afdb7c","f6edbf69e42d6772","f7ac69ce51d08150","f99baea6b30c442c","fd5d9130b6fbe7fe"],
+        "SKILL.md": ["014610558065fbb8","06ee535a0b0a24e5","0c30aaff29dae43d","1156d83633ed4614","11670110ae17fce4","13b130a3ac77991e","149048cfaf01c7bc","171f43ec0b22a34c","1d84a50b6be35ef1","227ff5c25310065d","24728ce5209fdc23","24b32bbf9401bd6b","25610bb3172c9c51","39fad86f561cf180","40da378bc7abf12b","40edc38a59aba6f7","436ddd781df73b11","479b9cc8a4195991","4a0c5cbd92175d39","4cb7f7625a1e170e","500810b2b3384159","5009358712d819a7","544357f8b4f7ed2d","560d2c1379a25365","5655fb9d7954b122","5914b31c9c3d54d9","5b75c9626aac7419","6066b36628a37b3e","62066b954ec4843d","64f686210da5489c","68db5bfcb99d4bb1","69914c07ec1149d5","69977f83d799bc84","6a575dd2d6e1e403","7457def8630c563d","7eed6271bf2a1550","7fc1a81fde14d032","807ee980ce86c646","81818f5352c38e66","8291d681d265d616","90f2289d97a2a964","92475284dbc3c663","981ce8842655d1ca","99e28bb67f139a0c","9d5bc95b5f64c2c1","9ebba9c26b8915d5","a111565e81372053","a699a7ae65dbdb90","aaf916569ea98f36","bb128ea1c19c43dc","bd47bd5ec251f49c","c0aac60e1bc5deb7","c16be830eece9616","c2670a28136bada6","ca813a3bf6f427af","d01aaf4f42f82784","d0f88ab361913ec8","d2a0dc8291897dbd","dbd4d563d7163bfd","dc45e9f3532d0b4e","dc8286c5f5541231","e3037188b213a5a6","ea4d070ec2315bb7","ed46a2f0e6ebaff4","edafbe663ceb4e55","ef9f056f677aa903","f05acb4438d9b6fa","f2f3b140d8afdb7c","f6edbf69e42d6772","f7ac69ce51d08150","f99baea6b30c442c","fd5d9130b6fbe7fe"],
       },
       "dr_changeset_reviewer": {
         "SKILL.md": ["1ec514ab35e9e205","78519395bb910936","88c2ff5e00fa3001"],
       },
       "dr_codebase_memory": {
-        "SKILL.md": ["1177644b6f6b7aa4","16832d2dd3763d48","1a735924752ae783","2552334ff2c31f65","364363101fe76079","65dc1f4883f8aecb","bc0fe7acd5b0e627"],
+        "SKILL.md": ["10a4e736a955adf3","1177644b6f6b7aa4","16832d2dd3763d48","1a735924752ae783","20ed788907fee866","2552334ff2c31f65","364363101fe76079","65dc1f4883f8aecb","9ee2b711830e94c5","bc0fe7acd5b0e627"],
       },
       "dr_engineering_guide": {
-        "SKILL.md": ["03164d3dd710a583","21798e4c2b6c3c91","cc08dc3f8f06069f","e16d5f8e10eea7d5","e65327c7c26fdf54","ed32ce206db43c36"],
+        "SKILL.md": ["03164d3dd710a583","21798e4c2b6c3c91","cc08dc3f8f06069f","df17ca1f4ccfa025","e16d5f8e10eea7d5","e65327c7c26fdf54","ed32ce206db43c36"],
+      },
+      "dr_extract": {
+        "SKILL.md": ["9ca5168e3bc7f5b6","a34a45b31e748d19"],
       },
       "dr_layer_01_motiv": {
         "SKILL.md": ["1532f79eac8a3e43"],
@@ -215,6 +221,9 @@ export const SHIPPED_ENTRIES: Readonly<
       "dr_layer_06_api": {
         "SKILL.md": ["40f213e2d915a3c0"],
       },
+      "dr_verify": {
+        "SKILL.md": ["3f505ac5450f9b48","786601135294d770"],
+      },
     },
   },
   github_copilot: {
@@ -223,7 +232,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["3174f7271979a4cd","48a079f98a42454f","75de1048f7b7aa1f","8d32c44b628a066e","a3decb679dd6edca","d545650a1f3ec5db","da39e7c9071ef0bb","f88d9f2440193928"],
       },
       "dr-architect.md": {
-        "": ["08762872d0a4f500","10b216523d6cd02b","223ca4c9d940ec51","22b57ea3e5c5ca85","2798ac3e6d67a64b","28b45dacf255ce2a","31f731989748c871","479fb731323dd499","48fa4ee67e8c6a05","60fe9865b49cc2c9","6129866196293802","8d5d50775df47873","954d3e9c706dcbe2","9ab2e38cc4076825","9ccd05b714256099","a81d5ee22fe2c89b","a828dcdc6528b0da","b559ff8372112876","c4b2129d29616da2","d15b166ee03550b9","d5e8e6146593301a","de6c260e35b57373","e90319fc1b797f75","ea80c14ca3a7c115","f2761b32b8c99c95","f5f2139683d8b547","fa0546c162b92b74"],
+        "": ["08762872d0a4f500","10b216523d6cd02b","223ca4c9d940ec51","22b57ea3e5c5ca85","2798ac3e6d67a64b","28b45dacf255ce2a","31f731989748c871","479fb731323dd499","48fa4ee67e8c6a05","60fe9865b49cc2c9","6129866196293802","8d5d50775df47873","954d3e9c706dcbe2","9ab2e38cc4076825","9ccd05b714256099","a81d5ee22fe2c89b","a828dcdc6528b0da","b559ff8372112876","c2d78eb0b3db5348","c4b2129d29616da2","cfc3b9c6866447da","d15b166ee03550b9","d5e8e6146593301a","de6c260e35b57373","e90319fc1b797f75","ea80c14ca3a7c115","f2761b32b8c99c95","f5f2139683d8b547","fa0546c162b92b74"],
       },
     },
     skills: {
@@ -255,10 +264,10 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["40f213e2d915a3c0","4e73ab69269c5184","540b70e77123e761","69817afef13e9f0a","849501539cfcbdb8","f60ed220e2f7aad0"],
       },
       "dr_06_technology_layer": {
-        "SKILL.md": ["05f2885bc1c4bffd","242521f4c7d0824a","3f479c0aa25a1e64","671e7f75a63bfe72","9986d34146ec715a","c074b3ba55e3ad99","cdc91c7ad3975354","d1889e9b21405d56","d1b399cfe116dadc","df4f420eb42ee962","e88f277c2a64cd09"],
+        "SKILL.md": ["05f2885bc1c4bffd","242521f4c7d0824a","3f479c0aa25a1e64","671e7f75a63bfe72","8e1dc34823191beb","9986d34146ec715a","c074b3ba55e3ad99","cdc91c7ad3975354","d1889e9b21405d56","d1b399cfe116dadc","df4f420eb42ee962","e88f277c2a64cd09"],
       },
       "dr_07_api_layer": {
-        "SKILL.md": ["12ca7bc2f68dd2d3","540b70e77123e761","6f6e44a89b4d52c0","7e366c2900101ca7","9d5e448243a5bd62","a8bd81b1f45cce32","c5b2892d268c537d","e327ffe09dc69e78","ff72bdf5f6246d7b"],
+        "SKILL.md": ["12ca7bc2f68dd2d3","540b70e77123e761","6f6e44a89b4d52c0","77ad800a882613d3","7e366c2900101ca7","9d5e448243a5bd62","a8bd81b1f45cce32","c5b2892d268c537d","e327ffe09dc69e78","ff72bdf5f6246d7b"],
       },
       "dr_07_data_model_layer": {
         "SKILL.md": ["03c8c4c8052659a4","37afbb23188a919a","5488b7ba9c0a0f38","f12a5198ff66b069"],
@@ -285,7 +294,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["01c3714e8310befd","075cb3811362b3aa","9e4eb9d07e2d85c0","d3f956a9aecbb8c4"],
       },
       "dr_11_navigation_layer": {
-        "SKILL.md": ["39365396e7315a7f","51ed832096156f1d","56b35c0354161687","aeaa9f36ef2a9058","e34f247efaacfa80"],
+        "SKILL.md": ["0874061985eb700d","39365396e7315a7f","51ed832096156f1d","56b35c0354161687","aeaa9f36ef2a9058","e34f247efaacfa80"],
       },
       "dr_12_apm_layer": {
         "SKILL.md": ["1275677e15ddcc84","1ceea9042d11f2ee","400b7409a07fe335","7870c2a6c24776c2","9243bbc5bcf0bf40","9e4eb9d07e2d85c0","aef7320f79a9e992"],
@@ -297,16 +306,22 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["04f573af5fb9b884","2712c9089a211bdc","4ebc47aa02eb8d9c","50157e7ecaa60052","601a1d0ebf80436e","6ab6377f21b95686","729a81e708a09b94","8e9174831d1c638d","bedb8419afacf81d"],
       },
       "dr_change_planning": {
-        "SKILL.md": ["06b9cf1c7dfd7cf9","09615e18b93ce9e5","098dad50b5dfb9cf","0deacf8f5dc4b0cf","128ebe3a01312130","1560f8af56136b11","158a99df3b578bed","1a93db2f361d4cac","1c07935bf65ddf4e","1e3a69a296ba88bb","286573cfab934b24","298c17898a9af944","2acf2138e97363f7","2dc5f6d138177312","339dacf4dc2abda6","3519ce45bf353644","37c146096226797f","3b3646cb1bdb0f94","3ecf00bd7e7ff977","406b084fbccd8a0b","40dcc986d16cbae9","41050a5ffe8e53da","41e2be1603ef2bb8","45459fcae71e418c","45f45e09309c51f9","47fa6ae39d80d649","4e1ac6526a7db881","4fc4ab4b3d43e2a9","50217f0b177d2dfb","6105362ca692ab0e","65773108dbef2047","6b6ecd1485fe136f","6b83d9c58385695d","6e21c90369107bc2","70945d7ce2899848","778e19e4513782cb","7bf3bd411aa77c30","7ccec45f55b914f1","837b0b1ac1f387f6","848c70c3d967baf7","850d2eee6593bcdb","892e96db55172abb","8b5ea624eb94ff8f","8e86907d84ad5ea3","92c92c7a47456a75","9661799af6816f69","9b1f5665824f9217","9c7d42c9efa835ae","a1d556e7fe27e9ac","a306487bc8cce772","a7211f4be91a13f4","afafeae573ff25c5","bfcca2f960bbc495","c7a792f367482d6a","c9603ad13f288328","cb9f83998168e932","d566a0b2cb558ee0","d7faf477921d7189","d8c30750363b4d37","dbcd489f1676f024","e020d850d89a3258","e21497be3176d4ff","e544668d880b2f80","f3024abf432c072f","f5026abab7442e74","fc5c518cdc3b20fa"],
+        "SKILL.md": ["06b9cf1c7dfd7cf9","09615e18b93ce9e5","098dad50b5dfb9cf","0deacf8f5dc4b0cf","128ebe3a01312130","1560f8af56136b11","158a99df3b578bed","1a93db2f361d4cac","1c07935bf65ddf4e","1e3a69a296ba88bb","286573cfab934b24","298c17898a9af944","2acf2138e97363f7","2dc5f6d138177312","339dacf4dc2abda6","3519ce45bf353644","37c146096226797f","3b3646cb1bdb0f94","3ecf00bd7e7ff977","406b084fbccd8a0b","40dcc986d16cbae9","41050a5ffe8e53da","41e2be1603ef2bb8","45459fcae71e418c","45f45e09309c51f9","47fa6ae39d80d649","4e1ac6526a7db881","4fc4ab4b3d43e2a9","50217f0b177d2dfb","6105362ca692ab0e","65773108dbef2047","690b34e6446b2720","6b6ecd1485fe136f","6b83d9c58385695d","6d71a22355530458","6e21c90369107bc2","70945d7ce2899848","778e19e4513782cb","7bf3bd411aa77c30","7ccec45f55b914f1","837b0b1ac1f387f6","848c70c3d967baf7","850d2eee6593bcdb","892e96db55172abb","8b5ea624eb94ff8f","8e86907d84ad5ea3","92c92c7a47456a75","9661799af6816f69","9b1f5665824f9217","9c7d42c9efa835ae","a1d556e7fe27e9ac","a306487bc8cce772","a7211f4be91a13f4","afafeae573ff25c5","bfcca2f960bbc495","c7a792f367482d6a","c9603ad13f288328","cb9f83998168e932","d566a0b2cb558ee0","d7faf477921d7189","d8c30750363b4d37","dbcd489f1676f024","e020d850d89a3258","e21497be3176d4ff","e544668d880b2f80","f3024abf432c072f","f5026abab7442e74","fc5c518cdc3b20fa"],
       },
       "dr_changeset_reviewer": {
         "SKILL.md": ["78519395bb910936","88c2ff5e00fa3001"],
+      },
+      "dr_extract": {
+        "SKILL.md": ["9ca5168e3bc7f5b6","a34a45b31e748d19"],
       },
       "dr_layer_02_business": {
         "SKILL.md": ["f452f09f430e7909"],
       },
       "dr_layer_04_app": {
         "SKILL.md": ["e1b747c04a225c4c"],
+      },
+      "dr_verify": {
+        "SKILL.md": ["3f505ac5450f9b48","786601135294d770"],
       },
     },
   },
