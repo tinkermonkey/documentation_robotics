@@ -1122,3 +1122,17 @@ describe("a thin as-built changeset is said to be the weak part (#1162)", () => 
     expect(report.warning).toBeUndefined();
   });
 });
+
+describe("asBuiltWarning on a hand-staged as-built side (#1722)", () => {
+  it("names the elements as the agent's reading to confirm, and never advises discarding the changeset", () => {
+    const share = {
+      elements: { total: 7, byProvenance: {}, fromExtraction: 2, agentAdded: 5 },
+      relationships: { total: 0 },
+    } as unknown as Parameters<typeof asBuiltWarning>[0];
+    const warning = asBuiltWarning(share, true)!;
+    expect(warning).toContain("5 of the 7 as-built elements were not staged by extraction");
+    expect(warning).toContain("confirm each in the code");
+    expect(warning).toContain("changeset_adopt_source_references");
+    expect(warning).not.toContain("discard");
+  });
+});

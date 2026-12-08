@@ -471,18 +471,44 @@ describe("verifyChangeset against an as-built changeset", () => {
     expect(report.notes.join(" ")).not.toContain("paired by source file");
   });
 
-  it("does not guess between several fuzzy candidates; lists them instead", async () => {
+  it("hands several fuzzy candidates to the agent as unverifiable, never missing (#1776)", async () => {
     const plan = planFromChangeset(changeset("plan", [addEl(FN, { file: "src/orders/export.ts" })]));
     const built = await asBuilt([
       addEl("application.applicationfunction.csv-download", { file: "src/orders/export.ts" }),
       addEl("application.applicationfunction.json-download", { file: "src/orders/export.ts" }),
     ]);
     const report = verifyChangeset(plan, built);
-    expect(report.elements.missing).toHaveLength(1);
-    expect(report.elements.missing[0].candidates?.sort()).toEqual([
+    expect(report.elements.missing).toHaveLength(0);
+    expect(report.elements.unverifiable).toHaveLength(1);
+    expect(report.elements.unverifiable[0].candidates?.sort()).toEqual([
       "application.applicationfunction.csv-download",
       "application.applicationfunction.json-download",
     ]);
+    expect(report.elements.unverifiable[0].reason).toContain("read the code");
+  });
+
+  it("hands unplanned elements in the planned element's source file to the agent: a module against per-symbol cards, a renamed test sketch (#1776, #1725)", async () => {
+    const plan = planFromChangeset(
+      changeset("plan", [
+        addEl("application.applicationcomponent.browse", { file: "src/browse/proxy.rs" }),
+        addEl("testing.testcasesketch.shares-a-link", { file: "src/share.test.ts" }),
+      ])
+    );
+    const built = await asBuilt([
+      addEl("application.applicationfunction.fetch", { file: "src/browse/proxy.rs", symbol: "fetch" }),
+      addEl("testing.testcasesketch.share-suite-shares-a-link-1a2b", { file: "src/share.test.ts" }),
+    ]);
+    const report = verifyChangeset(plan, built);
+    const byId = new Map(report.elements.unverifiable.map((u) => [u.planned, u]));
+    expect(report.elements.missing.map((m) => m.planned)).not.toContain("application.applicationcomponent.browse");
+    expect(byId.get("application.applicationcomponent.browse")?.candidates).toEqual(["application.applicationfunction.fetch"]);
+    expect(byId.get("application.applicationcomponent.browse")?.reason).toContain("missing only if the code lacks it");
+  });
+
+  it("stays missing when nothing the build changed is in the planned element's file", async () => {
+    const plan = planFromChangeset(changeset("plan", [addEl("application.applicationcomponent.browse", { file: "src/browse/proxy.rs" })]));
+    const built = await asBuilt([addEl("application.applicationfunction.other", { file: "src/other.rs" })]);
+    expect(verifyChangeset(plan, built).elements.missing.map((m) => m.planned)).toEqual(["application.applicationcomponent.browse"]);
   });
 
   it("an exact id match is never taken by another planned element's fuzzy match", async () => {
