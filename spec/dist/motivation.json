@@ -17,6 +17,7 @@
       "motivation.goal",
       "motivation.meaning",
       "motivation.outcome",
+      "motivation.pattern",
       "motivation.principle",
       "motivation.requirement",
       "motivation.stakeholder",
@@ -84,7 +85,7 @@
     "constraint": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Constraint",
-      "description": "A stated restriction on the solution space, such as a mandated or forbidden technology, a deadline, a budget ceiling, a jurisdiction or a contractual term, that limits which design or implementation options are permissible without describing a capability or quality the system must deliver. It is stated in decision records, policies or requirement text; code such as a fitness test may enforce it, but is not where it is defined. Use Requirement instead when the statement describes a function or quality the system must provide (what it must do or how well), rather than ruling options in or out for how it is built. Use Principle instead when the statement is a general normative rule meant to guide many decisions across systems (e.g. 'prefer managed services') rather than a specific, checkable limit on one solution. Use Driver instead when the item is the underlying condition or force (a new regulation, a market shift) that motivates change, rather than the concrete restriction derived from it. Use Assessment instead when the item is an analytical finding about the current state (a risk, gap or weakness) rather than a binding limit on design choices.",
+      "description": "A stated restriction on the solution space, such as a mandated or forbidden technology, a deadline, a budget ceiling, a jurisdiction or a contractual term, that limits which design or implementation options are permissible without describing a capability or quality the system must deliver. The test is what the statement is about, not how strongly it is worded: it limits how the system may be built or operated, and may say must (a hard limit) or should (a preferred direction); the strength is its obligation attribute. It is stated in decision records, policies or requirement text; code such as a fitness test may enforce it, but is not where it is defined. Use Requirement instead when the statement describes a function or quality the system must provide (what it must do or how well), rather than ruling options in or out for how it is built. Use Principle instead when the statement is a general normative rule meant to guide many decisions across systems (e.g. 'prefer managed services') rather than a specific, checkable limit on one solution. Use Driver instead when the item is the underlying condition or force (a new regulation, a market shift) that motivates change, rather than the concrete restriction derived from it. Use Assessment instead when the item is an analytical finding about the current state (a risk, gap or weakness) rather than a binding limit on design choices.",
       "allOf": [
         {
           "$ref": "urn:dr:spec:base:spec-node"
@@ -122,6 +123,11 @@
             "properties": {
               "type": "object",
               "description": "Cross-layer properties"
+            },
+            "obligation": {
+              "type": "string",
+              "description": "How binding the restriction is, taken from its RFC 2119 wording: must (must use, must not use, forbidden, mandated: a hard limit on the solution space), should (should use, should avoid: a preferred direction a design may depart from with a recorded reason), may (permitted, optional). Polarity stays in the statement ('no GPL dependencies' is a must). A soft 'should use X' is still a constraint, because it limits how the system is built. Set it whenever the source states the modal verb; leave it unset when the source gives none rather than guessing.",
+              "enum": ["must", "should", "may"]
             }
           },
           "required": ["constraintType"],
@@ -130,7 +136,7 @@
       },
       "x-dr-standard": "ArchiMate 3.2 §6.3.5 Constraint",
       "x-dr-evidence": [
-        "An ADR or design doc section titled 'Constraints' or 'Decision drivers' with mandatory wording such as 'must use PostgreSQL 14', 'no GPL dependencies' or 'must ship before Q3'",
+        "An ADR or design doc section titled 'Constraints' or 'Decision drivers' with wording such as 'must use PostgreSQL 14', 'no GPL dependencies', 'should avoid vendor lock-in' or 'must ship before Q3'",
         "Code comments or config justified by a cited rule, e.g. cloud region pinned to eu-* with a comment referencing GDPR data residency, or a deny-list of licences in a dependency-audit config",
         "Architecture fitness tests or lint rules (ArchUnit, dependency-cruiser, import-linter) that forbid certain imports, libraries or runtime versions, together with documentation naming the restriction they enforce"
       ],
@@ -360,6 +366,67 @@
       },
       "$id": "urn:dr:spec:node:motivation.outcome"
     },
+    "pattern": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Pattern",
+      "description": "A named, reusable solution to a recurring design problem in a stated context, from a recognised catalogue or the team's own practice, such as an architecture style or pattern (Layered, Hexagonal, Client-server, Microservices, Event-driven, CQRS), a design pattern (Observer, Adapter, Circuit Breaker, Singleton) or an idiom. It records the idea itself (the problem, the solution and its consequences), not any one place it is used; the elements that apply it realize it, and one pattern can be applied by many elements in several layers. Use Principle instead when the statement is a normative rule that guides many decisions (\"prefer asynchronous integration\"), even when it calls for a pattern; the pattern then realizes the principle. Use Meaning instead when the element explains what a term signifies rather than naming a solution. Use ApplicationComponent or ApplicationCollaboration instead for the concrete module or set of modules that implements the pattern. Use the UX layer's StatePattern or ActionPattern instead when the reusable thing is a UI state machine or a trigger-and-feedback interaction.",
+      "allOf": [
+        {
+          "$ref": "urn:dr:spec:base:spec-node"
+        }
+      ],
+      "properties": {
+        "spec_node_id": {
+          "const": "motivation.pattern"
+        },
+        "layer_id": {
+          "const": "motivation"
+        },
+        "type": {
+          "const": "pattern"
+        },
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "string",
+              "description": "How much of the system the pattern shapes, after POSA and TOGAF ch.22: architectural is a fundamental structural organisation of a whole system or subsystem (Layered, Microservices, Event-driven, Client-server); design refines components or the relationships between them (Observer, Adapter, Circuit Breaker); idiom is specific to one language or platform (RAII, copy-and-swap).",
+              "enum": ["architectural", "design", "idiom"]
+            },
+            "problem": {
+              "type": "string",
+              "description": "The recurring problem the pattern solves, in the context where it arises, as the source states it."
+            },
+            "solution": {
+              "type": "string",
+              "description": "The solution the pattern prescribes: the roles, structure or behaviour that resolve the problem."
+            },
+            "consequences": {
+              "type": "string",
+              "description": "What applying the pattern costs and gains (TOGAF's resulting context), such as the operational complexity microservices bring or the indirection an adapter adds."
+            },
+            "catalogue": {
+              "type": "string",
+              "description": "The catalogue or body of practice the pattern comes from, named as the source names it, such as GoF, POSA, Enterprise Integration Patterns or a cloud provider's design patterns; leave it empty for a team's own pattern."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "x-dr-standard": "TOGAF 9.2 Part III ch.22 Architecture Patterns (after Buschmann et al., POSA): a pattern names a problem, its context, the forces, the solution and the resulting context, at three levels (architecture pattern, design pattern, idiom); patterns put building blocks in context, as a solution building block realizes an architecture building block. DR addition: ArchiMate 3.2 has no pattern or style element (its nearest, Principle, is normative), and C4 has none.",
+      "x-dr-evidence": [
+        "An architecture decision record or README that says the system follows a named style or pattern (\"we use hexagonal architecture\", \"the services are event-driven\").",
+        "Code organised by a pattern's roles and named for them: ports and adapters folders, *Observer or *Listener interfaces, *Factory, *Adapter or *Proxy classes, a circuit-breaker library wrapping calls.",
+        "A document that names a pattern from a catalogue (GoF, POSA, Enterprise Integration Patterns, cloud design patterns) with its problem, solution or trade-offs."
+      ],
+      "x-dr-distinguish": {
+        "motivation.principle": "the statement is a normative rule guiding many decisions, not a named solution with a problem and consequences",
+        "motivation.meaning": "the element explains what a term signifies rather than naming a reusable solution",
+        "application.applicationcomponent": "the element is the concrete module that implements the pattern, not the idea",
+        "application.applicationcollaboration": "the element is the concrete set of cooperating components, not the reusable idea behind them"
+      },
+      "$id": "urn:dr:spec:node:motivation.pattern"
+    },
     "principle": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Principle",
@@ -402,6 +469,11 @@
             "properties": {
               "type": "object",
               "description": "Cross-layer properties"
+            },
+            "obligation": {
+              "type": "string",
+              "description": "How binding the principle is, taken from its RFC 2119 wording: must (shall, must not: a decision that departs from it is non-conforming), should (should, should not, prefer: departure needs a recorded rationale), may (optional guidance). Polarity stays in the statement. Set it whenever the source states the modal verb; leave it unset when the source gives none rather than guessing.",
+              "enum": ["must", "should", "may"]
             }
           },
           "required": ["category"],
@@ -425,7 +497,7 @@
     "requirement": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Requirement",
-      "description": "A statement of need that a system, component, or solution must satisfy, phrased as a specific, verifiable behavior or property (typically a 'shall/must' statement with acceptance criteria) and traceable to the stakeholders, drivers, or goals that motivate it. Use Goal instead when the statement expresses a high-level desired direction or end state that cannot be directly verified against a specific system, rather than a concrete need the system must meet. Use Constraint instead when the statement limits the design or implementation options (e.g. a mandated technology, budget, deadline, or regulation) rather than stating something the system must do or exhibit. Use Principle instead when the statement is a general normative rule that applies to all systems in a context and guides decisions, rather than a need assigned to a particular system or solution. Use Outcome instead when the statement describes a measurable end result the organization intends or has achieved, rather than a property the system must have to contribute to it.",
+      "description": "A statement of need that a system, component, or solution must satisfy, phrased as a specific, verifiable behavior or property (typically a shall, should or may statement with acceptance criteria; how strongly it binds is its obligation attribute) and traceable to the stakeholders, drivers, or goals that motivate it. The test is what the statement is about, not how strongly it is worded: if it says what the system does or how well it does it, it is a requirement, whether it says must, should or may. Use Goal instead when the statement expresses a high-level desired direction or end state that cannot be directly verified against a specific system, rather than a concrete need the system must meet. Use Constraint instead when the statement limits the design or implementation options (e.g. a mandated technology, budget, deadline, or regulation) rather than stating something the system must do or exhibit. Use Principle instead when the statement is a general normative rule that applies to all systems in a context and guides decisions, rather than a need assigned to a particular system or solution. Use Outcome instead when the statement describes a measurable end result the organization intends or has achieved, rather than a property the system must have to contribute to it.",
       "allOf": [
         {
           "$ref": "urn:dr:spec:base:spec-node"
@@ -467,6 +539,11 @@
             "properties": {
               "type": "object",
               "description": "Cross-layer properties"
+            },
+            "obligation": {
+              "type": "string",
+              "description": "How binding the statement is, taken from its RFC 2119 wording: must (shall, required, must not, shall not: a design that departs from it is non-conforming), should (recommended, should not: departure is acceptable only as a recorded, reasoned trade-off), may (optional, can: no conformance consequence either way). Polarity stays in the statement itself ('must not X' is a must). Distinct from priority, which ranks importance or build order. Strength does not choose the element type: a must that says what the system does or exhibits is still a requirement; only a statement that limits how it may be built is a constraint. Set it whenever the source states the modal verb; leave it unset when the source gives none rather than guessing.",
+              "enum": ["must", "should", "may"]
             }
           },
           "required": ["requirementType", "priority"],
@@ -475,7 +552,7 @@
       },
       "x-dr-standard": "ArchiMate 3.2 §6.3.4 Requirement",
       "x-dr-evidence": [
-        "A requirements document, PRD, or SRS entry with a stable identifier (e.g. REQ-042, FR-7, NFR-3) and 'shall'/'must' wording",
+        "A requirements document, PRD, or SRS entry with a stable identifier (e.g. REQ-042, FR-7, NFR-3) and 'shall', 'must', 'should' or 'may' wording",
         "A user story or issue tracker ticket labeled as a requirement, with acceptance criteria that tests or reviewers check against",
         "Test annotations, docstrings, or traceability matrices that reference a requirement ID (e.g. @Requirement(\"REQ-042\"), '# Verifies NFR-3') linking code or tests back to the stated need"
       ],
@@ -1038,6 +1115,42 @@
       "required": false,
       "description": "Reaching the outcome achieves the goal, or the part of it the outcome measures. This is the link from a measurable result to the end state it makes concrete."
     },
+    "motivation.pattern.aggregates.motivation.pattern": {
+      "id": "motivation.pattern.aggregates.motivation.pattern",
+      "source_spec_node_id": "motivation.pattern",
+      "source_layer": "motivation",
+      "destination_spec_node_id": "motivation.pattern",
+      "destination_layer": "motivation",
+      "predicate": "aggregates",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The pattern is made up of smaller patterns it uses, such as model-view-controller using Observer, or microservices using an API gateway and a circuit breaker."
+    },
+    "motivation.pattern.realizes.motivation.principle": {
+      "id": "motivation.pattern.realizes.motivation.principle",
+      "source_spec_node_id": "motivation.pattern",
+      "source_layer": "motivation",
+      "destination_spec_node_id": "motivation.principle",
+      "destination_layer": "motivation",
+      "predicate": "realizes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "Applying the pattern is how the principle is carried out, such as hexagonal architecture realizing \"keep the domain free of infrastructure\". Same shape as requirement realizes principle."
+    },
+    "motivation.pattern.specializes.motivation.pattern": {
+      "id": "motivation.pattern.specializes.motivation.pattern",
+      "source_spec_node_id": "motivation.pattern",
+      "source_layer": "motivation",
+      "destination_spec_node_id": "motivation.pattern",
+      "destination_layer": "motivation",
+      "predicate": "specializes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The pattern is a kind of a more general one, such as hexagonal architecture as a kind of layered architecture, or a thread pool as a kind of object pool."
+    },
     "motivation.principle.influence.motivation.assessment": {
       "id": "motivation.principle.influence.motivation.assessment",
       "source_spec_node_id": "motivation.principle",
@@ -1061,6 +1174,18 @@
       "strength": "medium",
       "required": false,
       "description": "The principle shapes a goal, guiding which end states are pursued or how."
+    },
+    "motivation.principle.influence.motivation.pattern": {
+      "id": "motivation.principle.influence.motivation.pattern",
+      "source_spec_node_id": "motivation.principle",
+      "source_layer": "motivation",
+      "destination_spec_node_id": "motivation.pattern",
+      "destination_layer": "motivation",
+      "predicate": "influence",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The principle weighs for or against choosing the pattern, without the pattern being how the principle is carried out."
     },
     "motivation.principle.influence.motivation.principle": {
       "id": "motivation.principle.influence.motivation.principle",

@@ -2145,6 +2145,18 @@
       "required": false,
       "description": "The countermeasure exists to achieve the security goal."
     },
+    "security.countermeasure.satisfies.motivation.constraint": {
+      "id": "security.countermeasure.satisfies.motivation.constraint",
+      "source_spec_node_id": "security.countermeasure",
+      "source_layer": "security",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The countermeasure honours a constraint, such as a regulation or contractual term."
+    },
     "security.countermeasure.satisfies.motivation.requirement": {
       "id": "security.countermeasure.satisfies.motivation.requirement",
       "source_spec_node_id": "security.countermeasure",
@@ -2963,6 +2975,18 @@
       "strength": "medium",
       "required": false,
       "description": "The policy meets the accountability requirement by assigning who must be able to prove each action."
+    },
+    "security.securitypolicy.satisfies.motivation.constraint": {
+      "id": "security.securitypolicy.satisfies.motivation.constraint",
+      "source_spec_node_id": "security.securitypolicy",
+      "source_layer": "security",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The security policy honours a constraint, such as a regulation or contractual term."
     },
     "security.securitypolicy.satisfies.motivation.principle": {
       "id": "security.securitypolicy.satisfies.motivation.principle",

@@ -7,6 +7,32 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+Context Studio proposals f8f93de0, f226b999, 6bbe57e1, c30a50a5, 761c7018 and 2efb6420, decided 2026-12-08. The catalog goes from 1,050 relationship types to 1,091 and from 197 node types to 198. Everything is additive: nothing is renamed, removed or newly required, so every 0.19.0 model stays valid.
+
+### Added
+
+- **Motivation: `obligation` on requirement, constraint and principle (Context Studio f8f93de0).** An optional
+  `must`, `should` or `may`, read from the source's RFC 2119 wording, so a "should" no longer has to pass as a "shall".
+  The Requirement and Constraint descriptions now say the test is what the statement is about, not how strongly it is
+  worded. Twenty-seven `satisfies` relationship types let elements in the product, business, application, technology,
+  security, data, navigation, ux, apm, api and testing layers satisfy a constraint, and four let an API rate limit,
+  instrumentation config, schema property and navigation guard satisfy a requirement.
+- **`motivation.pattern` (Context Studio f226b999).** A named, reusable solution to a recurring design problem (Layered,
+  Hexagonal, Circuit Breaker, Observer), after TOGAF's architecture patterns and POSA; ArchiMate has no such element.
+  Optional `level`, `problem`, `solution`, `consequences` and `catalogue`. Application components, application
+  collaborations, nodes and system software `realizes` a pattern; a pattern `realizes`, and a principle `influence`s, the
+  other; a pattern `specializes` or `aggregates` a pattern.
+- **`technology.node` `serves` `ux.uxapplication` (Context Studio 761c7018).** A node hosts a user-facing client, such as
+  a Vite dev server or a web server serving the built bundle, without a stand-in application component.
+- **`ux.dataconfig` `maps-to` `api.operation` (Context Studio 2efb6420).** The operation a data configuration loads or
+  submits through.
+- **`technology.node.nodeType` gains `runtime-host` and `artifact-host` (Context Studio 6bbe57e1, c30a50a5).** A
+  `runtime-host` is a process or runtime that hosts software (a Vite dev server, `dr serve`, a JVM, a Node process); an
+  `artifact-host` is a registry or release host (GitHub Releases, an npm or container registry, an S3 artifact bucket). A
+  model that used `container` or `network-infrastructure` for these can say what they are.
+- **The `c4-deployment` mapping places a user-facing client.** A `ux.uxapplication` is a container, and a node that
+  serves it holds an instance of it, as it does for an application component.
+
 ## [0.19.0] - 2026-12-05
 
 This release lets a technology node describe a deployment, for the C4 Deployment diagram, and names `nodeType` by role instead of product. One value is renamed: a model that uses `nodeType: kubernetes-cluster` must say `cluster`, and `dr upgrade` rewrites it.

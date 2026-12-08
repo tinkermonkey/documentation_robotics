@@ -34,7 +34,7 @@ The Motivation Layer is the **highest layer** in the 13-layer architecture and p
 - **WHAT** - Goals, requirements, principles, and constraints
 - **VALUE** - The worth and importance of business outcomes
 
-This layer uses **ArchiMate 3.2 Motivation Layer** standard without custom extensions.
+This layer uses **ArchiMate 3.2 Motivation Layer** standard, plus Pattern, a Documentation Robotics addition (ArchiMate has no pattern element).
 
 ---
 
@@ -43,18 +43,19 @@ This layer uses **ArchiMate 3.2 Motivation Layer** standard without custom exten
 > **CLI Introspection:** Run `dr schema types motivation` for the authoritative, always-current list of node types.
 > Run `dr schema node <type-id>` for full attribute details on any type.
 
-| Entity Type     | Description                                                     | Key Attributes                                                                     |
-| --------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Stakeholder** | Individual, team, or organization with interest in the outcome  | Types: internal, external, customer, partner, regulator                            |
-| **Driver**      | External or internal condition that motivates an organization   | Categories: market, regulatory, technology, competitive, operational, strategic    |
-| **Assessment**  | Outcome of analysis of the state of affairs (SWOT)              | Types: strength, weakness, opportunity, threat, risk, gap                          |
-| **Goal**        | High-level statement of intent, direction, or desired end state | Priority: critical, high, medium, low. Can be SMART (measurable, target-date, KPI) |
-| **Outcome**     | End result that has been achieved                               | Status: planned, in-progress, achieved, not-achieved                               |
-| **Principle**   | Normative property of all systems in a given context            | Categories: business, data, application, technology, security, integration         |
-| **Requirement** | Statement of need that must be realized                         | Types: functional, non-functional, business, technical, compliance, user           |
-| **Constraint**  | Restriction on the way in which a system is realized            | Types: budget, time, technology, regulatory, organizational, resource              |
-| **Meaning**     | Knowledge or expertise present in a representation              | Used to describe semantics and interpretations                                     |
-| **Value**       | Relative worth, utility, or importance of something             | Types: financial, customer, operational, strategic, social                         |
+| Entity Type     | Description                                                     | Key Attributes                                                                                            |
+| --------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Stakeholder** | Individual, team, or organization with interest in the outcome  | Types: internal, external, customer, partner, regulator                                                   |
+| **Driver**      | External or internal condition that motivates an organization   | Categories: market, regulatory, technology, competitive, operational, strategic                           |
+| **Assessment**  | Outcome of analysis of the state of affairs (SWOT)              | Types: strength, weakness, opportunity, threat, risk, gap                                                 |
+| **Goal**        | High-level statement of intent, direction, or desired end state | Priority: critical, high, medium, low. Can be SMART (measurable, target-date, KPI)                        |
+| **Outcome**     | End result that has been achieved                               | Status: planned, in-progress, achieved, not-achieved                                                      |
+| **Principle**   | Normative property of all systems in a given context            | Categories: business, data, application, technology, security, integration; obligation: must, should, may |
+| **Requirement** | Statement of need that must be realized                         | Types: functional, non-functional, business, technical, compliance, user; obligation: must, should, may   |
+| **Constraint**  | Restriction on the way in which a system is realized            | Types: budget, time, technology, regulatory, organizational, resource; obligation: must, should, may      |
+| **Meaning**     | Knowledge or expertise present in a representation              | Used to describe semantics and interpretations                                                            |
+| **Pattern**     | Named, reusable solution to a recurring design problem          | Levels: architectural, design, idiom; problem, solution, consequences, catalogue                          |
+| **Value**       | Relative worth, utility, or importance of something             | Types: financial, customer, operational, strategic, social                                                |
 
 ---
 

@@ -1,0 +1,101 @@
+{
+  "backend": "context-studio",
+  "record": "cs-f226b999-1fd2-49ad-9afd-205025a3c019",
+  "select": {
+    "proposal_id": "f226b999-1fd2-49ad-9afd-205025a3c019",
+    "title": "Motivation layer: Pattern, for architecture styles and design patterns (found growing the extraction benchmark, #1968)"
+  },
+  "applied_at": "2026-12-08T15:07:39.418Z",
+  "counts": {
+    "rename": 0,
+    "create": 8,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationcomponent.realizes.motivation.pattern",
+      "to": "application.applicationcomponent.realizes.motivation.pattern",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 7 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationcomponent.realizes.pattern.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationcollaboration.realizes.motivation.pattern",
+      "to": "application.applicationcollaboration.realizes.motivation.pattern",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 8 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationcollaboration.realizes.pattern.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.node.realizes.motivation.pattern",
+      "to": "technology.node.realizes.motivation.pattern",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 9 (create)",
+      "file_written": "spec/schemas/relationships/technology/node.realizes.pattern.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.systemsoftware.realizes.motivation.pattern",
+      "to": "technology.systemsoftware.realizes.motivation.pattern",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 10 (create)",
+      "file_written": "spec/schemas/relationships/technology/systemsoftware.realizes.pattern.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "motivation.pattern.realizes.motivation.principle",
+      "to": "motivation.pattern.realizes.motivation.principle",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 11 (create)",
+      "file_written": "spec/schemas/relationships/motivation/pattern.realizes.principle.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "motivation.principle.influence.motivation.pattern",
+      "to": "motivation.principle.influence.motivation.pattern",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 12 (create)",
+      "file_written": "spec/schemas/relationships/motivation/principle.influence.pattern.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "motivation.pattern.specializes.motivation.pattern",
+      "to": "motivation.pattern.specializes.motivation.pattern",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 13 (create)",
+      "file_written": "spec/schemas/relationships/motivation/pattern.specializes.pattern.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "motivation.pattern.aggregates.motivation.pattern",
+      "to": "motivation.pattern.aggregates.motivation.pattern",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f226b999-1fd2-49ad-9afd-205025a3c019 seq 14 (create)",
+      "file_written": "spec/schemas/relationships/motivation/pattern.aggregates.pattern.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

@@ -814,6 +814,18 @@
       "required": false,
       "description": "The flow step is the navigation implementation of the product workflow step."
     },
+    "navigation.flowstep.satisfies.motivation.constraint": {
+      "id": "navigation.flowstep.satisfies.motivation.constraint",
+      "source_spec_node_id": "navigation.flowstep",
+      "source_layer": "navigation",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The flow step honours a constraint, a limit on how the system is built or operated."
+    },
     "navigation.flowstep.satisfies.motivation.requirement": {
       "id": "navigation.flowstep.satisfies.motivation.requirement",
       "source_spec_node_id": "navigation.flowstep",
@@ -993,6 +1005,18 @@
       "strength": "medium",
       "required": false,
       "description": "The flow keeps the bound steps with one actor, as the binding-of-duty rule requires, such as the same user confirming the order they started."
+    },
+    "navigation.navigationflow.satisfies.motivation.constraint": {
+      "id": "navigation.navigationflow.satisfies.motivation.constraint",
+      "source_spec_node_id": "navigation.navigationflow",
+      "source_layer": "navigation",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The navigation flow honours a constraint, a limit on how the system is built or operated."
     },
     "navigation.navigationflow.satisfies.motivation.requirement": {
       "id": "navigation.navigationflow.satisfies.motivation.requirement",
@@ -1249,6 +1273,18 @@
       "required": false,
       "description": "The guard enforces the principle on navigation, such as a guard that applies 'deny by default' to protected routes."
     },
+    "navigation.navigationguard.satisfies.motivation.requirement": {
+      "id": "navigation.navigationguard.satisfies.motivation.requirement",
+      "source_spec_node_id": "navigation.navigationguard",
+      "source_layer": "navigation",
+      "destination_spec_node_id": "motivation.requirement",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The navigation guard meets a requirement, a function or quality the system must provide."
+    },
     "navigation.navigationguard.triggers.ux.experiencestate": {
       "id": "navigation.navigationguard.triggers.ux.experiencestate",
       "source_spec_node_id": "navigation.navigationguard",
@@ -1500,6 +1536,18 @@
       "strength": "medium",
       "required": false,
       "description": "The route's data needs credentials of the security scheme, such as a bearer token."
+    },
+    "navigation.route.satisfies.motivation.constraint": {
+      "id": "navigation.route.satisfies.motivation.constraint",
+      "source_spec_node_id": "navigation.route",
+      "source_layer": "navigation",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The route honours a constraint, a limit on how the system is built or operated."
     },
     "navigation.route.satisfies.motivation.requirement": {
       "id": "navigation.route.satisfies.motivation.requirement",

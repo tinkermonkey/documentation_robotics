@@ -84,7 +84,13 @@ export const RELATIONSHIP_REWRITE_TABLE: RelationshipRewriteTable = {
     "spec/tools/data/cs-decisions/applied-cs-437c1939-f41f-4593-8e1b-2c51431d8ba1.json",
     "spec/tools/data/cs-decisions/applied-cs-ee9f1502-48b5-4172-9584-303ae4c2f089.json",
     "spec/tools/data/cs-decisions/applied-cs-b38e5e3c-b142-49b6-af78-82019df36b23.json",
-    "spec/tools/data/cs-decisions/applied-cs-4e48e387-3220-4c65-b6a7-9582ad44de4f.json"
+    "spec/tools/data/cs-decisions/applied-cs-4e48e387-3220-4c65-b6a7-9582ad44de4f.json",
+    "spec/tools/data/cs-decisions/applied-cs-6bbe57e1-d72a-4c65-a12d-50d3e2f16cb2.json",
+    "spec/tools/data/cs-decisions/applied-cs-c30a50a5-133f-416f-86b4-c443051cfc2d.json",
+    "spec/tools/data/cs-decisions/applied-cs-761c7018-865e-4a11-ad09-3001f3858393.json",
+    "spec/tools/data/cs-decisions/applied-cs-f226b999-1fd2-49ad-9afd-205025a3c019.json",
+    "spec/tools/data/cs-decisions/applied-cs-f8f93de0-4a7c-4265-8006-9f71c8569170.json",
+    "spec/tools/data/cs-decisions/applied-cs-2efb6420-71b5-4303-8854-2fbedf060bda.json"
   ],
   "predicateRenames": {
     "consumes": "accesses",
@@ -5392,13 +5398,6 @@ export const RELATIONSHIP_REWRITE_TABLE: RelationshipRewriteTable = {
       "swap": true,
       "records": [
         "tier1",
-        "testing-principles"
-      ]
-    },
-    "testing.testcasesketch.satisfies.motivation.constraint": {
-      "to": null,
-      "swap": false,
-      "records": [
         "testing-principles"
       ]
     },
