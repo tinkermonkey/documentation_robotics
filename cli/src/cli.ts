@@ -177,7 +177,7 @@ program
   .option("--model <path>", "Path to model root (contains model/manifest.yaml)")
   .option("--name <name>", "Element display name (defaults to the name argument)")
   .option("--description <desc>", "Element description")
-  .option("--attributes <json>", "Element type-specific attributes as JSON object")
+  .option("--attributes <json>", "Element attributes as a JSON object; a type may require some (see below), and dr add checks them against the type's schema")
   .option("--source-file <path>", "Source file path (relative from repository root)")
   .option("--source-symbol <name>", "Symbol name (class, function, variable) in source file")
   .option("--source-provenance <type>", "Provenance type: extracted, manual, inferred, generated")
@@ -190,8 +190,10 @@ program
 Examples:
   $ dr add business service "Customer Management"
   $ dr add api operation "Create Customer" --attributes '{"operationId":"createCustomer","summary":"Create a customer","tags":"customers"}'
-  $ dr add application component "Customer API" --description "REST API for customer operations"
-  $ dr add security policy "Auth Validator" --source-file "src/auth/validator.ts" --source-symbol "validateToken" --source-provenance "extracted"
+  $ dr add application component "Customer API" --attributes '{"type":"service-component"}' --description "REST API for customer operations"
+  $ dr add security policy "Auth Validator" --attributes '{"priority":1,"target":"endpoint"}' --source-file "src/auth/validator.ts" --source-symbol "validateToken" --source-provenance "extracted"
+
+Required attributes: some types require attributes (api operation: operationId, summary, tags; application component: type; security policy: priority, target). dr add does not list them before it runs: it refuses an element that lacks one and names what the type requires. To see them first: dr schema node <layer>.<type> (e.g. dr schema node api.operation).
 
 Note: Element IDs are generated automatically in format {layer}.{type}.{kebab-name}`
   )

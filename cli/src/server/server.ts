@@ -24,7 +24,7 @@ import { Model } from "../core/model.js";
 import { Element } from "../core/element.js";
 import { Changeset as StagedChangeset } from "../core/changeset.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { getCliVersion } from "../utils/spec-version.js";
+import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
 import { verifyChangesetInModel } from "../core/changeset-verify.js";
 import { ChangesetGraph } from "../core/changeset-graph.js";
@@ -4393,7 +4393,7 @@ export class VisualizationServer {
   /** `/health` on the central process (`CentralHealth`): status and version, the rest only with the token. */
   private centralHealth(withToken: boolean): z.infer<typeof HealthResponseSchema> {
     const central = this.central;
-    const response: z.infer<typeof HealthResponseSchema> = { status: "ok", version: "0.1.0", cliVersion: getCliVersion() };
+    const response: z.infer<typeof HealthResponseSchema> = { status: "ok", version: "0.1.0", cliVersion: getReportedCliVersion() };
     // Chat detection failed at start-up: the server runs, without DrBot. Anyone may learn that it
     // is degraded; what failed (an error that can name local paths) is for the token's holder only.
     if (this.chatInitializationError) response.status = "degraded";

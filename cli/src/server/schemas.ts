@@ -340,7 +340,7 @@ export const HealthResponseSchema = z.object({
   status: z.string().describe('`ok`, or `degraded` when a service failed to start (see `warnings`)'),
   warnings: z.array(z.string()).optional().describe('What failed to start, e.g. the chat service; only when `status` is `degraded`, and only with the auth token'),
   version: z.string().describe('API version (the version of this HTTP API, not of the dr CLI or the spec)'),
-  cliVersion: z.string().describe('Version of the dr CLI that is serving this API, e.g. "0.5.0"'),
+  cliVersion: z.string().describe('Version of the dr CLI that is serving this API, e.g. "0.5.0"; "unknown" when it runs from a checkout or a local build, so a recorded fixture can tell a release from a source build'),
   serverId: z.string().optional().describe('Id of the process, as its server record has it. Only with the auth token'),
   pid: z.number().int().optional().describe('Process id of the server. Only with the auth token'),
   launcherPid: z.number().int().optional().describe('Process id of the process that launched the server. Only with the auth token'),

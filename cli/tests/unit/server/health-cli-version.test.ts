@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { HealthResponseSchema } from "../../../src/server/schemas.js";
-import { getCliBundledSpecVersion, getCliVersion } from "../../../src/utils/spec-version.js";
+import { UNKNOWN_CLI_VERSION, getCliBundledSpecVersion, isReleaseBuild } from "../../../src/utils/spec-version.js";
 import { startTestFarmServer, type TestFarmServer } from "../../helpers/test-farm-server.js";
 
 let rootPath: string;
@@ -37,8 +37,9 @@ describe("GET /health", () => {
     const health = HealthResponseSchema.parse(await response.json());
     expect(health.status).toBe("ok");
     expect(health.version).toBe("0.1.0");
-    expect(health.cliVersion).toBe(getCliVersion());
-    expect(health.cliVersion).toMatch(/^\d+\.\d+\.\d+/);
+    // From a checkout (these tests) it says "unknown", never a version nobody released (#1781).
+    expect(isReleaseBuild()).toBe(false);
+    expect(health.cliVersion).toBe(UNKNOWN_CLI_VERSION);
     expect(health.warnings).toBeUndefined();
   });
 
