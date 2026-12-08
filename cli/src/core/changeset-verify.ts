@@ -55,6 +55,8 @@ import {
   type RegisteredByName,
   type SourceCandidate,
 } from "./build-evidence.js";
+import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { classifyUnseenElements } from "./unverifiable-classification.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
@@ -870,6 +872,14 @@ export interface VerifyOptions {
    * extraction produced nothing of its type for that code (a plain dict, a shape a function checks).
    */
   declaredSymbol?: (planned: VerifyElement) => DeclaredSymbol | null;
+  /**
+   * Elements the plan's dependsOn plans stage, by id, with the name of the plan that stages each (#1760).
+   * They are in no as-built record and not in the base, so a link to one is read through its plan:
+   * unverifiable, for the agent to check in the code, never missing.
+   */
+  dependencyElements?: ReadonlyMap<string, string>;
+  /** The built side is the base model, which cannot hold a staged plan's adds (#1719): a symbol found is evidence for the agent, not a match. */
+  againstBase?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -2103,13 +2113,33 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
+  /**
+   * A planned update of fields extraction never writes (an api attribute, a description), with no
+   * as-built card for the element: the build can't show it either way (#1757). Unverifiable, with what
+   * to check, so that "missing" means the code really lacks the element.
+   */
+  const markUnwrittenUpdate = (planned: PlannedElementChange): boolean => {
+    if (planned.op !== "update" || !observability?.field) return false;
+    const fields = planned.changedFields ?? [];
+    if (fields.length === 0 || fields.some((f) => observability.field!(planned, f))) return false;
+    const reason =
+      `extraction doesn't write ${fields.join(", ")}, so the build can't show this update: check in the code or the review that ` +
+      `${planned.id} carries ${fields.length === 1 ? "it" : "them"}`;
+    unverifiableIds.set(planned.id, reason);
+    report.elements.unverifiable.push({ planned: planned.id, layer: planned.layer, type: planned.type, name: planned.name, op: planned.op, reason });
+    return true;
+  };
+
   /** A planned element whose source reference names a symbol the build holds: found, though no element of its type was staged for it. */
   const markDeclared = (planned: PlannedElementChange): boolean => {
     const hit = planned.op === "delete" ? null : options.declaredSymbol?.(planned);
     if (!hit) return false;
-    const reason =
-      `its source reference names ${hit.file}#${hit.symbol}, and the build's file has that symbol (line ${hit.line}), but extraction ` +
-      `stages no ${planned.layer}.${planned.type} element for it: read from the file's text, so confirm it in the code`;
+    const reason = options.againstBase
+      ? `its source reference names ${hit.file}#${hit.symbol}, and that file has the symbol (line ${hit.line}), but the base model ` +
+        "can't hold a staged plan's adds, so it can't be matched here: confirm in the code that the element describes it, or verify " +
+        "against the as-built changeset"
+      : `its source reference names ${hit.file}#${hit.symbol}, and the build's file has that symbol (line ${hit.line}), but extraction ` +
+        `stages no ${planned.layer}.${planned.type} element for it: read from the file's text, so confirm it in the code`;
     unverifiableIds.set(planned.id, reason);
     report.elements.unverifiable.push({
       planned: planned.id,
@@ -2156,7 +2186,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         continue;
       }
       // Elements of its type were staged in its file: they are the candidates, not a symbol the text shows.
-      if (markUnverifiable(planned) || (!ambiguous.has(planned.id) && markDeclared(planned))) continue;
+      if (markUnwrittenUpdate(planned) || markUnverifiable(planned) || (!ambiguous.has(planned.id) && markDeclared(planned))) continue;
       const candidates = ambiguous.get(planned.id);
       report.elements.missing.push({
         planned: planned.id,
@@ -2371,6 +2401,15 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       const known = unverifiableIds.get(end);
       if (known !== undefined) return `${end} is unverifiable (${known})`;
     }
+    for (const end of [rel.source, rel.target]) {
+      const owner = options.dependencyElements?.get(end);
+      if (owner !== undefined && !builtById.has(end)) {
+        return (
+          `${end} is staged by ${owner}, a plan this one depends on, so the build can't name it: check in the code that ` +
+          `${rel.source} ${rel.predicate} ${rel.target} holds`
+        );
+      }
+    }
     if (!observability) return undefined;
     for (const end of [rel.source, rel.target]) {
       if (missingHints.has(end)) continue; // reported missing: its relationships are too
@@ -2399,6 +2438,8 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       : { match: "exact" as const };
   };
 
+  // A relationship delete the plan's element delete carries out: done once the element is (#1728).
+  const deletedElements = new Set(report.elements.matched.filter((m) => m.op === "delete").map((m) => m.planned));
   // Pass 1: exact (source, predicate, target) hits, so the fallback below can never take a built
   // relationship that another planned relationship matches exactly.
   const unresolved: PlannedRelationshipChange[] = [];
@@ -2425,6 +2466,17 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     }
     if (planned.op === "delete") {
       if (pushUnverifiable(planned)) continue;
+      const cascadedBy = [planned.source, planned.target].find((id) => deletedElements.has(id));
+      if (cascadedBy !== undefined) {
+        report.relationships.matched.push({
+          planned: plannedRef,
+          built: strip(found),
+          op: "delete",
+          match: "exact",
+          reason: `removed with ${cascadedBy}, which the plan deletes too`,
+        });
+        continue;
+      }
       report.relationships.deletionsNotDone.push({ planned: plannedRef, built: strip(found) });
     } else {
       report.relationships.matched.push({ planned: plannedRef, built: strip(found), op: "add", ...matchInfoFor(planned) });
@@ -2766,8 +2818,9 @@ export async function verifyChangesetInModel(
     built = await builtFromBase(model);
     if (planned.status === "staged") {
       notes.push(
-        "The planned changeset is still staged, so its own changes are not in the base model: anything " +
-          "reported missing is missing from what was committed to the base (e.g. an as-built changeset)."
+        "The planned changeset is still staged, so its own changes are not in the base model: the base can't confirm the " +
+          "plan's adds. Anything reported missing is missing from what was committed to the base (e.g. an as-built changeset); " +
+          "verify against the as-built changeset to compare the build, or read the code for each."
       );
     }
     if (options.against.extracted) {
@@ -2797,7 +2850,8 @@ export async function verifyChangesetInModel(
   /** Planned elements reported unverifiable only because a file's text may register them by name. */
   const mayBeRegistered = new Map<string, RegisteredByName>();
   const descriptionOnly = isDescriptionOnlyPlan(plan);
-  if (observability || descriptionOnly) {
+  const againstBase = "base" in options.against;
+  if (observability || descriptionOnly || againstBase) {
     const since = "changeset" in options.against ? options.against.changeset.scope?.since : undefined;
     const adds = plan.elements.filter((e) => e.op === "add");
     const read = await readBuildFiles(
@@ -2868,12 +2922,31 @@ export async function verifyChangesetInModel(
     }
   }
 
+  // Elements the plans this one dependsOn stage: links to them are read through those plans (#1760).
+  const dependencyElements = new Map<string, string>();
+  if (planned.dependsOn?.length) {
+    const { chain } = await loadDependencyChain(new StagedChangesetStorage(model.rootPath), planned);
+    for (const dependency of chain) {
+      const dependencyPlan = planFromChangeset(dependency);
+      for (const element of dependencyPlan.elements) if (element.op !== "delete") dependencyElements.set(element.id, dependency.name);
+    }
+    if (dependencyElements.size > 0) {
+      notes.push(
+        `This plan depends on ${chain.map((c) => c.name).join(", ")}: links to the ${dependencyElements.size} element(s) those plans stage are ` +
+          "unverifiable here (the as-built record can't name them), with the link to check in the code."
+      );
+    }
+  }
+
   const report = verifyChangeset(plan, built, {
     matchBySource: options.matchBySource,
     observability,
     defaultedFields,
     ...(suggested ? { suggested } : {}),
     ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
+    // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
+    ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),
+    ...(dependencyElements.size > 0 ? { dependencyElements } : {}),
   });
   report.extraction = extraction;
   if (options.callPaths) {

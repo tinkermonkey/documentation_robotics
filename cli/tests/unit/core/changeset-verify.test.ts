@@ -1177,3 +1177,64 @@ describe("confidenceOf", () => {
     expect(c.because[0]).toContain("stale");
   });
 });
+
+describe("what extraction can't see goes to the agent, not into missing (#1757, #1719, #1728, #1760)", () => {
+  const UPDATED_OP = "api.operation.get-runners-connect";
+  const GOAL = "motivation.goal.faster-checkout";
+  const everything: ObservabilityCheck = {
+    element: () => ({ observable: true }),
+    relationship: () => ({ observable: true }),
+    field: (_e, f) => f === "name",
+  };
+
+  it("an update of fields extraction never writes, with no as-built card, is unverifiable (#1757)", async () => {
+    const plan = planFromChangeset(
+      changeset("plan", [
+        updEl(UPDATED_OP, { attributes: { summary: "old" } }, { attributes: { summary: "new" } }),
+        addRel(UPDATED_OP, "realizes", GOAL),
+      ])
+    );
+    const report = verifyChangeset(plan, await asBuilt([]), { observability: everything });
+    expect(report.elements.missing).toHaveLength(0);
+    expect(report.elements.unverifiable.map((u) => u.planned)).toEqual([UPDATED_OP]);
+    expect(report.elements.unverifiable[0].reason).toContain("attributes.summary");
+    expect(report.relationships.missing).toHaveLength(0);
+    expect(report.relationships.unverifiable).toHaveLength(1);
+  });
+
+  it("an update of a field extraction does write stays missing when the build lacks the element", async () => {
+    const plan = planFromChangeset(changeset("plan", [updEl(UPDATED_OP, { name: "a" }, { name: "b" })]));
+    const report = verifyChangeset(plan, await asBuilt([]), { observability: everything });
+    expect(report.elements.missing.map((m) => m.planned)).toEqual([UPDATED_OP]);
+  });
+
+  it("against the base, an add whose source reference names a symbol in the code is unverifiable, not missing (#1719)", async () => {
+    const plan = planFromChangeset(changeset("plan", [addEl(FN, { file: "src/a.ts", symbol: "exportOrders" })]));
+    const report = verifyChangeset(plan, await asBuilt([]), {
+      againstBase: true,
+      declaredSymbol: () => ({ file: "src/a.ts", symbol: "exportOrders", line: 3 }),
+    });
+    expect(report.elements.missing).toHaveLength(0);
+    expect(report.elements.unverifiable[0].reason).toContain("base model can't hold a staged plan's adds");
+  });
+
+  it("a relationship delete the plan's element delete carries out is done (#1728)", async () => {
+    const plan = planFromChangeset(changeset("plan", [delEl(FN), delRel(FN, "serves", SVC)]));
+    // The build lost the element but its snapshot still lists the link.
+    const built = builtFromSnapshot({
+      label: "built",
+      elements: [{ id: SVC, layer: "application", type: "applicationservice", name: "checkout", attributes: {} }],
+      relationships: [{ source: FN, predicate: "serves", target: SVC }],
+    });
+    const report = verifyChangeset(plan, built);
+    expect(report.relationships.deletionsNotDone).toHaveLength(0);
+    expect(report.relationships.matched[0].reason).toContain(FN);
+  });
+
+  it("a link into a dependsOn plan is unverifiable, naming the plan (#1760)", async () => {
+    const plan = planFromChangeset(changeset("plan", [addEl(FN), addRel(FN, "serves", SVC)]));
+    const report = verifyChangeset(plan, await asBuilt([addEl(FN)]), { dependencyElements: new Map([[SVC, "house-local"]]) });
+    expect(report.relationships.missing).toHaveLength(0);
+    expect(report.relationships.unverifiable[0].reason).toContain("house-local");
+  });
+});

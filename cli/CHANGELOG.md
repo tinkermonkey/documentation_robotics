@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`changeset_verify` hands what extraction can't see to the agent, with what to check (#1757, #1719, #1728, #1760):** a planned update of fields extraction never writes (an api attribute) with no as-built card is `unverifiable`, not missing, and so are the links that depend on it. Compared with the base model, a staged plan's add whose source reference names a symbol the code declares is `unverifiable` with the reason that the base can't hold the plan. A relationship delete that the plan's own element delete carries out counts as done. A link whose end is staged by a `dependsOn` plan is `unverifiable`, naming that plan. `/dr-plan` step 6 and the verify skills say how to check each.
+
 ## [0.15.0] - 2026-12-08
 
 This release bundles specification 0.20.0, which adds `motivation.pattern`, an obligation on requirements and constraints, two deployment node types and a few links between technology, ux and api. Nothing in 0.19.0 models changes: `dr upgrade` only stamps the version. It also makes `changeset_verify` offer ready calls for what a build added, keeps `relationships.yaml` mergeable, and trims two MCP reads. The bundled viewer stays at 0.21.0.
