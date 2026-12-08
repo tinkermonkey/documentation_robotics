@@ -60,10 +60,14 @@ The comprehensive manual walkthrough covering every step from fresh project thro
   - Analyzer endpoints, services, datastores
   - Pre-index configuration for dual-root setups
 
-- **[dr-extract.md](../commands/dr-extract.md)** — Extract the model from your codebase, or reconcile it with the code
+- **[dr-extract.md](../commands/dr-extract.md)** — Extract the model from your codebase, or reconcile it with code that changed (writes)
   - Extracts when the model is empty; reconciles what changed when it is not
-  - Cards with evidence and suggestions; the agent decides every card, names the elements and infers the upper layers
-  - Verification leads (matched, gaps, drift) for the agent to check in the code
+  - Cards with evidence and suggestions; the agent decides every card
+
+- **[dr-verify.md](../commands/dr-verify.md)** — Check the model against the code and the spec (read-only: reports, changes nothing)
+  - Three-bucket reporting (matched, gaps, drift)
+  - Interactive reconciliation
+  - Ignore lists and drift management
   - Works with dual-root analyzer setup
 
 - **[dr-validate.md](../commands/dr-validate.md)** — Validate model integrity
@@ -118,11 +122,11 @@ DrBot (the `dr visualize` chat) connects its own server named `dr`, so it needs 
    • The agent interprets them
    • Creates elements with source provenance
    ↓
-4. Verify Alignment (/dr-extract)
-   • Reports matched, gaps, drift
-   • Interactive prompts to reconcile
+4. Verify Alignment (/dr-verify)
+   • Read-only: reports matched, gaps, drift
+   • You read the code behind each lead
    ↓
-5. Reconcile & Validate
+5. Reconcile (/dr-extract) & Validate
    • Add missing elements (gaps)
    • Remove/update drifted elements
    • Final validation
@@ -142,14 +146,14 @@ DrBot (the `dr visualize` chat) connects its own server named `dr`, so it needs 
 → Read [QUICK_START.md](QUICK_START.md) → Follow "Path A: New Project"
 
 - Time: ~20 minutes
-- Commands: `dr init` → `dr analyzer discover` → `dr analyzer index` → `/dr-extract` → `/dr-extract`
+- Commands: `dr init` → `dr analyzer discover` → `dr analyzer index` → `/dr-extract` → `/dr-verify`
 
 ### "I have a model, want to verify it"
 
 → Read [QUICK_START.md](QUICK_START.md) → Follow "Path B: Existing Project"
 
 - Time: ~5-10 minutes
-- Commands: `/dr-extract` → reconcile → `dr validate`
+- Commands: `/dr-verify` → `/dr-extract` (reconcile) → `dr validate`
 
 ### "I want detailed guidance"
 
@@ -177,6 +181,7 @@ integrations/claude_code/
 │
 ├── commands/                    ← Command documentation
 │   ├── dr-extract.md           ← Extract the model, or reconcile it with the code
+│   ├── dr-verify.md            ← Check the model against the code (read-only)
 │   ├── dr-validate.md          ← Validate model
 │   ├── dr-model.md             ← Edit elements
 │   ├── dr-init.md              ← Initialize model
@@ -261,7 +266,7 @@ The cards give the agent a head start; the agent reads the code and decides ever
 
 ### Three-Bucket Verification
 
-`/dr-extract` always reports:
+`/dr-verify` always reports:
 
 - ✓ **Matched** — Routes in code AND model (good alignment)
 - ⚠ **Graph-only** — Routes in code but NOT in model (suspected gaps)
@@ -281,7 +286,7 @@ Goal: Maximize matched, minimize gaps and drift.
 
 No, it's optional. `/dr-extract` works without one. But with an analyzer:
 
-- Verification is possible (`/dr-extract`)
+- Verification is possible (`/dr-verify`)
 - Cards give the agent more evidence to read when it maps
 - Verification lists leads for gaps and drift; the agent reads the code and judges each
 
@@ -291,7 +296,7 @@ Yes. Use `/dr-extract --layers <layers>` for specific layers, or `--since <ref>`
 
 ### "What if I already have a model?"
 
-Run `/dr-extract` to see leads for gaps and drift. Read the code behind each, add what is missing and remove what drifted, then validate.
+Run `/dr-verify` (read-only) to see leads for gaps and drift and read the code behind each. Then run `/dr-extract` to add what is missing and remove what drifted, and validate.
 
 ### "Where's the CLI documentation?"
 
@@ -326,7 +331,7 @@ See the [main CLI README](../../cli/README.md)
 ### Verify API layer
 
 ```bash
-/dr-extract --layers api
+/dr-verify --layer api
 ```
 
 ### Search for an element
@@ -376,13 +381,13 @@ dr export archimate --output model.xml
 - [ ] Run `dr analyzer discover` and select an analyzer
 - [ ] Run `dr analyzer index` (wait for completion)
 - [ ] Run `/dr-extract ./src`
-- [ ] Run `/dr-extract` (reconcile gaps and drift)
+- [ ] Run `/dr-verify` (see gaps and drift), then `/dr-extract` to reconcile them
 - [ ] Run `dr validate --strict` (check for issues)
 - [ ] ✓ Done! Model is ready.
 
 **Verifying Existing Model?**
 
-- [ ] Run `/dr-extract --layers api`
+- [ ] Run `/dr-verify --layer api`
 - [ ] Follow interactive prompts to add/remove/update
 - [ ] Run `dr validate --strict`
 - [ ] ✓ Done!
@@ -390,7 +395,7 @@ dr export archimate --output model.xml
 **Extracting Incrementally?**
 
 - [ ] Run `/dr-extract ./src --layers <specific-layers>`
-- [ ] Run `/dr-extract --layers <same-layers>`
+- [ ] Run `/dr-verify --layer <same-layers>`
 - [ ] Reconcile
 - [ ] Repeat for other layers
 

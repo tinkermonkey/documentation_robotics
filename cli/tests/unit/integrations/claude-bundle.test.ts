@@ -24,6 +24,7 @@ describe("Claude Code integration bundle — commands", () => {
       "dr-plan",
       "dr-relate",
       "dr-validate",
+      "dr-verify",
     ]);
   });
 

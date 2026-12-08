@@ -1,0 +1,81 @@
+---
+name: dr_verify
+description: Check the DR model against the code and against the spec, read-only, through the dr MCP server, and report what matches, what the code has that the model lacks, and what the model has that the code doesn't. Writes nothing. Use when asked to verify, check, audit or validate the model, or to ask whether it is complete, current or still matches the code.
+triggers:
+  [
+    "verify the model",
+    "check the model against the code",
+    "is the model up to date",
+    "is the model complete",
+    "does the model match the code",
+    "audit the model",
+    "validate the model",
+    "has the model drifted"
+  ]
+---
+
+<!-- Generated from integrations/shared/skills/dr_verify/SKILL.md by scripts/build-shared-skills.ts. Edit the source, then run npm run build:shared-skills. -->
+
+# Verify the model
+
+Verify reads the model and the code and **reports; it changes nothing.** It stages no changeset, edits
+no element and accepts no card. To fix what it finds, hand the report to `dr_extract` (reconcile),
+which is the workflow that writes. Verify is also safe to run at any time, on any branch, with a plan
+active or not.
+
+What verify lists are **leads, not verdicts.** A tool can only compare what it can see. You read the
+code behind each lead to say whether it is a gap, drift or nothing. What a tool can't see or confirm is
+listed for you to check; it is never counted as missing or as drift.
+
+## Before you start
+
+You need the `dr` MCP server (`dr mcp`); its tools are named under the server's name in your client
+(`mcp__plugin_dr_dr__<tool>` from the Claude Code plugin). If they are missing, tell the user to
+install the integration (`dr claude install`, or `dr copilot install` and add the `dr mcp` server) and
+stop.
+
+## 1. Orient
+
+`project_status` (use `task: "review"`). It reports the model's spec version, whether the code has
+moved since the model was last reconciled (code drift), and the active changeset if there is one.
+
+## 2. Check the model itself
+
+`model_validate`: schema, naming, reference and relationship rules, against the active changeset's
+view when one is active. Report the errors and warnings as they are.
+
+## 3. Check the model against the code
+
+`codebase_index` with `wait: 30` (then `status: true, wait: 30` until `job.state` is `done`) if
+`project_status` says the index is missing or stale, then `codebase_verify`. Read `interpret` first.
+For each layer it covers (api, data-store, technology, testing) it says:
+
+- `in_step` (compared, nothing differs), `drifted`, or `not_checked`. `not_checked` is **not** "fine":
+  nothing could be compared.
+- `in_graph_only`: in the code, not in the model. A possible gap.
+- `in_model_only`: in the model, not found in the code. Possible drift.
+- `suggested_to_check`, `not_indexed` and `unverifiable`: yours to read in the code.
+
+Lists are pages with true totals (`page.totals`); page through them with the call it names.
+
+## 4. When a plan is active
+
+`changeset_verify` compares the plan with the as-built record and `changeset_brief` summarises the
+plan. This is step 6 of `dr_change_planning`; run it there when you are verifying a build.
+
+## 5. Report
+
+Read the code behind each lead and report, in this order: what matches; each possible gap and
+possible drift with what you found when you read the code (confirmed, not a gap, or couldn't settle);
+what no tool could check (the layers `not_checked` and the unverifiable items); and the model's own
+validation result. Give the user the viewer link for anything you name (`viewer_link`).
+
+End by saying what to do next, in one line each: run `dr_extract` (the `/dr-extract` command, or the
+`extract` prompt) to bring the model up to date, `dr_change_planning` to plan a change, or nothing if
+the model is in step. Don't start any of them unasked.
+
+## Related
+
+- `dr_extract`: extract the model from the code, or reconcile it. It writes; verify doesn't.
+- `dr_change_planning`: plan a change as a changeset, then verify the build against it.
+- `dr_codebase_memory`: ask the code graph questions with `codebase_query`.

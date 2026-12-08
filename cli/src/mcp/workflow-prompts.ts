@@ -5,6 +5,7 @@
  *
  * - `extract`: extract the codebase into the model, or reconcile the model with the code that
  *   changed (the dr_extract skill).
+ * - `verify`: check the model against the code and the spec, read-only (the dr_verify skill).
  * - `plan`: plan a change as a staged changeset (the dr_change_planning skill).
  *
  * The prompt text is the skill itself, read from the integrations bundled with this dr, so the skill,
@@ -53,6 +54,14 @@ export const WORKFLOW_PROMPTS = {
         args.since ? `, since ${args.since}` : ""
       }${args.layers ? `, for the layers ${args.layers}` : ""}. Follow the workflow below, starting with project_status.`,
   },
+  verify: {
+    title: "Verify the model against the code (read-only)",
+    description:
+      "Check the DR model against the code and the spec and report what matches, what the code has that the model lacks, and what the model has that the code doesn't. Writes nothing; extract fixes what it finds.",
+    skill: "shared/skills/dr_verify/SKILL.md",
+    ask: (args: Record<string, string | undefined>) =>
+      `Verify the DR model against the code${args.layers ? ` for the layers ${args.layers}` : ""}. This is read-only: report, and change nothing. Follow the workflow below, starting with project_status.`,
+  },
   plan: {
     title: "Plan a change as a staged DR changeset",
     description:
@@ -81,6 +90,22 @@ export function registerWorkflowPrompts(server: McpServer): void {
         {
           role: "user" as const,
           content: { type: "text" as const, text: `${WORKFLOW_PROMPTS.extract.ask(args)}\n\n${readSkill(WORKFLOW_PROMPTS.extract.skill)}` },
+        },
+      ],
+    })
+  );
+  server.registerPrompt(
+    "verify",
+    {
+      title: WORKFLOW_PROMPTS.verify.title,
+      description: WORKFLOW_PROMPTS.verify.description,
+      argsSchema: { layers: z.string().optional().describe("Layers to check, comma-separated (default: all that apply)") },
+    },
+    (args) => ({
+      messages: [
+        {
+          role: "user" as const,
+          content: { type: "text" as const, text: `${WORKFLOW_PROMPTS.verify.ask(args)}\n\n${readSkill(WORKFLOW_PROMPTS.verify.skill)}` },
         },
       ],
     })

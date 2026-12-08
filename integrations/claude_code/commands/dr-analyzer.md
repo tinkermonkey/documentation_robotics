@@ -470,7 +470,7 @@ dr analyzer verify --output verify.md
 dr analyzer verify --output verify.json
 ```
 
-For detailed verification workflow and reconciliation options, see `/dr-extract` command reference.
+For detailed verification workflow and reconciliation options, see `/dr-verify` command reference.
 
 ---
 
@@ -549,7 +549,7 @@ The analyzer cache must be rebuilt at the correct codebase root.
 
 ## Related Commands
 
-- `/dr-extract` — Interactive verification workflow against indexed code
+- `/dr-verify` — Interactive verification workflow against indexed code
 - `/dr-extract` — Map the codebase into the model (the cascade reads the analyzer's graph into cards for you to decide)
 - `/dr-validate` — Validate model integrity
 - `dr show <element-id>` — Inspect element details
@@ -562,7 +562,7 @@ The analyzer cache must be rebuilt at the correct codebase root.
 When running DR commands in Claude Code, the analyzer integration enables:
 
 1. **Cards**: `/dr-extract` reads the analyzer's graph into cards with evidence and suggestions, which you interpret
-2. **Verification**: `/dr-extract` cross-references model against code
+2. **Verification**: `/dr-verify` cross-references model against code
 3. **Querying**: Direct code graph access via `dr analyzer query`
 4. **Codebase Memory**: Shared cache of analyzer results across commands
 

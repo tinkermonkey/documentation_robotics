@@ -41,8 +41,8 @@ This guide walks through the complete Documentation Robotics (DR) workflow: from
    │ dr analyzer │        │ • Faster setup       │
    │ index       │        │ • Manual control     │
    │             │        │                      │
-   │ • Enables   │        │ • No /dr-extract      │
-   │   /dr-extract         │   until added later  │
+   │ • Enables   │        │ • No /dr-verify      │
+   │   /dr-verify         │   until added later  │
    └────────────┬┘        └──────────────┬───────┘
                 │                       │
                 └───────────┬───────────┘
@@ -60,7 +60,7 @@ This guide walks through the complete Documentation Robotics (DR) workflow: from
                      ▼
         ┌─────────────────────────────────────────────────────┐
         │ 4. Verify Model (if analyzer available)             │
-        │    /dr-extract [--layers <layers>]                     │
+        │    /dr-verify [--layer <layer>]                     │
         │    • Reports matched elements ✓                     │
         │    • Shows suspected gaps (graph-only) ⚠            │
         │    • Identifies possible drift (model-only) ?       │
@@ -199,9 +199,9 @@ Ready for extraction with /dr-extract
 
 - Your codebase is scanned for architectural elements (endpoints, services, data models)
 - The code graph is ready for `/dr-extract`, which reads it into cards the agent interprets
-- The index is saved locally; you can verify freshness before running `/dr-extract`
+- The index is saved locally; you can verify freshness before running `/dr-verify`
 
-**Then proceed to Step 3** with the analyzer installed. This enables `/dr-extract` for gap and drift detection.
+**Then proceed to Step 3** with the analyzer installed. This enables `/dr-verify` for gap and drift detection.
 
 For complete analyzer documentation including dual-root configuration, see [dr-analyzer.md](../commands/dr-analyzer.md).
 
@@ -225,7 +225,7 @@ If you prefer to build your model without code analysis, **skip the analyzer set
 
 **Tradeoffs:**
 
-- ❌ You won't have `/dr-extract` until you add an analyzer later
+- ❌ You won't have `/dr-verify` until you add an analyzer later
 - ❌ No automated gap/drift detection
 - ✅ Faster initial setup (no indexing wait)
 - ✅ Full manual control over model creation
@@ -238,7 +238,7 @@ If you decide later that you want verification capabilities, you can add an anal
 npm install -g codebase-memory-mcp   # Install the analyzer (0.12.1 or later)
 dr analyzer discover      # Detect and select it
 dr analyzer index         # Index your code
-/dr-extract                # Now verification is available
+/dr-verify                # Now verification is available
 ```
 
 ---
@@ -302,7 +302,7 @@ Tools could not confirm: 9 (checked in the code: 8 confirmed, 1 noted)
 
 Next steps:
   - Review the changeset in the viewer (review_open)
-  - Verify against code: /dr-extract
+  - Verify against code: /dr-verify
   - Establish relationships: /dr-relate --orphans
 ```
 
@@ -340,7 +340,7 @@ Source Reference:
 
 ---
 
-## Step 4: Verify Model Against Code with `/dr-extract`
+## Step 4: Verify Model Against Code with `/dr-verify`
 
 **⚠️ This step only applies if you chose Option A (with Code Analyzer) in Step 2.** If you chose Option B (no analyzer), skip to Step 5 or refer to [Adding an analyzer later](#option-b-without-code-analyzer-faster-manual-first-approach) for instructions on adding verification capability.
 
@@ -351,7 +351,7 @@ Source Reference:
 **Command:**
 
 ```bash
-/dr-extract [--layers <layers>]
+/dr-verify [--layer <layer>]
 ```
 
 **Check analyzer status first:**
@@ -372,7 +372,7 @@ Ready for verification.
 **Run verification:**
 
 ```bash
-/dr-extract --layers api
+/dr-verify --layer api
 ```
 
 ### 4b: Verification Results
@@ -535,7 +535,7 @@ Next Steps:
    /dr-validate --strict
 
 2. View detailed report:
-   /dr-extract
+   /dr-verify --output verify.json
 
 3. Full recursive extraction (systematic):
    /dr-relate --orphans
@@ -550,7 +550,7 @@ Next Steps:
 
 ### 5a: Address Gaps
 
-**For each suspected gap from `/dr-extract`:**
+**For each suspected gap from `/dr-verify`:**
 
 1. **Understand the gap** — Why wasn't this operation extracted initially?
    - Low confidence? Hidden in less-obvious code pattern?
@@ -576,7 +576,7 @@ Next Steps:
 
 ### 5b: Address Drift
 
-**For each model-only entry from `/dr-extract`:**
+**For each model-only entry from `/dr-verify`:**
 
 1. **Investigate** — Is the code still there?
 
@@ -657,7 +657,7 @@ dr analyzer index             # Index the codebase (~2 minutes)
 # and reports what it could not settle; review the changeset in the viewer
 
 # Step 4: Verify alignment
-/dr-extract --layers api
+/dr-verify --layer api
 
 # Process results:
 # - Add 3 graph-only operations (pre-populated commands provided)
@@ -705,7 +705,7 @@ This is **mandatory** for traceability. Without it:
 
 ### Three-Bucket Verification
 
-`/dr-extract` always reports three buckets:
+`/dr-verify` always reports three buckets:
 
 ```
 Graph-only  ⚠  ← Routes in code but not in model (gaps to fill)
@@ -725,7 +725,7 @@ The goal: Maximize matched, minimize gaps and drift.
 npm install -g codebase-memory-mcp   # Install the analyzer first (0.12.1 or later)
 dr analyzer discover      # Detect and select it
 dr analyzer index         # Then index your codebase
-/dr-extract               # Then verify
+/dr-verify               # Then verify
 ```
 
 ### "Index is stale"
@@ -733,14 +733,14 @@ dr analyzer index         # Then index your codebase
 ```bash
 dr analyzer status        # Check freshness
 dr analyzer index         # Reindex if stale
-/dr-extract               # Reverify
+/dr-verify               # Reverify
 ```
 
 ### "Verification found many gaps"
 
 ```bash
 /dr-extract ./src --layers api    # Re-extract API layer specifically
-/dr-extract --layers api         # Reverify just that layer
+/dr-verify --layer api         # Reverify just that layer
 ```
 
 ### "Model validation errors"
@@ -757,7 +757,7 @@ dr validate --strict      # Revalidate
 
 - **Initialize:** `/dr-init <project-name>` — Create new model
 - **Map:** `/dr-extract [<path>]` — Map the codebase into the model
-- **Verify:** `/dr-extract` — Cross-reference against analyzer
+- **Verify:** `/dr-verify` — Cross-reference against analyzer
 - **Validate:** `dr validate` — Validate model integrity
 - **Enhance:** `/dr-model` — Manually add/adjust elements
 - **Relate:** `/dr-relate` — Wire relationships
@@ -797,7 +797,7 @@ The end-to-end workflow:
 1. **Initialize** — Create fresh model
 2. **Analyze** — Setup and index code analyzer
 3. **Extract** — Run `/dr-extract`: the agent reads the code, with the analyzer's cards, and builds the model from it
-4. **Verify** — Run `/dr-extract` to cross-reference against code
+4. **Verify** — Run `/dr-verify` to cross-reference against code
 5. **Reconcile** — Address gaps and drift discovered during verification
 6. **Validate** — Confirm final model integrity and completeness
 
