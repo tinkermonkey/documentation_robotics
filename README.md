@@ -65,7 +65,7 @@ own; the [overview](https://tinkermonkey.github.io/documentation_robotics/#get-s
 | Step                   | Ask Claude                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------------ |
 | 1. Set up              | `What's the DR status of this repo?`                                                 |
-| 2. Extract             | `Index this repo and extract a DR model from the code.`                              |
+| 2. Extract             | `/dr-extract` (or: `Index this repo and extract a DR model from the code.`)          |
 | 3. Refine              | `Open the extraction for review, then help me add the goals and features it serves.` |
 | 4. Explore             | `Which API operations have no test sketch or span?`                                  |
 | 5. Plan a change       | `/dr-plan let admins export orders as CSV`                                           |
