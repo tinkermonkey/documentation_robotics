@@ -407,6 +407,23 @@ describe("model_show ids: several elements in one call (#1395)", () => {
       expect(wide.connectionCounts).toBeUndefined();
     });
   });
+
+  it("id with detail compact gives the same card as ids; the default for id stays whole (#1784)", async () => {
+    await withProject(async (rootPath) => {
+      await addFunctions(rootPath, 8, "base");
+      const fromIds = parse(await modelShowHandler({ ids: [SERVICE], rootPath })).elements[0];
+      const compact = parse(await modelShowHandler({ id: SERVICE, detail: "compact", rootPath }));
+      expect(compact).toEqual(fromIds);
+      expect(compact.connectionCounts).toBeDefined();
+      const wide = parse(await modelShowHandler({ id: SERVICE, detail: "compact", maxConnections: 20, rootPath }));
+      expect(wide.connections).toHaveLength(compact.connectionTotal);
+      expect(compact.connections.length).toBeLessThan(compact.connectionTotal);
+      const whole = parse(await modelShowHandler({ id: SERVICE, rootPath }));
+      expect(whole.relationships.incoming.length + whole.relationships.outgoing.length).toBe(compact.connectionTotal);
+      const missing = await modelShowHandler({ id: "application.applicationservice.nope", detail: "compact", rootPath });
+      expect(missing.isError).toBe(true);
+    });
+  });
 });
 
 describe("changeset_brief: every top-level block is a section, and drift is named once (#1281, #1373)", () => {

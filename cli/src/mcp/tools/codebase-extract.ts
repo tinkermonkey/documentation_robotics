@@ -5762,7 +5762,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(plan.leftOutByLayers.length
               ? {
                   outsideLayers: {
-                    ...capped(plan.leftOutByLayers, fit.listLimit, "outsideLayers"),
+                    ...capped(plan.leftOutByLayers, bulk, "outsideLayers"),
                     note:
                       "What the layers asked for left out, each with the layer(s) it belongs to by what says so and why it was left out. " +
                       "None was decided, kept or dropped for you: a card a rule or its label's default (label-default, low confidence) puts in another layer, a symbol nothing places in a layer, an element another layer's rule types. " +

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`model_show` with `id` takes `detail: "compact"` and `maxConnections` (#1784):** the card `ids` gives (counts per predicate, a few connections listed) for one element, so a read of a busy element's description doesn't list every connection. Without `detail` an `id` is still read whole.
+
+### Fixed
+
+- **`codebase_extract` `detail: "compact"` shows `outsideLayers` as a total only (#1779):** it listed up to 100 items while `suggested.links` and the other bulk lists already showed totals.
 - **An empty plan's next step is to discard it (#1778):** `changeset_commit_preview` and `changeset_commit` on a changeset with no staged changes now answer `nothing-to-commit` with a `next` that says to check the model isn't missing something the change should have touched, then `changeset_discard` it and note in the PR that the model is unchanged. `/dr-plan` and the `dr_change_planning` skill say a changeset is for a change to the model; a behavior-only change needs none.
 
 ### Fixed
