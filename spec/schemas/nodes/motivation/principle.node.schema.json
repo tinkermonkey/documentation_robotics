@@ -40,6 +40,11 @@
         "properties": {
           "type": "object",
           "description": "Cross-layer properties"
+        },
+        "obligation": {
+          "type": "string",
+          "description": "How binding the principle is, taken from its RFC 2119 wording: must (shall, must not: a decision that departs from it is non-conforming), should (should, should not, prefer: departure needs a recorded rationale), may (optional guidance). Polarity stays in the statement. Set it whenever the source states the modal verb; leave it unset when the source gives none rather than guessing.",
+          "enum": ["must", "should", "may"]
         }
       },
       "required": ["category"],

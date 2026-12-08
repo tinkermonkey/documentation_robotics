@@ -277,6 +277,26 @@ describe("the c4-deployment mapping", () => {
   });
 });
 
+describe("the c4-deployment mapping: a user-facing client", () => {
+  test("is a container, drawn as an instance on the node that serves it", async () => {
+    const mapped = applyMapping(await loadMapping("c4-deployment"), {
+      nodes: [
+        node("vite", "technology.node", "Vite dev server", { nodeType: "runtime-host", environment: "development" }),
+        node("viewer", "ux.uxapplication", "Viewer SPA", { channel: "web" })
+      ],
+      links: [link("vite", "serves", "viewer")]
+    });
+    const byId = (id: string) => mapped.elements.find((e) => e.id === id)!;
+    expect(byId("viewer")).toMatchObject({ kind: "container", technology: "web app", instanceCount: 1 });
+    expect(byId("viewer@vite")).toMatchObject({
+      kind: "container-instance",
+      parentId: "vite",
+      rule: "placement.uxapplication-on-node"
+    });
+    expect(byId("vite").parentId).toBe("environment:development");
+  });
+});
+
 describe("a symmetric derived rule", () => {
   const mapping: SpecMapping = {
     format: "dr-spec-mapping",

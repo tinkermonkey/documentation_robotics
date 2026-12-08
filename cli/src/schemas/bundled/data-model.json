@@ -956,6 +956,18 @@
       "required": false,
       "description": "The object schema describes data that a security model protects as a secure resource, so access rules for that resource apply to instances of it."
     },
+    "data-model.objectschema.satisfies.motivation.constraint": {
+      "id": "data-model.objectschema.satisfies.motivation.constraint",
+      "source_spec_node_id": "data-model.objectschema",
+      "source_layer": "data-model",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The object schema honours a constraint, such as a mandated data format or a retention rule."
+    },
     "data-model.objectschema.satisfies.motivation.requirement": {
       "id": "data-model.objectschema.satisfies.motivation.requirement",
       "source_spec_node_id": "data-model.objectschema",
@@ -1339,6 +1351,18 @@
       "strength": "medium",
       "required": false,
       "description": "The property is subject to field-level access control, so who may read or write it is governed by that rule."
+    },
+    "data-model.schemaproperty.satisfies.motivation.requirement": {
+      "id": "data-model.schemaproperty.satisfies.motivation.requirement",
+      "source_spec_node_id": "data-model.schemaproperty",
+      "source_layer": "data-model",
+      "destination_spec_node_id": "motivation.requirement",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The schema property meets a requirement, a function or quality the system must provide."
     },
     "data-model.schemaproperty.satisfies.security.validationrule": {
       "id": "data-model.schemaproperty.satisfies.security.validationrule",

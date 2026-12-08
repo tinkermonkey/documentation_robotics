@@ -1526,6 +1526,18 @@
       "required": false,
       "description": "The test case needs the software to run, such as a browser driver or test database."
     },
+    "testing.testcasesketch.satisfies.motivation.constraint": {
+      "id": "testing.testcasesketch.satisfies.motivation.constraint",
+      "source_spec_node_id": "testing.testcasesketch",
+      "source_layer": "testing",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The test case sketch checks that a constraint holds."
+    },
     "testing.testcasesketch.satisfies.motivation.requirement": {
       "id": "testing.testcasesketch.satisfies.motivation.requirement",
       "source_spec_node_id": "testing.testcasesketch",

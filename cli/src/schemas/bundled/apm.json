@@ -1143,6 +1143,18 @@
       "required": false,
       "description": "The exporter writes telemetry into the database, such as a ClickHouse or Postgres telemetry store."
     },
+    "apm.exporterconfig.satisfies.motivation.constraint": {
+      "id": "apm.exporterconfig.satisfies.motivation.constraint",
+      "source_spec_node_id": "apm.exporterconfig",
+      "source_layer": "apm",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The exporter configuration honours a constraint, such as a mandated telemetry backend or data residency."
+    },
     "apm.exporterconfig.satisfies.motivation.requirement": {
       "id": "apm.exporterconfig.satisfies.motivation.requirement",
       "source_spec_node_id": "apm.exporterconfig",
@@ -1226,6 +1238,18 @@
       "strength": "medium",
       "required": false,
       "description": "The instrumentation configuration meets a constraint, such as excluding health-check paths from tracing."
+    },
+    "apm.instrumentationconfig.satisfies.motivation.requirement": {
+      "id": "apm.instrumentationconfig.satisfies.motivation.requirement",
+      "source_spec_node_id": "apm.instrumentationconfig",
+      "source_layer": "apm",
+      "destination_spec_node_id": "motivation.requirement",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The instrumentation configuration meets a requirement, a function or quality the system must provide."
     },
     "apm.instrumentationscope.aggregates.apm.logrecord": {
       "id": "apm.instrumentationscope.aggregates.apm.logrecord",
@@ -1731,6 +1755,18 @@
       "required": false,
       "description": "The metric's exemplars point to spans recorded alongside its measurements."
     },
+    "apm.metricinstrument.satisfies.motivation.constraint": {
+      "id": "apm.metricinstrument.satisfies.motivation.constraint",
+      "source_spec_node_id": "apm.metricinstrument",
+      "source_layer": "apm",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The metric instrument honours a constraint, a limit on how the system is built or operated."
+    },
     "apm.metricinstrument.satisfies.motivation.requirement": {
       "id": "apm.metricinstrument.satisfies.motivation.requirement",
       "source_spec_node_id": "apm.metricinstrument",
@@ -2090,6 +2126,18 @@
       "strength": "medium",
       "required": false,
       "description": "The trace configuration names the server whose calls carry the propagated context."
+    },
+    "apm.traceconfiguration.satisfies.motivation.constraint": {
+      "id": "apm.traceconfiguration.satisfies.motivation.constraint",
+      "source_spec_node_id": "apm.traceconfiguration",
+      "source_layer": "apm",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The trace configuration honours a constraint, such as a rule against recording personal data."
     },
     "apm.traceconfiguration.satisfies.motivation.requirement": {
       "id": "apm.traceconfiguration.satisfies.motivation.requirement",

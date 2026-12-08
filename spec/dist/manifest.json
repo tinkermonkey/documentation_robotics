@@ -5,96 +5,96 @@
       "id": "motivation",
       "number": 1,
       "name": "Motivation Layer",
-      "nodeTypeCount": 10,
-      "relationshipCount": 61
+      "nodeTypeCount": 11,
+      "relationshipCount": 65
     },
     {
       "id": "business",
       "number": 2,
       "name": "Business Layer",
       "nodeTypeCount": 14,
-      "relationshipCount": 56
+      "relationshipCount": 58
     },
     {
       "id": "product",
       "number": 3,
       "name": "Product Layer",
       "nodeTypeCount": 6,
-      "relationshipCount": 23
+      "relationshipCount": 26
     },
     {
       "id": "security",
       "number": 4,
       "name": "Security Layer",
       "nodeTypeCount": 29,
-      "relationshipCount": 104
+      "relationshipCount": 106
     },
     {
       "id": "application",
       "number": 5,
       "name": "Application Layer",
       "nodeTypeCount": 10,
-      "relationshipCount": 100
+      "relationshipCount": 103
     },
     {
       "id": "technology",
       "number": 6,
       "name": "Technology Layer",
       "nodeTypeCount": 13,
-      "relationshipCount": 108
+      "relationshipCount": 114
     },
     {
       "id": "api",
       "number": 7,
       "name": "API Layer",
       "nodeTypeCount": 29,
-      "relationshipCount": 102
+      "relationshipCount": 104
     },
     {
       "id": "data-model",
       "number": 8,
       "name": "Data Model Layer",
       "nodeTypeCount": 9,
-      "relationshipCount": 56
+      "relationshipCount": 58
     },
     {
       "id": "data-store",
       "number": 9,
       "name": "Data Store Layer",
       "nodeTypeCount": 11,
-      "relationshipCount": 67
+      "relationshipCount": 70
     },
     {
       "id": "ux",
       "number": 10,
       "name": "UX Layer",
       "nodeTypeCount": 23,
-      "relationshipCount": 104
+      "relationshipCount": 109
     },
     {
       "id": "navigation",
       "number": 11,
       "name": "Navigation Layer",
       "nodeTypeCount": 11,
-      "relationshipCount": 74
+      "relationshipCount": 78
     },
     {
       "id": "apm",
       "number": 12,
       "name": "APM Observability Layer",
       "nodeTypeCount": 15,
-      "relationshipCount": 89
+      "relationshipCount": 93
     },
     {
       "id": "testing",
       "number": 13,
       "name": "Testing Layer",
       "nodeTypeCount": 17,
-      "relationshipCount": 106
+      "relationshipCount": 107
     }
   ],
   "totals": {
-    "nodeTypes": 197,
-    "relationships": 1050
+    "nodeTypes": 198,
+    "relationships": 1091
   }
 }

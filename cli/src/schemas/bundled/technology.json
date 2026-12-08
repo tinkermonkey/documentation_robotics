@@ -260,9 +260,11 @@
                 "cluster",
                 "bare-metal",
                 "serverless-runtime",
-                "network-infrastructure"
+                "network-infrastructure",
+                "runtime-host",
+                "artifact-host"
               ],
-              "description": "Computational resource category of the node, per ArchiMate 3.2 Node element, named by its role in the deployment hierarchy, not by a vendor or product (put EKS, Lambda or Nomad in the technology text instead). physical-server is a physical host that runs other nodes (a hypervisor, a container host); bare-metal is a physical or provisioned bare-metal host whose workload runs on it directly, with no virtualization layer. virtual-machine is a virtualized host. container is a running container instance. cluster is a managed group of hosts that schedules workloads across them, such as Kubernetes, ECS, Nomad, Swarm or a database cluster; model each member as its own node nested in it. serverless-runtime is a managed runtime that runs your code with no host, VM or container you operate, such as a cloud function, a managed container service or an edge worker. network-infrastructure is a managed or virtual network function that carries traffic to the system's own hosts without running its software, such as a cloud load balancer, a managed DNS zone, a CDN or a firewall service; use technology.device with deviceType network-device instead for a specific physical switch, router or firewall appliance."
+              "description": "Computational resource category of the node, per ArchiMate 3.2 Node element, named by its role in the deployment hierarchy, not by a vendor or product (put EKS, Lambda or Nomad in the technology text instead). physical-server is a physical host that runs other nodes (a hypervisor, a container host); bare-metal is a physical or provisioned bare-metal host whose workload runs on it directly, with no virtualization layer. virtual-machine is a virtualized host. container is a running container instance. cluster is a managed group of hosts that schedules workloads across them, such as Kubernetes, ECS, Nomad, Swarm or a database cluster; model each member as its own node nested in it. serverless-runtime is a managed runtime that runs your code with no host, VM or container you operate, such as a cloud function, a managed container service or an edge worker. network-infrastructure is a managed or virtual network function that carries traffic to the system's own hosts without running its software, such as a cloud load balancer, a managed DNS zone, a CDN or a firewall service; use technology.device with deviceType network-device instead for a specific physical switch, router or firewall appliance. runtime-host is an operating-system process or language runtime that hosts software and is itself hosted by another node, such as a Vite dev server, `dr serve`, a JVM, a Node.js process or an application server; nest it in the host or container it runs on. Use container for a container instance, and serverless-runtime for a managed runtime you do not operate. artifact-host is a registry or release host that stores and serves built artifacts for retrieval, not running software or carrying the system's traffic, such as GitHub Releases, an npm registry, a container registry or an S3 artifact bucket. Use network-infrastructure instead for a function that carries traffic to the system's own hosts, such as a load balancer or CDN."
             },
             "properties": {
               "type": "object",
@@ -902,6 +904,18 @@
       "required": false,
       "description": "The artifact is the installable form of the system software, such as a database engine's package or a runtime's container image."
     },
+    "technology.artifact.satisfies.motivation.constraint": {
+      "id": "technology.artifact.satisfies.motivation.constraint",
+      "source_spec_node_id": "technology.artifact",
+      "source_layer": "technology",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The artifact honours a constraint, such as a mandated packaging format or runtime version."
+    },
     "technology.artifact.satisfies.motivation.requirement": {
       "id": "technology.artifact.satisfies.motivation.requirement",
       "source_spec_node_id": "technology.artifact",
@@ -1125,6 +1139,18 @@
         "A docker-compose service with depends_on: [db], or an init container or startup probe that waits for another workload, each side modelled as a technology node; CBM DEPENDS_ON between infrastructure nodes."
       ]
     },
+    "technology.node.realizes.motivation.pattern": {
+      "id": "technology.node.realizes.motivation.pattern",
+      "source_spec_node_id": "technology.node",
+      "source_layer": "technology",
+      "destination_spec_node_id": "motivation.pattern",
+      "destination_layer": "motivation",
+      "predicate": "realizes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The node applies a deployment or infrastructure pattern, such as a cluster arranged primary-replica or a sidecar arrangement."
+    },
     "technology.node.realizes.technology.technologyservice": {
       "id": "technology.node.realizes.technology.technologyservice",
       "source_spec_node_id": "technology.node",
@@ -1200,6 +1226,18 @@
       "strength": "medium",
       "required": false,
       "description": "The node hosts the application component, a shortcut for the component's artifact deployed to the node."
+    },
+    "technology.node.serves.ux.uxapplication": {
+      "id": "technology.node.serves.ux.uxapplication",
+      "source_spec_node_id": "technology.node",
+      "source_layer": "technology",
+      "destination_spec_node_id": "ux.uxapplication",
+      "destination_layer": "ux",
+      "predicate": "serves",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The node hosts the user-facing client: the server, process or storage that delivers an SPA bundle, web front end or desktop shell to its users, such as a Vite dev server or a web server serving the built bundle. Use technology.node serves application.applicationcomponent instead when the thing hosted is a back-end component rather than the client."
     },
     "technology.path.composes.technology.path": {
       "id": "technology.path.composes.technology.path",
@@ -1347,6 +1385,18 @@
       "strength": "medium",
       "required": false,
       "description": "The system software implements a security countermeasure, such as an identity provider implementing MFA."
+    },
+    "technology.systemsoftware.realizes.motivation.pattern": {
+      "id": "technology.systemsoftware.realizes.motivation.pattern",
+      "source_spec_node_id": "technology.systemsoftware",
+      "source_layer": "technology",
+      "destination_spec_node_id": "motivation.pattern",
+      "destination_layer": "motivation",
+      "predicate": "realizes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The system software implements the pattern for the components that use it, such as a message broker providing publish-subscribe or a service mesh providing circuit breaking."
     },
     "technology.systemsoftware.realizes.security.securitypolicy": {
       "id": "technology.systemsoftware.realizes.security.securitypolicy",
@@ -1588,6 +1638,18 @@
       "required": false,
       "description": "The function provides the service, such as load balancing providing a traffic-distribution service."
     },
+    "technology.technologyfunction.satisfies.motivation.constraint": {
+      "id": "technology.technologyfunction.satisfies.motivation.constraint",
+      "source_spec_node_id": "technology.technologyfunction",
+      "source_layer": "technology",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The technology function honours a constraint, a limit on how the system is built or operated."
+    },
     "technology.technologyfunction.satisfies.motivation.requirement": {
       "id": "technology.technologyfunction.satisfies.motivation.requirement",
       "source_spec_node_id": "technology.technologyfunction",
@@ -1803,6 +1865,18 @@
       "strength": "medium",
       "required": false,
       "description": "The process provides the service, such as a backup job providing a backup service."
+    },
+    "technology.technologyprocess.satisfies.motivation.constraint": {
+      "id": "technology.technologyprocess.satisfies.motivation.constraint",
+      "source_spec_node_id": "technology.technologyprocess",
+      "source_layer": "technology",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The technology process honours a constraint, a limit on how the system is built or operated."
     },
     "technology.technologyprocess.satisfies.motivation.requirement": {
       "id": "technology.technologyprocess.satisfies.motivation.requirement",

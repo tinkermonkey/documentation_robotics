@@ -33,6 +33,14 @@ describe("proposalToSpecChanges", () => {
     expect(changes.layer_changes?.[0]).toMatchObject({ layer_id: "api", set: { description: "New layer text." } });
   });
 
+  it("reads distinguish_from as the document names it, by class", () => {
+    const changes = proposalToSpecChanges(
+      doc([{ seq: 1, op: "update", kind: "class", target: "api_channel", fields: { distinguish_from: [{ class: "api_operation", when: "the element is an HTTP method" }] }, decision: applied() }]),
+      spec,
+    );
+    expect(changes.node_changes?.[0].set?.distinguish).toEqual({ "api.operation": "the element is an HTTP method" });
+  });
+
   it("plans the translated changes with the landing planner", () => {
     const changes = proposalToSpecChanges(doc([{ seq: 1, op: "update", kind: "attribute", target: "api_asyncapidocument.protocol", fields: { description: "The named protocol." }, decision: applied() }]), spec);
     const plan = planSpecChanges(changes, spec);

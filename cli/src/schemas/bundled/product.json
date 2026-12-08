@@ -416,6 +416,18 @@
       "required": false,
       "description": "The feature is one concrete, user-visible way the software exercises the capability, such as an export button realizing the ability to save documents to files."
     },
+    "product.feature.satisfies.motivation.constraint": {
+      "id": "product.feature.satisfies.motivation.constraint",
+      "source_spec_node_id": "product.feature",
+      "source_layer": "product",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The feature honours a constraint, a limit on how the system is built or operated."
+    },
     "product.feature.satisfies.motivation.requirement": {
       "id": "product.feature.satisfies.motivation.requirement",
       "source_spec_node_id": "product.feature",
@@ -463,6 +475,18 @@
       "strength": "medium",
       "required": false,
       "description": "The earlier milestone is delivered before the later one, which builds on its scope."
+    },
+    "product.milestone.satisfies.motivation.constraint": {
+      "id": "product.milestone.satisfies.motivation.constraint",
+      "source_spec_node_id": "product.milestone",
+      "source_layer": "product",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The milestone honours a constraint, such as a deadline."
     },
     "product.milestone.satisfies.motivation.requirement": {
       "id": "product.milestone.satisfies.motivation.requirement",
@@ -555,6 +579,18 @@
       "strength": "medium",
       "required": false,
       "description": "The software capability is how the platform carries out the business function, such as saving documents to files realizing the business function of sharing data. This is the product layer's main link to the business layer."
+    },
+    "product.softwarecapability.satisfies.motivation.constraint": {
+      "id": "product.softwarecapability.satisfies.motivation.constraint",
+      "source_spec_node_id": "product.softwarecapability",
+      "source_layer": "product",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The software capability honours a constraint, a limit on how the system is built or operated."
     },
     "product.softwarecapability.satisfies.motivation.requirement": {
       "id": "product.softwarecapability.satisfies.motivation.requirement",

@@ -279,10 +279,14 @@ export function proposalToSpecChanges(doc: ProposalDocument, spec: string, bundl
   return out;
 }
 
-/** `[{class_id, when}]` as the spec's node id -> when map. */
-function distinguish(list: Array<{ class_id: string; when: string }> | null, nodeOf: (identifier: string) => string | null): Record<string, string> | null {
+/** `[{class, when}]` (a document's own key; `class_id` too) as the spec's node id -> when map. */
+function distinguish(list: Array<{ class?: string; class_id?: string; when: string }> | null, nodeOf: (identifier: string) => string | null): Record<string, string> | null {
   if (!list) return null;
   const out: Record<string, string> = {};
-  for (const { class_id, when } of list) out[nodeOf(class_id) ?? class_id] = when;
+  for (const entry of list) {
+    const id = entry.class ?? entry.class_id;
+    if (!id) throw new Error(`a distinguish_from entry names no class: ${JSON.stringify(entry)}`);
+    out[nodeOf(id) ?? id] = entry.when;
+  }
   return out;
 }

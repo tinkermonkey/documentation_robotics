@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pattern",
+  "description": "A named, reusable solution to a recurring design problem in a stated context, from a recognised catalogue or the team's own practice, such as an architecture style or pattern (Layered, Hexagonal, Client-server, Microservices, Event-driven, CQRS), a design pattern (Observer, Adapter, Circuit Breaker, Singleton) or an idiom. It records the idea itself (the problem, the solution and its consequences), not any one place it is used; the elements that apply it realize it, and one pattern can be applied by many elements in several layers. Use Principle instead when the statement is a normative rule that guides many decisions (\"prefer asynchronous integration\"), even when it calls for a pattern; the pattern then realizes the principle. Use Meaning instead when the element explains what a term signifies rather than naming a solution. Use ApplicationComponent or ApplicationCollaboration instead for the concrete module or set of modules that implements the pattern. Use the UX layer's StatePattern or ActionPattern instead when the reusable thing is a UI state machine or a trigger-and-feedback interaction.",
+  "allOf": [
+    {
+      "$ref": "../../base/spec-node.schema.json"
+    }
+  ],
+  "properties": {
+    "spec_node_id": {
+      "const": "motivation.pattern"
+    },
+    "layer_id": {
+      "const": "motivation"
+    },
+    "type": {
+      "const": "pattern"
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "description": "How much of the system the pattern shapes, after POSA and TOGAF ch.22: architectural is a fundamental structural organisation of a whole system or subsystem (Layered, Microservices, Event-driven, Client-server); design refines components or the relationships between them (Observer, Adapter, Circuit Breaker); idiom is specific to one language or platform (RAII, copy-and-swap).",
+          "enum": ["architectural", "design", "idiom"]
+        },
+        "problem": {
+          "type": "string",
+          "description": "The recurring problem the pattern solves, in the context where it arises, as the source states it."
+        },
+        "solution": {
+          "type": "string",
+          "description": "The solution the pattern prescribes: the roles, structure or behaviour that resolve the problem."
+        },
+        "consequences": {
+          "type": "string",
+          "description": "What applying the pattern costs and gains (TOGAF's resulting context), such as the operational complexity microservices bring or the indirection an adapter adds."
+        },
+        "catalogue": {
+          "type": "string",
+          "description": "The catalogue or body of practice the pattern comes from, named as the source names it, such as GoF, POSA, Enterprise Integration Patterns or a cloud provider's design patterns; leave it empty for a team's own pattern."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "x-dr-standard": "TOGAF 9.2 Part III ch.22 Architecture Patterns (after Buschmann et al., POSA): a pattern names a problem, its context, the forces, the solution and the resulting context, at three levels (architecture pattern, design pattern, idiom); patterns put building blocks in context, as a solution building block realizes an architecture building block. DR addition: ArchiMate 3.2 has no pattern or style element (its nearest, Principle, is normative), and C4 has none.",
+  "x-dr-evidence": [
+    "An architecture decision record or README that says the system follows a named style or pattern (\"we use hexagonal architecture\", \"the services are event-driven\").",
+    "Code organised by a pattern's roles and named for them: ports and adapters folders, *Observer or *Listener interfaces, *Factory, *Adapter or *Proxy classes, a circuit-breaker library wrapping calls.",
+    "A document that names a pattern from a catalogue (GoF, POSA, Enterprise Integration Patterns, cloud design patterns) with its problem, solution or trade-offs."
+  ],
+  "x-dr-distinguish": {
+    "motivation.principle": "the statement is a normative rule guiding many decisions, not a named solution with a problem and consequences",
+    "motivation.meaning": "the element explains what a term signifies rather than naming a reusable solution",
+    "application.applicationcomponent": "the element is the concrete module that implements the pattern, not the idea",
+    "application.applicationcollaboration": "the element is the concrete set of cooperating components, not the reusable idea behind them"
+  }
+}
