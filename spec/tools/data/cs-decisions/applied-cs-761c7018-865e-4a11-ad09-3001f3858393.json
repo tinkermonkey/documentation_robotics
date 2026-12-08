@@ -1,0 +1,31 @@
+{
+  "backend": "context-studio",
+  "record": "cs-761c7018-865e-4a11-ad09-3001f3858393",
+  "select": {
+    "proposal_id": "761c7018-865e-4a11-ad09-3001f3858393",
+    "title": "technology.node serves ux.uxapplication: a node hosts a user-facing client"
+  },
+  "applied_at": "2026-12-08T15:07:39.188Z",
+  "counts": {
+    "rename": 0,
+    "create": 1,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.node.serves.ux.uxapplication",
+      "to": "technology.node.serves.ux.uxapplication",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal 761c7018-865e-4a11-ad09-3001f3858393 seq 1 (create)",
+      "file_written": "spec/schemas/relationships/technology/node.serves.uxapplication.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

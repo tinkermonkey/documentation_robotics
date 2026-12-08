@@ -682,6 +682,18 @@
         "An API gateway route or service-catalog entry for the service is fulfilled by orchestrating calls across several member components of the collaboration."
       ]
     },
+    "application.applicationcollaboration.realizes.motivation.pattern": {
+      "id": "application.applicationcollaboration.realizes.motivation.pattern",
+      "source_spec_node_id": "application.applicationcollaboration",
+      "source_layer": "application",
+      "destination_spec_node_id": "motivation.pattern",
+      "destination_layer": "motivation",
+      "predicate": "realizes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The collaborating components together apply the pattern, such as a set of services that make up a microservices or event-driven architecture."
+    },
     "application.applicationcomponent.accesses.data-store.collection": {
       "id": "application.applicationcomponent.accesses.data-store.collection",
       "source_spec_node_id": "application.applicationcomponent",
@@ -888,6 +900,18 @@
       "evidence": [
         "The component's source contains the control logic, such as input sanitization, rate limiting, encryption or token validation, and the countermeasure record points to that module as its implementation."
       ]
+    },
+    "application.applicationcomponent.realizes.motivation.pattern": {
+      "id": "application.applicationcomponent.realizes.motivation.pattern",
+      "source_spec_node_id": "application.applicationcomponent",
+      "source_layer": "application",
+      "destination_spec_node_id": "motivation.pattern",
+      "destination_layer": "motivation",
+      "predicate": "realizes",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The component applies the pattern: its structure or behaviour is a concrete instance of the pattern's solution, such as a module built as ports and adapters or a client wrapped in a circuit breaker."
     },
     "application.applicationcomponent.satisfies.motivation.constraint": {
       "id": "application.applicationcomponent.satisfies.motivation.constraint",
@@ -1488,6 +1512,18 @@
       "evidence": [
         "Process documentation or BPMN models map the business process steps to the workflow's stages, and the workflow code or definition is named for and traceable to that business process."
       ]
+    },
+    "application.applicationprocess.satisfies.motivation.constraint": {
+      "id": "application.applicationprocess.satisfies.motivation.constraint",
+      "source_spec_node_id": "application.applicationprocess",
+      "source_layer": "application",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The application process honours a constraint, a limit on how the system is built or operated."
     },
     "application.applicationprocess.satisfies.motivation.requirement": {
       "id": "application.applicationprocess.satisfies.motivation.requirement",

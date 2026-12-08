@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-6bbe57e1-d72a-4c65-a12d-50d3e2f16cb2",
+  "select": {
+    "proposal_id": "6bbe57e1-d72a-4c65-a12d-50d3e2f16cb2",
+    "title": "technology.node nodeType: runtime-host for a process or runtime that hosts software (Vite dev server, dr serve, JVM, Node process)"
+  },
+  "applied_at": "2026-12-08T15:07:38.745Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Requirement",
-  "description": "A statement of need that a system, component, or solution must satisfy, phrased as a specific, verifiable behavior or property (typically a 'shall/must' statement with acceptance criteria) and traceable to the stakeholders, drivers, or goals that motivate it. Use Goal instead when the statement expresses a high-level desired direction or end state that cannot be directly verified against a specific system, rather than a concrete need the system must meet. Use Constraint instead when the statement limits the design or implementation options (e.g. a mandated technology, budget, deadline, or regulation) rather than stating something the system must do or exhibit. Use Principle instead when the statement is a general normative rule that applies to all systems in a context and guides decisions, rather than a need assigned to a particular system or solution. Use Outcome instead when the statement describes a measurable end result the organization intends or has achieved, rather than a property the system must have to contribute to it.",
+  "description": "A statement of need that a system, component, or solution must satisfy, phrased as a specific, verifiable behavior or property (typically a shall, should or may statement with acceptance criteria; how strongly it binds is its obligation attribute) and traceable to the stakeholders, drivers, or goals that motivate it. The test is what the statement is about, not how strongly it is worded: if it says what the system does or how well it does it, it is a requirement, whether it says must, should or may. Use Goal instead when the statement expresses a high-level desired direction or end state that cannot be directly verified against a specific system, rather than a concrete need the system must meet. Use Constraint instead when the statement limits the design or implementation options (e.g. a mandated technology, budget, deadline, or regulation) rather than stating something the system must do or exhibit. Use Principle instead when the statement is a general normative rule that applies to all systems in a context and guides decisions, rather than a need assigned to a particular system or solution. Use Outcome instead when the statement describes a measurable end result the organization intends or has achieved, rather than a property the system must have to contribute to it.",
   "allOf": [
     {
       "$ref": "../../base/spec-node.schema.json"
@@ -43,6 +43,11 @@
         "properties": {
           "type": "object",
           "description": "Cross-layer properties"
+        },
+        "obligation": {
+          "type": "string",
+          "description": "How binding the statement is, taken from its RFC 2119 wording: must (shall, required, must not, shall not: a design that departs from it is non-conforming), should (recommended, should not: departure is acceptable only as a recorded, reasoned trade-off), may (optional, can: no conformance consequence either way). Polarity stays in the statement itself ('must not X' is a must). Distinct from priority, which ranks importance or build order. Strength does not choose the element type: a must that says what the system does or exhibits is still a requirement; only a statement that limits how it may be built is a constraint. Set it whenever the source states the modal verb; leave it unset when the source gives none rather than guessing.",
+          "enum": ["must", "should", "may"]
         }
       },
       "required": ["requirementType", "priority"],
@@ -51,7 +56,7 @@
   },
   "x-dr-standard": "ArchiMate 3.2 §6.3.4 Requirement",
   "x-dr-evidence": [
-    "A requirements document, PRD, or SRS entry with a stable identifier (e.g. REQ-042, FR-7, NFR-3) and 'shall'/'must' wording",
+    "A requirements document, PRD, or SRS entry with a stable identifier (e.g. REQ-042, FR-7, NFR-3) and 'shall', 'must', 'should' or 'may' wording",
     "A user story or issue tracker ticket labeled as a requirement, with acceptance criteria that tests or reviewers check against",
     "Test annotations, docstrings, or traceability matrices that reference a requirement ID (e.g. @Requirement(\"REQ-042\"), '# Verifies NFR-3') linking code or tests back to the stated need"
   ],

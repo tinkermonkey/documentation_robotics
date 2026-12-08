@@ -2693,6 +2693,18 @@
       "required": false,
       "description": "The rate limit meets the constraint, such as a capacity budget."
     },
+    "api.ratelimit.satisfies.motivation.requirement": {
+      "id": "api.ratelimit.satisfies.motivation.requirement",
+      "source_spec_node_id": "api.ratelimit",
+      "source_layer": "api",
+      "destination_spec_node_id": "motivation.requirement",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The rate limit meets a requirement, a function or quality the system must provide."
+    },
     "api.ratelimit.specializes.api.ratelimit": {
       "id": "api.ratelimit.specializes.api.ratelimit",
       "source_spec_node_id": "api.ratelimit",
@@ -2872,6 +2884,18 @@
       "strength": "medium",
       "required": false,
       "description": "The scheme's scopes correspond to the permission."
+    },
+    "api.securityscheme.satisfies.motivation.constraint": {
+      "id": "api.securityscheme.satisfies.motivation.constraint",
+      "source_spec_node_id": "api.securityscheme",
+      "source_layer": "api",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The security scheme honours a constraint, such as a mandated authentication standard."
     },
     "api.securityscheme.satisfies.motivation.principle": {
       "id": "api.securityscheme.satisfies.motivation.principle",

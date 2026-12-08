@@ -1109,6 +1109,18 @@
       "required": false,
       "description": "Completing the process produces the outcome, the end result the organization wants."
     },
+    "business.businessprocess.satisfies.motivation.constraint": {
+      "id": "business.businessprocess.satisfies.motivation.constraint",
+      "source_spec_node_id": "business.businessprocess",
+      "source_layer": "business",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The business process honours a constraint, such as a regulation or contractual term."
+    },
     "business.businessprocess.satisfies.motivation.requirement": {
       "id": "business.businessprocess.satisfies.motivation.requirement",
       "source_spec_node_id": "business.businessprocess",
@@ -1252,6 +1264,18 @@
       "strength": "medium",
       "required": false,
       "description": "Offering the service produces the outcome its consumers or the organization want."
+    },
+    "business.businessservice.satisfies.motivation.constraint": {
+      "id": "business.businessservice.satisfies.motivation.constraint",
+      "source_spec_node_id": "business.businessservice",
+      "source_layer": "business",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The business service honours a constraint, such as a regulation or contractual term."
     },
     "business.businessservice.satisfies.motivation.requirement": {
       "id": "business.businessservice.satisfies.motivation.requirement",

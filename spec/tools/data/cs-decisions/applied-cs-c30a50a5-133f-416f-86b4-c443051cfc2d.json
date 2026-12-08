@@ -1,0 +1,20 @@
+{
+  "backend": "context-studio",
+  "record": "cs-c30a50a5-133f-416f-86b4-c443051cfc2d",
+  "select": {
+    "proposal_id": "c30a50a5-133f-416f-86b4-c443051cfc2d",
+    "title": "technology.node nodeType: artifact-host for registries and release hosts (GitHub Releases, npm registry, container registry, S3 artifact bucket)"
+  },
+  "applied_at": "2026-12-08T15:07:39.001Z",
+  "counts": {
+    "rename": 0,
+    "create": 0,
+    "delete": 0
+  },
+  "actions": [],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

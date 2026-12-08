@@ -1030,6 +1030,18 @@
       "required": false,
       "description": "The access pattern names the field in its key, sort or filter condition, such as customer_id in 'orders by customer'."
     },
+    "data-store.accesspattern.satisfies.motivation.constraint": {
+      "id": "data-store.accesspattern.satisfies.motivation.constraint",
+      "source_spec_node_id": "data-store.accesspattern",
+      "source_layer": "data-store",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The access pattern honours a constraint, a limit on how the system is built or operated."
+    },
     "data-store.accesspattern.satisfies.motivation.requirement": {
       "id": "data-store.accesspattern.satisfies.motivation.requirement",
       "source_spec_node_id": "data-store.accesspattern",
@@ -1185,6 +1197,18 @@
       "strength": "medium",
       "required": false,
       "description": "The collection is handled at the protection level of the data classification, such as a table holding personal data."
+    },
+    "data-store.collection.satisfies.motivation.constraint": {
+      "id": "data-store.collection.satisfies.motivation.constraint",
+      "source_spec_node_id": "data-store.collection",
+      "source_layer": "data-store",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The collection honours a constraint, such as data residency or a mandated store."
     },
     "data-store.collection.satisfies.motivation.requirement": {
       "id": "data-store.collection.satisfies.motivation.requirement",
@@ -1725,6 +1749,18 @@
       "strength": "medium",
       "required": false,
       "description": "The rule constrains the field, such as a CHECK on a column or a UNIQUE constraint over several columns."
+    },
+    "data-store.validationrule.satisfies.motivation.constraint": {
+      "id": "data-store.validationrule.satisfies.motivation.constraint",
+      "source_spec_node_id": "data-store.validationrule",
+      "source_layer": "data-store",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The validation rule enforces a constraint, a limit on how the system is built or operated."
     },
     "data-store.validationrule.satisfies.motivation.requirement": {
       "id": "data-store.validationrule.satisfies.motivation.requirement",

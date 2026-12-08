@@ -1,0 +1,331 @@
+{
+  "backend": "context-studio",
+  "record": "cs-f8f93de0-4a7c-4265-8006-9f71c8569170",
+  "select": {
+    "proposal_id": "f8f93de0-4a7c-4265-8006-9f71c8569170",
+    "title": "Motivation layer: obligation (must / should / may) on requirement, constraint and principle, from RFC 2119 wording"
+  },
+  "applied_at": "2026-12-08T15:07:39.642Z",
+  "counts": {
+    "rename": 0,
+    "create": 31,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "product.feature.satisfies.motivation.constraint",
+      "to": "product.feature.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 10 (create)",
+      "file_written": "spec/schemas/relationships/product/feature.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "product.milestone.satisfies.motivation.constraint",
+      "to": "product.milestone.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 11 (create)",
+      "file_written": "spec/schemas/relationships/product/milestone.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "product.softwarecapability.satisfies.motivation.constraint",
+      "to": "product.softwarecapability.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 12 (create)",
+      "file_written": "spec/schemas/relationships/product/softwarecapability.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "business.businessprocess.satisfies.motivation.constraint",
+      "to": "business.businessprocess.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 13 (create)",
+      "file_written": "spec/schemas/relationships/business/businessprocess.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "business.businessservice.satisfies.motivation.constraint",
+      "to": "business.businessservice.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 14 (create)",
+      "file_written": "spec/schemas/relationships/business/businessservice.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "application.applicationprocess.satisfies.motivation.constraint",
+      "to": "application.applicationprocess.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 15 (create)",
+      "file_written": "spec/schemas/relationships/application/applicationprocess.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.technologyfunction.satisfies.motivation.constraint",
+      "to": "technology.technologyfunction.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 16 (create)",
+      "file_written": "spec/schemas/relationships/technology/technologyfunction.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.technologyprocess.satisfies.motivation.constraint",
+      "to": "technology.technologyprocess.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 17 (create)",
+      "file_written": "spec/schemas/relationships/technology/technologyprocess.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "technology.artifact.satisfies.motivation.constraint",
+      "to": "technology.artifact.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 18 (create)",
+      "file_written": "spec/schemas/relationships/technology/artifact.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "security.securitypolicy.satisfies.motivation.constraint",
+      "to": "security.securitypolicy.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 19 (create)",
+      "file_written": "spec/schemas/relationships/security/securitypolicy.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "security.countermeasure.satisfies.motivation.constraint",
+      "to": "security.countermeasure.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 20 (create)",
+      "file_written": "spec/schemas/relationships/security/countermeasure.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "data-model.objectschema.satisfies.motivation.constraint",
+      "to": "data-model.objectschema.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 21 (create)",
+      "file_written": "spec/schemas/relationships/data-model/objectschema.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "data-store.accesspattern.satisfies.motivation.constraint",
+      "to": "data-store.accesspattern.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 22 (create)",
+      "file_written": "spec/schemas/relationships/data-store/accesspattern.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "data-store.collection.satisfies.motivation.constraint",
+      "to": "data-store.collection.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 23 (create)",
+      "file_written": "spec/schemas/relationships/data-store/collection.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "data-store.validationrule.satisfies.motivation.constraint",
+      "to": "data-store.validationrule.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 24 (create)",
+      "file_written": "spec/schemas/relationships/data-store/validationrule.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "navigation.route.satisfies.motivation.constraint",
+      "to": "navigation.route.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 25 (create)",
+      "file_written": "spec/schemas/relationships/navigation/route.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "navigation.navigationflow.satisfies.motivation.constraint",
+      "to": "navigation.navigationflow.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 26 (create)",
+      "file_written": "spec/schemas/relationships/navigation/navigationflow.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "navigation.flowstep.satisfies.motivation.constraint",
+      "to": "navigation.flowstep.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 27 (create)",
+      "file_written": "spec/schemas/relationships/navigation/flowstep.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.view.satisfies.motivation.constraint",
+      "to": "ux.view.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 28 (create)",
+      "file_written": "spec/schemas/relationships/ux/view.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.uxspec.satisfies.motivation.constraint",
+      "to": "ux.uxspec.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 29 (create)",
+      "file_written": "spec/schemas/relationships/ux/uxspec.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.actioncomponent.satisfies.motivation.constraint",
+      "to": "ux.actioncomponent.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 30 (create)",
+      "file_written": "spec/schemas/relationships/ux/actioncomponent.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.librarycomponent.satisfies.motivation.constraint",
+      "to": "ux.librarycomponent.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 31 (create)",
+      "file_written": "spec/schemas/relationships/ux/librarycomponent.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "apm.exporterconfig.satisfies.motivation.constraint",
+      "to": "apm.exporterconfig.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 32 (create)",
+      "file_written": "spec/schemas/relationships/apm/exporterconfig.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "apm.metricinstrument.satisfies.motivation.constraint",
+      "to": "apm.metricinstrument.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 33 (create)",
+      "file_written": "spec/schemas/relationships/apm/metricinstrument.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "apm.traceconfiguration.satisfies.motivation.constraint",
+      "to": "apm.traceconfiguration.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 34 (create)",
+      "file_written": "spec/schemas/relationships/apm/traceconfiguration.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "api.securityscheme.satisfies.motivation.constraint",
+      "to": "api.securityscheme.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 35 (create)",
+      "file_written": "spec/schemas/relationships/api/securityscheme.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "testing.testcasesketch.satisfies.motivation.constraint",
+      "to": "testing.testcasesketch.satisfies.motivation.constraint",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 36 (create)",
+      "file_written": "spec/schemas/relationships/testing/testcasesketch.satisfies.constraint.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "api.ratelimit.satisfies.motivation.requirement",
+      "to": "api.ratelimit.satisfies.motivation.requirement",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 37 (create)",
+      "file_written": "spec/schemas/relationships/api/ratelimit.satisfies.requirement.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "apm.instrumentationconfig.satisfies.motivation.requirement",
+      "to": "apm.instrumentationconfig.satisfies.motivation.requirement",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 38 (create)",
+      "file_written": "spec/schemas/relationships/apm/instrumentationconfig.satisfies.requirement.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "data-model.schemaproperty.satisfies.motivation.requirement",
+      "to": "data-model.schemaproperty.satisfies.motivation.requirement",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 39 (create)",
+      "file_written": "spec/schemas/relationships/data-model/schemaproperty.satisfies.requirement.relationship.schema.json"
+    },
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "navigation.navigationguard.satisfies.motivation.requirement",
+      "to": "navigation.navigationguard.satisfies.motivation.requirement",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal f8f93de0-4a7c-4265-8006-9f71c8569170 seq 40 (create)",
+      "file_written": "spec/schemas/relationships/navigation/navigationguard.satisfies.requirement.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "58becd8e",
+    "spec_version": null
+  }
+}

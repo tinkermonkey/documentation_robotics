@@ -138,6 +138,16 @@
         "curation": {
           "comment": "What a node serves is deployed, so it is a container; the diagram draws its instances. A container no node serves has no instance."
         }
+      },
+      {
+        "id": "element.ux-uxapplication",
+        "type": "ux.uxapplication",
+        "kind": "container",
+        "technology_from": "channel",
+        "technology_suffix": " app",
+        "curation": {
+          "comment": "A user-facing client a node serves (a single-page app, a web front end, a desktop shell) is a container like any other, so it is drawn as instances on the nodes that host it, as the C4 mapping reads it."
+        }
       }
     ],
     "containment": [
@@ -245,6 +255,19 @@
         "of_kind": "container",
         "host_kind": "deployment-node",
         "kind": "container-instance"
+      },
+      {
+        "id": "placement.uxapplication-on-node",
+        "predicate": "serves",
+        "source_type": "technology.node",
+        "target_type": "ux.uxapplication",
+        "host": "source",
+        "of_kind": "container",
+        "host_kind": "deployment-node",
+        "kind": "container-instance",
+        "curation": {
+          "comment": "A node serves a user-facing client the way it serves a back-end component: one instance on each node that hosts it (technology.node serves ux.uxapplication, Context Studio 761c7018)."
+        }
       }
     ],
     "folds": [

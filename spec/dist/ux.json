@@ -1927,6 +1927,18 @@
       "required": false,
       "description": "The control is shown or enabled only for holders of the permission."
     },
+    "ux.actioncomponent.satisfies.motivation.constraint": {
+      "id": "ux.actioncomponent.satisfies.motivation.constraint",
+      "source_spec_node_id": "ux.actioncomponent",
+      "source_layer": "ux",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The action component honours a constraint, a limit on how the system is built or operated."
+    },
     "ux.actioncomponent.satisfies.motivation.requirement": {
       "id": "ux.actioncomponent.satisfies.motivation.requirement",
       "source_spec_node_id": "ux.actioncomponent",
@@ -2203,6 +2215,18 @@
       "required": false,
       "description": "The data configuration reads entities of the object schema."
     },
+    "ux.dataconfig.maps-to.api.operation": {
+      "id": "ux.dataconfig.maps-to.api.operation",
+      "source_spec_node_id": "ux.dataconfig",
+      "source_layer": "ux",
+      "destination_spec_node_id": "api.operation",
+      "destination_layer": "api",
+      "predicate": "maps-to",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The data configuration loads or submits its data by calling the API operation, such as a query hook bound to GET /items or a dry run posted to POST /proposals."
+    },
     "ux.dataconfig.maps-to.api.requestbody": {
       "id": "ux.dataconfig.maps-to.api.requestbody",
       "source_spec_node_id": "ux.dataconfig",
@@ -2382,6 +2406,18 @@
       "strength": "medium",
       "required": false,
       "description": "The library component delivers the product feature, as a view does in an application."
+    },
+    "ux.librarycomponent.satisfies.motivation.constraint": {
+      "id": "ux.librarycomponent.satisfies.motivation.constraint",
+      "source_spec_node_id": "ux.librarycomponent",
+      "source_layer": "ux",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The library component honours a constraint, such as a mandated component library or licence rule."
     },
     "ux.librarycomponent.satisfies.motivation.principle": {
       "id": "ux.librarycomponent.satisfies.motivation.principle",
@@ -2865,6 +2901,18 @@
       "required": false,
       "description": "The spec includes the view."
     },
+    "ux.uxspec.satisfies.motivation.constraint": {
+      "id": "ux.uxspec.satisfies.motivation.constraint",
+      "source_spec_node_id": "ux.uxspec",
+      "source_layer": "ux",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The UX spec honours a constraint, such as an accessibility regulation or a mandated design system."
+    },
     "ux.uxspec.satisfies.motivation.requirement": {
       "id": "ux.uxspec.satisfies.motivation.requirement",
       "source_spec_node_id": "ux.uxspec",
@@ -3060,6 +3108,18 @@
       "strength": "medium",
       "required": false,
       "description": "The view is available only to holders of the role."
+    },
+    "ux.view.satisfies.motivation.constraint": {
+      "id": "ux.view.satisfies.motivation.constraint",
+      "source_spec_node_id": "ux.view",
+      "source_layer": "ux",
+      "destination_spec_node_id": "motivation.constraint",
+      "destination_layer": "motivation",
+      "predicate": "satisfies",
+      "cardinality": "many-to-many",
+      "strength": "medium",
+      "required": false,
+      "description": "The view honours a constraint, such as an accessibility regulation or a mandated design system."
     },
     "ux.view.satisfies.motivation.requirement": {
       "id": "ux.view.satisfies.motivation.requirement",

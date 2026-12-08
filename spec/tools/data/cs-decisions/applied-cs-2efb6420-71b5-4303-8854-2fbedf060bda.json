@@ -1,0 +1,31 @@
+{
+  "backend": "context-studio",
+  "record": "cs-2efb6420-71b5-4303-8854-2fbedf060bda",
+  "select": {
+    "proposal_id": "2efb6420-71b5-4303-8854-2fbedf060bda",
+    "title": "DataConfig maps-to the API operation it calls (Context Studio #1870)"
+  },
+  "applied_at": "2026-12-08T15:07:39.911Z",
+  "counts": {
+    "rename": 0,
+    "create": 1,
+    "delete": 0
+  },
+  "actions": [
+    {
+      "action": "create",
+      "kind": "cs:create",
+      "from": "ux.dataconfig.maps-to.api.operation",
+      "to": "ux.dataconfig.maps-to.api.operation",
+      "p": 1,
+      "claims": [],
+      "note": "Context Studio proposal 2efb6420-71b5-4303-8854-2fbedf060bda seq 1 (create)",
+      "file_written": "spec/schemas/relationships/ux/dataconfig.maps-to.operation.relationship.schema.json"
+    }
+  ],
+  "source_revision": {
+    "repo": "git@github.com:tinkermonkey/documentation_robotics.git",
+    "commit": "a06f0564a1a32dda9837e6b8053b619bc98ea22b",
+    "spec_version": "0.11.0"
+  }
+}

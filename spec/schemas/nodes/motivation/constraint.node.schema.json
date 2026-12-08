@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Constraint",
-  "description": "A stated restriction on the solution space, such as a mandated or forbidden technology, a deadline, a budget ceiling, a jurisdiction or a contractual term, that limits which design or implementation options are permissible without describing a capability or quality the system must deliver. It is stated in decision records, policies or requirement text; code such as a fitness test may enforce it, but is not where it is defined. Use Requirement instead when the statement describes a function or quality the system must provide (what it must do or how well), rather than ruling options in or out for how it is built. Use Principle instead when the statement is a general normative rule meant to guide many decisions across systems (e.g. 'prefer managed services') rather than a specific, checkable limit on one solution. Use Driver instead when the item is the underlying condition or force (a new regulation, a market shift) that motivates change, rather than the concrete restriction derived from it. Use Assessment instead when the item is an analytical finding about the current state (a risk, gap or weakness) rather than a binding limit on design choices.",
+  "description": "A stated restriction on the solution space, such as a mandated or forbidden technology, a deadline, a budget ceiling, a jurisdiction or a contractual term, that limits which design or implementation options are permissible without describing a capability or quality the system must deliver. The test is what the statement is about, not how strongly it is worded: it limits how the system may be built or operated, and may say must (a hard limit) or should (a preferred direction); the strength is its obligation attribute. It is stated in decision records, policies or requirement text; code such as a fitness test may enforce it, but is not where it is defined. Use Requirement instead when the statement describes a function or quality the system must provide (what it must do or how well), rather than ruling options in or out for how it is built. Use Principle instead when the statement is a general normative rule meant to guide many decisions across systems (e.g. 'prefer managed services') rather than a specific, checkable limit on one solution. Use Driver instead when the item is the underlying condition or force (a new regulation, a market shift) that motivates change, rather than the concrete restriction derived from it. Use Assessment instead when the item is an analytical finding about the current state (a risk, gap or weakness) rather than a binding limit on design choices.",
   "allOf": [
     {
       "$ref": "../../base/spec-node.schema.json"
@@ -39,6 +39,11 @@
         "properties": {
           "type": "object",
           "description": "Cross-layer properties"
+        },
+        "obligation": {
+          "type": "string",
+          "description": "How binding the restriction is, taken from its RFC 2119 wording: must (must use, must not use, forbidden, mandated: a hard limit on the solution space), should (should use, should avoid: a preferred direction a design may depart from with a recorded reason), may (permitted, optional). Polarity stays in the statement ('no GPL dependencies' is a must). A soft 'should use X' is still a constraint, because it limits how the system is built. Set it whenever the source states the modal verb; leave it unset when the source gives none rather than guessing.",
+          "enum": ["must", "should", "may"]
         }
       },
       "required": ["constraintType"],
@@ -47,7 +52,7 @@
   },
   "x-dr-standard": "ArchiMate 3.2 §6.3.5 Constraint",
   "x-dr-evidence": [
-    "An ADR or design doc section titled 'Constraints' or 'Decision drivers' with mandatory wording such as 'must use PostgreSQL 14', 'no GPL dependencies' or 'must ship before Q3'",
+    "An ADR or design doc section titled 'Constraints' or 'Decision drivers' with wording such as 'must use PostgreSQL 14', 'no GPL dependencies', 'should avoid vendor lock-in' or 'must ship before Q3'",
     "Code comments or config justified by a cited rule, e.g. cloud region pinned to eu-* with a comment referencing GDPR data residency, or a deny-list of licences in a dependency-audit config",
     "Architecture fitness tests or lint rules (ArchUnit, dependency-cruiser, import-linter) that forbid certain imports, libraries or runtime versions, together with documentation naming the restriction they enforce"
   ],
