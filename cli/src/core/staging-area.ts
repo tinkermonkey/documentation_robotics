@@ -34,6 +34,7 @@ import { fileExists } from "../utils/file-io.js";
 import { AnnotationStore, STAGED_ANNOTATIONS_DIR } from "./annotation-store.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import type { Model } from "./model.js";
+import { landingFileName } from "./landings.js";
 import type { VirtualProjectionEngine } from "./virtual-projection.js";
 import { createSha256Hash } from "../types/index.js";
 import type { BackupManifest, ReconciledStamp } from "../types/index.js";
@@ -172,6 +173,10 @@ export interface CommitResult {
   deactivated: boolean;
   /** How many annotations staged in the changeset landed in the base model's annotations. */
   annotationsLanded?: number;
+  /** The landing record file this landing wrote (model/landings/), by name; to be committed with the landing (#1754). */
+  landingFile?: string;
+  /** The ids of the kept as-built (verification) changesets this landing marked recorded; their folders are to be committed (#1754). */
+  recordedChangesetIds?: string[];
   /** Set when the staged annotations could not be written to the base after the landing. */
   annotationsWarning?: string;
   /**
@@ -488,6 +493,7 @@ export class StagingAreaManager {
    * `recorded`, so they stop showing as staged work. A record is kept (committed to git with the
    * plan) or discarded; discarding stays an explicit move. Returns the names it moved. A failure
    * is logged, not thrown: the plan has landed, and the record can be discarded by hand.
+   * Returns the ids of the records it moved (their folders are what the landing leaves to commit).
    */
   async recordVerificationsOf(plan: Changeset): Promise<string[]> {
     const recorded: string[] = [];
@@ -516,7 +522,7 @@ export class StagingAreaManager {
           { refuseWhenHeldBy: refuseWhileLanding(id) }
         );
         if (!candidate) continue;
-        recorded.push(candidate.name);
+        recorded.push(id);
         // It was the active changeset: it takes no more writes, and they must not fall through to the
         // base model when the agent next writes (the landed note refuses them until told otherwise).
         if ((await this.readActiveMarker()) === id) {
@@ -1697,6 +1703,7 @@ export class StagingAreaManager {
           committed_at: committedAt,
           action: "committed",
         });
+        result.landingFile = landingFileName({ name: changeset.name, committed_at: committedAt, action: "committed" });
 
         // Step 8.5: A bootstrap or reconcile landing (a changeset codebase_extract staged from the
         // whole code, or from a branch's changes with no plan active) reconciles the model with the
@@ -1759,7 +1766,8 @@ export class StagingAreaManager {
         await clearChangesetWrites(this.rootPath, changeset.id!);
 
         // The plan has landed: the verification records that name it are kept as records now.
-        await this.recordVerificationsOf(changeset);
+        const recordedIds = await this.recordVerificationsOf(changeset);
+        if (recordedIds.length > 0) result.recordedChangesetIds = recordedIds;
 
         // The annotations staged in the plan land with it, after the landing is safe: a failure here
         // is a warning, never "not landed", and the staged copies stay in the changeset's folder.
