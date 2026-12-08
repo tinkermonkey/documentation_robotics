@@ -902,7 +902,7 @@ Examples:
           target,
           layer: sourceLayerName,
           deletedCount: result.deletedCount,
-          ...(result.staged ? { relationships: result.staged } : {}),
+          ...(result.staged ? { relationships: result.staged.map((row) => ({ source, target, ...row })) } : {}),
         };
         if (options.predicate) {
           deleteDetails.predicate = options.predicate;

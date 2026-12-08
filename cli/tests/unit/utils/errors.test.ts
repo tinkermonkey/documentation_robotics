@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { getErrorMessage } from "../../../src/utils/errors.js";
+import { getErrorMessage, formatDetailValue } from "../../../src/utils/errors.js";
 
 describe("getErrorMessage", () => {
   it("should extract message from Error instances", () => {
@@ -70,5 +70,23 @@ describe("getErrorMessage", () => {
     };
     const message = getErrorMessage(error);
     expect(message).toBe("Custom toString message");
+  });
+});
+
+describe("formatDetailValue (#1864)", () => {
+  it("reads a relationship row as the link it is", () => {
+    expect(formatDetailValue({ source: "a.b.c", predicate: "realizes", target: "d.e.f", layer: "a" })).toBe(
+      "a.b.c --[realizes]--> d.e.f"
+    );
+  });
+
+  it("joins a list and never prints [object Object]", () => {
+    const rows = [
+      { source: "a", predicate: "p", target: "b" },
+      { source: "c", predicate: "q", target: "d" },
+    ];
+    expect(formatDetailValue(rows)).toBe("a --[p]--> b; c --[q]--> d");
+    expect(formatDetailValue({ x: 1 })).toBe('{"x":1}');
+    expect(formatDetailValue(3)).toBe("3");
   });
 });
