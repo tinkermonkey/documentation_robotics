@@ -35,9 +35,17 @@ Install the `dr` plugin once per machine. It registers the MCP server for every 
 
 ```bash
 npm install -g @documentation-robotics/cli
+dr claude install --plugin-only
+```
+
+That installs the plugin from the copy bundled with the CLI, as `dr@documentation-robotics-bundled`. To install it from GitHub instead:
+
+```bash
 claude plugin marketplace add tinkermonkey/documentation_robotics
 claude plugin install dr@documentation-robotics
 ```
+
+Install it from one place: `dr claude install` leaves an already-installed `dr` plugin alone, but installing the second one by hand loads the tools twice. `dr claude remove --plugin` uninstalls the bundled one.
 
 Inside a session, `/plugin marketplace add tinkermonkey/documentation_robotics` and `/plugin install dr@documentation-robotics` do the same.
 
