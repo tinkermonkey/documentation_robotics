@@ -71,8 +71,9 @@ const updateFields = {
     .record(z.string(), z.unknown())
     .optional()
     .describe(
-      "Replaces ALL the element's attributes, validated against its spec schema, so required ones must be " +
-        "repeated. To change only some, use attributePatch."
+      "Replaces ALL the element's attributes: any it has that this omits are dropped (the result lists them as " +
+        "attributesDropped). Validated against its spec schema, so required ones must be repeated. To change only " +
+        "some and keep the rest, use attributePatch."
     ),
   attributePatch: z
     .record(z.string(), z.unknown())
@@ -239,9 +240,19 @@ export interface UpdateOutcome {
   relationshipsMoved?: number;
   foldedIntoAdd?: true;
   warnings?: string[];
+  /** Attributes the element had that an `attributes` update left out (it replaces them all), and what to use instead (#1808). */
+  attributesDropped?: string[];
+  note?: string;
 }
 
-type UpdateBatchResult = BatchItemResult & { id: string; changedFields?: string[]; renamedFrom?: string; foldedIntoAdd?: true };
+type UpdateBatchResult = BatchItemResult & {
+  id: string;
+  changedFields?: string[];
+  renamedFrom?: string;
+  foldedIntoAdd?: true;
+  attributesDropped?: string[];
+  note?: string;
+};
 
 /**
  * model_update's batch form: apply each update in order, skipping the ones that are refused. The
@@ -264,6 +275,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
         ...(outcome.changedFields ? { changedFields: outcome.changedFields } : {}),
         ...(outcome.renamedFrom ? { renamedFrom: outcome.renamedFrom } : {}),
         ...(outcome.foldedIntoAdd ? { foldedIntoAdd: true as const } : {}),
+        ...(outcome.attributesDropped ? { attributesDropped: outcome.attributesDropped, note: outcome.note } : {}),
         ...(outcome.warnings?.length ? { warnings: outcome.warnings } : {}),
       });
     } catch (error) {
@@ -401,6 +413,7 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   if (rename) await checkNewId(model, layerName, element, rename, changedType ?? element.type);
 
   const mutationHandler = new MutationHandler(model, args.id, layerName);
+  let attributesDropped: string[] = [];
 
   if (!restUnchanged) await mutationHandler.executeUpdate(element, async (elem, after) => {
     let resolvedNewType: string | undefined;
@@ -496,6 +509,8 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     }
 
     if (newAttributes) {
+      // attributes replaces them all: name the ones the element had that this left out (#1808)
+      if (args.attributes) attributesDropped = Object.keys(elem.attributes ?? {}).filter((key) => !(key in newAttributes));
       elem.attributes = newAttributes;
       after.attributes = newAttributes;
     }
@@ -549,6 +564,12 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     changedFields: [...(renamed ? ["id"] : []), ...mutationHandler.getChangedFields()],
     // The changeset adds this element: the update was folded into that add (no separate change).
     ...(mutationHandler.wasFoldedIntoAdd() ? { foldedIntoAdd: true as const } : {}),
+    ...(attributesDropped.length > 0
+      ? {
+          attributesDropped,
+          note: "attributes replaces all of an element's attributes; use attributePatch to change some and keep the rest",
+        }
+      : {}),
     ...(warnings.length > 0 ? { warnings } : {}),
   };
 }
