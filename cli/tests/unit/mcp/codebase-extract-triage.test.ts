@@ -683,6 +683,7 @@ describe("codebase_extract intent and plan coverage", () => {
     const saved = await manager().load(run.changeset.id);
     expect(saved!.verifies).toBe(plan.id);
     expect(run.next[0]).toContain("without becoming active");
+    expect(run.stillActive).toEqual({ id: other.id, name: "other-work" });
     expect(run.next.join(" ")).toContain(`changeset: "${plan.id}" and against: {changeset: "${run.changeset.id}"}`);
 
     // A later run into that changeset keeps the plan and still leaves the active changeset alone.
@@ -692,6 +693,25 @@ describe("codebase_extract intent and plan coverage", () => {
     // A plan that is not a changeset, or is not staged, is refused; so is plan with no since.
     expect(fail(await handler({ since: "main", plan: "no-such-plan", rootPath })).error).toContain("not a changeset");
     expect(fail(await handler({ plan: "plan-the-planner", rootPath })).error).toContain("no since");
+  }, SLOW);
+
+  it("plan: says the plan itself is still active when it was (#1761)", async () => {
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"]]) };
+    const plan = ok(await changesetCreateHandler({ name: "plan-the-planner", description: "Add the planner.", rootPath }));
+    ok(await modelAddHandler({ elements: [{ layer: "application", type: "applicationfunction", name: "buildPlan" }], rootPath }));
+    clearModelCache();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const manager = new StagingAreaManager(rootPath);
+    expect(await manager.getActiveId()).toBe(plan.id);
+
+    const run = ok(await handler({ since: "main", plan: "plan-the-planner", changeset: "planner-as-built", intent: "The planner as built.", rootPath }));
+    expect(await manager.getActiveId()).toBe(plan.id);
+    expect(run.changeset).toMatchObject({ name: "planner-as-built", active: false });
+    // previousActive stays null (nothing was replaced); stillActive and the next step name the plan.
+    expect(run.previousActive).toBeNull();
+    expect(run.stillActive).toEqual({ id: plan.id, name: "plan-the-planner" });
+    expect(run.next[0]).toContain(`'plan-the-planner' (${plan.id}) is still active`);
   }, SLOW);
 
   it("plan coverage pairs by source file and symbol, as changeset_verify does (#1323)", async () => {

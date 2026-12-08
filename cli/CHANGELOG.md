@@ -9,12 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`GET /api/projects/{project}/checkouts/{checkout}/mappings` lists the spec mappings (#1781):** `{ mappings: [{ id, title, target }] }`, so a viewer can enable a mapping option up front rather than learn one is missing from a 404 on `.../mappings/{id}`. The other two points in #1781 (`/health` reporting cli 0.1.0 from a source build, and the `dr add` required-attributes error) stay open.
 - **The `c4-dynamic` spec mapping (#1798, #1799):** each navigation flow read as a C4 Dynamic scenario, beside `c4` and `c4-deployment` (unchanged). The mapped graph gains `sequences`: for each flow, numbered interactions (`sequence`, `sourceId`, `targetId`, `label`, `stepId`, `linkIds`) between a person and containers, ordered by the steps' `sequence`; a person opens the view a step's route renders, then that container calls the service the step, its route or an operation that serves it uses. Element ids are `c4`'s, so a viewer joins them by id. The engine gains the `sequences` rule kind and a `through` second link on `containment` rules (a view inside the UX application whose spec aggregates it).
 
 ### Fixed
 
 - **`codebase_extract` says when a `decide` item's attribute value is invalid (#1750):** an item whose `attributes` carry a value the schema refuses (`type: component` for an application component, an array for a string) now comes back `invalid-attributes`, naming the attribute, the value sent and what is allowed (the enum or the expected type), with `requiredAttributes`. `needs-attributes` is kept for attributes that were not sent.
-
+- **`codebase_extract` with `plan` says which changeset is still active (#1761):** a run that names its plan leaves the active changeset alone and answers `previousActive: null` (it replaced nothing), which read as if no changeset were active. The answer now carries `stillActive` (the changeset active after the call, or null) and its first next step names it, so the agent knows what to reactivate. Which changeset ends up active is unchanged.
 - **`changeset_commit`'s `filesToCommit` names every file a landing writes (#1754):** it now lists the landing record (`model/landings/<time>-committed-<name>.yaml`) and the folder of each kept as-built (verification) changeset the landing marked `recorded`, so committing the list leaves the model folder clean.
 
 ### Changed

@@ -1,0 +1,10 @@
+id: changeset-1796689195508-l9p1mmnx6
+name: mappings-list-route-1781
+description: A read-only route lists the spec mappings a checkout's server carries, so a client can offer one up front instead of learning one is missing from a 404 (#1781).
+created: 2026-12-08T00:19:55.559Z
+modified: 2026-12-08T00:20:09.243Z
+status: committed
+baseSnapshot: v2:sha256:f842e322850dff2e412d7595550df99e93724798438fa2547106c829110e442b
+origin:
+  kind: plan
+purpose: plan

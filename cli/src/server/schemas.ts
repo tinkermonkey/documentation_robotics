@@ -299,6 +299,16 @@ export const MappedGraphSchema = z.object({
   sourceIssues: z.array(z.string()).describe('What could not be read from the model'),
 });
 
+export const MappingListSchema = z.object({
+  mappings: z.array(
+    z.object({
+      id: z.string().describe("The mapping's id: the `:id` of GET and POST /mappings/{id}"),
+      title: z.string(),
+      target: z.string().describe('The vocabulary it reads the model into (for example c4)'),
+    })
+  ).describe('The spec mappings this server carries, in manifest order'),
+});
+
 export const MappingModelPayloadSchema = z.object({
   nodes: z.array(
     z.object({
