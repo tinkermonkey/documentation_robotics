@@ -112,7 +112,9 @@ const inputSchema = {
         '["unplanned"] lists the unplanned items the compact report counts; ["matched"] every match with its notes; ' +
         '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt. ' +
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
-        "that take the built value. They are offered, never applied: judge each first, activate the plan, then make the call."
+        'that take the built value; ["unplanned"] carries takeBuilt on each item the build added: a ready model_add (and a ' +
+        "relationship_add per link to the plan or the model), or a ready relationship_add. They are offered, never applied: " +
+        "judge each first, activate the plan, then make the call."
     ),
   layers: z
     .array(z.string())

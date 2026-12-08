@@ -39,6 +39,7 @@ import { ChangesetGraph, type GraphElement, type GraphRelationship } from "./cha
 import type { Model } from "./model.js";
 import type { SourceLocation, SourceReference } from "../types/source-reference.js";
 import { tryReadBaseIndex } from "./changeset-base-index.js";
+import { deriveElementId } from "../utils/id-generator.js";
 import { stagedSourceReference } from "./staged-source-reference.js";
 import { loadExtractionCoverage, type ExtractionCoverage } from "./extraction-observability.js";
 import { currentGitHead, resolveAnalyzerName } from "../analyzers/active-analyzer.js";
@@ -220,10 +221,12 @@ export interface ElementMatch {
  * stage into the active changeset, so activate the plan first.
  */
 export interface TakeBuiltCall {
-  /** The divergent field, or `predicate` / `direction` for a relationship. */
+  /** The divergent field, or `predicate` / `direction` for a relationship; `element` / `relationship` for the calls that take an unplanned item. */
   field: string;
-  tool: "model_update" | "relationship_add" | "relationship_delete";
+  tool: "model_add" | "model_update" | "relationship_add" | "relationship_delete";
   arguments: Record<string, unknown>;
+  /** What to check before sending it (an id the name will not derive). */
+  note?: string;
 }
 
 export interface DivergentElement extends ElementMatch {
@@ -303,6 +306,12 @@ export interface UnplannedElement {
   type: string;
   name: string;
   change: BuiltChange | "present";
+  /**
+   * Ready calls that add the built element to the plan (a model_add, its extra source locations, and a
+   * relationship_add for each built link whose other end is in the plan or the base model). Only for an
+   * element the build added.
+   */
+  takeBuilt?: TakeBuiltCall[];
 }
 
 export interface DeletionNotDone {
@@ -351,6 +360,8 @@ export interface UnverifiableRelationship {
 
 export interface UnplannedRelationship extends VerifyRelationship {
   change: Exclude<BuiltChange, "updated"> | "present";
+  /** A ready relationship_add for the built link, unless the build deleted it. */
+  takeBuilt?: TakeBuiltCall[];
 }
 
 export interface RelationshipDeletionNotDone {
@@ -1549,6 +1560,9 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
       ? 'Each divergent item in sections: ["divergent"] carries takeBuilt: ready calls that take the built value. ' +
         "Judge each first (the build may be what is wrong); they are offered, never applied, and stage into the active changeset (activate the plan). Description notes are never offered. "
       : "") +
+    (report.elements.unplanned.length + report.relationships.unplanned.length > 0
+      ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link. Send the ones you agree belong in the plan; nothing is copied for you. '
+      : "") +
     nextPageSentence(pager) +
     (unverifiable.some((line) => line.includes(" more)")) || missing.some((line) => line.includes(" more]"))
       ? `A line that groups several items shows its first ${IDS_PER_LINE} ids (sections: ["unverifiable"] or ["missing"] lists every one). `
@@ -2548,6 +2562,33 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
     ...(report.relationships.callPathsToCheck?.length ? { callPathsToCheck: report.relationships.callPathsToCheck.length } : {}),
   };
+  // Unplanned items carry the calls that add them to the plan, for the agent to send if it agrees.
+  const plannedIdOf = new Map([...elementMap].map(([plannedId, pairing]) => [pairing.built, plannedId]));
+  /** The id the plan (or the base model) knows a built element by, if it is in either. */
+  const knownId = (builtId: string): string | undefined => {
+    const planned = plannedIdOf.get(builtId);
+    if (planned !== undefined) return plannedById.get(planned)?.op === "delete" ? undefined : planned;
+    const element = builtById.get(builtId);
+    return element && !element.change ? builtId : undefined;
+  };
+  for (const unplanned of report.elements.unplanned) {
+    const element = builtById.get(unplanned.id);
+    if (!element || unplanned.change !== "added") continue;
+    const links = built.relationships.flatMap((rel) => {
+      const other = rel.source === unplanned.id ? rel.target : rel.target === unplanned.id ? rel.source : undefined;
+      const known = other === undefined ? undefined : knownId(other);
+      if (known === undefined) return [];
+      return [takeBuiltAddRelationship(rel.source === unplanned.id ? unplanned.id : known, rel.predicate, rel.source === unplanned.id ? known : unplanned.id)];
+    });
+    unplanned.takeBuilt = [...takeBuiltForUnplannedElement(element), ...links];
+  }
+  for (const unplanned of report.relationships.unplanned) {
+    if (unplanned.change === "deleted") continue;
+    unplanned.takeBuilt = [
+      takeBuiltAddRelationship(plannedIdOf.get(unplanned.source) ?? unplanned.source, unplanned.predicate, plannedIdOf.get(unplanned.target) ?? unplanned.target),
+    ];
+  }
+
   const baseElements = report.elements.unverifiable.filter((u) => u.reason === ALREADY_IN_BASE_REASON).length;
   if (baseElements > 0 || alreadyInBaseRelationships > 0) {
     report.alreadyInBase = { elements: baseElements, relationships: alreadyInBaseRelationships, planCommitted: false };
@@ -3531,6 +3572,47 @@ function takeBuiltForElement(id: string, fields: FieldDifference[]): TakeBuiltCa
     }
   }
   return calls;
+}
+
+/**
+ * The calls that add an element the build added to the plan: a model_add with everything model_add
+ * takes (its first source location, the repository, the attributes, so a required one such as a test
+ * sketch's status comes with it), then a model_update for each further source location. model_add
+ * derives the id from the name, so the call carries none; a note says when the derived id is not the built one.
+ */
+function takeBuiltForUnplannedElement(element: VerifyElement): TakeBuiltCall[] {
+  const reference = element.sourceReference;
+  const [first, ...more] = reference?.locations ?? [];
+  const args: Record<string, unknown> = {
+    layer: element.layer,
+    type: element.type,
+    name: element.name,
+    ...(element.description ? { description: element.description } : {}),
+    ...(Object.keys(element.attributes).length > 0 ? { attributes: element.attributes } : {}),
+    ...(reference && first ? { sourceFile: first.file, ...(first.symbol ? { sourceSymbol: first.symbol } : {}) } : {}),
+    ...(reference && first ? { sourceProvenance: reference.provenance } : {}),
+    ...(reference?.repository?.url && reference.repository.commit
+      ? { sourceRepoRemote: reference.repository.url, sourceRepoCommit: reference.repository.commit }
+      : {}),
+  };
+  const derived = deriveElementId(element.layer, element.type, element.name).id;
+  return [
+    {
+      field: "element",
+      tool: "model_add",
+      arguments: args,
+      ...(derived !== element.id ? { note: `model_add derives the id ${derived} from the name, not the built ${element.id}; links to it go by that id` } : {}),
+    },
+    ...more.map((location): TakeBuiltCall => ({
+      field: "element",
+      tool: "model_update",
+      arguments: { id: derived, addSourceLocation: { file: location.file, ...(location.symbol ? { symbol: location.symbol } : {}) } },
+    })),
+  ];
+}
+
+function takeBuiltAddRelationship(source: string, predicate: string, target: string): TakeBuiltCall {
+  return { field: "relationship", tool: "relationship_add", arguments: { source, target, predicate } };
 }
 
 /** Take the built relationship: delete the planned one, then add the built predicate or the reversed direction. */

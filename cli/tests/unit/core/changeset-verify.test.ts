@@ -241,6 +241,71 @@ describe("verifyChangeset against an as-built changeset", () => {
     ]);
   });
 
+  it("#1714: an unplanned element carries a ready model_add and a relationship_add per link to the plan or the base", async () => {
+    const SKETCH = "testing.testcasesketch.exports-an-empty-list";
+    const SHARED = "data-model.objectschema.share-result";
+    const added = addEl(SKETCH, {
+      name: "Exports an empty list",
+      description: "Nothing to export.",
+      attributes: { status: "draft" },
+      file: "tests/export.test.ts",
+      symbol: "exports an empty list",
+    });
+    added.after = {
+      ...added.after,
+      source_reference: {
+        provenance: "extracted",
+        locations: [
+          { file: "tests/export.test.ts", symbol: "exports an empty list" },
+          { file: "tests/other.test.ts" },
+        ],
+        repository: { url: "https://example.com/r.git", commit: "a".repeat(40) },
+      },
+    };
+    const plan = planFromChangeset(changeset("plan", [addEl(FN)]));
+    const built = await asBuilt([
+      addEl(FN),
+      added,
+      addEl(SHARED),
+      addRel(SKETCH, "tests", FN),
+      addRel(SKETCH, "tests", SHARED),
+    ]);
+    const report = verifyChangeset(plan, built);
+    const sketch = report.elements.unplanned.find((u) => u.id === SKETCH)!;
+    // model_add has no id: the name derives it (here to the built id). Source fields: the first location, plus the repository.
+    expect(sketch.takeBuilt).toEqual([
+      {
+        field: "element",
+        tool: "model_add",
+        arguments: {
+          layer: "testing",
+          type: "testcasesketch",
+          name: "Exports an empty list",
+          description: "Nothing to export.",
+          attributes: { status: "draft" },
+          sourceFile: "tests/export.test.ts",
+          sourceSymbol: "exports an empty list",
+          sourceProvenance: "extracted",
+          sourceRepoRemote: "https://example.com/r.git",
+          sourceRepoCommit: "a".repeat(40),
+        },
+      },
+      { field: "element", tool: "model_update", arguments: { id: SKETCH, addSourceLocation: { file: "tests/other.test.ts" } } },
+      // Only the link to the planned element: the other end of the second is itself unplanned.
+      { field: "relationship", tool: "relationship_add", arguments: { source: SKETCH, target: FN, predicate: "tests" } },
+    ]);
+    // The unplanned link carries its own ready relationship_add.
+    const link = report.relationships.unplanned.find((u) => u.target === SHARED)!;
+    expect(link.takeBuilt).toEqual([
+      { field: "relationship", tool: "relationship_add", arguments: { source: SKETCH, target: SHARED, predicate: "tests" } },
+    ]);
+    // An element the build did not add (here: deleted) is offered nothing.
+    const none = verifyChangeset(plan, await asBuilt([addEl(FN), delEl(SVC)]));
+    expect(none.elements.unplanned.every((u) => u.takeBuilt === undefined)).toBe(true);
+    // The compact report says unplanned items carry takeBuilt.
+    expect(JSON.stringify(compactVerifyReport(report))).toContain("unplanned item in sections");
+  });
+
   it("reports a planned deletion the build did not do, and accepts one it did", async () => {
     const base = [addEl(SVC), addEl(FN)];
     const plan = planFromChangeset(changeset("plan", [delEl(SVC), delEl(FN)]));
@@ -567,7 +632,15 @@ describe("relationship matching", () => {
     const report = verifyChangeset(plan, built);
     expect(report.relationships.missing).toHaveLength(1);
     expect(report.relationships.missing[0].reason).toContain(OP);
-    expect(report.relationships.unplanned).toEqual([{ source: FN, predicate: "realizes", target: SVC, change: "added" }]);
+    expect(report.relationships.unplanned).toEqual([
+      {
+        source: FN,
+        predicate: "realizes",
+        target: SVC,
+        change: "added",
+        takeBuilt: [{ field: "relationship", tool: "relationship_add", arguments: { source: FN, target: SVC, predicate: "realizes" } }],
+      },
+    ]);
   });
 
   it("reports a planned relationship deletion that still exists", async () => {
