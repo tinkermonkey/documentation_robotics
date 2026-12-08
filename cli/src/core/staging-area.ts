@@ -47,7 +47,6 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
-import { isValidLayerName } from "./layers.js";
 import {
   isTelemetryEnabled,
   startSpan,
@@ -56,7 +55,6 @@ import {
   emitLog,
   SeverityNumber,
 } from "../telemetry/index.js";
-import { ModelReportOrchestrator } from "../reports/model-report-orchestrator.js";
 import type { ChangesetOrigin } from "./changeset-review.js";
 import {
   creationPurpose,
@@ -1407,24 +1405,6 @@ export class StagingAreaManager {
         model.relationships = new Relationships(model.getBaseRelationships());
       }
 
-      // The report layers, read before the changes apply: an element delete purges relationships
-      // that have no staged relationship-delete (one landed in the base after the delete was
-      // staged), and the report at their other end must be regenerated too. Read again afterwards
-      // for what the changes add.
-      let preCommitReportLayers = new Set<string>();
-      try {
-        preCommitReportLayers = reportLayersForChanges(
-          new ModelReportOrchestrator(model, model.rootPath),
-          model,
-          sortedChanges
-        );
-      } catch (error) {
-        emitLog(SeverityNumber.WARN, "Could not read report layers before changeset commit", {
-          "changeset.id": changesetId,
-          "error.message": getErrorMessage(error),
-        });
-      }
-
       // What Step 6.5 and Step 7 did to the active marker, the landed note and the changeset's
       // status, for the rollback to undo.
       const landing = { noteWritten: false, markerCleared: false, statusSaved: false };
@@ -1736,27 +1716,6 @@ export class StagingAreaManager {
         // The model in hand stops projecting the landed changeset before the reports are read
         // from it; the active marker on disk was cleared in Step 6.5.
         model.noteChangesetDeactivated(changeset.id);
-
-        // Step 9.5: Regenerate reports for the layers this changeset changed: the layers of its
-        // elements and of the other ends of their relationships, and both ends of each relationship
-        // change. Not every layer related to a changed layer: those reports did not change.
-        try {
-          const orchestrator = new ModelReportOrchestrator(model, model.rootPath);
-          const reportLayers = reportLayersForChanges(orchestrator, model, sortedChanges);
-          for (const layer of preCommitReportLayers) reportLayers.add(layer);
-          await orchestrator.regenerate(reportLayers);
-        } catch (error) {
-          emitLog(
-            SeverityNumber.WARN,
-            "Failed to regenerate layer reports after changeset commit",
-            {
-              "changeset.id": changesetId,
-              "changeset.name": changeset.name,
-              "changeset.changeCount": sortedChanges.length,
-              "error.message": getErrorMessage(error),
-            }
-          );
-        }
 
         // Step 10: Clean up backup directory after successful commit
         // Note: cleanupBackup handles its own errors and logs them with ERROR severity
@@ -2952,55 +2911,4 @@ export class StagingAreaManager {
   private generateChangesetId(): string {
     return `changeset-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   }
-}
-
-/** The layer an element ID names (`{layer}.{type}.{name}`), when it is a canonical layer. */
-function layerOfId(id: string | undefined): string | undefined {
-  const layer = id?.split(".")[0];
-  return layer && isValidLayerName(layer) ? layer : undefined;
-}
-
-/** The layer an element is in, from the model or its ID. */
-function layerOfElement(model: Model, id: string | undefined): string | undefined {
-  if (!id) return undefined;
-  const element = model.getElementById(id);
-  return element?.layer_id || element?.layer || layerOfId(id);
-}
-
-/**
- * The layers whose reports a commit of `changes` can alter (round-2 friction: commit rewrote the
- * report of every layer related to a changed layer). An element change touches its own layer and
- * the layers at the other end of its relationships; a relationship change touches both its ends.
- */
-function reportLayersForChanges(
-  orchestrator: ModelReportOrchestrator,
-  model: Model,
-  changes: StagedChange[]
-): Set<string> {
-  const layers = new Set<string>();
-  const add = (layer: unknown) => {
-    if (typeof layer === "string" && isValidLayerName(layer)) layers.add(layer);
-  };
-  for (const change of changes) {
-    if (change.type === "relationship-add" || change.type === "relationship-delete") {
-      const data = (change.after ?? change.before ?? {}) as Record<string, unknown>;
-      const [source, , target] =
-        typeof data.source === "string"
-          ? [data.source, data.predicate, data.target as string | undefined]
-          : change.elementId.split("::");
-      add(change.layerName);
-      add(data.layer);
-      add(data.targetLayer);
-      add(layerOfElement(model, source));
-      add(layerOfElement(model, target));
-      continue;
-    }
-    const snapshot = (change.after ?? change.before ?? {}) as { id?: unknown; path?: unknown };
-    const element = model.getElementById(change.elementId);
-    const ids = elementIdentifiers(element ?? snapshot, change.elementId, element?.path || undefined);
-    for (const layer of orchestrator.computeElementAffectedLayers(change.layerName, ids)) {
-      layers.add(layer);
-    }
-  }
-  return layers;
 }

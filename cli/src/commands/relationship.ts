@@ -13,13 +13,10 @@ import {
   ErrorCategory,
   handleError,
   handleSuccess,
-  handleInfo,
-  getErrorMessage
+  handleInfo
 } from "../utils/errors.js";
 import { getValidRelationships } from "../generated/relationship-index.js";
 import { normalizeNodeType } from "../generated/node-types.js";
-import { ModelReportOrchestrator } from "../reports/model-report-orchestrator.js";
-import { emitLog, SeverityNumber } from "../telemetry/index.js";
 import { Element } from "../core/element.js";
 import { Relationship, elementIdentifiers } from "../core/relationships.js";
 import { RelationshipCatalog } from "../core/relationship-catalog.js";
@@ -307,45 +304,6 @@ export async function addRelationship(
     model.relationships.add(relData);
     await model.saveRelationships();
     await model.saveManifest();
-
-    // Regenerate reports for all affected layers (including transitively related)
-    try {
-      const orchestrator = new ModelReportOrchestrator(model, model.rootPath);
-      const affectedLayers = new Set<string>();
-
-      // Compute affected layers for source layer
-      if (isValidLayerName(resolvedSourceLayerName)) {
-        for (const layer of orchestrator.computeAffectedLayers(
-          resolvedSourceLayerName
-        )) {
-          affectedLayers.add(layer);
-        }
-      }
-
-      // Compute affected layers for target layer
-      if (isValidLayerName(resolvedTargetLayerName)) {
-        for (const layer of orchestrator.computeAffectedLayers(
-          resolvedTargetLayerName
-        )) {
-          affectedLayers.add(layer);
-        }
-      }
-
-      await orchestrator.regenerate(affectedLayers);
-    } catch (error) {
-      emitLog(
-        SeverityNumber.WARN,
-        "Failed to regenerate layer reports after relationship add",
-        {
-          "relationship.predicate": predicate,
-          "relationship.sourceLayer": resolvedSourceLayerName,
-          "relationship.targetLayer": resolvedTargetLayerName,
-          "relationship.source": source,
-          "relationship.target": target,
-          "error.message": getErrorMessage(error)
-        }
-      );
-    }
   }
 
   return activeChangesetId ? "staged" : "added";
@@ -487,45 +445,6 @@ export async function deleteRelationshipHandler(
     }
     await model.saveRelationships();
     await model.saveManifest();
-
-    // Regenerate reports for all affected layers (including transitively related)
-    try {
-      const orchestrator = new ModelReportOrchestrator(model, model.rootPath);
-      const affectedLayers = new Set<string>();
-
-      // Compute affected layers for each deleted relationship's source and target
-      for (const rel of resolvedToDelete) {
-        // Compute affected layers for source layer
-        if (rel.layer && isValidLayerName(rel.layer)) {
-          for (const layer of orchestrator.computeAffectedLayers(rel.layer)) {
-            affectedLayers.add(layer);
-          }
-        }
-
-        // Compute affected layers for target layer
-        if (rel.targetLayer && isValidLayerName(rel.targetLayer)) {
-          for (const layer of orchestrator.computeAffectedLayers(
-            rel.targetLayer
-          )) {
-            affectedLayers.add(layer);
-          }
-        }
-      }
-
-      await orchestrator.regenerate(affectedLayers);
-    } catch (error) {
-      emitLog(
-        SeverityNumber.WARN,
-        "Failed to regenerate layer reports after relationship delete",
-        {
-          "relationship.predicate": predicate,
-          "relationship.source": source,
-          "relationship.target": target,
-          "relationship.deleteCount": resolvedToDelete.length,
-          "error.message": getErrorMessage(error)
-        }
-      );
-    }
   }
 
   return { deletedCount: resolvedToDelete.length };
@@ -649,26 +568,6 @@ export async function pruneRelationshipsCommand(
       model.relationships.retain((rel) => !danglingRows.has(rel));
       await model.saveRelationships({ preserveHeader: true });
       await model.saveManifest();
-
-      try {
-        const orchestrator = new ModelReportOrchestrator(model, model.rootPath);
-        const affectedLayers = new Set<string>();
-        for (const { relationship: rel } of analysis.dangling) {
-          for (const name of [rel.layer, rel.targetLayer]) {
-            if (name && isValidLayerName(name)) {
-              for (const affected of orchestrator.computeAffectedLayers(name)) {
-                affectedLayers.add(affected);
-              }
-            }
-          }
-        }
-        await orchestrator.regenerate(affectedLayers);
-      } catch (error) {
-        emitLog(SeverityNumber.WARN, "Failed to regenerate layer reports after relationship prune", {
-          "relationship.pruned": analysis.dangling.length,
-          "error.message": getErrorMessage(error),
-        });
-      }
     }
     result.removed = analysis.dangling.length;
   }

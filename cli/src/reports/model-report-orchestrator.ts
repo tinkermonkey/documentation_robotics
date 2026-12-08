@@ -2,14 +2,16 @@
  * Model Report Orchestrator
  *
  * Coordinates report generation across all 13 architecture layers.
- * Determines which reports need regeneration and manages the report directory.
+ * The reports are generated on request only (#1748): `dr reports regenerate` and the model_reports
+ * tool write them, by default to documentation-robotics/ (the README) and documentation-robotics/reports/
+ * (the layer reports), or to another directory laid out the same way.
  */
 
 import type { Model } from '../core/model.js';
 import { ModelReportDataCollector } from './model-report-data.js';
 import { ModelLayerReportGenerator } from './model-layer-report-generator.js';
 import { ModelReadmeGenerator } from './model-readme-generator.js';
-import { CANONICAL_LAYER_NAMES, type CanonicalLayerName, isValidLayerName } from '../core/layers.js';
+import { CANONICAL_LAYER_NAMES, type CanonicalLayerName } from '../core/layers.js';
 import { getErrorMessage } from '../utils/errors.js';
 import { getLayerReportFileName } from './model-report-utils.js';
 import * as fs from 'fs/promises';
@@ -19,41 +21,21 @@ export class ModelReportOrchestrator {
   private collector: ModelReportDataCollector;
   private generator: ModelLayerReportGenerator;
   private readmeGenerator: ModelReadmeGenerator;
-  /** The report files (relative to the project root) this orchestrator wrote: one whose content only differs in its timestamps is left alone (#1658). */
+  /**
+   * The report files this orchestrator wrote: one whose content only differs in its timestamps is
+   * left alone (#1658). Relative to the project root, or absolute when they are written outside it.
+   */
   readonly written: string[] = [];
+  /** Where the README goes; the layer reports go in its `reports/` folder. */
+  readonly outDir: string;
 
-  constructor(private model: Model, private rootPath: string) {
+  constructor(private model: Model, private rootPath: string, outDir?: string) {
+    this.outDir = outDir ? path.resolve(outDir) : path.join(rootPath, 'documentation-robotics');
     this.collector = new ModelReportDataCollector();
     const modelVersion = model.manifest.version || 'unknown';
     const generatedAt = new Date().toISOString();
     this.generator = new ModelLayerReportGenerator(modelVersion, generatedAt);
     this.readmeGenerator = new ModelReadmeGenerator(generatedAt);
-  }
-
-  /**
-   * Regenerate reports for a specific set of affected layers.
-   * On first invocation or when reports don't exist, regenerates all 13 reports.
-   * Invalid layer names in the affected set are skipped with a warning.
-   * Also regenerates the README since it contains model-wide stats that may have changed.
-   * README is generated first so it exists even if a layer report throws.
-   * A report whose content is unchanged apart from its timestamp is not rewritten.
-   */
-  async regenerate(affectedLayers: Set<string>): Promise<void> {
-    if (!(await this.isInitialized())) {
-      return this.regenerateAll();
-    }
-
-    // Generate README first so it exists even if a layer report throws
-    await this.generateReadme();
-
-    for (const layerName of affectedLayers) {
-      // Type predicate narrows layerName to CanonicalLayerName automatically
-      if (!isValidLayerName(layerName)) {
-        console.warn(`Skipping invalid layer name: ${layerName}`);
-        continue;
-      }
-      await this.generateLayerReport(layerName);
-    }
   }
 
   /**
@@ -75,90 +57,17 @@ export class ModelReportOrchestrator {
     }
   }
 
-  /**
-   * Compute the set of layers affected by a change to a primary layer.
-   * Returns the primary layer plus any layers that have cross-layer relationships with it.
-   * Throws if the primary layer is not a recognized canonical layer name.
-   */
-  computeAffectedLayers(primaryLayer: CanonicalLayerName): Set<CanonicalLayerName> {
-    // Defense-in-depth: validate despite type signature (guards against as casts from callers)
-    if (!isValidLayerName(primaryLayer)) {
-      throw new Error(
-        `Invalid primary layer name: '${primaryLayer}' is not a recognized canonical layer. ` +
-        `Valid layers are: ${CANONICAL_LAYER_NAMES.join(', ')}`
-      );
-    }
-
-    const affected = new Set<CanonicalLayerName>([primaryLayer]);
-
-    for (const rel of this.model.relationships.getAll()) {
-      // Outbound: this layer references another layer
-      if (rel.layer === primaryLayer && rel.targetLayer) {
-        // Validate layer name before casting (defensive: guards against user-editable YAML with invalid layer names)
-        if (isValidLayerName(rel.targetLayer)) {
-          affected.add(rel.targetLayer);
-        }
-      }
-      // Inbound: another layer references this layer
-      if (rel.targetLayer === primaryLayer) {
-        // Validate layer name before casting (defensive: guards against user-editable YAML with invalid layer names)
-        if (isValidLayerName(rel.layer)) {
-          affected.add(rel.layer);
-        }
-      }
-    }
-
-    return affected;
-  }
-
-  /**
-   * The layers whose reports a change to these elements can alter: the elements' own layer, and
-   * the layer at the other end of each of their relationships (that report lists them).
-   * Unlike {@link computeAffectedLayers}, a relationship elsewhere in the layer does not count.
-   */
-  computeElementAffectedLayers(layerName: string, elementIds: Iterable<string>): Set<CanonicalLayerName> {
-    const affected = new Set<CanonicalLayerName>();
-    if (isValidLayerName(layerName)) affected.add(layerName);
-    const ids = new Set(elementIds);
-    if (ids.size === 0) return affected;
-
-    for (const rel of this.model.relationships.getAll()) {
-      if (ids.has(rel.source) && rel.targetLayer && isValidLayerName(rel.targetLayer)) {
-        affected.add(rel.targetLayer);
-      }
-      if (ids.has(rel.target) && isValidLayerName(rel.layer)) {
-        affected.add(rel.layer);
-      }
-    }
-    return affected;
-  }
-
-  /**
-   * Check if all 13 report files exist and are initialized.
-   * Returns false only if files don't exist (ENOENT); propagates other errors like EACCES, EMFILE, EIO.
-   */
-  private async isInitialized(): Promise<boolean> {
-    for (const layerName of CANONICAL_LAYER_NAMES) {
-      try {
-        await fs.access(this.getReportFilePath(layerName));
-      } catch (error: unknown) {
-        const err = error as NodeJS.ErrnoException;
-        // Only ENOENT (file not found) should return false; other errors propagate
-        if (err.code === 'ENOENT') {
-          return false;
-        }
-        // Re-throw permission errors, I/O errors, etc.
-        throw error;
-      }
-    }
-    return true;
+  /** A written file's path: relative to the project root, or absolute when it is outside it. */
+  private displayPath(filePath: string): string {
+    const relative = path.relative(this.rootPath, filePath);
+    return relative.startsWith('..') || path.isAbsolute(relative) ? filePath : relative;
   }
 
   /**
    * Get the reports directory path.
    */
   private getReportDir(): string {
-    return path.join(this.rootPath, 'documentation-robotics', 'reports');
+    return path.join(this.outDir, 'reports');
   }
 
   /**
@@ -194,7 +103,7 @@ export class ModelReportOrchestrator {
     // Write to file (may throw for I/O errors like ENOSPC, EACCES, EIO)
     // Let write errors propagate so callers can handle them with proper telemetry
     const filePath = this.getReportFilePath(layerName);
-    if (await writeIfChanged(filePath, markdown)) this.written.push(path.relative(this.rootPath, filePath));
+    if (await writeIfChanged(filePath, markdown)) this.written.push(this.displayPath(filePath));
   }
 
   /**
@@ -222,8 +131,8 @@ export class ModelReportOrchestrator {
 
     // Write to file (may throw for I/O errors like ENOSPC, EACCES, EIO)
     // Let write errors propagate so callers can handle them with proper telemetry
-    const filePath = path.join(this.rootPath, 'documentation-robotics', 'README.md');
-    if (await writeIfChanged(filePath, markdown)) this.written.push(path.relative(this.rootPath, filePath));
+    const filePath = path.join(this.outDir, 'README.md');
+    if (await writeIfChanged(filePath, markdown)) this.written.push(this.displayPath(filePath));
   }
 }
 

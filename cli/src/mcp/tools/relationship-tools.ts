@@ -21,7 +21,6 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Changeset, type StagedChange } from "../../core/changeset.js";
 import { ChangesetGraph, type GraphElement } from "../../core/changeset-graph.js";
 import { Element } from "../../core/element.js";
-import { isValidLayerName } from "../../core/layers.js";
 import type { Model } from "../../core/model.js";
 import type { Relationship } from "../../core/relationships.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -37,9 +36,7 @@ import {
   type RelationshipBatchPlan,
 } from "../../core/relationship-staging.js";
 import { addRelationship, deleteRelationshipHandler, findRelationshipsByEndpoints } from "../../commands/relationship.js";
-import { ModelReportOrchestrator } from "../../reports/model-report-orchestrator.js";
-import { emitLog, SeverityNumber } from "../../telemetry/index.js";
-import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
+import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import {
   BATCH_RESULT_DESCRIPTION,
@@ -269,28 +266,11 @@ export async function applyRelationshipPlan(
     return;
   }
   if (plan.changes.length === 0) return;
-  const layers = new Set<string>();
   for (const change of plan.changes) {
-    const relationship = change.after as unknown as Relationship;
-    model.relationships.add(relationship);
-    layers.add(relationship.layer);
-    if (relationship.targetLayer) layers.add(relationship.targetLayer);
+    model.relationships.add(change.after as unknown as Relationship);
   }
   await model.saveRelationships();
   await model.saveManifest();
-  try {
-    const orchestrator = new ModelReportOrchestrator(model, model.rootPath);
-    const affected = new Set<string>();
-    for (const layer of layers) {
-      if (!isValidLayerName(layer)) continue;
-      for (const each of orchestrator.computeAffectedLayers(layer)) affected.add(each);
-    }
-    await orchestrator.regenerate(affected);
-  } catch (error) {
-    emitLog(SeverityNumber.WARN, "Failed to regenerate layer reports after a relationship batch", {
-      "error.message": getErrorMessage(error),
-    });
-  }
 }
 
 /** Stands in for a changeset when none is active, so a batch is checked against the base model alone. */
@@ -537,7 +517,6 @@ export async function deleteRelationshipBatch(
       for (const rel of removedRows) model.relationships.delete(rel.source, rel.target, rel.predicate);
       await model.saveRelationships();
       await model.saveManifest();
-      await regenerateReportsFor(model, removedRows);
       await reloadModel(rootPath);
     }
   }
@@ -546,25 +525,6 @@ export async function deleteRelationshipBatch(
     ...(active ? { changeset: active.name } : {}),
     ...batchReport(results, { ...report, written: ["staged", "unstaged", "deleted"], settled: ["unchanged"], byCause: true }),
   };
-}
-
-/** Regenerates the layer reports a set of relationship rows touch. A failure is logged, never fatal. */
-async function regenerateReportsFor(model: Model, rows: Array<{ layer: string; targetLayer?: string }>): Promise<void> {
-  try {
-    const orchestrator = new ModelReportOrchestrator(model, model.rootPath);
-    const affected = new Set<string>();
-    for (const row of rows) {
-      for (const layer of [row.layer, row.targetLayer]) {
-        if (!layer || !isValidLayerName(layer)) continue;
-        for (const each of orchestrator.computeAffectedLayers(layer)) affected.add(each);
-      }
-    }
-    await orchestrator.regenerate(affected);
-  } catch (error) {
-    emitLog(SeverityNumber.WARN, "Failed to regenerate layer reports after a relationship batch", {
-      "error.message": getErrorMessage(error),
-    });
-  }
 }
 
 export const relationshipDeleteTool: McpToolDefinition<typeof deleteInputSchema> = {

@@ -2,13 +2,12 @@
  * What an upgrade touches outside the model (#1165).
  *
  * `dr upgrade` moves the model to a new spec version, and in the same run installs the spec
- * reference, upgrades the installed integrations (`.claude/`, `.github/`), generates layer reports
- * when there are none and adds lines to `.gitignore` and `.prettierignore`. A reviewer has to
+ * reference, upgrades the installed integrations (`.claude/`, `.github/`) and adds lines to `.gitignore` and `.prettierignore`. A reviewer has to
  * separate all of that from the migration, so the plan names every one of those files before
  * anything is written, grouped by what it is, and `--model-only` leaves them all out.
  *
  * {@link scanOutsideModel} gathers the groups both `dr upgrade` and the `project_upgrade` MCP tool
- * report (the spec reference, reports, the two ignore files, the commit hook notes, the
+ * report (the spec reference, the two ignore files, the commit hook notes, the
  * active-changeset marker left in its old place); `dr upgrade` adds the integrations, which the MCP
  * tool reports on its own (integrationsReport). Nothing here writes.
  */
@@ -19,7 +18,6 @@ import { ensurePrettierIgnoresDrFiles } from "./prettier-ignore.js";
 import { commitHookNotes } from "./commit-hooks.js";
 import type { UpgradeScan } from "./upgrade-plan.js";
 import type { IntegrationUpgradePlan } from "../integrations/base-manager.js";
-import { hasLayerReports } from "../commands/reports.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { hasLegacyActiveMarker, LEGACY_ACTIVE_MARKER_PATH } from "./active-changeset-marker.js";
 
@@ -42,8 +40,6 @@ export interface IntegrationPlan extends IntegrationUpgradePlan {
 export interface OutsideModel {
   /** `.dr/`: installed or refreshed by the upgrade. Per-checkout, not committed. */
   specReference?: { folder: string; description: string };
-  /** Layer reports and the README, generated when the project has none */
-  reports?: { files: string[] };
   /**
    * `.gitignore` and git's index: the rule lines the upgrade would write (`add`), the lines about
    * `.dr` already there that they replace (`replace`), the files under `.dr/` it would remove from
@@ -85,16 +81,6 @@ export async function scanOutsideModel(
       folder: ".dr/",
       description: `${spec.description} (v${spec.toVersion}): .dr/spec/ (15 files), .dr/manifest.json, .dr/README.md. Per-checkout, not committed.`,
     };
-  }
-
-  try {
-    if (scan.model.state === "found" && !(await hasLayerReports(projectRoot))) {
-      outside.reports = {
-        files: ["documentation-robotics/reports/ (13 layer reports)", "documentation-robotics/README.md"],
-      };
-    }
-  } catch (error) {
-    outside.errors.push(`Could not check for layer reports: ${getErrorMessage(error)}`);
   }
 
   try {
@@ -141,7 +127,6 @@ export async function scanOutsideModel(
 export function touchesOutsideModel(outside: OutsideModel, integrations: IntegrationPlan[] = []): boolean {
   return Boolean(
     outside.specReference ||
-      outside.reports ||
       outside.gitignore ||
       outside.prettierignore ||
       outside.legacyMarker ||
@@ -219,10 +204,6 @@ export function outsideModelLines(
       ? `${plan.fromVersion ?? "unknown"} → ${plan.toVersion}, ${plan.files.length + 1} file(s)`
       : `up to date (v${plan.toVersion})`;
     group(`${plan.label} integration (${plan.folder}/): ${counts}`, entries);
-  }
-
-  if (outside.reports) {
-    group("Reports (none yet)", outside.reports.files.map((file) => `${"generate".padEnd(9)} ${file}`));
   }
 
   const ignoreFiles: string[] = [];

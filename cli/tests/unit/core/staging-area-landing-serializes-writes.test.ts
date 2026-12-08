@@ -17,7 +17,6 @@ import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { ChangesetClosedToWritesError, landingLockOwner } from "../../../src/core/changeset-write-refusal.js";
 import { readActiveMarker, readLandedNote } from "../../../src/core/active-changeset-marker.js";
-import { ModelReportOrchestrator } from "../../../src/reports/model-report-orchestrator.js";
 import { FileLock } from "../../../src/utils/file-lock.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
@@ -143,15 +142,15 @@ describe("landing a changeset while writes stage into it (#1437)", () => {
     try {
       const { model, manager, plan } = await activePlan(rootPath);
       let during: unknown;
-      // Report regeneration runs after the status save and before the landing returns: the gap
+      // The backup cleanup runs after the status save and before the landing returns: the gap
       // where a write once found the marker naming a committed changeset, no note, and the base.
-      const regenerate = spyOn(ModelReportOrchestrator.prototype, "regenerate").mockImplementation(async function () {
+      const cleanup = spyOn(StagingAreaManager.prototype as any, "cleanupBackup").mockImplementation(async function () {
         during = await writeGoal(rootPath, "slipped").catch((error) => error);
       });
       try {
         await manager.commit(model, plan.id!, { validate: false });
       } finally {
-        regenerate.mockRestore();
+        cleanup.mockRestore();
       }
       expect(during).toBeInstanceOf(ChangesetClosedToWritesError);
       expect((during as Error).message).toContain("Changeset 'plan' was landed");

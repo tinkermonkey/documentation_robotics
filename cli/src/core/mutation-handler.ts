@@ -12,13 +12,10 @@ import { LayerFileConflictError, Model } from "./model.js";
 import { Element } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
 import { StagingAreaManager } from "./staging-area.js";
-import { isValidLayerName } from "./layers.js";
 import { CLIError } from "../utils/errors.js";
 import { ChangesetOnlyError } from "./changeset-only-guard.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
-import { ModelReportOrchestrator } from "../reports/model-report-orchestrator.js";
-import { emitLog, SeverityNumber } from "../telemetry/index.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
 
@@ -452,30 +449,6 @@ export class MutationHandler {
         1,
         ["Check that the model directory is writable", "Verify the model is not corrupted"]
       );
-    }
-
-    // Post-persist: regenerate affected layer reports (non-blocking, FR-4)
-    // This is a separate try/catch from the above to ensure report failures never cause mutations to fail
-    try {
-      const orchestrator = new ModelReportOrchestrator(
-        this.context.model,
-        this.context.model.rootPath
-      );
-      if (isValidLayerName(this.context.layerName)) {
-        const affected = orchestrator.computeAffectedLayers(this.context.layerName);
-        await orchestrator.regenerate(affected);
-      } else {
-        emitLog(SeverityNumber.WARN, "Report regeneration skipped: invalid layer name", {
-          "layer.name": this.context.layerName,
-          "elementId": this.context.elementId,
-        });
-      }
-    } catch (error) {
-      emitLog(SeverityNumber.WARN, "Failed to update layer reports after mutation", {
-        "error": getErrorMessage(error),
-        "layer.name": this.context.layerName,
-        "elementId": this.context.elementId,
-      });
     }
   }
 }

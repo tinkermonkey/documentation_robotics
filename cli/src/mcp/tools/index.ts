@@ -16,6 +16,7 @@ export { modelDeleteTool } from "./model-delete.js";
 export { modelValidateTool } from "./model-validate.js";
 export { modelExportTool } from "./model-export.js";
 export { modelReloadTool } from "./model-reload.js";
+export { modelReportsTool } from "./model-reports.js";
 export { changesetListTool } from "./changeset-list.js";
 export { changesetShowTool } from "./changeset-show.js";
 export { changesetCreateTool, changesetActivateTool, changesetDeactivateTool } from "./changeset-lifecycle.js";
