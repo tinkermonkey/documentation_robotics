@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`/dr-map` is now `/dr-extract`, and the plugin carries it (#1794):** one command extracts the model when it has no elements and reconciles it with the code that changed when it does. The workflow is the new `dr_extract` skill, written once in `integrations/shared/skills/` and built (`npm run build:shared-skills`, checked in CI) into the Claude Code and GitHub Copilot integrations. `dr claude upgrade` removes an unedited `dr-map.md`.
 
+- **The extraction agent and the `/dr-sync` and `/dr-verify` commands are retired (#1797):** `/dr-extract` and the `dr_extract` skill carry the extract, reconcile and verify workflow, so `dr-extractor`, `/dr-sync` and `/dr-verify` (each a second, older path with its own rules) are removed from the Claude Code integration; `dr claude upgrade` removes the old files from `.claude/`. The `dr-architect` agents (Claude Code and Copilot) now follow the `dr_extract` skill for extraction instead of their own step lists, and the Copilot agent's framework and layer-mapping tables, which read code patterns as rules for how to model, are gone: the agent reads the code and decides. The integration docs name `/dr-extract` where they named the retired commands.
+
 ### Added
 
 - **`GET /api/projects/{project}/checkouts/{checkout}/mappings` lists the spec mappings (#1781):** `{ mappings: [{ id, title, target }] }`, so a viewer can enable a mapping option up front rather than learn one is missing from a 404 on `.../mappings/{id}`. The other two points in #1781 (`/health` reporting cli 0.1.0 from a source build, and the `dr add` required-attributes error) stay open.

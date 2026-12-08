@@ -233,7 +233,7 @@ export function validateSourceReferenceOptions(
     if (process.stderr.isTTY) {
       const name = (option: HintOption) => optionName(surface, option);
       console.warn(
-        `Warning: no source provenance specified. Add ${name("sourceFile")} and ${name("sourceProvenance")} to maintain traceability for drift detection and /dr-sync workflows.`
+        `Warning: no source provenance specified. Add ${name("sourceFile")} and ${name("sourceProvenance")} to maintain traceability for drift detection and /dr-extract reconciliation.`
       );
     }
     return;

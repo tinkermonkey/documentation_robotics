@@ -787,22 +787,20 @@ describe("project_upgrade and per-project integration files (#1252)", () => {
     expect(claude).toMatchObject({ folder: ".claude", installedVersion: "0.6.0", state: "upgrade-available" });
     expect(claude.files.add).toBe(1);
     expect(claude.paths).toContain("add .claude/commands/dr-model.md");
-    // The plugin carries its skills, /dr-plan and two agents; the other commands and dr-extractor are only here
+    // The plugin carries its skills, /dr-plan and two agents; the other commands are only here
     expect(claude.plugin.inPlugin).toContain(".claude/commands/dr-plan.md");
     expect(claude.plugin.inPlugin).toContain(".claude/agents/dr-architect.md");
     expect(claude.plugin.inPlugin.some((path: string) => path.startsWith(".claude/skills/"))).toBe(true);
     expect(claude.plugin.notInPlugin).toContain(".claude/commands/dr-changeset.md");
-    // The lists show their first ten, with the true counts and the call for all of them
-    expect(claude.plugin.notInPlugin).toHaveLength(10);
-    expect(claude.plugin.notInPluginCount).toBe(11);
-    expect(claude.plugin.more).toContain('detail: "full"');
+    // The lists carry the true counts; the retired agent and commands are not among them
+    expect(claude.plugin.notInPluginCount).toBe(claude.plugin.notInPlugin.length);
     const full = parse(await projectUpgradeHandler({ rootPath: dir, detail: "full" })).integrations.claude;
-    expect(full.plugin.notInPlugin).toHaveLength(11);
-    expect(full.plugin.notInPlugin).toContain(".claude/agents/dr-extractor.md");
+    expect(full.plugin.notInPlugin).toHaveLength(claude.plugin.notInPluginCount);
+    expect(full.plugin.notInPlugin).not.toContain(".claude/agents/dr-extractor.md");
+    expect(full.plugin.notInPlugin).not.toContain(".claude/commands/dr-sync.md");
     // The note names what each side carries from the lists themselves
     expect(body.integrations.note).toContain("commands /dr-plan");
     expect(body.integrations.note).toContain("agents dr-advisor, dr-architect");
-    expect(body.integrations.note).toContain("agents dr-extractor");
     expect(body.integrations.note).toContain("so removing .claude/ would drop them");
     expect(body.integrations.note).toContain("upgradeIntegrations: true");
     expect(body.integrations.note).not.toContain("there is no tool for it");
