@@ -1,6 +1,6 @@
-# Classification cascade: production design (draft, 2026-10-29)
+# Classification cascade: production design (2026-10-29)
 
-Status: **draft for maintainer review**. Phase 2 of [EXTRACTION_STRATEGY.md](../EXTRACTION_STRATEGY.md)
+Cascade wiring (Phase 2 of [EXTRACTION_STRATEGY.md](../EXTRACTION_STRATEGY.md))
 moves the classification cascade measured in `cli/scripts/classify-eval/` into the CLI. This
 document fixes the shape of that move before the mapping work gets ahead of it: which pieces
 exist, where each one lives, what it reads and writes, and which decisions are still open.

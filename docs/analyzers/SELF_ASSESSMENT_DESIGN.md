@@ -1,14 +1,14 @@
 # Assessment pass: design options and experiments
 
-Status: **experiments under way** (2026-11-20). This page sets out the candidate designs for a
+This page (2026-11-20) sets out the candidate designs for a
 stage that runs after extraction's existing tiers and asks whether the model it produced is
 complete, and the experiments that would show which designs earn a place. It is an experiment
 design, not a build plan: the stage that wins gets planned as a changeset when the experiments
 have picked it.
 
-Results so far are in [SELF_ASSESSMENT_RESULTS.md](SELF_ASSESSMENT_RESULTS.md): the ledger and
-the free finders are built (`cli/scripts/assess-eval/`) and experiments 1 and 3 have run, apart
-from experiment 1's control. The headline: the ledger raises the right question every time, and
+Results are in [SELF_ASSESSMENT_RESULTS.md](SELF_ASSESSMENT_RESULTS.md), and where the
+experiments stand is kept in House, in the DR Self-Assessment project. The first results'
+headline: the ledger raises the right question every time, and
 the free finders answer little of it between layers, so the model-call strategies below carry
 more of the work than this page first assumed.
 

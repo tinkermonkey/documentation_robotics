@@ -1,9 +1,11 @@
 # Extraction and Spec Refinement Strategy (October 2026)
 
-Status: **active plan**. Set on 2026-10-24 after a month-long pause; the current plan is "Plan from 2026-11-05" below. This document is
-the reference for _why_ the eval harness, the spec enrichment pass, and the
-decision-model cascade exist, and in what order they are meant to land. Update it when
-a phase completes or the plan changes.
+This page records why the eval harness, the spec enrichment pass and the decision-model cascade
+exist, the experiments that shaped them, and what each one measured. The work was planned in four
+parts, called phases at the time: the eval harness (Phase 0), the spec enrichment pass (Phase 1),
+cascade wiring (Phase 2) and fine-tuning the decision model (Phase 3). Dated sections are records
+of their date. What's planned and where it stands is kept in House, in the DR Extraction Cascade
+project, and in this repo's GitHub issues.
 
 ## The rule this plan serves (2026-11-28)
 
@@ -130,7 +132,7 @@ becomes a labelled example, and the question bank gives cheap gates elsewhere ("
 this diff change architecture?" per changed symbol lets a cron farm skip the Claude
 pass on most commits).
 
-## Phase 0 results (2026-10-24)
+## Eval harness results (Phase 0, 2026-10-24)
 
 Three corpora, gold labels from Opus 5.5 (high effort, full card context, with the design
 charter in context since 2026-10-25; the pre-charter labels are kept as `gold@baseline`),
@@ -182,7 +184,7 @@ Implications: Tier 1 of the cascade is viable now with Clef at a 0.6 layer thres
 variants, richer type criteria from the enrichment pass, and a non-symbol path for the
 technology layer. Harness details and per-backend tables: `cli/scripts/classify-eval/data/*/report.md`.
 
-## Phase 1 status (2026-10-25, updated 2026-10-28)
+## Spec enrichment pass (Phase 1, 2026-10-25, updated 2026-10-28)
 
 The enrichment pipeline exists at `cli/scripts/spec-enrich/` (README there): `inventory.ts`
 measures coverage; `propose-nodes.ts` asks Opus 5.5 for an operational definition, sibling
@@ -430,7 +432,7 @@ Reading the numbers:
   is a harness experiment, not a spec change, and it is the next thing to measure. Cost per
   card rose with the text: $0.0010 to $0.0017 on fastapi, $0.0009 to $0.0014 on PetClinic.
 
-## Phase 2 results (2026-10-29, corrected 2026-11-03)
+## Cascade wiring results (Phase 2, 2026-10-29, corrected 2026-11-03)
 
 Design: [analyzers/CASCADE_DESIGN.md](analyzers/CASCADE_DESIGN.md). The catalog-independent slice
 landed first: the cbm mapping made truthful and widened (inventory steps 1 to 7), and the
@@ -692,7 +694,7 @@ Tier-0 decision. On this repository it costs about 1 s of extra wait after the c
 (`system_structure` is started first and computed while they are) and about 5 KB of response.
 Worth re-measuring with membership gold, or if CBM lists component members.
 
-## Where things stand (2026-11-13)
+## Where the project stood on 2026-11-13
 
 - **Released.** CLI 0.4.0 with spec 0.12.0 (#1072, tagged 2026-11-11), with viewer 0.9.0 (#1069).
   Since then #1100 to #1121 have merged: the CBM issues #1076 to #1086 are closed (#1088, #1105 to
@@ -902,42 +904,27 @@ one index per codebase, at HEAD; a base-revision index would have to be built (a
 implicitly on every `since` run, which this change avoids. Candidate deletes still come from the
 range's deleted files and the base text. Follow-up if deletions prove to be missed.
 
-### Next steps, in order
-
-Updated 2026-11-13; see "Where things stand (2026-11-13)" above.
-
-| #   | Step                                                                                                                                                             | Track   | Needs from the maintainer                                                                                                    |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Done: the DR-side changes for context-studio#1397 and #1398 merged as #1000 and #998                                                                             | A       | -                                                                                                                            |
-| 2   | Done: re-measured on 0.12.1 (baseline)                                                                                                                           | B1      | -                                                                                                                            |
-| 3   | Done: every layer through the method (track A), released in spec 0.11.0                                                                                          | A       | -                                                                                                                            |
-| 4   | Done: infrastructure from CBM nodes (#1107) and changeset staging as `codebase_extract` (#1055)                                                                  | B4, B7  | -                                                                                                                            |
-| 5   | Re-run classify-eval on the settled catalog (Phase 1's deliverable number)                                                                                       | Phase 1 | -                                                                                                                            |
-| 6   | Map `OVERRIDE`, `EMITS`, `CONTAINS_FOLDER`, `CONNECTS_TO` and production `HTTP_CALLS` onto their triples, re-run the edge report; the `evidence_fields` clean-up | B2, B3  | -                                                                                                                            |
-| 7   | Done: held-out corpus, the viewer codebase (TIER1_CALIBRATION.md section 7)                                                                                      | B5      | -                                                                                                                            |
-| 8   | Done: Tier 1 behind the opt-in, suggest and stage modes (TIER1_DESIGN.md rollout PRs 1-8)                                                                        | B6      | Done: the targets judge ranking, not staging (`RANKING_TARGETS`, TIER1_CALIBRATION.md section 20); `TIER1_TARGETS` is legacy |
-
 Track A is complete (released as spec 0.11.0; catalog changes since come through Context Studio,
 as in #1121). B5 came before stage mode: Tier 1 builds on Tier 0's coverage, whose numbers were
 in-sample until the held-out corpus measured them (2026-11-16). The DrBot issues (#988 to #991) were a separate track and
 closed on 2026-11-10 (#1052).
 
-## Sequencing
+## How the phases were defined
 
-| Phase | Deliverable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Status                                                                                                                                                                                                 |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0     | **Eval harness.** Three corpora (this repo's `cli/`, the FastAPI full-stack template, Spring PetClinic). Claude via the Batch API produced gold labels for 606 symbol cards. `cli/scripts/classify-eval/` builds cards from CBM, labels them, runs classify backends (Clef, Clef-flash, Claude), and reports accuracy and calibration. Results: "Phase 0 results" above.                                                                                                                                                                                                                                                                                                                                                                                                                                                      | done 2026-10-25                                                                                                                                                                                        |
-| 1     | **Spec enrichment pass** (Direction A, stages 1-3). Pipeline built; proposals generated for all 192 node types and 1,611 relationships; node enrichment applied to the application, api and ux layers (58 of 192 types; type-given-layer with kind narrowing on dr-cli 68.5% to 83.2%, fastapi 88.2% to 89.5%, petclinic 90.2% to 88.0%); 1,462 maintainer-note claims triaged, reflected and planned; relationship catalog cleaned (`implements`, `supports-goals`, `fulfills-requirements` retired; tier 1 and the application walk applied; 1,611 to 1,526 schemas) with the `dr upgrade` model migration; since then node definitions are enriched in all 13 layers (#981, #984) and every layer went through track A (released in spec 0.11.0, 975 relationship types). See "Phase 1 status" and "Plan from 2026-11-05". | in progress: enrichment and track A done; the deliverable, classify-eval re-run on the settled catalog, is not measured yet (2026-11-13; see "Where things stand (2026-11-13)")                        |
-| 2     | **Cascade wiring.** Widen `spec/analyzers/cbm` to the rest of CBM's vocabulary; wire the tiers into `/dr-map` and `dr analyzer`. Mapping inventory (CBM labels and edges against the current mappings, candidates checked against the catalog, widening order): [analyzers/CBM_MAPPING_INVENTORY.md](analyzers/CBM_MAPPING_INVENTORY.md) (2026-10-28). Production design: [analyzers/CASCADE_DESIGN.md](analyzers/CASCADE_DESIGN.md). Inventory steps 1 to 7 and 9 applied, Tier 0 and the edge lookup measured, the eleven catalog additions reviewed (#1004); Tier 0 runs in `dr analyzer classify --tier0-only` and, with the mapped edges, in the `codebase_extract` MCP tool (see "Phase 2 results").                                                                                                                    | in progress: Tier 0, the test pass, infrastructure and changeset staging (`codebase_extract`) built; Tier 1 not built, held-out corpus not started (2026-11-13; see "Where things stand (2026-11-13)") |
-| 3     | **Fine-tuning** Clef on accumulated approved changesets.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | planned                                                                                                                                                                                                |
-| -     | Gap/overlap sweep and the classifiability loop (Direction A, stages 4-5).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | after phase 1                                                                                                                                                                                          |
+| Phase | Deliverable                                                                                                                                                                                                                                                                 |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | **Eval harness.** Gold labels for symbol cards on three corpora, and `cli/scripts/classify-eval/` to score classification against them.                                                                                                                                     |
+| 1     | **Spec enrichment pass** (Direction A, stages 1-3): node and relationship definitions enriched and the catalog settled layer by layer, then classify-eval re-run on the settled catalog.                                                                                    |
+| 2     | **Cascade wiring.** Widen `spec/analyzers/cbm` to the rest of CBM's vocabulary and wire the tiers into extraction. Inventory: [analyzers/CBM_MAPPING_INVENTORY.md](analyzers/CBM_MAPPING_INVENTORY.md); design: [analyzers/CASCADE_DESIGN.md](analyzers/CASCADE_DESIGN.md). |
+| 3     | **Fine-tuning** Clef on accumulated approved changesets.                                                                                                                                                                                                                    |
+| -     | Gap/overlap sweep and the classifiability loop (Direction A, stages 4-5).                                                                                                                                                                                                   |
 
 Preconditions, both met on 2026-10-28: PR #961 (the analyzer honours the configured codebase
 root; farm-mode use of the pipeline) is merged, and #963 (`dr delete` leaves dangling
 relationship rows; nothing automated may delete elements until fixed) is fixed by PR #976, which
 also added `dr relationship prune` for models that already carry orphans.
 
-## What Phase 0 has taught us so far (2026-10-24)
+## What the eval harness taught (Phase 0, 2026-10-24)
 
 - **The spec had no layer definitions.** Every `*.layer.json` description was literally
   `Layer N: Name`. Fixed the same day: all 13 layer files now carry purpose-and-scope

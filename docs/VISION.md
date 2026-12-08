@@ -154,37 +154,17 @@ and how a change to them is judged.
 As the refinement tooling (`cli/scripts/spec-enrich/` and friends) moves to Context Studio, this repo
 keeps the spec and grows the two workflows.
 
-## Where things stand (2026-11-06)
+## Where it stands
 
-- **Changesets** work end to end: create, activate, stage adds, updates, deletes and relationships,
-  preview, diff, drift check, commit, revert, export and import. The viewer can commit and discard;
-  DrBot can stage in `--with-changesets` mode.
-- **They have only been used for extraction.** Of the 41 changesets in the three projects with models
-  (context-studio 27, heimdall 9, the viewer 5), every one records extraction or repair of what was
-  already built. None was written ahead of the code. Change modeling has mechanics and no practice.
-- **The MCP server** (`dr mcp`, stdio and HTTP) can plan a change from start to finish: open,
-  rename and abandon a changeset; stage, revise and unstage elements and relationships in it; read
-  and trace the model as the changeset leaves it; look up what the spec allows; project
-  the changeset across the graph with `changeset_impact` and `changeset_brief`; and compare the plan
-  with what was built with `changeset_verify`. It lands a plan with `changeset_commit` when the
-  human asks. Each planning pass is
-  cheap: the brief lists unwired connections and, given the last pass's `revisionToken`, what
-  changed since; impact can start from chosen elements.
-- **Claude Code** has `/dr-plan` and the `dr_change_planning` skill, which make "plan this change"
-  mean "draft and pressure-test a changeset". DrBot in the viewer uses the same MCP server.
-- **None of it has been used for a real change yet.** Two test runs on a copy of heimdall shaped
-  it (an 8-layer plan, then a nine-pass iteration). A real change is next.
-- **Extraction** is mid-rebuild: Tier 0 is in and stages into a changeset through the
-  `codebase_extract` MCP tool, which also gives verify its as-built side. Tier 1 (Clef) is opt-in
-  per checkout and runs in suggest mode: its answers are hints on the cards Tier 0 can't decide,
-  which still go to the calling agent, and the agent stages the accept band in one call.
+What's planned and where each piece stands is kept in House, in the Documentation Robotics
+project (its milestone "Change modeling in real use" carries the MVP below), and in this repo's
+GitHub milestones and issues. This page keeps the idea and the reasons.
 
 ## The MVP
 
 Use DR as the spec for real changes in the projects being built alongside it: context-studio, the DR
-viewer, heimdall and its graph layouts, the house system, stagecraft and toland-cad. Three of these
-have models; the other three need one bootstrapped first (by extraction, or by modelling the change
-from an almost empty model and letting the model grow with the code).
+viewer, heimdall and its graph layouts, the house system, stagecraft and toland-cad. A project
+without a model gets one bootstrapped first, by extraction.
 
 It is working when:
 
@@ -196,29 +176,11 @@ It is working when:
 Record each change's outcome (what pressure-testing caught, how far the build diverged) so the tools
 are judged on use, not on design.
 
-## Sequencing
-
-1. **Change-modeling tools, first slice** (landed): changeset lifecycle, relationship staging, spec
-   type lookup, changeset impact over the projected graph, and the changeset brief. Enough to plan a
-   real change from Claude Code.
-2. **Changeset CRUD over MCP** (landed): rename, unstage and discard a changeset; model reads and
-   traces that see the changeset; the CLI and MCP stage relationships the same way.
-3. **DrBot on MCP** (landed): the viewer's agent runs on the `dr mcp` server, and changeset-only
-   mode is enforced there. The viewer's changeset overlay is in the viewer repo.
-4. **Verify** (landed, by hand): `changeset_verify` compares a plan with an as-built changeset or
-   the base. Once the extraction cascade writes changesets, it supplies the as-built side.
-5. **Planning integration** (landed): `/dr-plan` and the `dr_change_planning` skill, which hand the
-   brief to the build.
-6. **Plan iteration** (landed): unwired connections and `since` deltas in `changeset_brief`, focused
-   impact with hub collapsing, `changeset_show` summaries, attribute patches, and unstaging by one
-   relationship end.
-7. **Use it** on the next change in one of the MVP projects, and fix what hurts.
-
 ## Open questions
 
 - **Where a changeset lives during a change:** in the feature branch's `documentation-robotics/`
   (proposed above), or outside the repo until it lands?
 - **Granularity:** how much of a change to model. The design charter's granularity rule applies to
   extraction; change modeling may want coarser elements early and finer ones as the build firms up.
-- **Bootstrapping** the three MVP projects without models: extract first, or model only what each
-  change touches?
+- **Bootstrapping** a project without a model: decided 2026-12-08. A repo gets a full extraction
+  bootstrap (`/dr-plan` with `project_init`) in its own pull request before its next change.
