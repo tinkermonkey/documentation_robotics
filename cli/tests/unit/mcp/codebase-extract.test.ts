@@ -462,6 +462,22 @@ describe("codebase_extract", () => {
     expect(changeset.changes.map((c) => c.elementId)).toEqual([SCHEMA]);
   });
 
+  it("lists route registrations no Route card covers, for the agent to check, and stages nothing for them (#1722)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = { "src/share.ts": 'shareRoutes.post("/share", handler);\nshareRoutes.get("/share/:id", handler);' };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(["src/share.ts"]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.staged.adds).toBe(0);
+    expect(result.routeCandidates.items.map((c: any) => `${c.method} ${c.path} ${c.file}:${c.line}`)).toEqual([
+      "POST /share src/share.ts:1",
+      "GET /share/:id src/share.ts:2",
+    ]);
+    expect(result.routeCandidates.items[0].check).toContain("mounted");
+    expect(result.routeCandidates.note).toContain("never counted as missing");
+  });
+
   it("lists changed non-source files and the folders code names, never as drift or staged (#1196)", async () => {
     await indexed();
     const h = harness();

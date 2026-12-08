@@ -76,6 +76,8 @@ import { codeChangesSince, inDirs, scopeChanges, type CodeChangesResult } from "
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
+import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
+import { routeKey } from "../../analyzers/extraction-plan.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
@@ -326,6 +328,7 @@ const RUN_LISTS = [
   "rules",
   "outsideLayers",
   "storeCandidates",
+  "routeCandidates",
   "contentChanges",
 ] as const;
 
@@ -872,6 +875,12 @@ const CONTENT_CHANGES_NOTE =
   "Files this range changed that extraction reads no card from (fixtures, sample projects, data files), grouped by folder. They are not drift and nothing was staged for them: " +
   "check them against the model. A folder that is a store candidate says which code names it (referencedBy) and how many of those are tests; a plan for a content-only change can " +
   "model_update the folder's collection (or model_add it from storeCandidates) and let changeset_impact show what depends on it.";
+
+/** What a run says about route registrations static analysis has no card for (#1722, #1492). */
+const ROUTE_CANDIDATES_NOTE =
+  "Lines the range changed that call <object>.<http verb>(\"/path\", ...) and have no Route card for that verb and path: static analysis does not see every framework's routes, so these are listed for you to check, " +
+  "never counted as missing or as drift, and nothing is staged for them. For each, read the code behind it (how the receiver is created and mounted: a prefix may change the path; the handler it registers), " +
+  "then model_add the api.operation (sourceFile, sourceSymbol, sourceProvenance: \"extracted\") and link it to what serves it, or leave it out if it is not an API operation.";
 
 /** What a run says about store candidates: evidence and a suggestion, the agent decides (#1196, #1492). */
 const STORE_CANDIDATES_NOTE =
@@ -4965,6 +4974,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let storeUnreadable = 0;
         let storeNotReached = 0;
         let contentFolders: ContentFolderCandidate[] = [];
+        let routeCandidates: RouteCandidate[] = [];
+        let routesNotRead = 0;
         let unplacedWrites: CodeSite[] = [];
         if (!narrowing && !exactFiles && Date.now() < deadline) {
           const sources = (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot);
@@ -4977,6 +4988,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             unplacedWrites = written.unplaced;
             storeUnreadable = found.unreadable.length;
             storeNotReached = Math.max(found.notReached, written.notReached);
+          }
+          if (!layers || layers.includes("api")) {
+            const routeCards = new Set(
+              extraction.symbols.filter((s) => s.card.label === "Route").flatMap((s) => routeKey(s.card.qualified_name) ?? []),
+            );
+            const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards);
+            routeCandidates = found.candidates;
+            routesNotRead = found.notRead.length;
           }
           if (rangeChanges && inCodeScope) {
             const notRead = (f: string) => !inCodeScope!(f);
@@ -5014,6 +5033,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         keepList("declaredSpecNotStaged", notInDeclaredSpec);
         keepList("retiredDecisions", plan.decisions?.retired ?? []);
         keepList("storeCandidates", storeCandidates);
+        keepList("routeCandidates", routeCandidates);
         keepList("contentChanges", contentChanges);
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
@@ -5567,6 +5587,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   contentChanges: {
                     ...capped(contentChanges, bulk, "contentChanges"),
                     note: CONTENT_CHANGES_NOTE,
+                  },
+                }
+              : {}),
+            ...(routeCandidates.length
+              ? {
+                  routeCandidates: {
+                    ...capped(routeCandidates, bulk, "routeCandidates"),
+                    ...(routesNotRead ? { sourceFilesNotRead: routesNotRead } : {}),
+                    note: ROUTE_CANDIDATES_NOTE,
                   },
                 }
               : {}),
