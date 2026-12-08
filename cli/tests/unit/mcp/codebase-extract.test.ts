@@ -299,6 +299,31 @@ describe("codebase_extract", () => {
     expect(changeset.changes.some((c) => c.elementId.includes(item.id))).toBe(false);
   });
 
+  it("a decide item whose attribute value is invalid says which value and what is allowed, not needs-attributes (#1750)", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath, pageSize: 10 }));
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
+    const decideWith = async (attributes: Record<string, unknown>) =>
+      ok(await handler({ rootPath, verbose: true, decide: [{ card: helpers.cardId, as: "application.applicationcomponent", attributes, reason: "test" }] })).decide.results[0];
+
+    // An enum value outside the allowed ones
+    const enumResult = await decideWith({ type: "component" });
+    expect(enumResult.status).toBe("invalid-attributes");
+    expect(enumResult.reason).toContain("attribute 'type' was sent as \"component\"");
+    expect(enumResult.reason).toContain("value must be one of [generic, external, internal, service-component");
+    expect(enumResult.requiredAttributes).toBeDefined();
+
+    // A value of the wrong type
+    const typeResult = await decideWith({ type: ["generic"] });
+    expect(typeResult.status).toBe("invalid-attributes");
+    expect(typeResult.reason).toContain("attribute 'type' was sent as [\"generic\"]");
+    expect(typeResult.reason).toContain("expected string");
+
+    // A valid value stages it
+    expect((await decideWith({ type: "internal" })).status).toBe("applied");
+  });
+
   it("bootstraps an empty model into a new changeset, never the base model", async () => {
     await indexed();
     const h = harness();

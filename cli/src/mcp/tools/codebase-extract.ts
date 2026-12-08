@@ -1218,11 +1218,15 @@ async function validateAdds(
 ) {
   const valid: Array<{ add: PlannedElement; element: Element }> = [];
   const invalid: UndecidedCard[] = [];
-  for (const { add, element, errors } of await validatePlannedAdds(adds, now)) {
-    if (errors.length) invalid.push(needsAttributesCard(add, errors, hunks, seeds));
-    else valid.push({ add, element });
+  // Per add id: the attribute values the agent sent that the schema refuses (not the ones it lacks).
+  const sentInvalid = new Map<string, string[]>();
+  for (const { add, element, errors, sentInvalid: sent } of await validatePlannedAdds(adds, now)) {
+    if (errors.length) {
+      invalid.push(needsAttributesCard(add, errors, hunks, seeds));
+      if (sent.length) sentInvalid.set(add.id, sent);
+    } else valid.push({ add, element });
   }
-  return { valid, invalid };
+  return { valid, invalid, sentInvalid };
 }
 
 /** The element as the changeset currently has it, in the on-disk shape. */
@@ -4276,7 +4280,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
 
         const now = new Date().toISOString();
-        const { valid: validAll, invalid: invalidAll } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
+        const { valid: validAll, invalid: invalidAll, sentInvalid } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
         // A type or relationship type the spec the model declares lacks is not staged: a landing
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also
@@ -4296,9 +4300,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // An add a rule decided whose attributes don't validate is a needs-attributes card, not something the rule staged.
         const validAddIds = new Set(adds.map((a) => a.id));
         const needsAttributesByRule = new Map<string, number>();
+        const sentInvalidByRule = new Map<string, string[]>();
         for (const [ruleName, d] of plan.byRule) {
           const kept = d.staged.filter((id) => validAddIds.has(id));
           if (kept.length !== d.staged.length) needsAttributesByRule.set(ruleName, d.staged.length - kept.length);
+          const sent = d.staged.flatMap((id) => sentInvalid.get(id) ?? []);
+          if (sent.length) sentInvalidByRule.set(ruleName, sent);
           d.staged = kept;
         }
         // Staged adds with no description that a doc section describes (cards carry their own docs).
@@ -4520,21 +4527,25 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         for (const d of decided.byCard.values()) {
           const got = plan.byRule.get(cardRuleName(d.index));
           const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
+          const sentBad = sentInvalidByRule.get(cardRuleName(d.index)) ?? [];
           const done = (got?.staged.length ?? 0) + (got?.none.length ?? 0);
           decideResults.push({
             index: d.index,
-            status: done ? (preview ? "would-apply" : "applied") : needs ? "needs-attributes" : "no-match",
+            status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
             as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
             ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
             ...(got?.none.length ? { notElements: 1 } : {}),
             ...(done
               ? {}
               : {
-                  reason: needs
+                  reason: sentBad.length
+                    ? `${d.card.symbol} was not staged: ${sentBad.join("; ")}. Send the item again with a value the schema accepts ` +
+                      "(requiredAttributes says what the type requires and the values each takes)"
+                    : needs
                     ? `${d.card.symbol} needs attributes the code can't give for that type: it is a needs-attributes card. Send the item again with attributes ` +
                       "(requiredAttributes says what the type requires and the values each takes)"
                     : `${d.card.symbol} is no longer an undecided card of this run (it has an element, or a recorded decision)`,
-                  ...(needs && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
+                  ...((needs || sentBad.length) && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
                 }),
           });
         }
