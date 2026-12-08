@@ -20,6 +20,15 @@ import ansis from "ansis";
 import { basename, join } from "node:path";
 import { mkdir, readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import {
+  ClaudeRunner,
+  describeOutcome,
+  installBundledPlugin,
+  PluginInstallOutcome,
+  removeBundledPlugin,
+  runClaude,
+  updateBundledPlugin,
+} from "./claude-plugin.js";
 
 /**
  * Which installed per-project Claude Code entries the dr plugin also carries, and which it
@@ -145,6 +154,35 @@ export class ClaudeIntegrationManager extends BaseIntegrationManager {
       }
     }
     return { inPlugin, notInPlugin };
+  }
+
+  /**
+   * Install the dr Claude Code plugin from the copy bundled with this CLI (once per user, no
+   * project needed). Nothing is added when a dr plugin is already installed from any marketplace.
+   * Prints one line saying what happened and returns the outcome.
+   */
+  async installPlugin(run: ClaudeRunner = runClaude): Promise<PluginInstallOutcome> {
+    return this.report(await installBundledPlugin(this.getSourceRoot(), run));
+  }
+
+  /** Bring a plugin installed from the bundled marketplace up to this CLI's copy. */
+  async updatePlugin(run: ClaudeRunner = runClaude): Promise<PluginInstallOutcome> {
+    return this.report(await updateBundledPlugin(run));
+  }
+
+  /** Uninstall a plugin installed from the bundled marketplace. */
+  async removePlugin(run: ClaudeRunner = runClaude): Promise<PluginInstallOutcome> {
+    return this.report(await removeBundledPlugin(run));
+  }
+
+  private report(outcome: PluginInstallOutcome): PluginInstallOutcome {
+    const line = describeOutcome(outcome);
+    if (outcome.status === "failed" || outcome.status === "no-claude") {
+      console.log(ansis.yellow("⚠ " + line));
+    } else {
+      console.log(ansis.green("✓ " + line));
+    }
+    return outcome;
   }
 
   /**
@@ -628,6 +666,6 @@ export class ClaudeIntegrationManager extends BaseIntegrationManager {
     console.log("1. Reference sheets available in: .claude/knowledge/");
     console.log("2. Try slash commands: /dr-init, /dr-model");
     console.log("3. Run: dr claude status");
-    console.log(ansis.dim("\nNote: Restart Claude Code to load new files"));
+    console.log(ansis.dim("\nNote: Restart Claude Code to load new files and the plugin"));
   }
 }
