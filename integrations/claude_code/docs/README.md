@@ -60,11 +60,11 @@ The comprehensive manual walkthrough covering every step from fresh project thro
   - Analyzer endpoints, services, datastores
   - Pre-index configuration for dual-root setups
 
-- **[dr-extract.md](../commands/dr-extract.md)** — Extract architecture from your codebase
-  - Drives the extraction cascade: cards with evidence and suggestions
-  - The agent decides every card, names the elements and infers the upper layers
+- **[dr-extract.md](../commands/dr-extract.md)** — Extract the model from your codebase, or reconcile it with code that changed (writes)
+  - Extracts when the model is empty; reconciles what changed when it is not
+  - Cards with evidence and suggestions; the agent decides every card
 
-- **[dr-verify.md](../commands/dr-verify.md)** — Verify model against code analyzer
+- **[dr-verify.md](../commands/dr-verify.md)** — Check the model against the code and the spec (read-only: reports, changes nothing)
   - Three-bucket reporting (matched, gaps, drift)
   - Interactive reconciliation
   - Ignore lists and drift management
@@ -91,7 +91,7 @@ The comprehensive manual walkthrough covering every step from fresh project thro
 
 ### Agents in the plugin
 
-The `dr` plugin ships two agents, `dr:dr-architect` and `dr:dr-advisor`. `dr-extractor` is not in the plugin: the `codebase_extract` tool replaces it.
+The `dr` plugin ships two agents, `dr:dr-architect` and `dr:dr-advisor`. The extraction agent (`dr-extractor`) is retired: `/dr-extract` and the `dr_extract` skill carry that workflow, and `dr claude upgrade` removes the old file.
 
 - **Sources.** Each agent has one source in [`agents/`](../agents/). `dr claude install` copies the sources into a project's `.claude/agents`, where they name the dr tools `mcp__dr__<tool>` (a server registered as `dr`).
 - **Plugin copies.** Inside the plugin the same tools are named `mcp__plugin_dr_dr__<tool>`. `scripts/build-plugin-agents.ts` writes the plugin's copies to [`plugin-agents/`](../plugin-agents/) with the tool names rewritten, and drops frontmatter that plugin agents ignore (`hooks`, `mcpServers`, `permissionMode`, `initialPrompt`). Tool lists stay explicit, so `dr-advisor` stays read-only. `plugin.json` lists the copies.
@@ -123,10 +123,10 @@ DrBot (the `dr visualize` chat) connects its own server named `dr`, so it needs 
    • Creates elements with source provenance
    ↓
 4. Verify Alignment (/dr-verify)
-   • Reports matched, gaps, drift
-   • Interactive prompts to reconcile
+   • Read-only: reports matched, gaps, drift
+   • You read the code behind each lead
    ↓
-5. Reconcile & Validate
+5. Reconcile (/dr-extract) & Validate
    • Add missing elements (gaps)
    • Remove/update drifted elements
    • Final validation
@@ -153,7 +153,7 @@ DrBot (the `dr visualize` chat) connects its own server named `dr`, so it needs 
 → Read [QUICK_START.md](QUICK_START.md) → Follow "Path B: Existing Project"
 
 - Time: ~5-10 minutes
-- Commands: `/dr-verify` → reconcile → `dr validate`
+- Commands: `/dr-verify` → `/dr-extract` (reconcile) → `dr validate`
 
 ### "I want detailed guidance"
 
@@ -180,12 +180,11 @@ integrations/claude_code/
 │   └── END_TO_END_WALKTHROUGH.md ← Complete workflow
 │
 ├── commands/                    ← Command documentation
-│   ├── dr-extract.md               ← Extract architecture
-│   ├── dr-verify.md            ← Verify alignment
+│   ├── dr-extract.md           ← Extract the model, or reconcile it with the code
+│   ├── dr-verify.md            ← Check the model against the code (read-only)
 │   ├── dr-validate.md          ← Validate model
 │   ├── dr-model.md             ← Edit elements
 │   ├── dr-init.md              ← Initialize model
-│   ├── dr-sync.md              ← Sync with code changes
 │   ├── dr-design.md            ← Design elements
 │   ├── dr-info.md              ← Get model information
 │   ├── dr-plan.md              ← Plan a change as a changeset
@@ -201,8 +200,7 @@ integrations/claude_code/
 │
 └── agents/                      ← Specialized agents
     ├── dr-architect.md
-    ├── dr-advisor.md
-    └── dr-extractor.md
+    └── dr-advisor.md
 ```
 
 ---
@@ -252,7 +250,7 @@ Every extracted element includes:
 
 This link back to code is critical for:
 
-- `/dr-sync` — Detecting when code changes
+- `/dr-extract --since <ref>` — Detecting when code changes
 - `dr validate` — Verifying files still exist
 - Reconciliation — Tracing elements to source
 
@@ -298,7 +296,7 @@ Yes. Use `/dr-extract --layers <layers>` for specific layers, or `--since <ref>`
 
 ### "What if I already have a model?"
 
-Run `/dr-verify` to see leads for gaps and drift. Read the code behind each, add what is missing and remove what drifted, then validate.
+Run `/dr-verify` (read-only) to see leads for gaps and drift and read the code behind each. Then run `/dr-extract` to add what is missing and remove what drifted, and validate.
 
 ### "Where's the CLI documentation?"
 
@@ -383,7 +381,7 @@ dr export archimate --output model.xml
 - [ ] Run `dr analyzer discover` and select an analyzer
 - [ ] Run `dr analyzer index` (wait for completion)
 - [ ] Run `/dr-extract ./src`
-- [ ] Run `/dr-verify` (reconcile gaps and drift)
+- [ ] Run `/dr-verify` (see gaps and drift), then `/dr-extract` to reconcile them
 - [ ] Run `dr validate --strict` (check for issues)
 - [ ] ✓ Done! Model is ready.
 

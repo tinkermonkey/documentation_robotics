@@ -316,7 +316,7 @@ All extracted elements include **source provenance**:
 
 This traceability is critical for:
 
-- `/dr-sync` — Detecting drift when code changes
+- `/dr-extract --since <ref>` — Detecting drift when code changes
 - `dr validate` — Verifying referenced files still exist
 - Reconciliation — Linking model elements back to their code origins
 
@@ -699,7 +699,7 @@ Every extracted element includes:
 
 This is **mandatory** for traceability. Without it:
 
-- `/dr-sync` can't detect drift
+- `/dr-extract --since <ref>` can't detect drift
 - `dr validate` can't verify file existence
 - Model becomes a snapshot with no connection to source code
 
@@ -761,7 +761,7 @@ dr validate --strict      # Revalidate
 - **Validate:** `dr validate` — Validate model integrity
 - **Enhance:** `/dr-model` — Manually add/adjust elements
 - **Relate:** `/dr-relate` — Wire relationships
-- **Sync:** `/dr-sync` — Update when code changes
+- **Sync:** `/dr-extract --since <ref>` — Update when code changes
 - **Search:** `dr search` — Query extracted elements
 - **Show:** `dr show <element-id>` — Inspect element details
 

@@ -99,7 +99,9 @@ export const changesetCreateTool: McpToolDefinition<typeof createInputSchema> = 
     "The intent is markdown, stored as the changeset's description (description is accepted for it too). Land it with the code that builds it: changeset_commit " +
     "(git and the PR are the gate), or the human applies it in the viewer. The result lists plans staged in the project's other checkouts (worktrees) and warns when " +
     "one looks like the same work (siblingPlans, siblingWarning); when the farm can't list them it says so. dependsOn names staged " +
-    "changesets this one builds on: their staged elements resolve as targets for its writes and reads, and it lands only after they have.",
+    "changesets this one builds on: their staged elements resolve as targets for its writes and reads, and it lands only after they have. " +
+    "Arguments: name (required), intent (or description), activate (default true), dependsOn and rootPath. It takes no purpose: " +
+    "a plan's purpose is set when it is made, except that a changeset codebase_extract is waiting to make (the run staged nothing) takes the run's purpose.",
   inputSchema: createInputSchema,
   handler: changesetCreateHandler,
 };

@@ -64,7 +64,7 @@ dr analyzer index         # Wait for indexing
 - ⚠ **Graph-only** — Routes in code but missing from model (gaps)
 - ? **Model-only** — Operations in model but not in code (drift)
 
-**Interactive:** Prompts you to add gaps or remove drift.
+**Read-only:** reports gaps and drift; `/dr-extract` fixes them.
 
 **Time:** 1-2 minutes
 
@@ -152,7 +152,7 @@ dr analyzer index         # (if not already indexed)
 /dr-verify --layer api
 ```
 
-**Result:** See gaps and drift, reconcile interactively.
+**Result:** See gaps and drift; reconcile with `/dr-extract`.
 
 ---
 
@@ -174,7 +174,7 @@ dr init my-project
 dr analyzer discover
 dr analyzer index
 /dr-extract ./src
-/dr-verify               # Answer prompts interactively
+/dr-verify               # Read-only report of gaps and drift
 ```
 
 **Pro tip:** A first map asks you only about the cards the agent cannot place; the rest is decided in bulk and reported.
@@ -186,7 +186,7 @@ dr analyzer index
 - **Source Provenance:** Every extracted element includes `source_file`, `source_symbol`, `source_provenance` — the link back to code
 - **Cards:** `/dr-extract` reads the analyzer's graph into cards with evidence and suggestions, which the agent interprets
 - **Three Buckets:** Verification lists **matched** (pairings to check), **graph-only** (possible gaps) and **model-only** (possible drift): leads the agent reads the code to judge
-- **Interactive Reconciliation:** `/dr-verify` walks you through each lead, one by one, and you add or remove only what the code confirms
+- **Read-only verification:** `/dr-verify` reports each lead and changes nothing; you read the code behind it, then `/dr-extract` adds or removes only what the code confirms
 - **Dual-Root Architecture:** Your model (metadata) and codebase (source code) can be in different directories. Configure via `codebase_path` in `manifest.yaml` if needed (relative to the directory that contains `documentation-robotics/`).
 
 ---
@@ -278,8 +278,8 @@ Ready for export/sharing
 1. **Map in one pass** — the agent decides every card, then infers the upper layers from what it accepted
 2. **Review the changeset in the viewer** before landing it
 3. **Always run `/dr-verify`** after `/dr-extract` — catches gaps and drift immediately
-4. **Use Interactive Prompts** — `/dr-verify` offers pre-populated `dr add` commands
-5. **Commit `source_provenance`** — Makes `/dr-sync` work later when code changes
+4. **Verify, then reconcile** — `/dr-verify` only reports; `/dr-extract` makes the changes
+5. **Commit `source_provenance`** — Makes `/dr-extract --since <ref>` work later when code changes
 
 ---
 
