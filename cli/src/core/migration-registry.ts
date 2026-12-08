@@ -545,6 +545,30 @@ export class MigrationRegistry {
         };
       },
     });
+
+    // Migration from v0.19.0 to v0.20.0: motivation.pattern, obligation and satisfies links on
+    // requirements and constraints, runtime-host and artifact-host node types, and a few links
+    // between technology, ux and api (Context Studio f8f93de0, f226b999, 6bbe57e1, c30a50a5,
+    // 761c7018, 2efb6420)
+    this.migrations.push({
+      fromVersion: "0.19.0",
+      toVersion: "0.20.0",
+      stampsOnly: true,
+      description:
+        "motivation.pattern, an optional obligation on requirements and constraints with satisfies links, runtime-host and artifact-host node types, and node serves ux.uxapplication (Spec v0.20.0)",
+      apply: async () => {
+        // Additive only: one new node type, two new nodeType values, an optional obligation, new
+        // relationship types, and a c4-deployment mapping that places a ux.uxapplication. Nothing
+        // is renamed or removed and nothing becomes required, so every 0.19.0 model is valid as
+        // it is and the step only stamps the version.
+        return {
+          migrationsApplied: 1,
+          filesModified: 0,
+          description:
+            "Spec version updated to 0.20.0 (motivation.pattern, obligation and satisfies links, runtime-host and artifact-host node types, node serves ux.uxapplication)",
+        };
+      },
+    });
   }
 
   /**

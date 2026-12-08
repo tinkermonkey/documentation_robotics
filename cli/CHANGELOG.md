@@ -7,12 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-08
+
+This release bundles specification 0.20.0, which adds `motivation.pattern`, an obligation on requirements and constraints, two deployment node types and a few links between technology, ux and api. Nothing in 0.19.0 models changes: `dr upgrade` only stamps the version. It also makes `changeset_verify` offer ready calls for what a build added, keeps `relationships.yaml` mergeable, and trims two MCP reads. The bundled viewer stays at 0.21.0.
+
+**Specification Support:** v0.20.0
+**Bundled viewer:** v0.21.0
+
 ### Added
 
 - **`changeset_verify`: unplanned items carry ready `takeBuilt` calls (#1714):** an unplanned element the build added carries a `model_add` with its type, layer, name, description, attributes (a test sketch's `status` included) and source references, a `model_update` for each source location past the first, and a `relationship_add` for each of its built links whose other end is in the plan or the base model; an unplanned relationship carries a `relationship_add`. Like the divergent items' calls they are offered, never applied: the agent sends the ones it agrees belong in the plan, with the plan active. No new tool, and nothing is chosen or copied for the agent.
 
 ### Changed
 
+- **The `c4-deployment` mapping places a `ux.uxapplication` (#1834):** it is a container, and a node that `serves` it holds an instance of it, as for an application component. The mappings README says so.
+- **Spec landing tools (#1834):** `cs-decisions-to-spec.ts` reads a proposal's `distinguish_from` entries by `class`, as the proposal document names it; it crashed landing a new node type that has any (Context Studio f226b999).
 - **`relationships.yaml` is written sorted, with no timestamp (#1748):** rows are ordered by source, predicate and target and the `# Last updated` header line is gone, so two PRs that each land relationships change different places in the file and merge cleanly. `project_upgrade` (and `dr upgrade`) rewrites an existing file once, as a `relationships` action. The generated README and reports are not changed here.
 - **The README and layer reports are written on request only, not on every model write (#1748):** landing a changeset, `model_add`/`model_update`/`model_delete`, `relationship_add`/`relationship_delete`, the relationship commands, `dr init`/`project_init` and `project_upgrade` no longer generate `documentation-robotics/README.md` or `reports/*.md`, and a landing's `filesToCommit` no longer lists them, so two PRs no longer conflict on them. `dr reports regenerate` takes `--out <dir>` (the README goes in it and the layer reports in its `reports/` folder; default `documentation-robotics/`), and the new `model_reports` tool (`out?`, `rootPath?`) writes the same files and returns those it wrote. `dr upgrade` and `project_upgrade` remove the copies an earlier dr generated, as a `reports` action (only files carrying the generator's footer, so a hand-written README stays), and no longer generate reports when there are none.
 - **`cs-landed.ts mark --commit <sha>` marks a proposal landed by hand (#1786):** with no `applied-cs-<id>.json` record, the commit is the evidence and the spec version is read at it. The spec tools README lists the proposal kinds `cs-decisions-to-spec.ts` lands (layers, node types, attributes, relationship types, predicates, layer descriptions) and says charter text and base-node fields are landed by hand, then marked with `--commit`.
@@ -22,9 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`codebase_extract` `detail: "compact"` shows `outsideLayers` as a total only (#1779):** it listed up to 100 items while `suggested.links` and the other bulk lists already showed totals.
 - **An empty plan's next step is to discard it (#1778):** `changeset_commit_preview` and `changeset_commit` on a changeset with no staged changes now answer `nothing-to-commit` with a `next` that says to check the model isn't missing something the change should have touched, then `changeset_discard` it and note in the PR that the model is unchanged. `/dr-plan` and the `dr_change_planning` skill say a changeset is for a change to the model; a behavior-only change needs none.
-
-### Fixed
-
 - **A session root with no model says which root, where it came from, and to pass `rootPath` (#1723):** when an MCP session's project root has no `documentation-robotics/model` (the client opened a parent folder, or `dr mcp` was launched outside a checkout), tool calls fail naming that root, whether it came from `DR_MCP_ROOT_PATH`, the client's roots or the launch folder, and any checkouts the project registry knows under it, and tell the caller to pass `rootPath`; `project_status` puts the same fix first in its next step. The server still never picks a checkout.
 
 ## [0.14.0] - 2026-12-08
