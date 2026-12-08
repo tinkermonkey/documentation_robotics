@@ -264,7 +264,8 @@ export function toBundleMapping(mapping: SpecMapping, dr: DrNames): Translated<B
     const params: Record<string, any> = { predicate: rule.predicate, folded: rule.folded };
     if (rule.types?.length) params.classes = rule.types.map((t) => dr.classOf(t));
     if (rule.technology) {
-      const owner = mapping.target.kinds.find((k) => k.id === 'component') ?? mapping.target.kinds[0]!;
+      // The technology line is the component's, else the container's (a deployment mapping has no component kind and its first kind is the environment, which has none).
+      const owner = ['component', 'container'].map((id) => mapping.target.kinds.find((k) => k.id === id)).find(Boolean) ?? mapping.target.kinds[0]!;
       params.set = [{ attribute: `${kind(owner.id)}.technology`, from_name: true }];
     }
     push({ kind: 'fold', params }, rule.curation, rule.id);

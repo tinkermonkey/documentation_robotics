@@ -103,6 +103,25 @@ describe('mapping file and Context Studio bundle', () => {
     expect(back.rules.containment!.find((r) => r.through)?.through).toEqual({ predicate: 'aggregates', type: 'ux.uxspec' });
   });
 
+  test("a fold's technology goes on the container when the mapping has no component kind (c4-deployment, #1882)", () => {
+    const original = c4();
+    const fold = original.rules.folds!.find((f) => f.technology)!;
+    const mapping: SpecMapping = {
+      ...original,
+      target: {
+        ...original.target,
+        kinds: [
+          { id: 'deployment-environment', title: 'Deployment environment', class: 'c4_deployment_environment' },
+          { id: 'container', title: 'Container', class: 'c4_container' },
+        ],
+      },
+      options: undefined,
+      rules: { folds: [fold] },
+    };
+    const { value } = toBundleMapping(mapping, names);
+    expect(value.rules.find((r) => r.kind === 'fold')!.params.set).toEqual([{ attribute: 'c4:c4_container.technology', from_name: true }]);
+  });
+
   test('keeps placement rules in the file: not carried to the bundle, not lost on the way back', () => {
     const original = c4();
     original.rules.placements = [
