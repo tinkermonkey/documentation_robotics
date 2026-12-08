@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`changeset_verify`: unplanned items carry ready `takeBuilt` calls (#1714):** an unplanned element the build added carries a `model_add` with its type, layer, name, description, attributes (a test sketch's `status` included) and source references, a `model_update` for each source location past the first, and a `relationship_add` for each of its built links whose other end is in the plan or the base model; an unplanned relationship carries a `relationship_add`. Like the divergent items' calls they are offered, never applied: the agent sends the ones it agrees belong in the plan, with the plan active. No new tool, and nothing is chosen or copied for the agent.
+
 ### Changed
 
 - **`cs-landed.ts mark --commit <sha>` marks a proposal landed by hand (#1786):** with no `applied-cs-<id>.json` record, the commit is the evidence and the spec version is read at it. The spec tools README lists the proposal kinds `cs-decisions-to-spec.ts` lands (layers, node types, attributes, relationship types, predicates, layer descriptions) and says charter text and base-node fields are landed by hand, then marked with `--commit`.
