@@ -1,0 +1,12 @@
+id: changeset-1796764231818-y6bgffsf3
+name: extract-4d79b4b..1ac4465
+description: "As-built record for the layer report route (#1853, PR 1871): verify the landed layer-report-api plan against the code."
+created: 2026-12-08T21:10:31.871Z
+status: staged
+baseSnapshot: v2:sha256:6a12be2504c4cb786a1f07b874c63c506d8525d9bc7125495b2d6d8381868f90
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: 4d79b4b6
+  codeCommit: 1ac44652fed4098a8780ec31d87d9ed0fa4e6012

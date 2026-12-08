@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1796764231818-y6bgffsf3",
+  "changesetName": "extract-4d79b4b..1ac4465",
+  "gitHead": "1ac44652fed4098a8780ec31d87d9ed0fa4e6012",
+  "since": "4d79b4b6",
+  "layers": null,
+  "writtenAt": "2026-12-08T21:10:33.279Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.layer-report-api-answers-an-empty-layer-with-zero-counts",
+      "file": "cli/tests/integration/layer-report-api.test.ts",
+      "symbol": "Layer report API > answers an empty layer with zero counts",
+      "name": "Layer report API > answers an empty layer with zero counts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-report-api-includes-the-data-model-notes-for-the-data-model-layer-only",
+      "file": "cli/tests/integration/layer-report-api.test.ts",
+      "symbol": "Layer report API > includes the data-model notes for the data-model layer only",
+      "name": "Layer report API > includes the data-model notes for the data-model layer only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-report-api-pages-the-relationships-and-keeps-the-total",
+      "file": "cli/tests/integration/layer-report-api.test.ts",
+      "symbol": "Layer report API > pages the relationships and keeps the total",
+      "name": "Layer report API > pages the relationships and keeps the total",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-report-api-refuses-an-unknown-layer-and-a-bad-limit",
+      "file": "cli/tests/integration/layer-report-api.test.ts",
+      "symbol": "Layer report API > refuses an unknown layer and a bad limit",
+      "name": "Layer report API > refuses an unknown layer and a bad limit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-report-api-serves-true-totals-classified-relationships-and-quality-for-a-layer",
+      "file": "cli/tests/integration/layer-report-api.test.ts",
+      "symbol": "Layer report API > serves true totals, classified relationships and quality for a layer",
+      "name": "Layer report API > serves true totals, classified relationships and quality for a layer",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.build-layer-report::accesses::data-model.schemadefinition.canonical-layer-name",
+    "application.applicationfunction.build-layer-report::depends-on::application.applicationfunction.get-layer-order",
+    "application.applicationfunction.build-layer-report::depends-on::application.applicationfunction.model-report-data-collector-collect-layer-data",
+    "application.applicationfunction.build-layer-report::depends-on::application.applicationfunction.report-data-model-get-data-model-insights",
+    "application.applicationfunction.build-layer-report::depends-on::application.applicationfunction.report-data-model-get-relationship-analysis",
+    "application.applicationfunction.build-layer-report::depends-on::application.applicationfunction.report-data-model-get-statistics",
+    "application.applicationinterface.central-server-http-api::depends-on::application.applicationfunction.build-layer-report",
+    "application.applicationinterface.central-server-http-api::depends-on::application.applicationfunction.graph-from-dr-payload"
+  ],
+  "suggestedDeletes": []
+}
