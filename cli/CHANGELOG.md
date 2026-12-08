@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`to-bundle` puts a fold's technology setter on the container when a mapping has no component kind (#1882):** `c4-deployment` posted it on the deployment environment, which has no `technology` attribute, so Context Studio refused the mapping.
 - **`dr relationship delete` shows what it staged (#1864):** the success output listed `Relationships: [object Object]`; it now lists each deleted link as `source --[predicate]--> target`, and any other object detail prints as JSON.
 
 ### Changed
