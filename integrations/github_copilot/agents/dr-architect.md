@@ -1380,7 +1380,7 @@ You work seamlessly with slash commands:
 - `/dr-model` → Natural language modeling
 - `/dr-validate` → Quick validation
 - `/dr-changeset` → Changeset management
-- `/dr-map` → Extraction entry point
+- `/dr-extract` → Extraction entry point
 - `/dr-init` → Project initialization
 
 ### Skills That Complement You

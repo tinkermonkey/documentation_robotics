@@ -44,7 +44,7 @@ If no model exists, stop and prompt:
 
 ```
 No DR model found. Run /dr-init first to initialize a model,
-then /dr-map to extract the initial model from your codebase.
+then /dr-extract to extract the initial model from your codebase.
 ```
 
 ### Step 2: Parse the Delta
@@ -240,7 +240,7 @@ to read the whole code again as cards, and decide what sync missed.
 None of the changed files are tracked by model elements.
 
 This could mean:
-1. The changes are in files that were never extracted (run /dr-map first)
+1. The changes are in files that were never extracted (run /dr-extract first)
 2. The changes are purely internal/non-architectural (no model update needed)
 
 Changed files:
@@ -278,7 +278,7 @@ Which applies?
 
 ## Related Commands
 
-- `/dr-map` — Full codebase extraction (use for initial model or major rebuilds)
+- `/dr-extract` — Full codebase extraction (use for initial model or major rebuilds)
 - `/dr-design` — Design model changes for a proposed feature (before implementation)
 - `/dr-model` — Manually add or adjust individual elements
 - `/dr-changeset` — Manage changeset lifecycle directly

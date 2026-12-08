@@ -60,7 +60,7 @@ describe("Claude Integration Commands", () => {
 
   describe("dr claude install", () => {
     it("should install all components", async () => {
-      const result = await runDr("claude", "install", "--force");
+      const result = await runDr("claude", "install", "--no-plugin", "--force");
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain("Claude integration installed successfully");
@@ -77,7 +77,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should create .claude subdirectories for components", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const claudeDir = join(tempDir.path, ".claude");
       // These are the component target directories
@@ -170,7 +170,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should record CLI version in version file", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const claudeDir = join(tempDir.path, ".claude");
       const versionFile = join(claudeDir, ".dr-version");
@@ -191,10 +191,10 @@ describe("Claude Integration Commands", () => {
 
     it("should prompt for confirmation if already installed", async () => {
       // First install
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Try to install again without force
-      const result = await runDr("claude", "install");
+      const result = await runDr("claude", "install", "--no-plugin");
 
       // Should be rejected due to missing confirmation
       expect(result.exitCode).toBeGreaterThan(0);
@@ -211,7 +211,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should show installation status after install", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "status");
 
@@ -223,7 +223,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should list all installed components", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "status");
 
@@ -237,7 +237,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should show file counts per component", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "status");
 
@@ -249,7 +249,7 @@ describe("Claude Integration Commands", () => {
 
   describe("dr claude upgrade", () => {
     it("should indicate no upgrades needed if freshly installed", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "upgrade");
 
@@ -265,7 +265,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should support --dry-run flag", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "upgrade", "--dry-run");
 
@@ -275,7 +275,7 @@ describe("Claude Integration Commands", () => {
     });
 
     it("should support --force flag", async () => {
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       const result = await runDr("claude", "upgrade", "--force");
 
@@ -286,7 +286,7 @@ describe("Claude Integration Commands", () => {
   describe("dr claude remove", () => {
     beforeEach(async () => {
       // Install before trying to remove
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
     });
 
     it("should remove all components with force flag", async () => {
@@ -357,7 +357,7 @@ describe("Claude Integration Commands", () => {
   describe("Claude integration workflow", () => {
     it("should support install -> status -> upgrade -> remove workflow", async () => {
       // Install
-      let result = await runDr("claude", "install", "--force");
+      let result = await runDr("claude", "install", "--no-plugin", "--force");
       expect(result.exitCode).toBe(0);
 
       // Status
@@ -573,7 +573,7 @@ describe("Claude Integration Commands", () => {
 
     /**
      * Test Case 6: DR-owned file conflict detection
-     * Verify that modifications to DR-owned files (like dr-map.md) are detected as conflicts
+     * Verify that modifications to DR-owned files (like dr-extract.md) are detected as conflicts
      * and reported during upgrade without silently overwriting
      */
     it("should detect conflicts when user modifies DR-owned files", async () => {
@@ -582,27 +582,27 @@ describe("Claude Integration Commands", () => {
 
       const claudeDir = join(tempDir.path, ".claude");
       const commandsDir = join(claudeDir, "commands");
-      const drMapPath = join(commandsDir, "dr-map.md");
+      const drExtractPath = join(commandsDir, "dr-extract.md");
 
-      // Verify dr-map.md was installed
-      expect(await fileExists(drMapPath)).toBe(true);
+      // Verify dr-extract.md was installed
+      expect(await fileExists(drExtractPath)).toBe(true);
 
-      // Simulate user modification: append custom content to dr-map.md
-      const originalContent = await readFile(drMapPath, "utf-8");
+      // Simulate user modification: append custom content to dr-extract.md
+      const originalContent = await readFile(drExtractPath, "utf-8");
       const modifiedContent = originalContent + "\n\n## User Custom Section\n\nUser added content";
-      await writeFile(drMapPath, modifiedContent);
+      await writeFile(drExtractPath, modifiedContent);
 
       // Action: Run upgrade to detect the change
       const result = await runDr("claude", "upgrade", "--dry-run");
       expect(result.exitCode).toBe(0);
 
       // Verify: Output indicates conflict
-      expect(result.stdout).toContain("dr-map.md");
+      expect(result.stdout).toContain("dr-extract.md");
       // Should mention "Modified" or "Conflict" status
       expect(result.stdout.toLowerCase()).toMatch(/conflict|modified/);
 
       // Verify: File was NOT overwritten (dry-run)
-      const fileAfterDryRun = await readFile(drMapPath, "utf-8");
+      const fileAfterDryRun = await readFile(drExtractPath, "utf-8");
       expect(fileAfterDryRun).toBe(modifiedContent);
     });
 
@@ -617,12 +617,12 @@ describe("Claude Integration Commands", () => {
 
       const claudeDir = join(tempDir.path, ".claude");
       const commandsDir = join(claudeDir, "commands");
-      const drMapPath = join(commandsDir, "dr-map.md");
+      const drExtractPath = join(commandsDir, "dr-extract.md");
 
-      // Modify dr-map.md
-      const originalContent = await readFile(drMapPath, "utf-8");
+      // Modify dr-extract.md
+      const originalContent = await readFile(drExtractPath, "utf-8");
       const modifiedContent = originalContent + "\n\n## Custom Section\n\nUser content";
-      await writeFile(drMapPath, modifiedContent);
+      await writeFile(drExtractPath, modifiedContent);
 
       // Action: Run upgrade without --force (should detect conflict and refuse to overwrite)
       const result = await runDr("claude", "upgrade");
@@ -632,7 +632,7 @@ describe("Claude Integration Commands", () => {
       expect(result.stdout.toLowerCase()).toMatch(/conflict|modified/);
 
       // Verify: File was NOT overwritten during actual upgrade
-      const fileAfterUpgrade = await readFile(drMapPath, "utf-8");
+      const fileAfterUpgrade = await readFile(drExtractPath, "utf-8");
       expect(fileAfterUpgrade).toBe(modifiedContent);
     });
   });
@@ -640,7 +640,7 @@ describe("Claude Integration Commands", () => {
   describe("Unknown component handling (regression test)", () => {
     it("should gracefully handle unknown components in version file during upgrade", async () => {
       // Install normally
-      let result = await runDr("claude", "install", "--force");
+      let result = await runDr("claude", "install", "--no-plugin", "--force");
       expect(result.exitCode).toBe(0);
 
       // Manually inject an unknown component into the version file
@@ -680,11 +680,11 @@ describe("Claude Integration Commands", () => {
   describe("Non-TTY error handling", () => {
     it("should throw error when install requires confirmation in non-TTY without --force", async () => {
       // First install with force to set up state
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Try to install again without --force (requires confirmation)
       // The test runner uses stdio: ["pipe", "pipe", "pipe"], which means non-TTY
-      const result = await runDr("claude", "install");
+      const result = await runDr("claude", "install", "--no-plugin");
 
       // In non-TTY without --force, should fail with proper error message
       expect(result.exitCode).toBeGreaterThan(0);
@@ -694,7 +694,7 @@ describe("Claude Integration Commands", () => {
 
     it("should throw error when upgrade requires confirmation in non-TTY without --force", async () => {
       // Install with force first
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Modify version file to clear hash for a file to trigger "modified" change
       // When hash is missing from version file but file exists in source,
@@ -725,7 +725,7 @@ describe("Claude Integration Commands", () => {
 
     it("should throw error when remove requires confirmation in non-TTY without --force", async () => {
       // Install first to have something to remove
-      await runDr("claude", "install", "--force");
+      await runDr("claude", "install", "--no-plugin", "--force");
 
       // Try to remove without --force (requires confirmation)
       const result = await runDr("claude", "remove");
@@ -742,13 +742,13 @@ describe("Claude Integration Commands", () => {
      * Verify all four new artifacts are discovered and installed correctly
      * Tests the asset pipeline discovery mechanism:
      * - dr-verify.md discovered by "commands" component with dr-* prefix filter
-     * - dr-map.md discovered by "commands" component with dr-* prefix filter
+     * - dr-extract.md discovered by "commands" component with dr-* prefix filter
      * - dr-extractor.md discovered by "agents" component with dr-* prefix filter
      * - dr_codebase_memory/SKILL.md discovered by "skills" component with type: "dirs"
      */
     it("should install and track all four artifacts during fresh install", async () => {
       // Action: Fresh install of all components
-      const result = await runDr("claude", "install", "--force");
+      const result = await runDr("claude", "install", "--no-plugin", "--force");
       expect(result.exitCode).toBe(0);
 
       const claudeDir = join(tempDir.path, ".claude");
@@ -762,9 +762,9 @@ describe("Claude Integration Commands", () => {
       expect(versionData.components.commands["dr-verify.md"]).toBeDefined();
       expect(versionData.components.commands["dr-verify.md"].hash).toBeDefined();
 
-      // 2. dr-map.md (modified command, discovered by dr-* prefix)
-      expect(versionData.components.commands["dr-map.md"]).toBeDefined();
-      expect(versionData.components.commands["dr-map.md"].hash).toBeDefined();
+      // 2. dr-extract.md (modified command, discovered by dr-* prefix)
+      expect(versionData.components.commands["dr-extract.md"]).toBeDefined();
+      expect(versionData.components.commands["dr-extract.md"].hash).toBeDefined();
 
       // 3. dr-extractor.md (new agent, discovered by dr-* prefix)
       expect(versionData.components.agents).toBeDefined();
@@ -778,7 +778,7 @@ describe("Claude Integration Commands", () => {
 
       // Verify files physically exist in .claude directory
       expect(await fileExists(join(claudeDir, "commands", "dr-verify.md"))).toBe(true);
-      expect(await fileExists(join(claudeDir, "commands", "dr-map.md"))).toBe(true);
+      expect(await fileExists(join(claudeDir, "commands", "dr-extract.md"))).toBe(true);
       expect(await fileExists(join(claudeDir, "agents", "dr-extractor.md"))).toBe(true);
       expect(await fileExists(join(claudeDir, "skills", "dr_codebase_memory", "SKILL.md"))).toBe(
         true
@@ -808,10 +808,10 @@ describe("Claude Integration Commands", () => {
       const content = await readFile(versionFile, "utf-8");
       const versionData = yaml.parse(content);
 
-      // Both dr-verify.md and dr-map.md should be discovered by the dr-* prefix filter
+      // Both dr-verify.md and dr-extract.md should be discovered by the dr-* prefix filter
       // without any manifest changes or TypeScript code updates
       expect(versionData.components.commands["dr-verify.md"]).toBeDefined();
-      expect(versionData.components.commands["dr-map.md"]).toBeDefined();
+      expect(versionData.components.commands["dr-extract.md"]).toBeDefined();
 
       // dr-extractor.md should be discovered by the dr-* prefix filter in agents component
       expect(versionData.components.agents["dr-extractor.md"]).toBeDefined();

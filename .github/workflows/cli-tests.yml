@@ -192,6 +192,9 @@ jobs:
       - name: Check the plugin agents match their sources
         run: npm run check:plugin-agents
 
+      - name: Check the shared skill copies match their sources
+        run: npm run check:shared-skills
+
       - name: Cross-validate spec schemas with CLI bundled schemas
         working-directory: ./cli
         run: |
