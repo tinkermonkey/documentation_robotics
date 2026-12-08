@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The `c4-dynamic` spec mapping (#1798, #1799):** each navigation flow read as a C4 Dynamic scenario, beside `c4` and `c4-deployment` (unchanged). The mapped graph gains `sequences`: for each flow, numbered interactions (`sequence`, `sourceId`, `targetId`, `label`, `stepId`, `linkIds`) between a person and containers, ordered by the steps' `sequence`; a person opens the view a step's route renders, then that container calls the service the step, its route or an operation that serves it uses. Element ids are `c4`'s, so a viewer joins them by id. The engine gains the `sequences` rule kind and a `through` second link on `containment` rules (a view inside the UX application whose spec aggregates it).
 
+### Fixed
+
+- **`changeset_commit`'s `filesToCommit` names every file a landing writes (#1754):** it now lists the landing record (`model/landings/<time>-committed-<name>.yaml`) and the folder of each kept as-built (verification) changeset the landing marked `recorded`, so committing the list leaves the model folder clean.
+
 ### Changed
 
 - **Refusing attributes names the kind the item used (#1764):** `codebase_extract` `decide` and project rules refused attributes with `as: "suggestion"` by saying "not with as: none". The message now names the kind actually given and says to give `as: "<layer.type>"` (the suggested type) with the attributes it requires. Attributes are still not accepted with `as: "suggestion"`.

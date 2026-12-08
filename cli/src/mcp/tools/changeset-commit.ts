@@ -27,8 +27,9 @@
  * StagingAreaManager.commit stamps the manifest's `reconciled` block for it, and the result carries
  * the stamp. A plan's landing doesn't (see core/reconciliation.ts).
  *
- * The result names the paths to commit (#1367): the model files the landing wrote, the manifest, and
- * each changeset's own folder, which the landing leaves untracked in git.
+ * The result names the paths to commit (#1367): the model files the landing wrote, the manifest, the
+ * landing record, and each changeset's own folder (the plan's, and any kept as-built record's), which
+ * the landing leaves untracked in git (#1754).
  * changeset_commit_preview is the read-only dry run: the same checks and summary, nothing written.
  */
 
@@ -655,6 +656,9 @@ export async function landOne(
       ...(await filesToCommit(rootPath, current).catch(() => [path.join("documentation-robotics")])),
       // The annotations staged in the plan are written to the base's annotations folder as it lands.
       ...(result.annotationsLanded ? [path.join("documentation-robotics", "annotations")] : []),
+      // The landing record, and the kept as-built changesets the landing marked recorded (#1754).
+      ...(result.landingFile ? [path.join("documentation-robotics", "model", "landings", result.landingFile)] : []),
+      ...(result.recordedChangesetIds ?? []).map((id) => path.join("documentation-robotics", "changesets", id)),
     ],
     // Only an as-built landing reconciles the model with the code (code drift in project_status).
     ...(result.reconciled
