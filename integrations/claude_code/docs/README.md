@@ -60,7 +60,7 @@ The comprehensive manual walkthrough covering every step from fresh project thro
   - Analyzer endpoints, services, datastores
   - Pre-index configuration for dual-root setups
 
-- **[dr-map.md](../commands/dr-map.md)** — Extract architecture from your codebase
+- **[dr-extract.md](../commands/dr-extract.md)** — Extract architecture from your codebase
   - Drives the extraction cascade: cards with evidence and suggestions
   - The agent decides every card, names the elements and infers the upper layers
 
@@ -117,7 +117,7 @@ DrBot (the `dr visualize` chat) connects its own server named `dr`, so it needs 
    ↓
 2. Setup Code Analyzer (discover + index)
    ↓
-3. Extract Architecture (/dr-map)
+3. Extract Architecture (/dr-extract)
    • Reads the code into cards
    • The agent interprets them
    • Creates elements with source provenance
@@ -146,7 +146,7 @@ DrBot (the `dr visualize` chat) connects its own server named `dr`, so it needs 
 → Read [QUICK_START.md](QUICK_START.md) → Follow "Path A: New Project"
 
 - Time: ~20 minutes
-- Commands: `dr init` → `dr analyzer discover` → `dr analyzer index` → `/dr-map` → `/dr-verify`
+- Commands: `dr init` → `dr analyzer discover` → `dr analyzer index` → `/dr-extract` → `/dr-verify`
 
 ### "I have a model, want to verify it"
 
@@ -180,7 +180,7 @@ integrations/claude_code/
 │   └── END_TO_END_WALKTHROUGH.md ← Complete workflow
 │
 ├── commands/                    ← Command documentation
-│   ├── dr-map.md               ← Extract architecture
+│   ├── dr-extract.md               ← Extract architecture
 │   ├── dr-verify.md            ← Verify alignment
 │   ├── dr-validate.md          ← Validate model
 │   ├── dr-model.md             ← Edit elements
@@ -258,7 +258,7 @@ This link back to code is critical for:
 
 ### Analyzer Cards
 
-When `/dr-map` runs with an indexed analyzer, each declaration becomes a card:
+When `/dr-extract` runs with an indexed analyzer, each declaration becomes a card:
 
 - **Evidence** — where it is, what it calls, what calls it, the docs that mention it
 - **A suggestion** — where a rule or mapping has one, with its confidence
@@ -286,7 +286,7 @@ Goal: Maximize matched, minimize gaps and drift.
 
 ### "Do I need a code analyzer?"
 
-No, it's optional. `/dr-map` works without one. But with an analyzer:
+No, it's optional. `/dr-extract` works without one. But with an analyzer:
 
 - Verification is possible (`/dr-verify`)
 - Cards give the agent more evidence to read when it maps
@@ -294,7 +294,7 @@ No, it's optional. `/dr-map` works without one. But with an analyzer:
 
 ### "Can I extract incrementally?"
 
-Yes. Use `/dr-map --layers <layers>` for specific layers, or `--since <ref>` for what changed since a ref.
+Yes. Use `/dr-extract --layers <layers>` for specific layers, or `--since <ref>` for what changed since a ref.
 
 ### "What if I already have a model?"
 
@@ -327,7 +327,7 @@ See the [main CLI README](../../cli/README.md)
 ### Extract Python FastAPI backend
 
 ```bash
-/dr-map ./backend
+/dr-extract ./backend
 ```
 
 ### Verify API layer
@@ -382,7 +382,7 @@ dr export archimate --output model.xml
 - [ ] Run `dr init my-project`
 - [ ] Run `dr analyzer discover` and select an analyzer
 - [ ] Run `dr analyzer index` (wait for completion)
-- [ ] Run `/dr-map ./src`
+- [ ] Run `/dr-extract ./src`
 - [ ] Run `/dr-verify` (reconcile gaps and drift)
 - [ ] Run `dr validate --strict` (check for issues)
 - [ ] ✓ Done! Model is ready.
@@ -396,7 +396,7 @@ dr export archimate --output model.xml
 
 **Extracting Incrementally?**
 
-- [ ] Run `/dr-map ./src --layers <specific-layers>`
+- [ ] Run `/dr-extract ./src --layers <specific-layers>`
 - [ ] Run `/dr-verify --layer <same-layers>`
 - [ ] Reconcile
 - [ ] Repeat for other layers

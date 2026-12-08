@@ -487,7 +487,7 @@ dr validate --layers api
 
 - `/dr-info` - Model overview (layer counts, version)
 - `/dr-init` - Initialize a new model
-- `/dr-map` - Extract model from code
+- `/dr-extract` - Extract model from code
 - `/dr-project` - Automated cross-layer projection
 - `/dr-validate` - Validate model and check for issues
 - `dr --help` - View all DR CLI commands

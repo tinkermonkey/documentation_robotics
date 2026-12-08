@@ -573,7 +573,7 @@ describe("Claude Integration Commands", () => {
 
     /**
      * Test Case 6: DR-owned file conflict detection
-     * Verify that modifications to DR-owned files (like dr-map.md) are detected as conflicts
+     * Verify that modifications to DR-owned files (like dr-extract.md) are detected as conflicts
      * and reported during upgrade without silently overwriting
      */
     it("should detect conflicts when user modifies DR-owned files", async () => {
@@ -582,27 +582,27 @@ describe("Claude Integration Commands", () => {
 
       const claudeDir = join(tempDir.path, ".claude");
       const commandsDir = join(claudeDir, "commands");
-      const drMapPath = join(commandsDir, "dr-map.md");
+      const drExtractPath = join(commandsDir, "dr-extract.md");
 
-      // Verify dr-map.md was installed
-      expect(await fileExists(drMapPath)).toBe(true);
+      // Verify dr-extract.md was installed
+      expect(await fileExists(drExtractPath)).toBe(true);
 
-      // Simulate user modification: append custom content to dr-map.md
-      const originalContent = await readFile(drMapPath, "utf-8");
+      // Simulate user modification: append custom content to dr-extract.md
+      const originalContent = await readFile(drExtractPath, "utf-8");
       const modifiedContent = originalContent + "\n\n## User Custom Section\n\nUser added content";
-      await writeFile(drMapPath, modifiedContent);
+      await writeFile(drExtractPath, modifiedContent);
 
       // Action: Run upgrade to detect the change
       const result = await runDr("claude", "upgrade", "--dry-run");
       expect(result.exitCode).toBe(0);
 
       // Verify: Output indicates conflict
-      expect(result.stdout).toContain("dr-map.md");
+      expect(result.stdout).toContain("dr-extract.md");
       // Should mention "Modified" or "Conflict" status
       expect(result.stdout.toLowerCase()).toMatch(/conflict|modified/);
 
       // Verify: File was NOT overwritten (dry-run)
-      const fileAfterDryRun = await readFile(drMapPath, "utf-8");
+      const fileAfterDryRun = await readFile(drExtractPath, "utf-8");
       expect(fileAfterDryRun).toBe(modifiedContent);
     });
 
@@ -617,12 +617,12 @@ describe("Claude Integration Commands", () => {
 
       const claudeDir = join(tempDir.path, ".claude");
       const commandsDir = join(claudeDir, "commands");
-      const drMapPath = join(commandsDir, "dr-map.md");
+      const drExtractPath = join(commandsDir, "dr-extract.md");
 
-      // Modify dr-map.md
-      const originalContent = await readFile(drMapPath, "utf-8");
+      // Modify dr-extract.md
+      const originalContent = await readFile(drExtractPath, "utf-8");
       const modifiedContent = originalContent + "\n\n## Custom Section\n\nUser content";
-      await writeFile(drMapPath, modifiedContent);
+      await writeFile(drExtractPath, modifiedContent);
 
       // Action: Run upgrade without --force (should detect conflict and refuse to overwrite)
       const result = await runDr("claude", "upgrade");
@@ -632,7 +632,7 @@ describe("Claude Integration Commands", () => {
       expect(result.stdout.toLowerCase()).toMatch(/conflict|modified/);
 
       // Verify: File was NOT overwritten during actual upgrade
-      const fileAfterUpgrade = await readFile(drMapPath, "utf-8");
+      const fileAfterUpgrade = await readFile(drExtractPath, "utf-8");
       expect(fileAfterUpgrade).toBe(modifiedContent);
     });
   });
@@ -742,7 +742,7 @@ describe("Claude Integration Commands", () => {
      * Verify all four new artifacts are discovered and installed correctly
      * Tests the asset pipeline discovery mechanism:
      * - dr-verify.md discovered by "commands" component with dr-* prefix filter
-     * - dr-map.md discovered by "commands" component with dr-* prefix filter
+     * - dr-extract.md discovered by "commands" component with dr-* prefix filter
      * - dr-extractor.md discovered by "agents" component with dr-* prefix filter
      * - dr_codebase_memory/SKILL.md discovered by "skills" component with type: "dirs"
      */
@@ -762,9 +762,9 @@ describe("Claude Integration Commands", () => {
       expect(versionData.components.commands["dr-verify.md"]).toBeDefined();
       expect(versionData.components.commands["dr-verify.md"].hash).toBeDefined();
 
-      // 2. dr-map.md (modified command, discovered by dr-* prefix)
-      expect(versionData.components.commands["dr-map.md"]).toBeDefined();
-      expect(versionData.components.commands["dr-map.md"].hash).toBeDefined();
+      // 2. dr-extract.md (modified command, discovered by dr-* prefix)
+      expect(versionData.components.commands["dr-extract.md"]).toBeDefined();
+      expect(versionData.components.commands["dr-extract.md"].hash).toBeDefined();
 
       // 3. dr-extractor.md (new agent, discovered by dr-* prefix)
       expect(versionData.components.agents).toBeDefined();
@@ -778,7 +778,7 @@ describe("Claude Integration Commands", () => {
 
       // Verify files physically exist in .claude directory
       expect(await fileExists(join(claudeDir, "commands", "dr-verify.md"))).toBe(true);
-      expect(await fileExists(join(claudeDir, "commands", "dr-map.md"))).toBe(true);
+      expect(await fileExists(join(claudeDir, "commands", "dr-extract.md"))).toBe(true);
       expect(await fileExists(join(claudeDir, "agents", "dr-extractor.md"))).toBe(true);
       expect(await fileExists(join(claudeDir, "skills", "dr_codebase_memory", "SKILL.md"))).toBe(
         true
@@ -808,10 +808,10 @@ describe("Claude Integration Commands", () => {
       const content = await readFile(versionFile, "utf-8");
       const versionData = yaml.parse(content);
 
-      // Both dr-verify.md and dr-map.md should be discovered by the dr-* prefix filter
+      // Both dr-verify.md and dr-extract.md should be discovered by the dr-* prefix filter
       // without any manifest changes or TypeScript code updates
       expect(versionData.components.commands["dr-verify.md"]).toBeDefined();
-      expect(versionData.components.commands["dr-map.md"]).toBeDefined();
+      expect(versionData.components.commands["dr-extract.md"]).toBeDefined();
 
       // dr-extractor.md should be discovered by the dr-* prefix filter in agents component
       expect(versionData.components.agents["dr-extractor.md"]).toBeDefined();

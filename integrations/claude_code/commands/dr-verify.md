@@ -550,7 +550,7 @@ You: Checking analyzer status...
      Verification Summary
      ====================================================
      Next Steps:
-     1. Read the 8 graph-only leads in the code, then model the ones you judge are operations: /dr-map ./src --layers api
+     1. Read the 8 graph-only leads in the code, then model the ones you judge are operations: /dr-extract ./src --layers api
      2. Validate model: /dr-validate --strict
      3. Full report: /dr-verify --output verify.json
 ```
@@ -603,7 +603,7 @@ You: Checking analyzer status...
 ## Related Commands
 
 - `/dr-validate` - Validate model schema and references
-- `/dr-map` - Extract model from codebase (complementary to verify)
+- `/dr-extract` - Extract model from codebase (complementary to verify)
 - `/dr-model` - Manually add/update elements
 - `/dr-changeset` - Create changesets for isolated work
 - `dr analyzer discover` - Install and select a code analyzer

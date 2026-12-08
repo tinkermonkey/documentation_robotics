@@ -50,7 +50,7 @@ This guide walks through the complete Documentation Robotics (DR) workflow: from
                             ▼
         ┌─────────────────────────────────────────────────────┐
         │ 3. Extract Architecture Model from Codebase        │
-        │    /dr-map [<path>] [--layers] [--since]           │
+        │    /dr-extract [<path>] [--layers] [--since]           │
         │    • Agent interprets the cascade's cards           │
         │    • Creates elements with source provenance        │
         │    • Wires cross-layer references                   │
@@ -192,13 +192,13 @@ Index complete and fresh.
   Services summary: /tmp/dr-analyzer-services.json
   Datastores summary: /tmp/dr-analyzer-datastores.json
 
-Ready for extraction with /dr-map
+Ready for extraction with /dr-extract
 ```
 
 **What happens:**
 
 - Your codebase is scanned for architectural elements (endpoints, services, data models)
-- The code graph is ready for `/dr-map`, which reads it into cards the agent interprets
+- The code graph is ready for `/dr-extract`, which reads it into cards the agent interprets
 - The index is saved locally; you can verify freshness before running `/dr-verify`
 
 **Then proceed to Step 3** with the analyzer installed. This enables `/dr-verify` for gap and drift detection.
@@ -213,7 +213,7 @@ If you prefer to build your model without code analysis, **skip the analyzer set
 
 ```bash
 # Skip dr analyzer discover and dr analyzer index
-# Go directly to Step 3: /dr-map
+# Go directly to Step 3: /dr-extract
 ```
 
 **When to use this path:**
@@ -243,7 +243,7 @@ dr analyzer index         # Index your code
 
 ---
 
-## Step 3: Extract Architecture Model with `/dr-map`
+## Step 3: Extract Architecture Model with `/dr-extract`
 
 **What this does:** The agent reads your codebase and builds DR model elements across the relevant layers from what it reads. It reads the analyzer's graph as cards with evidence and suggestions, and decides each element.
 
@@ -252,20 +252,20 @@ dr analyzer index         # Index your code
 **Command:**
 
 ```bash
-/dr-map [<path>] [--layers <layers>] [--since <ref>]
+/dr-extract [<path>] [--layers <layers>] [--since <ref>]
 ```
 
 **Examples:**
 
 ```bash
-/dr-map                                   # all layers that apply
-/dr-map --layers application,api,data-model
-/dr-map --since main                      # only what changed since a ref
+/dr-extract                                   # all layers that apply
+/dr-extract --layers application,api,data-model
+/dr-extract --since main                      # only what changed since a ref
 ```
 
 ### 3b: How It Runs
 
-`/dr-map` drives the extraction cascade through the `dr` MCP server. The cascade (the code index, Tier 0
+`/dr-extract` drives the extraction cascade through the `dr` MCP server. The cascade (the code index, Tier 0
 rules, the node and edge mappings and, if you enabled it, Tier 1's decision model) reads the code into
 **cards**: one per declaration, with its evidence and, where something has one, a suggestion. It
 decides nothing. The agent reads the code behind the cards and decides each one.
@@ -554,7 +554,7 @@ Next Steps:
 
 1. **Understand the gap** — Why wasn't this operation extracted initially?
    - Low confidence? Hidden in less-obvious code pattern?
-   - Newer code added after `/dr-map` ran?
+   - Newer code added after `/dr-extract` ran?
    - Multi-file route registration?
 
 2. **Add to model** (if confirmed valid)
@@ -603,7 +603,7 @@ Next Steps:
 
 ### 5c: Establish Relationships
 
-**If you extracted the model but `/dr-map` didn't fully wire relationships:**
+**If you extracted the model but `/dr-extract` didn't fully wire relationships:**
 
 ```bash
 /dr-relate --orphans
@@ -651,7 +651,7 @@ dr analyzer discover          # Select codebase-memory
 dr analyzer index             # Index the codebase (~2 minutes)
 
 # Step 3: Extract architecture
-/dr-map ./src
+/dr-extract ./src
 
 # The agent decides every card, names the elements, infers the upper layers
 # and reports what it could not settle; review the changeset in the viewer
@@ -682,7 +682,7 @@ dr validate --strict
 
 ### Cards from the Analyzer
 
-When `/dr-map` runs and an analyzer is indexed, each declaration becomes a card:
+When `/dr-extract` runs and an analyzer is indexed, each declaration becomes a card:
 
 - **Evidence** — where it is, what it calls and what calls it, the documentation that mentions it
 - **A suggestion**, where a rule, the node mapping or Tier 1 has one, with the rule and its confidence
@@ -739,7 +739,7 @@ dr analyzer index         # Reindex if stale
 ### "Verification found many gaps"
 
 ```bash
-/dr-map ./src --layers api    # Re-extract API layer specifically
+/dr-extract ./src --layers api    # Re-extract API layer specifically
 /dr-verify --layer api         # Reverify just that layer
 ```
 
@@ -756,7 +756,7 @@ dr validate --strict      # Revalidate
 ## Related Commands
 
 - **Initialize:** `/dr-init <project-name>` — Create new model
-- **Map:** `/dr-map [<path>]` — Map the codebase into the model
+- **Map:** `/dr-extract [<path>]` — Map the codebase into the model
 - **Verify:** `/dr-verify` — Cross-reference against analyzer
 - **Validate:** `dr validate` — Validate model integrity
 - **Enhance:** `/dr-model` — Manually add/adjust elements
@@ -796,7 +796,7 @@ The end-to-end workflow:
 
 1. **Initialize** — Create fresh model
 2. **Analyze** — Setup and index code analyzer
-3. **Extract** — Run `/dr-map`: the agent reads the code, with the analyzer's cards, and builds the model from it
+3. **Extract** — Run `/dr-extract`: the agent reads the code, with the analyzer's cards, and builds the model from it
 4. **Verify** — Run `/dr-verify` to cross-reference against code
 5. **Reconcile** — Address gaps and drift discovered during verification
 6. **Validate** — Confirm final model integrity and completeness
