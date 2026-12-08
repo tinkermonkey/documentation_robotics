@@ -30,6 +30,7 @@ import { getCliVersion } from "../utils/spec-version.js";
 import { McpSession } from "./mcp-session.js";
 import { registryCheckoutResolver, type SessionCheckoutResolver } from "./project-root.js";
 import { McpResourceRegistry } from "./resource-registry.js";
+import { registerWorkflowPrompts } from "./workflow-prompts.js";
 import { SERVER_INSTRUCTIONS } from "./server-instructions.js";
 import { McpToolRegistry } from "./tool-registry.js";
 
@@ -90,6 +91,7 @@ export async function createDrMcpServer(session?: McpSession, options: { eagerRo
   );
   new McpToolRegistry().registerAll(server, { session });
   await new McpResourceRegistry().registerAll(server, { session });
+  registerWorkflowPrompts(server);
   if (session) {
     const inner = server.server;
     inner.setNotificationHandler(RootsListChangedNotificationSchema, async () => {
