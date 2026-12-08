@@ -1,0 +1,313 @@
+- sequence: 0
+  removedAt: 16
+  change:
+    type: add
+    elementId: product.feature.map-reconcile-and-plan-workflows
+    layerName: product
+    after:
+      id: 16e4c301-8a62-4af2-8257-32b1038f7fd5
+      path: product.feature.map-reconcile-and-plan-workflows
+      spec_node_id: product.feature
+      type: feature
+      layer_id: product
+      name: Map, reconcile and plan workflows
+      description: "Three named workflows for building and keeping the model: Map (bootstrap from the code), Reconcile (catch the model up with code that changed, the former /dr-sync and /dr-verify) and Plan (/dr-plan). Each is written once as a skill and reached by one entry point in every client."
+      attributes:
+        priority: high
+        status: proposed
+        size: m
+      metadata:
+        created_at: 2026-12-07T18:51:15.876Z
+        updated_at: 2026-12-07T18:51:15.876Z
+        version: 1
+    timestamp: 2026-12-07T18:51:15.899Z
+  rewritten: true
+
+- sequence: 0
+  removedAt: 17
+  change:
+    type: add
+    elementId: product.feature.map-reconcile-and-plan-workflows
+    layerName: product
+    after:
+      id: 16e4c301-8a62-4af2-8257-32b1038f7fd5
+      path: product.feature.map-reconcile-and-plan-workflows
+      spec_node_id: product.feature
+      type: feature
+      layer_id: product
+      name: Extract and reconcile workflow
+      description: "One workflow, written once as the dr_extract skill and reached as /dr-extract (Claude Code, carried by the plugin) or the extract MCP prompt: it extracts the model from the code when it has no elements and reconciles it with the code that changed when it does. DR's cards and suggestions are evidence; the agent interprets every card. Replaces /dr-map and /dr-sync."
+      attributes:
+        priority: high
+        status: proposed
+        size: m
+      metadata:
+        created_at: 2026-12-07T18:51:15.876Z
+        updated_at: 2026-12-07T18:51:15.876Z
+        version: 1
+    timestamp: 2026-12-08T14:03:34.410Z
+
+- sequence: 5
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.map-reconcile-and-plan-workflows::realizes::product.softwarecapability.model-extraction
+    layerName: product
+    after:
+      source: product.feature.map-reconcile-and-plan-workflows
+      target: product.softwarecapability.model-extraction
+      predicate: realizes
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 6
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.map-reconcile-and-plan-workflows::serves::product.persona.project-maintainer
+    layerName: product
+    after:
+      source: product.feature.map-reconcile-and-plan-workflows
+      target: product.persona.project-maintainer
+      predicate: serves
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 7
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.map-reconcile-and-plan-workflows::serves::product.persona.developer
+    layerName: product
+    after:
+      source: product.feature.map-reconcile-and-plan-workflows
+      target: product.persona.developer
+      predicate: serves
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 8
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.mcp-workflow-prompts::depends-on::product.feature.map-reconcile-and-plan-workflows
+    layerName: product
+    after:
+      source: product.feature.mcp-workflow-prompts
+      target: product.feature.map-reconcile-and-plan-workflows
+      predicate: depends-on
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 9
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.shared-skill-source-for-claude-and-copilot::depends-on::product.feature.map-reconcile-and-plan-workflows
+    layerName: product
+    after:
+      source: product.feature.shared-skill-source-for-claude-and-copilot
+      target: product.feature.map-reconcile-and-plan-workflows
+      predicate: depends-on
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 12
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.retire-cli-driven-extraction-guidance::depends-on::product.feature.map-reconcile-and-plan-workflows
+    layerName: product
+    after:
+      source: product.feature.retire-cli-driven-extraction-guidance
+      target: product.feature.map-reconcile-and-plan-workflows
+      predicate: depends-on
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 13
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.agent-driven-extraction::depends-on::product.feature.map-reconcile-and-plan-workflows
+    layerName: product
+    after:
+      source: product.feature.agent-driven-extraction
+      target: product.feature.map-reconcile-and-plan-workflows
+      predicate: depends-on
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 14
+  removedAt: 17
+  change:
+    type: relationship-add
+    elementId: product.feature.map-reconcile-and-plan-workflows::satisfies::motivation.requirement.agent-facing-text-states-the-rule
+    layerName: product
+    after:
+      source: product.feature.map-reconcile-and-plan-workflows
+      target: motivation.requirement.agent-facing-text-states-the-rule
+      predicate: satisfies
+      layer: product
+      targetLayer: motivation
+      category: structural
+    timestamp: 2026-12-07T18:51:20.473Z
+
+- sequence: 1
+  removedAt: 27
+  change:
+    type: add
+    elementId: product.feature.mcp-workflow-prompts
+    layerName: product
+    after:
+      id: 2ef5d3e9-e9d4-43ff-9521-819b7e89fcbb
+      path: product.feature.mcp-workflow-prompts
+      spec_node_id: product.feature
+      type: feature
+      layer_id: product
+      name: MCP workflow prompts
+      description: The dr MCP server serves map, reconcile and plan as MCP prompts, so any MCP client (Claude Code, GitHub Copilot, others) gets the same entry points with no plugin and no copied files. The prompts point at the shared skill and the server's nextStep.
+      attributes:
+        priority: high
+        status: proposed
+        size: m
+      metadata:
+        created_at: 2026-12-07T18:51:15.893Z
+        updated_at: 2026-12-07T18:51:15.893Z
+        version: 1
+    timestamp: 2026-12-07T18:51:15.899Z
+  rewritten: true
+
+- sequence: 2
+  removedAt: 28
+  change:
+    type: add
+    elementId: product.feature.shared-skill-source-for-claude-and-copilot
+    layerName: product
+    after:
+      id: 712fca1c-c67c-401c-827b-b8f082261e2c
+      path: product.feature.shared-skill-source-for-claude-and-copilot
+      spec_node_id: product.feature
+      type: feature
+      layer_id: product
+      name: Shared skill source for Claude and Copilot
+      description: The workflow skills are authored once (integrations/shared) and built into the Claude Code plugin, the Claude project install and the Copilot install, as the plugin agents are already built from agents/. Commands become thin Claude-only entry points that load the skill.
+      attributes:
+        priority: medium
+        status: proposed
+        size: m
+      metadata:
+        created_at: 2026-12-07T18:51:15.893Z
+        updated_at: 2026-12-07T18:51:15.893Z
+        version: 1
+    timestamp: 2026-12-07T18:51:15.899Z
+  rewritten: true
+
+- sequence: 3
+  removedAt: 29
+  change:
+    type: add
+    elementId: product.feature.copilot-mcp-registration
+    layerName: product
+    after:
+      id: d57fb9ec-f858-4b65-bb34-546f5a9325a5
+      path: product.feature.copilot-mcp-registration
+      spec_node_id: product.feature
+      type: feature
+      layer_id: product
+      name: Copilot MCP registration
+      description: dr copilot install registers the dr MCP server for Copilot and adds prompt files for the workflows, so a Copilot user without the Claude plugin reaches the same tools and entry points.
+      attributes:
+        priority: high
+        status: proposed
+        size: m
+      metadata:
+        created_at: 2026-12-07T18:51:15.893Z
+        updated_at: 2026-12-07T18:51:15.893Z
+        version: 1
+    timestamp: 2026-12-07T18:51:15.899Z
+  rewritten: true
+
+- sequence: 3
+  removedAt: 30
+  change:
+    type: add
+    elementId: product.feature.copilot-mcp-registration
+    layerName: product
+    after:
+      id: d57fb9ec-f858-4b65-bb34-546f5a9325a5
+      path: product.feature.copilot-mcp-registration
+      spec_node_id: product.feature
+      type: feature
+      layer_id: product
+      name: Copilot MCP server guidance
+      description: dr copilot install copies the agents and the shared skills, and its next steps say how to add the dr MCP server to Copilot's MCP config to reach the dr tools and prompts. It does not edit the user's MCP config.
+      attributes:
+        priority: high
+        status: proposed
+        size: m
+      metadata:
+        created_at: 2026-12-07T18:51:15.893Z
+        updated_at: 2026-12-07T18:51:15.893Z
+        version: 1
+    timestamp: 2026-12-08T14:03:34.559Z
+
+- sequence: 10
+  removedAt: 30
+  change:
+    type: relationship-add
+    elementId: product.feature.copilot-mcp-registration::depends-on::product.feature.mcp-workflow-prompts
+    layerName: product
+    after:
+      source: product.feature.copilot-mcp-registration
+      target: product.feature.mcp-workflow-prompts
+      predicate: depends-on
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 11
+  removedAt: 30
+  change:
+    type: relationship-add
+    elementId: product.feature.copilot-mcp-registration::serves::product.persona.developer
+    layerName: product
+    after:
+      source: product.feature.copilot-mcp-registration
+      target: product.persona.developer
+      predicate: serves
+      layer: product
+      category: structural
+    timestamp: 2026-12-07T18:51:15.899Z
+
+- sequence: 4
+  removedAt: 34
+  change:
+    type: add
+    elementId: product.feature.retire-cli-driven-extraction-guidance
+    layerName: product
+    after:
+      id: 78179334-b0eb-4dbb-8254-a6f05aa9aa37
+      path: product.feature.retire-cli-driven-extraction-guidance
+      spec_node_id: product.feature
+      type: feature
+      layer_id: product
+      name: Retire CLI-driven extraction guidance
+      description: "Remove the dr-extractor agent and the /dr-sync and /dr-verify commands, and the dr add / dr analyzer extraction text in dr-architect and the dr_codebase_memory skill, so every shipped text agrees: the agent interprets cards from codebase_extract."
+      attributes:
+        priority: medium
+        status: proposed
+        size: s
+      metadata:
+        created_at: 2026-12-07T18:51:15.893Z
+        updated_at: 2026-12-07T18:51:15.893Z
+        version: 1
+    timestamp: 2026-12-07T18:51:15.899Z
+  rewritten: true

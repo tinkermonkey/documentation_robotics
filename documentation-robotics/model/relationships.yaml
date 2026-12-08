@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-08T00:20:09.025Z
+# Last updated: 2026-12-08T14:04:27.058Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -85132,4 +85132,87 @@
   predicate: references
   layer: api
   targetLayer: application
+  category: structural
+- source: product.feature.retire-cli-driven-extraction-guidance
+  target: motivation.requirement.agent-facing-text-states-the-rule
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.extract-and-reconcile-workflow
+  target: product.softwarecapability.model-extraction
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.extract-and-reconcile-workflow
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.extract-and-reconcile-workflow
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.mcp-workflow-prompts
+  target: product.feature.extract-and-reconcile-workflow
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.shared-skill-source-for-claude-and-copilot
+  target: product.feature.extract-and-reconcile-workflow
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.retire-cli-driven-extraction-guidance
+  target: product.feature.extract-and-reconcile-workflow
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.agent-driven-extraction
+  target: product.feature.extract-and-reconcile-workflow
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.extract-and-reconcile-workflow
+  target: motivation.requirement.agent-facing-text-states-the-rule
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.copilot-mcp-server-guidance
+  target: product.feature.mcp-workflow-prompts
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.copilot-mcp-server-guidance
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.verify-the-model-against-the-code
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.verify-the-model-against-the-code
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.verify-the-model-against-the-code
+  target: motivation.requirement.agent-facing-text-states-the-rule
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.mcp-workflow-prompts
+  target: product.feature.verify-the-model-against-the-code
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.shared-skill-source-for-claude-and-copilot
+  target: product.feature.verify-the-model-against-the-code
+  predicate: depends-on
+  layer: product
   category: structural

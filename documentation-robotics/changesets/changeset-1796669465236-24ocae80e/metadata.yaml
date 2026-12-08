@@ -1,0 +1,17 @@
+id: changeset-1796669465236-24ocae80e
+name: extraction-and-upkeep-workflows
+description: |-
+  Give every agent client one clear way to extract a codebase into the model, keep it current, and check it, with each workflow written once and delivered to Claude Code (plugin or project install) and GitHub Copilot alike.
+
+  **Built (CLI 0.14.0, #1793):** the dr_extract skill and /dr-extract (extracts, or reconciles when the model has elements); the dr_verify skill, /dr-verify and the verify prompt (read-only: the agent investigates what DR's analytics list); extract, verify and plan as MCP prompts; /dr-extract and /dr-verify carried by the plugin; dr copilot install pointing to the dr MCP server without editing config; /dr-sync and dr-extractor retired, and the dr-architect step lists and pattern tables removed.
+
+  **In scope:** `product.feature.extract-and-reconcile-workflow`, `product.feature.verify-the-model-against-the-code`, `product.feature.mcp-workflow-prompts`, `product.feature.shared-skill-source-for-claude-and-copilot`, `product.feature.copilot-mcp-server-guidance`, `product.feature.retire-cli-driven-extraction-guidance`.
+
+  **Done when:** a Claude Code user with only the plugin and a Copilot user with only `dr copilot install` can each start an extraction, a reconcile or a verification from one named entry point; no shipped text tells an agent to drive extraction through `dr add`; the agent still interprets every card (`motivation.principle.agents-interpret-everything`).
+created: 2026-12-07T18:51:05.280Z
+modified: 2026-12-08T14:04:27.263Z
+status: committed
+baseSnapshot: v2:sha256:f735a5a67e1599b8476518501092f3e986fe59ca0e8fd7be322699b7b9c25b97
+origin:
+  kind: plan
+purpose: plan
