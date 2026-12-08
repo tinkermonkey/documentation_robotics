@@ -180,6 +180,17 @@ describe("model_update attributes replaces them all (#1589)", () => {
     expect(error.suggestions.join("\n")).toContain("attributePatch");
   });
 
+  it("lists the attributes it dropped and points at attributePatch (#1808)", async () => {
+    await addBase();
+    parse(await modelUpdateHandler({ id: GOAL, attributePatch: { documentation: "x" }, rootPath } as any));
+    const result = parse(await modelUpdateHandler({ id: GOAL, attributes: { priority: "low" }, rootPath } as any));
+    expect(result.attributesDropped).toEqual(["documentation"]);
+    expect(result.note).toContain("attributePatch");
+    const kept = parse(await modelUpdateHandler({ id: GOAL, attributes: { priority: "high" }, rootPath } as any));
+    expect(kept.attributesDropped).toBeUndefined();
+    expect(kept.note).toBeUndefined();
+  });
+
   it("attributePatch changes one attribute without restating the required ones", async () => {
     await addBase();
     parse(await modelUpdateHandler({ id: GOAL, attributePatch: { documentation: "x" }, rootPath } as any));

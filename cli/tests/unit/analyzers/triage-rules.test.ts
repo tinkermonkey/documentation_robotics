@@ -217,7 +217,10 @@ describe("project rules", () => {
       rule: "project:buttons",
       confidence: "high",
     });
-    expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "none", reason: "x", attributes: { type: "button" } })).toThrow("attributes go with a rule that names a type");
+    expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "none", reason: "x", attributes: { type: "button" } })).toThrow("attributes go with a type, not with as: none; give as: \"<layer.type>\"");
+    expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "suggestion", reason: "x", attributes: { type: "button" } })).toThrow(
+      "rule 'r': attributes go with a type, not with as: suggestion; give as: \"<layer.type>\" (the suggested type) with the attributes it requires"
+    );
     expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "ux.actioncomponent", reason: "x", attributes: ["button"] })).toThrow("attributes must be an object");
     // overrideTier0 (CLI 0.9.0) is read and dropped: the rule decides either way.
     expect(compileRule({ name: "r", where: { label: "Function" }, as: "ux.actioncomponent", reason: "x", overrideTier0: true }).rule).not.toHaveProperty("overrideTier0");
