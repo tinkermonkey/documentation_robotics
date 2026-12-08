@@ -69,6 +69,7 @@ For each layer it covers (api, data-store, technology, testing) it says:
 - `in_graph_only`: in the code, not in the model. A possible gap.
 - `in_model_only`: in the model, not found in the code. Possible drift.
 - `suggested_to_check`, `not_indexed` and `unverifiable`: yours to read in the code.
+  Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. Say in the report what you checked and how, never just that it is unverifiable.
 
 Lists are pages with true totals (`page.totals`); page through them with the call it names.
 
