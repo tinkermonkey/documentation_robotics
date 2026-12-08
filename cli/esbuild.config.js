@@ -61,7 +61,7 @@ cpSync('src/viewer', join('dist', 'viewer'), { recursive: true, force: true });
 
 // Copy integration directories to dist/integrations/
 // These are bundled with the CLI so they're available in production
-const integrationDirs = ['claude_code', 'github_copilot'];
+const integrationDirs = ['claude_code', 'github_copilot', 'shared'];
 for (const dir of integrationDirs) {
   const srcPath = join('..', 'integrations', dir);
   const destPath = join('dist', 'integrations', dir);
