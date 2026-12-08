@@ -227,6 +227,19 @@ describe("central server", () => {
     expect((await get("/api/spec")).status).toBe(200);
   });
 
+  it("lists the spec mappings, per checkout, so a client need not probe for one", async () => {
+    const res = await get(scoped("alpha", "main", "/mappings"));
+    expect(res.status).toBe(200);
+    const { mappings } = await res.json();
+    expect(mappings).toContainEqual({ id: "c4", title: "C4", target: "c4" });
+    // Every listed id is readable at the single-mapping route.
+    for (const { id } of mappings) {
+      expect((await get(scoped("alpha", "main", `/mappings/${id}`))).status).toBe(200);
+    }
+    expect((await get("/api/mappings")).status).toBe(410);
+    expect((await get(scoped("nope", "main", "/mappings"))).status).toBe(404);
+  });
+
   it("serves the model read through a spec mapping, per checkout", async () => {
     const res = await get(scoped("alpha", "main", "/mappings/c4"));
     expect(res.status).toBe(200);

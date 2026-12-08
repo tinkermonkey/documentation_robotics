@@ -19,12 +19,17 @@ function mappingsDir(): string {
   return existsSync(candidate) ? candidate : path.join(here, '../../src/schemas/bundled/mappings');
 }
 
+/** The mappings this CLI carries: id, title and the vocabulary each reads the model into. */
+export async function listMappings(): Promise<Array<{ id: string; title: string; target: string }>> {
+  const manifest = JSON.parse(await fs.readFile(path.join(mappingsDir(), 'manifest.json'), 'utf-8')) as {
+    mappings: Array<{ id: string; title: string; target: string }>;
+  };
+  return manifest.mappings.map(({ id, title, target }) => ({ id, title, target }));
+}
+
 /** The ids of the mappings this CLI carries. */
 export async function listMappingIds(): Promise<string[]> {
-  const manifest = JSON.parse(await fs.readFile(path.join(mappingsDir(), 'manifest.json'), 'utf-8')) as {
-    mappings: Array<{ id: string }>;
-  };
-  return manifest.mappings.map((m) => m.id);
+  return (await listMappings()).map((m) => m.id);
 }
 
 /** The compiled mapping with this id, stamped with the spec version it was built against. */

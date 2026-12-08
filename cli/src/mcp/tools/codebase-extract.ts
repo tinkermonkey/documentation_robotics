@@ -1218,11 +1218,15 @@ async function validateAdds(
 ) {
   const valid: Array<{ add: PlannedElement; element: Element }> = [];
   const invalid: UndecidedCard[] = [];
-  for (const { add, element, errors } of await validatePlannedAdds(adds, now)) {
-    if (errors.length) invalid.push(needsAttributesCard(add, errors, hunks, seeds));
-    else valid.push({ add, element });
+  // Per add id: the attribute values the agent sent that the schema refuses (not the ones it lacks).
+  const sentInvalid = new Map<string, string[]>();
+  for (const { add, element, errors, sentInvalid: sent } of await validatePlannedAdds(adds, now)) {
+    if (errors.length) {
+      invalid.push(needsAttributesCard(add, errors, hunks, seeds));
+      if (sent.length) sentInvalid.set(add.id, sent);
+    } else valid.push({ add, element });
   }
-  return { valid, invalid };
+  return { valid, invalid, sentInvalid };
 }
 
 /** The element as the changeset currently has it, in the on-disk shape. */
@@ -1848,11 +1852,14 @@ function nextSteps(
   readOn?: string,
   grouped = false,
   /** A plan was named in the call, so the as-built changeset was not made active (#1352). */
-  leftActive = false
+  leftActive = false,
+  /** With a plan named: the changeset still active after the call (#1761), null when none. */
+  stillActive?: { id: string; name: string } | null
 ): string[] {
   const steps = [
     leftActive
-      ? `The as-built changeset '${changeset.name}' was staged into without becoming active: the plan was named, so the active changeset is as you left it. ` +
+      ? `The as-built changeset '${changeset.name}' was staged into without becoming active: the plan was named, so the active changeset is as you left it` +
+        `${stillActive ? `: '${stillActive.name}' (${stillActive.id}) is still active` : ": none is active"}. ` +
         `model_add, model_update, model_delete and relationship_add stage into the active changeset: call changeset_activate with "${changeset.id}" to stage by hand into this one, and activate yours again after. Nothing reaches the base model until the user lands it.`
       : `The as-built changeset '${changeset.name}' is active: model_add, model_update, model_delete and relationship_add stage into it. Nothing reaches the base model until the user lands it.`,
   ];
@@ -4273,7 +4280,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
 
         const now = new Date().toISOString();
-        const { valid: validAll, invalid: invalidAll } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
+        const { valid: validAll, invalid: invalidAll, sentInvalid } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
         // A type or relationship type the spec the model declares lacks is not staged: a landing
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also
@@ -4293,9 +4300,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // An add a rule decided whose attributes don't validate is a needs-attributes card, not something the rule staged.
         const validAddIds = new Set(adds.map((a) => a.id));
         const needsAttributesByRule = new Map<string, number>();
+        const sentInvalidByRule = new Map<string, string[]>();
         for (const [ruleName, d] of plan.byRule) {
           const kept = d.staged.filter((id) => validAddIds.has(id));
           if (kept.length !== d.staged.length) needsAttributesByRule.set(ruleName, d.staged.length - kept.length);
+          const sent = d.staged.flatMap((id) => sentInvalid.get(id) ?? []);
+          if (sent.length) sentInvalidByRule.set(ruleName, sent);
           d.staged = kept;
         }
         // Staged adds with no description that a doc section describes (cards carry their own docs).
@@ -4517,21 +4527,25 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         for (const d of decided.byCard.values()) {
           const got = plan.byRule.get(cardRuleName(d.index));
           const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
+          const sentBad = sentInvalidByRule.get(cardRuleName(d.index)) ?? [];
           const done = (got?.staged.length ?? 0) + (got?.none.length ?? 0);
           decideResults.push({
             index: d.index,
-            status: done ? (preview ? "would-apply" : "applied") : needs ? "needs-attributes" : "no-match",
+            status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
             as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
             ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
             ...(got?.none.length ? { notElements: 1 } : {}),
             ...(done
               ? {}
               : {
-                  reason: needs
+                  reason: sentBad.length
+                    ? `${d.card.symbol} was not staged: ${sentBad.join("; ")}. Send the item again with a value the schema accepts ` +
+                      "(requiredAttributes says what the type requires and the values each takes)"
+                    : needs
                     ? `${d.card.symbol} needs attributes the code can't give for that type: it is a needs-attributes card. Send the item again with attributes ` +
                       "(requiredAttributes says what the type requires and the values each takes)"
                     : `${d.card.symbol} is no longer an undecided card of this run (it has an element, or a recorded decision)`,
-                  ...(needs && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
+                  ...((needs || sentBad.length) && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
                 }),
           });
         }
@@ -5122,6 +5136,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // verifies, even when a later run happens while another changeset is active. The next
         // steps verify against it too; the result's previousActive still says what this run replaced.
         let recordedPrevious = previousActive;
+        // With a plan named the active changeset is untouched; say which one it is (#1761), since previousActive is null then.
+        const stillActive = namedPlan && activeId ? { id: activeId, name: (await manager.load(activeId))?.name ?? activeId } : null;
         // A plan named in the call is the plan, and nothing was replaced as the active changeset.
         if (namedPlan) {
           previousActive = null;
@@ -5486,6 +5502,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         return {
             changeset: changesetRef ? { ...changesetRef, created, active, ...(changeset?.purpose ? { purpose: changeset.purpose } : {}) } : null,
             previousActive,
+            ...(namedPlan ? { stillActive } : {}),
             ...(message ? { message } : {}),
             ...(purposeDecision ? { purposeNote: purposeDecision.note } : {}),
             ...(warnings.length ? { ruleWarnings: warnings } : {}),
@@ -5824,12 +5841,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(!hasWork
                 ? verifyMode
                   ? changesetRef
-                    ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, !!namedPlan)
+                    ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, !!namedPlan, stillActive)
                     : verifyNothingSteps(recordedPrevious!, since!)
                   : []
                 : withCardHints(
                     changesetRef
-                      ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan)
+                      ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan, stillActive)
                       : pendingSteps(name, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan),
                     [
                       ...(range?.long && shown.length ? [rangeStep(range, since!)] : []),
@@ -5915,7 +5932,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "A run or page into an extraction changeset keeps that run's since and layers; a re-run may narrow inside them (fewer layers, files, or forAdded: true for the files of elements you added) to get suggested links for new elements fast, and a run that runs past its budget says how far it got and the exact narrower call. " +
     "The changeset (default extract-<sha>) is created and made active when the run stages something, or when intent is given (the confirmed purpose, used as its description); " +
     "a run that only leaves cards or candidate deletes creates nothing and says which changeset to create first. previousActive is the one " +
-    "active before the first run. A run indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; " +
+    "active before the first run (null when plan is named: the run replaces nothing, and stillActive says which changeset is active after it). A run indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; " +
     "a run that outlasts this call's budget is left running and the error says how to wait; autoIndex: false refuses instead). Never writes the base model or commits. " +
     "When the checkout opted in to Tier 1 (a decision model; the user enables it), cards Tier 0 narrowed or left open carry its " +
     "suggestion (tier1: band, layer, type, p), the accept band first, and the tier1 block says who received code and the month's " +

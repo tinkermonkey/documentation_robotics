@@ -729,3 +729,26 @@ api.operation.read-a-sent-model-through-a-mapping:
     created_at: 2026-12-04T14:44:34.191Z
     updated_at: 2026-12-04T14:44:34.191Z
     version: 1
+api.operation.list-the-spec-mappings:
+  id: 4388f6a6-8fb1-4668-8b2b-c420d228bd3d
+  path: api.operation.list-the-spec-mappings
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: List the spec mappings
+  description: The spec mappings a checkout's server carries (id, title, target), so a client can offer a mapping up front instead of learning one is missing from a 404 on the mapping route.
+  attributes:
+    operationId: listMappings
+    summary: List the spec mappings
+    tags: Model
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/mappings
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: listMappingsRoute
+  metadata:
+    created_at: 2026-12-08T00:20:00.469Z
+    updated_at: 2026-12-08T00:20:00.469Z
+    version: 1
