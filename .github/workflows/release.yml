@@ -162,6 +162,12 @@ jobs:
 
           echo "✓ Fresh install smoke test passed"
 
+      - name: Install root dependencies (build-spec test dependency)
+        # tests/unit/scripts/build-spec-analyzers.test.ts runs `npm run build:spec`
+        # from the repo root, which needs the root node_modules (ajv, prettier, tsx).
+        # Since #1740 build:spec refuses to run without them.
+        run: npm ci
+
       - name: Install codebase-memory-mcp (analyzer test dependency)
         # Pinned to the version spec/analyzers/cbm/ is checked against (analyzer.json's
         # known_minimum_version); move both together.
