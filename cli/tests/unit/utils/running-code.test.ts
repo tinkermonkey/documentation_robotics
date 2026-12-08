@@ -8,6 +8,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import {
   RESTART_DR_PROCESS,
   RESTART_IN_PROCESS,
@@ -189,5 +190,21 @@ describe("the write guard", () => {
     await expect(model.saveManifest()).rejects.toBeInstanceOf(RunningCodeChangedError);
     enableRunningCodeGuard(false);
     await expect(model.saveManifest()).resolves.toBeUndefined();
+  });
+
+  it.serial("refuses to create a changeset, so a plan isn't staged on old code (#1849)", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "dr-running-code-"));
+    scratch.push(root);
+    const model = await Model.init(root, { name: "guarded", version: "1.0.0", specVersion: "0.15.0" });
+    const manager = new StagingAreaManager(root, model);
+    enableRunningCodeGuard(true, async () => drift);
+    try {
+      const refusal = await manager.create("stale-plan").catch((error: unknown) => error);
+      expect(refusal).toBeInstanceOf(RunningCodeChangedError);
+      expect((refusal as RunningCodeChangedError).suggestions?.join(" ")).toContain("dr changeset apply");
+    } finally {
+      enableRunningCodeGuard(false);
+    }
+    await expect(manager.create("fresh-plan")).resolves.toBeDefined();
   });
 });

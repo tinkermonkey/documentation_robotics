@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`to-bundle` puts a fold's technology setter on the container when a mapping has no component kind (#1882):** `c4-deployment` posted it on the deployment environment, which has no `technology` attribute, so Context Studio refused the mapping.
+- **A stale shared `dr` process refuses at the first staging call (#1849):** a process that started on an older CLI let `changeset_create` and the staging calls go through, then refused at `changeset_commit`, after the plan was staged with the old code. Creating or staging a changeset is refused now, and the refusal also names landing with the installed CLI (`dr changeset apply <name>`), which leaves the shared process running.
 - **`dr relationship delete` shows what it staged (#1864):** the success output listed `Relationships: [object Object]`; it now lists each deleted link as `source --[predicate]--> target`, and any other object detail prints as JSON.
 
 ### Changed

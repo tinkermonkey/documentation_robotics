@@ -212,7 +212,11 @@ export class RunningCodeChangedError extends CLIError {
       `${describeRunningCodeDrift(drift)}. Nothing was written: the old code would stamp cli_version ` +
         `${drift.running} and write the model in its own layout.`,
       ErrorCategory.USER,
-      [`${RESTART_DR_PROCESS}, then make the change again.`]
+      [
+        `${RESTART_DR_PROCESS}, then make the change again.`,
+        "To land a changeset without stopping the shared process, run the installed CLI directly: " +
+          "`dr changeset apply <name>` (it may also upgrade the model's layout)."
+      ]
     );
     this.name = "RunningCodeChangedError";
   }
