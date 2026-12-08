@@ -26,6 +26,7 @@ const MODEL_TOOL_NAMES = [
   "model_delete",
   "model_validate",
   "model_export",
+  "model_reports",
   "model_reload",
   "changeset_list",
   "changeset_show",
