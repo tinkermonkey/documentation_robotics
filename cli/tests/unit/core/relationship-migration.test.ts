@@ -229,15 +229,15 @@ describe("relationship catalog migration (0.9.0 -> 0.10.0)", () => {
 
       const migrated = after.relationships.getAll();
       expect(triples(migrated)).toEqual([
-        "technology.systemsoftware.waf realizes security.countermeasure.rate-limiting",
-        "application.applicationprocess.place-order accesses application.dataobject.order",
-        "application.applicationprocess.place-order realizes application.applicationservice.ordering",
-        "api.operation.create-order composes api.requestbody.create-order-body",
         "00000000-0000-4000-8000-000000000031 composes api.parameter.order-id",
+        "api.operation.create-order composes api.requestbody.create-order-body",
         "api.securityscheme.oauth composes api.oauthflows.oauth-flows",
         "application.applicationcomponent.order-service assigned-to application.applicationfunction.price-order",
-        "ux.stateaction.submit-order realizes ux.stateactiontemplate.submit",
-        "application.applicationservice.ordering serves application.applicationprocess.place-order"
+        "application.applicationprocess.place-order accesses application.dataobject.order",
+        "application.applicationprocess.place-order realizes application.applicationservice.ordering",
+        "application.applicationservice.ordering serves application.applicationprocess.place-order",
+        "technology.systemsoftware.waf realizes security.countermeasure.rate-limiting",
+        "ux.stateaction.submit-order realizes ux.stateactiontemplate.submit"
       ]);
 
       // No two relationships name the same pair and predicate
@@ -510,9 +510,9 @@ describe("relationship catalog migration of staged changesets (0.9.0 -> 0.10.0)"
       await validator.initialize();
       expect((await validator.validateModel(after)).errors).toEqual([]);
       expect(triples(after.relationships.getAll())).toEqual([
+        `api.oauthflows.oauth-flows composes ${flow}`,
         "application.applicationcomponent.order-service assigned-to application.applicationfunction.price-order",
-        "ux.stateaction.submit-order realizes ux.stateactiontemplate.submit",
-        `api.oauthflows.oauth-flows composes ${flow}`
+        "ux.stateaction.submit-order realizes ux.stateactiontemplate.submit"
       ]);
     }));
 

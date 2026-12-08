@@ -134,11 +134,11 @@ describe("element type renames (0.9.0 -> 0.10.0)", () => {
 
       // Relationships follow the paths, and the product rules rewrite fulfills to satisfies
       expect(model.relationships.getAll().map((r) => `${r.source} ${r.predicate} ${r.target}`)).toEqual([
-        "product.feature.search-box realizes product.softwarecapability.search",
-        "product.softwarecapability.search realizes business.businessfunction.find-information",
         `${SEARCH} satisfies motivation.requirement.find-fast`,
         "application.applicationservice.search-api realizes product.softwarecapability.search",
+        "product.feature.search-box realizes product.softwarecapability.search",
         "product.softwarecapability.discovery aggregates product.softwarecapability.search",
+        "product.softwarecapability.search realizes business.businessfunction.find-information",
       ]);
       const validator = new RelationshipValidator();
       await validator.initialize();

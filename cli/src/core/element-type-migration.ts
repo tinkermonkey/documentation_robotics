@@ -21,7 +21,8 @@ import { CANONICAL_LAYER_NAMES } from "./layers.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { FileLock } from "../utils/file-lock.js";
 import { getErrorMessage } from "../utils/errors.js";
-import { stringifyDrYaml } from "./dr-yaml.js";
+import type { Relationship } from "./relationships.js";
+import { relationshipsFileText } from "./relationships-file.js";
 import { RELATIONSHIP_REWRITE_TABLE } from "./relationship-migration-table.js";
 
 export interface ElementTypeRenameChange {
@@ -191,12 +192,7 @@ export async function migrateElementTypes(
         return { ...rel, ...(source && { source }), ...(target && { target }) };
       });
       if (changed) {
-        const header = `# Intra-layer relationships
-# Format: source_id -> predicate -> target_id
-# Last updated: ${new Date().toISOString()}
-
-`;
-        await writeFile(relationshipsPath, header + stringifyDrYaml(rewritten), "utf-8");
+        await writeFile(relationshipsPath, relationshipsFileText(rewritten as unknown as Relationship[]), "utf-8");
         result.filesModified++;
       }
     }
