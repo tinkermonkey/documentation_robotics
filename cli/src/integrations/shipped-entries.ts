@@ -110,7 +110,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "": ["1329cb929ddfe5bd","31e6c06178da7563","3851417f3cadd5f7","5ba57f08fc28dc41","5d81fbba9cf4e0f7","626e5d0ff9bbd105","8bf145f5e9eded65","8d1039a7e3de2d0b","c8d6b3071d0d2d00","daee36c0acb8cb46","f8ff3fb4ee3016f1","fc2ee179abe22656"],
       },
       "dr-verify.md": {
-        "": ["2c520cab9c94320b","651b6ec4a92c5fd7","67dfc0e0f621eef9","6de47af7dacee9aa","72f3cd70d9d6e684","96aa853c91a1b7e8","a8321c7cb8bf6da2","a8c50ed98115f1db","d7fffc0c964ff796","e19d3fcf1cbf279a"],
+        "": ["2c520cab9c94320b","651b6ec4a92c5fd7","67dfc0e0f621eef9","6de47af7dacee9aa","72f3cd70d9d6e684","7b12ff9096ec511b","96aa853c91a1b7e8","a8321c7cb8bf6da2","a8c50ed98115f1db","d7fffc0c964ff796","e19d3fcf1cbf279a"],
       },
     },
     knowledge: {
@@ -222,7 +222,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["40f213e2d915a3c0"],
       },
       "dr_verify": {
-        "SKILL.md": ["3f505ac5450f9b48"],
+        "SKILL.md": ["3f505ac5450f9b48","786601135294d770"],
       },
     },
   },
@@ -321,7 +321,7 @@ export const SHIPPED_ENTRIES: Readonly<
         "SKILL.md": ["e1b747c04a225c4c"],
       },
       "dr_verify": {
-        "SKILL.md": ["3f505ac5450f9b48"],
+        "SKILL.md": ["3f505ac5450f9b48","786601135294d770"],
       },
     },
   },
