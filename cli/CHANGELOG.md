@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Refusing attributes names the kind the item used (#1764):** `codebase_extract` `decide` and project rules refused attributes with `as: "suggestion"` by saying "not with as: none". The message now names the kind actually given and says to give `as: "<layer.type>"` (the suggested type) with the attributes it requires. Attributes are still not accepted with `as: "suggestion"`.
 - **`model_update` names the attributes an `attributes` update drops (#1808):** `attributes` still replaces all of an element's attributes; the result now lists the ones it had that the update left out (`attributesDropped`) with a note to use `attributePatch` to change some and keep the rest, and the parameter says so.
 - **Guidance for navigation flow steps (#1801):** the navigation and API layer skills and the extraction `interpret` text now ask agents to compose each step into its flow, link it to its route, and record the service it `uses` or the operation that `serves` it, so the `c4-dynamic` mapping has a call for each step. They say runtime call chains belong to APM; DR does not model them.
 
