@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`codebase_extract` lists route registrations static analysis has no card for (#1722):** changed lines that call `<object>.<http verb>("/path", ...)` with no Route card for that verb and path come back as `routeCandidates`, each with its receiver and what to check (how the receiver is mounted, the handler it registers). The analyzer stays static and framework-neutral (no Hono rules); the agent reads the code and decides, nothing is staged, and none is counted as missing or as drift.
+
 ### Fixed
 
 - **A landing commits on the first try (#1816):** a changeset's `changes.yaml` and `unstaged.yaml` ended in a blank line, which the end-of-file-fixer hook trims, so the first commit of a landing failed and had to be repeated. Entries are now separated by a lone `#` comment line, which the hook leaves alone and git's union merge treats as before. Files written with blank separators still load. A test lands a plan and checks every file under `documentation-robotics/` ends with exactly one newline; `filesToCommit` already lists the landing record (#1811).
