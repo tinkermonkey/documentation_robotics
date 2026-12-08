@@ -1,0 +1,54 @@
+- type: add
+  elementId: api.operation.list-the-spec-mappings
+  layerName: api
+  after:
+    id: 4388f6a6-8fb1-4668-8b2b-c420d228bd3d
+    path: api.operation.list-the-spec-mappings
+    spec_node_id: api.operation
+    type: operation
+    layer_id: api
+    name: List the spec mappings
+    description: The spec mappings a checkout's server carries (id, title, target), so a client can offer a mapping up front instead of learning one is missing from a 404 on the mapping route.
+    attributes:
+      operationId: listMappings
+      summary: List the spec mappings
+      tags: Model
+      http_method: GET
+      http_path: /api/projects/{project}/checkouts/{checkout}/mappings
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/server/server.ts
+          symbol: listMappingsRoute
+    metadata:
+      created_at: 2026-12-08T00:20:00.469Z
+      updated_at: 2026-12-08T00:20:00.469Z
+      version: 1
+  timestamp: 2026-12-08T00:20:00.482Z
+  sequenceNumber: 0
+
+- type: relationship-add
+  elementId: api.operation.list-the-spec-mappings::exposes::product.feature.spec-mappings
+  layerName: api
+  after:
+    source: api.operation.list-the-spec-mappings
+    target: product.feature.spec-mappings
+    predicate: exposes
+    layer: api
+    targetLayer: product
+    category: structural
+  timestamp: 2026-12-08T00:20:00.482Z
+  sequenceNumber: 1
+
+- type: relationship-add
+  elementId: api.operation.list-the-spec-mappings::references::application.applicationservice.spec-mapping-engine
+  layerName: api
+  after:
+    source: api.operation.list-the-spec-mappings
+    target: application.applicationservice.spec-mapping-engine
+    predicate: references
+    layer: api
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-08T00:20:00.482Z
+  sequenceNumber: 2

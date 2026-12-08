@@ -5,7 +5,7 @@ export { toDrOperations } from './targets.js';
 export { DrNames, TranslationError, fromBundleMapping, toBundleMapping } from './context-studio.js';
 export type { BundleMapping, BundleRule, DrBundleLike } from './context-studio.js';
 export type { DrElementOp, DrOperations, DrRelationshipOp } from './targets.js';
-export { listMappingIds, loadMapping } from './load.js';
+export { listMappingIds, listMappings, loadMapping } from './load.js';
 export type * from './types.js';
 export { auditMapping, namedBy, renderAudit } from './audit.js';
 export type { MappingAudit, SpecNames } from './audit.js';

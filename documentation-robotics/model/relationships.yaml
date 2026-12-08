@@ -1,6 +1,6 @@
 # Intra-layer relationships
 # Format: source_id -> predicate -> target_id
-# Last updated: 2026-12-07T20:05:18.255Z
+# Last updated: 2026-12-08T00:20:09.025Z
 
 - source: motivation.outcome.changes-are-planned-as-changesets
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -85120,4 +85120,16 @@
   target: product.feature.spec-mappings
   predicate: depends-on
   layer: product
+  category: structural
+- source: api.operation.list-the-spec-mappings
+  target: product.feature.spec-mappings
+  predicate: exposes
+  layer: api
+  targetLayer: product
+  category: structural
+- source: api.operation.list-the-spec-mappings
+  target: application.applicationservice.spec-mapping-engine
+  predicate: references
+  layer: api
+  targetLayer: application
   category: structural
