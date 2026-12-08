@@ -105,11 +105,14 @@ describe("dr relationship prune (#964)", () => {
     expect(result.stdout).toContain("Removed 3 dangling relationship(s)");
 
     const after = await readRows();
-    expect(after.map((r) => [r.source, r.target])).toEqual([
-      [alphaUuid, BETA], // sorted by source: a UUID's hex digits sort before "application"
+    // Rows are written sorted by source (#1748). alphaUuid is random, so whether it sorts before
+    // "application..." depends on its first hex digit (0-9, a vs b-f): sort the expectation too.
+    const kept = [
+      [alphaUuid, BETA],
       [ALPHA, BETA],
       [BETA, alphaUuid],
-    ]);
+    ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    expect(after.map((r) => [r.source, r.target])).toEqual(kept);
 
     const content = await readFile(relationshipsPath(), "utf-8");
     expect(content.startsWith("# Custom relationships header\n\n")).toBe(true);
