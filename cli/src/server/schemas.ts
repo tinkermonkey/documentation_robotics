@@ -439,6 +439,87 @@ export const LayerResponseSchema = z.object({
   elementCount: z.number().describe('Total element count'),
 });
 
+const ReportPageSchema = z.object({
+  total: z.number().describe('True total of the list, whatever the page'),
+  offset: z.number().describe('Where this page starts'),
+  limit: z.number().describe('Entries asked for in this page'),
+  nextOffset: z.number().nullable().describe('Where the next page starts; null on the last page'),
+});
+
+export const LayerReportResponseSchema = z.object({
+  layer: LayerNameSchema,
+  layerNumber: z.number(),
+  generatedAt: z.string().describe('ISO timestamp the report was built'),
+  statistics: z.object({
+    elementCount: z.number(),
+    intraRelationshipCount: z.number(),
+    interRelationshipCount: z.number(),
+    inboundRelationshipCount: z.number().describe('Inter-layer relationships targeting this layer'),
+    outboundRelationshipCount: z.number().describe('Inter-layer relationships sourced from this layer'),
+  }),
+  upstreamLayers: z.array(LayerNameSchema).describe('Layers with relationships into this one'),
+  downstreamLayers: z.array(LayerNameSchema).describe('Layers this one has relationships out to'),
+  relationships: z.object({
+    total: z.number().describe('Relationships with this layer at either end'),
+    intraLayerCount: z.number(),
+    interLayerCount: z.number(),
+    byCategory: z.record(z.string(), z.number()),
+    byPredicate: z.record(z.string(), z.number()),
+    circularDependencies: z.array(z.object({
+      elements: z.array(z.string()).describe('Element ids around the cycle'),
+      predicates: z.array(z.string()),
+      pathLength: z.number(),
+    })).describe('Cycles that pass through this layer'),
+    items: z.array(z.object({
+      id: z.string(),
+      source: z.string().describe('Source element id'),
+      target: z.string().describe('Target element id'),
+      predicate: z.string(),
+      category: z.string(),
+      archimateAlignment: z.string().nullable(),
+      directionality: z.string(),
+      transitivity: z.boolean(),
+      symmetry: z.boolean(),
+      reflexivity: z.boolean().optional(),
+      sourceLayer: z.string(),
+      targetLayer: z.string(),
+      isCrossLayer: z.boolean(),
+      isSpecCompliant: z.boolean(),
+    })).describe('One page of the classified relationships, ordered by id'),
+    page: ReportPageSchema,
+  }),
+  quality: z.object({
+    elementCount: z.number(),
+    documentedElements: z.number(),
+    documentationCoverage: z.number().describe('Percent 0-100'),
+    orphanedElements: z.array(z.string()).describe('Element ids with no relationship at either end'),
+    unknownPredicateCount: z.number(),
+    specCompliance: z.number().describe('Percent 0-100'),
+    archimateCompliance: z.number().describe('Percent 0-100'),
+  }),
+  dataModel: z.object({
+    entityCount: z.number(),
+    attributeCount: z.number(),
+    relationshipCount: z.number(),
+    entities: z.array(z.object({
+      id: z.string(),
+      name: z.string(),
+      layer: z.string(),
+      attributes: z.array(z.string()),
+      relatedEntities: z.array(z.string()),
+      isReferenced: z.boolean(),
+    })),
+    entitiesPage: ReportPageSchema,
+    entityCoverage: z.number(),
+    attributeCoverage: z.number(),
+    avgAttributesPerEntity: z.number(),
+    maxAttributesPerEntity: z.number(),
+    avgRelationshipsPerEntity: z.number(),
+    referencedEntities: z.number(),
+    orphanedEntities: z.array(z.string()),
+  }).nullable().describe('Present for the data-model layer only'),
+});
+
 export const GraphNodeSchema = z.object({
   id: z.string().describe('Element ID (UUID)'),
   spec_node_id: z.string().describe('Spec node type ID (e.g. motivation.goal)'),

@@ -21,6 +21,7 @@ import path from "path";
 
 const require = createRequire(import.meta.url);
 import { Model } from "../core/model.js";
+import { buildLayerReport, LAYER_REPORT_DEFAULT_LIMIT, LAYER_REPORT_MAX_LIMIT } from "../reports/layer-report-api.js";
 import { Element } from "../core/element.js";
 import { Changeset as StagedChangeset } from "../core/changeset.js";
 import { StagingAreaManager } from "../core/staging-area.js";
@@ -96,6 +97,7 @@ import {
   ChangesetVerificationSchema,
   ModelResponseSchema,
   LayerResponseSchema,
+  LayerReportResponseSchema,
   FeedSubscriptionSchema,
   ProjectNameParamSchema,
   CheckoutKeyParamSchema,
@@ -1128,6 +1130,53 @@ export class VisualizationServer {
       } catch (error) {
         const message = getErrorMessage(error);
         return c.json({ error: message }, 500);
+      }
+    }) as any);
+
+    // Structured layer report (#1853): the data behind the markdown layer report and the report analysis
+    const getLayerReportRoute = createRoute({
+      method: 'get',
+      path: '/api/layers/:layerName/report',
+      tags: ['Model'],
+      summary: 'Get layer report',
+      description:
+        'The layer report as structured data, not rendered markdown: the layer\'s statistics, upstream and ' +
+        'downstream layers, its classified relationships (category, directionality, spec compliance), the cycles ' +
+        'through it, quality figures and, for the data-model layer, its entity notes. Counts are true totals; the ' +
+        'relationship list is a page (limit, offset) and so is the data-model entity list (entityLimit, entityOffset), ' +
+        'each page carrying its total and nextOffset. Built from the same data as the markdown report export.',
+      security: [{ bearerAuth: [] }],
+      request: {
+        params: z.object({ layerName: LayerNameSchema }),
+        query: z.object({
+          limit: z.coerce.number().int().min(1).max(LAYER_REPORT_MAX_LIMIT).optional()
+            .describe(`Relationships to return (default ${LAYER_REPORT_DEFAULT_LIMIT})`),
+          offset: z.coerce.number().int().min(0).optional().describe('Where in the relationships to start (default 0)'),
+          entityLimit: z.coerce.number().int().min(1).max(LAYER_REPORT_MAX_LIMIT).optional()
+            .describe(`Data-model entities to return (default ${LAYER_REPORT_DEFAULT_LIMIT})`),
+          entityOffset: z.coerce.number().int().min(0).optional().describe('Where in the entities to start (default 0)'),
+        }),
+      },
+      responses: {
+        200: {
+          description: 'Layer report built successfully',
+          content: { 'application/json': { schema: LayerReportResponseSchema } },
+        },
+        500: {
+          description: 'Server error',
+          content: { 'application/json': { schema: ErrorResponseSchema } },
+        },
+      },
+    });
+
+    // ✅ Type cast required: See Type Casting Note at top of file
+    this.dataRoute(getLayerReportRoute, (async (c: any) => {
+      try {
+        const { layerName } = c.req.valid('param');
+        const query = c.req.valid('query');
+        return c.json(await buildLayerReport(this.model, layerName, query));
+      } catch (error) {
+        return c.json({ error: getErrorMessage(error) }, 500);
       }
     }) as any);
 

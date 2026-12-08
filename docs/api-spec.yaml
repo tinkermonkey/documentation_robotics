@@ -882,7 +882,11 @@ paths:
                       spec)
                   cliVersion:
                     type: string
-                    description: Version of the dr CLI that is serving this API, e.g. "0.5.0"
+                    description:
+                      Version of the dr CLI that is serving this API, e.g. "0.5.0";
+                      "unknown" when it runs from a checkout or a local build,
+                      so a recorded fixture can tell a release from a source
+                      build
                   serverId:
                     type: string
                     description:
@@ -1103,6 +1107,94 @@ paths:
                     description: Error message
                 required:
                   - error
+  /api/projects/:project/checkouts/:checkout/mappings:
+    get:
+      tags:
+        - Model
+      summary: List the spec mappings
+      description:
+        The spec mappings this server carries (id, title, target), so a
+        client can offer a mapping up front instead of learning one is missing
+        from a 404 on GET /mappings/{id}., in the named project's checkout
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            description: The project's name in the farm
+            example: documentation-robotics
+          required: true
+          description: The project's name in the farm
+          name: project
+          in: path
+        - schema:
+            type: string
+            minLength: 1
+            description:
+              "`main` for the main worktree, else the name git gives the linked
+              worktree"
+            example: main
+          required: true
+          description:
+            "`main` for the main worktree, else the name git gives the linked
+            worktree"
+          name: checkout
+          in: path
+      responses:
+        "200":
+          description: Mappings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mappings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: "The mapping's id: the `:id` of GET and POST /mappings/{id}"
+                        title:
+                          type: string
+                        target:
+                          type: string
+                          description: The vocabulary it reads the model into (for example c4)
+                      required:
+                        - id
+                        - title
+                        - target
+                    description: The spec mappings this server carries, in manifest order
+                required:
+                  - mappings
+        "404":
+          description:
+            The farm lists no such project or checkout, or the checkout is not
+            on disk
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
   /api/projects/:project/checkouts/:checkout/mappings/:id:
     get:
       tags:
@@ -1110,7 +1202,9 @@ paths:
       summary: Get the model read through a spec mapping
       description: "Apply a spec mapping (for example c4) to the model, with the
         active changeset projected, and return the mapped graph: elements,
-        relationships, what each was made from, and what no rule placed. The
+        relationships, what each was made from, and what no rule placed; for a
+        mapping with `sequences` rules (c4-dynamic), one scenario per navigation
+        flow with its numbered interactions between elements of the graph. The
         mapping is a suggestion about how the model usually reads in the target;
         read unplaced and issues., in the named project's checkout"
       security:
@@ -1248,7 +1342,10 @@ paths:
                           description: "`sourceId>targetId`"
                         sourceId:
                           type: string
-                          description: An element's id; an instance's id (`<element>@<host>`) for an arrow an `instance_relationships` rule drew between container instances
+                          description:
+                            An element's id; an instance's id (`<element>@<host>`) for an arrow
+                            an `instance_relationships` rule drew between
+                            container instances
                         targetId:
                           type: string
                         labels:
@@ -1327,6 +1424,88 @@ paths:
                     description:
                       Placements the model left open, and what the engine added to stand
                       in
+                  sequences:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: The scenario node's dotted id
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        rule:
+                          type: string
+                        sources:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of the model elements behind it
+                        participants:
+                          type: array
+                          items:
+                            type: string
+                          description: Element ids in order of first appearance
+                        steps:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              sequence:
+                                type: number
+                                description: The diagram number, 1..n over the scenario with no gaps
+                              sourceId:
+                                type: string
+                                description: An element's id in this graph (a participant, or the actor)
+                              targetId:
+                                type: string
+                                description: An element's id in this graph
+                              label:
+                                type: string
+                              stepId:
+                                type: string
+                                description: "The model step it comes from: its dotted id"
+                              stepSequence:
+                                type:
+                                  - number
+                                  - "null"
+                                description: The step's own `sequence` attribute
+                              rule:
+                                type: string
+                                description: The interaction rule that made it
+                              linkIds:
+                                type: array
+                                items:
+                                  type: string
+                                description: The model links walked to find its ends
+                            required:
+                              - sequence
+                              - sourceId
+                              - targetId
+                              - label
+                              - stepId
+                              - stepSequence
+                              - rule
+                              - linkIds
+                          description: The interactions, in diagram order
+                        issues:
+                          type: array
+                          items:
+                            type: string
+                          description: What the rule could not place for this scenario
+                      required:
+                        - id
+                        - name
+                        - rule
+                        - sources
+                        - participants
+                        - steps
+                        - issues
+                    description:
+                      One scenario per model element a `sequences` rule reads (a
+                      navigation flow); empty when the mapping has none
                   specVersion:
                     type:
                       - string
@@ -1349,6 +1528,7 @@ paths:
                   - unresolvedLinks
                   - fired
                   - issues
+                  - sequences
                   - specVersion
                   - sourceIssues
         "404":
@@ -1581,7 +1761,10 @@ paths:
                           description: "`sourceId>targetId`"
                         sourceId:
                           type: string
-                          description: An element's id; an instance's id (`<element>@<host>`) for an arrow an `instance_relationships` rule drew between container instances
+                          description:
+                            An element's id; an instance's id (`<element>@<host>`) for an arrow
+                            an `instance_relationships` rule drew between
+                            container instances
                         targetId:
                           type: string
                         labels:
@@ -1660,6 +1843,88 @@ paths:
                     description:
                       Placements the model left open, and what the engine added to stand
                       in
+                  sequences:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: The scenario node's dotted id
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        rule:
+                          type: string
+                        sources:
+                          type: array
+                          items:
+                            type: string
+                          description: Ids of the model elements behind it
+                        participants:
+                          type: array
+                          items:
+                            type: string
+                          description: Element ids in order of first appearance
+                        steps:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              sequence:
+                                type: number
+                                description: The diagram number, 1..n over the scenario with no gaps
+                              sourceId:
+                                type: string
+                                description: An element's id in this graph (a participant, or the actor)
+                              targetId:
+                                type: string
+                                description: An element's id in this graph
+                              label:
+                                type: string
+                              stepId:
+                                type: string
+                                description: "The model step it comes from: its dotted id"
+                              stepSequence:
+                                type:
+                                  - number
+                                  - "null"
+                                description: The step's own `sequence` attribute
+                              rule:
+                                type: string
+                                description: The interaction rule that made it
+                              linkIds:
+                                type: array
+                                items:
+                                  type: string
+                                description: The model links walked to find its ends
+                            required:
+                              - sequence
+                              - sourceId
+                              - targetId
+                              - label
+                              - stepId
+                              - stepSequence
+                              - rule
+                              - linkIds
+                          description: The interactions, in diagram order
+                        issues:
+                          type: array
+                          items:
+                            type: string
+                          description: What the rule could not place for this scenario
+                      required:
+                        - id
+                        - name
+                        - rule
+                        - sources
+                        - participants
+                        - steps
+                        - issues
+                    description:
+                      One scenario per model element a `sequences` rule reads (a
+                      navigation flow); empty when the mapping has none
                   specVersion:
                     type:
                       - string
@@ -1682,6 +1947,7 @@ paths:
                   - unresolvedLinks
                   - fired
                   - issues
+                  - sequences
                   - specVersion
                   - sourceIssues
         "404":
@@ -1792,6 +2058,471 @@ paths:
           description:
             Layer not found; or the farm lists no such project or checkout, or
             the checkout is not on disk
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                required:
+                  - error
+  /api/projects/:project/checkouts/:checkout/layers/:layerName/report:
+    get:
+      tags:
+        - Model
+      summary: Get layer report
+      description:
+        "The layer report as structured data, not rendered markdown: the
+        layer's statistics, upstream and downstream layers, its classified
+        relationships (category, directionality, spec compliance), the cycles
+        through it, quality figures and, for the data-model layer, its entity
+        notes. Counts are true totals; the relationship list is a page (limit,
+        offset) and so is the data-model entity list (entityLimit,
+        entityOffset), each page carrying its total and nextOffset. Built from
+        the same data as the markdown report export., in the named project's
+        checkout"
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            description: The project's name in the farm
+            example: documentation-robotics
+          required: true
+          description: The project's name in the farm
+          name: project
+          in: path
+        - schema:
+            type: string
+            minLength: 1
+            description:
+              "`main` for the main worktree, else the name git gives the linked
+              worktree"
+            example: main
+          required: true
+          description:
+            "`main` for the main worktree, else the name git gives the linked
+            worktree"
+          name: checkout
+          in: path
+        - schema:
+            type: string
+            enum:
+              - motivation
+              - business
+              - product
+              - security
+              - application
+              - technology
+              - api
+              - data-model
+              - data-store
+              - ux
+              - navigation
+              - apm
+              - testing
+          required: true
+          name: layerName
+          in: path
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            description: Relationships to return (default 100)
+          required: false
+          description: Relationships to return (default 100)
+          name: limit
+          in: query
+        - schema:
+            type:
+              - integer
+              - "null"
+            minimum: 0
+            description: Where in the relationships to start (default 0)
+          required: false
+          description: Where in the relationships to start (default 0)
+          name: offset
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            description: Data-model entities to return (default 100)
+          required: false
+          description: Data-model entities to return (default 100)
+          name: entityLimit
+          in: query
+        - schema:
+            type:
+              - integer
+              - "null"
+            minimum: 0
+            description: Where in the entities to start (default 0)
+          required: false
+          description: Where in the entities to start (default 0)
+          name: entityOffset
+          in: query
+      responses:
+        "200":
+          description: Layer report built successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  layer:
+                    type: string
+                    enum:
+                      - motivation
+                      - business
+                      - product
+                      - security
+                      - application
+                      - technology
+                      - api
+                      - data-model
+                      - data-store
+                      - ux
+                      - navigation
+                      - apm
+                      - testing
+                  layerNumber:
+                    type: number
+                  generatedAt:
+                    type: string
+                    description: ISO timestamp the report was built
+                  statistics:
+                    type: object
+                    properties:
+                      elementCount:
+                        type: number
+                      intraRelationshipCount:
+                        type: number
+                      interRelationshipCount:
+                        type: number
+                      inboundRelationshipCount:
+                        type: number
+                        description: Inter-layer relationships targeting this layer
+                      outboundRelationshipCount:
+                        type: number
+                        description: Inter-layer relationships sourced from this layer
+                    required:
+                      - elementCount
+                      - intraRelationshipCount
+                      - interRelationshipCount
+                      - inboundRelationshipCount
+                      - outboundRelationshipCount
+                  upstreamLayers:
+                    type: array
+                    items:
+                      type: string
+                      enum:
+                        - motivation
+                        - business
+                        - product
+                        - security
+                        - application
+                        - technology
+                        - api
+                        - data-model
+                        - data-store
+                        - ux
+                        - navigation
+                        - apm
+                        - testing
+                    description: Layers with relationships into this one
+                  downstreamLayers:
+                    type: array
+                    items:
+                      type: string
+                      enum:
+                        - motivation
+                        - business
+                        - product
+                        - security
+                        - application
+                        - technology
+                        - api
+                        - data-model
+                        - data-store
+                        - ux
+                        - navigation
+                        - apm
+                        - testing
+                    description: Layers this one has relationships out to
+                  relationships:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                        description: Relationships with this layer at either end
+                      intraLayerCount:
+                        type: number
+                      interLayerCount:
+                        type: number
+                      byCategory:
+                        type: object
+                        additionalProperties:
+                          type: number
+                      byPredicate:
+                        type: object
+                        additionalProperties:
+                          type: number
+                      circularDependencies:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            elements:
+                              type: array
+                              items:
+                                type: string
+                              description: Element ids around the cycle
+                            predicates:
+                              type: array
+                              items:
+                                type: string
+                            pathLength:
+                              type: number
+                          required:
+                            - elements
+                            - predicates
+                            - pathLength
+                        description: Cycles that pass through this layer
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            source:
+                              type: string
+                              description: Source element id
+                            target:
+                              type: string
+                              description: Target element id
+                            predicate:
+                              type: string
+                            category:
+                              type: string
+                            archimateAlignment:
+                              type:
+                                - string
+                                - "null"
+                            directionality:
+                              type: string
+                            transitivity:
+                              type: boolean
+                            symmetry:
+                              type: boolean
+                            reflexivity:
+                              type: boolean
+                            sourceLayer:
+                              type: string
+                            targetLayer:
+                              type: string
+                            isCrossLayer:
+                              type: boolean
+                            isSpecCompliant:
+                              type: boolean
+                          required:
+                            - id
+                            - source
+                            - target
+                            - predicate
+                            - category
+                            - archimateAlignment
+                            - directionality
+                            - transitivity
+                            - symmetry
+                            - sourceLayer
+                            - targetLayer
+                            - isCrossLayer
+                            - isSpecCompliant
+                        description: One page of the classified relationships, ordered by id
+                      page:
+                        type: object
+                        properties:
+                          total:
+                            type: number
+                            description: True total of the list, whatever the page
+                          offset:
+                            type: number
+                            description: Where this page starts
+                          limit:
+                            type: number
+                            description: Entries asked for in this page
+                          nextOffset:
+                            type:
+                              - number
+                              - "null"
+                            description: Where the next page starts; null on the last page
+                        required:
+                          - total
+                          - offset
+                          - limit
+                          - nextOffset
+                    required:
+                      - total
+                      - intraLayerCount
+                      - interLayerCount
+                      - byCategory
+                      - byPredicate
+                      - circularDependencies
+                      - items
+                      - page
+                  quality:
+                    type: object
+                    properties:
+                      elementCount:
+                        type: number
+                      documentedElements:
+                        type: number
+                      documentationCoverage:
+                        type: number
+                        description: Percent 0-100
+                      orphanedElements:
+                        type: array
+                        items:
+                          type: string
+                        description: Element ids with no relationship at either end
+                      unknownPredicateCount:
+                        type: number
+                      specCompliance:
+                        type: number
+                        description: Percent 0-100
+                      archimateCompliance:
+                        type: number
+                        description: Percent 0-100
+                    required:
+                      - elementCount
+                      - documentedElements
+                      - documentationCoverage
+                      - orphanedElements
+                      - unknownPredicateCount
+                      - specCompliance
+                      - archimateCompliance
+                  dataModel:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      entityCount:
+                        type: number
+                      attributeCount:
+                        type: number
+                      relationshipCount:
+                        type: number
+                      entities:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+                            layer:
+                              type: string
+                            attributes:
+                              type: array
+                              items:
+                                type: string
+                            relatedEntities:
+                              type: array
+                              items:
+                                type: string
+                            isReferenced:
+                              type: boolean
+                          required:
+                            - id
+                            - name
+                            - layer
+                            - attributes
+                            - relatedEntities
+                            - isReferenced
+                      entitiesPage:
+                        type: object
+                        properties:
+                          total:
+                            type: number
+                            description: True total of the list, whatever the page
+                          offset:
+                            type: number
+                            description: Where this page starts
+                          limit:
+                            type: number
+                            description: Entries asked for in this page
+                          nextOffset:
+                            type:
+                              - number
+                              - "null"
+                            description: Where the next page starts; null on the last page
+                        required:
+                          - total
+                          - offset
+                          - limit
+                          - nextOffset
+                      entityCoverage:
+                        type: number
+                      attributeCoverage:
+                        type: number
+                      avgAttributesPerEntity:
+                        type: number
+                      maxAttributesPerEntity:
+                        type: number
+                      avgRelationshipsPerEntity:
+                        type: number
+                      referencedEntities:
+                        type: number
+                      orphanedEntities:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - entityCount
+                      - attributeCount
+                      - relationshipCount
+                      - entities
+                      - entitiesPage
+                      - entityCoverage
+                      - attributeCoverage
+                      - avgAttributesPerEntity
+                      - maxAttributesPerEntity
+                      - avgRelationshipsPerEntity
+                      - referencedEntities
+                      - orphanedEntities
+                    description: Present for the data-model layer only
+                required:
+                  - layer
+                  - layerNumber
+                  - generatedAt
+                  - statistics
+                  - upstreamLayers
+                  - downstreamLayers
+                  - relationships
+                  - quality
+                  - dataModel
+        "404":
+          description:
+            The farm lists no such project or checkout, or the checkout is not
+            on disk
           content:
             application/json:
               schema:
