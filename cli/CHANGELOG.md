@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`changeset_verify` hands "which of these is it?" to the agent (#1776, #1725, #1722):** a planned element with no as-built match that has several candidates (a module the plan models as one element against per-symbol cards), or whose source file holds unplanned as-built elements (a test sketch the plan named for the behaviour, an element staged by hand), is `unverifiable` with its `candidates` and what to read, no longer `missing`; `missing` means the code lacks it. The warning for an as-built side staged mostly by hand no longer advises discarding the changeset: those elements are the agent's reading of the code, to confirm, and `changeset_adopt_source_references` takes their references once confirmed (`ids`). The `/dr-plan` step 6 and `dr_verify` text says how to check them.
+
 ### Added
 
 - **`codebase_extract` lists route registrations static analysis has no card for (#1722):** changed lines that call `<object>.<http verb>("/path", ...)` with no Route card for that verb and path come back as `routeCandidates`, each with its receiver and what to check (how the receiver is mounted, the handler it registers). The analyzer stays static and framework-neutral (no Hono rules); the agent reads the code and decides, nothing is staged, and none is counted as missing or as drift.

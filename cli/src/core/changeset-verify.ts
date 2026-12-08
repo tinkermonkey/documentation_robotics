@@ -32,7 +32,7 @@
 
 import { readDecisionsText } from "./extraction-decisions.js";
 import { readExtractionSummary } from "./extraction-summary.js";
-import { matchPlannedElements, normalizeName, nameKeys, sameType, sourceFiles, idNameSegment, type ElementPairing } from "./changeset-matching.js";
+import { matchPlannedElements, normalizeName, nameKeys, sameType, sourceFiles, sharedSourceFiles, idNameSegment, type ElementPairing } from "./changeset-matching.js";
 export { normalizeName };
 import { Changeset, type StagedChange } from "./changeset.js";
 import { ChangesetGraph, type GraphElement, type GraphRelationship } from "./changeset-graph.js";
@@ -300,6 +300,12 @@ export interface UnverifiableElement {
    * the file's text: confirm the element in the code.
    */
   declaredSymbol?: DeclaredSymbol;
+  /**
+   * The built elements that may be it, when more than one could be or the build has unplanned elements
+   * in its source file (a module against per-symbol cards, a renamed test sketch, a hand-staged
+   * element): the agent reads the code to tell (#1776).
+   */
+  candidates?: string[];
 }
 
 export interface UnplannedElement {
@@ -2130,6 +2136,31 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
+  /**
+   * A planned element with no as-built match whose source file holds as-built elements no plan entry claims: a module-level
+   * element against per-symbol cards, a test sketch named differently, or an element staged by hand (#1776, #1725, #1722).
+   * Extraction can't say whether one of them is it, so the agent reads the file: unverifiable, with the candidates, never missing.
+   */
+  const markInFile = (planned: PlannedElementChange): boolean => {
+    // Only what the build changed: elements that existed before it say nothing about this plan's element.
+    if (planned.op === "delete" || !matchBySource || !built.changedElements) return false;
+    const files = sourceFiles(planned);
+    if (files.length === 0) return false;
+    const inFile = built.changedElements.filter(
+      (e) => e.change !== "deleted" && !claimed.has(e.id) && sharedSourceFiles(planned, e).length > 0
+    );
+    if (inFile.length === 0) return false;
+    const shown = inFile.slice(0, 8).map((e) => e.id);
+    const reason =
+      `no as-built element matched it, but the build has ${inFile.length} unplanned element(s) in ${files.join(", ")} ` +
+      `(${shown.join(", ")}${inFile.length > shown.length ? ", ..." : ""}). The plan may describe that file as one element (a module) where extraction ` +
+      "stages one per symbol, or a test sketch may be named differently: read the file and confirm one of them, or the file as a whole, is " +
+      `${planned.id}. It is missing only if the code lacks it`;
+    unverifiableIds.set(planned.id, reason);
+    report.elements.unverifiable.push({ planned: planned.id, layer: planned.layer, type: planned.type, name: planned.name, op: planned.op, reason, candidates: inFile.map((e) => e.id) });
+    return true;
+  };
+
   /** A planned element whose source reference names a symbol the build holds: found, though no element of its type was staged for it. */
   const markDeclared = (planned: PlannedElementChange): boolean => {
     const hit = planned.op === "delete" ? null : options.declaredSymbol?.(planned);
@@ -2186,8 +2217,19 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         continue;
       }
       // Elements of its type were staged in its file: they are the candidates, not a symbol the text shows.
-      if (markUnwrittenUpdate(planned) || markUnverifiable(planned) || (!ambiguous.has(planned.id) && markDeclared(planned))) continue;
+      if (markUnwrittenUpdate(planned) || markUnverifiable(planned) || (!ambiguous.has(planned.id) && (markDeclared(planned) || markInFile(planned)))) continue;
       const candidates = ambiguous.get(planned.id);
+      if (candidates && planned.op !== "delete") {
+        // Several built elements could be it (a module-level element against per-symbol cards, #1776): extraction can't choose, the agent reads the code.
+        const shown = candidates.slice(0, 8);
+        const reason =
+          `several built elements could be it (${candidates.length}: ${shown.join(", ")}${candidates.length > shown.length ? ", ..." : ""}) and none matched uniquely. ` +
+          `The plan may describe them as one element (a module) where extraction stages one per symbol: read the code and confirm which of them, or all of them together, is ${planned.id}. ` +
+          "It is missing only if the code lacks it";
+        unverifiableIds.set(planned.id, reason);
+        report.elements.unverifiable.push({ planned: planned.id, layer: planned.layer, type: planned.type, name: planned.name, op: planned.op, reason, candidates });
+        continue;
+      }
       report.elements.missing.push({
         planned: planned.id,
         layer: planned.layer,
@@ -3612,15 +3654,15 @@ export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): s
     `${agentAdded + edited} of the ${total} as-built elements were not staged by extraction` +
     (edited > 0 ? ` or were edited after it (${edited})` : "") +
     (copied > 0 ? ` (${copied} share an id with the plan's adds)` : "") +
-    ", so this comparison says little about the code." +
+    ": they are the agent's reading of the code (added by hand with model_add or decide, for code no card shows), not extraction's evidence, " +
+    "so the code is what proves them: confirm each in the code (extraction.asBuilt.agentAdded says why each one doesn't count)." +
+    (copied > 0 ? " An element that was only copied from the plan says nothing about the code: check it against the code, or remove it." : "") +
     (blindSpotsApplied
       ? " Extraction's blind spots were still applied."
       : share.record === "not-found"
         ? " No extraction record covers this changeset, so extraction's blind spots were not applied."
         : " Extraction's blind spots were not applied.") +
-    " To verify the " +
-    "code, discard this changeset and stage the build with codebase_extract: from its cards, named after them " +
-    "(see extraction.asBuilt.agentAdded for why each one doesn't count)."
+    " changeset_adopt_source_references takes a hand-staged element's source reference once you confirm it (pass its planned id in ids)."
   );
 }
 
