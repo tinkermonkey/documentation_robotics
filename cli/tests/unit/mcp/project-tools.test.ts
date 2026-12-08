@@ -799,7 +799,7 @@ describe("project_upgrade and per-project integration files (#1252)", () => {
     expect(full.plugin.notInPlugin).not.toContain(".claude/agents/dr-extractor.md");
     expect(full.plugin.notInPlugin).not.toContain(".claude/commands/dr-sync.md");
     // The note names what each side carries from the lists themselves
-    expect(body.integrations.note).toContain("commands /dr-plan");
+    expect(body.integrations.note).toContain("commands /dr-extract, /dr-plan");
     expect(body.integrations.note).toContain("agents dr-advisor, dr-architect");
     expect(body.integrations.note).toContain("so removing .claude/ would drop them");
     expect(body.integrations.note).toContain("upgradeIntegrations: true");
