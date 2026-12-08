@@ -4198,6 +4198,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const rangeChanged = changes && changes.hunks && !changes.hunksError ? changes : null;
         let ruleUntouched = new Map<string, number>();
         let ruleOverrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
+        let ruleShadowed = new Map<string, { by: string; count: number }>();
         const planFrom = (graph: ExtractionGraph) => {
           const applied = applyProjectRules(withCardDecisions(graph, decided.byCard), rules, {
             decidedCards: new Set(decided.byCard.keys()),
@@ -4206,6 +4207,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           });
           ruleUntouched = applied.untouched;
           ruleOverrode = applied.overrode;
+          ruleShadowed = applied.shadowed;
           return planWith(applied.extraction);
         };
         const planWith = (graph: ExtractionGraph) =>
@@ -4493,6 +4495,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const report = found && reportedSomething(found) ? found : undefined;
           const needs = needsAttributesByRule.get(r.name) ?? 0;
           const retired = retiredByRule.get(r.name)?.length ?? 0;
+          // A none item applies ahead of every typed item, whatever the order sent (#1741): say so when it took cards a typed item covers.
+          const shadow = ruleShadowed.get(r.name);
+          const shadowNote = shadow
+            ? `${shadow.count} card(s) it covers were taken by the none item '${shadow.by}': a none item applies ahead of every typed item, whatever the order. ` +
+              "Narrow the none item (where.files a smaller folder), or name the card with `card` to decide it as typed."
+            : null;
           if (!report && !needs && !retired) {
             decideResults.push({
               index: d.index,
@@ -4501,7 +4509,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               as: r.as,
               reason: r.relationship
                 ? "covers no relationship this run would stage or has staged"
-                : "covers no undecided card and no update to an element the model has",
+                : shadowNote ?? "covers no undecided card and no update to an element the model has",
               ...(d.keep ? { notes: ["Not kept: a rule that matches nothing now may be mistyped. Add it to the rules file by hand if it is meant for code to come."] } : {}),
             });
             continue;
@@ -4520,7 +4528,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
             ...(retired ? { retired } : {}),
             sample: report?.sample ?? [],
-            ...(needs ? { warnings: [NEEDS(needs, r.as)], ...required(r.as) } : {}),
+            ...(needs || shadowNote ? { warnings: [...(needs ? [NEEDS(needs, r.as)] : []), ...(shadowNote ? [shadowNote] : [])] } : {}),
+            ...(needs ? required(r.as) : {}),
             ...(d.keep && !preview ? { kept: true } : {}),
           });
         }

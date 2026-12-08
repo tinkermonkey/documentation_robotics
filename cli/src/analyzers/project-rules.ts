@@ -506,6 +506,11 @@ export interface AppliedRules {
    * the `layer.type` suggested.
    */
   overrode: Map<string, { decided: number; rejected: number; types?: Record<string, number> }>;
+  /**
+   * Per typed rule: symbols it matches that a none rule took first (a none rule applies ahead of every
+   * typed rule, whatever the order of the items), with the name of the first none rule that took them.
+   */
+  shadowed: Map<string, { by: string; count: number }>;
 }
 
 /** What a rule is asked about a symbol. */
@@ -551,7 +556,8 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
   const decidingRules = symbolRules.filter((r) => r.decision.kind === "type" || r.decision.kind === "suggestion");
   const untouched = new Map<string, number>();
   const overrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
-  if (!symbolRules.length) return { extraction, untouched, overrode };
+  const shadowed = new Map<string, { by: string; count: number }>();
+  if (!symbolRules.length) return { extraction, untouched, overrode, shadowed };
   const asRule = (name: string) => `${PROJECT_RULE_PREFIX}${name}`;
   const symbols = extraction.symbols.map((s) => {
     // A decision on this one card wins over every rule.
@@ -561,6 +567,11 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     // suggestion (#1492): the rule is the agent's decision and always applies; the run counts what it overrode.
     const none = noneRules.find((r) => r.matches(subject));
     if (none) {
+      for (const r of decidingRules) {
+        if (!r.matches(subject)) continue;
+        const prior = shadowed.get(r.rule.name);
+        shadowed.set(r.rule.name, { by: prior?.by ?? none.rule.name, count: (prior?.count ?? 0) + 1 });
+      }
       if (s.tier0 && !isAgentDecision(s.tier0) && (s.tier0.kind === "decide" || s.tier0.kind === "reject")) {
         const o = overrode.get(none.rule.name) ?? overrode.set(none.rule.name, { decided: 0, rejected: 0 }).get(none.rule.name)!;
         if (s.tier0.kind === "decide") {
@@ -627,7 +638,7 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
       } satisfies Tier0Outcome,
     };
   });
-  return { extraction: { ...extraction, symbols }, untouched, overrode };
+  return { extraction: { ...extraction, symbols }, untouched, overrode, shadowed };
 }
 
 /** The first relationship rule that covers a relationship, when one does. */
