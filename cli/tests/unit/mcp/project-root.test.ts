@@ -15,6 +15,7 @@ import {
   McpSessionRoot,
   pickProjectRoot,
   resetProjectRoot,
+  registryCheckoutResolver,
   rootUrisToPaths,
   runInMcpSession,
   servedRootFor,
@@ -257,5 +258,26 @@ describe("McpSessionRoot", () => {
     await loose.resolveFallback();
     expect(loose.get()).toEqual({ root: "/nonexistent/loose", source: "cwd" });
     expect(registered).toEqual([]);
+  });
+});
+
+describe("registryCheckoutResolver.checkoutsUnder (#1723)", () => {
+  const entry = (name: string, ...paths: string[]) => ({
+    name,
+    repository: paths[0],
+    model: "",
+    checkouts: paths.map((p, i) => ({ key: i === 0 ? "main" : `wt${i}`, path: p, branch: null, head: "", state: "present" as const, activeChangeset: null, stagedChangesets: 0 })),
+  });
+
+  it("lists the present checkouts at or under a folder, sorted", async () => {
+    const resolver = registryCheckoutResolver({
+      resolvePath: async () => null,
+      resolveOrRegister: async () => {
+        throw new Error("unused");
+      },
+      listProjects: async () => [entry("a", "/ws/a", "/ws/a-wt"), entry("b", "/elsewhere/b")],
+    });
+    expect(await resolver.checkoutsUnder!("/ws")).toEqual(["/ws/a", "/ws/a-wt"]);
+    expect(await resolver.checkoutsUnder!("/nowhere")).toEqual([]);
   });
 });

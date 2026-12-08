@@ -173,12 +173,16 @@ export class ElementNotFoundError extends CLIError {
 }
 
 export class ModelNotFoundError extends CLIError {
-  constructor(rootPath: string = ".") {
-    super(`No model found at ${rootPath}`, ErrorCategory.NOT_FOUND, [
+  /** Over MCP: the full message and the fixes, when the caller knows which root was read and why (#1723). */
+  readonly mcpSuggestions?: string[];
+
+  constructor(rootPath: string = ".", mcp?: { message: string; suggestions: string[] }) {
+    super(mcp?.message ?? `No model found at ${rootPath}`, ErrorCategory.NOT_FOUND, [
       `Run "dr init" to initialize a new model`,
       "Check that you are in the correct directory",
     ]);
     this.name = "ModelNotFoundError";
+    this.mcpSuggestions = mcp?.suggestions;
   }
 }
 

@@ -32,7 +32,7 @@ import {
 import { ChangesetOnlyError } from "../../core/changeset-only-guard.js";
 import { changesetOnlyError } from "../changeset-only.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
-import { currentProjectRoot, whenProjectRootSettled } from "../project-root.js";
+import { currentMcpSession, currentProjectRoot, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, whenProjectRootSettled } from "../project-root.js";
 
 /** Shared input field: lets a client point at a model outside the server's cwd. */
 export const rootPathSchema = z
@@ -234,6 +234,24 @@ async function readModelFromDisk(rootPath?: string): Promise<Model> {
 }
 
 /**
+ * The refusal for a root with no model (#1723): which root was read and where it came from, the
+ * registered checkouts under it, and a fix that names none of them for the caller: the server never
+ * guesses a checkout. Over MCP the caller passes rootPath.
+ */
+async function noModelAtRoot(rootPath: string | undefined, root: string): Promise<ModelNotFoundError> {
+  const from = rootPath !== undefined ? "the rootPath of this call" : PROJECT_ROOT_SOURCE_TEXT[currentProjectRoot().source];
+  const checkouts = await currentMcpSession().checkoutsUnder(root);
+  const message = noModelAtRootMessage(root, from, checkouts);
+  return new ModelNotFoundError(root, {
+    message,
+    suggestions: [
+      `Pass rootPath: the checkout you are working in${checkouts.length > 0 ? ` (registered: ${checkouts.join(", ")})` : ""}`,
+      ...MCP_NO_MODEL_SUGGESTIONS,
+    ],
+  });
+}
+
+/**
  * The project root a key's model is read from, before the read: its earlier read's, else the
  * rootPath argument (or the project the server serves). Model.load can resolve elsewhere (a
  * subfolder walks up to the project); the read then corrects it.
@@ -265,7 +283,9 @@ function readIntoCache(key: string, rootPath: string | undefined, root: string):
       entry.fingerprint = modelFingerprint(root);
       // Never Model.load(undefined): that reads the process's working directory, which is no
       // session's project. A call without rootPath reads the root its session serves.
-      const model = await readModelFromDisk(rootPath ?? root);
+      const model = await readModelFromDisk(rootPath ?? root).catch(async (error) => {
+        throw error instanceof ModelNotFoundError ? await noModelAtRoot(rootPath, root) : error;
+      });
       if (modelWriteGeneration(root) !== generation) continue;
       entry.model = model;
       const readFrom = (model as Partial<Model>).rootPath;
@@ -430,7 +450,9 @@ export function errorResult(error: unknown): CallToolResult {
               error: error.message,
               category: errorCategoryName(error.exitCode),
               suggestions:
-                error instanceof ModelNotFoundError ? MCP_NO_MODEL_SUGGESTIONS : (error.suggestions ?? []),
+                error instanceof ModelNotFoundError
+                  ? (error.mcpSuggestions ?? MCP_NO_MODEL_SUGGESTIONS)
+                  : (error.suggestions ?? []),
               ...(context?.operation ? { operation: context.operation } : {}),
               ...(context?.relatedElements ? { relatedElements: context.relatedElements } : {}),
               ...(context?.partialProgress ? { partialProgress: context.partialProgress } : {}),

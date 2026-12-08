@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A session root with no model says which root, where it came from, and to pass `rootPath` (#1723):** when an MCP session's project root has no `documentation-robotics/model` (the client opened a parent folder, or `dr mcp` was launched outside a checkout), tool calls fail naming that root, whether it came from `DR_MCP_ROOT_PATH`, the client's roots or the launch folder, and any checkouts the project registry knows under it, and tell the caller to pass `rootPath`; `project_status` puts the same fix first in its next step. The server still never picks a checkout.
+
 ## [0.14.0] - 2026-12-08
 
 This release gives every agent client one way to map a codebase and keep the model current: a single `dr_extract` skill (`/dr-extract`, the `extract` MCP prompt, the Copilot install) that extracts a model or reconciles it with the code that changed, a read-only `/dr-verify`, and a `dr claude install` that installs the plugin itself. It also adds the `c4-dynamic` spec mapping, which reads each navigation flow as a C4 Dynamic scenario, with guidance for recording the calls its steps make. The spec is unchanged at 0.19.0 and the bundled viewer stays at 0.21.0.
