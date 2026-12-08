@@ -11,8 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The `c4-dynamic` spec mapping (#1798, #1799):** each navigation flow read as a C4 Dynamic scenario, beside `c4` and `c4-deployment` (unchanged). The mapped graph gains `sequences`: for each flow, numbered interactions (`sequence`, `sourceId`, `targetId`, `label`, `stepId`, `linkIds`) between a person and containers, ordered by the steps' `sequence`; a person opens the view a step's route renders, then that container calls the service the step, its route or an operation that serves it uses. Element ids are `c4`'s, so a viewer joins them by id. The engine gains the `sequences` rule kind and a `through` second link on `containment` rules (a view inside the UX application whose spec aggregates it).
 
+### Fixed
+
+- **`changeset_commit`'s `filesToCommit` names every file a landing writes (#1754):** it now lists the landing record (`model/landings/<time>-committed-<name>.yaml`) and the folder of each kept as-built (verification) changeset the landing marked `recorded`, so committing the list leaves the model folder clean.
+
 ### Changed
 
+- **A fresh git worktree now says what to run (#1740):** `npm run type-check`, `npm run lint` and `npm run build` in `cli/`, and `npm run build:spec` at the repo root, stop with one line naming `npm ci` (root and `cli/`) and `npm run build` when `node_modules` or `cli/src/generated/` is missing, instead of a bare `Cannot find module` or `Cannot find package 'ajv'`. `bun test` already did this.
 - **Refusing attributes names the kind the item used (#1764):** `codebase_extract` `decide` and project rules refused attributes with `as: "suggestion"` by saying "not with as: none". The message now names the kind actually given and says to give `as: "<layer.type>"` (the suggested type) with the attributes it requires. Attributes are still not accepted with `as: "suggestion"`.
 - **`model_update` names the attributes an `attributes` update drops (#1808):** `attributes` still replaces all of an element's attributes; the result now lists the ones it had that the update left out (`attributesDropped`) with a note to use `attributePatch` to change some and keep the rest, and the parameter says so.
 - **Guidance for navigation flow steps (#1801):** the navigation and API layer skills and the extraction `interpret` text now ask agents to compose each step into its flow, link it to its route, and record the service it `uses` or the operation that `serves` it, so the `c4-dynamic` mapping has a call for each step. They say runtime call chains belong to APM; DR does not model them.
