@@ -22,6 +22,18 @@ Context Studio holds nothing specific to DR. This package does the translation, 
 
 The spec and each mapping have their own lifecycle: a proposal against one lands without touching the others.
 
+## Proposing a spec change
+
+A gap in the spec (a missing relationship type, attribute or enum value) is proposed in Context Studio, where a person decides it; it is never edited into `spec/` directly. Context Studio needs to hold the current spec first: if its `dr_spec` is behind (`spec-to-bundle.ts check` lists the differences), post it with `spec-to-bundle.ts export --post`.
+
+From an agent with Context Studio's MCP server, use its `propose_changes` tool (it takes `dry_run`). Over HTTP:
+
+1. Find the ids: `GET /api/taxonomies` (the `dr_spec` taxonomy), its classes and their attribute definitions (`GET /api/classes/{id}/attribute-definitions`), or the bundle Context Studio holds (`GET /api/v1/interchange/bundles/{taxonomy_id}`), which names everything by identifier.
+2. Check it: `POST /api/proposals?dry_run=true` with `{taxonomy_id, title, rationale, source, operations, review_only: true}`. It validates and stores nothing. `review_only` keeps the taxonomy's approval policy off, so nothing auto-applies and a person decides every operation.
+3. Post the same body without `dry_run`.
+
+Each operation is `{seq, op, kind, target_id?, ref?, fields, rationale}`: `op` is `create`, `update`, `move` or `delete`; `kind` is `class`, `property` (a relationship type), `attribute`, `predicate` and so on. A create gives every field and a `ref` later operations can point at as `"$<ref>"`; an update gives only the changed fields (an enum's new `allowed_values`, say) and the `target_id`. Context Studio's `openapi.json` (`ChangeProposalCreateRequest`, `ProposedOperationRequest`) has the full shapes, and `GET /api/proposals?taxonomy_id=...` shows earlier proposals to copy from.
+
 ## Landing proposals
 
 ```bash
@@ -29,6 +41,14 @@ bun spec/tools/src/cs-decisions-to-spec.ts --changes proposal-a.json proposal-b.
 ```
 
 Each file is a decided `context-studio-proposal` document, exported from Context Studio (`src/proposal-document.ts` reads it: layers, node types, attributes, relationship types, predicates and layer descriptions; mappings are landed separately). Several files land in order as one unit: a refusal part-way undoes the ones before it. A new attribute needs no DR reference, its DR name comes from its identifier. The proposal's `base_revision` is checked against the spec as it is.
+
+Start to finish:
+
+1. **Export each decided proposal** as a document: `GET /api/proposals/{id}/document` on a running Context Studio, or its `local-server/scripts/export_proposal_document.py PROPOSAL_ID OUT.json`. A 404 on the route means the server runs older code than the document export; restart it on current main. The script stops, naming the command, when its database is behind the code. `--bundle` takes the bundle Context Studio holds (`GET /api/v1/interchange/bundles/{taxonomy_id}`). `cs-landed.ts unlanded` lists the decided proposals not landed yet.
+2. **Land them** with the command above. It formats the JSON it writes with the repo's prettier, so run `npm ci` at the repo root first; without it the tool only warns and the files are left unformatted.
+3. **Rebuild** `spec/dist` with `npm run build:spec`, then the CLI's bundled copy with `cd cli && bash scripts/sync-spec-schemas.sh`. A landing PR carries both, and the layer skills' copies of any value it renamed.
+4. **Record it** in `spec/CHANGELOG.md` under `[Unreleased]`. Leave `spec/VERSION` alone: the `release:` commit sets it.
+5. **Mark it landed** once the commit holding `data/cs-decisions/applied-cs-<id>.json` is on main: `bun spec/tools/src/cs-landed.ts mark <proposal-id>`. A change the tool can't land (charter text, base-node fields) is made by hand and has no such record, so it can't be marked yet (#1786).
 
 ## Exporting the spec
 
