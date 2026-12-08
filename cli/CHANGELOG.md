@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`extract` and `plan` MCP prompts (#1795):** the dr MCP server serves the extract/reconcile and plan workflows as prompts (Claude Code `/mcp__dr__extract`, VS Code and Copilot `/mcp.dr.extract`), so a client with no plugin and no copied files starts them from one named entry point. The text is the skill itself, read from the bundled integrations; the server instructions name them.
 
-- **`dr copilot install` registers the dr MCP server (#1796):** it merges a `dr` entry into the project's `.mcp.json` (read by Copilot CLI and VS Code), never replacing other servers or an existing `dr` entry, so Copilot users reach the dr tools and the `extract`/`plan` prompts without a plugin. `--no-mcp` skips it; `dr copilot remove --mcp` removes the entry dr wrote.
-
 ### Changed
+
+- **`dr copilot install` points to the dr MCP server and doesn't edit your MCP config (#1796):** the next steps say to add the `dr mcp` server (command `dr`, args `mcp`) yourself to reach the dr tools and the `extract` and `plan` prompts; the `dr_extract` skill the install copies works without it.
 
 - **`/dr-map` is now `/dr-extract`, and the plugin carries it (#1794):** one command extracts the model when it has no elements and reconciles it with the code that changed when it does. The workflow is the new `dr_extract` skill, written once in `integrations/shared/skills/` and built (`npm run build:shared-skills`, checked in CI) into the Claude Code and GitHub Copilot integrations. `dr claude upgrade` removes an unedited `dr-map.md`.
 
