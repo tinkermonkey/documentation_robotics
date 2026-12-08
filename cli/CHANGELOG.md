@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`annotation_update` says when it wrote to the base model while a changeset was active (#1724):** annotations are staged only when made while a changeset is active, so resolving one that is already in the base writes to the base. That is unchanged, but the result now carries a `note` saying so and the tool description states the rule, instead of the write looking staged.
 - **`codebase_extract` `acceptLinks` and `acceptDeletes` take `view` and `pageSize` (#1739):** the accept is applied in the run, then the answer is that view's page of the cards left, as with `decide`, so `acceptLinks` with `view: {}` and `pageSize: 1` keeps the answer small. `list`, and `page` without `view`, are still refused (they read the last run), and the refusal says to add `view` or drop `list`.
 
 - **`codebase_extract` says when a `decide` item's attribute value is invalid (#1750):** an item whose `attributes` carry a value the schema refuses (`type: component` for an application component, an array for a string) now comes back `invalid-attributes`, naming the attribute, the value sent and what is allowed (the enum or the expected type), with `requiredAttributes`. `needs-attributes` is kept for attributes that were not sent.
