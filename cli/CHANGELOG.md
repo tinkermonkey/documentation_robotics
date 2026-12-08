@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`from-bundle` keeps a mapping's `through` containment rules and a rule's own `parent_kind`:** a containment rule with a second link was dropped on the way back from Context Studio, and a rule on a type with several element rules (a runnable unit and a library component are both application components) came back with the first one's kind. Both stay as the file has them.
 
+### Added
+
+- **`GET /api/layers/{layerName}/report` serves a layer's report as structured data (#1853):** the layer's statistics and upstream and downstream layers, its relationships classified (category, directionality, ArchiMate alignment, spec compliance), the cycles through it, quality figures (documentation coverage, orphaned elements, spec and ArchiMate compliance) and, for the data-model layer, its entity notes. Counts are true totals; the relationship and entity lists are pages (`limit`/`offset`, `entityLimit`/`entityOffset`) that carry their total and `nextOffset`. It is built from the data the markdown layer reports and `dr report` use, so the viewer's layer page and the export agree. Under a checkout it is `/api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report`.
+
 ## [0.16.0] - 2026-12-08
 
 CLI 0.15.0 was never published: its release gate failed on a flaky test, and this release carries everything it held. It bundles specification 0.20.0, which adds `motivation.pattern`, an obligation on requirements and constraints, two deployment node types and a few links between technology, ux and api; nothing in 0.19.0 models changes, so `dr upgrade` only stamps the version. It also makes `changeset_verify` hand what extraction can't settle to the agent, with what to check, makes a landing commit on the first try and keep `relationships.yaml` mergeable, and trims two MCP reads. The bundled viewer stays at 0.21.0.

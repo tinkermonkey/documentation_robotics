@@ -31429,3 +31429,20 @@ application.applicationfunction.read-scenarios-through-sequence-rules:
     created_at: 2026-12-07T19:59:06.891Z
     updated_at: 2026-12-07T19:59:06.891Z
     version: 1
+application.applicationfunction.build-layer-report:
+  id: 45114532-471e-4de4-a6b6-7659711af9ea
+  path: application.applicationfunction.build-layer-report
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Build layer report
+  description: "Builds one layer's report as structured data: statistics, classified relationships, cycles, quality figures and data-model notes, with paged lists and true totals, from the data the markdown report and dr report use."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/reports/layer-report-api.ts
+        symbol: buildLayerReport
+  metadata:
+    created_at: 2026-12-08T20:59:38.333Z
+    updated_at: 2026-12-08T20:59:38.333Z
+    version: 1

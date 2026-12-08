@@ -32,6 +32,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { csIdentifier, fileIdentifier } from './lib/mapping-identifier.js';
 import { DrNames, fromBundleMapping, toBundleMapping, type BundleMapping, type SpecMapping } from '../../../cli/src/mapping/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -90,8 +91,11 @@ const report = (issues: string[]) => {
 };
 
 function entryOf(bundle: any, id: string = mappingId): BundleMapping {
-  const entry = (bundle.mappings ?? []).find((m: BundleMapping) => m.identifier === id);
-  if (!entry) throw new Error(`The bundle has no mapping '${id}' (it has: ${(bundle.mappings ?? []).map((m: any) => m.identifier).join(', ') || 'none'})`);
+  const entry = (bundle.mappings ?? []).find((m: BundleMapping) => m.identifier === csIdentifier(id));
+  if (!entry) {
+    const held = (bundle.mappings ?? []).map((m: any) => fileIdentifier(m.identifier, mappingIds()));
+    throw new Error(`The bundle has no mapping '${id}' (it has: ${held.join(', ') || 'none'})`);
+  }
   return entry;
 }
 
@@ -99,13 +103,16 @@ async function exchange(): Promise<number> {
   if (!existsSync(mappingPath)) throw new Error(`No mapping file at ${mappingPath}`);
   if (command === 'to-bundle') {
     const bundle = await drBundle();
-    const { value, issues } = toBundleMapping(readMapping(), new DrNames(bundle));
+    const translated = toBundleMapping(readMapping(), new DrNames(bundle));
+    const { issues } = translated;
+    // Context Studio's identifiers have no hyphen: the file's `c4-deployment` is `c4_deployment` there
+    const value = { ...translated.value, identifier: csIdentifier(mappingId) };
     if (issues.length) {
       console.error('Not carried to the bundle:');
       report(issues);
     }
     bundle.version = Math.max(bundle.version ?? 2, 2);
-    bundle.mappings = [...(bundle.mappings ?? []).filter((m: BundleMapping) => m.identifier !== mappingId), value];
+    bundle.mappings = [...(bundle.mappings ?? []).filter((m: BundleMapping) => m.identifier !== value.identifier), value];
     const out = flag('out');
     if (out) writeFileSync(out, JSON.stringify(bundle));
     if (has('post')) {
@@ -166,7 +173,7 @@ async function exchange(): Promise<number> {
 /** One mapping's state against the bundle Context Studio holds: 'agree', 'differ' or 'not held'. */
 async function state(id: string): Promise<'agree' | 'differ' | 'not held'> {
   const bundle = await drBundle();
-  if (!(bundle.mappings ?? []).some((m: BundleMapping) => m.identifier === id)) return 'not held';
+  if (!(bundle.mappings ?? []).some((m: BundleMapping) => m.identifier === csIdentifier(id))) return 'not held';
   const existing = JSON.parse(readFileSync(mappingPathOf(id), 'utf-8')) as SpecMapping;
   const translated = fromBundleMapping(entryOf(bundle, id), new DrNames(bundle), existing);
   return isDeepStrictEqual(inOrderOf(translated.value, existing), existing) ? 'agree' : 'differ';

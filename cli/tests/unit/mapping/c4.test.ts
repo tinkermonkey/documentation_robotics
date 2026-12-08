@@ -56,7 +56,9 @@ describe("c4 mapping: containment into a UX application", () => {
     input.nodes.push(node("desktop", "ux.uxapplication", "Desktop app"), node("spec2", "ux.uxspec", "Desktop spec"));
     input.links.push(link("desktop", "aggregates", "spec2"), link("spec2", "aggregates", "v-cart"));
     const mapped = applyMapping(await loadMapping("c4"), input);
-    expect(mapped.elements.find((e) => e.id === "v-cart")?.parentId).not.toBe("webapp");
+    const parent = mapped.elements.find((e) => e.id === "v-cart")?.parentId;
+    expect(parent).not.toBe("webapp");
+    expect(parent).not.toBe("desktop");
   });
 
   test("a view no UX application holds stays unassigned", async () => {

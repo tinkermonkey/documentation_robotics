@@ -1,0 +1,10 @@
+id: changeset-1796763573371-madeh0bgz
+name: layer-report-api
+description: "GET layers/{layerName}/report serves a layer's report as structured data for the viewer's layer page (#1853, #1843)"
+created: 2026-12-08T20:59:33.425Z
+modified: 2026-12-08T21:00:03.484Z
+status: committed
+baseSnapshot: v2:sha256:a4bba995818ffeaca974d4f242d10092673133809b52f40f1208c593d3d888ea
+origin:
+  kind: plan
+purpose: plan
