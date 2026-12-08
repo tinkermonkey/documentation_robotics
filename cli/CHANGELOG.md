@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`cs-landed.ts mark --commit <sha>` marks a proposal landed by hand (#1786):** with no `applied-cs-<id>.json` record, the commit is the evidence and the spec version is read at it. The spec tools README lists the proposal kinds `cs-decisions-to-spec.ts` lands (layers, node types, attributes, relationship types, predicates, layer descriptions) and says charter text and base-node fields are landed by hand, then marked with `--commit`.
+
 ## [0.14.0] - 2026-12-08
 
 This release gives every agent client one way to map a codebase and keep the model current: a single `dr_extract` skill (`/dr-extract`, the `extract` MCP prompt, the Copilot install) that extracts a model or reconciles it with the code that changed, a read-only `/dr-verify`, and a `dr claude install` that installs the plugin itself. It also adds the `c4-dynamic` spec mapping, which reads each navigation flow as a C4 Dynamic scenario, with guidance for recording the calls its steps make. The spec is unchanged at 0.19.0 and the bundled viewer stays at 0.21.0.
