@@ -28,6 +28,7 @@ import {
   refuseWhileLanding,
 } from "./changeset-write-refusal.js";
 import { BaseSnapshotManager } from "./base-snapshot-manager.js";
+import { assertRunningCodeInstalled } from "../utils/running-code.js";
 import { Changeset, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
 import { ChangesetValidator } from "./changeset-validator.js";
 import { fileExists } from "../utils/file-io.js";
@@ -367,6 +368,8 @@ export class StagingAreaManager {
     origin?: ChangesetOrigin,
     purpose?: PurposeDeclaration
   ): Promise<Changeset> {
+    // A plan staged by a process on old code is refused at landing: refuse it here, before it is staged (#1849).
+    await assertRunningCodeInstalled();
     if (!this.model) {
       throw new Error("Model required for creating changesets");
     }
@@ -587,6 +590,7 @@ export class StagingAreaManager {
    * @throws Error if changeset ID is invalid, changeset not found, or not in 'staged' status
    */
   async stage(changesetId: string, change: Omit<StagedChange, "sequenceNumber">): Promise<void> {
+    await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
 
     const changeset = await this.load(changesetId);
@@ -629,6 +633,7 @@ export class StagingAreaManager {
     removals: string[] = []
   ): Promise<void> {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return;
+    await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
     const changeset = await this.load(changesetId);
     if (!changeset) {
