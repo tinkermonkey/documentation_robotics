@@ -733,6 +733,11 @@ describe("changeset_commit drift and edge cases", () => {
     const c = await connect();
     const result = await commit(c, { changeset: "empty" });
     expect(parse(result)).toMatchObject({ status: "nothing-to-commit", stagedChanges: 0 });
+    // The next step: check the model isn't missing something, then discard and say so in the PR (#1778).
+    const next = parse(result).next as string;
+    expect(next).toContain("isn't missing something");
+    expect(next).toContain("changeset_discard");
+    expect(next).toContain("the model is unchanged");
     expect(summaries).toHaveLength(0);
   });
 
