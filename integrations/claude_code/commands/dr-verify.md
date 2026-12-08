@@ -11,7 +11,9 @@ finds, run `/dr-extract`.
 
 ## Instructions for Claude Code
 
-Follow the `dr_verify` skill. In short, through the `dr` MCP server:
+Follow the `dr_verify` skill. Verifying is your investigation: DR's analytics list differences between
+the code and the model as source material, and you read the code to establish which differences are real.
+In short, through the `dr` MCP server:
 
 1. `project_status` (`task: "review"`) to see the model's state and whether the code has moved on.
 2. `model_validate` for the model's own rules.

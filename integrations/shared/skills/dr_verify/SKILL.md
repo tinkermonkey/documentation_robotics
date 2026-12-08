@@ -21,9 +21,23 @@ no element and accepts no card. To fix what it finds, hand the report to `dr_ext
 which is the workflow that writes. Verify is also safe to run at any time, on any branch, with a plan
 active or not.
 
-What verify lists are **leads, not verdicts.** A tool can only compare what it can see. You read the
-code behind each lead to say whether it is a gap, drift or nothing. What a tool can't see or confirm is
-listed for you to check; it is never counted as missing or as drift.
+**Verification is your work, not a tool's.** DR can't tell you whether a model is right. Its analytics
+(`codebase_verify`, `model_validate`, `changeset_verify`) compare the indexed code graph with the model
+and list the differences. That is source material: a place to start reading, not a result. The value
+is the investigation you do on each difference:
+
+- For something in the code and not the model, open the code and decide whether it is an element the
+  model should hold, something the model already holds under another name or shape, or code that
+  isn't architecture at all.
+- For something in the model and not found in the code, search for what it stands for (a renamed
+  symbol, a framework the graph can't follow, code on another branch) before calling it drift.
+- For what the analytics can't see or confirm, read the code and say what you found. It is never
+  counted as a gap or as drift until you have.
+- A layer that comes back `not_checked`, or a clean `in_step`, is not a finding either way: `in_step`
+  means only that what the tool compares agrees.
+
+A tool can only compare what it can see, so a verification is as good as the reading behind it. Report
+what you established, with the code that shows it, and what you couldn't settle.
 
 ## Before you start
 
@@ -63,7 +77,7 @@ plan. This is step 6 of `dr_change_planning`; run it there when you are verifyin
 
 ## 5. Report
 
-Read the code behind each lead and report, in this order: what matches; each possible gap and
+Investigate each lead in the code and report, in this order: what matches; each possible gap and
 possible drift with what you found when you read the code (confirmed, not a gap, or couldn't settle);
 what no tool could check (the layers `not_checked` and the unverifiable items); and the model's own
 validation result. Give the user the viewer link for anything you name (`viewer_link`).

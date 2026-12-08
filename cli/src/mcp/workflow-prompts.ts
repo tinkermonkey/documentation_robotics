@@ -60,7 +60,7 @@ export const WORKFLOW_PROMPTS = {
       "Check the DR model against the code and the spec and report what matches, what the code has that the model lacks, and what the model has that the code doesn't. Writes nothing; extract fixes what it finds.",
     skill: "shared/skills/dr_verify/SKILL.md",
     ask: (args: Record<string, string | undefined>) =>
-      `Verify the DR model against the code${args.layers ? ` for the layers ${args.layers}` : ""}. This is read-only: report, and change nothing. Follow the workflow below, starting with project_status.`,
+      `Verify the DR model against the code${args.layers ? ` for the layers ${args.layers}` : ""}. This is read-only and it is your investigation: the tools list differences as source material, you read the code to establish which are real, and you change nothing. Follow the workflow below, starting with project_status.`,
   },
   plan: {
     title: "Plan a change as a staged DR changeset",
