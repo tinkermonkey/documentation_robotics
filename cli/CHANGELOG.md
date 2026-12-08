@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`changeset_verify`: unplanned items carry ready `takeBuilt` calls (#1714):** an unplanned element the build added carries a `model_add` with its type, layer, name, description, attributes (a test sketch's `status` included) and source references, a `model_update` for each source location past the first, and a `relationship_add` for each of its built links whose other end is in the plan or the base model; an unplanned relationship carries a `relationship_add`. Like the divergent items' calls they are offered, never applied: the agent sends the ones it agrees belong in the plan, with the plan active. No new tool, and nothing is chosen or copied for the agent.
+
 ### Changed
 
 - **`relationships.yaml` is written sorted, with no timestamp (#1748):** rows are ordered by source, predicate and target and the `# Last updated` header line is gone, so two PRs that each land relationships change different places in the file and merge cleanly. `project_upgrade` (and `dr upgrade`) rewrites an existing file once, as a `relationships` action. The generated README and reports are not changed here.

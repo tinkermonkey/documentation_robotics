@@ -122,7 +122,13 @@ describe("changeset_verify", () => {
     ]);
     expect(report.relationships.matched).toHaveLength(2);
     expect(report.relationships.unplanned).toEqual([
-      { source: FUNCTION, predicate: "depends-on", target: VALIDATE, change: "present" },
+      {
+        source: FUNCTION,
+        predicate: "depends-on",
+        target: VALIDATE,
+        change: "present",
+        takeBuilt: [{ field: "relationship", tool: "relationship_add", arguments: { source: FUNCTION, target: VALIDATE, predicate: "depends-on" } }],
+      },
     ]);
     expect(report).not.toHaveProperty("verdict");
     expect(report.notes.join(" ")).toContain("base model");
