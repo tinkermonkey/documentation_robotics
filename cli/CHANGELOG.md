@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The dr MCP server instructions no longer say `changeset_commit_preview` takes `changesets` (#1768):** they now say `changeset_commit_preview` previews one changeset and `changeset_commit` lands several with `changesets: [...]`, as the tools' schemas do.
 - **`codebase_extract` `acceptLinks` and `acceptDeletes` take `view` and `pageSize` (#1739):** the accept is applied in the run, then the answer is that view's page of the cards left, as with `decide`, so `acceptLinks` with `view: {}` and `pageSize: 1` keeps the answer small. `list`, and `page` without `view`, are still refused (they read the last run), and the refusal says to add `view` or drop `list`.
 
 - **`codebase_extract` says when a `decide` item's attribute value is invalid (#1750):** an item whose `attributes` carry a value the schema refuses (`type: component` for an application component, an array for a string) now comes back `invalid-attributes`, naming the attribute, the value sent and what is allowed (the enum or the expected type), with `requiredAttributes`. `needs-attributes` is kept for attributes that were not sent.
