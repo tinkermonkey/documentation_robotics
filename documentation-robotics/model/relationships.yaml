@@ -66944,6 +66944,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.layer-report-api-answers-an-empty-layer-with-zero-counts
+  target: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
+  predicate: tests
+  layer: testing
+  targetLayer: api
+  category: structural
+- source: testing.testcasesketch.layer-report-api-includes-the-data-model-notes-for-the-data-model-layer-only
+  target: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
+  predicate: tests
+  layer: testing
+  targetLayer: api
+  category: structural
+- source: testing.testcasesketch.layer-report-api-pages-the-relationships-and-keeps-the-total
+  target: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
+  predicate: tests
+  layer: testing
+  targetLayer: api
+  category: structural
+- source: testing.testcasesketch.layer-report-api-refuses-an-unknown-layer-and-a-bad-limit
+  target: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
+  predicate: tests
+  layer: testing
+  targetLayer: api
+  category: structural
+- source: testing.testcasesketch.layer-report-api-serves-true-totals-classified-relationships-and-quality-for-a-layer
+  target: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
+  predicate: tests
+  layer: testing
+  targetLayer: api
+  category: structural
 - source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-a-matched-element-whose-7254ede7
   target: application.applicationfunction.changeset-graph-build
   predicate: tests

@@ -1,0 +1,140 @@
+- type: add
+  elementId: testing.testcasesketch.layer-report-api-answers-an-empty-layer-with-zero-counts
+  layerName: testing
+  after:
+    id: 86873733-0b2d-4a09-9a1c-b622cd0f931d
+    path: testing.testcasesketch.layer-report-api-answers-an-empty-layer-with-zero-counts
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: Layer report API > answers an empty layer with zero counts
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/layer-report-api.test.ts
+          symbol: Layer report API > answers an empty layer with zero counts
+    metadata:
+      created_at: 2026-12-08T21:10:29.375Z
+      updated_at: 2026-12-08T21:10:29.375Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests-integration-layer-report-api-test-ts
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-08T21:10:31.884Z
+  sequenceNumber: 0
+#
+- type: add
+  elementId: testing.testcasesketch.layer-report-api-includes-the-data-model-notes-for-the-data-model-layer-only
+  layerName: testing
+  after:
+    id: deabad91-269a-4928-b25c-d952cb61ede6
+    path: testing.testcasesketch.layer-report-api-includes-the-data-model-notes-for-the-data-model-layer-only
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: Layer report API > includes the data-model notes for the data-model layer only
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/layer-report-api.test.ts
+          symbol: Layer report API > includes the data-model notes for the data-model layer only
+    metadata:
+      created_at: 2026-12-08T21:10:29.375Z
+      updated_at: 2026-12-08T21:10:29.375Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests-integration-layer-report-api-test-ts
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-08T21:10:31.884Z
+  sequenceNumber: 1
+#
+- type: add
+  elementId: testing.testcasesketch.layer-report-api-pages-the-relationships-and-keeps-the-total
+  layerName: testing
+  after:
+    id: 989ef9d8-ac9a-499d-bb5f-e806e7532100
+    path: testing.testcasesketch.layer-report-api-pages-the-relationships-and-keeps-the-total
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: Layer report API > pages the relationships and keeps the total
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/layer-report-api.test.ts
+          symbol: Layer report API > pages the relationships and keeps the total
+    metadata:
+      created_at: 2026-12-08T21:10:29.375Z
+      updated_at: 2026-12-08T21:10:29.375Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests-integration-layer-report-api-test-ts
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-08T21:10:31.884Z
+  sequenceNumber: 2
+#
+- type: add
+  elementId: testing.testcasesketch.layer-report-api-refuses-an-unknown-layer-and-a-bad-limit
+  layerName: testing
+  after:
+    id: adafdddf-c95a-4ed7-bb1a-f670a6cc8fb1
+    path: testing.testcasesketch.layer-report-api-refuses-an-unknown-layer-and-a-bad-limit
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: Layer report API > refuses an unknown layer and a bad limit
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/layer-report-api.test.ts
+          symbol: Layer report API > refuses an unknown layer and a bad limit
+    metadata:
+      created_at: 2026-12-08T21:10:29.375Z
+      updated_at: 2026-12-08T21:10:29.375Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests-integration-layer-report-api-test-ts
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-08T21:10:31.884Z
+  sequenceNumber: 3
+#
+- type: add
+  elementId: testing.testcasesketch.layer-report-api-serves-true-totals-classified-relationships-and-quality-for-a-layer
+  layerName: testing
+  after:
+    id: 9ef861ad-dc33-45d9-8849-f9ba7b948ae1
+    path: testing.testcasesketch.layer-report-api-serves-true-totals-classified-relationships-and-quality-for-a-layer
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: Layer report API > serves true totals, classified relationships and quality for a layer
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/integration/layer-report-api.test.ts
+          symbol: Layer report API > serves true totals, classified relationships and quality for a layer
+    metadata:
+      created_at: 2026-12-08T21:10:29.375Z
+      updated_at: 2026-12-08T21:10:29.375Z
+      version: 1
+  origin:
+    by: agent
+    rule: project:suggestion-in-cli-tests-integration-layer-report-api-test-ts
+    suggestedBy: js_test_case_call
+  timestamp: 2026-12-08T21:10:31.884Z
+  sequenceNumber: 4
+#

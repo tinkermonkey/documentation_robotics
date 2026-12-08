@@ -1,0 +1,10 @@
+id: changeset-1796764270422-u89b38sal
+name: layer-report-api-tests
+description: The test cases for the layer report route (#1853, PR 1871), linked to the operation and the function behind it
+created: 2026-12-08T21:11:10.515Z
+modified: 2026-12-08T21:12:04.701Z
+status: committed
+baseSnapshot: v2:sha256:6a12be2504c4cb786a1f07b874c63c506d8525d9bc7125495b2d6d8381868f90
+origin:
+  kind: plan
+purpose: plan

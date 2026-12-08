@@ -56520,3 +56520,98 @@ testing.testcasesketch.placements-and-environments-says-when-none-of-the-types-b
     created_at: 2026-12-05T12:42:39.818Z
     updated_at: 2026-12-05T12:42:39.818Z
     version: 1
+testing.testcasesketch.layer-report-api-serves-true-totals-classified-relationships-and-quality-for-a-layer:
+  id: 924bebd7-f2b8-43a8-bfc0-add654b7a6a2
+  path: testing.testcasesketch.layer-report-api-serves-true-totals-classified-relationships-and-quality-for-a-layer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Layer report API serves true totals, classified relationships and quality for a layer
+  description: A layer's report carries true relationship totals, the intra/inter split, upstream layers, classified endpoints, documentation coverage and no data-model notes outside data-model.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/layer-report-api.test.ts
+        symbol: Layer report API > serves true totals, classified relationships and quality for a layer
+  metadata:
+    created_at: 2026-12-08T21:11:18.278Z
+    updated_at: 2026-12-08T21:11:18.278Z
+    version: 1
+testing.testcasesketch.layer-report-api-pages-the-relationships-and-keeps-the-total:
+  id: 93f96ba9-d2fe-4e60-a715-7f427f5168be
+  path: testing.testcasesketch.layer-report-api-pages-the-relationships-and-keeps-the-total
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Layer report API pages the relationships and keeps the total
+  description: limit and offset page the classified relationships; the total stays true and nextOffset continues.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/layer-report-api.test.ts
+        symbol: Layer report API > pages the relationships and keeps the total
+  metadata:
+    created_at: 2026-12-08T21:11:18.278Z
+    updated_at: 2026-12-08T21:11:18.278Z
+    version: 1
+testing.testcasesketch.layer-report-api-includes-the-data-model-notes-for-the-data-model-layer-only:
+  id: f5d37f3a-c3b5-4c21-9db1-6e8ece5eb0ac
+  path: testing.testcasesketch.layer-report-api-includes-the-data-model-notes-for-the-data-model-layer-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Layer report API includes the data-model notes for the data-model layer only
+  description: The data-model layer's report carries entity notes.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/layer-report-api.test.ts
+        symbol: Layer report API > includes the data-model notes for the data-model layer only
+  metadata:
+    created_at: 2026-12-08T21:11:18.279Z
+    updated_at: 2026-12-08T21:11:18.279Z
+    version: 1
+testing.testcasesketch.layer-report-api-answers-an-empty-layer-with-zero-counts:
+  id: 9bdd129c-4e91-4ad4-907d-582833078170
+  path: testing.testcasesketch.layer-report-api-answers-an-empty-layer-with-zero-counts
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Layer report API answers an empty layer with zero counts
+  description: An empty layer reports zero relationships and full compliance.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/layer-report-api.test.ts
+        symbol: Layer report API > answers an empty layer with zero counts
+  metadata:
+    created_at: 2026-12-08T21:11:18.279Z
+    updated_at: 2026-12-08T21:11:18.279Z
+    version: 1
+testing.testcasesketch.layer-report-api-refuses-an-unknown-layer-and-a-bad-limit:
+  id: 10cf9b6e-1902-4b43-8b41-11599cef4dac
+  path: testing.testcasesketch.layer-report-api-refuses-an-unknown-layer-and-a-bad-limit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Layer report API refuses an unknown layer and a bad limit
+  description: An unknown layer name and a limit of zero are 400s.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/layer-report-api.test.ts
+        symbol: Layer report API > refuses an unknown layer and a bad limit
+  metadata:
+    created_at: 2026-12-08T21:11:18.279Z
+    updated_at: 2026-12-08T21:11:18.279Z
+    version: 1
