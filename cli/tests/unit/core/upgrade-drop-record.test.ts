@@ -254,7 +254,7 @@ describe("an upgrade that drops relationships", () => {
       const result = await upgrade(root);
 
       // The model: two dropped, one rewritten with ends swapped, one untouched
-      expect(await committedRelationships(root)).toEqual([rel(COMPONENT, "accesses", DATABASE), REFERENCES]);
+      expect(await committedRelationships(root)).toEqual([REFERENCES, rel(COMPONENT, "accesses", DATABASE)]);
 
       expect(result.dropRecord).toMatchObject({ name: RECORD_NAME, count: 2 });
       expect(result.dropRecord!.error).toBeUndefined();

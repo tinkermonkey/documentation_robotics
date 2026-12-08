@@ -96,7 +96,7 @@ describe("dr relationship prune (#964)", () => {
     expect(await readFile(relationshipsPath(), "utf-8")).toBe(before);
   });
 
-  it("removes only dangling rows, preserving order and the header comment", async () => {
+  it("removes only dangling rows, keeping the header comment (minus its timestamp)", async () => {
     const rows = seedRows();
     await writeRows(rows);
 
@@ -106,13 +106,14 @@ describe("dr relationship prune (#964)", () => {
 
     const after = await readRows();
     expect(after.map((r) => [r.source, r.target])).toEqual([
+      [alphaUuid, BETA], // sorted by source: a UUID's hex digits sort before "application"
       [ALPHA, BETA],
-      [alphaUuid, BETA],
       [BETA, alphaUuid],
     ]);
 
     const content = await readFile(relationshipsPath(), "utf-8");
-    expect(content.startsWith("# Custom relationships header\n# Last updated: ")).toBe(true);
+    expect(content.startsWith("# Custom relationships header\n\n")).toBe(true);
+    expect(content).not.toContain("# Last updated");
     expect(content).not.toContain("2020-01-01T00:00:00.000Z");
   });
 

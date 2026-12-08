@@ -17,6 +17,7 @@ import { assertBaseModelWritable } from "./changeset-only-guard.js";
 import { assertRunningCodeInstalled } from "../utils/running-code.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
+import { relationshipsFileText } from "./relationships-file.js";
 import { getNodeType } from "../generated/node-types.js";
 import type { SpecNodeId } from "../generated/node-types.js";
 import type { ChangesetHistoryEntry, ManifestData, ModelOptions, ReconciledStamp } from "../types/index.js";
@@ -1106,7 +1107,7 @@ export class Model {
    * Save relationships to relationships.yaml
    *
    * @param options.preserveHeader - Keep the file's existing leading comment block
-   *   (refreshing its `# Last updated:` line) instead of writing the standard header.
+   *   (minus any `# Last updated:` line, which is no longer written) instead of writing the standard header.
    */
   async saveRelationships(options: { preserveHeader?: boolean } = {}): Promise<void> {
     return trackModelWrite(this.rootPath, this, () => this.writeRelationships(options));
@@ -1122,26 +1123,16 @@ export class Model {
 
     const data = this.relationships.toArray();
 
-    // Add header comment with timestamp to ensure file always changes
-    const timestamp = new Date().toISOString();
-    let header = `# Intra-layer relationships
-# Format: source_id -> predicate -> target_id
-# Last updated: ${timestamp}
-
-`;
+    let existingHeader: string | undefined;
     if (options.preserveHeader) {
       try {
         const { extractRelationshipsHeader } = await import("./relationship-prune.js");
-        const existing = extractRelationshipsHeader(await fs.readFile(relationshipsPath, "utf-8"));
-        if (existing) {
-          header =
-            existing.replace(/^(# Last updated:).*$/m, `$1 ${timestamp}`) + "\n";
-        }
+        existingHeader = extractRelationshipsHeader(await fs.readFile(relationshipsPath, "utf-8"));
       } catch {
         // Missing or unreadable file: fall back to the standard header
       }
     }
-    const yamlContent = header + stringifyDrYaml(data);
+    const yamlContent = relationshipsFileText(data, existingHeader);
 
     await this.noteCreation(relationshipsPath);
     await fs.writeFile(relationshipsPath, yamlContent, "utf-8");
@@ -1715,13 +1706,7 @@ export class Model {
 
     // Initialize relationships.yaml with empty array
     const relationshipsPath = `${rootPath}/documentation-robotics/model/relationships.yaml`;
-    const timestamp = new Date().toISOString();
-    const header = `# Intra-layer relationships
-# Format: source_id -> predicate -> target_id
-# Last updated: ${timestamp}
-
-`;
-    const yamlContent = header + stringifyDrYaml([]);
+    const yamlContent = relationshipsFileText([]);
     await writeFile(relationshipsPath, yamlContent);
 
     return model;

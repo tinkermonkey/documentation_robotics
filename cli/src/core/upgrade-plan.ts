@@ -15,13 +15,14 @@ import { summarizeRetiredAttributeChanges } from "./attribute-migration.js";
 import { droppedRelationshipsOf, planDropRecord, type UpgradeDropRecord } from "./upgrade-drop-record.js";
 import { relayoutModelFiles, type RelayoutResult } from "./model-relayout.js";
 import { manifestVolatileData, type ManifestVolatileData } from "./manifest-migration.js";
+import { relationshipsNeedRewrite } from "./relationships-file-migration.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { fileExists } from "../utils/file-io.js";
 import { join } from "path";
 
 export interface UpgradeAction {
   /** relayout: model files an earlier dr wrote, laid out in dr's layout with their data unchanged (#1439) */
-  type: "spec" | "model" | "relayout" | "manifest" | "integration";
+  type: "spec" | "model" | "relayout" | "manifest" | "relationships" | "integration";
   description: string;
   fromVersion?: string;
   toVersion: string;
@@ -251,6 +252,10 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
     if (volatile) actions.push(manifestAction(volatile, targetSpecVersion));
   }
 
+  // relationships.yaml with a timestamp line or rows in insertion order is written sorted with no
+  // timestamp, so landings on two branches merge (#1748)
+  if (await relationshipsNeedRewrite(projectRoot)) actions.push(relationshipsAction(targetSpecVersion));
+
   // Model files an earlier dr laid out (long strings folded at 80 columns): counted, and with the
   // relayout option laid out as a step of their own, so the next landing that touches one carries
   // only its own changes (#1439)
@@ -302,6 +307,17 @@ function manifestAction(volatile: ManifestVolatileData, toVersion: string): Upgr
         "documentation-robotics/model/landings/; nothing is lost",
       ...(volatile.reconciled ? ["the reconciled stamp moves into the landing that made it"] : []),
       ...(volatile.counts ? ["per-type element counts and the updated timestamp are no longer stored (counts are worked out when read)"] : []),
+    ],
+  };
+}
+
+function relationshipsAction(toVersion: string): UpgradeAction {
+  return {
+    type: "relationships",
+    description: "Write relationships.yaml sorted and without a timestamp, so landings on two branches merge",
+    toVersion,
+    details: [
+      "rows are sorted by source, predicate and target and the `# Last updated` line is dropped; the relationships are unchanged",
     ],
   };
 }
