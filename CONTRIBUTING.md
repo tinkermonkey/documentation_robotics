@@ -69,6 +69,9 @@ npm install
 npm run build
 cd ..
 
+# A new git worktree starts with no node_modules and no cli/src/generated/:
+# run `npm ci` at the root and in cli/, then `npm run build` in cli/.
+
 # For spec work (optional)
 npm install -g markdownlint-cli ajv-cli
 ```
