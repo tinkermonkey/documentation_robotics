@@ -50,7 +50,15 @@ describe("background `dr analyzer index`", () => {
     // Written by the child itself, not inferred from a dead pid.
     expect(ended?.error).toContain("Analyzer not found: no-such-analyzer");
     expect(ended?.finishedAt).not.toBeNull();
-    expect(await readFile(job.logPath, "utf-8")).toContain("no-such-analyzer");
+    // The child records the failure, then writes the message to its log as it exits: wait for it
+    // instead of reading the log the moment the state turns (a race under load, #1889).
+    const logDeadline = Date.now() + 10000;
+    let log = await readFile(job.logPath, "utf-8");
+    while (!log.includes("no-such-analyzer") && Date.now() < logDeadline) {
+      await Bun.sleep(100);
+      log = await readFile(job.logPath, "utf-8");
+    }
+    expect(log).toContain("no-such-analyzer");
   }, 30000);
 
   it("keeps --job out of the command's help", async () => {
