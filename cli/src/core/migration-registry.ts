@@ -569,6 +569,26 @@ export class MigrationRegistry {
         };
       },
     });
+
+    // Migration from v0.20.0 to v0.21.0: technology.artifact realizes ux.uxapplication (Context
+    // Studio b624df13)
+    this.migrations.push({
+      fromVersion: "0.20.0",
+      toVersion: "0.21.0",
+      stampsOnly: true,
+      description: "technology.artifact realizes ux.uxapplication (Spec v0.21.0)",
+      apply: async () => {
+        // Additive only: one new relationship type. Nothing is renamed or removed and nothing
+        // becomes required, so every 0.20.0 model is valid as it is and the step only stamps the
+        // version.
+        return {
+          migrationsApplied: 1,
+          filesModified: 0,
+          description:
+            "Spec version updated to 0.21.0 (technology.artifact realizes ux.uxapplication)",
+        };
+      },
+    });
   }
 
   /**

@@ -7,23 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
+## [0.17.0] - 2026-12-09
 
-- **`to-bundle` puts a fold's technology setter on the container when a mapping has no component kind (#1882):** `c4-deployment` posted it on the deployment environment, which has no `technology` attribute, so Context Studio refused the mapping.
-- **A stale shared `dr` process refuses at the first staging call (#1849):** a process that started on an older CLI let `changeset_create` and the staging calls go through, then refused at `changeset_commit`, after the plan was staged with the old code. Creating or staging a changeset is refused now, and the refusal also names landing with the installed CLI (`dr changeset apply <name>`), which leaves the shared process running.
-- **`dr relationship delete` shows what it staged (#1864):** the success output listed `Relationships: [object Object]`; it now lists each deleted link as `source --[predicate]--> target`, and any other object detail prints as JSON.
+This release serves a layer's report as structured data for the viewer, reads a UX application's views and components into their `c4` container, fixes the Context Studio mapping import and export, and makes a stale shared `dr` process refuse at the first staging call. It bundles specification 0.21.0, which adds `technology.artifact` `realizes` `ux.uxapplication`; nothing in 0.20.0 models changes, so `dr upgrade` only stamps the version. The bundled viewer moves to 0.22.0.
+
+**Specification Support:** v0.21.0
+**Bundled viewer:** v0.22.0
+
+### Added
+
+- **`GET /api/layers/{layerName}/report` serves a layer's report as structured data (#1853):** the layer's statistics and upstream and downstream layers, its relationships classified (category, directionality, ArchiMate alignment, spec compliance), the cycles through it, quality figures (documentation coverage, orphaned elements, spec and ArchiMate compliance) and, for the data-model layer, its entity notes. Counts are true totals; the relationship and entity lists are pages (`limit`/`offset`, `entityLimit`/`entityOffset`) that carry their total and `nextOffset`. It is built from the data the markdown layer reports and `dr report` use, so the viewer's layer page and the export agree. Under a checkout it is `/api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report`. The viewer's page for it is #1843.
 
 ### Changed
 
 - **The `c4` mapping reads a UX application's views and components, and a runnable unit's components, into their container (#1800):** it gains the six containment rules `c4-dynamic` has: `ux.uxapplication aggregates ux.uxspec aggregates ux.view` (through a second link), `ux.uxapplication aggregates application.applicationcomponent`, and a runnable unit `composes` a component, `assigned-to` a function or process, `realizes` a service. A view no longer lands in `container:Unassigned` when a UX application's spec aggregates it. Context Studio carries every one but the `through` rule; proposal first, per the mapping README.
+- **`dr relationship delete` shows what it staged (#1864):** the success output listed `Relationships: [object Object]`; it now lists each deleted link as `source --[predicate]--> target`, and any other object detail prints as JSON.
 
 ### Fixed
 
+- **A stale shared `dr` process refuses at the first staging call (#1849):** a process that started on an older CLI let `changeset_create` and the staging calls go through, then refused at `changeset_commit`, after the plan was staged with the old code. Creating or staging a changeset is refused now, and the refusal also names landing with the installed CLI (`dr changeset apply <name>`), which leaves the shared process running.
+- **`to-bundle` puts a fold's technology setter on the container when a mapping has no component kind (#1882):** `c4-deployment` posted it on the deployment environment, which has no `technology` attribute, so Context Studio refused the mapping.
 - **`from-bundle` keeps a mapping's `through` containment rules and a rule's own `parent_kind`:** a containment rule with a second link was dropped on the way back from Context Studio, and a rule on a type with several element rules (a runnable unit and a library component are both application components) came back with the first one's kind. Both stay as the file has them.
-
-### Added
-
-- **`GET /api/layers/{layerName}/report` serves a layer's report as structured data (#1853):** the layer's statistics and upstream and downstream layers, its relationships classified (category, directionality, ArchiMate alignment, spec compliance), the cycles through it, quality figures (documentation coverage, orphaned elements, spec and ArchiMate compliance) and, for the data-model layer, its entity notes. Counts are true totals; the relationship and entity lists are pages (`limit`/`offset`, `entityLimit`/`entityOffset`) that carry their total and `nextOffset`. It is built from the data the markdown layer reports and `dr report` use, so the viewer's layer page and the export agree. Under a checkout it is `/api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report`.
+- **The `codebase-index-job` test no longer races the child's log write (#1889):** a test fix; the release gate failed on it once under load.
+- **The Context Studio mapping tool runs on a clean checkout (#1887):** its identifier helper (`spec/tools/src/lib/mapping-identifier.ts`) was never committed, so `mapping-context-studio.ts` and its test failed to load.
+- **The Context Studio mapping tool translates `-` to `_` in a mapping's identifier at the boundary:** Context Studio's identifiers have no hyphen, so `c4-deployment` is held there as `c4_deployment`; the tool makes the change both ways and the file's id, the viewer's route and the manifest keep the hyphen.
 
 ## [0.16.0] - 2026-12-08
 

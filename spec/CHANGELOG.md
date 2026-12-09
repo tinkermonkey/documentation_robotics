@@ -7,9 +7,9 @@ and this specification adheres to [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
-### Changed
+## [0.21.0] - 2026-12-09
 
-- **The `c4` mapping reads a UX application's views and components, and a runnable unit's components, into their container (#1800).** Six containment rules, the ones `c4-dynamic` has, so a view whose spec a UX application aggregates no longer sits in `container:Unassigned`. The spec itself is unchanged.
+This release adds one relationship type, `technology.artifact` `realizes` `ux.uxapplication` (Context Studio proposal b624df13). The catalog goes from 1,091 relationship types to 1,092; node types stay at 198. It is additive: nothing is renamed, removed or newly required, so every 0.20.0 model stays valid and `dr upgrade` only stamps the version. The `c4` mapping's new containment rules (#1800) belong to the CLI and are in its changelog.
 
 ### Added
 
