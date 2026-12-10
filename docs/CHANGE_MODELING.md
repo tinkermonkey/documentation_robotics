@@ -543,9 +543,16 @@ or stale (an index of 0 nodes included), or whose index run is in flight, indexe
 it starts or joins the run and waits for it, for at most half its budget and never past 48 s, and
 `index.indexedFirst` says why, the job and the seconds it took. A run that outlasts that wait is
 left running, and the error says how to wait for it (`codebase_index` with `status: true, wait: 30`).
-A preview never indexes, since it changes nothing (an index run writes `.dr/` and may write
-`.cbmignore`); nor does a page, view, list or reject-only call, which reads the last run's record.
-With no usable index they point at `codebase_index`, as does `autoIndex: false`. Freshness is the shared
+A `view` (page 1) on a stale index indexes first and re-runs, as a plain run does, then answers with
+the cards of that run, so cards are never read at an older commit; on a fresh index it only reads
+([#1867](https://github.com/tinkermonkey/documentation_robotics/issues/1867),
+[#1879](https://github.com/tinkermonkey/documentation_robotics/issues/1879)). A preview never
+indexes, since it changes nothing (an index run writes `.dr/` and may write `.cbmignore`); nor does a
+later page, a list or a reject-only call, which read the last run's record. With no usable index they
+point at `codebase_index`, as does `autoIndex: false`. In a `since` run, the cards for private helpers
+and tests of an element the model already holds are folded into one card per element ("N helpers/tests
+of X changed", `kind: "group"`), whose `members` are the full cards: a reading aid, nothing hidden or
+decided ([#1910](https://github.com/tinkermonkey/documentation_robotics/issues/1910)). Freshness is the shared
 rule above. It runs inline, in a few seconds (this
 repository: 4,769 symbols, 25,000 mapped edges, about 8 s), one run per project at a time. A run
 that passes 100 s stops before staging anything and says to narrow it with `layers` or `since`;
