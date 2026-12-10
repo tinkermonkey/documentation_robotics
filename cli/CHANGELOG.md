@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The cbm analyzer's minimum version is 0.13.0 (#1618):** codebase-memory-mcp 0.12.1 recorded no `CALLS` edge for a call through a constructor-injected port attribute typed only by a `TYPE_CHECKING` import (`self._scope.atomic()` with `transaction_scope: TransactionScope | None`), so extraction had nothing to suggest a `depends-on` link from. 0.13.0 records it (checked on a fixture, with and without `| None`, and on context-studio's `BundleImportService`). `known_minimum_version` in `spec/analyzers/cbm/analyzer.json`, the README and quick-start install lines, `Dockerfile.agent` and the release workflow's test install move to 0.13.0; the mapping itself is unchanged, and a new test covers the edge's path to the suggestion. An index built by 0.12.1 is stale and is rebuilt.
+
 ### Fixed
 
 - **`codebase_extract` `decide`: an explicit typed decision beats a kept `none` rule (#1896):** a typed item with `where.files` (or `file`), and an item on one `card`, now win over a `none` rule kept in `extraction-rules.yaml` for the cards they name (the agent's decision beats a suggestion kept as a rule), and the item's result lists the cards it took from the rule. A broad `where` with no files, and a `none` item of the same call, still go first.

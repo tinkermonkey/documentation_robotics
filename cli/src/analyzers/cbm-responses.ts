@@ -539,7 +539,7 @@ export interface DetectChangesPage extends DetectedChanges {
 export function normalizeDetectChanges(raw: unknown): DetectChangesPage {
   if (!isObj(raw) || typeof raw.merge_base !== "string" || !Array.isArray(raw.seeds)) {
     throw new CLIError("Invalid response from detect_changes", ErrorCategory.SYSTEM, [
-      "Ensure codebase-memory-mcp 0.12.1 or later is installed",
+      "Ensure codebase-memory-mcp 0.13.0 or later is installed",
     ]);
   }
   const str = (v: unknown): string | undefined => (typeof v === "string" && v ? v : undefined);

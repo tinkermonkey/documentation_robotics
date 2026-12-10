@@ -14,7 +14,7 @@ description: Fastest path from zero to extracted and verified architecture model
 dr init my-project
 
 # 2. Setup analyzer (1 minute)
-npm install -g codebase-memory-mcp   # Install the analyzer (0.12.1 or later)
+npm install -g codebase-memory-mcp   # Install the analyzer (0.13.0 or later)
 dr analyzer discover      # Detect and select it
 dr analyzer index         # Wait for indexing
 
@@ -117,7 +117,7 @@ Extract Specific Layers → Verify → Reconcile → Done
 | Step           | Command                | Time | What Happens                                                                                                         |
 | -------------- | ---------------------- | ---- | -------------------------------------------------------------------------------------------------------------------- |
 | **Initialize** | `dr init <name>`       | 30s  | Creates empty model                                                                                                  |
-| **Discover**   | `dr analyzer discover` | 2m   | Detects and selects the installed analyzer (install it first: `npm install -g codebase-memory-mcp`, 0.12.1 or later) |
+| **Discover**   | `dr analyzer discover` | 2m   | Detects and selects the installed analyzer (install it first: `npm install -g codebase-memory-mcp`, 0.13.0 or later) |
 | **Index**      | `dr analyzer index`    | 1-2m | Scans codebase & builds graph                                                                                        |
 | **Extract**    | `/dr-extract <path>`   | 2-5m | Maps code into the model                                                                                             |
 | **Verify**     | `/dr-verify`           | 1-2m | Cross-checks against code                                                                                            |
@@ -134,7 +134,7 @@ Extract Specific Layers → Verify → Reconcile → Done
 
 ```bash
 dr init my-service
-npm install -g codebase-memory-mcp   # Install the analyzer (0.12.1 or later)
+npm install -g codebase-memory-mcp   # Install the analyzer (0.13.0 or later)
 dr analyzer discover      # Detect and select it
 dr analyzer index
 /dr-extract ./src
