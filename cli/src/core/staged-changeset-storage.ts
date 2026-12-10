@@ -152,6 +152,8 @@ export interface StagedSummary {
   name: string;
   description?: string;
   purpose?: string;
+  /** When it was created (ISO), when its metadata says (#1908: how old a sibling plan is). */
+  created?: string;
   /** The ids of the staged changesets it depends on (#1292). */
   dependsOn?: string[];
 }
@@ -562,6 +564,7 @@ export class StagedChangesetStorage {
           name: typeof meta.name === "string" ? meta.name : id,
           ...(typeof meta.description === "string" && meta.description.trim() ? { description: meta.description } : {}),
           ...(typeof meta.purpose === "string" ? { purpose: meta.purpose } : {}),
+          ...(typeof meta.created === "string" && !Number.isNaN(Date.parse(meta.created)) ? { created: meta.created } : {}),
           ...(Array.isArray(meta.dependsOn) && meta.dependsOn.some((d) => typeof d === "string")
             ? { dependsOn: meta.dependsOn.filter((d): d is string => typeof d === "string") }
             : {}),

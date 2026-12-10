@@ -11,6 +11,7 @@ import { landsOnSentence } from "../../../src/mcp/tools/central-viewer.js";
 import { projectStatus, projectStatusList } from "../../../src/mcp/tools/project-status.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetCommitPreviewHandler } from "../../../src/mcp/tools/changeset-commit.js";
+import { siblingPlansWarning } from "../../../src/mcp/tools/sibling-plans.js";
 import { matchSiblingPlans } from "../../../src/core/sibling-plans.js";
 import { siblingPlanFields } from "../../../src/mcp/tools/sibling-plans.js";
 import { withResultCheckout } from "../../../src/mcp/tool-registry.js";
@@ -203,5 +204,25 @@ describe("siblingPlanFields: a short, deduplicated list (#1617)", () => {
     ]);
     expect(fields.siblingPlans.map((p: any) => p.id).sort()).toEqual(["changeset-p", "changeset-r"]);
     expect(fields.siblingPlansPage).toBeUndefined();
+  });
+});
+
+describe("sibling plan matching and warning (#1869, #1908)", () => {
+  const base = { checkout: "wt", branch: "old-work", path: "/wt", active: false };
+
+  it("never matches a verification or upgrade record, even with a shared extract-<base>.. name", () => {
+    const record = { ...base, id: "a", name: "extract-52ae1fe..9cdb864", purpose: "verification" };
+    expect(matchSiblingPlans({ name: "extract-52ae1fe..7cd41b5" }, [record])).toEqual([]);
+    expect(matchSiblingPlans({ name: "x", description: "see #1234" }, [{ ...record, purpose: "upgrade-record", description: "#1234" }])).toEqual([]);
+    expect(matchSiblingPlans({ name: "extract-52ae1fe..9cdb864" }, [{ ...record, purpose: "plan" }])).toHaveLength(1);
+  });
+
+  it("says how old each matched plan is and how to clear a leftover", () => {
+    const now = Date.parse("2026-12-10T00:00:00Z");
+    const plan = { ...base, id: "p", name: "add-order-export", created: "2026-11-26T00:00:00Z" };
+    const text = siblingPlansWarning([{ plan, reasons: ["the same name"] }], now);
+    expect(text).toContain("staged 14 days ago");
+    expect(text).toContain("git worktree remove");
+    expect(siblingPlansWarning([{ plan: { ...plan, created: undefined }, reasons: ["x"] }], now)).not.toContain(" ago");
   });
 });

@@ -17,6 +17,12 @@ export interface SiblingPlanMatch {
   reasons: string[];
 }
 
+/**
+ * Verification and upgrade records are never plans to repeat (#1869): two of them share an
+ * `extract-<base>..` name prefix whatever work they record, so they never count as a match.
+ */
+export const RECORD_PURPOSES = new Set(["verification", "upgrade-record"]);
+
 const NAME_OVERLAP = 0.5;
 /** One shared word (viewer, model, export) is no sign of the same work, whatever the name's length. */
 const NAME_SHARED_MIN = 2;
@@ -62,6 +68,7 @@ export function matchSiblingPlans(candidate: PlanCandidate, plans: SiblingPlan[]
   const candIssues = issueRefs(`${candidate.name} ${candidate.description ?? ""}`);
   const matches: SiblingPlanMatch[] = [];
   for (const plan of plans) {
+    if (plan.purpose && RECORD_PURPOSES.has(plan.purpose)) continue;
     const reasons: string[] = [];
     if (plan.name.toLowerCase() === candidate.name.toLowerCase()) {
       reasons.push("the same name");
