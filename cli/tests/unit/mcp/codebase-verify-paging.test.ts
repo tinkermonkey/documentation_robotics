@@ -4,7 +4,7 @@
  * summary are over everything whatever the page.
  */
 import { describe, expect, it } from "bun:test";
-import { pageLayerReport, VERIFY_PAGE_SIZE } from "../../../src/mcp/tools/codebase-verify.js";
+import { pageLayerReport, summaryOf, VERIFY_PAGE_SIZE } from "../../../src/mcp/tools/codebase-verify.js";
 import type { LayerVerifyEntry, LayerVerifyReport } from "../../../src/analyzers/types.js";
 
 const entry = (i: number): LayerVerifyEntry => ({ id: `testing.testcasesketch.case-${i}`, type: "testing.testcasesketch", name: `case ${i}`, files: ["tests/a.test.ts"] });
@@ -100,5 +100,30 @@ describe("pageLayerReport", () => {
     expect(paged.page.nextOffset).toBeUndefined();
     expect(paged.page.totals.in_graph_only).toBe(130);
     expect(pager.nextOffset).toBeUndefined();
+  });
+});
+
+describe("summaryOf (#1895)", () => {
+  it("keeps statuses, coverage, summaries and every list's true length, and leaves out the entries", () => {
+    const { layer: paged } = pageLayerReport(layer(130, 75, 60), {});
+    const result = {
+      status: [{ layer: "testing", status: "drifted" }],
+      page: { limit: 50, offset: 0, totals: { "testing.in_graph_only": 130 }, nextOffset: 50 },
+      more: "next page",
+      buckets: { matched: [entry(1)], in_graph_only: [entry(2)] },
+      layers: [{ ...paged }],
+      interpret: { what: "x" },
+      scope: "s",
+    };
+    const summary: any = summaryOf(result);
+    expect(summary.buckets).toBeUndefined();
+    expect(summary.page).toEqual({ totals: { "testing.in_graph_only": 130 } });
+    expect(summary.layers[0].status).toBe("drifted");
+    expect(summary.layers[0].coverage).toEqual(paged.coverage);
+    expect(summary.layers[0].summary).toEqual(paged.summary);
+    expect(summary.layers[0].buckets).toBeUndefined();
+    expect(summary.layers[0].not_checked).toBeUndefined();
+    expect(summary.interpret).toEqual({ what: "x" });
+    expect(summary.more).toContain("without summary");
   });
 });

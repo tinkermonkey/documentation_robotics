@@ -764,13 +764,21 @@ function migrationKindReport(scan: UpgradeScan, modelFiles: FilesChanged, otherF
     otherFiles.removed.length === 0 &&
     otherFiles.modified.every((file) => /^documentation-robotics\/changesets\/[^/]+\/metadata\.yaml$/.test(file));
   const relayout = scan.actions.find((action) => action.type === "relayout");
+  // Files the upgrade writes or deletes outside the model's data: the user is told these too (#1881)
+  const alsoWrites = scan.actions
+    .filter((action) => action.type === "relationships" || action.type === "reports" || action.type === "manifest")
+    .map((action) => action.description);
   return manifestOnly
     ? {
         kind: "manifest-only" as const,
         note:
           "Nothing in the model changes but spec_version in manifest.yaml: no element, relationship or attribute " +
-          "is renamed, rewritten, dropped or filled (a staged changeset's base is moved to the upgraded model, which rewrites its metadata.yaml only). Tell the user that plainly when asking to apply it." +
+          "is renamed, rewritten, dropped or filled (a staged changeset's base is moved to the upgraded model, which rewrites its metadata.yaml only)." +
+          (alsoWrites.length > 0
+            ? ` Applying also writes these files, which the diff will show: ${alsoWrites.join("; ")}. Tell the user all of this plainly when asking to apply it (the actions list has the details).`
+            : " Tell the user that plainly when asking to apply it.") +
           (relayout ? " The relayout step is separate: it lays out files an earlier dr wrote, data unchanged." : ""),
+        ...(alsoWrites.length > 0 ? { alsoWrites } : {}),
       }
     : { kind: "model" as const, note: "The migration changes model files: wouldWrite names them." };
 }
@@ -1388,8 +1396,8 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
           ...(await integrationsReport(projectRoot, { upgrade: upgradesIntegrations(args) })),
           next:
             rehearsal.migration?.kind === "manifest-only"
-              ? "Nothing has changed. Tell the user the migration changes nothing in their model but its spec version, " +
-                "then call project_upgrade with apply: true when they approve."
+              ? "Nothing has changed. Tell the user the migration changes nothing in their model but its spec version, and what else " +
+                "applying writes (migration.note, actions), then call project_upgrade with apply: true when they approve."
               : "Nothing has changed. Show this to the user; call project_upgrade with apply: true when they approve.",
         },
         { compact: true }

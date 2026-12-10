@@ -67,6 +67,13 @@ const inputSchema = {
         `${VERIFY_MIN_PAGE_SIZE} to ${VERIFY_MAX_PAGE_SIZE}; page.limit says what was used; any size is accepted). A page size, not a cut-off: ` +
         "statuses, coverage and summary counts are over everything, and each layer's page.totals gives every list's true length."
     ),
+  summary: z
+    .boolean()
+    .optional()
+    .describe(
+      "Return only the summary: each layer's status, coverage and summary counts, page.totals (every list's true length), interpret and scope, with no entries. " +
+        "Read it first on a large model, then call again with layers: [one layer] for that layer's entries."
+    ),
   offset: z
     .number()
     .int()
@@ -154,6 +161,29 @@ export function layerForResult(paged: PagedLayer): Record<string, unknown> {
   if (paged.layer !== "api") return { ...paged };
   const { buckets: _buckets, not_checked: _notChecked, relationships: _relationships, page: _page, ...rest } = paged;
   return { ...rest, lists: "the top-level buckets and not_checked are the API layer's lists" };
+}
+
+/**
+ * The summary-first answer (#1895): the result with every list left out. Statuses, coverage,
+ * summaries and each list's true length (page.totals) stay; the entries come from a call without
+ * `summary`, for one layer at a time.
+ */
+export function summaryOf(result: Record<string, any>): Record<string, unknown> {
+  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, ...rest } = result;
+  return {
+    ...rest,
+    page: { totals: page.totals },
+    ...(layers
+      ? {
+          layers: layers.map((l: Record<string, any>) => {
+            const { buckets: _b, not_checked: _n, relationships: _r, page: _p, lists: _l, ...keep } = l;
+            return keep;
+          }),
+        }
+      : {}),
+    ...(acceptedGaps ? { acceptedGaps: { contradictedCount: acceptedGaps.contradicted.length, note: acceptedGaps.note } } : {}),
+    more: "This is the summary: page.totals gives every list's true length. For entries call codebase_verify again without summary, with layers: [one layer] and limit.",
+  };
 }
 
 export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
@@ -294,20 +324,34 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         };
       };
       const sizeOf = (limit: number) => compactJson(compose(limit)).length;
-      let limit = args.limit ?? VERIFY_PAGE_SIZE;
-      if (args.limit === undefined) {
-        let low = VERIFY_MIN_PAGE_SIZE;
-        let high = VERIFY_MAX_PAGE_SIZE;
-        if (sizeOf(high) <= VERIFY_SIZE_TARGET) low = high;
+      // The most entries per list that keep the result within the size target. A `limit` is a
+      // ceiling on it, not a promise: a limit of 40 on four layers is 40 entries in each of dozens
+      // of lists, which overran the client's tool-output limit (#1895).
+      const fitting = (ceiling: number, floor: number) => {
+        let low = floor;
+        let high = ceiling;
+        if (sizeOf(high) <= VERIFY_SIZE_TARGET) return high;
         while (low < high) {
           const mid = Math.ceil((low + high) / 2);
           if (sizeOf(mid) <= VERIFY_SIZE_TARGET) low = mid;
           else high = mid - 1;
         }
-        limit = low;
-      }
+        return low;
+      };
+      if (args.summary) return jsonResult(summaryOf(compose(1)), { compact: true });
+      const limit =
+        args.limit === undefined ? fitting(VERIFY_MAX_PAGE_SIZE, VERIFY_MIN_PAGE_SIZE) : fitting(args.limit, 1);
+      const result = compose(limit);
       // Short objects on one line: a long list is the bulk of the result.
-      return jsonResult(compose(limit), { compact: true });
+      return jsonResult(
+        args.limit !== undefined && limit < args.limit
+          ? {
+              ...result,
+              limitReduced: `limit ${args.limit} would have made this result larger than about ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB, so each list holds ${limit}. Call again with offset: ${result.page.nextOffset ?? 0} for the next page, or with summary: true for counts per layer and status only.`,
+            }
+          : result,
+        { compact: true }
+      );
     });
   };
 }
@@ -368,7 +412,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "layers has buckets: matched, in_graph_only (in the code, not the model), suggested_to_check (when a rule suggests a symbol is an element the model lacks), in_model_only (in the model, not found in the " +
     "code: read the code to confirm it is drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +
     "would make each group checkable, and a summary; the top-level buckets are the API layer's. Every list is a page: " +
-    "limit entries (default: as many as fit about 40 KB) from offset. Statuses, coverage and counts are always over everything; " +
+    "limit entries (default: as many as fit about 40 KB; a limit is a ceiling, lowered when it would make the result larger, and limitReduced says so) from offset; summary: true returns only each layer's status, coverage, counts and page.totals, no entries (read it first on a large model, then ask for one layer). Statuses, coverage and counts are always over everything; " +
     "page.totals gives every list's true length (and each layer's page its own), page.nextOffset is the next offset (absent on the last page), and more " +
     "names the call for the next page. Symbols " +
     "codebase_extract recorded as not elements (reject) are left out of in_graph_only and listed under ignored; rejections " +

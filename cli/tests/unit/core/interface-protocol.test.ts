@@ -38,7 +38,18 @@ describe("migrateInterface", () => {
     expect(mcp.protocolChanged).toEqual({ from: "HTTPS", to: "MCP" });
     expect(mcp.protocolReadFrom).toContain("MCP");
     expect(attrsOf("graphql-endpoint", { protocol: "REST" })).toEqual({ protocol: "GraphQL", interfaceType: "api" });
-    expect(attrsOf("x", { protocol: "HTTP", documentation: "Served over gRPC" })).toEqual({ protocol: "gRPC", interfaceType: "api", documentation: "Served over gRPC" });
+    expect(attrsOf("x", { protocol: "REST", documentation: "Served over gRPC" })).toEqual({ protocol: "gRPC", interfaceType: "api", documentation: "Served over gRPC" });
+  });
+
+  it("never overwrites an explicit HTTP with a protocol its description only mentions (#1888)", () => {
+    const description =
+      "Local-only HTTP endpoint at /__stagecraft/edit on the player's dev server, through which edit mode calls the MCP edit tools.";
+    const migration = migrateInterface({ name: "Viewer edit channel (HTTP)", description }, { protocol: "HTTP" })!;
+    expect(migration.attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
+    expect(migration.protocolChanged).toBeUndefined();
+    expect(migration.protocolReadFrom).toBeUndefined();
+    // The words still apply where the migration has to rewrite the value anyway
+    expect(attrsOf("Viewer edit channel", { protocol: "HTTPS" }, description)).toEqual({ protocol: "MCP", interfaceType: "api" });
   });
 
   it("leaves the protocol alone where the words name two protocols, or an interfaceType is already set", () => {

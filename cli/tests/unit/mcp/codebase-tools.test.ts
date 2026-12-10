@@ -533,9 +533,18 @@ describe("codebase_verify", () => {
     }
     expect(seen).toEqual(h.routes.map((r) => r.id));
     expect(calls).toBeGreaterThan(1);
-    // An explicit limit is taken as given.
-    const asked = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, limit: VERIFY_PAGE_SIZE }));
-    expect(asked.buckets.in_graph_only).toHaveLength(VERIFY_PAGE_SIZE);
+    // An explicit limit that fits is taken as given.
+    const asked = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, limit: 5 }));
+    expect(asked.buckets.in_graph_only).toHaveLength(5);
+    expect(asked.limitReduced).toBeUndefined();
+    // One that would overrun the size target is a ceiling, lowered, and says so (#1895).
+    const big = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, limit: 1000 }));
+    expect(big.page.limit).toBeLessThan(1000);
+    expect(big.limitReduced).toContain("limit 1000");
+    // summary: true returns no entries, only the totals.
+    const summary = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, summary: true }));
+    expect(summary.buckets).toBeUndefined();
+    expect(summary.page.totals["api.in_graph_only"]).toBe(400);
   });
 
   it("gives a layer with no check the status not_checked", async () => {

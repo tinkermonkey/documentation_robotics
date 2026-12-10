@@ -93,8 +93,8 @@ function protocolNamedIn(text: string): string | null {
 /**
  * An application interface as spec 0.16.0 has it. REST and HTTPS become HTTP and every interface
  * with a protocol gets an interfaceType (api for network protocols, message-channel for brokers; HTTP
- * ones are defaults, reported as such). Where an HTTP-family interface's name or description plainly
- * says MCP, GraphQL or gRPC, the protocol is that one and the result says which words it read, so a
+ * ones are defaults, reported as such). Where a REST or HTTPS interface's name or description plainly
+ * says MCP, GraphQL or gRPC (an explicit HTTP is never read from the words, #1888), the protocol is that one and the result says which words it read, so a
  * person can look: it is a suggestion the migration acts on, not a rule about how to read the name.
  * An interfaceType already set is kept, so running it again changes nothing. Null when nothing changes.
  */
@@ -109,9 +109,12 @@ export function migrateInterface(element: InterfaceElementText, attributes: Reco
   let finalProtocol = protocol;
   // The words are read only where nobody has classified the interface yet: an interfaceType already
   // set means a person (or a development dr) has looked, and running it again changes nothing.
+  // An explicit HTTP is a person's statement (or a development dr's): a description saying what the
+  // endpoint calls ("edit mode calls the MCP tools") must not overwrite it (#1888). Words are read
+  // only where the value is REST or HTTPS, which the migration has to rewrite anyway.
   if (HTTP_SPELLINGS.has(key)) {
     const text = [element.name, element.description, attributes.documentation].filter((v): v is string => typeof v === "string").join(" ");
-    const named = unsetBefore ? protocolNamedIn(text) : null;
+    const named = unsetBefore && key !== "http" ? protocolNamedIn(text) : null;
     if (named) {
       finalProtocol = named;
       result.protocolReadFrom = `its name or description says ${named}`;
