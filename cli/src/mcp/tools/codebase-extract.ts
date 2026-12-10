@@ -574,7 +574,8 @@ const inputSchema = {
       "Read the last run's cards by filter, a page at a time (page, pageSize): nothing is extracted or staged. {} lists every card. " +
         "Its groups are those of the filtered cards, so a folder can be opened a level at a time (with groupDepth). " +
         'A candidate list several cards share is given once (undecided.candidateLists) and named on each card (candidateList); groupBy: "file" groups the page by file. ' +
-        "With decide, the call is a run: the items apply first and the answer is this view's page of the cards left."
+        "With decide, the call is a run: the items apply first and the answer is this view's page of the cards left. " +
+        "Without decide it reads the record and never indexes: on a stale index call codebase_extract as a run (no view), which indexes first, then view."
     ),
   list: z
     .enum(RUN_LISTS)
@@ -1536,7 +1537,10 @@ async function detectChangedSymbols(
   let detected: DetectedChanges;
   try {
     const ask = async (): Promise<DetectedChanges> => {
-      const options = { codebaseRoot, since, ...(timeLimitMs !== undefined ? { timeoutMs: timeLimitMs } : {}) };
+      // The merge base git resolved in the checkout this call names, not `since` itself: the analyzer
+      // runs git in a directory of its own (a worktree's refs, a fetch, can differ there, #1890), and
+      // a commit id means the same in all of them.
+      const options = { codebaseRoot, since: changes.base || since, ...(timeLimitMs !== undefined ? { timeoutMs: timeLimitMs } : {}) };
       try {
         return await backend.detectChanges!(projectRoot, options);
       } catch (error) {
@@ -2967,6 +2971,21 @@ export function indexesFirst(args: CodebaseExtractArgs): boolean {
   return !(!mayDecide && (!!args.reject?.length || args.clearRejected !== undefined));
 }
 
+/**
+ * What a refused call is told about indexing (#1867, #1879): autoIndex is on by default, but only a
+ * run indexes first, so a view, page, list, preview or reject-only call that finds the index stale
+ * says why it didn't, and that the same call as a run (those arguments dropped) does.
+ */
+export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
+  if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
+  const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : args.view !== undefined ? "view" : (args.page ?? 1) > 1 ? "page" : "reject or clearRejected";
+  return (
+    `A ${reads} call reads the last run's record and never indexes first (autoIndex applies to runs). ` +
+    "To index and read the cards in one go: call codebase_extract as a run, without it and with the run's own arguments (changeset, since, layers; add decide to apply decisions), which indexes first and re-runs; " +
+    "then read the cards with view."
+  );
+}
+
 export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
   return async function codebaseExtractHandler(args: CodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
     return runTool(async () => {
@@ -3014,7 +3033,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         : null;
       const { analyzer, freshness, index: indexJudgement } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_extract", {
         uncommittedEdits: true,
-        ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : {}),
+        ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : { whenRefused: whyNotIndexedFirst(args) }),
       });
       const head = freshness.currentGitHead;
 

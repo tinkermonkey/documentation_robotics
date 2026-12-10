@@ -614,13 +614,15 @@ export async function requireFreshIndex(
   codebaseRoot: string,
   deps: CodebaseToolDeps,
   tool: string,
-  options: { uncommittedEdits?: boolean; indexedFirst?: IndexedFirst | null; assessment?: IndexAssessment } = {}
+  options: { uncommittedEdits?: boolean; indexedFirst?: IndexedFirst | null; assessment?: IndexAssessment; whenRefused?: string } = {}
 ): Promise<{
   analyzer: string;
   freshness: Extract<IndexFreshness, { indexed: true }> & { currentGitHead: string };
   index: IndexJudgement;
 }> {
   const reindex = `Call codebase_index with wait: 30 (then with status: true and wait: 30 until job.state is done), then call ${tool} again`;
+  // Why this call didn't index first, when the tool says (a view, page or list reads a record; autoIndex: false).
+  const refusedBecause = options.whenRefused ? [options.whenRefused] : [];
   const job = await readIndexJob(projectRoot, { isAlive: deps.isAlive });
   if (job?.state === "running") {
     throw new CLIError(`An index run is in progress (started ${job.startedAt})`, ErrorCategory.USER, [
@@ -630,11 +632,11 @@ export async function requireFreshIndex(
   const { analyzer, freshness, judgement } =
     options.assessment ?? (await assessSelectedIndex(projectRoot, codebaseRoot, deps, { uncommittedEdits: options.uncommittedEdits === true }));
   if (!analyzer || !freshness.indexed || !judgement) {
-    throw new CLIError("The code is not indexed", ErrorCategory.USER, [reindex]);
+    throw new CLIError("The code is not indexed", ErrorCategory.USER, [reindex, ...refusedBecause]);
   }
   if (judgement.state === "stale" || freshness.currentGitHead === null) {
     const why = freshness.currentGitHead === null ? `the code's git HEAD can't be read in ${codebaseRoot}` : judgement.reason;
-    throw new CLIError(`The index is stale: ${why}`, ErrorCategory.USER, [reindex]);
+    throw new CLIError(`The index is stale: ${why}`, ErrorCategory.USER, [reindex, ...refusedBecause]);
   }
   return {
     analyzer,
