@@ -45,7 +45,7 @@ export const VERIFY_PAGE_SIZE = 50;
 /**
  * The size the default page aims at, in bytes of the printed result. Without a limit the page is
  * the most entries per list (VERIFY_MIN_PAGE_SIZE to VERIFY_MAX_PAGE_SIZE) that fit it: all of them
- * still reachable. An explicit limit is taken as given.
+ * still reachable. An explicit limit is a ceiling on that (#1895).
  */
 export const VERIFY_SIZE_TARGET = 40_000;
 export const VERIFY_MIN_PAGE_SIZE = 10;
@@ -253,7 +253,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       // holds only the long lists, so it holds more of them: nextOffset follows whatever size was
       // used, so the pages stay contiguous) (between VERIFY_MIN_PAGE_SIZE and VERIFY_MAX_PAGE_SIZE
       // entries per list), so a layer of thousands pages in tens of calls, not hundreds. An explicit
-      // limit is taken as given. The size is measured on the whole result, built at each candidate
+      // limit is a ceiling on it. The size is measured on the whole result, built at each candidate
       // limit and printed as the caller receives it (compact JSON): an estimate from part of it ran
       // over the target by whatever the rest held (a long path, a warning).
       const compose = (limit: number) => {
