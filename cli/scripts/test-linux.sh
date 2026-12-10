@@ -18,7 +18,7 @@
 #   - Node: the release workflow's `node-version` (read from release.yml), image node:<v>-bookworm
 #   - Bun: `latest`, as the workflow's `bun-version`. Pin one with BUN_VERSION=1.3.4.
 #   - codebase-memory-mcp: the version the workflow installs (read from release.yml)
-#   - npm install, npm run build:ci, then the suite, with CI=true and GITHUB_ACTIONS=true (which
+#   - npm ci at the repo root, npm install in cli/, npm run build:ci, then the suite, with CI=true and GITHUB_ACTIONS=true (which
 #     turn colour on, as on the runner) and no TTY
 #   - a non-root user (the image's `node`), as the runner's `runner` user: as root, tests that
 #     expect a permission error would pass here and fail there, or the reverse
@@ -73,6 +73,9 @@ export NPM_CONFIG_PREFIX="$HOME/.npm-global"
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
 npm install -g --loglevel=warn "bun@$BUN_VERSION" "$CBM_PACKAGE"
 echo "test:linux: node $(node --version), bun $(bun --version), $(uname -sm), user $(id -un)"
+# Root dependencies, as the release workflow installs them: build-spec-analyzers.test.ts runs
+# `npm run build:spec` from the repo root, which refuses to run without them.
+(cd "$W" && npm ci --loglevel=warn)
 cd "$W/cli"
 npm install --loglevel=warn
 npm run build:ci
