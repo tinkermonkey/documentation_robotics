@@ -42,7 +42,7 @@ import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
-import { isAgentDecision, suggestionFor, type Suggestion } from "./suggestion.js";
+import { isAgentDecision, isCardDecision, suggestionFor, type Suggestion } from "./suggestion.js";
 
 /** Edges that say a file refers to a type: it names it, imports it, or calls it (a constructor). */
 const REFERENCE_EDGES: ReadonlySet<string> = new Set(["USAGE", "IMPORTS", "CALLS"]);
@@ -1086,7 +1086,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       // infrastructure element may name other files already: the same table in another schema.
       const decided = tier0;
       lookups.push(() => {
-        const id = extractedElementId(decided.layer, decided.type, baseNameOf(s));
+        const id = extractedElementId(decided.layer, decided.type, decided.name?.trim() || baseNameOf(s));
         // An element made before the id rules changed keeps the id of its day (`tier1status` for
         // "Tier1Status"): find it by its name under an id that differs only by hyphens.
         const byId = index.byId.get(id) ?? elementUnderEarlierId(id, baseNameOf(s), index.live);
@@ -1138,7 +1138,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     }
 
     // A rejected symbol is not an element, ambiguous or not.
-    const ambiguous = !match && tier0?.kind !== "reject" && !(suggestion?.as === "none") ? ambiguousWith.get(s) : undefined;
+    // A decide item on this one card is the agent saying it is its own element: the card's own advice for an ambiguous one (#1877).
+    const ambiguous = !match && tier0?.kind !== "reject" && !isCardDecision(tier0) && !(suggestion?.as === "none") ? ambiguousWith.get(s) : undefined;
     if (ambiguous) {
       if (decided && !inLayers(decided.layer, layers)) {
         leaveOut(s, [decided.layer], `its name matches an element another symbol matched, and ${decided.layer}.${decided.type} (${decided.rule}) is in a layer this run does not cover`);
@@ -1324,7 +1325,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       continue;
     }
     // A planned sketch the test is likely the build of: reported, not duplicated (#1255).
-    if (card.label === TEST_CASE_LABEL && file) {
+    if (card.label === TEST_CASE_LABEL && file && !isCardDecision(tier0)) {
       const near = nearTestSketches(index.live, claimed, file, symbol);
       if (near.length) {
         plan.undecided.push(
@@ -1355,7 +1356,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       continue;
     }
     const { facts, defaults, defaulted } = deriveAttributes(tier0.layer, tier0.type, s, siblingsOf(env, s));
-    const base = baseNameOf(s);
+    // The name a decide item on this card gave the element (#1867), else the one the code gives.
+    const base = tier0.name?.trim() || baseNameOf(s);
     const name = uniqueName(base, s, tier0.layer, tier0.type, taken);
     const id = extractedElementId(tier0.layer, tier0.type, name);
     taken.add(id);

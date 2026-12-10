@@ -6,7 +6,7 @@
  */
 
 import { z } from "zod";
-import { strictItem } from "../strict-schema.js";
+import { itemOrOther, strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Changeset } from "../../core/changeset.js";
 import {
@@ -49,14 +49,7 @@ function againstChangeset(against: { changeset?: string; changesetId?: string })
   }
 }
 
-/** The plan and what it was built as: the inputs changeset_verify and changeset_adopt_source_references share. */
-export const verifyComparisonInputs = {
-  changeset: z
-    .string()
-    .optional()
-    .describe("The planned changeset, by ID or name. Defaults to the active changeset."),
-  planned: z.string().optional().describe(CHANGESET_ALIAS_DESCRIPTION),
-  against: strictItem("against", {
+const againstShape = strictItem("against", {
     changeset: z
       .string()
       .optional()
@@ -84,7 +77,26 @@ export const verifyComparisonInputs = {
           "code exists). Returns evidence per planned element (is its symbol in the code, in its file or elsewhere) and link (does the code " +
           "call from one end to the other, directly or through other symbols), not a verdict. Needs the code indexed (codebase_index)."
       ),
-  }).describe('What was built: {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}.'),
+}).describe('What was built: {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}.');
+
+
+/** What `against` names, as one object: a string is the as-built changeset's name or id (#1907). */
+export type AgainstObject = z.infer<typeof againstShape>;
+export function normalizeAgainst(against: string | AgainstObject): AgainstObject;
+export function normalizeAgainst(against: string | AgainstObject | undefined): AgainstObject | undefined;
+export function normalizeAgainst(against: string | AgainstObject | undefined): AgainstObject | undefined {
+  return typeof against === "string" ? { changeset: against } : against;
+}
+
+/** The plan and what it was built as: the inputs changeset_verify and changeset_adopt_source_references share. */
+export const verifyComparisonInputs = {
+  changeset: z
+    .string()
+    .optional()
+    .describe("The planned changeset, by ID or name. Defaults to the active changeset."),
+  planned: z.string().optional().describe(CHANGESET_ALIAS_DESCRIPTION),
+  against: itemOrOther([z.string().min(1), againstShape])
+    .describe('What was built: the as-built changeset\'s name or id as a string, or {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}.'),
   matchBySource: z
     .boolean()
     .optional()
@@ -171,21 +183,22 @@ export async function runVerify(
   report: Awaited<ReturnType<typeof verifyChangesetInModel>>;
 }> {
   const plannedName = changesetArg(args, { alias: "planned" });
-  const asBuiltName = args.against ? againstChangeset(args.against) : undefined;
-  if (args.against?.code) {
+  const against = normalizeAgainst(args.against);
+  const asBuiltName = against ? againstChangeset(against) : undefined;
+  if (against?.code) {
     throw new CLIError('"against.code" is for changeset_verify only', ErrorCategory.USER, [
       "changeset_adopt_source_references copies references from an as-built changeset or the base model",
     ]);
   }
-  if (asBuiltName && args.against.base) {
+  if (asBuiltName && against!.base) {
     throw new CLIError('Pass either "against.changeset" or "against.base", not both', ErrorCategory.USER);
   }
-  if (args.against?.extracted && !args.against.base) {
+  if (against?.extracted && !against.base) {
     throw new CLIError('"against.extracted" goes with "against.base"', ErrorCategory.USER, [
       "An as-built changeset from codebase_extract is recognised on its own",
     ]);
   }
-  if (!asBuiltName && !args.against?.base) {
+  if (!asBuiltName && !against?.base) {
     throw new CLIError("Nothing to verify against", ErrorCategory.USER, [
       'Pass "against": {"changeset": "<as-built changeset>"} to compare with another changeset',
       'Pass "against": {"base": true} to compare with the base model',
@@ -200,7 +213,7 @@ export async function runVerify(
   const asBuilt = asBuiltName ? await resolveChangeset(manager, asBuiltName) : undefined;
   const report = await verifyChangesetInModel(model, {
     planned,
-    against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: args.against.extracted === true },
+    against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: against!.extracted === true },
     matchBySource: args.matchBySource,
     ...(extra.callPaths ? { callPaths: extra.callPaths } : {}),
   });
@@ -276,7 +289,7 @@ async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseTo
 
 /** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. */
 async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
-  const against = args.against;
+  const against = normalizeAgainst(args.against);
   if (againstChangeset(against) || against.base || against.extracted) {
     throw new CLIError('Pass "against": {"code": true} alone', ErrorCategory.USER, [
       'Use "against": {"changeset": ...} or {"base": true} to compare with an as-built changeset or the base model',
@@ -311,7 +324,7 @@ async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseT
 
 export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
   return runTool(async () => {
-    if (args.against?.code) return jsonResult(await verifyAgainstCodeGraph(args), { compact: true });
+    if (normalizeAgainst(args.against)?.code) return jsonResult(await verifyAgainstCodeGraph(args), { compact: true });
     const { report, model, planned } = await runVerify(args, { callPaths: await codeGraphCallPaths(args.rootPath) });
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {

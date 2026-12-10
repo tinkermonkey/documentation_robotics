@@ -194,6 +194,43 @@ describe("project rules", () => {
     expect(applyProjectRules(graphOf([route, none]), only).extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:ops", "tier0_noise"]);
   });
 
+  it("as: suggestion with attributes gives them to the suggested type, and a none suggestion stays none (#1870)", () => {
+    const sketch = { kind: "decide" as const, layer: "testing", type: "testcasesketch", rule: "js_test_case_call", confidence: "high" as const };
+    const typed = symbol("TestCase", "does a thing", "src/a.test.ts", "it('does a thing')", { tier0: sketch });
+    const none = symbol("Function", "noise", "src/x.ts", "function noise() {}", { tier0: { kind: "reject", rule: "tier0_noise", confidence: "high" } });
+    const rules = compileRules([{ name: "take", where: { suggestedBy: "." }, as: "suggestion", reason: "read", attributes: { status: "automated" } }]);
+    const out = applyProjectRules(graphOf([typed, none]), rules).extraction.symbols;
+    expect(out[0].tier0).toMatchObject({ kind: "decide", layer: "testing", type: "testcasesketch", attributes: { status: "automated" }, rule: "project:take" });
+    expect(out[1].tier0).toMatchObject({ kind: "reject", rule: "project:take" });
+  });
+
+  it("a typed item that names files beats a none rule kept in the file, and lists the cards; a broad where does not (#1896)", () => {
+    const a = symbol("TestCase", "one", "tests/a.test.ts", "it('one')");
+    const b = symbol("TestCase", "two", "tests/b.test.ts", "it('two')");
+    const kept = compileRule({ name: "test-support", where: { files: "tests/" }, as: "none", reason: "support" });
+    const byFiles = compileRule({ name: "decide-tests", where: { files: "tests/a.test.ts" }, as: "testing.testcasesketch", reason: "tests", attributes: { status: "automated" } });
+    const broad = compileRule({ name: "decide-label", where: { label: "TestCase" }, as: "testing.testcasesketch", reason: "tests" });
+    const callRules = new Set(["decide-tests", "decide-label"]);
+
+    const named = applyProjectRules(graphOf([a, b]), [byFiles, kept], { callRules });
+    expect(named.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:decide-tests", "project:test-support"]);
+    expect(named.overrodeNone.get("decide-tests")).toEqual({ by: "test-support", cards: ["tests/a.test.ts#one"] });
+
+    // A where with no files reaches the cards only through the rule's folder: the rule keeps them.
+    const wide = applyProjectRules(graphOf([a, b]), [broad, kept], { callRules });
+    expect(wide.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:test-support", "project:test-support"]);
+    expect(wide.shadowed.get("decide-label")).toEqual({ by: "test-support", count: 2 });
+
+    // A none item of the same call still goes ahead of a typed one.
+    const none = compileRule({ name: "none-now", where: { files: "tests/a.test.ts" }, as: "none", reason: "no" });
+    const same = applyProjectRules(graphOf([a]), [none, byFiles], { callRules: new Set(["none-now", "decide-tests"]) });
+    expect(same.extraction.symbols[0].tier0?.rule).toBe("project:none-now");
+
+    // A decision on one card beats the kept rule too, and says so.
+    const decided = applyProjectRules(graphOf([a]), [kept], { decidedCards: new Set([a.card.id]), cardRules: new Map([[a.card.id, "decide-card-0"]]), callRules: new Set() });
+    expect(decided.overrodeNone.get("decide-card-0")?.cards).toEqual(["tests/a.test.ts#one"]);
+  });
+
   it("matches where.symbol on the card's Class.method while where.name sees the bare name (#1333)", () => {
     const method = symbol("Method", "_copy_grooves", "sheets/assembly.py", "def _copy_grooves(self):", {
       card: { ...card("Method", "_copy_grooves", "sheets/assembly.py", "def _copy_grooves(self):"), id: "m", qualified_name: "_copy_grooves", parent_class: "p.sheets.assembly.Assembly" } as unknown as ExtractedSymbol["card"],
@@ -217,10 +254,9 @@ describe("project rules", () => {
       rule: "project:buttons",
       confidence: "high",
     });
-    expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "none", reason: "x", attributes: { type: "button" } })).toThrow("attributes go with a type, not with as: none; give as: \"<layer.type>\"");
-    expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "suggestion", reason: "x", attributes: { type: "button" } })).toThrow(
-      "rule 'r': attributes go with a type, not with as: suggestion; give as: \"<layer.type>\" (the suggested type) with the attributes it requires"
-    );
+    expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "none", reason: "x", attributes: { type: "button" } })).toThrow("attributes go with a type (as: \"<layer.type>\", or as: \"suggestion\" for each card's suggested type), not with as: none");
+    // as: suggestion takes attributes for each card's suggested type (#1870).
+    expect(compileRule({ name: "r", where: { label: "Function" }, as: "suggestion", reason: "x", attributes: { status: "automated" } }).rule.attributes).toEqual({ status: "automated" });
     expect(() => compileRule({ name: "r", where: { label: "Function" }, as: "ux.actioncomponent", reason: "x", attributes: ["button"] })).toThrow("attributes must be an object");
     // overrideTier0 (CLI 0.9.0) is read and dropped: the rule decides either way.
     expect(compileRule({ name: "r", where: { label: "Function" }, as: "ux.actioncomponent", reason: "x", overrideTier0: true }).rule).not.toHaveProperty("overrideTier0");

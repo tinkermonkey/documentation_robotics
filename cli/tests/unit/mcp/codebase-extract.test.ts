@@ -969,6 +969,43 @@ describe("codebase_extract review fixes", () => {
     }
   });
 
+  it("#1877: a decide on an ambiguous card by its card id stages it as its own element", async () => {
+    await indexed();
+    const file = "src/test/owner/PetsTests.java";
+    const qn = (cls: string) => `${P}.src.test.owner.PetsTests.${cls}.testShow`;
+    await addToBase({
+      layer: "testing",
+      type: "testcasesketch",
+      name: "Show test",
+      attributes: { status: "automated" },
+      sourceFile: file,
+      sourceSymbol: "testShow",
+      sourceProvenance: "extracted",
+    });
+    const h = harness();
+    for (const cls of ["OwnerTests", "PetTests"]) {
+      h.project.nodes.push({
+        label: "Method",
+        name: "testShow",
+        qualified_name: qn(cls),
+        file_path: file,
+        parent_class: `${P}.src.test.owner.PetsTests.${cls}`,
+        start_line: 1,
+        end_line: 4,
+        source: "@Test\nvoid testShow() {\n}",
+        decorators: ["@Test"],
+      });
+    }
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    const card = first.undecided.items.find((c: any) => c.kind === "ambiguous");
+    expect(card.symbol).toBe("PetTests.testShow");
+    const decided = ok(await handler({ decide: [{ card: card.cardId, as: "testing.testcasesketch", attributes: { status: "automated" }, reason: "a separate test" }], verbose: true, rootPath }));
+    expect(decided.decide.results[0]).toMatchObject({ status: "applied", staged: 1 });
+    const again = ok(await handler({ rootPath }));
+    expect(again.undecided.items.filter((c: any) => c.kind === "ambiguous")).toEqual([]);
+  });
+
   it("B4: returns previousActive on later runs too, while that changeset is staged", async () => {
     await indexed();
     const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
@@ -1619,16 +1656,16 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     clearModelCache();
     // No re-run between the model_add and the reject: the reject reads the cards of the first run.
     const rejected = ok(await handler({ reject: [{ files: "src/**", reason: "the rest" }], verbose: true, rootPath }));
-    // What extraction staged in those files is unstaged (#1589); the element the agent just made
-    // with model_add is not.
-    expect(rejected.unstaged.items.map((u: any) => u.id).sort()).toEqual([HANDLER, INTERFACE, OPERATION, SCHEMA, TEST_SKETCH].sort());
+    // What extraction staged in those files is decided, not undecided: a files reject leaves it staged (#1861); so is the element the agent just made with model_add.
+    expect(rejected.unstaged).toBeUndefined();
+    expect((await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)).toEqual(expect.arrayContaining([HANDLER, INTERFACE, OPERATION, SCHEMA, TEST_SKETCH]));
     expect(rejected.notElements.recorded.items.map((i: any) => i.symbol)).not.toContain("Helpers");
     // Still staged: the next run sees the symbol modelled, not a card.
     const rerun = ok(await handler({ rootPath }));
     expect(rerun.undecided.items.map((c: any) => c.symbol)).not.toContain("Helpers");
   });
 
-  it("#1589: a files reject unstages what this extraction staged in those files, whole folders at once", async () => {
+  it("#1861: a files reject leaves what this extraction already staged in those files, and counts it", async () => {
     await indexed();
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
@@ -1636,16 +1673,18 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(first.staged.adds).toBe(5);
     const sketchFile = (await storedRecord(first.changeset.id)).staged.find((s: any) => s.id === TEST_SKETCH).file;
 
-    const rejected = ok(await handler({ reject: [{ files: sketchFile, reason: "outside the model" }], rootPath }));
-    expect(rejected.unstaged.items.map((u: any) => u.id)).toEqual([TEST_SKETCH]);
+    const rejected = ok(await handler({ reject: [{ files: sketchFile, reason: "outside the model" }], verbose: true, rootPath }));
+    expect(rejected.unstaged).toBeUndefined();
+    expect(JSON.stringify(rejected.reject)).toContain('"staged":1');
+    expect(rejected.reject.leftOut).toContain("staged");
     const changeset = await changesetOf(first.changeset.id);
-    expect(changeset.changes.map((c) => c.elementId)).not.toContain(TEST_SKETCH);
-    expect(changeset.changes.map((c) => c.elementId)).toContain(INTERFACE);
+    expect(changeset.changes.map((c) => c.elementId)).toContain(TEST_SKETCH);
 
-    // Later runs leave the file out, as with any rejected card.
+    // Unstaging one is a reject of its element id.
     clearModelCache();
-    const again = ok(await handler({ rootPath }));
-    expect(again.staged.adds).toBe(0);
+    const byId = ok(await handler({ reject: [{ card: TEST_SKETCH, reason: "outside the model" }], rootPath }));
+    expect(byId.unstaged.items.map((u: any) => u.id)).toEqual([TEST_SKETCH]);
+    expect((await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)).not.toContain(TEST_SKETCH);
   });
 
   it("bug 5: rejects a card the agent modelled and then unstaged, and one it still has staged", async () => {

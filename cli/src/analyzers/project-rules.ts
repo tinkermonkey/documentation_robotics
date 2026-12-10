@@ -213,9 +213,12 @@ function strings(ruleName: string, key: string, v: unknown): string[] | undefine
   return items as string[];
 }
 
-/** Why attributes are refused on a decision that names no type: names the kind the rule or item used and what to give instead. */
+/**
+ * Why attributes are refused on a decision that has no type to give them to: names the kind the rule or item used and what to
+ * give instead. A type takes them, and so does `as: suggestion` (they go with each covered card's suggested type); `none` has no type.
+ */
 export function attributesNeedTypeMessage(decision: CompiledRule["decision"]): string {
-  return `attributes go with a type, not with as: ${decision.kind}; give as: "<layer.type>" (the suggested type) with the attributes it requires`;
+  return `attributes go with a type (as: "<layer.type>", or as: "suggestion" for each card's suggested type), not with as: ${decision.kind}: a card decided as not an element has no type to give them to`;
 }
 
 /** `layer.type` as a decision, or an Error saying what is wrong with it. */
@@ -245,7 +248,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
     if (!r.attributes || typeof r.attributes !== "object" || Array.isArray(r.attributes)) {
       throw new Error(`rule '${name}': attributes must be an object ({type: "button"})`);
     }
-    if (decision.kind !== "type") throw new Error(`rule '${name}': ${attributesNeedTypeMessage(decision)}`);
+    if (decision.kind === "none") throw new Error(`rule '${name}': ${attributesNeedTypeMessage(decision)}`);
   }
   // overrideTier0 (CLI 0.9.0) is read and dropped: Tier 0 only suggests (#1492), so a rule always decides.
   if (r.overrideTier0 !== undefined && typeof r.overrideTier0 !== "boolean") throw new Error(`rule '${name}': overrideTier0 must be true or false`);
@@ -485,6 +488,14 @@ export function projectRuleName(rule: string): string {
 export interface ApplyRulesContext {
   /** Card ids someone decided one at a time (`decide: [{card}]`): no rule touches them. */
   decidedCards?: ReadonlySet<string>;
+  /** Of those, the rule name each is planned under (`decide-card-<n>`), so the run can say which none rule a card decision overrode. */
+  cardRules?: ReadonlyMap<string, string>;
+  /**
+   * The names of the call's own decide items (`where` items), as opposed to the project's file. A kept `none` rule from the file
+   * gives way to a typed call item that names files (`where.files` or `where.file`): an explicit decision beats a suggestion kept
+   * as a rule (#1896). A `none` item in the same call still applies ahead of every typed one.
+   */
+  callRules?: ReadonlySet<string>;
   /** The `layer.type` of the element a member's class is, `none` when it has none; undefined for a non-member. */
   ownerTypeOf?: (s: ExtractedSymbol) => string | undefined;
   /**
@@ -511,6 +522,11 @@ export interface AppliedRules {
    * typed rule, whatever the order of the items), with the name of the first none rule that took them.
    */
   shadowed: Map<string, { by: string; count: number }>;
+  /**
+   * Per typed rule (or card decision) of the call: the cards a kept none rule would have taken that the call's explicit decision
+   * took instead (#1896), with the name of the first kept none rule it overrode.
+   */
+  overrodeNone: Map<string, { by: string; cards: string[] }>;
 }
 
 /** What a rule is asked about a symbol. */
@@ -557,16 +573,35 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
   const untouched = new Map<string, number>();
   const overrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
   const shadowed = new Map<string, { by: string; count: number }>();
-  if (!symbolRules.length) return { extraction, untouched, overrode, shadowed };
+  const overrodeNone = new Map<string, { by: string; cards: string[] }>();
+  if (!symbolRules.length) return { extraction, untouched, overrode, shadowed, overrodeNone };
+  const inCall = (r: CompiledRule) => !!context.callRules?.has(r.rule.name);
+  const namesFiles = (r: CompiledRule) => r.rule.where?.files !== undefined || r.rule.where?.file !== undefined;
+  const noteOverrode = (by: CompiledRule, to: string, s: ExtractedSymbol) => {
+    const prior = overrodeNone.get(to);
+    const card = `${s.card.file_path ?? ""}#${s.card.name}`;
+    overrodeNone.set(to, { by: prior?.by ?? by.rule.name, cards: [...(prior?.cards ?? []), card] });
+  };
   const asRule = (name: string) => `${PROJECT_RULE_PREFIX}${name}`;
   const symbols = extraction.symbols.map((s) => {
-    // A decision on this one card wins over every rule.
-    if (context.decidedCards?.has(s.card.id)) return s;
     const subject = subjectOf(s, context.ownerTypeOf?.(s));
+    // A decision on this one card wins over every rule, a kept none rule included (the answer lists the cards it overrode).
+    if (context.decidedCards?.has(s.card.id)) {
+      const kept = noneRules.find((r) => !inCall(r) && r.matches(subject));
+      const to = context.cardRules?.get(s.card.id);
+      if (kept && to) noteOverrode(kept, to, s);
+      return s;
+    }
     // Any none rule, ahead of every typed rule. What Tier 0 or the node mapping suggested is only a
     // suggestion (#1492): the rule is the agent's decision and always applies; the run counts what it overrode.
     const none = noneRules.find((r) => r.matches(subject));
-    if (none) {
+    // A kept none rule (the project's file) gives way to a typed item of this call that names files: the agent's explicit decision beats the
+    // suggestion the rule kept (#1896). It is not for a broad where that reaches the cards only through the rule's own conditions, and not for a none item of this call.
+    let explicitOnly = false;
+    if (none && !inCall(none) && !isAgentDecision(s.tier0) && !s.unhandled && decidingRules.some((r) => inCall(r) && r.decision.kind === "type" && namesFiles(r) && r.matches(subject))) {
+      explicitOnly = true;
+    }
+    if (none && !explicitOnly) {
       for (const r of decidingRules) {
         if (!r.matches(subject)) continue;
         const prior = shadowed.get(r.rule.name);
@@ -592,6 +627,7 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     let typed: CompiledRule | undefined;
     for (const r of decidingRules) {
       if (!r.matches(subject)) continue;
+      if (explicitOnly && !(inCall(r) && r.decision.kind === "type" && namesFiles(r))) continue;
       // A label's default type (low confidence) is taken by a rule that asks for it by name, or by a card: never in a sweep (#1581).
       if (r.decision.kind === "suggestion" && (!takes || (suggested?.source === "label-default" && !namesLabelDefault(r)))) {
         accepting ??= r;
@@ -608,13 +644,14 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
         untouched.set(typed.rule.name, (untouched.get(typed.rule.name) ?? 0) + 1);
         return s;
       }
-      return { ...s, acceptedFrom: suggested.rule, tier0: outcomeOfAccepted(suggested, asRule(typed.rule.name)) };
+      return { ...s, acceptedFrom: suggested.rule, tier0: outcomeOfAccepted(suggested, asRule(typed.rule.name), typed.rule.attributes) };
     }
     if (typed.decision.kind !== "type") return s;
     if (context.changed && !context.changed(s)) {
       untouched.set(typed.rule.name, (untouched.get(typed.rule.name) ?? 0) + 1);
       return s;
     }
+    if (explicitOnly) noteOverrode(none!, typed.rule.name, s);
     // A typed rule also decides over a different suggestion: counted, so the run says so.
     const prior = s.tier0;
     const same = prior?.kind === "decide" && prior.layer === typed.decision.layer && prior.type === typed.decision.type;
@@ -638,7 +675,7 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
       } satisfies Tier0Outcome,
     };
   });
-  return { extraction: { ...extraction, symbols }, untouched, overrode, shadowed };
+  return { extraction: { ...extraction, symbols }, untouched, overrode, shadowed, overrodeNone };
 }
 
 /** The first relationship rule that covers a relationship, when one does. */

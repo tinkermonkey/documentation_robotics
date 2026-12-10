@@ -311,7 +311,7 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
   });
 
   it("says the as-built side should come from codebase_extract, not be written by hand", () => {
-    const asBuilt: string = (changesetVerifyTool.inputSchema.against as any).shape.changeset.description;
+    const asBuilt: string = ((changesetVerifyTool.inputSchema.against as any).options ?? (changesetVerifyTool.inputSchema.against as any)._def.options).find((o: any) => o.shape).shape.changeset.description;
     expect(asBuilt).toContain("codebase_extract");
     expect(asBuilt).not.toContain("or by hand");
     expect(changesetVerifyTool.description).toContain("codebase_extract");

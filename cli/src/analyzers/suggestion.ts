@@ -37,6 +37,14 @@ export function isAgentDecision(outcome: Pick<Tier0Outcome, "rule"> | null | und
   return !!outcome && (outcome.rule.startsWith(PROJECT_RULE_PREFIX) || outcome.rule.startsWith("tier1:"));
 }
 
+/** The name a decide item on one card is planned under (`decide-card-<index>`), after the project prefix. */
+export const CARD_DECISION_NAME_PREFIX = "decide-card-";
+
+/** Whether an outcome is a decide item on one card (`card`): the agent's explicit decision about that card alone. */
+export function isCardDecision(outcome: Pick<Tier0Outcome, "rule"> | null | undefined): boolean {
+  return !!outcome && outcome.rule.startsWith(`${PROJECT_RULE_PREFIX}${CARD_DECISION_NAME_PREFIX}`);
+}
+
 function sourceOf(rule: string): SuggestionSource {
   if (rule.startsWith("node-mapping:")) return "node-mapping";
   if (rule.startsWith("tier1:")) return "tier1";
@@ -76,8 +84,16 @@ export function suggestionFor(s: { tier0: Tier0Outcome | null | undefined; label
 }
 
 /** The outcome the agent's decision to take a suggestion makes: the suggestion's type, or none. Not for a narrowing. */
-export function outcomeOfAccepted(suggested: Suggestion, rule: string): Tier0Outcome {
+export function outcomeOfAccepted(suggested: Suggestion, rule: string, attributes?: Record<string, unknown>): Tier0Outcome {
   if (suggested.as === "none") return { kind: "reject", rule, confidence: "high" };
   const dot = suggested.as.indexOf(".");
-  return { kind: "decide", layer: suggested.as.slice(0, dot), type: suggested.as.slice(dot + 1), rule, confidence: "high" };
+  // The agent's attributes go with the suggested type (as: suggestion with attributes, #1870); a none suggestion has none to take them.
+  return {
+    kind: "decide",
+    layer: suggested.as.slice(0, dot),
+    type: suggested.as.slice(dot + 1),
+    ...(attributes ? { attributes } : {}),
+    rule,
+    confidence: "high",
+  };
 }

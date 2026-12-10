@@ -77,3 +77,23 @@ export function strictItem<T extends ZodRawShape>(what: string, shape: T) {
         : undefined,
   });
 }
+
+/**
+ * A union that has a strict item among its forms (a string or an item): when the value is an object
+ * the item refuses, the answer is the item's own message ("against doesn't take 'extract' ..."), not
+ * the union's "Invalid input".
+ */
+export function itemOrOther<T extends [z.ZodType, z.ZodType, ...z.ZodType[]]>(options: T) {
+  return z.union(options, {
+    error: (issue) => {
+      if (issue.code !== "invalid_union") return undefined;
+      for (const errors of issue.errors ?? []) {
+        for (const e of errors) {
+          // An item inside a list of them says it itself (its own union answered).
+          if (e.message && (e.code === "unrecognized_keys" || (e.code === "invalid_union" && e.message !== "Invalid input"))) return e.message;
+        }
+      }
+      return undefined;
+    },
+  });
+}
