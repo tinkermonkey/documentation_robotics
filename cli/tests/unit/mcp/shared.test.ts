@@ -103,9 +103,26 @@ describe("MCP shared tool helpers", () => {
         expect(error).toBeInstanceOf(ModelNotFoundError);
         expect(error.message).toContain(`No DR model at ${root}`);
         expect(error.message).toContain("the folder the server was launched in");
-        expect(error.message).toContain(`Checkouts registered under it: ${checkout}`);
+        expect(error.message).toContain(`Checkouts with a model under it: ${checkout}`);
         expect(error.message).toContain("Pass rootPath");
         expect(error.mcpSuggestions[0]).toContain("Pass rootPath");
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    });
+
+    it("names at most five checkouts and counts the rest (#1906)", async () => {
+      const root = tmpProjectDir();
+      await mkdir(root, { recursive: true });
+      const many = Array.from({ length: 8 }, (_, i) => join(root, `wt${i}`));
+      const session = new McpSessionRoot({ fallback: root, resolver: { resolve: async () => null, checkoutsUnder: async () => many } });
+      try {
+        const error = await runInMcpSession(session, () => loadModel()).then(
+          () => null,
+          (e) => e
+        );
+        expect(error.message).toContain(`${many[4]} and 3 more.`);
+        expect(error.message).not.toContain(many[5]);
       } finally {
         await rm(root, { recursive: true, force: true });
       }

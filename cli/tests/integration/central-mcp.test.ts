@@ -220,6 +220,10 @@ describe("MCP on the central process", () => {
     const named = await call(roots, "model_info", { rootPath: feature });
     expect(named.checkout).toBe("feature");
     expect(named.warning).toBeUndefined();
+    // A call that names a checkout other than the working directory's is deliberate: no warning (#1868).
+    const main = await call(roots, "model_info", { rootPath: alpha });
+    expect(main.checkout).toBe("main");
+    expect(main.warning).toBeUndefined();
     // project_status names its checkout itself; the warning is still said.
     const status = await call(roots, "project_status");
     expect(status.warning).toContain("working directory");
