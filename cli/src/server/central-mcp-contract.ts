@@ -71,6 +71,12 @@ export type McpResultCheckout = CheckoutRef & {
   branch?: string | null;
   /** Set when the checkout read is not the one the agent session's working directory is in (#1584). */
   warning?: string;
+  /**
+   * One line saying which checkout the call used, set when the client's roots put the session in
+   * another checkout than the agent session's working directory: the roots win (they say where the
+   * user is working), and this says so instead of warning (#1868).
+   */
+  note?: string;
 };
 
 /**

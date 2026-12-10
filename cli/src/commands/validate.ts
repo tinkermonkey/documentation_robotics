@@ -16,6 +16,7 @@ import { RELATIONSHIPS_BY_SOURCE, RELATIONSHIPS_BY_DESTINATION } from "../genera
 import { getActiveSpan } from "../telemetry/index.js";
 import { StagedChangesetStorage } from "../core/staged-changeset-storage.js";
 import { CANONICAL_LAYER_NAMES } from "../core/layers.js";
+import { addModelWarnings } from "../validators/model-warnings.js";
 
 
 export interface ValidateOptions {
@@ -519,54 +520,12 @@ export async function validateCommand(options: ValidateOptions): Promise<void> {
       throw new Error(`Invalid validation scope: '${scope}'. Expected 'local' or 'composed'.`);
     }
 
-    // Detect orphaned elements and add them as warnings so they appear in
-    // the warning count and are surfaced consistently across all output formats.
+    // Orphans, missing source references and (--strict) missing descriptions: the one helper that
+    // model_validate, the viewer's model view and project_upgrade use, so every door reports the
+    // same count. Intent layers (motivation, business, product) are not asked for a source
+    // reference (#1880).
+    addModelWarnings(result, modelToValidate, { exemptIntentLayers: true, strict: options.strict });
     const stats = ValidationFormatter.calculateStats(modelToValidate);
-    for (const orphanId of stats.orphanedElements) {
-      result.addWarning({
-        message: `Element '${orphanId}' is orphaned (no cross-layer references or intra-layer relationships)`,
-        layer: orphanId.split(".")[0] ?? "",
-        elementId: orphanId,
-        category: "orphan",
-        fixSuggestion: "Add cross-layer references or relationships to connect this element to the rest of the model",
-      });
-    }
-
-    // Check source traceability in normal mode: elements without source_reference lack the
-    // provenance link that dr-sync uses for drift detection. Surface this in every validate
-    // run so users discover gaps without having to remember --strict.
-    for (const [layerName, layer] of modelToValidate.layers) {
-      for (const element of layer.listElements()) {
-        const elementId = element.path || element.id;
-        if (!element.source_reference) {
-          result.addWarning({
-            message: `Element '${elementId}' has no source reference`,
-            layer: layerName,
-            elementId,
-            fixSuggestion:
-              "Add a source_reference with provenance to link this element to its implementation",
-          });
-        }
-      }
-    }
-
-    // Strict-mode additional checks: flag elements missing a description.
-    if (options.strict) {
-      for (const [layerName, layer] of modelToValidate.layers) {
-        for (const element of layer.listElements()) {
-          const elementId = element.path || element.id;
-
-          if (!element.description || element.description.trim() === "") {
-            result.addWarning({
-              message: `Element '${elementId}' has no description`,
-              layer: layerName,
-              elementId,
-              fixSuggestion: "Add a description to document what this element represents",
-            });
-          }
-        }
-      }
-    }
 
     // Record validation results in span
     if (activeSpan) {

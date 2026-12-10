@@ -210,23 +210,54 @@ describe("MCP on the central process", () => {
     expect(info.warning).toBeUndefined();
   }, 30_000);
 
-  it("warns when a call reads another checkout than the session's working directory (#1584)", async () => {
+  it("serves the client's roots over the working directory, and says in one line which checkout it used (#1584, #1868)", async () => {
     const roots = await connect({ bridged: true, cwd: feature, roots: [alpha] });
     const info = await call(roots, "model_info");
     expect([info.project, info.checkout]).toEqual(["alpha", "main"]);
-    expect(info.warning).toContain(`working directory ${feature} is checkout feature`);
-    expect(info.warning).toContain(`rootPath: "${feature}"`);
-    // A call that names the worktree reads it, with no warning.
+    expect(info.warning).toBeUndefined();
+    expect(info.note).toContain("Used checkout main of project alpha");
+    expect(info.note).toContain(`working directory ${feature} (checkout feature)`);
+    expect(info.note).not.toContain("\n");
+    // A call that names the worktree reads it, with no note.
     const named = await call(roots, "model_info", { rootPath: feature });
     expect(named.checkout).toBe("feature");
     expect(named.warning).toBeUndefined();
-    // A call that names a checkout other than the working directory's is deliberate: no warning (#1868).
+    expect(named.note).toBeUndefined();
+    // A call that names a checkout other than the working directory's is deliberate: no note (#1868).
     const main = await call(roots, "model_info", { rootPath: alpha });
     expect(main.checkout).toBe("main");
     expect(main.warning).toBeUndefined();
-    // project_status names its checkout itself; the warning is still said.
+    expect(main.note).toBeUndefined();
+    // project_status names its checkout itself; the note is still said.
     const status = await call(roots, "project_status");
-    expect(status.warning).toContain("working directory");
+    expect(status.note).toContain("Used checkout main");
+  }, 30_000);
+
+  it("uses the worktree the client's roots are in when the bridge started in the main checkout (#1868)", async () => {
+    const roots = await connect({ bridged: true, cwd: alpha, roots: [feature] });
+    const info = await call(roots, "model_info");
+    expect([info.project, info.checkout]).toEqual(["alpha", "feature"]);
+    expect(info.warning).toBeUndefined();
+    expect(info.note).toContain("Used checkout feature of project alpha");
+  }, 30_000);
+
+  it("asks for a rootPath when the client's roots are in two checkouts (#1868)", async () => {
+    const roots = await connect({ bridged: true, cwd: alpha, roots: [alpha, feature] });
+    const info = await call(roots, "model_info");
+    expect(info.warning).toContain("roots are in more than one checkout (alpha/main, alpha/feature)");
+    expect(info.warning).toContain("Pass rootPath");
+    expect(info.note).toBeUndefined();
+    const named = await call(roots, "model_info", { rootPath: feature });
+    expect(named.checkout).toBe("feature");
+    expect(named.warning).toBeUndefined();
+  }, 30_000);
+
+  it("keeps the warning for a pinned root that is not the working directory's checkout (#1584)", async () => {
+    const pinned = await connect({ bridged: true, cwd: feature, pin: alpha });
+    const info = await call(pinned, "model_info");
+    expect(info.checkout).toBe("main");
+    expect(info.warning).toContain(`working directory ${feature} is checkout feature`);
+    expect(info.warning).toContain(`rootPath: "${feature}"`);
   }, 30_000);
 
   it("registers the repository of a root no project owns", async () => {
