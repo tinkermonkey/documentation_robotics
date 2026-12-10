@@ -275,4 +275,40 @@ describe("ReportDataModel", () => {
     expect(quality.specCompliance).toBe(expectedCompliance);
   });
 
+
+  describe("circular dependency detection", () => {
+    const detect = (edges: Array<[string, string]>) => {
+      const rels = edges.map(([source, target]) => ({ source, target, predicate: "depends-on" }));
+      const rdm = new ReportDataModel({} as unknown as Model) as unknown as {
+        detectCircularDependencies(r: typeof rels): Array<{ elements: string[]; predicates: string[]; pathLength: number }>;
+      };
+      return rdm.detectCircularDependencies(rels);
+    };
+
+    it("finds a simple cycle with one predicate per edge", () => {
+      const cycles = detect([["a", "b"], ["b", "c"], ["c", "a"], ["c", "d"]]);
+      expect(cycles).toHaveLength(1);
+      expect(cycles[0].elements).toEqual(["a", "b", "c"]);
+      expect(cycles[0].predicates).toHaveLength(3);
+      expect(cycles[0].pathLength).toBe(3);
+    });
+
+    it("ignores self-loops and acyclic graphs", () => {
+      expect(detect([["a", "a"], ["a", "b"], ["b", "c"]])).toEqual([]);
+    });
+
+    it("stays fast on a dense graph that has exponentially many paths", () => {
+      // Every element points at the next two: 2^40 simple paths, no cycles back.
+      const edges: Array<[string, string]> = [];
+      for (let i = 0; i < 40; i++) {
+        edges.push([`n${i}`, `n${i + 1}`], [`n${i}`, `n${i + 2}`]);
+      }
+      edges.push(["n41", "n0"]);
+      const started = Date.now();
+      const cycles = detect(edges);
+      expect(Date.now() - started).toBeLessThan(2000);
+      expect(cycles.length).toBeGreaterThan(0);
+    });
+  });
+
 });

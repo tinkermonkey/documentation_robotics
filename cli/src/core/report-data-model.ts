@@ -499,81 +499,64 @@ export class ReportDataModel {
   }
 
   /**
-   * Detect circular dependencies in relationships
-   * Max depth limit prevents stack overflow on complex graphs
+   * Detect circular dependencies in relationships.
+   *
+   * A depth-first search over an adjacency map that visits each element once: an edge back to an element on
+   * the current path closes a cycle. This reports one cycle per back edge, not every elementary cycle (there
+   * can be exponentially many: the earlier search backtracked its visited set to list them all and took
+   * about 90s on a 285-element model, blocking `dr serve` for the whole call). Depth is capped so a long
+   * chain can't overflow the stack.
    */
   private detectCircularDependencies(relationships: ClassifiedRelationship[]): CircularPath[] {
     const MAX_SEARCH_DEPTH = 100;
+    const outgoing = new Map<string, ClassifiedRelationship[]>();
+    for (const rel of relationships) {
+      const list = outgoing.get(rel.source);
+      if (list) list.push(rel);
+      else outgoing.set(rel.source, [rel]);
+    }
+
     const circularPaths: CircularPath[] = [];
-    const visited = new Set<string>();
+    const seenCircles = new Set<string>();
+    const done = new Set<string>(); // fully explored: nothing reachable from it closes a new cycle
     const path: string[] = [];
     const predicatePath: string[] = [];
+    const onPath = new Map<string, number>(); // element -> its index in path
 
-    for (const rel of relationships) {
-      if (!visited.has(rel.source)) {
-        this.findCircles(rel.source, relationships, visited, path, predicatePath, circularPaths, 0, MAX_SEARCH_DEPTH);
+    const visit = (node: string, depth: number): void => {
+      if (depth > MAX_SEARCH_DEPTH) return;
+      onPath.set(node, path.length);
+      path.push(node);
+      for (const rel of outgoing.get(node) ?? []) {
+        const start = onPath.get(rel.target);
+        if (start !== undefined) {
+          const circlePath = path.slice(start);
+          if (circlePath.length > 1) {
+            const key = [...circlePath].sort().join("→");
+            if (!seenCircles.has(key)) {
+              seenCircles.add(key);
+              circularPaths.push({
+                elements: circlePath,
+                predicates: [...predicatePath.slice(start), rel.predicate],
+                pathLength: circlePath.length,
+              });
+            }
+          }
+        } else if (!done.has(rel.target)) {
+          predicatePath.push(rel.predicate);
+          visit(rel.target, depth + 1);
+          predicatePath.pop();
+        }
       }
-    }
+      path.pop();
+      onPath.delete(node);
+      done.add(node);
+    };
 
+    for (const source of outgoing.keys()) {
+      if (!done.has(source)) visit(source, 0);
+    }
     return circularPaths;
-  }
-
-  /**
-   * Helper to find circular paths using DFS with depth limit
-   */
-  private findCircles(
-    node: string,
-    relationships: ClassifiedRelationship[],
-    visited: Set<string>,
-    path: string[],
-    predicatePath: string[],
-    circularPaths: CircularPath[],
-    depth: number,
-    maxDepth: number
-  ): void {
-    // Prevent stack overflow on complex graphs
-    if (depth > maxDepth) {
-      return;
-    }
-    if (path.includes(node)) {
-      const circleStart = path.indexOf(node);
-      const circlePath = path.slice(circleStart);
-      const circlePredicates = predicatePath.slice(circleStart);
-
-      // Only add if not already found (use immutable sort for comparison)
-      const circleKey = [...circlePath].sort().join("→");
-      const isDuplicate = circularPaths.some(
-        (c) => [...c.elements].sort().join("→") === circleKey
-      );
-
-      if (!isDuplicate && circlePath.length > 1) {
-        circularPaths.push({
-          elements: circlePath,
-          predicates: circlePredicates,
-          pathLength: circlePath.length,
-        });
-      }
-      return;
-    }
-
-    if (visited.has(node)) {
-      return;
-    }
-
-    path.push(node);
-    visited.add(node);
-
-    // Find all outgoing edges from this node
-    for (const rel of relationships) {
-      if (rel.source === node) {
-        predicatePath.push(rel.predicate);
-        this.findCircles(rel.target, relationships, visited, path, predicatePath, circularPaths, depth + 1, maxDepth);
-        predicatePath.pop();
-      }
-    }
-
-    path.pop();
-    visited.delete(node); // Remove from visited during backtrack to detect cycles from alternate paths
   }
 
   /**
