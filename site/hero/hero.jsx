@@ -39,9 +39,9 @@ const PARTS = [
   { id: "git", label: "git history", kind: "git", color: "default",
     about: "What changed since the model last did. Drift checks and branch verification read it." },
   { id: "claude", label: "Claude", kind: "LLM", color: "life",
-    about: "Claude Code in your terminal, or DrBot in the viewer. It plans and builds through dr mcp, and decides what extraction's rules can't." },
+    about: "Claude Code in your terminal, or DrBot in the viewer. It plans and builds through dr mcp, and decides every extraction card, reading the suggestions on it as evidence." },
   { id: "decision", label: "Decision model", kind: "DM", color: "life",
-    about: "Calibrated answers for the extraction cases the rules can't settle, so fewer go to Claude. Measured, not wired in yet." }
+    about: "Opt-in per checkout: its answer and confidence for the cards the rules leave open, added to the card as a suggestion. The agent still decides." }
 ];
 
 const EDGES = [

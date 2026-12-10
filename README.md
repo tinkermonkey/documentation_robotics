@@ -1,32 +1,33 @@
 # Documentation Robotics
 
-![Documentation Robotics Header](docs/logo/page-header.png)
+Documentation Robotics (DR) keeps a typed graph of a whole software system, from the goals it serves
+to the APIs, tables, screens, spans and tests that implement and check it, extracted from the code and
+kept next to it. It is for developers who plan changes with a coding agent (Claude Code or GitHub
+Copilot) and want each plan checked against everything it touches before the code is written, and
+against the build once it is.
 
-A full-stack software spec, as a graph: what a system is, what it is becoming, and how the two
-check each other.
+**Read the field guide: [tinkermonkey.github.io/documentation_robotics](https://tinkermonkey.github.io/documentation_robotics/).**
+It explains the idea, follows one feature through the 13 layers, and walks the adoption path step by
+step. This README gets you installed and points to the rest.
 
 [![CLI Tests](https://github.com/tinkermonkey/documentation_robotics/actions/workflows/cli-tests.yml/badge.svg)](https://github.com/tinkermonkey/documentation_robotics/actions/workflows/cli-tests.yml)
-[![Specification](https://img.shields.io/badge/Specification-v0.21.0-blue)](spec/)
 [![CLI Version](https://img.shields.io/badge/CLI-v0.17.0-green)](cli/)
+[![Specification](https://img.shields.io/badge/Specification-v0.21.0-blue)](spec/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**New here? Start with the [overview](https://tinkermonkey.github.io/documentation_robotics/).** It explains the idea behind DR, follows one
-feature through the 13 layers, and shows what each step gives you. This README is the quick start.
-
-## What it is
-
-Documentation Robotics (DR) keeps a typed graph of your whole system: the goals it serves, the
-features and services that deliver them, the APIs, schemas, tables and screens that implement them,
-and the spans and tests that watch and prove them. You extract the graph from your code, refine it,
-and explore it. Then you plan each change on it as a changeset, which DR checks against everything
-the change touches before the code is written, and against the build once it is.
+![Documentation Robotics Header](docs/logo/page-header.png)
 
 | Part               | What it does                                                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `dr`               | The CLI: create, validate, migrate and export models                                                                          |
 | `dr mcp`           | The MCP server: the whole workflow as tools for an agent                                                                      |
 | `dr visualize`     | The [viewer](https://github.com/tinkermonkey/documentation_robotics_viewer): the graph, changesets on it, and comment threads |
-| Claude Code plugin | Loads the MCP server in every session and adds `/dr-plan`, the DR agents and the layer skills                                 |
+| Claude Code plugin | Loads the MCP server in every session and adds `/dr-extract`, `/dr-plan`, `/dr-verify`, the DR agents and the layer skills    |
+
+DR builds on [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp)'s code graph,
+and on the standards its layers follow: ArchiMate, OpenAPI, JSON Schema and OpenTelemetry. Its
+mappings from the code graph to the model are suggestions: the agent reads the code and decides what
+goes in the model.
 
 ## Install
 
@@ -60,7 +61,7 @@ per project. To update later, run `npm update -g @documentation-robotics/cli`, t
 ## Quick start
 
 Open Claude Code in your repository and work through these in order. Each step is useful on its
-own; the [overview](https://tinkermonkey.github.io/documentation_robotics/#get-started) says what each one unlocks.
+own; the [field guide](https://tinkermonkey.github.io/documentation_robotics/#get-started) says what each one unlocks.
 
 | Step                   | Ask Claude                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------------- |
@@ -77,27 +78,43 @@ Steps 2, 3 and 5 stage their work in a changeset. You review it on the graph in 
 in the pull request that ships the code. How planning works:
 [`docs/CHANGE_MODELING.md`](docs/CHANGE_MODELING.md).
 
-### Without an agent
+## A short example
 
-The CLI does the same things by hand:
+The CLI works without an agent too. A goal, a service that realizes it, and the spec checking the
+direction of the link:
 
 ```bash
-dr init --name "My Project"
-dr add motivation goal "Improve Customer Satisfaction" --attributes '{"priority":"high"}'
+dr init --name "Shop"
+dr add motivation goal "Reduce cart abandonment" --attributes '{"priority":"high"}'
 dr add application applicationservice "Checkout" --attributes '{"serviceType":"synchronous"}'
-dr schema relationship application.applicationservice   # what a type may connect to
-dr validate
-
-dr changeset create add-order-export --description "Let admins export orders as CSV"
-dr add application applicationfunction "Export Orders"
-dr relationship add application.applicationfunction.export-orders \
+dr relationship add motivation.goal.reduce-cart-abandonment \
   application.applicationservice.checkout --predicate realizes
-dr changeset preview            # the model with the change applied
-dr changeset commit             # when the code that builds it lands
 ```
 
-Other commands:
+```text
+Error: Invalid relationship: motivation.goal.reduce-cart-abandonment --[realizes]--> application.applicationservice.checkout
 
+Suggestions:
+  • Between these types the catalog allows: application.applicationservice --[realizes]--> motivation.goal
+  • Valid predicates for motivation.goal: aggregates, influence, specializes
+  • No valid destinations for motivation.goal --[realizes]-->
+```
+
+The service realizes the goal, not the other way round:
+
+```bash
+dr relationship add application.applicationservice.checkout \
+  motivation.goal.reduce-cart-abandonment --predicate realizes
+```
+
+```text
+✓ Added relationship: application.applicationservice.checkout realizes motivation.goal.reduce-cart-abandonment (many-to-many, medium strength)
+```
+
+More by hand:
+
+- `dr changeset create`, `dr changeset preview` and `dr changeset commit` plan a change without an
+  agent.
 - `dr visualize` serves the viewer, with DrBot (it stages changes in a changeset for you to
   review; `--read-only` turns that off).
 - `dr upgrade --dry-run` migrates a model to the current spec version.
@@ -138,29 +155,15 @@ and how a change to them is judged.
 
 | Read                                                                    | For                                                                           |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [Overview](https://tinkermonkey.github.io/documentation_robotics/)      | The idea, a worked example, the adoption path, and where things stand         |
+| [Field guide](https://tinkermonkey.github.io/documentation_robotics/)   | The idea, a worked example, the adoption path, and where things stand         |
 | [`docs/CHANGE_MODELING.md`](docs/CHANGE_MODELING.md)                    | How a change is planned, pressure-tested, verified and landed; every MCP tool |
 | [`docs/EXTRACTION_STRATEGY.md`](docs/EXTRACTION_STRATEGY.md)            | How extraction reads code, and its measurements                               |
-| [`docs/VISION.md`](docs/VISION.md)                                      | The reasoning, status, sequencing and open questions, for contributors        |
+| [`docs/VISION.md`](docs/VISION.md)                                      | The reasoning and open questions, for contributors                            |
 | [`spec/`](spec/) and [`spec/DESIGN_CHARTER.md`](spec/DESIGN_CHARTER.md) | The specification, and how a change to it is judged                           |
 | [`cli/README.md`](cli/README.md)                                        | Every CLI command                                                             |
 | [`integrations/claude_code/`](integrations/claude_code/)                | The plugin's agents, commands and skills                                      |
-
-## Repository structure
-
-```text
-documentation_robotics/
-├── spec/              # The specification (source of truth)
-│   ├── layers/        #   13 layer instance files (.layer.json)
-│   ├── schemas/       #   Node and relationship schemas, base schemas, predicates
-│   └── dist/          #   Compiled spec (generated, committed)
-├── cli/               # The dr CLI (TypeScript)
-│   ├── src/           #   commands, core, validators, export, analyzers, mcp, server
-│   └── tests/         #   unit, integration, smoke
-├── integrations/      # Claude Code and GitHub Copilot agents, commands, skills
-├── docs/              # Strategy and design: extraction, change modeling, analyzers, vision
-└── site/              # The overview page, published to GitHub Pages
-```
+| [`docs/CODEBASE.md`](docs/CODEBASE.md)                                  | How the repository is laid out, for contributors                              |
+| Changelogs: [CLI](cli/CHANGELOG.md), [spec](spec/CHANGELOG.md)          | What changed in each release                                                  |
 
 ## Contributing
 
@@ -168,13 +171,12 @@ documentation_robotics/
 - [spec/CONTRIBUTING.md](spec/CONTRIBUTING.md): specification changes
 - [spec/GOVERNANCE.md](spec/GOVERNANCE.md): spec governance
 - [RELEASE_PROCESS.md](RELEASE_PROCESS.md): releases (Semantic Versioning 2.0.0)
-- Changelogs: [spec](spec/CHANGELOG.md), [CLI](cli/CHANGELOG.md)
-- The overview page is `site/index.html`; merging a change to it publishes the site.
+- The field guide is `site/index.html`; merging a change to it publishes the site.
 
 Questions go to [GitHub Discussions](https://github.com/tinkermonkey/documentation_robotics/discussions),
 bugs to [GitHub Issues](https://github.com/tinkermonkey/documentation_robotics/issues).
 
-## License and acknowledgments
+## License
 
 MIT, see [LICENSE](LICENSE). Documentation Robotics builds on ArchiMate® (a registered trademark of
 The Open Group), the OpenAPI Specification (OpenAPI Initiative), JSON Schema, OpenTelemetry (Cloud
