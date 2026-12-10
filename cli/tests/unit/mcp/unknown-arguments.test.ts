@@ -90,6 +90,13 @@ describe("strict arguments inside arrays and nested objects (round 3)", () => {
       against: { base: true, extract: true },
     });
     expect(verify).toContain("against doesn't take 'extract' (did you mean 'extracted' for 'extract'?)");
+    // against also takes the as-built changeset's name as a string (#1907), and acceptLinks a string, an item or a list.
+    const against = registeredInputSchema("changeset_verify", tools.changesetVerifyTool.inputSchema);
+    expect(against.safeParse({ against: "as-built" }).success).toBe(true);
+    const extract = registeredInputSchema("codebase_extract", tools.codebaseExtractTool.inputSchema);
+    for (const acceptLinks of ["all", { all: true }, [{ all: true }, "a::b::c"]]) expect(extract.safeParse({ acceptLinks }).success).toBe(true);
+    expect(refusal(extract, { acceptLinks: { allx: true } })).toContain("An acceptLinks[] item doesn't take 'allx'");
+    expect(refusal(extract, { acceptLinks: [{ allx: true }] })).toContain("An acceptLinks[] item doesn't take 'allx'");
   });
 
   it("still accepts well-formed items", async () => {

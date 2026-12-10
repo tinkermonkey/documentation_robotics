@@ -430,7 +430,7 @@ describe("changeset_verify and changeset_adopt_source_references argument names 
     const { changesetVerifyTool } = await import("../../../src/mcp/tools/changeset-verify.js");
     const schema = changesetVerifyTool.inputSchema as any;
     expect(schema.planned.description).toContain("Older name for 'changeset'");
-    expect(schema.against.shape.changesetId.description).toContain("Older name for 'changeset'");
+    expect((schema.against.options ?? schema.against._def.options).find((o: any) => o.shape).shape.changesetId.description).toContain("Older name for 'changeset'");
     expect(schema.changeset.description).toContain("planned changeset");
   });
 });

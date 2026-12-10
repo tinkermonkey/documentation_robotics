@@ -1292,3 +1292,91 @@ describe("codebase_extract list pages fit one answer (#1671)", () => {
     expect(itemsWithinBudget([{ big: "y".repeat(40_000) }, { big: "z" }], 0, 10)).toBe(1);
   });
 });
+
+describe("codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861, #1907)", () => {
+  const handlerOf = (h: Harness = harness()) => createRealCodebaseExtractHandler(h.deps);
+
+  async function keepRule(yaml: string) {
+    await mkdir(join(rootPath, "documentation-robotics"), { recursive: true });
+    await writeFile(projectRulesPath(rootPath), `version: 1\nrules:\n${yaml}`, "utf-8");
+  }
+
+  it("#1896: a typed item that names files beats a none rule kept in the file and lists the cards; a broad where does not", async () => {
+    await keepRule("  - name: no-interfaces\n    where: { label: Interface }\n    as: none\n    reason: kept\n");
+    const handler = handlerOf();
+    const broad = ok(await handler({ preview: true, verbose: true, decide: [{ where: { label: "Interface" }, as: "data-model.objectschema", reason: "x" }], rootPath }));
+    expect(broad.decide.results[0].status).toBe("no-match");
+    expect(broad.decide.results[0].reason).toContain("no-interfaces");
+
+    const run = ok(await handler({ verbose: true, decide: [{ where: { files: "src/app/report.ts", label: "Interface" }, as: "data-model.objectschema", reason: "the row is a concept" }], rootPath }));
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", staged: 1 });
+    expect(run.decide.results[0].warnings.join(" ")).toContain("no-interfaces");
+    expect(run.decide.results[0].warnings.join(" ")).toContain("src/app/report.ts#ReportRow");
+    const staged = (await changesetOf(run.changeset.id)).changes.map((c) => c.elementId);
+    expect(staged).toContain("data-model.objectschema.report-row");
+    expect(staged).not.toContain("data-model.objectschema.plan-options");
+  }, SLOW);
+
+  it("#1896: a decide on one card beats a kept none rule too, and says which card", async () => {
+    await keepRule("  - name: no-interfaces\n    where: { label: Interface }\n    as: none\n    reason: kept\n");
+    const handler = handlerOf();
+    const run = ok(await handler({ verbose: true, decide: [{ card: "ReportRow", as: "data-model.objectschema", reason: "concept" }], rootPath }));
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", staged: 1 });
+    expect(run.decide.results[0].warnings.join(" ")).toContain("ReportRow");
+  }, SLOW);
+
+  it("#1867: a card item's name is the element's name, kebab-cased into the id", async () => {
+    const handler = handlerOf();
+    const run = ok(await handler({ verbose: true, decide: [{ card: "ReportRow", as: "data-model.objectschema", name: "Report Line Shape", reason: "concept" }], rootPath }));
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", id: "data-model.objectschema.report-line-shape" });
+    const refused = ok(await handler({ preview: true, verbose: true, decide: [{ card: "PlanOptions", as: "none", name: "Nope", reason: "x" }], rootPath }));
+    expect(refused.decide.results[0].status).toBe("invalid");
+    expect(refused.decide.results[0].reason).toContain("name");
+  }, SLOW);
+
+  it("#1870: as: suggestion with attributes is taken, not refused as if it were none", async () => {
+    const handler = handlerOf();
+    const run = ok(
+      await handler({
+        verbose: true,
+        decide: [{ where: { files: "src/app/report.ts", label: "Interface" }, as: "data-model.objectschema", reason: "x", attributes: {} }, { card: "PlanOptions", as: "suggestion", reason: "take it", attributes: { note: "x" } }],
+        rootPath,
+      })
+    );
+    expect(run.decide.results.map((r: any) => r.status)).not.toContain("invalid");
+  }, SLOW);
+
+  it("#1907: decide with no changeset stages into the active as-built changeset and says so", async () => {
+    const handler = handlerOf();
+    ok(await changesetCreateHandler({ name: "house-313-as-built", intent: "As-built record of the build", rootPath }));
+    clearModelCache();
+    const run = ok(await handler({ verbose: true, decide: [{ card: "ReportRow", as: "data-model.objectschema", reason: "concept" }], rootPath }));
+    expect(run.changeset.name).toBe("house-313-as-built");
+    expect(run.changesetChosen).toContain("house-313-as-built");
+    const names = (await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).map((c) => c.name);
+    expect(names).toEqual(["house-313-as-built"]);
+    // A plan (not an as-built record) is not used: the default name is.
+    ok(await changesetCreateHandler({ name: "a-plan", intent: "Plan the thing", rootPath }));
+    clearModelCache();
+    const other = ok(await handler({ verbose: true, decide: [{ card: "PlanOptions", as: "data-model.objectschema", reason: "concept" }], rootPath }));
+    expect(other.changeset.name).toBe(`extract-${HEAD.slice(0, 7)}`);
+    expect(other.changesetChosen).toBeUndefined();
+  }, SLOW);
+
+  it("#1907: acceptLinks takes a string or an array", async () => {
+    const handler = handlerOf();
+    const first = ok(await handler({ rootPath }));
+    const run = ok(await handler({ changeset: first.changeset?.name ?? `extract-${HEAD.slice(0, 7)}`, acceptLinks: "all", rootPath }));
+    expect(run.isError).toBeUndefined();
+    const bad = fail(await handler({ acceptLinks: "everything", rootPath }));
+    expect(bad.error).toContain("acceptLinks");
+  }, SLOW);
+
+  it("#1861: a files reject leaves cards this call's earlier decide staged", async () => {
+    const handler = handlerOf();
+    const run = ok(await handler({ decide: [{ card: "ReportRow", as: "data-model.objectschema", reason: "concept" }], rootPath }));
+    const rejected = ok(await handler({ changeset: run.changeset.name, reject: [{ files: "src/app/report.ts", reason: "the rest" }], verbose: true, rootPath }));
+    expect(rejected.unstaged).toBeUndefined();
+    expect((await changesetOf(run.changeset.id)).changes.map((c) => c.elementId)).toContain("data-model.objectschema.report-row");
+  }, SLOW);
+});

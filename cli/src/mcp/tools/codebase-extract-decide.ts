@@ -24,7 +24,7 @@ import {
   type CompiledRule,
   type ProjectRule,
 } from "../../analyzers/project-rules.js";
-import { outcomeOfAccepted, suggestionFor } from "../../analyzers/suggestion.js";
+import { CARD_DECISION_NAME_PREFIX, outcomeOfAccepted, suggestionFor } from "../../analyzers/suggestion.js";
 import type { Tier0Outcome } from "../../analyzers/tier0-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import type { BatchItemResult } from "./batch-result.js";
@@ -76,7 +76,14 @@ const whereSchema = strictItem("A decide[] item's where", {
 });
 
 export const decideItemSchema = strictItem("A decide[] item", {
-  name: z.string().min(1).optional().describe("A name for the rule (kebab-case). Default: derived from what it decides."),
+  name: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "With card: the staged element's name (\"Capture Recipes\"; its id is that name kebab-cased); default: the code's own name for it. " +
+        "With where: a name for the rule (kebab-case), default derived from what it decides (a rule covers many cards, so it can't name one element)."
+    ),
   where: whereSchema.optional().describe("Which cards: every condition given must hold. At least one condition."),
   card: z
     .string()
@@ -148,7 +155,7 @@ export interface CompiledDecide {
   /** Card decisions, by cardId: planned under a rule name of their own ({@link cardRuleName}). */
   byCard: Map<
     string,
-    { index: number; decision: CompiledRule["decision"]; rule: string; reason: string; card: CardRef; attributes?: Record<string, unknown> }
+    { index: number; decision: CompiledRule["decision"]; rule: string; reason: string; card: CardRef; attributes?: Record<string, unknown>; name?: string }
   >;
   /** Items that can't be applied as sent. */
   problems: DecideResult[];
@@ -215,7 +222,9 @@ export function compileDecide(
       }
       try {
         const decision = parseDecision(`card ${ref}`, item.as);
-        if (item.attributes && decision.kind !== "type") throw new Error(`card ${ref}: ${attributesNeedTypeMessage(decision)}`);
+        if (item.attributes && decision.kind === "none") throw new Error(`card ${ref}: ${attributesNeedTypeMessage(decision)}`);
+        // name is the staged element's name: a card decided as not an element (or as its suggestion, which may be none) has no element to name when it is none.
+        if (item.name && decision.kind === "none") throw new Error(`card ${ref}: name is the staged element's name, and as: none stages no element; leave name out`);
         out.byCard.set(matches[0].cardId, {
           index,
           decision,
@@ -223,6 +232,7 @@ export function compileDecide(
           reason: item.reason,
           card: matches[0],
           ...(item.attributes ? { attributes: item.attributes } : {}),
+          ...(item.name ? { name: item.name } : {}),
         });
       } catch (error) {
         problem("invalid", error instanceof Error ? error.message : String(error), ["spec_type lists a layer's types"]);
@@ -259,7 +269,7 @@ export function compileDecide(
 
 /** The rule name a decision on one card is planned and reported under. */
 export function cardRuleName(index: number): string {
-  return `decide-card-${index}`;
+  return `${CARD_DECISION_NAME_PREFIX}${index}`;
 }
 
 /** The extraction with card decisions in place of those symbols' outcome, planned like a Tier-0 decision. */
@@ -274,8 +284,8 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
         // Taking the card's own suggestion: the agent's decision, with what the suggestion said.
         const suggested = suggestionFor(s);
         if (!suggested || suggested.as === "narrow") return s;
-        const outcome = outcomeOfAccepted(suggested, d.rule);
-        return { ...s, acceptedFrom: suggested.rule, tier0: outcome };
+        const outcome = outcomeOfAccepted(suggested, d.rule, d.attributes);
+        return { ...s, acceptedFrom: suggested.rule, tier0: outcome.kind === "decide" && d.name ? { ...outcome, name: d.name } : outcome };
       }
       const tier0: Tier0Outcome =
         d.decision.kind === "none"
@@ -285,6 +295,7 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
               layer: d.decision.layer,
               type: d.decision.type,
               ...(d.attributes ? { attributes: d.attributes } : {}),
+              ...(d.name ? { name: d.name } : {}),
               rule: d.rule,
               confidence: "high",
             };

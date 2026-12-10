@@ -42,7 +42,7 @@ export type Tier0Action =
    * `attributes`: what the agent gave for the element, on a decision a project rule or a decide
    * item made (codebase_extract decide); a Tier-0 rule never sets it.
    */
-  | { kind: "decide"; layer: string; type: string; attributes?: Record<string, unknown> }
+  | { kind: "decide"; layer: string; type: string; attributes?: Record<string, unknown>; name?: string }
   | { kind: "reject" }
   | { kind: "narrow"; candidates: Tier0Target[] };
 

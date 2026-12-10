@@ -721,10 +721,24 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    communities. Off by default: on the eval corpora they did not improve component assignment
    (docs/EXTRACTION_STRATEGY.md, "Architecture clusters").
 
+   A `decide` item's `none` applies ahead of every typed item of the call. An explicit typed decision
+   beats a suggestion kept as a rule, though: a typed item with `where.files` (or `file`), and an item
+   on one `card`, win over a `none` rule kept in `extraction-rules.yaml` for the cards they name, and
+   the item's result lists those cards; a broad `where` with no files is still taken by the kept rule.
+   On a `card` item `name` is the staged element's name (its id is that name kebab-cased), `attributes`
+   also go with `as: suggestion` (for each card's suggested type), and a card that is `ambiguous`
+   (its name matches an element another symbol took) is staged as its own element. With `decide` and
+   no `changeset`, the active changeset is used when it is an as-built record (an extraction already,
+   with the same `since`, or an empty one that says as-built in its name or description); the answer's
+   `changesetChosen` says so. `acceptLinks` takes an item, a list, or a string (`"all"`, or one
+   `source::predicate::target` key); `changeset_verify`'s `against` takes the as-built changeset's name
+   as a string.
+
    A `reject` item names one of `card`, `files` or `relationship`. `files` is a file, a folder or a
    glob relative to the codebase root (`docs/**`, `scripts/`): every undecided card of the last run
-   in matching files is recorded, as if each were named; a pattern that matches no card is refused
-   and nothing is recorded. `relationship: {source, predicate, target}` records a relationship that
+   in matching files is recorded, as if each were named; an element the extraction already staged for
+   a card in those files is decided, so it stays staged and the item counts it (`staged`; reject its
+   element id to unstage one); a pattern that matches no card is refused and nothing is recorded. `relationship: {source, predicate, target}` records a relationship that
    is not in the code (one the changeset stages or staged, or one the model has) under
    `notRelationships` in the same file; one still staged in the extraction changeset is unstaged
    (`unstagedRelationships`), and one the base model has stays (`relationshipsInModel`). A
