@@ -2341,7 +2341,7 @@ application.applicationservice.export-spec-as-context-studio-bundle:
   type: applicationservice
   layer_id: application
   name: Export spec as Context Studio bundle
-  description: Writes the spec (layers, node types with attributes, relationship schemas, predicate catalog, design charter) as a v3 taxonomy bundle, keeping the identifiers Context Studio already holds, posts it for review, and checks it against Context Studio's copy (the round trip).
+  description: Writes the spec (layers, node types with attributes, relationship schemas, predicate catalog, design charter) as a v3 taxonomy bundle, including each class's standard_reference, evidence_signals and distinguish_from and each attribute's remaining JSON Schema as schema, keeping the identifiers Context Studio already holds, posts it for review, and checks it against Context Studio's copy (the round trip), those keys included.
   attributes:
     serviceType: batch
   source_reference:

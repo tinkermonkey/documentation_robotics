@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The similar-plan warning says how old each plan is and how to clear it (#1908):** it now names when the plan was staged and that a finished build's leftover is cleared with `changeset_discard` in that checkout or by removing its worktree. Checkouts whose worktree is gone were already skipped; skipping those whose branch merged is left out, as it is a choice about which plans count.
 - **A layer report no longer takes about 90 seconds and blocks `dr serve` (viewer #715):** the cycle search behind `circularDependencies` backtracked its visited set to list every path, which is exponential in a model with many cross-layer links (about 88s on a 285-element model, the server answering nothing else meanwhile). It is a single depth-first pass now (12 ms on the same model, same six cycles) and reports one cycle per back edge, not every elementary cycle.
 
+### Changed
+
+- **The spec export writes Context Studio bundle v3's class definition and attribute schema keys (#1875):** `spec-to-bundle.ts export` writes a node type's `x-dr-standard`, `x-dr-evidence` and `x-dr-distinguish` as its class's `standard_reference`, `evidence_signals` and `distinguish_from` (`[{class, when}]`), and an attribute's remaining JSON Schema (items, minimum, format and the like) as `schema`, the optional keys context-studio#2030 added without a version bump. `check` compares them in the round trip, and the export no longer lists them as not carried.
+
 ## [0.17.0] - 2026-12-09
 
 This release serves a layer's report as structured data for the viewer, reads a UX application's views and components into their `c4` container, fixes the Context Studio mapping import and export, and makes a stale shared `dr` process refuse at the first staging call. It bundles specification 0.21.0, which adds `technology.artifact` `realizes` `ux.uxapplication`; nothing in 0.20.0 models changes, so `dr upgrade` only stamps the version. The bundled viewer moves to 0.22.0.

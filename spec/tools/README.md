@@ -62,7 +62,7 @@ The bundle holds the taxonomy with the design charter as its vision, a scheme pe
 
 `check` is the round trip, and replaces Context Studio's `dr_spec_drift`: it exports the spec, reads the bundle Context Studio holds (`--cs URL`, or `--bundle FILE`) and lists each difference, as a spec change not yet landed in Context Studio or one landed there and not yet here.
 
-The bundle format has no place for a node type's `x-dr-standard`, `x-dr-evidence` and `x-dr-distinguish`, or for an attribute's JSON Schema beyond its type, description, enum and required flag. They are not carried, and the export says so each time.
+A node type's `x-dr-standard`, `x-dr-evidence` and `x-dr-distinguish` are its class's `standard_reference`, `evidence_signals` and `distinguish_from` (`[{class, when}]`, the class named by its bundle identifier), and an attribute's JSON Schema beyond its type, description, enum and date format (items, minimum, format and the like) is its `schema`, kept by Context Studio as metadata. These are optional keys of bundle v3 (context-studio#2030); `check` compares them like the rest. The export lists under "Not carried in the bundle" anything the format cannot hold, such as a spec with uncommitted changes.
 
 ## Mappings
 

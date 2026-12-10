@@ -43,6 +43,8 @@ export interface AttributeRecord {
   description: string | null;
   required: boolean;
   allowedValues: string[] | null;
+  /** The JSON Schema the datatype, description and allowed values do not hold (items, minimum, format...), or null. */
+  schema: Json | null;
 }
 
 export interface NodeRecord {
@@ -51,6 +53,12 @@ export interface NodeRecord {
   title: string;
   description: string | null;
   attributes: AttributeRecord[];
+  /** x-dr-standard: the standard the node type follows. */
+  standard: string | null;
+  /** x-dr-evidence: observable signals of an instance. */
+  evidence: string[];
+  /** x-dr-distinguish: another node type's id to when to use it instead, in the schema's order. */
+  distinguish: Array<{ specNodeId: string; when: string }>;
 }
 
 export interface RelationshipRecord {
@@ -151,7 +159,15 @@ function attributeRecords(file: string, attributes: Json): AttributeRecord[] {
     if (!DATATYPES.has(datatype)) throw new Error(`Node schema ${file}: attribute '${name}' has type '${jsonType}', which an attribute definition can't hold`);
     const enumValues = Array.isArray(s.enum) && s.enum.every((v: unknown) => typeof v === "string") ? (s.enum as string[]) : null;
     const allowed = enumValues ?? (typeof s.const === "string" ? [s.const as string] : null);
-    return { name, datatype, description: s.description ?? null, required: required.has(name), allowedValues: allowed };
+    // What the bundle's own fields already hold is left out of the schema: the type (or the date format
+    // that made it a date), the description, and an enum or const read as allowed values.
+    const rest: Json = { ...s };
+    delete rest.type;
+    delete rest.description;
+    if (enumValues) delete rest.enum;
+    if (typeof s.const === "string") delete rest.const;
+    if (datatype === "date") delete rest.format;
+    return { name, datatype, description: s.description ?? null, required: required.has(name), allowedValues: allowed, schema: Object.keys(rest).length ? rest : null };
   });
 }
 
@@ -175,7 +191,25 @@ export function readNodes(spec: string): NodeRecord[] {
     const specNodeId = props?.spec_node_id?.const;
     const layerId = props?.layer_id?.const;
     if (!specNodeId || !layerId || !data.title) throw new Error(`Node schema ${file} is missing spec_node_id, layer_id or title`);
-    return { specNodeId, layerId, title: data.title, description: data.description ?? null, attributes: attributeRecords(file, props.attributes ?? {}) };
+    const evidence = data["x-dr-evidence"] ?? [];
+    if (!Array.isArray(evidence) || !evidence.every((e: unknown) => typeof e === "string")) throw new Error(`Node schema ${file}: x-dr-evidence is not a string list`);
+    const distinguish = data["x-dr-distinguish"] ?? {};
+    if (!distinguish || typeof distinguish !== "object" || Array.isArray(distinguish) || !Object.values(distinguish).every((w) => typeof w === "string")) {
+      throw new Error(`Node schema ${file}: x-dr-distinguish is not a map of node type id to text`);
+    }
+    if (data["x-dr-standard"] !== undefined && typeof data["x-dr-standard"] !== "string") throw new Error(`Node schema ${file}: x-dr-standard is not text`);
+    return {
+      specNodeId,
+      layerId,
+      title: data.title,
+      description: data.description ?? null,
+      attributes: attributeRecords(file, props.attributes ?? {}),
+      standard: data["x-dr-standard"]?.trim() || null,
+      evidence: (evidence as string[]).map((e) => e.trim()).filter(Boolean),
+      distinguish: Object.entries(distinguish as Record<string, string>)
+        .map(([id, when]) => ({ specNodeId: id, when: when.trim() }))
+        .filter((d) => d.when),
+    };
   });
 }
 

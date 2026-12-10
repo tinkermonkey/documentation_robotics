@@ -5,9 +5,10 @@
  * DR, so this is the whole translation; `mappings` is left empty because each mapping travels in
  * its own bundle (mapping-context-studio.ts) and an empty section leaves a taxonomy's mappings alone.
  *
- * What the bundle format has no place for is not carried, and `bundleGaps` says so: a node type's
- * x-dr-standard, x-dr-evidence and x-dr-distinguish, and an attribute's JSON Schema beyond its
- * type, description, enum and required flag.
+ * A node type's x-dr-standard, x-dr-evidence and x-dr-distinguish are a class's `standard_reference`,
+ * `evidence_signals` and `distinguish_from` ([{class, when}]), and an attribute's remaining JSON
+ * Schema (items, minimum, format...) is its `schema` (optional keys of bundle v3, context-studio#2030).
+ * Anything the bundle format could not hold would be listed by `gaps`.
  */
 import path from "node:path";
 import {
@@ -103,10 +104,7 @@ export function buildSpecBundle(spec: string, options: BuildOptions = {}): Built
     return identifier;
   };
 
-  const gaps: string[] = [
-    "A node type's x-dr-standard, x-dr-evidence and x-dr-distinguish have no place in the bundle format, so they are not carried.",
-    "An attribute's JSON Schema beyond its type, description, enum and required flag (items, minimum, format) is not carried.",
-  ];
+  const gaps: string[] = [];
   const classes = nodes.map((node) => {
     const attributes = node.attributes.map((attr) => ({
       identifier: keptAttributes[`${node.specNodeId}.${attr.name}`] ?? attributeIdentifier(attr.name),
@@ -115,7 +113,14 @@ export function buildSpecBundle(spec: string, options: BuildOptions = {}): Built
       description: attr.description,
       ...(attr.required ? { required: true } : {}),
       ...(attr.allowedValues?.length ? { allowed_values: attr.allowedValues } : {}),
+      ...(attr.schema ? { schema: attr.schema } : {}),
     }));
+    const distinguish = node.distinguish.map((d) => {
+      const other = slugs.get(d.specNodeId);
+      if (!other) throw new Error(`Node schema ${node.specNodeId}: x-dr-distinguish names '${d.specNodeId}', which has no node schema`);
+      if (other === slugs.get(node.specNodeId)) throw new Error(`Node schema ${node.specNodeId}: x-dr-distinguish names the node type itself`);
+      return { class: other, when: d.when };
+    });
     const identifiers = attributes.map((a) => a.identifier);
     const clash = identifiers.find((id, i) => identifiers.indexOf(id) !== i);
     if (clash) throw new Error(`Node schema ${node.specNodeId}: two attributes have the identifier '${clash}'`);
@@ -127,6 +132,9 @@ export function buildSpecBundle(spec: string, options: BuildOptions = {}): Built
       derived: false,
       constraints: {},
       external_references: [{ source: DR_SOURCE, identifier: node.specNodeId }],
+      ...(node.standard ? { standard_reference: node.standard } : {}),
+      ...(node.evidence.length ? { evidence_signals: node.evidence } : {}),
+      ...(distinguish.length ? { distinguish_from: distinguish } : {}),
       ...(attributes.length ? { attributes } : {}),
     };
   });
