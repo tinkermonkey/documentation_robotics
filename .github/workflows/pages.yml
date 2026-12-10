@@ -3,6 +3,9 @@ name: Publish overview site
 # Publishes site/ (the Documentation Robotics overview page) to GitHub Pages:
 # https://tinkermonkey.github.io/documentation_robotics/
 # The hero figure (site/hero/) is built here into site/assets/, which is not committed.
+# The page takes its fonts and design tokens from Heimdall (@tinkermonkey/heimdall-ui): this job
+# copies them from the package into heimdall/ beside the page. Bump HEIMDALL_VERSION to the latest
+# release when gardening the docs, with the hero's heimdall-ui dependency (site/hero/package.json).
 on:
   push:
     branches: [main]
@@ -20,6 +23,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  HEIMDALL_VERSION: 0.19.1
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -36,11 +42,15 @@ jobs:
       - name: Build the hero figure
         working-directory: site/hero
         run: npm ci && npm run build
-      - name: Stage the site
+      - name: Stage the site with Heimdall
         run: |
-          mkdir _site
+          mkdir -p "$RUNNER_TEMP/heimdall" _site/heimdall
+          npm pack "@tinkermonkey/heimdall-ui@$HEIMDALL_VERSION" --pack-destination "$RUNNER_TEMP/heimdall" --silent
+          tar -xzf "$RUNNER_TEMP"/heimdall/*.tgz -C "$RUNNER_TEMP/heimdall"
           cp site/index.html _site/
           cp -r site/assets _site/
+          cp "$RUNNER_TEMP/heimdall/package/dist/css/base.css" _site/heimdall/base.css
+          cp -R "$RUNNER_TEMP/heimdall/package/dist/fonts" _site/heimdall/fonts
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

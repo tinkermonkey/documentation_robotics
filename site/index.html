@@ -22,108 +22,52 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <title>Documentation Robotics</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<!-- Heimdall (@tinkermonkey/heimdall-ui): fonts and design tokens. The Pages workflow copies
+     them from the package into heimdall/; see .github/workflows/pages.yml. -->
+<link rel="stylesheet" href="heimdall/fonts/fonts.css">
+<link rel="stylesheet" href="heimdall/base.css">
 <style>
 /* Layout: Heimdall two-surface frame. Dark slate shell (topbar, sidebar, statusbar) wraps a canvas
    notched at its top-left corner. The canvas is light by default and dark navy in dark mode. */
-:root {
-  /* shell: always dark, same in both themes */
-  --shell-bg: #0f1729;
-  --shell-bg-2: #13203a;
-  --shell-surface: #1b2949;
-  --shell-border: #1e2a44;
-  --shell-border-2: #2a3a5c;
-  --shell-fg-1: #e6edf3;
-  --shell-fg-2: #a6b1bd;
-  --shell-fg-3: #6e7a87;
+/* Colors come from Heimdall's tokens (heimdall/base.css): bare RGB triplets, read as rgb(var(--x)).
+   Heimdall switches the canvas to dark under body.dark-canvas, which the script at the top of the body
+   sets from prefers-color-scheme (or the host's data-theme). The page's own names below are aliases
+   over those tokens, declared on body so they follow that class. */
+body {
+  --fg-1: rgb(var(--canvas-fg-1));
+  --fg-2: rgb(var(--canvas-fg-2));
+  --fg-3: rgb(var(--canvas-fg-3));
+  --fg-4: rgb(var(--canvas-fg-4));
+  --border: rgb(var(--canvas-border));
+  --border-2: rgb(var(--canvas-border-2));
+  --border-strong: rgb(var(--canvas-border-strong));
 
-  /* canvas: light */
-  --canvas-bg: #ffffff;
-  --canvas-bg-2: #f7f9fb;
-  --canvas-surface-2: #f3f4f6;
-  --canvas-card: #ffffff;
-  --fg-1: #0b1220;
-  --fg-2: #475569;
-  --fg-3: #64748b;
-  --fg-4: #94a3b8;
-  --border: #e5e9ee;
-  --border-2: #dde2e8;
-  --border-strong: #d6dce3;
+  /* amber accent; text on the light canvas uses the deep amber */
+  --accent: rgb(var(--accent-primary));
+  --accent-text: rgb(var(--accent-primary-deep));
+  --accent-bg-xs: rgb(var(--accent-primary) / 0.05);
+  --accent-bg-sm: rgb(var(--accent-primary) / 0.10);
+  --accent-border: rgb(var(--accent-primary) / 0.28);
 
-  /* amber accent */
-  --accent: #fbbf24;
-  --accent-hover: #f59e0b;
-  --accent-text: #b45309;
-  --accent-bg-xs: rgba(251, 191, 36, 0.05);
-  --accent-bg-sm: rgba(251, 191, 36, 0.10);
-  --accent-border: rgba(251, 191, 36, 0.28);
-  --focus-ring: 0 0 0 3px rgba(251, 191, 36, 0.18);
+  /* semantic chips */
+  --ok-fg: rgb(var(--semantic-emerald-fg));   --ok-bg: rgb(var(--semantic-emerald-bg));   --ok-bd: rgb(var(--semantic-emerald-border));
+  --warn-fg: rgb(var(--semantic-amber-fg));   --warn-bg: rgb(var(--semantic-amber-bg));   --warn-bd: rgb(var(--semantic-amber-border));
+  --info-fg: rgb(var(--semantic-cyan-fg));    --info-bg: rgb(var(--semantic-cyan-bg));    --info-bd: rgb(var(--semantic-cyan-border));
+  --add-fg: rgb(var(--semantic-violet-fg));   --add-bg: rgb(var(--semantic-violet-bg));   --add-bd: rgb(var(--semantic-violet-border));
+  --mute-fg: rgb(var(--semantic-neutral-fg)); --mute-bg: rgb(var(--semantic-neutral-bg)); --mute-bd: rgb(var(--semantic-neutral-border));
 
-  /* semantic chips, light canvas */
-  --ok-fg: #065f46;      --ok-bg: #ecfdf5;      --ok-bd: #a7f3d0;
-  --warn-fg: #92400e;    --warn-bg: #fffbeb;    --warn-bd: #fde68a;
-  --info-fg: #0e7490;    --info-bg: #ecfeff;    --info-bd: #a5f3fc;
-  --add-fg: #5b21b6;     --add-bg: #f5f3ff;     --add-bd: #ddd6fe;
-  --mute-fg: #475569;    --mute-bg: #f7f9fb;    --mute-bd: #e5e9ee;
+  /* layer swatches and stat bars */
+  --dom-emerald: rgb(var(--status-emerald));
+  --dom-amber: rgb(var(--status-amber));
+  --dom-indigo: rgb(var(--dom-software));
+  --dom-cyan: rgb(var(--status-cyan));
+  --dom-gray: rgb(var(--status-neutral));
 
-  /* status and domain marks */
-  --status-ok: #22c55e;
-  --dom-emerald: #10b981;
-  --dom-amber: #f59e0b;
-  --dom-indigo: #818cf8;
-  --dom-cyan: #22d3ee;
-  --dom-gray: #6b7280;
-
-  /* type */
-  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --canvas-bg: #0b1426;
-    --canvas-bg-2: #13203a;
-    --canvas-surface-2: #243763;
-    --canvas-card: #1b2949;
-    --fg-1: #e2e8f0;
-    --fg-2: #94a3b8;
-    --fg-3: #7d8ba1;
-    --fg-4: #475569;
-    --border: #243763;
-    --border-2: #2a3a5c;
-    --border-strong: #354973;
-    --accent-text: #fbbf24;
-    --ok-fg: #34d399;   --ok-bg: rgba(16, 185, 129, 0.10);  --ok-bd: rgba(16, 185, 129, 0.30);
-    --warn-fg: #fbbf24; --warn-bg: rgba(245, 158, 11, 0.10); --warn-bd: rgba(245, 158, 11, 0.30);
-    --info-fg: #22d3ee; --info-bg: rgba(34, 211, 238, 0.10); --info-bd: rgba(34, 211, 238, 0.28);
-    --add-fg: #a5b4fc;  --add-bg: rgba(129, 140, 248, 0.10); --add-bd: rgba(129, 140, 248, 0.28);
-    --mute-fg: #94a3b8; --mute-bg: rgba(255, 255, 255, 0.04); --mute-bd: #2a3a5c;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --canvas-bg: #0b1426;
-  --canvas-bg-2: #13203a;
-  --canvas-surface-2: #243763;
-  --canvas-card: #1b2949;
-  --fg-1: #e2e8f0;
-  --fg-2: #94a3b8;
-  --fg-3: #7d8ba1;
-  --fg-4: #475569;
-  --border: #243763;
-  --border-2: #2a3a5c;
-  --border-strong: #354973;
-  --accent-text: #fbbf24;
-  --ok-fg: #34d399;   --ok-bg: rgba(16, 185, 129, 0.10);  --ok-bd: rgba(16, 185, 129, 0.30);
-  --warn-fg: #fbbf24; --warn-bg: rgba(245, 158, 11, 0.10); --warn-bd: rgba(245, 158, 11, 0.30);
-  --info-fg: #22d3ee; --info-bg: rgba(34, 211, 238, 0.10); --info-bd: rgba(34, 211, 238, 0.28);
-  --add-fg: #a5b4fc;  --add-bg: rgba(129, 140, 248, 0.10); --add-bd: rgba(129, 140, 248, 0.28);
-  --mute-fg: #94a3b8; --mute-bg: rgba(255, 255, 255, 0.04); --mute-bd: #2a3a5c;
+body.dark-canvas {
+  --accent-text: rgb(var(--accent-primary));
   color-scheme: dark;
 }
 
@@ -131,28 +75,29 @@ img { max-width: 100%; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
-  background: var(--shell-bg-2);
+  background: rgb(var(--shell-bg-2));
   color: var(--fg-1);
   font-family: var(--sans);
   font-size: 14px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: rgba(251, 191, 36, 0.25); }
+::selection { background: rgb(var(--accent-primary) / 0.25); }
 code, .mono { font-family: var(--mono); }
+code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; }
 a { color: inherit; }
 :focus-visible { outline: none; box-shadow: var(--focus-ring), 0 0 0 1px var(--accent); border-radius: var(--radius-sm); }
 
 /* ---------- shell: topbar ---------- */
 body::before {
   content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
-  z-index: 10; background: var(--shell-bg-2);
+  z-index: 10; background: rgb(var(--shell-bg-2));
 }
 .topbar {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
-  background: var(--shell-bg-2);
-  border-bottom: 1px solid var(--shell-border);
-  color: var(--shell-fg-1);
+  background: rgb(var(--shell-bg-2));
+  border-bottom: 1px solid rgb(var(--shell-border));
+  color: rgb(var(--shell-fg-1));
 }
 .topbar-inner {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -163,55 +108,55 @@ body::before {
 }
 .mark {
   width: 28px; height: 28px; flex: none; border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #fbbf24, #b45309);
+  background: linear-gradient(135deg, rgb(var(--accent-primary)), rgb(var(--accent-primary-deep)));
   display: grid; place-items: center;
-  font-family: var(--mono); font-weight: 600; font-size: 12px; color: #0f1729; letter-spacing: -0.02em;
+  font-family: var(--mono); font-weight: 600; font-size: 12px; color: rgb(var(--shell-bg)); letter-spacing: -0.02em;
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-name { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; white-space: nowrap; }
-.brand-sep { width: 1px; height: 18px; background: var(--shell-border-2); }
-.brand-crumb { font-family: var(--mono); font-size: 12px; color: var(--shell-fg-2); white-space: nowrap; }
+.brand-sep { width: 1px; height: 18px; background: rgb(var(--shell-border-2)); }
+.brand-crumb { font-family: var(--mono); font-size: 12px; color: rgb(var(--shell-fg-2)); white-space: nowrap; }
 .topbar-meta { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
 .pill {
   font-family: var(--mono); font-size: 11px; font-weight: 500; line-height: 1;
   padding: 5px 8px; border-radius: var(--radius-sm);
-  border: 1px solid rgba(245, 158, 11, 0.28); background: rgba(245, 158, 11, 0.12); color: #fbbf24;
+  border: 1px solid rgb(var(--status-amber) / 0.28); background: rgb(var(--status-amber) / 0.12); color: rgb(var(--accent-primary));
   white-space: nowrap;
 }
-.pill.ghost { border-color: var(--shell-border-2); background: transparent; color: var(--shell-fg-2); }
+.pill.ghost { border-color: rgb(var(--shell-border-2)); background: transparent; color: rgb(var(--shell-fg-2)); }
 
 /* ---------- frame ---------- */
-.frame { display: grid; grid-template-columns: 216px minmax(0, 1fr); background: var(--shell-bg-2); }
+.frame { display: grid; grid-template-columns: 216px minmax(0, 1fr); background: rgb(var(--shell-bg-2)); }
 .sidebar {
-  border-right: 1px solid var(--shell-border);
+  border-right: 1px solid rgb(var(--shell-border));
   padding: 14px 10px;
 }
 .sidebar nav { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 66px); display: flex; flex-direction: column; gap: 2px; }
 .nav-label {
   font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--shell-fg-3); padding: 6px 10px 8px;
+  color: rgb(var(--shell-fg-3)); padding: 6px 10px 8px;
 }
 .nav-item {
   position: relative; display: flex; align-items: center; gap: 10px;
   padding: 8px 10px; border-radius: var(--radius-md);
-  color: var(--shell-fg-2); text-decoration: none; font-size: 13px; font-weight: 500;
+  color: rgb(var(--shell-fg-2)); text-decoration: none; font-size: 13px; font-weight: 500;
   transition: background 120ms ease, color 120ms ease;
 }
-.nav-item:hover { background: var(--shell-surface); color: var(--shell-fg-1); }
-.nav-item.active { background: var(--shell-surface); color: var(--shell-fg-1); }
+.nav-item:hover { background: rgb(var(--shell-surface)); color: rgb(var(--shell-fg-1)); }
+.nav-item.active { background: rgb(var(--shell-surface)); color: rgb(var(--shell-fg-1)); }
 .nav-item.active::before {
   content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--accent);
 }
-.nav-item svg { flex: none; color: var(--shell-fg-3); }
+.nav-item svg { flex: none; color: rgb(var(--shell-fg-3)); }
 .nav-item.active svg { color: var(--accent); }
 .side-foot {
-  margin-top: 18px; padding: 12px 10px; border-top: 1px solid var(--shell-border);
-  font-family: var(--mono); font-size: 11px; color: var(--shell-fg-3); line-height: 1.7;
+  margin-top: 18px; padding: 12px 10px; border-top: 1px solid rgb(var(--shell-border));
+  font-family: var(--mono); font-size: 11px; color: rgb(var(--shell-fg-3)); line-height: 1.7;
 }
-.side-foot b { color: var(--shell-fg-2); font-weight: 500; }
+.side-foot b { color: rgb(var(--shell-fg-2)); font-weight: 500; }
 
 .canvas {
-  background: var(--canvas-bg);
+  background: rgb(var(--canvas-bg));
   border-top-left-radius: var(--radius-lg);
   min-width: 0;
 }
@@ -239,13 +184,13 @@ h1, h2, h3 { margin: 0; text-wrap: balance; color: var(--fg-1); }
 h1 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
 h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; }
 h3 { font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
-p { margin: 0; }
+p { margin: 0; color: inherit; line-height: inherit; }
 .lead { font-size: 15.5px; line-height: 1.65; color: var(--fg-2); max-width: 68ch; }
 .sub { color: var(--fg-2); max-width: 68ch; }
 .muted { color: var(--fg-3); }
 code.id {
   font-size: 0.88em; padding: 1px 5px; border-radius: var(--radius-sm);
-  background: var(--canvas-surface-2); color: var(--fg-1); white-space: nowrap;
+  background: rgb(var(--canvas-surface-2)); color: var(--fg-1); white-space: nowrap;
 }
 
 section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 72px; }
@@ -255,9 +200,9 @@ section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 7
 .hero { gap: 14px; }
 .hero-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--fg-3); }
-.dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--status-ok); flex: none; }
+.dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--status-ok)); flex: none; }
 .dot::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--status-ok);
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgb(var(--status-ok));
   animation: pulse 1.6s ease-out infinite;
 }
 @keyframes pulse { from { transform: scale(0.6); opacity: 0.5; } to { transform: scale(1.4); opacity: 0; } }
@@ -268,7 +213,7 @@ section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 7
 @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stat {
   position: relative; overflow: hidden;
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--canvas-card);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: rgb(var(--canvas-card));
   padding: 14px 16px 14px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
 }
 .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--bar, var(--accent)); }
@@ -276,10 +221,10 @@ section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 7
 .stat-note { font-size: 12.5px; color: var(--fg-2); line-height: 1.45; }
 
 /* ---------- panels ---------- */
-.panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--canvas-card); min-width: 0; }
+.panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: rgb(var(--canvas-card)); min-width: 0; }
 .panel-head {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 11px 16px; border-bottom: 1px solid var(--border); background: var(--canvas-bg-2);
+  padding: 11px 16px; border-bottom: 1px solid var(--border); background: rgb(var(--canvas-bg-2));
   border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);
 }
 .panel-title { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--fg-1); }
@@ -308,7 +253,7 @@ section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 7
 .node {
   display: flex; flex-direction: column; gap: 2px;
   padding: 7px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
-  background: var(--canvas-card);
+  background: rgb(var(--canvas-card));
 }
 .node b { font-size: 12.5px; font-weight: 600; color: var(--fg-1); white-space: nowrap; }
 .node span { font-family: var(--mono); font-size: 10.5px; color: var(--fg-3); white-space: nowrap; }
@@ -322,7 +267,7 @@ section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 7
 }
 .flow-note {
   display: flex; gap: 10px; align-items: flex-start;
-  padding: 12px 16px; border-top: 1px solid var(--border); background: var(--canvas-bg-2);
+  padding: 12px 16px; border-top: 1px solid var(--border); background: rgb(var(--canvas-bg-2));
   border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg);
   font-size: 13px; color: var(--fg-2);
 }
@@ -355,7 +300,7 @@ section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 7
 }
 .brief-foot {
   display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-  padding: 11px 16px; border-top: 1px solid var(--border); background: var(--canvas-bg-2);
+  padding: 11px 16px; border-top: 1px solid var(--border); background: rgb(var(--canvas-bg-2));
   border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg);
   font-family: var(--mono); font-size: 11.5px; color: var(--fg-2);
 }
@@ -372,17 +317,17 @@ section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 7
 table { width: 100%; border-collapse: collapse; min-width: 720px; }
 th {
   text-align: left; font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--fg-3); padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--canvas-bg-2);
+  color: var(--fg-3); padding: 10px 16px; border-bottom: 1px solid var(--border); background: rgb(var(--canvas-bg-2));
 }
 td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; color: var(--fg-2); }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: var(--canvas-bg-2); }
+tbody tr:hover td { background: rgb(var(--canvas-bg-2)); }
 td.stage { font-weight: 600; color: var(--fg-1); white-space: nowrap; width: 128px; }
 td.tools { width: 44%; }
 .tools-list { display: flex; flex-wrap: wrap; gap: 4px; }
 .tools-list code {
   font-size: 11px; padding: 2px 6px; border-radius: var(--radius-sm);
-  background: var(--canvas-surface-2); color: var(--fg-1); border: 1px solid var(--border);
+  background: rgb(var(--canvas-surface-2)); color: var(--fg-1); border: 1px solid var(--border);
 }
 .tools-list code.key { border-color: var(--accent-border); background: var(--accent-bg-sm); }
 .around { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -401,7 +346,7 @@ td.tools { width: 44%; }
 .step:last-child::before { display: none; }
 .step-num {
   width: 36px; height: 30px; border-radius: var(--radius-md); border: 1px solid var(--border-strong);
-  background: var(--canvas-bg-2); display: grid; place-items: center;
+  background: rgb(var(--canvas-bg-2)); display: grid; place-items: center;
   font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--fg-2);
 }
 .step:last-child .step-num { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--accent-text); }
@@ -411,7 +356,7 @@ td.tools { width: 44%; }
 .cmds { display: flex; flex-direction: column; gap: 6px; max-width: 760px; }
 .cmd {
   display: flex; align-items: stretch; min-width: 0;
-  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--canvas-bg-2);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: rgb(var(--canvas-bg-2));
 }
 .cmd pre {
   margin: 0; padding: 9px 12px; flex: 1; min-width: 0; overflow-x: auto;
@@ -425,7 +370,7 @@ td.tools { width: 44%; }
   border-top-right-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md);
   transition: background 120ms ease, color 120ms ease;
 }
-.copy:hover { background: var(--canvas-surface-2); color: var(--fg-1); }
+.copy:hover { background: rgb(var(--canvas-surface-2)); color: var(--fg-1); }
 .copy.done { color: var(--ok-fg); }
 .unlocks {
   display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
@@ -463,8 +408,8 @@ td.tools { width: 44%; }
 
 /* ---------- statusbar ---------- */
 .statusbar {
-  background: var(--shell-bg); border-top: 1px solid var(--shell-border);
-  color: var(--shell-fg-2); font-family: var(--mono); font-size: 11px;
+  background: rgb(var(--shell-bg)); border-top: 1px solid rgb(var(--shell-border));
+  color: rgb(var(--shell-fg-2)); font-family: var(--mono); font-size: 11px;
 }
 .statusbar-inner {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 28px;
@@ -473,8 +418,8 @@ td.tools { width: 44%; }
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .statusbar .sb-item { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.statusbar .sb-sep { color: var(--shell-fg-3); }
-.statusbar .sb-right { margin-left: auto; color: var(--shell-fg-3); }
+.statusbar .sb-sep { color: rgb(var(--shell-fg-3)); }
+.statusbar .sb-right { margin-left: auto; color: rgb(var(--shell-fg-3)); }
 .statusbar .dot { width: 7px; height: 7px; }
 
 /* ---------- in the box ---------- */
@@ -521,7 +466,7 @@ table.compare th.dr { color: var(--accent-text); }
 .ask .via { font-family: var(--mono); font-size: 10.5px; color: var(--fg-3); }
 .path-chain { display: flex; flex-wrap: wrap; gap: 4px 0; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--fg-1); }
 .path-chain .link { width: 16px; margin: 0 4px; }
-.thread-note { font-size: 12.5px; color: var(--fg-3); padding: 11px 16px; border-top: 1px solid var(--border); background: var(--canvas-bg-2); border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg); }
+.thread-note { font-size: 12.5px; color: var(--fg-3); padding: 11px 16px; border-top: 1px solid var(--border); background: rgb(var(--canvas-bg-2)); border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg); }
 
 /* ---------- the path ---------- */
 .loop-box { margin: 0 16px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -532,10 +477,10 @@ a.lnk { color: inherit; text-decoration: underline; text-decoration-color: var(-
 a.lnk:hover { color: var(--accent-text); }
 a.lnk code.id { text-decoration: inherit; }
 a.pill { text-decoration: none; transition: background 120ms ease, color 120ms ease; }
-a.pill:hover { background: rgba(245, 158, 11, 0.22); }
-a.pill.ghost:hover { background: var(--shell-surface); color: var(--shell-fg-1); }
+a.pill:hover { background: rgb(var(--status-amber) / 0.22); }
+a.pill.ghost:hover { background: rgb(var(--shell-surface)); color: rgb(var(--shell-fg-1)); }
 a.shell-lnk { color: inherit; text-decoration: none; }
-a.shell-lnk:hover { color: var(--shell-fg-1); text-decoration: underline; text-underline-offset: 3px; }
+a.shell-lnk:hover { color: rgb(var(--shell-fg-1)); text-decoration: underline; text-underline-offset: 3px; }
 .box a.lnk b { text-decoration: inherit; }
 .more { font-size: 12.5px; color: var(--fg-3); }
 
@@ -579,6 +524,20 @@ table.proj td.out .chip { font-size: 10px; }
 </style>
 </head>
 <body>
+<script>
+/* Heimdall's dark canvas is body.dark-canvas. Follow the host's data-theme when it sets one,
+   otherwise the reader's color scheme. */
+(function () {
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    var t = document.documentElement.getAttribute('data-theme');
+    document.body.classList.toggle('dark-canvas', t ? t === 'dark' : mq.matches);
+  }
+  apply();
+  mq.addEventListener('change', apply);
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -644,7 +603,7 @@ table.proj td.out .chip { font-size: 10px; }
       <!-- overview -->
       <section id="overview" class="hero">
         <div class="hero-top">
-          <span class="eyebrow">Overview · November 2026</span>
+          <span class="eyebrow">Overview · December 2026</span>
           <span class="live"><span class="dot" aria-hidden="true"></span>dr mcp · loads with the plugin</span>
         </div>
         <h1>Spec-driven development, down to the element</h1>
@@ -656,7 +615,7 @@ table.proj td.out .chip { font-size: 10px; }
               <li><b>Documentation Robotics</b>dr core, the DR spec it checks against, and your DR model with its changesets</li>
               <li><b>Code graph</b>codebase-memory-mcp, which indexes your code for extraction and verification</li>
               <li><b>Your codebase</b>source, tests and git history; model elements point back to their files</li>
-              <li><b>Models, beside the stack</b>Claude plans and builds through dr mcp; a decision model will settle extraction calls the rules can't (not wired in yet)</li>
+              <li><b>Models, beside the stack</b>Claude plans, builds and decides each extraction card through dr mcp; an opt-in decision model adds its suggestion to the cards</li>
             </ul>
           </div>
           <figcaption>How the parts sit on your codebase. Drawn with <a class="lnk" href="https://github.com/tinkermonkey/heimdall" target="_blank" rel="noopener">heimdall-ui</a>'s graph canvas.</figcaption>
@@ -675,17 +634,17 @@ table.proj td.out .chip { font-size: 10px; }
           </div>
           <div class="stat" style="--bar: var(--dom-emerald)">
             <span class="eyebrow">Node types</span>
-            <span class="stat-num">193</span>
+            <span class="stat-num">198</span>
             <span class="stat-note">Goals, services, operations, schemas, spans, test sketches</span>
           </div>
           <div class="stat" style="--bar: var(--dom-indigo)">
             <span class="eyebrow">Relationship types</span>
-            <span class="stat-num">987</span>
+            <span class="stat-num">1,092</span>
             <span class="stat-note">Typed and directed: <code class="id">realizes</code>, <code class="id">serves</code>, <code class="id">tests</code></span>
           </div>
           <div class="stat" style="--bar: var(--dom-cyan)">
             <span class="eyebrow">MCP tools</span>
-            <span class="stat-num">42</span>
+            <span class="stat-num">54</span>
             <span class="stat-note">Every step, without leaving the conversation</span>
           </div>
         </div>
@@ -814,22 +773,22 @@ table.proj td.out .chip { font-size: 10px; }
         <div class="sec-head">
           <span class="eyebrow">Built on a code graph</span>
           <h2>An opinionated reading of the code graph</h2>
-          <p class="sub"><a class="lnk" href="https://github.com/DeusData/codebase-memory-mcp" target="_blank" rel="noopener">codebase-memory-mcp</a> parses a codebase into a graph: files, classes, functions and routes, and also docs and infrastructure, joined by calls, imports, HTTP calls, tests and deployments. That graph says how the code is wired, in each language's and framework's own terms. DR reads it with opinions. It projects every node and edge onto one of the 13 layers and a type the spec defines, so the same idea written in different stacks becomes the same element.</p>
+          <p class="sub"><a class="lnk" href="https://github.com/DeusData/codebase-memory-mcp" target="_blank" rel="noopener">codebase-memory-mcp</a> parses a codebase into a graph: files, classes, functions and routes, and also docs and infrastructure, joined by calls, imports, HTTP calls, tests and deployments. That graph says how the code is wired, in each language's and framework's own terms. DR reads it with opinions, offered as suggestions: for each node and edge it proposes one of the 13 layers and a type the spec defines, so the same idea written in different stacks can become the same element. The agent reads the code beside each suggestion and decides; nothing is staged until it does.</p>
         </div>
         <div class="panel">
-          <div class="panel-head"><span class="panel-title">code graph · rule · layer</span><span class="chip mute">examples</span></div>
+          <div class="panel-head"><span class="panel-title">code graph · suggestion · layer</span><span class="chip mute">examples</span></div>
           <div class="table-wrap">
             <table class="proj">
-              <thead><tr><th>In the code graph</th><th>Rule</th><th>In the model</th></tr></thead>
+              <thead><tr><th>In the code graph</th><th>Suggestion</th><th>In the model, if the agent agrees</th></tr></thead>
               <tbody>
                 <tr><td class="cg">Route <em>GET /owners/{id}</em></td><td class="rule">An HTTP route is an API operation</td><td class="out">api.operation.get-owner</td></tr>
                 <tr><td class="cg">Method <em>@GetMapping</em>, HANDLES the route</td><td class="rule">Route handlers implement operations</td><td class="out">application.applicationfunction.show-owner<br>get-owner <b>realizes</b> show-owner</td></tr>
                 <tr><td class="cg">Class <em>@Entity</em> (Java)</td><td class="rule">Persistent entities are schemas</td><td class="out">data-model.objectschema.owner</td></tr>
                 <tr><td class="cg">Class <em>SQLModel, table=True</em> (Python)</td><td class="rule">Table models are schemas</td><td class="out">data-model.objectschema.order</td></tr>
                 <tr><td class="cg">Interface <em>extends JpaRepository</em></td><td class="rule">Repositories are access patterns</td><td class="out">data-store.accesspattern.owner-repository</td></tr>
-                <tr><td class="cg">Module <em>app/orders/page.tsx</em></td><td class="rule">File-based routes narrow to a view or a route; Claude picks</td><td class="out">ux.view.orders<br><em>or</em> navigation.route.orders</td></tr>
+                <tr><td class="cg">Module <em>app/orders/page.tsx</em></td><td class="rule">File-based routes narrow to a view or a route; the agent picks</td><td class="out">ux.view.orders<br><em>or</em> navigation.route.orders</td></tr>
                 <tr><td class="cg">Function <em>test_places_order</em>, TESTS a symbol</td><td class="rule">Named tests are test cases</td><td class="out">testing.testcasesketch.places-order<br>places-order <b>tests</b> create-order</td></tr>
-                <tr><td class="cg">Generated clients, accessors, fixtures, props types</td><td class="rule">Implementation detail</td><td class="out"><span class="chip mute">left out</span></td></tr>
+                <tr><td class="cg">Generated clients, accessors, fixtures, props types</td><td class="rule">Implementation detail</td><td class="out"><span class="chip mute">not an element</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -839,23 +798,24 @@ table.proj td.out .chip { font-size: 10px; }
             <span>IMPORTS<i class="link" aria-hidden="true"></i><b>uses</b></span>
             <span>HTTP_CALLS from a test<i class="link" aria-hidden="true"></i><b>tests</b></span>
             <span>TESTS<i class="link" aria-hidden="true"></i><b>tests</b></span>
+            <span>INHERITS<i class="link" aria-hidden="true"></i><b>specializes</b></span>
           </div>
         </div>
         <div class="tiers">
           <div class="panel"><div class="panel-body">
             <div class="tier-head"><span class="eyebrow">Tier 0</span><span class="chip ok">ships</span></div>
-            <h3>Rules</h3>
-            <p>Mappings and framework conventions settle the common cases: 10 node mappings, 45 edge mappings and 27 rules in spec <span data-version="spec">0.21.0</span>. Same code, same answer, every run.</p>
+            <h3>Mappings and rules</h3>
+            <p>Mappings and framework conventions suggest a type for the common cases: 15 node mappings, 21 edge mappings and 32 rules in spec <span data-version="spec">0.21.0</span>. Same code, same suggestion, every run.</p>
           </div></div>
           <div class="panel"><div class="panel-body">
-            <div class="tier-head"><span class="eyebrow">Tier 1</span><span class="chip info">in progress</span></div>
+            <div class="tier-head"><span class="eyebrow">Tier 1</span><span class="chip info">opt-in</span></div>
             <h3>Decision model</h3>
-            <p>Calibrated answers for what the rules can't settle: which layer, which type, how significant. Confident answers stage on their own; the rest go up a tier.</p>
+            <p>A trained model's answer and confidence for the cards the rules leave open: which layer, which type. Also a suggestion, never a decision. On per checkout; how much it helps is still being measured.</p>
           </div></div>
           <div class="panel"><div class="panel-body">
-            <div class="tier-head"><span class="eyebrow">Tier 2</span><span class="chip ok">ships</span></div>
-            <h3>Claude</h3>
-            <p>Names and describes elements, decides the cases left over, and adds the layers no code records: goals, requirements and features.</p>
+            <div class="tier-head"><span class="eyebrow">The agent</span><span class="chip ok">ships</span></div>
+            <h3>Claude or Copilot</h3>
+            <p>Decides every card, and may accept suggestions in bulk as its own decision. Names and describes elements, and adds the layers no code records: goals, requirements and features.</p>
           </div></div>
         </div>
         <div class="why">
@@ -865,11 +825,11 @@ table.proj td.out .chip { font-size: 10px; }
           </div>
           <div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-            <div><h3>Architecture grain, not symbol grain</h3><p>Accessors, generated clients and fixtures are left out, so the model holds the elements a person would draw.</p></div>
+            <div><h3>Architecture grain, not symbol grain</h3><p>Accessors, generated clients and fixtures are suggested as not elements, so the model can hold the elements a person would draw.</p></div>
           </div>
           <div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-            <div><h3>Runs you can compare</h3><p>The same code reads the same way each time, so verify and drift compare like with like.</p></div>
+            <div><h3>Runs you can compare</h3><p>The same code gets the same suggestions each time, so verify and drift show what moved, as leads for the agent to check.</p></div>
           </div>
         </div>
         <p class="more">The extraction design and its measurements: <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/blob/main/docs/EXTRACTION_STRATEGY.md" target="_blank" rel="noopener">EXTRACTION_STRATEGY.md</a></p>
@@ -894,6 +854,7 @@ table.proj td.out .chip { font-size: 10px; }
                 <div class="cmd"><pre><span class="p">$ </span>claude plugin install dr@documentation-robotics</pre><button class="copy" type="button" data-copy="claude plugin install dr@documentation-robotics" aria-label="Copy command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div>
                 <div class="cmd"><pre><span class="c">&gt; </span>What's the DR status of this repo?</pre><button class="copy" type="button" data-copy="What's the DR status of this repo?" aria-label="Copy prompt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div>
               </div>
+              <p class="alt">The CLI can install the plugin itself: <code class="id">dr claude install --plugin-only</code>. With GitHub Copilot, <code class="id">dr copilot install</code> adds the agents, commands and skills to a project; add the <code class="id">dr mcp</code> server to Copilot's MCP config for the tools.</p>
               <div class="unlocks"><span class="eyebrow">Unlocks</span><span>The dr tools in every Claude Code session. <code class="id">project_status</code> says where the repo stands and names the next step; for a new repo, Claude creates an empty model.</span></div>
             </div>
           </li>
@@ -901,7 +862,7 @@ table.proj td.out .chip { font-size: 10px; }
             <div class="step-num">02</div>
             <div class="step-body">
               <div class="step-title"><h3>Extract the as-built model</h3><span class="chip mute">once per repo</span></div>
-              <p>Claude indexes the code, then stages what it finds as one changeset. Rules decide the common patterns, and the rest come back to Claude to decide. Nothing is written to the model yet.</p>
+              <p>Claude indexes the code and reads it as cards: each symbol with its evidence and, where a mapping or rule has one, a suggested type. Claude decides every card, accepting suggestions in bulk where they fit, and stages the result as one changeset. Nothing is written to the model yet.</p>
               <div class="cmds">
                 <div class="cmd"><pre><span class="c">&gt; </span>Index this repo and extract a DR model from the code.</pre><button class="copy" type="button" data-copy="Index this repo and extract a DR model from the code." aria-label="Copy prompt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div>
               </div>
@@ -928,7 +889,7 @@ table.proj td.out .chip { font-size: 10px; }
                 <div class="cmd"><pre><span class="c">&gt; </span>Which API operations have no test sketch or span?</pre><button class="copy" type="button" data-copy="Which API operations have no test sketch or span?" aria-label="Copy prompt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div>
                 <div class="cmd"><pre><span class="p">$ </span>dr export openapi</pre><button class="copy" type="button" data-copy="dr export openapi" aria-label="Copy command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div>
               </div>
-              <div class="unlocks"><span class="eyebrow">Unlocks</span><span>Onboarding, impact questions and coverage gaps answered from one map. ArchiMate, OpenAPI, JSON Schema, PlantUML, Mermaid and Markdown from the same source.</span></div>
+              <div class="unlocks"><span class="eyebrow">Unlocks</span><span>Onboarding, impact questions and coverage gaps answered from one map. ArchiMate, OpenAPI, JSON Schema, PlantUML, GraphML, Markdown and Mermaid from the same source.</span></div>
             </div>
           </li>
           <li class="step">
@@ -1024,13 +985,13 @@ table.proj td.out .chip { font-size: 10px; }
               <thead><tr><th>Step</th><th>Tools</th><th>What you get</th></tr></thead>
               <tbody>
                 <tr><td class="stage">Set up</td><td class="tools"><div class="tools-list"><code class="key">project_status</code><code>project_init</code><code>project_upgrade</code></div></td><td>Where the repo stands and the next step. An empty model, or a migration to the current spec.</td></tr>
-                <tr><td class="stage">Extract</td><td class="tools"><div class="tools-list"><code>codebase_index</code><code class="key">codebase_extract</code><code>codebase_verify</code></div></td><td>The code indexed in the background and staged as an as-built changeset, with only what differs from the model.</td></tr>
+                <tr><td class="stage">Extract</td><td class="tools"><div class="tools-list"><code>codebase_index</code><code class="key">codebase_extract</code><code>codebase_verify</code><code>tier1_status</code></div></td><td>The code indexed in the background and read as cards with suggestions. What the agent decides is staged as an as-built changeset, with only what differs from the model.</td></tr>
                 <tr><td class="stage">Refine</td><td class="tools"><div class="tools-list"><code class="key">review_open</code><code>annotation_list</code><code>annotation_reply</code><code>model_update</code><code>changeset_unstage</code><code>chat_launch</code></div></td><td>The changeset on the graph in the viewer. Your comments reach Claude as you make them; DrBot talks it through.</td></tr>
                 <tr><td class="stage">Explore</td><td class="tools"><div class="tools-list"><code class="key">model_trace</code><code>model_search</code><code>model_show</code><code>model_stats</code><code>model_export</code><code>spec_type</code></div></td><td>What exists, why, what depends on it, and what the spec lets each type connect to.</td></tr>
                 <tr><td class="stage">Plan</td><td class="tools"><div class="tools-list"><code class="key">changeset_create</code><code>model_add</code><code>relationship_add</code><code>changeset_update</code></div></td><td>Elements and relationships staged in batches, each checked against the spec. A misspelled argument gets a "did you mean".</td></tr>
-                <tr><td class="stage">Pressure-test</td><td class="tools"><div class="tools-list"><code class="key">changeset_brief</code><code>changeset_impact</code><code>model_validate</code></div></td><td>Reach, gaps, impact with source files, intent trace and drift. Each pass reports what changed since the last.</td></tr>
+                <tr><td class="stage">Pressure-test</td><td class="tools"><div class="tools-list"><code class="key">changeset_brief</code><code>changeset_impact</code><code>changeset_overlaps</code><code>model_validate</code><code>gap_accept</code></div></td><td>Reach, gaps, impact with source files, intent trace and drift. Each pass reports what changed since the last. A gap you accept is recorded with its reason, and the brief stops raising it.</td></tr>
                 <tr><td class="stage">Verify</td><td class="tools"><div class="tools-list"><code>codebase_extract</code><code class="key">changeset_verify</code></div></td><td>The plan compared with what the branch actually built.</td></tr>
-                <tr><td class="stage">Land</td><td class="tools"><div class="tools-list"><code class="key">changeset_commit</code></div></td><td>Commits only after you confirm in a dialog showing the name, intent, counts and drift. Or Apply in the viewer.</td></tr>
+                <tr><td class="stage">Land</td><td class="tools"><div class="tools-list"><code>changeset_adopt_source_references</code><code>changeset_commit_preview</code><code class="key">changeset_commit</code></div></td><td>The built files linked to the planned elements, then a commit only after you confirm in a dialog showing the name, intent, counts and drift. Or Apply in the viewer.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1088,15 +1049,16 @@ table.proj td.out .chip { font-size: 10px; }
       <!-- status -->
       <section id="status">
         <div class="sec-head">
-          <span class="eyebrow">Where it stands</span>
+          <span class="eyebrow">Where it stands · as of 2026-12-10 on main</span>
           <h2>What works today, and what's coming</h2>
         </div>
         <div class="status">
           <div class="panel">
             <div class="panel-head"><span class="eyebrow">Works today</span><span class="chip ok">cli <span data-version="cli">0.17.0</span></span></div>
             <ul>
-              <li><b>Extraction into a reviewable changeset</b>, with rules for the common patterns and Claude for the rest.</li>
-              <li><b>Change modeling end to end</b>, from plan to confirmed commit, all over MCP.</li>
+              <li><b>Extraction into a reviewable changeset</b>. The agent decides every card; mappings, rules and the opt-in decision model only suggest. <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/issues/1492" target="_blank" rel="noopener">#1492</a></li>
+              <li><b>More of the system from code:</b> tables, containers, Kubernetes and Compose resources, JavaScript and TypeScript tests, inheritance, and HTTP calls to other repositories (opt-in).</li>
+              <li><b>Change modeling end to end</b>, from plan to confirmed commit, all over MCP, with accepted gaps recorded and source references carried into the model when a plan lands.</li>
               <li><b>Live review</b> in viewer <span data-version="viewer">0.22.0</span>: comments reach the agent as you make them.</li>
               <li><b>Spec <span data-version="spec">0.21.0</span></b>, with <code class="id">dr upgrade</code> migrations for every breaking change.</li>
             </ul>
@@ -1104,19 +1066,14 @@ table.proj td.out .chip { font-size: 10px; }
           <div class="panel">
             <div class="panel-head"><span class="eyebrow">In progress</span><span class="chip info">extraction</span></div>
             <ul>
-              <li><b>Faster, cheaper extraction.</b> A decision model takes the calls the rules can't make, so fewer symbols go to Claude. Today most TypeScript symbols still do.</li>
-              <li><b>More relationships from code:</b> inheritance, HTTP calls between services, and connections to databases and queues.</li>
-              <li><b>Finer review of an extraction:</b> reject an extracted relationship, or a whole file or folder, and keep source references when a plan lands.</li>
+              <li><b>Measuring extraction.</b> A baseline for today's cascade, and one report that compares an experiment with it. <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/milestone/16" target="_blank" rel="noopener">Extraction evaluation framework</a></li>
+              <li><b>Measuring suggestions.</b> Whether an agent with suggestions on its cards does better than one without, and how good the decision model's suggestions are. <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/milestone/14" target="_blank" rel="noopener">Suggestion quality and Clef measured</a></li>
             </ul>
           </div>
           <div class="panel">
             <div class="panel-head"><span class="eyebrow">Planned</span><span class="chip warn">not started</span></div>
             <ul>
-              <li><b>Accepted gaps.</b> Record a gap you accept, with the reason, so the brief stops raising it. <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/issues/1026" target="_blank" rel="noopener">#1026</a></li>
-              <li><b>Tests from TypeScript and JavaScript.</b> Anonymous <code class="id">it()</code> cases don't become testing elements yet.</li>
-              <li><b>Infrastructure from code.</b> codebase-memory-mcp already finds SQL tables, container images, Kubernetes and Compose resources, and processes. DR will map them onto the technology and data-store layers.</li>
-              <li><b>Many repos kept current</b> from CI, with drift checks across a set of models.</li>
-              <li><b>Extraction that learns</b> from the changesets you approve.</li>
+              <li><b>Extraction that learns</b> from the changesets you approve: a decision model fine-tuned on them. <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/issues/1473" target="_blank" rel="noopener">#1473</a></li>
             </ul>
           </div>
         </div>
