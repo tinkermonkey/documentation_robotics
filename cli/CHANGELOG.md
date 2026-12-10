@@ -9,10 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.18.0] - 2026-12-10
 
-This release is the dogfood-fixes release: `dr serve` no longer stalls for about 90 seconds on a layer report, `codebase_extract` follows the agent's decisions more closely (an explicit decision beats a kept `none` rule, `name` is honoured, a `view` indexes first, helpers and tests are grouped under their element), the MCP session picks the checkout the client is working in, `project_upgrade` and `dr validate` say and warn the same things, the Context Studio export carries bundle v3's class and attribute keys, and the cbm analyzer's minimum is 0.13.0, which resolves calls through injected ports.
+This release is the dogfood-fixes release: `dr serve` no longer stalls for about 90 seconds on a layer report, `codebase_extract` follows the agent's decisions more closely (an explicit decision beats a kept `none` rule, `name` is honoured, a `view` indexes first, helpers and tests are grouped under their element), the MCP session picks the checkout the client is working in, `project_upgrade` and `dr validate` say and warn the same things, the Context Studio export carries bundle v3's class and attribute keys, and the cbm analyzer's minimum is 0.13.0, which resolves calls through injected ports. It bundles viewer 0.23.0, which adds the Trace and Coverage views.
 
 **Specification Support:** v0.21.0
-**Bundled viewer:** v0.22.0
+**Bundled viewer:** v0.23.0
 
 ### Changed
 
