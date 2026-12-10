@@ -17434,6 +17434,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.fold-helper-cards
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.follow-client-roots
   target: data-model.objectschema.follow-client-roots-options
   predicate: accesses

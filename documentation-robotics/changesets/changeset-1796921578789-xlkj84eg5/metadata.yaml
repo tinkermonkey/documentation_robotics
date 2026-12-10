@@ -1,0 +1,15 @@
+id: changeset-1796921578789-xlkj84eg5
+name: view-index-first-group-helpers
+description: |-
+  codebase_extract: a view (page 1) indexes first like a run (#1867, #1879), and a since run folds helpers and tests of modelled elements into one card per element (#1910).
+
+  **In scope:** `application.applicationfunction.index-first` description; new function foldHelperCards.
+
+  **Done when:** the model says a view indexes first and names the grouping function.
+created: 2026-12-10T16:52:58.844Z
+modified: 2026-12-10T16:53:15.911Z
+status: committed
+baseSnapshot: v2:sha256:a311dff2c373834c413f30456895e8c45144f02be7c560a544ca42134cf9c802
+origin:
+  kind: plan
+purpose: plan
