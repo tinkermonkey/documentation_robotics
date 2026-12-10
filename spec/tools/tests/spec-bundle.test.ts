@@ -79,6 +79,37 @@ describe("buildSpecBundle", () => {
     expect(kept.classes.find((c: any) => c.identifier === attr.identifier).attributes[0].identifier).toBe("kept_attr");
   });
 
+  it("carries a node type's standard, evidence and distinguish-from as the class's operational definition", () => {
+    const instrument = bundle.classes.find((c: any) => c.identifier === "apm_metricinstrument");
+    expect(instrument.standard_reference).toContain("OpenTelemetry Metrics API");
+    expect(instrument.evidence_signals.length).toBeGreaterThan(0);
+    expect(instrument.evidence_signals.every((e: unknown) => typeof e === "string")).toBe(true);
+    const span = instrument.distinguish_from.find((d: any) => d.class === "apm_span");
+    expect(span.when).toContain("Tracer.startSpan");
+    const classes = new Set(bundle.classes.map((c: any) => c.identifier));
+    for (const c of bundle.classes) for (const d of c.distinguish_from ?? []) {
+      expect(classes.has(d.class)).toBe(true);
+      expect(d.class).not.toBe(c.identifier);
+      expect(Object.keys(d).sort()).toEqual(["class", "when"]);
+    }
+  });
+
+  it("carries an attribute's remaining JSON Schema as `schema`, and nothing the bundle already holds", () => {
+    const schemas = bundle.classes.flatMap((c: any) => (c.attributes ?? []).filter((a: any) => a.schema));
+    expect(schemas.length).toBeGreaterThan(0);
+    expect(schemas.some((a: any) => a.schema.items !== undefined)).toBe(true);
+    expect(schemas.some((a: any) => a.schema.minimum !== undefined)).toBe(true);
+    for (const a of schemas) {
+      for (const held of ["type", "description"]) expect(held in a.schema).toBe(false);
+      if (a.allowed_values) expect("enum" in a.schema).toBe(false);
+      if (a.datatype === "date") expect("format" in a.schema).toBe(false);
+    }
+  });
+
+  it("lists no gap for them", () => {
+    expect(buildSpecBundle(spec).gaps.some((g) => /x-dr-|JSON Schema/.test(g))).toBe(false);
+  });
+
   it("agrees with itself", () => {
     expect(diffBundles(bundle, JSON.parse(JSON.stringify(bundle)))).toEqual([]);
   });
@@ -114,6 +145,23 @@ describe("identifiers", () => {
 });
 
 describe("diffBundles", () => {
+  it("round trips the operational definition and attribute schema, and reports a copy that lost them", () => {
+    const held = JSON.parse(JSON.stringify(bundle));
+    expect(diffBundles(bundle, held)).toEqual([]);
+    const instrument = held.classes.find((c: any) => c.identifier === "apm_metricinstrument");
+    const owner = held.classes.find((c: any) => c.attributes?.some((a: any) => a.schema));
+    const attr = owner.attributes.find((a: any) => a.schema);
+    delete instrument.standard_reference;
+    delete instrument.evidence_signals;
+    instrument.distinguish_from = instrument.distinguish_from.slice(1);
+    delete attr.schema;
+    const out = diffBundles(bundle, held);
+    expect(out.some((l) => l.startsWith("class apm_metricinstrument standard_reference: spec "))).toBe(true);
+    expect(out.some((l) => l.startsWith("class apm_metricinstrument evidence_signals: spec "))).toBe(true);
+    expect(out.some((l) => l.startsWith("class apm_metricinstrument distinguish_from: spec "))).toBe(true);
+    expect(out.some((l) => l.startsWith(`attribute ${owner.identifier}.${attr.identifier} schema: spec `))).toBe(true);
+  });
+
   const base = () => JSON.parse(JSON.stringify(bundle));
 
   it("lists what is only on one side and what differs, with both values", () => {

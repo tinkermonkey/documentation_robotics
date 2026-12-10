@@ -12,7 +12,7 @@ const SECTIONS = ["schemes", "predicates", "classes", "properties"] as const;
 const FIELDS: Record<(typeof SECTIONS)[number], string[]> = {
   schemes: ["title", "description"],
   predicates: ["description", "inverse", "transitive", "symmetric", "reflexive", "functional", "external_references"],
-  classes: ["scheme", "title", "description", "external_references"],
+  classes: ["scheme", "title", "description", "standard_reference", "evidence_signals", "distinguish_from", "external_references"],
   properties: ["title", "description", "predicate", "domain", "range", "cardinality", "external_references"],
 };
 
@@ -30,7 +30,7 @@ function attributeDifferences(owner: string, here: Json[] = [], there: Json[] = 
   for (const [id, a] of hereBy) {
     const b = thereBy.get(id);
     if (!b) continue;
-    for (const field of ["title", "datatype", "description", "required", "allowed_values"]) {
+    for (const field of ["title", "datatype", "description", "required", "allowed_values", "schema"]) {
       const x = a[field] ?? (field === "required" ? false : undefined);
       const y = b[field] ?? (field === "required" ? false : undefined);
       if (!isDeepStrictEqual(x, y)) out.push(`attribute ${owner}.${id} ${field}: spec ${show(x)}, Context Studio ${show(y)}`);
