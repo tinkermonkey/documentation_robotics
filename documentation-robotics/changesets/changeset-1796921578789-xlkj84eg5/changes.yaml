@@ -1,0 +1,71 @@
+- type: update
+  elementId: application.applicationfunction.index-first
+  layerName: application
+  before:
+    id: 1bf98bdc-5e9a-422f-a090-a30caca228ef
+    path: application.applicationfunction.index-first
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: indexFirst
+    description: "Before codebase_extract judges the index (#1347), for a run only: never a preview (it changes nothing, and an index run writes .dr/ and may write .cbmignore), a page, view, list or reject-only call, nor with autoIndex: false (codebase_extract's indexesFirst decides it in one place). It waits for an index run in flight, or starts one (selecting an analyzer when none is) when the code is not indexed or the index is stale or holds no code, and blocks until the caller's deadline (indexFirstDeadline: half the call's time, at most 48 s). Returns the index as judged at the end (IndexAssessment, so requireFreshIndex doesn't judge it again) and what it did (IndexedFirst); throws a CLIError with the job's error when the run fails, and one that says how to wait when the run outlasts the wait."
+    attributes: &a1
+      documentation: cli/src/mcp/tools/codebase-index.ts. Reuses the handler's own start path (analyzer selection, the .cbmignore check, the worktree snapshot, startIndexJob) so a run it starts is the same run codebase_index would start.
+    source_reference: &a2
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-index.ts
+          symbol: indexFirst
+    metadata: &a3
+      created_at: 2026-11-25T16:08:53.896Z
+      updated_at: 2026-11-25T16:08:53.896Z
+      version: 1
+  after:
+    id: 1bf98bdc-5e9a-422f-a090-a30caca228ef
+    path: application.applicationfunction.index-first
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: indexFirst
+    description: "Before codebase_extract judges the index (#1347), for a run and for a first-page view (#1867, #1879: a view on a stale index indexes first and re-runs, so its cards are never read at an older commit): never a preview (it changes nothing, and an index run writes .dr/ and may write .cbmignore), a later page, list or reject-only call, nor with autoIndex: false (codebase_extract's indexesFirst decides it in one place). It waits for an index run in flight, or starts one (selecting an analyzer when none is) when the code is not indexed or the index is stale or holds no code, and blocks until the caller's deadline (indexFirstDeadline: half the call's time, at most 48 s). Returns the index as judged at the end (IndexAssessment, so requireFreshIndex doesn't judge it again) and what it did (IndexedFirst); throws a CLIError with the job's error when the run fails, and one that says how to wait when the run outlasts the wait."
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-12-10T16:53:00.201Z
+  sequenceNumber: 0
+#
+- type: add
+  elementId: application.applicationfunction.fold-helper-cards
+  layerName: application
+  after:
+    id: 39eb5592-f227-46d9-8ba6-930ff3f5c6a6
+    path: application.applicationfunction.fold-helper-cards
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: foldHelperCards
+    description: 'In a since run (#1910), folds the cards of private helpers/methods and of tests of an element the model already holds into one card per element, "N helpers/tests of X changed" (kind: group), whose members are the full cards with their evidence. A reading aid: nothing is hidden, staged or decided, and each member is still opened, decided or rejected by its own cardId. A symbol that fits no element, or more than one, keeps its own card.'
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/analyzers/helper-groups.ts
+          symbol: foldHelperCards
+    metadata:
+      created_at: 2026-12-10T16:53:01.485Z
+      updated_at: 2026-12-10T16:53:01.485Z
+      version: 1
+  timestamp: 2026-12-10T16:53:01.490Z
+  sequenceNumber: 1
+#
+- type: relationship-add
+  elementId: application.applicationfunction.fold-helper-cards::realizes::application.applicationservice.create-codebase-extract-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.fold-helper-cards
+    target: application.applicationservice.create-codebase-extract-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-10T16:53:06.102Z
+  sequenceNumber: 2
+#

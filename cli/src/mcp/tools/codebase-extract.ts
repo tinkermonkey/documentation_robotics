@@ -204,6 +204,7 @@ import {
   type PlannedElementRef,
   type SharedHelpers,
 } from "../../analyzers/triage.js";
+import { foldHelperCards, type HeldElement } from "../../analyzers/helper-groups.js";
 import { BATCH_FILE_DESCRIPTION, readBatchFile } from "../batch-file.js";
 import { batchReport, verboseSchema, type BatchItemResult } from "./batch-result.js";
 import {
@@ -492,7 +493,7 @@ const inputSchema = {
     .optional()
     .describe(
       "Default true: when the code is not indexed, the index is stale or an index run is in flight, a run indexes first (within this call's time budget) " +
-        "and says so in index.indexedFirst. false refuses instead, pointing at codebase_index. A preview, page, view, list or reject-only call never indexes."
+        "and says so in index.indexedFirst. false refuses instead, pointing at codebase_index. A preview, page, list or reject-only call never indexes; a view call on a stale index does, and re-runs, so its cards are never read at an older commit."
     ),
   acceptTier1: z
     .literal(true)
@@ -575,7 +576,8 @@ const inputSchema = {
         "Its groups are those of the filtered cards, so a folder can be opened a level at a time (with groupDepth). " +
         'A candidate list several cards share is given once (undecided.candidateLists) and named on each card (candidateList); groupBy: "file" groups the page by file. ' +
         "With decide, the call is a run: the items apply first and the answer is this view's page of the cards left. " +
-        "Without decide it reads the record and never indexes: on a stale index call codebase_extract as a run (no view), which indexes first, then view."
+        "A view on an index that is fresh reads the last run's record (page on through it with page; list too, both read-only). A view on a stale or missing index indexes first and re-runs, as a plain run does (index.indexedFirst says so), " +
+        "then answers with the cards of that run: pass the run's own arguments (changeset, since, layers) so it re-runs the same range."
     ),
   list: z
     .enum(RUN_LISTS)
@@ -944,12 +946,15 @@ function docEvidenceAt(card: UndecidedCard, detail: Exclude<CardDetail, "full">)
 
 function cardAt<T extends UndecidedCard>(card: T, detail: CardDetail): Partial<T> {
   if (detail === "full") return card;
-  const { reason, docstring, signature, decorators, candidates, qualifiedName, docs: _docs, decision: _decision, ...rest } = card;
+  const { reason, docstring, signature, decorators, candidates, qualifiedName, docs: _docs, decision: _decision, members, ...rest } = card;
   const open = candidates.length ? { candidates } : {};
+  // A group's members are shortened the same way: their evidence stays, at the page's detail.
+  const held = members ? { members: members.map((m) => cardAt(m, detail) as UndecidedCard) } : {};
   const evidence = docEvidenceAt(card, detail);
   if (detail === "shortened") {
     return {
       ...rest,
+      ...held,
       ...evidence,
       qualifiedName,
       ...open,
@@ -961,6 +966,7 @@ function cardAt<T extends UndecidedCard>(card: T, detail: CardDetail): Partial<T
   }
   return {
     ...rest,
+    ...held,
     ...open,
     ...evidence,
     ...(card.kind === "ambiguous" || card.kind === "needs-attributes" ? { reason: clip(reason, 200) } : {}),
@@ -1130,6 +1136,39 @@ function viewCallArgs(args: Pick<CodebaseExtractArgs, "view" | "groupBy" | "grou
     `${args.view ? `view: ${JSON.stringify(args.view)}, ` : ""}${args.groupBy ? `groupBy: "${args.groupBy}", ` : ""}` +
     `${args.groupBy && args.groupDepth ? `groupDepth: ${args.groupDepth}, ` : ""}`
   );
+}
+
+/**
+ * A since run's cards with the private helpers and tests of each modelled element folded into one card
+ * under it (#1910), and the note that says so. Only a reading aid: the members stay whole, each opened,
+ * decided or rejected by its own cardId; a run without since lists its cards as they are.
+ */
+export function foldedForReading(
+  cards: UndecidedCard[],
+  since: string | undefined,
+  elements: Iterable<{ id: string; status: string; sourceReference?: { locations?: Array<{ file: string; symbol?: string }> } }>
+): { cards: UndecidedCard[]; extra: Record<string, unknown> } {
+  if (!since) return { cards, extra: {} };
+  const held: HeldElement[] = [];
+  for (const e of elements) {
+    if (e.status === "deleted") continue;
+    const locations = (e.sourceReference?.locations ?? []).filter((l) => !!l.file).map((l) => ({ file: l.file, ...(l.symbol ? { symbol: l.symbol } : {}) }));
+    if (locations.length) held.push({ id: e.id, locations });
+  }
+  const folded = foldHelperCards(cards, held);
+  if (!folded.groups) return { cards, extra: {} };
+  return {
+    cards: folded.cards,
+    extra: {
+      helperGroups: {
+        groups: folded.groups,
+        cards: folded.folded,
+        note:
+          `${folded.folded} cards for private helpers and tests of elements the model already holds are folded into ${folded.groups} card(s), one per element ("N helpers/tests of X changed"; kind: "group"), ` +
+          "so they read as one. Every symbol is in the group's members with its own card and cardId: open, decide or reject any of them by that cardId. Nothing is hidden or decided by the grouping, and the counts and totals of this answer are of the cards, not the groups.",
+      },
+    },
+  };
 }
 
 /** The order a page grouped by file or folder needs: the cards of one group together, each group's cards in their own order. */
@@ -2956,33 +2995,37 @@ function rangeStep(r: RangeReport, since: string): string {
 }
 
 /**
- * Whether a call indexes first (#1347), the one place that decides it: only a run does, unless
- * autoIndex is false. A preview never does, since it changes nothing and an index run writes .dr/
- * (and may write .cbmignore); a page, view or list reads the last run's record; a call that only
- * rejects or clears decisions records them. Those are refused on a stale index, as before. A batch
- * file may hold decide items, so a call with one counts as a run. decide with view is a run that
- * answers with the view's page of the cards left (#1350), so it indexes first like any run.
+ * Whether a call indexes first (#1347), the one place that decides it: a run does, and so does a
+ * first-page view (#1867, #1879: its cards are never read at an older commit; on a fresh index it
+ * starts nothing and reads the record), unless autoIndex is false. A preview never does, since it
+ * changes nothing and an index run writes .dr/ (and may write .cbmignore); a later page or a list
+ * reads the last run's record read-only; a call that only rejects or clears decisions records them.
+ * Those are refused on a stale index, as before. A batch file may hold decide items, so a call with
+ * one counts as a run. decide with view is a run that answers with the view's page of the cards
+ * left (#1350), so it indexes first like any run.
+ * (If indexing gets more expensive, reconsider whether a view should index; the maintainer chose
+ * this for correctness over cost.)
  */
 export function indexesFirst(args: CodebaseExtractArgs): boolean {
   if (args.autoIndex === false || args.preview === true || args.list !== undefined) return false;
   const mayDecide = !!args.decide?.length || !!args.file;
-  if (args.view !== undefined) return mayDecide;
+  if (args.view !== undefined) return mayDecide || (args.page ?? 1) <= 1;
   if ((args.page ?? 1) > 1) return false;
   return !(!mayDecide && (!!args.reject?.length || args.clearRejected !== undefined));
 }
 
 /**
- * What a refused call is told about indexing (#1867, #1879): autoIndex is on by default, but only a
- * run indexes first, so a view, page, list, preview or reject-only call that finds the index stale
- * says why it didn't, and that the same call as a run (those arguments dropped) does.
+ * What a refused call is told about indexing (#1867, #1879): autoIndex is on by default, but a run
+ * and a first-page view index first, so a later page, list, preview or reject-only call that finds
+ * the index stale says why it didn't, and that a run or a view (page 1) does.
  */
 export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
-  const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : args.view !== undefined ? "view" : (args.page ?? 1) > 1 ? "page" : "reject or clearRejected";
+  const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : (args.page ?? 1) > 1 ? "page" : "reject or clearRejected";
   return (
-    `A ${reads} call reads the last run's record and never indexes first (autoIndex applies to runs). ` +
-    "To index and read the cards in one go: call codebase_extract as a run, without it and with the run's own arguments (changeset, since, layers; add decide to apply decisions), which indexes first and re-runs; " +
-    "then read the cards with view."
+    `A ${reads} call pages or reads the last run's record read-only and never indexes first (autoIndex applies to runs and to a view on page 1). ` +
+    "To index and read the cards in one go: call codebase_extract with view (page 1) or as a run, with the run's own arguments (changeset, since, layers; add decide to apply decisions), which indexes first and re-runs; " +
+    "then page on with page."
   );
 }
 
@@ -3060,7 +3103,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
       // decide, acceptLinks or acceptDeletes with view is a run that answers with that view's page of the cards left (#1350, #1739).
       const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
-      const viewAfterRun = (decideItems.length > 0 || acceptsInRun) && args.view !== undefined && args.list === undefined;
+      // A view that had to index first re-runs too (#1867, #1879): its cards are of this commit's run, not an older one.
+      const viewAfterRun = (decideItems.length > 0 || acceptsInRun || indexing?.indexedFirst != null) && args.view !== undefined && args.list === undefined;
       // A view or a list reads the last run's record, as a later page does: nothing is extracted or staged.
       const reading = !viewAfterRun && (args.view !== undefined || args.list !== undefined);
       const paging = !viewAfterRun && ((args.page ?? 1) > 1 || reading);
@@ -3949,7 +3993,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           const pageNumber = args.page ?? 1;
           const layout = pageLayout(args);
-          const p = page(inLayoutOrder(cards, layout), pageNumber, effectivePageSize);
+          const readFolded = foldedForReading(inLayoutOrder(cards, layout), stored.since ?? undefined, graph.elements.values());
+          const p = page(readFolded.cards, pageNumber, effectivePageSize);
           const viewArg = viewCallArgs(args);
           return jsonResult(
             asPreviewReads(previewRead, fitCards(p.items, p, (items, fit) => ({
@@ -3962,6 +4007,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 fit,
                 pageSize,
                 {
+                  ...readFolded.extra,
                   ...(untouched
                     ? { untouched: { total: untouched, more: `Symbols in the changed files that the range did not touch: call codebase_extract with view: ${JSON.stringify({ ...(args.view ?? {}), changed: false })} to list them.` } }
                     : {}),
@@ -5482,7 +5528,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const layout = pageLayout(args);
         const viewFilter: CardFilter = { ...(args.view ?? {}) };
         if (rangeOnly && viewFilter.changed === undefined) viewFilter.changed = true;
-        const viewed = viewAfterRun ? inLayoutOrder(filterCards(undecided, viewFilter), layout) : shown;
+        const viewedAll = viewAfterRun ? inLayoutOrder(filterCards(undecided, viewFilter), layout) : shown;
+        const runFolded = foldedForReading(viewedAll, since, before.elements.values());
+        const viewed = runFolded.cards;
         const viewArg = viewAfterRun ? viewCallArgs(args) : "";
         const cards = page(viewed, viewAfterRun ? (args.page ?? 1) : 1, effectivePageSize);
         // More cards than a page: the answer is the groups, and the cards are read by view and page.
@@ -5840,6 +5888,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   fit,
                   pageSize,
                   {
+                    ...runFolded.extra,
                     ...(changes && !rangeOnly ? { changedInRange: changedCards } : {}),
                     ...untouchedSection,
                     ...(plannedCards ? { planned: plannedCards } : {}),
@@ -5997,8 +6046,10 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "A run or page into an extraction changeset keeps that run's since and layers; a re-run may narrow inside them (fewer layers, files, or forAdded: true for the files of elements you added) to get suggested links for new elements fast, and a run that runs past its budget says how far it got and the exact narrower call. " +
     "The changeset (default extract-<sha>) is created and made active when the run stages something, or when intent is given (the confirmed purpose, used as its description); " +
     "a run that only leaves cards or candidate deletes creates nothing and says which changeset to create first. previousActive is the one " +
-    "active before the first run (null when plan is named: the run replaces nothing, and stillActive says which changeset is active after it). A run indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; " +
+    "active before the first run (null when plan is named: the run replaces nothing, and stillActive says which changeset is active after it). A run, and a view (page 1), indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; a view then re-runs, so its cards are of this commit; " +
     "a run that outlasts this call's budget is left running and the error says how to wait; autoIndex: false refuses instead). Never writes the base model or commits. " +
+    "In a since run, the cards of private helpers and tests of an element the model already holds are folded into one card per element (kind: \"group\", \"N helpers/tests of X changed\"): its members are the full cards, " +
+    "each opened, decided or rejected by its own cardId; nothing is hidden or decided by the grouping. " +
     "When the checkout opted in to Tier 1 (a decision model; the user enables it), cards Tier 0 narrowed or left open carry its " +
     "suggestion (tier1: band, layer, type, p), the accept band first, and the tier1 block says who received code and the month's " +
     "spend (tell the user its notice). Tier 1 only suggests: acceptTier1: true is your decision to take the accept band once you read it " +

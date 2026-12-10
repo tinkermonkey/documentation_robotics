@@ -222,9 +222,10 @@ export interface Retyped {
 /**
  * `unhandled-route`: a route nothing in the code handles (a URL tests or clients call); last in the list.
  * `decision-record`: an architecture decision record, for a motivation element (decision-records.ts).
+ * `group`: a reading aid in a `since` run, never a card to decide: the helpers and tests of one modelled element folded into one entry (helper-groups.ts); its `members` are their cards.
  * `suggested`: a rule, the node mapping or route recognition suggests a type (or that it is not an element); the card's `suggestion` says which and why. Nothing is staged until the agent decides.
  */
-export type UndecidedKind = "needs-attributes" | "ambiguous" | "suggested" | "narrowed" | "no-rule" | "unhandled-route" | "decision-record";
+export type UndecidedKind = "needs-attributes" | "ambiguous" | "suggested" | "narrowed" | "no-rule" | "unhandled-route" | "decision-record" | "group";
 
 export interface UndecidedCard {
   cardId: string;
@@ -232,6 +233,11 @@ export interface UndecidedCard {
   label: string;
   /** The value for model_add's sourceSymbol. */
   symbol: string;
+  /** A `group` entry: the modelled element whose helpers and tests these are, a one-line summary, and the full cards of its symbols. */
+  element?: string;
+  summary?: string;
+  members?: UndecidedCard[];
+  memberNote?: string;
   /** With `since`: the symbol's lines are new or changed in the range. Such cards come first. */
   changedInRange?: true;
   /** A name for model_add whose id keeps the symbol's word breaks (`PetTypeRepository findPetTypes`). */

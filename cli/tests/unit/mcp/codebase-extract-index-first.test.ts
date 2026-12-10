@@ -245,13 +245,12 @@ describe("codebase_extract where an index can't be built", () => {
 });
 
 describe("codebase_extract calls that don't extract never index first (review)", () => {
-  it("a preview, page, view, list or reject-only call starts no run and waits for none: it is refused as before", async () => {
+  it("a preview, page, list or reject-only call starts no run and waits for none: it is refused as before", async () => {
     const h = harness();
     const calls = [
       { preview: true as const },
       { preview: true as const, since: "main" },
       { page: 2 },
-      { view: {} },
       { list: "groups" as const },
       { reject: [{ card: "OwnerController", reason: "not code" }] },
       { clearRejected: true as const },
@@ -265,21 +264,42 @@ describe("codebase_extract calls that don't extract never index first (review)",
     expect(h.spawns).toHaveLength(0);
   });
 
-  it("a view on a stale index says why it didn't index, and that the call as a run does (#1867, #1879)", async () => {
+  it("a view on a stale index indexes first and re-runs, then returns that run's cards (#1867, #1879)", async () => {
     await selectCbm();
     await writeIndexMeta(META, rootPath, "cbm");
     const h = harness();
     h.head.value = NEW_HEAD;
-    const error = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, view: {} }));
-    expect(error.error).toContain("The index is stale");
-    expect(error.suggestions[0]).toContain("codebase_index");
-    expect(error.suggestions.join("\n")).toContain("A view call reads the last run's record and never indexes first");
-    expect(error.suggestions.join("\n")).toContain("as a run, without it");
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, view: {} }));
+    expect(h.spawns).toHaveLength(1);
+    expect(result.index.indexedFirst).toMatchObject({ why: expect.stringContaining("the index was stale"), started: true });
+    expect(result.index.gitHead).toBe(NEW_HEAD);
+    // The cards are of the run just made, at the new commit, not an older run's.
+    expect(result.undecided.view).toEqual({});
+    expect(result.undecided.items.length).toBeGreaterThan(0);
+  });
+
+  it("a view on a fresh index only reads: no run, no indexing", async () => {
+    await selectCbm();
+    await writeIndexMeta(META, rootPath, "cbm");
+    const h = harness();
+    ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, view: {} }));
     expect(h.spawns).toHaveLength(0);
-    // The plain call indexes first, as documented; a view after it reads that run.
-    const run = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    expect(run.index.indexedFirst).toMatchObject({ started: true });
-    ok(await createCodebaseExtractHandler(h.deps)({ rootPath, view: {} }));
+    expect(result.index?.indexedFirst).toBeUndefined();
+  });
+
+  it("a page or list on a stale index stays read-only: refused, saying a first-page view indexes first", async () => {
+    await selectCbm();
+    await writeIndexMeta(META, rootPath, "cbm");
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    for (const call of [{ page: 2 }, { view: {}, page: 2 }, { list: "groups" as const }]) {
+      const error = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, ...call }));
+      expect(error.error).toContain("The index is stale");
+      expect(error.suggestions.join("\n")).toContain("never indexes first");
+      expect(error.suggestions.join("\n")).toContain("view (page 1)");
+    }
+    expect(h.spawns).toHaveLength(0);
   });
 
   it("autoIndex: false names itself as the reason", async () => {
