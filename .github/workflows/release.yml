@@ -171,7 +171,7 @@ jobs:
       - name: Install codebase-memory-mcp (analyzer test dependency)
         # Pinned to the version spec/analyzers/cbm/ is checked against (analyzer.json's
         # known_minimum_version); move both together.
-        run: npm install -g codebase-memory-mcp@0.12.1
+        run: npm install -g codebase-memory-mcp@0.13.0
 
       - name: Run tests
         working-directory: ./cli

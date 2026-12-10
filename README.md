@@ -32,8 +32,8 @@ goes in the model.
 ## Install
 
 Requires Node.js 18 or later and [Claude Code](https://claude.com/claude-code). Extraction reads code
-through [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) 0.12.1 or later (0.12.0's
-package installs were broken).
+through [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) 0.13.0 or later (earlier versions miss
+some calls through constructor-injected Python ports).
 
 ```bash
 npm install -g @documentation-robotics/cli codebase-memory-mcp
