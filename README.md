@@ -11,7 +11,7 @@ It explains the idea, follows one feature through the 13 layers, and walks the a
 step. This README gets you installed and points to the rest.
 
 [![CLI Tests](https://github.com/tinkermonkey/documentation_robotics/actions/workflows/cli-tests.yml/badge.svg)](https://github.com/tinkermonkey/documentation_robotics/actions/workflows/cli-tests.yml)
-[![CLI Version](https://img.shields.io/badge/CLI-v0.17.0-green)](cli/)
+[![CLI Version](https://img.shields.io/badge/CLI-v0.18.0-green)](cli/)
 [![Specification](https://img.shields.io/badge/Specification-v0.21.0-blue)](spec/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
