@@ -6,7 +6,7 @@
  */
 
 import type { SiblingPlan } from "../../core/checkout-types.js";
-import { matchSiblingPlans, type PlanCandidate, type SiblingPlanMatch } from "../../core/sibling-plans.js";
+import { matchSiblingPlans, RECORD_PURPOSES, type PlanCandidate, type SiblingPlanMatch } from "../../core/sibling-plans.js";
 import { getErrorMessage } from "../../utils/errors.js";
 import { DEFAULT_CENTRAL_DEPS, resolveSessionCheckout, type CentralDeps } from "./central-viewer.js";
 
@@ -38,16 +38,27 @@ export async function collectSiblingPlans(
   }
 }
 
+/** ", staged 12 days ago" for a plan whose metadata says when it was created, else nothing. */
+function planAge(plan: SiblingPlan, now: number): string {
+  const created = plan.created ? Date.parse(plan.created) : NaN;
+  if (Number.isNaN(created)) return "";
+  const days = Math.floor((now - created) / 86_400_000);
+  if (days < 1) return ", staged today";
+  return `, staged ${days} day${days === 1 ? "" : "s"} ago`;
+}
+
 /** A section's sentence, or what to do about it, for the agent planning here. */
-export function siblingPlansWarning(matches: SiblingPlanMatch[]): string {
+export function siblingPlansWarning(matches: SiblingPlanMatch[], now: number = Date.now()): string {
   const lines = matches.map(
     ({ plan, reasons }) =>
-      `"${plan.name}" in checkout ${plan.checkout}${plan.branch ? ` (branch ${plan.branch})` : ""}: ${reasons.join(", ")}`
+      `"${plan.name}" in checkout ${plan.checkout}${plan.branch ? ` (branch ${plan.branch})` : ""}${planAge(plan, now)}: ${reasons.join(", ")}`
   );
   return (
     `A plan that looks like this one is already staged in another checkout: ${lines.join("; ")}. ` +
     "Read it (in that checkout's changesets folder, under its path) before planning the same work twice; " +
-    "if it is the same work, discard this plan (changeset_discard, with the user's say) and continue there. This is a warning: nothing was refused."
+    "if it is the same work, discard this plan (changeset_discard, with the user's say) and continue there. " +
+    "If that checkout is a finished build's leftover (its branch merged, its work landed), clear it there: changeset_discard in that checkout, or remove the worktree (git worktree remove). " +
+    "This is a warning: nothing was refused."
   );
 }
 
@@ -85,8 +96,6 @@ export function siblingPlanFields(
 
 /** How many sibling plans changeset_create names; project_status pages the rest. */
 const SIBLING_PLANS_SHOWN = 10;
-
-const RECORD_PURPOSES = new Set(["verification", "upgrade-record"]);
 
 /**
  * The plans to name (#1617): one entry per changeset id, naming every checkout that holds it, and

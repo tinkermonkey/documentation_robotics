@@ -88,6 +88,8 @@ export interface SiblingPlan {
   description?: string;
   /** What the plan is for (`plan`, `as-built`, `chat`), when its metadata says. */
   purpose?: string;
+  /** When the plan was created (ISO), when its metadata says. */
+  created?: string;
   /** It is that checkout's active changeset. */
   active: boolean;
 }
