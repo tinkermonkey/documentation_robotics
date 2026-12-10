@@ -97,6 +97,8 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
 ## The loop
 
+A changeset is for a change to the model; a change to behavior only, which leaves the model as it is, needs none.
+
 1. **Frame.** `project_status` with `task: "plan"` (code drift is then information, not the step),
    then `changeset_list`: if a changeset for this change exists, `changeset_activate` it and
    continue. Otherwise create one without asking: a changeset is a communication tool, not a gate.
@@ -123,7 +125,9 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 2. **Orient.** `model_search` / `model_show` / `model_trace` for the elements the change touches.
    Inside a changeset these read the plan as it stands (each result carries a change status).
    `model_search` with `excludeLayers: ["testing"]` leaves test sketches out, and with
-   `fields: ["name", "description"]` finds words in descriptions; `model_show` with `ids: [...]`
+   `fields: ["name", "description"]` finds words in descriptions (`fields` takes only `id`, `name`,
+   `description` and `attributes`); to find the elements tied to a file, pass `sourceFile: "<path>"`
+   instead of a query (source symbols are not searchable); `model_show` with `ids: [...]`
    reads several elements in one call.
    `spec_type` for a type you will add: its required attributes, enums, and the relationships the
    catalog allows to and from it. Within reason, every connection the spec models for a type is
@@ -166,8 +170,10 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
      not this change's gap. The default brief only counts per layer, and `sections` returns only the
      sections it names, so list the expected links with
      `sections: ["unwired"], unwiredLayers: [<the layers the change reaches>]`, narrowed further with
-     `layers` or `ids` if you like; it pages with a true total. Where `existingCount` is above 0,
-     link an existing element; otherwise decide whether the change needs a new one.
+     `layers` or `ids` if you like; it pages with a true total. The answer is grouped by type (`byType`):
+     each expected link once, with how many existing elements and added ones carry it and how many of the
+     elements lack it, and the elements as rows beside it. Where an entry has existing elements, link an
+     existing one; otherwise decide whether the change needs a new one.
    - Walk `changeset_impact` with `from` set to what you just added, not the whole changeset.
    - Read the plan with `changeset_show`: one line per change by default, narrowed with `layers`,
      `types` or `operations` and paged with `limit` and `offset`; not `detail: "full"`, which
@@ -269,7 +275,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
    as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
    re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
-   drifted, and never accepted away. `notes` are description-only differences and need no plan edit; never
+   drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable. `notes` are description-only differences and need no plan edit; never
    edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable` means the plan has nothing
    the tools can check: check it yourself and say so, rather than call it a pass or a failure. If the report
    warns that the as-built changeset is thin (most missing relationships have an end with no as-built
