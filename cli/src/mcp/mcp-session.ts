@@ -64,15 +64,37 @@ export class McpSession {
     // An explicit rootPath is the caller's deliberate choice, not a default to second-guess: the
     // bridge's working directory (often the main checkout) is no better an answer (#1868).
     if (rootPath !== undefined && rootPath !== "") return named;
-    // Another checkout than the one the agent session runs in: say so (#1584).
+    const roots = this.root.get();
+    const viaRoots = roots.source === "client-roots";
+    // Roots in more than one checkout: a real conflict, so ask for an explicit rootPath (#1868).
+    const conflict = viaRoots ? this.root.conflictingRoots : [];
+    if (conflict.length > 1) {
+      const names = conflict.map((ref) => `${ref.project}/${ref.checkout}`).join(", ");
+      return {
+        ...named,
+        warning:
+          `The client's roots are in more than one checkout (${names}); this call read checkout ${named.checkout} of project ${named.project}. ` +
+          "Pass rootPath to read and write the checkout you mean.",
+      };
+    }
+    // Another checkout than the one the agent session runs in (#1584).
     const here = (await this.resolver.resolve(this.callerCwd, { register: false }).catch(() => null)) ?? null;
     if (!here) return named;
     if (here.ref.project === named.project && here.ref.checkout === named.checkout) return named;
-    const how = rootPath ? "this call's rootPath" : "this session's project root";
+    const branch = named.branch ? ` (branch ${named.branch})` : "";
+    // The client's roots say where the user is working: they win, and the answer says which checkout it used (#1868).
+    if (viaRoots) {
+      return {
+        ...named,
+        note:
+          `Used checkout ${named.checkout} of project ${named.project}${branch}, the one the client's roots are in, not the session's working directory ${this.callerCwd} (checkout ${here.ref.checkout}). ` +
+          "Pass rootPath to choose another.",
+      };
+    }
     return {
       ...named,
       warning:
-        `Read checkout ${named.checkout} of project ${named.project}${named.branch ? ` (branch ${named.branch})` : ""} through ${how}, ` +
+        `Read checkout ${named.checkout} of project ${named.project}${branch} through this session's project root, ` +
         `but the session's working directory ${this.callerCwd} is checkout ${here.ref.checkout}` +
         `${here.checkout.branch ? ` (branch ${here.checkout.branch})` : ""}. ` +
         `Pass rootPath: "${here.checkout.path}" to read and write the checkout you are working in.`,

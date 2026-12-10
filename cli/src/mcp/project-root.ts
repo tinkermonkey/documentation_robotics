@@ -155,6 +155,8 @@ export class McpSessionRoot {
   private settled: Promise<void> = Promise.resolve();
   /** The client's roots changed (or were never asked for) and are to be asked before the next tool call. */
   private rootsStale = false;
+  /** The distinct checkouts the client's roots are in, when more than one (a real conflict). */
+  private conflict: CheckoutRef[] = [];
   private readonly resolver?: SessionCheckoutResolver;
   private readonly log: (message: string) => void;
 
@@ -167,6 +169,14 @@ export class McpSessionRoot {
   /** The directory the session serves, where it came from and its checkout. */
   get(): ProjectRoot {
     return { ...this.current, ...(this.current.checkout ? { checkout: { ...this.current.checkout } } : {}) };
+  }
+
+  /**
+   * The checkouts the client's roots are in when they are in more than one, first served: the
+   * session can't know which the user means, so the caller asks for an explicit `rootPath`.
+   */
+  get conflictingRoots(): CheckoutRef[] {
+    return this.conflict.map((ref) => ({ ...ref }));
   }
 
   /** The registered checkouts under `root` (none when the session has no registry). */
@@ -234,8 +244,10 @@ export class McpSessionRoot {
         return;
       }
 
-      const picked = await pickProjectRoot(rootUrisToPaths(uris), undefined, this.resolver);
+      const paths = rootUrisToPaths(uris);
+      const picked = await pickProjectRoot(paths, undefined, this.resolver);
       if (!picked) return;
+      this.conflict = await this.distinctCheckouts(paths, picked);
       const before = this.current.root;
       this.current = { root: picked.root, source: "client-roots", ...checkoutOf(picked.checkout) };
       if (picked.root === before) return;
@@ -247,8 +259,20 @@ export class McpSessionRoot {
     });
   }
 
+  /** The checkouts `paths` are in, the picked one first, when they are in more than one; else none. */
+  private async distinctCheckouts(paths: readonly string[], picked: PickedRoot): Promise<CheckoutRef[]> {
+    if (!this.resolver || !picked.checkout) return [];
+    const seen = new Map<string, CheckoutRef>([[`${picked.checkout.ref.project}\0${picked.checkout.ref.checkout}`, { ...picked.checkout.ref }]]);
+    for (const target of paths) {
+      const resolved = await this.resolver.resolve(target, { register: false }).catch(() => null);
+      if (resolved) seen.set(`${resolved.ref.project}\0${resolved.ref.checkout}`, seen.get(`${resolved.ref.project}\0${resolved.ref.checkout}`) ?? { ...resolved.ref });
+    }
+    return seen.size > 1 ? [...seen.values()] : [];
+  }
+
   /** Test-only: forget any chosen root and pending resolution. */
   reset(root: string = process.cwd()): void {
+    this.conflict = [];
     this.current = { root, source: "cwd" };
     this.settled = Promise.resolve();
     this.rootsStale = false;
