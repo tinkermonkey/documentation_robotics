@@ -265,6 +265,32 @@ describe("codebase_extract calls that don't extract never index first (review)",
     expect(h.spawns).toHaveLength(0);
   });
 
+  it("a view on a stale index says why it didn't index, and that the call as a run does (#1867, #1879)", async () => {
+    await selectCbm();
+    await writeIndexMeta(META, rootPath, "cbm");
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    const error = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, view: {} }));
+    expect(error.error).toContain("The index is stale");
+    expect(error.suggestions[0]).toContain("codebase_index");
+    expect(error.suggestions.join("\n")).toContain("A view call reads the last run's record and never indexes first");
+    expect(error.suggestions.join("\n")).toContain("as a run, without it");
+    expect(h.spawns).toHaveLength(0);
+    // The plain call indexes first, as documented; a view after it reads that run.
+    const run = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
+    expect(run.index.indexedFirst).toMatchObject({ started: true });
+    ok(await createCodebaseExtractHandler(h.deps)({ rootPath, view: {} }));
+  });
+
+  it("autoIndex: false names itself as the reason", async () => {
+    await selectCbm();
+    await writeIndexMeta(META, rootPath, "cbm");
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    const error = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, autoIndex: false }));
+    expect(error.suggestions.join("\n")).toContain("autoIndex: false was passed");
+  });
+
   it("decide with view is a run: it indexes first, then answers with the view's page (#1350)", async () => {
     const h = harness();
     const result = ok(

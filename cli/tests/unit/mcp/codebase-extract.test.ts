@@ -3453,7 +3453,8 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
   it("marks the cards detect_changes seeds, and flags the existing elements that call the changed code without staging them", async () => {
     const h = await setup(async () => detected());
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
-    expect(h.detectCalls).toEqual([{ since: "main", codebaseRoot: rootPath }]);
+    // The commit git resolved in the checkout the call names (#1890), not the ref: the analyzer's own git may not see it.
+    expect(h.detectCalls).toEqual([{ since: "abc123", codebaseRoot: rootPath }]);
     expect(result.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 1, impactedCallers: 3 });
     // The seed is the method; the hunk alone would have marked the class.
     expect(await changedCards(h, result)).toEqual([
