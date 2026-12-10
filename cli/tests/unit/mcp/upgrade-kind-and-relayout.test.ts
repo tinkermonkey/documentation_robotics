@@ -119,6 +119,21 @@ describe("migration kind (#1435)", () => {
     expect(preview.next).toContain("changes nothing in their model but its spec version");
   });
 
+  it("project_upgrade's note says what applying writes besides the manifest: the generated reports it removes (#1881)", async () => {
+    await Model.init(dir, { name: "Reports", version: "0.1.0" });
+    await setSpecVersion(dir, "0.13.0");
+    await writeFile(
+      join(dir, "documentation-robotics/README.md"),
+      "# Model\n\n## Model Statistics\n\nGenerated: 2026-01-01T00:00:00Z | Model Version: 0.1.0\n"
+    );
+    const preview = parse(await projectUpgradeHandler({ rootPath: dir }));
+    expect(preview.migration.kind).toBe("manifest-only");
+    expect(preview.migration.alsoWrites.join(" ")).toContain("generated report");
+    expect(preview.migration.note).toContain("Applying also writes these files");
+    expect(preview.migration.note).toContain("generated report");
+    expect(preview.next).toContain("what else applying writes");
+  });
+
   it("project_upgrade's preview calls a migration that stages derived values model", async () => {
     await Model.init(dir, { name: "Fills", version: "0.1.0" });
     await setSpecVersion(dir, "0.13.0");

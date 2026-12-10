@@ -1,5 +1,10 @@
 import { describe, it, expect } from "bun:test";
-import { errorsByElement, unfilledRequired } from "../../../src/core/upgrade-validation.js";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { errorsByElement, unfilledRequired, validateBaseModel } from "../../../src/core/upgrade-validation.js";
+import { Model } from "../../../src/core/model.js";
+import { stringifyDrYaml } from "../../../src/core/dr-yaml.js";
 import { countDroppedRelationships } from "../../../src/core/upgrade-plan.js";
 import type { ValidationIssue } from "../../../src/validators/types.js";
 
@@ -76,5 +81,35 @@ describe("countDroppedRelationships (#1164)", () => {
       { sourceType: "api.operation", predicate: "delivers", targetType: "api.response", count: 2 },
       { sourceType: "api.callback", predicate: "uses", targetType: "api.server", count: 1 },
     ]);
+  });
+});
+
+describe("validateBaseModel (#1880)", () => {
+  it("does not ask a motivation element for a source reference, as model_validate does not (#1215)", async () => {
+    const dir = join(tmpdir(), `dr-upgrade-validation-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    await mkdir(dir, { recursive: true });
+    try {
+      await Model.init(dir, { name: "Intent", version: "0.1.0" });
+      await mkdir(join(dir, "documentation-robotics/model/01_motivation"), { recursive: true });
+      await writeFile(
+        join(dir, "documentation-robotics/model/01_motivation/goal.yaml"),
+        stringifyDrYaml({
+          "motivation.goal.ship-it": {
+            id: "00000000-0000-4000-8000-000000000002",
+            path: "motivation.goal.ship-it",
+            spec_node_id: "motivation.goal",
+            type: "goal",
+            layer_id: "motivation",
+            name: "Ship it",
+            description: "Ship the thing.",
+          },
+        })
+      );
+      const model = await Model.load(dir);
+      const result = await validateBaseModel(model);
+      expect(result.warnings.filter((w) => /no source reference/.test(w.message) && w.elementId === "motivation.goal.ship-it")).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

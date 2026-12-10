@@ -43,15 +43,15 @@ export interface ElementIssues {
 }
 
 /**
- * Validate the committed model only, with the warnings `dr validate` adds (orphaned elements, no
- * source reference), so the counts match it. Model.load merges an active changeset's staged
+ * Validate the committed model only, with the warnings `model_validate` adds (orphaned elements, no
+ * source reference, which motivation, business and product elements are exempt from: #1215, #1880). Model.load merges an active changeset's staged
  * relationship adds and deletes into `relationships` (its layers stay the base), so the check
  * swaps the committed relationships back in rather than validate a mix of base and plan.
  */
 export async function validateBaseModel(model: Model): Promise<ValidationResult> {
   const base = { ...model, relationships: new Relationships(model.getBaseRelationships()) } as unknown as Model;
   const result = await new Validator().validateModel(base);
-  addModelWarnings(result, base);
+  addModelWarnings(result, base, { exemptIntentLayers: true });
   return result;
 }
 
