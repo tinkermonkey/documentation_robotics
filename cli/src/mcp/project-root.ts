@@ -1,9 +1,14 @@
+/** How many checkouts the no-model refusal names: a workspace folder can hold hundreds (#1906). */
+const MAX_CHECKOUTS_NAMED = 5;
+
 /**
  * The refusal for a root with no model (#1723): the root, where it came from, the checkouts the
  * project registry knows under it, and the fix. The server never picks one of them for the caller.
  */
 export function noModelAtRootMessage(root: string, from: string, checkouts: readonly string[]): string {
-  const known = checkouts.length > 0 ? ` Checkouts registered under it: ${checkouts.join(", ")}.` : "";
+  const shown = checkouts.slice(0, MAX_CHECKOUTS_NAMED);
+  const more = checkouts.length > shown.length ? ` and ${checkouts.length - shown.length} more` : "";
+  const known = shown.length > 0 ? ` Checkouts with a model under it: ${shown.join(", ")}${more}.` : "";
   return (
     `No DR model at ${root} (from ${from}): no documentation-robotics/model/manifest.yaml in it or above it.${known} ` +
     `Pass rootPath with the checkout you are working in.`
@@ -30,7 +35,7 @@ export function noModelAtRootMessage(root: string, from: string, checkouts: read
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CheckoutRef, ProjectListEntry, ResolvedCheckout } from "../core/checkout-types.js";
@@ -81,7 +86,10 @@ export function registryCheckoutResolver(registry: {
           for (const checkout of project.checkouts) {
             if (checkout.state !== "present") continue;
             const at = realOrResolved(checkout.path);
-            if (at === top || at.startsWith(top + path.sep)) found.push(at);
+            // Only checkouts that hold a model: the ones a caller could pass as rootPath (#1906).
+            if ((at === top || at.startsWith(top + path.sep)) && existsSync(path.join(at, "documentation-robotics", "model", "manifest.yaml"))) {
+              found.push(at);
+            }
           }
         }
         return found.sort();

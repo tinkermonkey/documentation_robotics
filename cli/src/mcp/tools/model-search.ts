@@ -51,7 +51,8 @@ const inputSchema = {
     .array(z.enum(FIELDS))
     .optional()
     .describe(
-      'Where to look for the query: any of "id", "name", "description", "attributes" (attribute values). Default ' +
+      'Where to look for the query: any of "id", "name", "description", "attributes" (attribute values), and no other ' +
+        'value (to find elements by source file, pass sourceFile; source symbols are not searchable). Default ' +
         '["id", "name"]. Name and id hits rank before description hits, and those before attribute hits.'
     ),
   match: z

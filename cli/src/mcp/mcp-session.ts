@@ -61,6 +61,9 @@ export class McpSession {
   async checkoutFor(rootPath: string | undefined): Promise<McpResultCheckout | null> {
     const named = await this.namedCheckout(rootPath);
     if (!named || !this.callerCwd || !this.resolver) return named;
+    // An explicit rootPath is the caller's deliberate choice, not a default to second-guess: the
+    // bridge's working directory (often the main checkout) is no better an answer (#1868).
+    if (rootPath !== undefined && rootPath !== "") return named;
     // Another checkout than the one the agent session runs in: say so (#1584).
     const here = (await this.resolver.resolve(this.callerCwd, { register: false }).catch(() => null)) ?? null;
     if (!here) return named;

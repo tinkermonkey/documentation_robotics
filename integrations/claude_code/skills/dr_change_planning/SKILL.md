@@ -125,7 +125,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
 2. **Orient.** `model_search` / `model_show` / `model_trace` for the elements the change touches.
    Inside a changeset these read the plan as it stands (each result carries a change status).
    `model_search` with `excludeLayers: ["testing"]` leaves test sketches out, and with
-   `fields: ["name", "description"]` finds words in descriptions; `model_show` with `ids: [...]`
+   `fields: ["name", "description"]` finds words in descriptions (`fields` takes only `id`, `name`,
+   `description` and `attributes`); to find the elements tied to a file, pass `sourceFile: "<path>"`
+   instead of a query (source symbols are not searchable); `model_show` with `ids: [...]`
    reads several elements in one call.
    `spec_type` for a type you will add: its required attributes, enums, and the relationships the
    catalog allows to and from it. Within reason, every connection the spec models for a type is

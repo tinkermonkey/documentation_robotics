@@ -6,6 +6,9 @@
  */
 
 import { afterEach, describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ResolvedCheckout } from "../../../src/core/checkout-types.js";
 import {
@@ -269,15 +272,24 @@ describe("registryCheckoutResolver.checkoutsUnder (#1723)", () => {
     checkouts: paths.map((p, i) => ({ key: i === 0 ? "main" : `wt${i}`, path: p, branch: null, head: "", state: "present" as const, activeChangeset: null, stagedChangesets: 0 })),
   });
 
-  it("lists the present checkouts at or under a folder, sorted", async () => {
+  it("lists the present checkouts at or under a folder that hold a model, sorted (#1906)", async () => {
+    const ws = realpathSync(mkdtempSync(path.join(tmpdir(), "dr-checkouts-")));
+    for (const dir of ["a", "a-wt"]) {
+      mkdirSync(path.join(ws, dir, "documentation-robotics", "model"), { recursive: true });
+      writeFileSync(path.join(ws, dir, "documentation-robotics", "model", "manifest.yaml"), "name: x\n");
+    }
+    mkdirSync(path.join(ws, "no-model"), { recursive: true });
     const resolver = registryCheckoutResolver({
       resolvePath: async () => null,
       resolveOrRegister: async () => {
         throw new Error("unused");
       },
-      listProjects: async () => [entry("a", "/ws/a", "/ws/a-wt"), entry("b", "/elsewhere/b")],
+      listProjects: async () => [entry("a", path.join(ws, "a"), path.join(ws, "a-wt"), path.join(ws, "no-model"))],
     });
-    expect(await resolver.checkoutsUnder!("/ws")).toEqual(["/ws/a", "/ws/a-wt"]);
-    expect(await resolver.checkoutsUnder!("/nowhere")).toEqual([]);
+    try {
+      expect(await resolver.checkoutsUnder!(ws)).toEqual([path.join(ws, "a"), path.join(ws, "a-wt")]);
+    } finally {
+      rmSync(ws, { recursive: true, force: true });
+    }
   });
 });

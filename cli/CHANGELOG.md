@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A call with no model at the session root names at most five checkouts, and only ones with a model (#1906):** `project_status` and every tool's "No DR model" refusal listed every registered checkout under the root, hundreds when a session starts in a workspace folder. It names the first five that hold `documentation-robotics/model/manifest.yaml` and counts the rest, with the fix: pass `rootPath`.
+- **An explicit `rootPath` no longer warns to pass another checkout (#1868):** a call that names its checkout was told the session's working directory (often the main checkout) was the one to use, which pointed away from a worktree passed on purpose. The warning remains for a call that names no `rootPath` and reads a checkout other than the working directory's. A session whose client roots resolve to a worktree while the bridge started in the main checkout still gets it; which of the two wins is not decided.
+- **The change-planning skill and `model_search` text name what a first call needs (#1909):** the skill already named `changeset` for `changeset_commit_preview`; it and the tool's description now say `model_search`'s `fields` accepts only `id`, `name`, `description` and `attributes`; elements tied to a file are found with `sourceFile`, and source symbols are not searchable.
 - **A layer report no longer takes about 90 seconds and blocks `dr serve` (viewer #715):** the cycle search behind `circularDependencies` backtracked its visited set to list every path, which is exponential in a model with many cross-layer links (about 88s on a 285-element model, the server answering nothing else meanwhile). It is a single depth-first pass now (12 ms on the same model, same six cycles) and reports one cycle per back edge, not every elementary cycle.
 
 ## [0.17.0] - 2026-12-09
