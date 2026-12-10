@@ -127,7 +127,7 @@ If you want to verify extracted elements against your codebase, set up an analyz
 
 #### Install and Discover the Analyzer
 
-**What this does:** `dr analyzer discover` detects the code analyzers installed on your machine and selects one for this project. It does not install anything. The supported analyzer is [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) (0.12.1 or later), which you install yourself:
+**What this does:** `dr analyzer discover` detects the code analyzers installed on your machine and selects one for this project. It does not install anything. The supported analyzer is [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) (0.13.0 or later), which you install yourself:
 
 ```bash
 npm install -g codebase-memory-mcp
@@ -235,7 +235,7 @@ If you prefer to build your model without code analysis, **skip the analyzer set
 If you decide later that you want verification capabilities, you can add an analyzer at any time:
 
 ```bash
-npm install -g codebase-memory-mcp   # Install the analyzer (0.12.1 or later)
+npm install -g codebase-memory-mcp   # Install the analyzer (0.13.0 or later)
 dr analyzer discover      # Detect and select it
 dr analyzer index         # Index your code
 /dr-verify                # Now verification is available
@@ -722,7 +722,7 @@ The goal: Maximize matched, minimize gaps and drift.
 ### "No analyzer installed"
 
 ```bash
-npm install -g codebase-memory-mcp   # Install the analyzer first (0.12.1 or later)
+npm install -g codebase-memory-mcp   # Install the analyzer first (0.13.0 or later)
 dr analyzer discover      # Detect and select it
 dr analyzer index         # Then index your codebase
 /dr-verify               # Then verify
