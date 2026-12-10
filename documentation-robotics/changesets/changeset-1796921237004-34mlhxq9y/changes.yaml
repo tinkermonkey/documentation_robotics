@@ -1,0 +1,35 @@
+- type: update
+  elementId: application.applicationservice.export-spec-as-context-studio-bundle
+  layerName: application
+  before:
+    id: ab382e26-30f7-4937-bc5e-587ac2c7e890
+    path: application.applicationservice.export-spec-as-context-studio-bundle
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Export spec as Context Studio bundle
+    description: Writes the spec (layers, node types with attributes, relationship schemas, predicate catalog, design charter) as a v3 taxonomy bundle, keeping the identifiers Context Studio already holds, posts it for review, and checks it against Context Studio's copy (the round trip).
+    attributes: &a1
+      serviceType: batch
+    source_reference: &a2
+      provenance: manual
+      locations:
+        - file: spec/tools/src/spec-to-bundle.ts
+    metadata: &a3
+      created_at: 2026-12-05T13:03:17.850Z
+      updated_at: 2026-12-05T13:03:17.850Z
+      version: 1
+  after:
+    id: ab382e26-30f7-4937-bc5e-587ac2c7e890
+    path: application.applicationservice.export-spec-as-context-studio-bundle
+    spec_node_id: application.applicationservice
+    type: applicationservice
+    layer_id: application
+    name: Export spec as Context Studio bundle
+    description: Writes the spec (layers, node types with attributes, relationship schemas, predicate catalog, design charter) as a v3 taxonomy bundle, including each class's standard_reference, evidence_signals and distinguish_from and each attribute's remaining JSON Schema as schema, keeping the identifiers Context Studio already holds, posts it for review, and checks it against Context Studio's copy (the round trip), those keys included.
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-12-10T16:47:20.396Z
+  sequenceNumber: 0
+#
