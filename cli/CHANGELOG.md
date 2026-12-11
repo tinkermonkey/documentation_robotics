@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-10
+
+This release is the dogfood-fixes release: `dr serve` no longer stalls for about 90 seconds on a layer report, `codebase_extract` follows the agent's decisions more closely (an explicit decision beats a kept `none` rule, `name` is honoured, a `view` indexes first, helpers and tests are grouped under their element), the MCP session picks the checkout the client is working in, `project_upgrade` and `dr validate` say and warn the same things, the Context Studio export carries bundle v3's class and attribute keys, and the cbm analyzer's minimum is 0.13.0, which resolves calls through injected ports. It bundles viewer 0.23.0, which adds the Trace and Coverage views.
+
+**Specification Support:** v0.21.0
+**Bundled viewer:** v0.23.0
+
 ### Changed
 
 - **The cbm analyzer's minimum version is 0.13.0 (#1618):** codebase-memory-mcp 0.12.1 recorded no `CALLS` edge for a call through a constructor-injected port attribute typed only by a `TYPE_CHECKING` import (`self._scope.atomic()` with `transaction_scope: TransactionScope | None`), so extraction had nothing to suggest a `depends-on` link from. 0.13.0 records it (checked on a fixture, with and without `| None`, and on context-studio's `BundleImportService`). `known_minimum_version` in `spec/analyzers/cbm/analyzer.json`, the README and quick-start install lines, `Dockerfile.agent` and the release workflow's test install move to 0.13.0; the mapping itself is unchanged, and a new test covers the edge's path to the suggestion. An index built by 0.12.1 is stale and is rebuilt.
+- **The spec export writes Context Studio bundle v3's class definition and attribute schema keys (#1875):** `spec-to-bundle.ts export` writes a node type's `x-dr-standard`, `x-dr-evidence` and `x-dr-distinguish` as its class's `standard_reference`, `evidence_signals` and `distinguish_from` (`[{class, when}]`), and an attribute's remaining JSON Schema (items, minimum, format and the like) as `schema`, the optional keys context-studio#2030 added without a version bump. `check` compares them in the round trip, and the export no longer lists them as not carried.
 
 ### Fixed
 
@@ -34,10 +42,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`changeset_create` no longer warns that two verification records are the same plan (#1869):** verification and upgrade records are skipped when it looks for similar plans in other checkouts, so the shared `extract-<base>..` name prefix no longer matches.
 - **The similar-plan warning says how old each plan is and how to clear it (#1908):** it now names when the plan was staged and that a finished build's leftover is cleared with `changeset_discard` in that checkout or by removing its worktree. Checkouts whose worktree is gone were already skipped; skipping those whose branch merged is left out, as it is a choice about which plans count.
 - **A layer report no longer takes about 90 seconds and blocks `dr serve` (viewer #715):** the cycle search behind `circularDependencies` backtracked its visited set to list every path, which is exponential in a model with many cross-layer links (about 88s on a 285-element model, the server answering nothing else meanwhile). It is a single depth-first pass now (12 ms on the same model, same six cycles) and reports one cycle per back edge, not every elementary cycle.
-
-### Changed
-
-- **The spec export writes Context Studio bundle v3's class definition and attribute schema keys (#1875):** `spec-to-bundle.ts export` writes a node type's `x-dr-standard`, `x-dr-evidence` and `x-dr-distinguish` as its class's `standard_reference`, `evidence_signals` and `distinguish_from` (`[{class, when}]`), and an attribute's remaining JSON Schema (items, minimum, format and the like) as `schema`, the optional keys context-studio#2030 added without a version bump. `check` compares them in the round trip, and the export no longer lists them as not carried.
 
 ## [0.17.0] - 2026-12-09
 
