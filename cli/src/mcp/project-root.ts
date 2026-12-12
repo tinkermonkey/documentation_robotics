@@ -279,7 +279,7 @@ export class McpSessionRoot {
       }
 
       const paths = rootUrisToPaths(uris);
-      const picked = (await this.checkoutOfCallerCwd(await pickProjectRoot(paths, undefined, this.resolver))) ;
+      const picked = await this.checkoutOfCallerCwd(await pickProjectRoot(paths, undefined, this.resolver));
       if (!picked) return;
       this.conflict = await this.distinctCheckouts(paths, picked);
       const before = this.current.root;
