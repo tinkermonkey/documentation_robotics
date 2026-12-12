@@ -1,0 +1,131 @@
+- type: add
+  elementId: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  layerName: motivation
+  after:
+    id: 54426fed-2146-4dda-afe7-d1af5863fabd
+    path: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+    spec_node_id: motivation.requirement
+    type: requirement
+    layer_id: motivation
+    name: A long extraction resumes and loses no work
+    description: A since extraction whose expensive reads outlast the call's budget continues in the background, keeps its result, and tells the agent the exact next call; repeat calls over the same range, head and index do not pay for the read again.
+    attributes:
+      requirementType: non-functional
+      priority: high
+      obligation: must
+    metadata:
+      created_at: 2026-12-12T19:01:23.778Z
+      updated_at: 2026-12-12T19:01:23.778Z
+      version: 1
+  timestamp: 2026-12-12T19:01:23.793Z
+  sequenceNumber: 0
+#
+- type: add
+  elementId: application.applicationfunction.detect-changes-in-background
+  layerName: application
+  after:
+    id: 7005b2a9-739b-46a7-b6ff-f437e2e59430
+    path: application.applicationfunction.detect-changes-in-background
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: detectChangesInBackground
+    description: Reads the analyzer's detect_changes for a range from a disk cache, or runs it as a background job a call can wait on, poll with status, or find done on its next call; a failed job surfaces its error.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract-detect.ts
+          symbol: detectChangesInBackground
+    metadata:
+      created_at: 2026-12-12T19:01:23.778Z
+      updated_at: 2026-12-12T19:01:23.778Z
+      version: 1
+  timestamp: 2026-12-12T19:01:23.793Z
+  sequenceNumber: 1
+#
+- type: add
+  elementId: application.applicationfunction.detect-cache-key
+  layerName: application
+  after:
+    id: 02254709-c136-44e9-80b6-640445707357
+    path: application.applicationfunction.detect-cache-key
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: detectCacheKey
+    description: "The key a detect_changes result is cached under: merge base, head and index version."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract-detect.ts
+          symbol: detectCacheKey
+    metadata:
+      created_at: 2026-12-12T19:01:23.778Z
+      updated_at: 2026-12-12T19:01:23.778Z
+      version: 1
+  timestamp: 2026-12-12T19:01:23.793Z
+  sequenceNumber: 2
+#
+- type: relationship-add
+  elementId: application.applicationfunction.detect-changes-in-background::satisfies::motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  layerName: application
+  after:
+    source: application.applicationfunction.detect-changes-in-background
+    target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+    predicate: satisfies
+    layer: application
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-12-12T19:01:23.793Z
+  sequenceNumber: 3
+#
+- type: relationship-add
+  elementId: application.applicationfunction.detect-cache-key::satisfies::motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  layerName: application
+  after:
+    source: application.applicationfunction.detect-cache-key
+    target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+    predicate: satisfies
+    layer: application
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-12-12T19:01:23.793Z
+  sequenceNumber: 4
+#
+- type: relationship-add
+  elementId: product.feature.extraction-to-a-changeset::satisfies::motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  layerName: product
+  after:
+    source: product.feature.extraction-to-a-changeset
+    target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-12-12T19:01:23.793Z
+  sequenceNumber: 5
+#
+- type: relationship-add
+  elementId: motivation.requirement.a-long-extraction-resumes-and-loses-no-work::realizes::motivation.principle.no-unseen-limits
+  layerName: motivation
+  after:
+    source: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+    target: motivation.principle.no-unseen-limits
+    predicate: realizes
+    layer: motivation
+    category: structural
+  timestamp: 2026-12-12T19:01:37.270Z
+  sequenceNumber: 6
+#
+- type: relationship-add
+  elementId: motivation.requirement.a-long-extraction-resumes-and-loses-no-work::realizes::motivation.outcome.verified-plan-to-build-difference-is-small
+  layerName: motivation
+  after:
+    source: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+    target: motivation.outcome.verified-plan-to-build-difference-is-small
+    predicate: realizes
+    layer: motivation
+    category: structural
+  timestamp: 2026-12-12T19:01:37.270Z
+  sequenceNumber: 7
+#

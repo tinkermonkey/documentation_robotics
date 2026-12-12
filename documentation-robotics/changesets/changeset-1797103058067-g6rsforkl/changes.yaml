@@ -1,0 +1,54 @@
+- type: add
+  elementId: application.applicationfunction.detect-cache-key
+  layerName: application
+  after:
+    id: 59b386be-2335-4c2b-9489-31c45ed63b18
+    path: application.applicationfunction.detect-cache-key
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: detectCacheKey
+    description: "The cache key as a file name: the same range, head and index give the same key."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract-detect.ts
+          symbol: detectCacheKey
+    metadata:
+      created_at: 2026-12-12T19:17:35.209Z
+      updated_at: 2026-12-12T19:17:35.209Z
+      version: 1
+  timestamp: 2026-12-12T19:17:38.202Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:decide-card-0
+    suggestedBy: label-default:Function
+#
+- type: add
+  elementId: application.applicationfunction.detect-changes-in-background
+  layerName: application
+  after:
+    id: 29362ac5-9dd5-4349-aa27-521edecf0a7c
+    path: application.applicationfunction.detect-changes-in-background
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: detectChangesInBackground
+    description: "detect_changes for a range: from the cache, else from the job that is already running for it, else from a new job; waits up to `waitMs` for a job. A job still running then is `running` (it carries on after this call and caches its result); one that failed is `failed` (it is fo..."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/codebase-extract-detect.ts
+          symbol: detectChangesInBackground
+    metadata:
+      created_at: 2026-12-12T19:17:35.209Z
+      updated_at: 2026-12-12T19:17:35.209Z
+      version: 1
+  timestamp: 2026-12-12T19:17:38.202Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:decide-card-1
+    suggestedBy: label-default:Function
+#

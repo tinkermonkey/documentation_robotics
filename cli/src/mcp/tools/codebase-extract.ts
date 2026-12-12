@@ -84,6 +84,7 @@ import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/ca
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
 import type { AnalyzerBackend } from "../../analyzers/base-analyzer.js";
 import type { DetectedChanges, ImpactedSymbol } from "../../analyzers/types.js";
+import { detectChangesInBackground, detectJobStatus, type DetectJob } from "./codebase-extract-detect.js";
 import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
@@ -440,6 +441,20 @@ const inputSchema = {
       `Undecided cards per page (default ${DEFAULT_PAGE_SIZE}). A page that would make the response larger than about ` +
         `${RESPONSE_BUDGET_BYTES / 1024} KB has its cards shortened, then is cut to its first cards, and says so with the call that reads on.`
     ),
+  status: z
+    .boolean()
+    .optional()
+    .describe(
+      "Report the background detect_changes job of a since run (its state, error and whether its result is cached) and start nothing. " +
+        "A since run over a long range reads detect_changes in the background once it has waited its share of the budget, and answers resumable: true; " +
+        "call with status: true and wait: 30 until job.state is done, then repeat the run's own call (it reads the cached result and has the whole budget for the run)."
+    ),
+  wait: z
+    .number()
+    .min(0)
+    .max(50)
+    .optional()
+    .describe("With status: seconds to block until the job ends (at most 50). Returns early when it does."),
   page: z
     .number()
     .int()
@@ -1581,6 +1596,8 @@ function verifyLandStep(plan: { id: string; name: string }, why = "", resume = t
  */
 interface ChangeDetection {
   method: "detect_changes" | "git-hunks";
+  /** detect_changes was read from the cache, not asked of the analyzer (#1976). */
+  cached?: true;
   /** Why the changed lines were mapped instead. */
   fallback?: string;
   /** Changed symbols by full qualified name (detect_changes only). */
@@ -1609,45 +1626,41 @@ async function detectChangedSymbols(
   since: string,
   changes: CodeChangesResult,
   editedSinceIndex: readonly string[],
-  /** The most this may take (ms): detect_changes only sharpens which symbols changed, so past it the changed lines stand in. */
-  timeLimitMs?: number
-): Promise<ChangeDetection> {
+  /** How long this call waits for detect_changes (ms). Past it the read goes on in the background and the call is resumable (#1976). */
+  waitMs: number,
+  /** What the cached read is valid for, and the call that continues it. */
+  job: { head: string; indexVersion: string; resume: string }
+): Promise<ChangeDetection | { running: DetectJob }> {
   const hunks = (fallback: string): ChangeDetection => ({ method: "git-hunks", fallback, impacted: [] });
   if (!backend.detectChanges) return hunks("the analyzer has no detect_changes");
   if (editedSinceIndex.length) {
     return hunks(`${editedSinceIndex.length} source file(s) have uncommitted edits the index hasn't seen, so its symbols' lines there are out of date`);
   }
-  let detected: DetectedChanges;
-  try {
-    const ask = async (): Promise<DetectedChanges> => {
-      // The merge base git resolved in the checkout this call names, not `since` itself: the analyzer
-      // runs git in a directory of its own (a worktree's refs, a fetch, can differ there, #1890), and
-      // a commit id means the same in all of them.
-      const options = { codebaseRoot, since: changes.base || since, ...(timeLimitMs !== undefined ? { timeoutMs: timeLimitMs } : {}) };
-      try {
-        return await backend.detectChanges!(projectRoot, options);
-      } catch (error) {
-        // The analyzer answers "not a commit" for a ref it could resolve a minute before (#1695): once more settles it.
-        if (!NOT_A_COMMIT.test(error instanceof Error ? error.message : String(error))) throw error;
-        return backend.detectChanges!(projectRoot, options);
-      }
-    };
-    const asking = ask();
-    if (timeLimitMs === undefined) {
-      detected = await asking;
-    } else {
-      asking.catch(() => undefined);
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const limit = new Promise<"late">((resolve) => {
-        timer = setTimeout(() => resolve("late"), Math.max(0, timeLimitMs));
-      });
-      const first = await Promise.race([asking, limit]).finally(() => clearTimeout(timer));
-      if (first === "late") return hunks(`detect_changes did not answer within ${Math.round(timeLimitMs / 1000)} s, its share of the run's budget; the changed lines stand in for its symbols`);
-      detected = first;
+  // The merge base git resolved in the checkout this call names, not `since` itself: the analyzer
+  // runs git in a directory of its own (a worktree's refs, a fetch, can differ there, #1890), and
+  // a commit id means the same in all of them.
+  const options = { codebaseRoot, since: changes.base || since };
+  const ask = async (): Promise<DetectedChanges> => {
+    try {
+      return await backend.detectChanges!(projectRoot, options);
+    } catch (error) {
+      // The analyzer answers "not a commit" for a ref it could resolve a minute before (#1695): once more settles it.
+      if (!NOT_A_COMMIT.test(error instanceof Error ? error.message : String(error))) throw error;
+      return backend.detectChanges!(projectRoot, options);
     }
-  } catch (error) {
-    return hunks(`detect_changes failed: ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}`);
-  }
+  };
+  const outcome = await detectChangesInBackground({
+    projectRoot,
+    key: { base: changes.base, head: job.head, indexVersion: job.indexVersion },
+    since,
+    resume: job.resume,
+    ask,
+    waitMs,
+  });
+  if (outcome.kind === "running") return { running: outcome.job };
+  if (outcome.kind === "failed") return hunks(`detect_changes failed: ${outcome.error}`);
+  const detected = outcome.detected;
+  const fromCache = outcome.cached;
   if (detected.mergeBase !== changes.base) {
     return hunks(`detect_changes diffed from ${detected.mergeBase.slice(0, 7)}, not the range's merge base ${changes.base.slice(0, 7)}`);
   }
@@ -1668,6 +1681,7 @@ async function detectChangedSymbols(
     : new Set(detected.seeds.filter((s) => s.reason === "whole_file" && s.file && changes.hunks?.get(s.file) !== "all").map((s) => s.file));
   return {
     method: "detect_changes",
+    ...(fromCache ? { cached: true } : {}),
     seeds: new Set(detected.seeds.map((s) => s.qualifiedName)),
     seedFiles: new Map(detected.seeds.filter((s) => s.file).map((s) => [s.qualifiedName, s.file] as const)),
     ...(lineRuleFiles.size ? { lineRuleFiles } : {}),
@@ -1681,6 +1695,7 @@ function describeDetection(d: ChangeDetection): Record<string, unknown> {
         method: d.method,
         seeds: d.seeds?.size ?? 0,
         impactedCallers: d.impacted.length,
+        ...(d.cached ? { cached: true } : {}),
         ...(d.lineRuleFiles?.size ? { lineRuleFiles: d.lineRuleFiles.size } : {}),
       }
     : { method: d.method, fallback: d.fallback };
@@ -2079,6 +2094,36 @@ function pendingSteps(
 // ---------------------------------------------------------------------------
 // Handler
 // ---------------------------------------------------------------------------
+
+/** The answer of a since run whose detect_changes read outlasted the call: nothing staged, the read goes on, and the next call (#1976). */
+function resumableAnswer(job: DetectJob, since: string, resumeCall: string, seconds: number, changedFiles: number): Record<string, unknown> {
+  const wait = "codebase_extract with status: true and wait: 30";
+  return {
+    resumable: true,
+    nothingStaged: true,
+    since,
+    detect: { job, changedFiles, cached: false },
+    interpret:
+      `The run is not lost and nothing was staged. Reading which symbols the range since ${since} changed (detect_changes, ${changedFiles} changed file(s)) takes longer than this call's share of its budget (${seconds} s in), ` +
+      `so it continues in the background (job ${job.id}) and its result is kept on disk for this range, head and index: every later call over the range reads it without paying for it again, however you narrow it. ` +
+      `Next: call ${wait} until job.state is done (failed says why; a run then reads the changed lines instead), then repeat this call: ${resumeCall}. ` +
+      "That call reads the cached result and has its whole budget for the run.",
+    next: [`${wait} until job.state is done`, `then: ${resumeCall}`],
+  };
+}
+
+/** The answer of a status call: the last detect_changes job, and the call that continues it. */
+function detectStatusAnswer(job: DetectJob | null, cached: boolean): Record<string, unknown> {
+  const wait = "codebase_extract with status: true and wait: 30";
+  const interpret = !job
+    ? "No detect_changes job has run for this project. A since run starts one when detect_changes outlasts its call, and says so (resumable: true)."
+    : job.state === "running"
+      ? `detect_changes for the range since ${job.since} is still running in the background (job ${job.id}, started ${job.startedAt}). Call ${wait} again until job.state is done, then repeat the run: ${job.resume}.`
+      : job.state === "done"
+        ? `detect_changes for the range since ${job.since} is done and ${cached ? "cached" : "no longer cached (the index or HEAD may have moved)"}. ${cached ? `Repeat the run: ${job.resume}. It reads the cached result.` : "A since run asks the analyzer again."}`
+        : `The detect_changes job failed: ${job.error ?? "unknown error"}. A since run now starts a new job, or, if asked again within the call, reads the changed lines instead (the answer says so). Repeat the run: ${job.resume}.`;
+  return { status: true, job, cached, interpret };
+}
 
 const DEFAULT_BUDGET_MS = 100_000;
 const NARROW = "Narrow the run with layers, or with since (a git ref), and call codebase_extract again";
@@ -3127,6 +3172,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           },
           { compact: true }
         );
+      }
+
+      // The background detect_changes job of a since run (#1976): its state, and what to call next. Starts nothing.
+      if (args.status) {
+        const { job, cached } = await detectJobStatus(projectRoot, Math.min(args.wait ?? 0, 50) * 1000);
+        return jsonResult(detectStatusAnswer(job, cached), { compact: true });
       }
 
       // A run builds a missing or stale index first, within its budget (#1347); other calls refuse as before.
@@ -4256,7 +4307,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // this range (its seeds mark the cards), else the changed lines mapped to the cards.
         ranStages.push(`reading the changes (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
         // detect_changes gets at most half of what is left of the budget; a range too large for it is read from its changed lines.
-        const detection = changes ? await detectChangedSymbols(backend!, projectRoot, codebaseRoot, since!, changes, edited, Math.floor((deadline - Date.now()) / 2)) : null;
+        const resumeCall = `codebase_extract with ${JSON.stringify(Object.fromEntries(Object.entries(rawArgs).filter(([, v]) => v !== undefined && v !== false)))}`;
+        const detected = changes
+          ? await detectChangedSymbols(backend!, projectRoot, codebaseRoot, since!, changes, edited, Math.max(0, Math.floor((deadline - Date.now()) / 2)), {
+              head,
+              indexVersion: `${freshness.meta?.timestamp ?? ""}@${freshness.meta?.analyzer_version ?? ""}`,
+              resume: resumeCall,
+            })
+          : null;
+        if (detected && "running" in detected) {
+          return jsonResult(resumableAnswer(detected.running, since!, resumeCall, Math.round((Date.now() - startedAt) / 1000), changes!.changed.size), { compact: true });
+        }
+        const detection: ChangeDetection | null = detected;
         ranStages.push(`detect_changes (${Math.round((Date.now() - startedAt) / 1000)} s in${detection?.method === "git-hunks" ? `; its changed lines stood in: ${detection.fallback}` : ""})`);
         if (changes && detection?.seeds) changes = { ...changes, seeds: detection.seeds, lineRuleFiles: detection.lineRuleFiles };
 
@@ -6166,7 +6228,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "The changeset (default extract-<sha>) is created and made active when the run stages something, or when intent is given (the confirmed purpose, used as its description); " +
     "a run that only leaves cards or candidate deletes creates nothing and says which changeset to create first. previousActive is the one " +
     "active before the first run (null when plan is named: the run replaces nothing, and stillActive says which changeset is active after it). A run, and a view (page 1), indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; a view then re-runs, so its cards are of this commit; " +
-    "a run that outlasts this call's budget is left running and the error says how to wait; autoIndex: false refuses instead). Never writes the base model or commits. " +
+    "a run that outlasts this call's budget is left running and the error says how to wait; autoIndex: false refuses instead). A since run's detect_changes is read in the background and cached by (merge base, head, index): when it outlasts the call the answer is resumable: true (nothing staged) and interpret says to call with status: true, wait: 30 until job.state is done and then repeat the call. Never writes the base model or commits. " +
     "In a since run, the cards of private helpers and tests of an element the model already holds are folded into one card per element (kind: \"group\", \"N helpers/tests of X changed\"): its members are the full cards, " +
     "each opened, decided or rejected by its own cardId; nothing is hidden or decided by the grouping. " +
     "When the checkout opted in to Tier 1 (a decision model; the user enables it), cards Tier 0 narrowed or left open carry its " +

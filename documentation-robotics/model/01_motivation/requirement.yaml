@@ -590,4 +590,19 @@ motivation.requirement.a-code-change-carries-its-model-check:
   metadata:
     created_at: 2026-12-12T19:01:44.703Z
     updated_at: 2026-12-12T19:01:44.703Z
+motivation.requirement.a-long-extraction-resumes-and-loses-no-work:
+  id: 54426fed-2146-4dda-afe7-d1af5863fabd
+  path: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A long extraction resumes and loses no work
+  description: A since extraction whose expensive reads outlast the call's budget continues in the background, keeps its result, and tells the agent the exact next call; repeat calls over the same range, head and index do not pay for the read again.
+  attributes:
+    requirementType: non-functional
+    priority: high
+    obligation: must
+  metadata:
+    created_at: 2026-12-12T19:01:23.778Z
+    updated_at: 2026-12-12T19:01:23.778Z
     version: 1

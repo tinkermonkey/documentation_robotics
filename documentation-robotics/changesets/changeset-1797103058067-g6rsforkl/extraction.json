@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797103058067-g6rsforkl",
+  "changesetName": "extract-92f39db..b02ac1f",
+  "gitHead": "b02ac1f8beb7fdcbdb57794d192438407d50ae7f",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-12T19:17:39.902Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.detect-cache-key",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "detectCacheKey",
+      "name": "detectCacheKey",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.detect-changes-in-background",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "detectChangesInBackground",
+      "name": "detectChangesInBackground",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f68eba41"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.detect-changes-in-background::accesses::data-model.objectschema.detected-changes",
+    "application.applicationfunction.detect-changes-in-background::depends-on::application.applicationfunction.detect-cache-key"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f68eba41"
+  ]
+}

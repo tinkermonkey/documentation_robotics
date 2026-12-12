@@ -29,6 +29,7 @@ import { acceptingAgent } from "../../helpers/accept-suggestions.js";
 const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (deps) => acceptingAgent(createRealCodebaseExtractHandler(deps));
 
 import { extractionOrigin } from "../../../src/core/reconciliation.js";
+import { resetDetectJobs } from "../../../src/mcp/tools/codebase-extract-detect.js";
 import { createCodebaseIndexHandler } from "../../../src/mcp/tools/codebase-index.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
@@ -3553,7 +3554,7 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     // A file new in the range: every seed stands.
     h.changes.value = { ...range(), hunks: new Map([[HELPERS_FILE, "all"]]) };
     const added = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath, changeset: "extract-new-file" }));
-    expect(added.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 2, impactedCallers: 0 });
+    expect(added.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 2, impactedCallers: 0, cached: true });
     expect((await changedCards(h, added)).every(([, changed]: [string, boolean]) => changed)).toBe(true);
   });
 
@@ -3700,6 +3701,94 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     expect(asked).toBe(false);
     expect(result.scope.changedSymbols).toBeUndefined();
     expect(result.impacted).toBeUndefined();
+  });
+
+  describe("resumable: a long detect_changes runs in the background and is cached (#1976)", () => {
+    const gate = () => {
+      let release!: () => void;
+      const opened = new Promise<void>((resolve) => (release = resolve));
+      return { release, opened };
+    };
+
+    it("a run past its share of the budget returns a resumable job, stages nothing, and says the next call; the resume equals a full run", async () => {
+      resetDetectJobs();
+      const { release, opened } = gate();
+      const h = await setup(async () => {
+        await opened;
+        return detected();
+      });
+      const slow = createCodebaseExtractHandler({ ...h.deps, budgetMs: 4_000 });
+      const first = ok(await slow({ since: "main", rootPath }));
+      expect(first.resumable).toBe(true);
+      expect(first.nothingStaged).toBe(true);
+      expect(first.detect.job.state).toBe("running");
+      expect(first.interpret).toContain("status: true and wait: 30");
+      expect(first.interpret).toContain('"since":"main"');
+      expect(first.changeset).toBeUndefined();
+
+      // Still running: status says so, with the call that continues it.
+      const running = ok(await slow({ status: true, rootPath }));
+      expect(running.job).toMatchObject({ state: "running", id: first.detect.job.id });
+      expect(running.interpret).toContain("still running");
+
+      release();
+      const done = ok(await slow({ status: true, wait: 10, rootPath }));
+      expect(done.job.state).toBe("done");
+      expect(done.cached).toBe(true);
+
+      // The resume reads the cache and gives what a single full run gives.
+      const resumed = ok(await slow({ since: "main", rootPath }));
+      expect(resumed.resumable).toBeUndefined();
+      expect(h.detectCalls).toHaveLength(1);
+      expect(resumed.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 1, impactedCallers: 3, cached: true });
+      expect(await changedCards(h, resumed)).toEqual([
+        ["Helpers.format", true],
+        ["Helpers", false],
+      ]);
+      expect(resumed.impacted.items.map((i: any) => i.id)).toEqual([HANDLER, INTERFACE]);
+    });
+
+    it("a second call over the range, and a narrowed one, read the cached detect_changes", async () => {
+      resetDetectJobs();
+      const h = await setup(async () => detected());
+      const handler = createCodebaseExtractHandler(h.deps);
+      const first = ok(await handler({ since: "main", rootPath }));
+      expect(first.scope.changedSymbols.cached).toBeUndefined();
+      const second = ok(await handler({ since: "main", rootPath }));
+      expect(second.scope.changedSymbols.cached).toBe(true);
+      const narrowed = ok(await handler({ since: "main", layers: ["application"], rootPath }));
+      expect(narrowed.scope.changedSymbols.cached).toBe(true);
+      expect(h.detectCalls).toHaveLength(1);
+    });
+
+    it("a failed job surfaces its error in status and in the run, and the next run asks again", async () => {
+      resetDetectJobs();
+      let calls = 0;
+      const h = await setup(async () => {
+        calls++;
+        if (calls === 1) throw new Error("boom: analyzer exited");
+        return detected();
+      });
+      const handler = createCodebaseExtractHandler(h.deps);
+      const first = ok(await handler({ since: "main", rootPath }));
+      expect(first.scope.changedSymbols.method).toBe("git-hunks");
+      expect(first.scope.changedSymbols.fallback).toContain("detect_changes failed: boom: analyzer exited");
+      const status = ok(await handler({ status: true, rootPath }));
+      expect(status.job).toMatchObject({ state: "failed", error: "boom: analyzer exited" });
+      expect(status.cached).toBe(false);
+      expect(status.interpret).toContain("boom: analyzer exited");
+      const retry = ok(await handler({ since: "main", rootPath }));
+      expect(retry.scope.changedSymbols.method).toBe("detect_changes");
+      expect(calls).toBe(2);
+    });
+
+    it("status with no job says so", async () => {
+      resetDetectJobs();
+      const h = await setup(async () => detected());
+      const status = ok(await createCodebaseExtractHandler(h.deps)({ status: true, rootPath }));
+      expect(status.job).toBeNull();
+      expect(status.interpret).toContain("No detect_changes job");
+    });
   });
 });
 
@@ -4525,19 +4614,6 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     const { handler, first } = await firstRun();
     const r = fail(await handler({ changeset: first.changeset.name, files: ["src/owner/"], rootPath }));
     expect(r.error).toContain("exact file paths");
-  }, SLOW);
-
-  it("detect_changes that does not answer within its share of the budget is replaced by the changed lines, and said", async () => {
-    await indexed();
-    const h = harness();
-    const real = (await h.deps.getAnalyzer("cbm"))!;
-    const hanging = { ...real, name: "cbm", extract: real.extract!.bind(real), detectChanges: () => new Promise(() => {}) } as any;
-    h.changes.value = { base: HEAD, changed: new Set([CONTROLLER_FILE]), deleted: new Map(), hunks: allLines(CONTROLLER_FILE) };
-    const started = Date.now();
-    const r = ok(await createCodebaseExtractHandler({ ...h.deps, getAnalyzer: async () => hanging, budgetMs: 6_000 })({ since: "main", rootPath }));
-    expect(Date.now() - started).toBeLessThan(6_000);
-    expect(r.scope.changedSymbols.method).toBe("git-hunks");
-    expect(r.scope.changedSymbols.fallback).toContain("did not answer within");
   }, SLOW);
 
   it("files and forAdded are refused when there is no run to narrow", async () => {

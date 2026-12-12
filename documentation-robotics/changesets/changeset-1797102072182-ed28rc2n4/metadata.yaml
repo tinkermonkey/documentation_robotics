@@ -1,0 +1,15 @@
+id: changeset-1797102072182-ed28rc2n4
+name: resumable-extract-detect-jobs
+description: |-
+  codebase_extract with `since` over a long range no longer fails at its ~100 s budget (#1976). The expensive detect_changes read runs as a background job, its result is cached on disk by (merge base, head, index version) so narrowed repeat calls don't pay it again, and a call that hits the budget returns a resumable answer (job, status:true/wait polling, the exact next call) instead of an error.
+
+  **In scope:** requirement `motivation.requirement.a-long-extraction-resumes-and-loses-no-work`; new module cli/src/mcp/tools/codebase-extract-detect.ts (functions detectChangesInBackground, detectCacheKey); codebase_extract's status/wait args.
+
+  **Done when:** a since run over budget returns resumable + job id; the resume completes and equals a single full run; a repeat call is a cache hit; a failed job surfaces its error.
+created: 2026-12-12T19:01:12.235Z
+modified: 2026-12-12T19:18:19.632Z
+status: committed
+baseSnapshot: v2:sha256:71cd0c176a709ef661ebd9ed8ff5354d6bf7a693b43d7aefd5d8d9628a6b9154
+origin:
+  kind: plan
+purpose: plan
