@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797079160038-1o48y4s3x",
+  "changesetName": "extract-bd7703c..bc3b8f5",
+  "gitHead": "bc3b8f5a8fc33da1d1ddcc151d8be4c762dd2ea6",
+  "since": "bd7703c1",
+  "layers": null,
+  "writtenAt": "2026-12-12T12:39:53.414Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.nearest-checkouts",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "nearestCheckouts",
+      "name": "nearestCheckouts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.no-model-at-root-message",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "noModelAtRootMessage",
+      "name": "noModelAtRootMessage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935",
+      "file": "cli/tests/unit/mcp/project-root.test.ts",
+      "symbol": "a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout",
+      "name": "a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b",
+      "file": "cli/tests/unit/mcp/project-root.test.ts",
+      "symbol": "a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder",
+      "name": "a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348",
+      "file": "cli/tests/unit/mcp/project-root.test.ts",
+      "symbol": "the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory",
+      "name": "the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first",
+      "file": "cli/tests/unit/mcp/project-root.test.ts",
+      "symbol": "the no-model refusal (#1925) > ranks checkouts containing the working directory first",
+      "name": "the no-model refusal (#1925) > ranks checkouts containing the working directory first",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.mcp-session-root::accesses::data-model.objectschema.mcp-session-root-options",
+    "application.applicationcomponent.mcp-session-root::accesses::data-model.objectschema.picked-root",
+    "application.applicationfunction.collect-model::depends-on::application.applicationfunction.accepted-gap-info",
+    "application.applicationfunction.collect-model::depends-on::application.applicationfunction.current-mcp-session",
+    "application.applicationfunction.collect-model::depends-on::application.applicationfunction.no-model-at-root-message",
+    "application.applicationfunction.follow-client-roots::depends-on::application.applicationfunction.mcp-session-root-follow",
+    "application.applicationfunction.mcp-session-root-follow::accesses::data-model.objectschema.follow-client-roots-options",
+    "application.applicationfunction.mcp-session-root-follow::depends-on::application.applicationfunction.get-error-message",
+    "application.applicationfunction.mcp-session-root-follow::depends-on::application.applicationfunction.pick-project-root",
+    "application.applicationfunction.mcp-session-root-follow::depends-on::application.applicationfunction.root-uris-to-paths",
+    "application.applicationfunction.no-model-at-root-message::depends-on::application.applicationfunction.nearest-checkouts",
+    "testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935::tests::application.applicationcomponent.mcp-session-root",
+    "testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b::tests::application.applicationcomponent.mcp-session-root",
+    "testing.testcasesketch.mcp-session-root-asks-for-roots-again-after-the-client-says-they-changed::tests::application.applicationcomponent.mcp-session-root",
+    "testing.testcasesketch.mcp-session-root-keeps-two-sessions-in-two-checkouts-apart-each-seeing-only-its-own::tests::application.applicationcomponent.mcp-session-root",
+    "testing.testcasesketch.mcp-session-root-pins-dr-mcp-root-path-ahead-of-the-clients-roots-registering-an-unowned-path::tests::application.applicationcomponent.mcp-session-root",
+    "testing.testcasesketch.mcp-session-root-resolves-its-fallback-to-the-checkout-it-is-in-without-registering-it::tests::application.applicationcomponent.mcp-session-root",
+    "testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348::tests::application.applicationfunction.no-model-at-root-message",
+    "testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first::tests::application.applicationfunction.nearest-checkouts"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588"
+  ]
+}
