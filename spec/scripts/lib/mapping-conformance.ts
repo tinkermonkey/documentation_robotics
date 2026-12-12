@@ -129,7 +129,7 @@ export interface MappingLike {
       id: string;
       scenario: { type: string };
       steps: { predicate: string; type: string; order_by: string };
-      participants: string;
+      participants: string | string[];
       actor: { kind: string; paths: Hop[][] };
       interactions: { id: string; from: string; to: Hop[][] }[];
     }[];
@@ -296,7 +296,7 @@ export function checkMappingConformance(mapping: MappingLike, catalog: SpecCatal
     }
     const order = readsSpec ? catalog.types.get(rule.steps.type) : undefined;
     if (order && !order.has(rule.steps.order_by)) at(rule.id, `${rule.steps.type} has no attribute ${rule.steps.order_by} to order by`);
-    checkKind(rule.id, rule.participants);
+    for (const kind of Array.isArray(rule.participants) ? rule.participants : [rule.participants]) checkKind(rule.id, kind);
     checkKind(rule.id, rule.actor.kind);
     // A path's hops must be links the spec has, in the direction the hop names, from the type reached so far.
     const checkPaths = (start: string, paths: Hop[][]) => {

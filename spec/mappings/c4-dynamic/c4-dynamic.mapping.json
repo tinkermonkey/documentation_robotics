@@ -4,7 +4,7 @@
   "version": 1,
   "id": "c4-dynamic",
   "title": "C4 Dynamic",
-  "description": "How a DR model reads as a C4 Dynamic diagram (Simon Brown, https://c4model.com/diagrams/dynamic): one scenario for each navigation flow, as numbered interactions between a person and containers. A flow's steps are ordered by their `sequence`; each step is the person opening the view its route maps to (an arrow to the container that holds the view), then that container calling the application service the step or its route uses, or the service of an operation that serves the step (an arrow to the container that realizes the service). It is a third reading beside c4 and c4-deployment: it keeps c4's element, identity and containment rules, so an element has the id c4 gives it and a viewer joins the two by id, adds the containment c4 lacks for views, UX applications and containers, and has no folds, relationships or derived arrows, because a Dynamic diagram's arrows are the scenario's steps. A model with no flow has no scenario. Calls beyond the first container are not read: the model has no ordered, step-scoped calls.",
+  "description": "How a DR model reads as a C4 Dynamic diagram (Simon Brown, https://c4model.com/diagrams/dynamic): one scenario for each navigation flow, as numbered interactions between a person, containers and the external systems they call. A flow's steps are ordered by their `sequence`; each step is the person opening the view its route maps to (an arrow to the container that holds the view), then that container calling the application service the step or its route uses, or the service of an operation that serves the step (an arrow to the container that realizes the service). It is a third reading beside c4 and c4-deployment: it keeps c4's element, identity and containment rules, so an element has the id c4 gives it and a viewer joins the two by id, adds the containment c4 lacks for views, UX applications and containers, and has no folds, relationships or derived arrows, because a Dynamic diagram's arrows are the scenario's steps. A model with no flow has no scenario. A call can end at a container or at an external system (an application component of type `external` realizing the service), where it stops. A service no component realizes is read as inside the container that calls it, so a model needs no wrapper component to keep it from reading as a call to an Unassigned container. Calls beyond the first container or external system are not read: the model has no ordered, step-scoped calls.",
   "source": {
     "vocabulary": "dr-spec"
   },
@@ -374,6 +374,32 @@
         "child_kind": "component"
       },
       {
+        "id": "containment.external-composes-application-applicationcomponent",
+        "predicate": "composes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationcomponent",
+        "parent": "source",
+        "mode": "strict",
+        "parent_kind": "external-system",
+        "child_kind": "component",
+        "curation": {
+          "comment": "What an external component composes sits inside that external system, so a call to any of it ends there."
+        }
+      },
+      {
+        "id": "containment.external-realizes-application-applicationservice",
+        "predicate": "realizes",
+        "source_type": "application.applicationcomponent",
+        "target_type": "application.applicationservice",
+        "parent": "source",
+        "mode": "shared",
+        "parent_kind": "external-system",
+        "child_kind": "component",
+        "curation": {
+          "comment": "A service an external component realizes is the external system's, so an interaction that uses it ends at that external system."
+        }
+      },
+      {
         "id": "containment.runnable-unit-realizes-application-applicationservice",
         "predicate": "realizes",
         "source_type": "application.applicationcomponent",
@@ -395,7 +421,8 @@
           "type": "navigation.flowstep",
           "order_by": "sequence"
         },
-        "participants": "container",
+        "participants": ["container", "external-system"],
+        "unowned": "caller",
         "actor": {
           "kind": "person",
           "paths": [
