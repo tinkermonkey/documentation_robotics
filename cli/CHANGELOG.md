@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`codebase_extract` lists the APIs a codebase calls (#1945, #1944):** a run now lists `apiClientCandidates`: a generated client (a file whose head names its generator) linked to the OpenAPI, Swagger or AsyncAPI document its generator's config or a package script names (or the only one in the codebase), with the operations that document lists; an API description with no client; a URL the code calls, grouped by host; and a base URL read from the environment. Each says what it is based on, suggests an external application component, and carries `check` lines. Where the target is a variable, or no description can be chosen, it carries an `ask`: the system behind it can't be named from the code, so the agent answers it. They are evidence for the agent, never staged and never drift. The viewer's generated client now comes back linked to `docs/api-spec.yaml` and its 32 operations.
+
 ### Fixed
 
 - **The changeset tools' errors name the argument and what it takes (#1928):** `changeset_verify` and `changeset_adopt_source_references` without `against` (or with one of the wrong type) now say `'against' is required` or `is not one of its forms` and list the shapes (the as-built changeset's name, `{changeset}`, `{base}`, `{code}`), where they said `Invalid input` at `against`. A misnamed argument the tools know a better name for says which: `from` for `against`, `purpose` for `changeset_create`'s `intent`, `changes` for `model_update`'s `updates`. The server instructions name `against` for the verify step.
