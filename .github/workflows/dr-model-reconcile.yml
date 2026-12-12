@@ -1,0 +1,65 @@
+name: DR Model Reconcile
+
+# Weekly: when drift on main passes the threshold in scripts/dr-model-check.mjs, open or update one
+# "Reconcile the DR model" issue; close it once the model is back in step (#1983).
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  reconcile-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Measure drift on main
+        id: drift
+        run: node scripts/dr-model-check.mjs drift --ref HEAD --json | tee "$RUNNER_TEMP/drift.json"
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: dr-reconcile
+          TITLE: Reconcile the DR model
+        run: |
+          set -u
+          ok=$(jq -r .ok "$RUNNER_TEMP/drift.json")
+          if [ "$ok" != "true" ]; then
+            echo "::warning title=DR model reconcile::could not measure drift: $(jq -r .error "$RUNNER_TEMP/drift.json")"
+            exit 0
+          fi
+          over=$(jq -r .overThreshold "$RUNNER_TEMP/drift.json")
+          commits=$(jq -r .commits "$RUNNER_TEMP/drift.json")
+          files=$(jq -r .files "$RUNNER_TEMP/drift.json")
+          max=$(jq -r .maxCommits "$RUNNER_TEMP/drift.json")
+          base=$(jq -r .baseline "$RUNNER_TEMP/drift.json")
+          gh label create "$LABEL" --color BFD4F2 --description "The DR model has drifted from the code" 2>/dev/null || true
+          existing=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty') || {
+            echo "::warning title=DR model reconcile::could not list issues"; exit 0; }
+          if [ "$over" = "true" ]; then
+            cat > "$RUNNER_TEMP/body.md" <<EOF
+          The DR model was last reconciled with the code at \`${base:0:7}\`. Since then ${commits} commits (limit ${max}) touched ${files} model-relevant files on main.
+
+          To reconcile: in a worktree of main, index it (\`codebase_index\`), run \`/dr-extract\` (\`codebase_extract since=${base:0:7}\`), decide the cards, verify, and land the as-built changeset (\`changeset_commit\`) as a PR. Landing a reconcile resets the count; landing a plan does not.
+
+          Opened and kept current by the weekly DR Model Reconcile workflow (threshold: \`MAX_DRIFT_COMMITS\` in \`scripts/dr-model-check.mjs\`).
+          EOF
+            if [ -n "$existing" ]; then gh issue edit "$existing" --body-file "$RUNNER_TEMP/body.md"
+            else gh issue create --title "$TITLE" --label "$LABEL" --body-file "$RUNNER_TEMP/body.md"; fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Drift on main is back under the threshold (${commits} of ${max} commits)."
+          fi

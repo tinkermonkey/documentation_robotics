@@ -1,0 +1,112 @@
+// Run: node --test scripts/dr-model-check.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { CONFIG, runCheck, measureDrift, recordedExtract, stampCommit } from "./dr-model-check.mjs";
+
+const sh = (cwd, ...args) => {
+  const r = spawnSync("git", args, { cwd, encoding: "utf-8" });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+};
+const write = (cwd, file, text) => {
+  mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+  writeFileSync(path.join(cwd, file), text);
+};
+const commit = (cwd, file, text, msg = file) => {
+  write(cwd, file, text);
+  sh(cwd, "add", "-A");
+  sh(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg);
+  return sh(cwd, "rev-parse", "HEAD");
+};
+
+/** A repo whose model was reconciled at commit R, then `drift` source commits landed on main. */
+function fixture(drift) {
+  const cwd = mkdtempSync(path.join(tmpdir(), "drcheck-"));
+  sh(cwd, "init", "-q", "-b", "main");
+  const r = commit(cwd, "cli/src/a.ts", "0");
+  commit(cwd, `${CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`, `reconciled:\n  changeset: x\n  code_commit: ${r}\n`);
+  for (let i = 0; i < drift; i++) commit(cwd, `cli/src/m${i}.ts`, String(i));
+  const base = sh(cwd, "rev-parse", "HEAD");
+  sh(cwd, "checkout", "-qb", "pr");
+  return { cwd, base, r };
+}
+const RECORD = "## DR model check\n`codebase_extract since=main`: 0 cards\n";
+
+test("PR with a model change passes", () => {
+  const { cwd, base } = fixture(30);
+  commit(cwd, "cli/src/new.ts", "x");
+  const head = commit(cwd, `${CONFIG.MODEL_DIR}/model/05_application/e.yaml`, "x");
+  assert.equal(runCheck({ cwd, base, head }).status, "pass");
+});
+
+test("PR without a model change or record fails; with the record it passes", () => {
+  const { cwd, base } = fixture(30);
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  const bad = runCheck({ cwd, base, head });
+  assert.equal(bad.status, "fail");
+  assert.match(bad.detail, /\/dr-plan/);
+  assert.match(bad.detail, /codebase_extract/);
+  assert.equal(runCheck({ cwd, base, head, body: `Closes #1\n\n${RECORD}` }).status, "pass");
+});
+
+test("a record with cards, wrong heading or a since that misses the base does not count", () => {
+  const { cwd, base, r } = fixture(3);
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  assert.equal(runCheck({ cwd, base, head, body: "## DR model check\ncodebase_extract since=main: 4 cards" }).status, "fail");
+  assert.equal(runCheck({ cwd, base, head, body: "## Notes\ncodebase_extract since=main: 0 cards" }).status, "fail");
+  assert.equal(runCheck({ cwd, base, head, body: `## DR model check\ncodebase_extract since=${head}: 0 cards` }).status, "fail");
+  assert.equal(runCheck({ cwd, base, head, body: `## DR model check\ncodebase_extract since=${r}: 0 cards` }).status, "pass");
+});
+
+test("drift under the threshold passes when the PR is allowed a few source files", () => {
+  const { cwd, base } = fixture(5);
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  const config = { ...CONFIG, MAX_PR_SOURCE_FILES: 3 };
+  assert.equal(runCheck({ cwd, base, head, config }).status, "pass");
+  const m = measureDrift(cwd, base, head);
+  assert.equal(m.commits, 6);
+  assert.equal(m.overThreshold, false);
+});
+
+test("drift over the threshold fails a PR that exceeds nothing else", () => {
+  const { cwd, base } = fixture(30);
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  const config = { ...CONFIG, MAX_PR_SOURCE_FILES: 3 };
+  assert.equal(runCheck({ cwd, base, head, config }).status, "fail");
+});
+
+test("a PR touching no model-relevant path is not applicable", () => {
+  const { cwd, base } = fixture(30);
+  const head = commit(cwd, "docs/x.md", "x");
+  assert.equal(runCheck({ cwd, base, head }).status, "not-applicable");
+});
+
+test("infrastructure errors warn and pass", () => {
+  const { cwd, base } = fixture(0);
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  // no stamp anywhere at the base ref
+  const bare = mkdtempSync(path.join(tmpdir(), "drcheck-bare-"));
+  sh(bare, "init", "-q", "-b", "main");
+  const b0 = commit(bare, "cli/src/a.ts", "0");
+  const b1 = commit(bare, "cli/src/b.ts", "1");
+  assert.equal(runCheck({ cwd: bare, base: b0, head: b1 }).status, "warn");
+  // stamp names a commit that isn't in the clone
+  write(cwd, `${CONFIG.LANDINGS_DIR}/20260102T000000000Z-c.yaml`, `reconciled:\n  code_commit: ${"a".repeat(40)}\n`);
+  sh(cwd, "add", "-A");
+  sh(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "stamp");
+  const stamped = sh(cwd, "rev-parse", "HEAD");
+  const head2 = commit(cwd, "cli/src/other.ts", "y");
+  assert.equal(runCheck({ cwd, base: stamped, head: head2 }).status, "warn");
+  assert.equal(runCheck({ cwd: "/nonexistent-dir", base, head }).status, "warn");
+});
+
+test("stamp and record parsing", () => {
+  assert.equal(stampCommit("reconciled:\n  changeset: a\n  code_commit: abcdef1234\n"), "abcdef1234");
+  assert.equal(stampCommit("name: x\n"), null);
+  assert.deepEqual(recordedExtract("### DR model check\ncodebase_extract since=origin/main -> zero cards"), { since: "origin/main" });
+  assert.equal(recordedExtract("no record"), null);
+});
