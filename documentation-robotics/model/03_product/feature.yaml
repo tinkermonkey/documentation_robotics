@@ -955,7 +955,7 @@ product.feature.dynamic-diagram-scenarios:
   type: feature
   layer_id: product
   name: Dynamic diagram scenarios
-  description: "A navigation flow read as a C4 Dynamic scenario: ordered, numbered interactions between a person and containers, from the c4-dynamic spec mapping, for the viewer's Dynamic diagram (viewer #659)."
+  description: "A navigation flow read as a C4 Dynamic scenario: ordered, numbered interactions between a person, containers and the external systems they call, from the c4-dynamic spec mapping, for the viewer's Dynamic diagram (viewer #659). A call ends at a container or at an external system (an external component realizing the service); a service no component realizes is read as inside the calling container, not a call to an Unassigned one (#1943)."
   attributes:
     priority: medium
     status: planned
