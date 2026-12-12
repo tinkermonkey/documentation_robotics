@@ -533,6 +533,21 @@ describe("codebase_extract since: the range's pile", () => {
     expect(run.undecided.untouched.total).toBe(1);
   }, SLOW);
 
+  it("a none decide item by files covers the cards the range changed, not every symbol in its files (#1930)", async () => {
+    const h = harness();
+    changedPlanFile(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    const run = ok(
+      await handler({ since: "main", decide: [{ where: { files: "src/app/plan.ts" }, as: "none", reason: "not elements" }], verbose: true, detail: "full", rootPath })
+    );
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", notElements: 2, untouched: 3 });
+    const decisions = JSON.parse(await readFile(decisionsFile(), "utf-8"));
+    expect(Object.keys(decisions.notElements).sort()).toEqual(["src/app/plan.ts#PlanOptions", "src/app/plan.ts#applyPlan"]);
+    // The symbols the range did not touch are still there to read, undecided.
+    const rest = ok(await handler({ view: { changed: false }, rootPath }));
+    expect(rest.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["buildPlan", "pluralize", "tally"]);
+  }, SLOW);
+
   it("lists every card when the range's changed lines could not be read", async () => {
     const h = harness();
     h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunksError: "git diff failed" };

@@ -18,7 +18,7 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { changesetShowView, SHOW_LIMITS } from "../../core/changeset-show-view.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { changesetArg, changesetArgFields } from "./changeset-shared.js";
+import { assertChangesetsExist, changesetArg, changesetArgFields } from "./changeset-shared.js";
 
 export { SHOW_LIMITS };
 
@@ -84,9 +84,10 @@ export type ChangesetShowArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
 export async function changesetShowHandler(args: ChangesetShowArgs): Promise<CallToolResult> {
   return runTool(async () => {
+    const named = changesetArg(args, { required: true });
+    await assertChangesetsExist(args.rootPath, [named]);
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
-    const named = changesetArg(args, { required: true });
     const changeset = await manager.load(named);
 
     if (!changeset) {

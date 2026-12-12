@@ -1,0 +1,78 @@
+- type: add
+  elementId: application.applicationfunction.item-or-other
+  layerName: application
+  after:
+    id: 039cc483-8f3f-4d0a-b01f-30d1b25ba5e5
+    path: application.applicationfunction.item-or-other
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: itemOrOther
+    description: 'A union that has a strict item among its forms (a string or an item): when the value is an object the item refuses, the answer is the item''s own message ("against doesn''t take ''extract'' ..."), not the union''s "Invalid input".'
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/strict-schema.ts
+          symbol: itemOrOther
+    metadata:
+      created_at: 2026-12-12T12:59:48.280Z
+      updated_at: 2026-12-12T12:59:48.280Z
+      version: 1
+  timestamp: 2026-12-12T12:59:50.403Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:decide-card-1
+#
+- type: add
+  elementId: application.applicationfunction.assert-changesets-exist
+  layerName: application
+  after:
+    id: 7893b4f4-55ba-45a5-89d2-316e4bcacad4
+    path: application.applicationfunction.assert-changesets-exist
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: assertChangesetsExist
+    description: 'Refuses a changeset that doesn''t exist before the call loads the model (#1743): the model load takes seconds on a big model and a lookup that can only say "not found" shouldn''t wait for it. Reads the changeset folder alone, so it needs no model; a project root with no model fo...'
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/changeset-shared.ts
+          symbol: assertChangesetsExist
+    metadata:
+      created_at: 2026-12-12T12:59:48.280Z
+      updated_at: 2026-12-12T12:59:48.280Z
+      version: 1
+  timestamp: 2026-12-12T12:59:50.403Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:decide-card-0
+#
+- type: add
+  elementId: application.applicationfunction.write-lock-root
+  layerName: application
+  after:
+    id: 93814cac-24bd-4816-a03b-a03644d561c1
+    path: application.applicationfunction.write-lock-root
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: writeLockRoot
+    description: "The project root a write to `rootPath` lands in, found without reading the model: the nearest folder at or above it (or above the project the server serves) that holds documentation-robotics/, else the folder itself."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/shared.ts
+          symbol: writeLockRoot
+    metadata:
+      created_at: 2026-12-12T12:59:48.280Z
+      updated_at: 2026-12-12T12:59:48.280Z
+      version: 1
+  timestamp: 2026-12-12T12:59:50.403Z
+  sequenceNumber: 2
+  origin:
+    by: agent
+    rule: project:decide-card-2
+#

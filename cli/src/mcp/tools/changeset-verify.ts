@@ -27,7 +27,7 @@ import { cardId } from "../../analyzers/cards/build.js";
 import { collectJsTestCases } from "../../analyzers/cards/test-cases.js";
 import { verifyAgainstCode } from "../../core/code-evidence.js";
 import { compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 
@@ -88,6 +88,11 @@ export function normalizeAgainst(against: string | AgainstObject | undefined): A
   return typeof against === "string" ? { changeset: against } : against;
 }
 
+/** The forms `against` takes, said whenever it is missing or wrong (#1928). */
+const AGAINST_FORMS =
+  'the as-built changeset\'s name or id as a string, or an object: {"changeset": "<as-built changeset>"}, ' +
+  '{"base": true} (with "extracted": true after an extraction landed), or {"code": true} (changeset_verify only)';
+
 /** The plan and what it was built as: the inputs changeset_verify and changeset_adopt_source_references share. */
 export const verifyComparisonInputs = {
   changeset: z
@@ -95,7 +100,7 @@ export const verifyComparisonInputs = {
     .optional()
     .describe("The planned changeset, by ID or name. Defaults to the active changeset."),
   planned: z.string().optional().describe(CHANGESET_ALIAS_DESCRIPTION),
-  against: itemOrOther([z.string().min(1), againstShape])
+  against: itemOrOther([z.string().min(1), againstShape], { name: "against", forms: AGAINST_FORMS })
     .describe('What was built: the as-built changeset\'s name or id as a string, or {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}.'),
   matchBySource: z
     .boolean()
@@ -204,6 +209,8 @@ export async function runVerify(
       'Pass "against": {"base": true} to compare with the base model',
     ]);
   }
+  // A name that matches no changeset is refused before the model is read (#1743).
+  await assertChangesetsExist(args.rootPath, [plannedName, asBuiltName]);
   // Always read the model fresh: the build is often committed outside MCP (`dr changeset commit` is
   // not exposed here), and a cached model would compare against the base as it was when the server
   // started. Verify is infrequent, so the reload is cheap insurance.
@@ -295,6 +302,7 @@ async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseT
       'Use "against": {"changeset": ...} or {"base": true} to compare with an as-built changeset or the base model',
     ]);
   }
+  await assertChangesetsExist(args.rootPath, [changesetArg(args, { alias: "planned" })]);
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
   const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");

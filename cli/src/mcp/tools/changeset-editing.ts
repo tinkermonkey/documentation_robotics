@@ -23,7 +23,7 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
 import { UNSTAGE_LINES, unstageDetailField, unstagedNotListedNote, unstagedReport } from "./unstage-report.js";
 
 const changesetFields = changesetArgFields("Changeset ID or name. Defaults to the active changeset.");
@@ -170,6 +170,7 @@ export async function changesetUpdateHandler(args: ChangesetUpdateArgs): Promise
     if (!rename && !rebaselining && args.dependsOn === undefined) {
       throw new CLIError("Nothing to update", ErrorCategory.USER, ['Pass "name", "intent", "dependsOn" or "rebaseline: true"']);
     }
+    await assertChangesetsExist(args.rootPath, [changesetArg(args)]);
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
     const changeset = await resolveChangeset(manager, changesetArg(args));
@@ -446,6 +447,7 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
 
     checkUnstageSpec(args);
 
+    await assertChangesetsExist(args.rootPath, [changesetArg(args)]);
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
     const changeset = await resolveChangeset(manager, changesetArg(args));
@@ -516,6 +518,7 @@ async function unstageBatch(
   rootPath: string | undefined,
   detail: "compact" | "full" | undefined
 ) {
+  await assertChangesetsExist(rootPath, [changesetId]);
   const model = await loadModel(rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
   const changeset = await resolveChangeset(manager, changesetId);
@@ -629,9 +632,10 @@ export type ChangesetDiscardArgs = z.infer<z.ZodObject<typeof discardInputSchema
 
 export async function changesetDiscardHandler(args: ChangesetDiscardArgs): Promise<CallToolResult> {
   return runTool(async () => {
+    const named = changesetArg(args, { required: true, why: "discard is never implied" });
+    await assertChangesetsExist(args.rootPath, [named]);
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
-    const named = changesetArg(args, { required: true, why: "discard is never implied" });
     const changeset = await resolveChangeset(manager, named);
     // A recorded verification record (its plan landed) is discarded by this explicit move too.
     if (changeset.status !== "recorded") requireStaged(changeset, "discard it");

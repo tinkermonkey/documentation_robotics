@@ -8088,6 +8088,56 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationfunction.staging-area-manager-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationfunction.write-lock-root
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-activate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-discard-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-impact-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-unstage-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.assert-chat-command-allowed
   target: data-model.objectschema.command-like
   predicate: accesses
@@ -28476,6 +28526,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-verify
+  target: application.applicationfunction.assert-changesets-exist
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.run-verify
   target: application.applicationfunction.changeset-arg
@@ -71520,6 +71575,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
+  target: application.applicationfunction.apply-project-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-rules-applies-a-none-rule-over-tier-0-and-a-typed-rule-only-to-what-tier-0-left-open
   target: application.applicationfunction.apply-project-rules
   predicate: tests
@@ -71576,6 +71637,12 @@
   category: structural
 - source: testing.testcasesketch.project-rules-finds-the-relationship-rule-that-covers-a-relationship
   target: application.applicationfunction.relationship-rule-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
+  target: application.applicationfunction.apply-project-rules
   predicate: tests
   layer: testing
   targetLayer: application

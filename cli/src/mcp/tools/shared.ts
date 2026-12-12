@@ -332,7 +332,7 @@ export async function loadModel(rootPath?: string): Promise<Model> {
  * folder at or above it (or above the project the server serves) that holds documentation-robotics/,
  * else the folder itself.
  */
-async function writeLockRoot(rootPath: string | undefined): Promise<string> {
+export async function writeLockRoot(rootPath: string | undefined): Promise<string> {
   if (rootPath === undefined) await whenProjectRootSettled();
   const start = path.resolve(rootPath ?? currentProjectRoot().root);
   return (await findProjectRoot(start)) ?? start;
