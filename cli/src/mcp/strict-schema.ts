@@ -48,11 +48,25 @@ function meantName(key: string, accepted: string[]): string | undefined {
   return best?.name;
 }
 
+/**
+ * Names callers reach for that no edit distance finds (#1928): the argument another tool, an older
+ * release or a neighbouring tool takes for the same thing. Keyed by tool; checked against what the
+ * tool accepts, so a stale entry names nothing.
+ */
+const ARGUMENT_SYNONYMS: Record<string, Record<string, string>> = {
+  changeset_create: { purpose: "intent" },
+  model_update: { changes: "updates" },
+  changeset_verify: { from: "against" },
+  changeset_adopt_source_references: { from: "against" },
+};
+
 /** " (did you mean 'x' for 'y'?)", or "" when no key has a likely match. */
-function hintFor(accepted: string[], unknown: string[]): string {
+function hintFor(accepted: string[], unknown: string[], toolName?: string): string {
+  const synonyms = (toolName && ARGUMENT_SYNONYMS[toolName]) || {};
   const hints = unknown
     .map((key) => {
-      const meant = meantName(key, accepted);
+      const synonym = synonyms[key];
+      const meant = synonym && accepted.includes(synonym) ? synonym : meantName(key, accepted);
       return meant ? `'${meant}' for '${key}'` : undefined;
     })
     .filter((hint): hint is string => hint !== undefined);
@@ -61,7 +75,7 @@ function hintFor(accepted: string[], unknown: string[]): string {
 
 /** The message for arguments a tool doesn't take, with the argument that was probably meant. */
 export function unknownArgumentsMessage(toolName: string, accepted: string[], unknown: string[]): string {
-  return `${toolName} doesn't take ${unknown.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, unknown)}. It takes: ${accepted.join(", ")}.`;
+  return `${toolName} doesn't take ${unknown.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, unknown, toolName)}. It takes: ${accepted.join(", ")}.`;
 }
 
 /**
@@ -83,7 +97,15 @@ export function strictItem<T extends ZodRawShape>(what: string, shape: T) {
  * the item refuses, the answer is the item's own message ("against doesn't take 'extract' ..."), not
  * the union's "Invalid input".
  */
-export function itemOrOther<T extends [z.ZodType, z.ZodType, ...z.ZodType[]]>(options: T) {
+export function itemOrOther<T extends [z.ZodType, z.ZodType, ...z.ZodType[]]>(
+  options: T,
+  /**
+   * What the value is called and the forms it takes, for the refusal when it is missing or none of its
+   * forms fits ("against is required: pass a changeset name, or {changeset}, {base} or {code}"). Without it
+   * the answer is the union's own "Invalid input", which names neither (#1928).
+   */
+  expected?: { name: string; forms: string }
+) {
   return z.union(options, {
     error: (issue) => {
       if (issue.code !== "invalid_union") return undefined;
@@ -93,7 +115,11 @@ export function itemOrOther<T extends [z.ZodType, z.ZodType, ...z.ZodType[]]>(op
           if (e.message && (e.code === "unrecognized_keys" || (e.code === "invalid_union" && e.message !== "Invalid input"))) return e.message;
         }
       }
-      return undefined;
+      if (!expected) return undefined;
+      const { name, forms } = expected;
+      return issue.input === undefined
+        ? `'${name}' is required: pass ${forms}.`
+        : `'${name}' is not one of its forms: pass ${forms}. Got ${JSON.stringify(issue.input)}.`;
     },
   });
 }
