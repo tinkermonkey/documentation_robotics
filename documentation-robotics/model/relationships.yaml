@@ -71575,6 +71575,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
+  target: application.applicationfunction.apply-project-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-rules-applies-a-none-rule-over-tier-0-and-a-typed-rule-only-to-what-tier-0-left-open
   target: application.applicationfunction.apply-project-rules
   predicate: tests
@@ -71631,6 +71637,12 @@
   category: structural
 - source: testing.testcasesketch.project-rules-finds-the-relationship-rule-that-covers-a-relationship
   target: application.applicationfunction.relationship-rule-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
+  target: application.applicationfunction.apply-project-rules
   predicate: tests
   layer: testing
   targetLayer: application

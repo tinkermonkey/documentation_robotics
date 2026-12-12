@@ -298,6 +298,32 @@ describe("project rules", () => {
     expect([...applied.untouched]).toEqual([["exported-functions", 1]]);
   });
 
+  it("in a since run, a none item of the call decides the cards the range changed and leaves the rest of its files alone (#1930)", () => {
+    const changed = symbol("Function", "added", "src/plan.ts", "export function added() {}");
+    const untouched = symbol("Function", "old", "src/plan.ts", "export function old() {}");
+    const rules = compileRules([{ name: "plan-none", where: { files: "src/plan.ts" }, as: "none", reason: "not product code" }]);
+    const applied = applyProjectRules(graphOf([changed, untouched]), rules, {
+      callRules: new Set(["plan-none"]),
+      changed: (s) => s.card.name === "added",
+    });
+    expect(applied.extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", null]);
+    expect([...applied.untouched]).toEqual([["plan-none", 1]]);
+  });
+
+  it("a broad none item, a none rule the project keeps and a run without a range still cover every symbol", () => {
+    const changed = symbol("Function", "added", "src/plan.ts", "export function added() {}");
+    const untouched = symbol("Function", "old", "src/plan.ts", "export function old() {}");
+    const rules = compileRules([{ name: "plan-none", where: { files: "src/plan.ts" }, as: "none", reason: "not product code" }]);
+    const kept = applyProjectRules(graphOf([changed, untouched]), rules, { changed: (s) => s.card.name === "added" });
+    expect(kept.extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", "reject"]);
+    expect(kept.untouched.size).toBe(0);
+    const noRange = applyProjectRules(graphOf([changed, untouched]), rules, { callRules: new Set(["plan-none"]) });
+    expect(noRange.extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", "reject"]);
+    const broad = compileRules([{ name: "all-functions", where: { label: "Function" }, as: "none", reason: "helpers" }]);
+    const swept = applyProjectRules(graphOf([changed, untouched]), broad, { callRules: new Set(["all-functions"]), changed: (s) => s.card.name === "added" });
+    expect(swept.extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", "reject"]);
+  });
+
   it("matches on nesting, name, declaration and the owner's type", () => {
     const method = symbol("Method", "getName", "src/core/element.ts", "  getName(): string {");
     const errorClass = symbol("Class", "ParseError", "src/errors.ts", "export class ParseError extends Error {");

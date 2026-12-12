@@ -1,0 +1,15 @@
+id: changeset-1797081540425-z8flbknu6
+name: scoped-none-decide-in-since-run
+description: |-
+  Fix #1930. In a since run, a none `decide` item that names files covers the cards the range changed, not every symbol in those files; the untouched symbols are counted and left undecided, as a reject by files already does. A broad none item (label, visibility) and a none rule kept in extraction-rules.yaml still cover every symbol.
+
+  **In scope:** `application.applicationfunction.apply-project-rules`, the `codebase_extract` decide description.
+
+  **Done when:** the model says what applyProjectRules does for a files-scoped none item in a since run, and the code and tests match.
+created: 2026-12-12T13:19:00.493Z
+modified: 2026-12-12T13:20:50.772Z
+status: committed
+baseSnapshot: v2:sha256:bc005982236d2f0f2708400ef4c597445bedf3f224ad8c278cd590aa21b2df41
+origin:
+  kind: plan
+purpose: plan

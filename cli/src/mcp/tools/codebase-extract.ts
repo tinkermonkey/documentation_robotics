@@ -6108,8 +6108,9 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "noElement for a folder no element names) and byKind, with the totals over every card. Decide them in bulk with decide: [{where, as, reason}] " +
     "(as: a layer.type, none, or suggestion to accept each card's own suggestion; where: files (a path, folder or glob), file (a path, exactly), label, visibility, nested, name (the bare name), symbol (the card's Class.method), declaration, ownerType, suggestedBy, suggestedAs, confidence; " +
     "attributes for what a type requires): with preview: true it returns each item's count " +
-    "and a sample and changes nothing; without, it stages or records what the items cover, and keep: true writes an item to " +
-    `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. Each run reports what every rule decided (rules). ` +
+    "and a sample and changes nothing; without, it stages or records what the items cover (recorded in this checkout's .dr/, not in git), and keep: true writes an item to " +
+    `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. In a since run an item covers the cards the range changed, as a reject by files does: ` +
+    "the symbols it did not touch are counted (untouched) and left alone, not recorded. Each run reports what every rule decided (rules). " +
     "ruleWarnings, first in the answer, names each none rule that overrode suggested elements. decide with view answers with that view's page of the cards left. " +
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +
