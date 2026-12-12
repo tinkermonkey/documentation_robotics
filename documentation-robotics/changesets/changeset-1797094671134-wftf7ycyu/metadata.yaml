@@ -1,0 +1,10 @@
+id: changeset-1797094671134-wftf7ycyu
+name: extract-20a6ebd..3c3a82e
+description: Reconcile the CLI's own DR model with the code on main since 20a6ebd, ahead of CLI 0.19.0.
+created: 2026-12-12T16:57:51.221Z
+modified: 2026-12-12T17:27:50.407Z
+status: committed
+baseSnapshot: v2:sha256:8c623b6cad8d0039ebcac27078ef6a0559ac60b7a5b634e03184500b08e65ea0
+origin:
+  kind: extract
+purpose: reconcile
