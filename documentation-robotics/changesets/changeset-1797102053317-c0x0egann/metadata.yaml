@@ -1,0 +1,15 @@
+id: changeset-1797102053317-c0x0egann
+name: worktree-auto-index
+description: |-
+  #1982 (other half of #1978): a checkout with a DR model but no code index (every new git worktree) starts the background `codebase_index` job by itself on the first MCP tool call, without blocking.
+
+  **In scope:** `application.applicationfunction.auto-index-if-missing` (`cli/src/mcp/auto-index.ts`, called from the MCP tool dispatch); `record-index-job-failure` (writes a failed job record so `project_status` shows a start that failed); `auto-index-enabled` (opt-out via `DR_AUTO_INDEX=0`). Concurrency reuses `startIndexJob`'s per-project lock.
+
+  **Done when:** no index -> one job started; index present or job running -> nothing; concurrent calls -> one job; failure is logged and shown in project_status `indexing`; docs describe the behaviour and the opt-out.
+created: 2026-12-12T19:00:53.368Z
+modified: 2026-12-12T19:10:44.549Z
+status: committed
+baseSnapshot: v2:sha256:71cd0c176a709ef661ebd9ed8ff5354d6bf7a693b43d7aefd5d8d9628a6b9154
+origin:
+  kind: plan
+purpose: plan

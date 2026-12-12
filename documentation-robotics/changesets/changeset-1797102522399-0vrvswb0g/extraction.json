@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797102522399-0vrvswb0g",
+  "changesetName": "extract-92f39db..e847355",
+  "gitHead": "e8473557fdce3181334f98d10971c6936d4c6417",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-12T19:09:32.759Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.record-index-job-failure",
+      "file": "cli/src/analyzers/index-job.ts",
+      "symbol": "recordIndexJobFailure",
+      "name": "recordIndexJobFailure",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.auto-index-enabled",
+      "file": "cli/src/mcp/auto-index.ts",
+      "symbol": "autoIndexEnabled",
+      "name": "autoIndexEnabled",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.auto-index-if-missing",
+      "file": "cli/src/mcp/auto-index.ts",
+      "symbol": "autoIndexIfMissing",
+      "name": "autoIndexIfMissing",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.auto-index-if-missing::depends-on::application.applicationfunction.auto-index-enabled",
+    "application.applicationfunction.auto-index-if-missing::depends-on::application.applicationfunction.canonical-roots",
+    "application.applicationfunction.auto-index-if-missing::depends-on::application.applicationfunction.load-model",
+    "application.applicationfunction.record-index-job-failure::accesses::data-model.objectschema.index-job",
+    "application.applicationfunction.record-index-job-failure::depends-on::application.applicationfunction.index-job-log-path",
+    "application.applicationfunction.record-index-job-failure::depends-on::application.applicationfunction.read-index-job"
+  ],
+  "suggestedDeletes": []
+}

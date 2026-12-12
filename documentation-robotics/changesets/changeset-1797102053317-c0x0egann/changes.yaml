@@ -1,0 +1,143 @@
+- type: add
+  elementId: application.applicationfunction.record-index-job-failure
+  layerName: application
+  after:
+    id: 688d6cd7-fb1c-40da-80ca-a2701585482b
+    path: application.applicationfunction.record-index-job-failure
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: recordIndexJobFailure
+    description: Records a failed index job (no process started) in .dr/analyzers/index-job.json, so project_status indexing reports why an automatic start could not run.
+    metadata:
+      created_at: 2026-12-12T19:01:04.051Z
+      updated_at: 2026-12-12T19:01:04.051Z
+      version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/index-job.ts
+          symbol: recordIndexJobFailure
+  timestamp: 2026-12-12T19:01:04.422Z
+  sequenceNumber: 1
+#
+- type: add
+  elementId: application.applicationfunction.auto-index-enabled
+  layerName: application
+  after:
+    id: b1f83d3d-ea5a-4542-a147-a2bc77d7bce3
+    path: application.applicationfunction.auto-index-enabled
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: autoIndexEnabled
+    description: "Whether automatic indexing is on: DR_AUTO_INDEX set to 0, false, off or no turns it off."
+    metadata:
+      created_at: 2026-12-12T19:01:04.051Z
+      updated_at: 2026-12-12T19:01:04.051Z
+      version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/auto-index.ts
+          symbol: autoIndexEnabled
+  timestamp: 2026-12-12T19:01:04.422Z
+  sequenceNumber: 2
+#
+- type: relationship-add
+  elementId: application.applicationfunction.record-index-job-failure::accesses::data-model.objectschema.index-job
+  layerName: application
+  after:
+    source: application.applicationfunction.record-index-job-failure
+    target: data-model.objectschema.index-job
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-12T19:01:13.877Z
+  sequenceNumber: 8
+#
+- type: add
+  elementId: application.applicationfunction.auto-index-if-missing
+  layerName: application
+  after:
+    id: 9cd8acc6-0c2f-43f8-bf98-d60003f00b51
+    path: application.applicationfunction.auto-index-if-missing
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: autoIndexIfMissing
+    description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it.
+    metadata:
+      created_at: 2026-12-12T19:07:54.513Z
+      updated_at: 2026-12-12T19:07:54.513Z
+      version: 1
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/auto-index.ts
+          symbol: autoIndexIfMissing
+  timestamp: 2026-12-12T19:07:54.537Z
+  sequenceNumber: 16
+#
+- type: relationship-add
+  elementId: application.applicationfunction.auto-index-if-missing::depends-on::application.applicationfunction.start-index-job
+  layerName: application
+  after:
+    source: application.applicationfunction.auto-index-if-missing
+    target: application.applicationfunction.start-index-job
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:07:54.537Z
+  sequenceNumber: 17
+#
+- type: relationship-add
+  elementId: application.applicationfunction.auto-index-if-missing::depends-on::application.applicationfunction.read-index-job
+  layerName: application
+  after:
+    source: application.applicationfunction.auto-index-if-missing
+    target: application.applicationfunction.read-index-job
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:07:54.537Z
+  sequenceNumber: 18
+#
+- type: relationship-add
+  elementId: application.applicationfunction.auto-index-if-missing::depends-on::application.applicationfunction.record-index-job-failure
+  layerName: application
+  after:
+    source: application.applicationfunction.auto-index-if-missing
+    target: application.applicationfunction.record-index-job-failure
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:07:54.537Z
+  sequenceNumber: 19
+#
+- type: relationship-add
+  elementId: application.applicationfunction.auto-index-if-missing::depends-on::application.applicationfunction.auto-index-enabled
+  layerName: application
+  after:
+    source: application.applicationfunction.auto-index-if-missing
+    target: application.applicationfunction.auto-index-enabled
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:07:54.537Z
+  sequenceNumber: 20
+#
+- type: relationship-add
+  elementId: application.applicationfunction.auto-index-if-missing::accesses::data-model.objectschema.index-job
+  layerName: application
+  after:
+    source: application.applicationfunction.auto-index-if-missing
+    target: data-model.objectschema.index-job
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-12T19:07:54.537Z
+  sequenceNumber: 21
+#

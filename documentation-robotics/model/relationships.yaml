@@ -8857,6 +8857,32 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: data-model.objectschema.index-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: application.applicationfunction.auto-index-enabled
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: application.applicationfunction.read-index-job
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: application.applicationfunction.record-index-job-failure
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: application.applicationfunction.start-index-job
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.balance-assessor-assess-all
   target: data-model.objectschema.balance-assessment
   predicate: accesses
@@ -27836,6 +27862,12 @@
   target: application.applicationfunction.tools-dir
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.record-index-job-failure
+  target: data-model.objectschema.index-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.record-index-job-fill
   target: data-model.objectschema.tier1fill

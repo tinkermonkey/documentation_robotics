@@ -33646,3 +33646,54 @@ application.applicationfunction.held-bundle:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.record-index-job-failure:
+  id: 688d6cd7-fb1c-40da-80ca-a2701585482b
+  path: application.applicationfunction.record-index-job-failure
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordIndexJobFailure
+  description: Records a failed index job (no process started) in .dr/analyzers/index-job.json, so project_status indexing reports why an automatic start could not run.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/index-job.ts
+        symbol: recordIndexJobFailure
+  metadata:
+    created_at: 2026-12-12T19:01:04.051Z
+    updated_at: 2026-12-12T19:01:04.051Z
+    version: 1
+application.applicationfunction.auto-index-enabled:
+  id: b1f83d3d-ea5a-4542-a147-a2bc77d7bce3
+  path: application.applicationfunction.auto-index-enabled
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: autoIndexEnabled
+  description: "Whether automatic indexing is on: DR_AUTO_INDEX set to 0, false, off or no turns it off."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/auto-index.ts
+        symbol: autoIndexEnabled
+  metadata:
+    created_at: 2026-12-12T19:01:04.051Z
+    updated_at: 2026-12-12T19:01:04.051Z
+    version: 1
+application.applicationfunction.auto-index-if-missing:
+  id: 9cd8acc6-0c2f-43f8-bf98-d60003f00b51
+  path: application.applicationfunction.auto-index-if-missing
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: autoIndexIfMissing
+  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/auto-index.ts
+        symbol: autoIndexIfMissing
+  metadata:
+    created_at: 2026-12-12T19:07:54.513Z
+    updated_at: 2026-12-12T19:07:54.513Z
+    version: 1
