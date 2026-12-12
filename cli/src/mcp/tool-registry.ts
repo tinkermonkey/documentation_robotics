@@ -93,6 +93,7 @@ import { errorResult, loadModel, rootPathSchema } from "./tools/shared.js";
 import { changesetOnlyRefusal } from "./changeset-only.js";
 import { CHAT_PROJECT_ROOT_ENV, chatToolRefusal } from "../coding-agents/chat-guard.js";
 import { DR_MCP_CHANGESET_TOOLS, DR_MCP_READ_TOOLS } from "../coding-agents/drbot-mcp.js";
+import { autoIndexIfMissing } from "./auto-index.js";
 import { currentProjectRoot, runInMcpSession, whenProjectRootSettled } from "./project-root.js";
 import { currentWriter, runAsWriter } from "../core/changeset-write-activity.js";
 import type { McpSession } from "./mcp-session.js";
@@ -301,6 +302,9 @@ export class McpToolRegistry {
                   { read: DR_MCP_READ_TOOLS, staging: DR_MCP_CHANGESET_TOOLS },
                   env
                 ) ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
+              // A checkout with a model and no code index (a new worktree) starts its index job,
+              // without waiting for it (mcp/auto-index.ts). codebase_index does its own.
+              if (!refusal && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
               const handled = refusal
                 ? errorResult(refusal)
                 : await tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal });
