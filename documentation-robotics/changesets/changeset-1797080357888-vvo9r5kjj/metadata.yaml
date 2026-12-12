@@ -1,0 +1,14 @@
+id: changeset-1797080357888-vvo9r5kjj
+name: extract-bd7703c..787ba36
+description: "As-built record for the changeset tools' argument errors and the changeset-exists check (#1928, #1743): verify the plan against the code."
+created: 2026-12-12T12:59:17.964Z
+modified: 2026-12-12T13:05:31.548Z
+status: recorded
+baseSnapshot: v2:sha256:9a8c73700699cf31580108261381659a1c03a7a4607edfc4cea654302cbae771
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797080261261-8ohbru2in
+scope:
+  since: bd7703c1
+  codeCommit: 787ba36d440b289e4f454cd92c2f05d8bf893b0f

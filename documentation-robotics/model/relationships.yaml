@@ -8088,6 +8088,56 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationfunction.staging-area-manager-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationfunction.write-lock-root
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-activate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-discard-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-impact-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-unstage-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.assert-chat-command-allowed
   target: data-model.objectschema.command-like
   predicate: accesses
@@ -28471,6 +28521,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-verify
+  target: application.applicationfunction.assert-changesets-exist
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.run-verify
   target: application.applicationfunction.changeset-arg
