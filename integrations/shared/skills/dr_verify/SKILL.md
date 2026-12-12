@@ -66,6 +66,11 @@ For each layer it covers (api, data-store, technology, testing) it says:
   nothing could be compared.
 - `in_graph_only`: in the code, not in the model. A possible gap.
 - `in_model_only`: in the model, not found in the code. Possible drift.
+- `consumedApis` (when present): where the model leaves an API the code calls unlinked. An
+  `unmodelled-client` is a client the code has and the model doesn't; an `unlinked-client` is an
+  element sourced to one that reaches no `api.operation` and no external application component; an
+  `unreached-operation` is an operation of an API description the code holds that no element is
+  related to. Each is a lead: read the code, then model the link, or say why the model leaves it out.
 - `suggested_to_check`, `not_indexed` and `unverifiable`: yours to read in the code.
   Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable.
 

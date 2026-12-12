@@ -86,6 +86,16 @@ Read the code behind the cards, then:
 - **Add what no card shows**: an entry point, a file-based route, a configuration file, a framework
   convention. There is no rule for how a framework is read; you read it
   (`sourceProvenance: "manual"`).
+- **Check every API client card against the code.** `apiClientCandidates` lists where the code calls
+  an API it does not own (a generated client and the API description it came from, a URL, a base URL
+  read from the environment). Each is a suggestion, and one read from a generator's config or a
+  file name can be wrong: read the code that calls it, confirm the client really calls that API, and
+  which of its operations the application uses and through what. Model the client, the `api.operation`
+  elements it calls (`sourceProvenance: "extracted"` only for what you confirmed), and an external
+  application component (`type: "external"`) that realizes the services behind them, so the client is
+  linked to the API it calls. Where a card has `ask`, the code can't name the system (the target is
+  a variable, or no description fits): answer from the code or configuration, or ask the user; never
+  guess a name. Link the navigation flow steps that use those services or operations.
 - **Keep a decision as a rule** (`keep: true`) only when you would make it again on every run; it is
   listed on every later run so you re-check it.
 
