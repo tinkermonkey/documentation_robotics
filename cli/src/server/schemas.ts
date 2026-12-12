@@ -546,6 +546,17 @@ export const GraphNodeSchema = z.object({
     created_by: z.string().optional(),
     version: z.number().optional(),
   }).optional().describe('Element lifecycle metadata (timestamps, version)'),
+  accepted_gaps: z.array(z.object({
+    direction: z.enum(['outgoing', 'incoming']),
+    predicate: z.string(),
+    other_spec_node_id: z.string().describe('Spec node type of the other end, layer.type'),
+    reason: z.string(),
+    decided_by: z.string(),
+    decided_at: z.string(),
+    changeset: z.string(),
+    disposition: z.enum(['not-applicable', 'flagged']).optional()
+      .describe('Absent means not-applicable; flagged is a real, open gap'),
+  })).optional().describe('Connections the catalog allows for this type that are deliberately absent (well-formed entries only)'),
   properties: z.record(z.string(), z.unknown()).optional()
     .describe('Legacy property bag (deprecated — prefer attributes)'),
 });

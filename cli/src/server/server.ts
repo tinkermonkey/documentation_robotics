@@ -2546,6 +2546,8 @@ export class VisualizationServer {
         if (e.attributes && Object.keys(e.attributes).length > 0) node.attributes = e.attributes;
         if (e.source_reference) node.source_reference = e.source_reference;
         if (e.metadata) node.metadata = e.metadata;
+        const acceptedGaps = e.acceptedGaps();
+        if (acceptedGaps.length > 0) node.accepted_gaps = acceptedGaps;
 
         nodes.push(node);
 

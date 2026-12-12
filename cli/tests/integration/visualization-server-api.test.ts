@@ -12,7 +12,8 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { mkdtemp, rm } from "fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "fs/promises";
+import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { tmpdir } from "os";
 import { join } from "path";
 import { spawnSync } from "bun";
@@ -165,6 +166,34 @@ describe.serial("Visualization Server API Endpoints", () => {
       expect(layerIds.has("business")).toBe(true);
       expect(layerIds.has("application")).toBe(true);
       expect(layerIds.has("api")).toBe(true);
+    });
+
+    it("should carry an element's accepted gaps, flagged ones included (#1959)", async () => {
+      const file = join(testDir, "documentation-robotics/model/02_business/business_service.yaml");
+      const doc = parseYaml(await readFile(file, "utf-8")) as Record<string, Record<string, unknown>>;
+      const element = doc["business.businessservice.customer-service"];
+      element.accepted_gaps = [
+        {
+          direction: "outgoing",
+          predicate: "realizes",
+          other_spec_node_id: "motivation.goal",
+          reason: "serves no goal yet",
+          decided_by: "tester",
+          decided_at: "2026-12-12T00:00:00.000Z",
+          changeset: "cs-1",
+          disposition: "flagged",
+        },
+      ];
+      await writeFile(file, stringifyYaml(doc));
+      const t = await startServer(testDir);
+
+      const data = await (await get(t, t.api("/model"))).json();
+
+      const flagged = data.nodes.find((n: any) => n.name === "Customer Service");
+      expect(flagged.accepted_gaps).toHaveLength(1);
+      expect(flagged.accepted_gaps[0]).toMatchObject({ predicate: "realizes", other_spec_node_id: "motivation.goal", disposition: "flagged" });
+      // An element with none carries no field.
+      expect(data.nodes.find((n: any) => n.name === "Customer App").accepted_gaps).toBeUndefined();
     });
 
     it("should include nodes with all required fields", async () => {
