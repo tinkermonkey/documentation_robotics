@@ -14,7 +14,7 @@ import { adoptVerifiedSourceReferences, type ConfirmedReference, type VerifiedAd
 import { jsonResult, reloadModel, runTool, type McpToolDefinition } from "./shared.js";
 import { milestoneFilter, runVerify, verifyComparisonInputs } from "./changeset-verify.js";
 import { narrowVerifyReport } from "../../core/changeset-verify.js";
-import { changesetArg, milestoneField, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, changesetArg, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { strictItem } from "../strict-schema.js";
@@ -25,7 +25,7 @@ const inputSchema = {
   against: verifyComparisonInputs.against
     .optional()
     .describe(
-      'What was built: {"changeset": "..."} or {"base": true} (with "extracted": true after an extraction landed), as for changeset_verify. ' +
+      'What was built: the as-built changeset\'s name or id, or {"changeset": "..."} or {"base": true} (with "extracted": true after an extraction landed), as for changeset_verify. ' +
         "Required unless you pass references and no ids: references you confirmed in the code are set on the plan without a comparison."
     ),
   ids: z
@@ -119,6 +119,7 @@ async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Pro
       "Or pass references alone ({id, sourceFile, sourceSymbol}) to set the references you confirmed in the code, with no against",
     ]);
   }
+  await assertChangesetsExist(args.rootPath, [changesetArg(args, { alias: "planned" })]);
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
   const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");

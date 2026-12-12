@@ -17,7 +17,7 @@ import { resolveOrigin } from "../../core/changeset-review.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { collectSiblingPlans, matchSiblingPlans, siblingPlanFields } from "./sibling-plans.js";
-import { changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
 
 // ---------------------------------------------------------------------------
 // changeset_create
@@ -119,9 +119,11 @@ export type ChangesetActivateArgs = z.infer<z.ZodObject<typeof activateInputSche
 
 export async function changesetActivateHandler(args: ChangesetActivateArgs): Promise<CallToolResult> {
   return runTool(async () => {
+    const named = changesetArg(args, { required: true });
+    await assertChangesetsExist(args.rootPath, [named]);
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
-    const changeset = await resolveChangeset(manager, changesetArg(args, { required: true }));
+    const changeset = await resolveChangeset(manager, named);
 
     if (changeset.status !== "staged") {
       throw new CLIError(

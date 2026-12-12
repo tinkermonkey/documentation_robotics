@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797080357888-vvo9r5kjj",
+  "changesetName": "extract-bd7703c..787ba36",
+  "gitHead": "787ba36d440b289e4f454cd92c2f05d8bf893b0f",
+  "since": "bd7703c1",
+  "layers": null,
+  "writtenAt": "2026-12-12T12:59:51.671Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.item-or-other",
+      "file": "cli/src/mcp/strict-schema.ts",
+      "symbol": "itemOrOther",
+      "name": "itemOrOther",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.assert-changesets-exist",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "assertChangesetsExist",
+      "name": "assertChangesetsExist",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.write-lock-root",
+      "file": "cli/src/mcp/tools/shared.ts",
+      "symbol": "writeLockRoot",
+      "name": "writeLockRoot",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.acquire-project-write-lock::depends-on::application.applicationfunction.write-lock-root",
+    "application.applicationfunction.annotation-store-for-changeset::realizes::application.applicationservice.changeset-brief-handler",
+    "application.applicationfunction.assert-changesets-exist::depends-on::application.applicationfunction.staging-area-manager-load",
+    "application.applicationfunction.assert-changesets-exist::depends-on::application.applicationfunction.write-lock-root",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-activate-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-brief-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-discard-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-impact-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-show-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-unstage-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.milestone-scope::realizes::application.applicationservice.changeset-brief-handler",
+    "application.applicationfunction.resolve-changeset::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.run-verify::depends-on::application.applicationfunction.assert-changesets-exist",
+    "application.applicationfunction.staging-area-manager-landing-refusal::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.staging-area-manager-list::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.staging-area-manager-load::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.with-project-write-lock::depends-on::application.applicationfunction.write-lock-root",
+    "application.applicationfunction.write-lock-root::depends-on::application.applicationfunction.current-project-root",
+    "application.applicationfunction.write-lock-root::depends-on::application.applicationfunction.find-project-root",
+    "application.applicationfunction.write-lock-root::depends-on::application.applicationfunction.when-project-root-settled"
+  ],
+  "suggestedDeletes": []
+}

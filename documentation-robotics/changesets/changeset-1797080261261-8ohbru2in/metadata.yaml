@@ -1,0 +1,15 @@
+id: changeset-1797080261261-8ohbru2in
+name: changeset-tool-errors-name-the-argument
+description: |-
+  Errors from the changeset tools say what to pass, and a changeset that doesn't exist is refused before the model loads (#1928, #1743).
+
+  **In scope:** `changeset_verify` and `changeset_adopt_source_references` name `against` and its shapes (`{changeset}`, `{base}`, `{code}`, or the as-built changeset's name) when it is missing or wrong; a misnamed argument the tools know a synonym for (`from`, `purpose`, `changes`) says which one was meant; server instructions name `against`; `assertChangesetsExist` refuses a missing changeset before `loadModel` in the changeset tools.
+
+  **Done when:** each refusal names the argument and the accepted shapes, and a call naming a changeset that doesn't exist reads no model.
+created: 2026-12-12T12:57:41.335Z
+modified: 2026-12-12T13:05:31.528Z
+status: committed
+baseSnapshot: v2:sha256:9a8c73700699cf31580108261381659a1c03a7a4607edfc4cea654302cbae771
+origin:
+  kind: plan
+purpose: plan

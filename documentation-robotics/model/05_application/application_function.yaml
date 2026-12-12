@@ -7245,7 +7245,7 @@ application.applicationfunction.unknown-arguments-message:
   type: applicationfunction
   layer_id: application
   name: unknownArgumentsMessage
-  description: The message for arguments a tool doesn't take, with the argument that was probably meant.
+  description: "The message for arguments a tool doesn't take: the argument that was probably meant (by name, or by a synonym the tool knows: from for against, purpose for intent, changes for updates), and the arguments it does take. itemOrOther's refusal of a missing or wrong union value says the same of the argument and its forms (#1928)."
   source_reference:
     provenance: extracted
     locations:
@@ -31463,6 +31463,56 @@ application.applicationfunction.fold-helper-cards:
     created_at: 2026-12-10T16:53:01.485Z
     updated_at: 2026-12-10T16:53:01.485Z
     version: 1
+application.applicationfunction.assert-changesets-exist:
+  id: bb89c921-ae12-4588-b264-cb1dd3343762
+  path: application.applicationfunction.assert-changesets-exist
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: assertChangesetsExist
+  description: "Refuses a changeset that doesn't exist before the call reads the model (#1743): looks the named changesets up in the changeset folder alone, with no model, and says not found as resolveChangeset does. A name left out (the active changeset) is not checked here."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-shared.ts
+        symbol: assertChangesetsExist
+  metadata:
+    created_at: 2026-12-12T12:57:52.433Z
+    updated_at: 2026-12-12T12:57:52.433Z
+    version: 1
+application.applicationfunction.item-or-other:
+  id: b9ed7be3-85e2-48df-850d-a0c5f171fdc7
+  path: application.applicationfunction.item-or-other
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: itemOrOther
+  description: "A union of a strict item and other forms; when its value is missing or none of its forms fits, the refusal names the argument and its forms (changeset_verify's against: the as-built changeset's name, {changeset}, {base} or {code}) where it said Invalid input (#1928)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/strict-schema.ts
+        symbol: itemOrOther
+  metadata:
+    created_at: 2026-12-12T13:00:20.949Z
+    updated_at: 2026-12-12T13:00:20.949Z
+    version: 1
+application.applicationfunction.write-lock-root:
+  id: 8f3c22b2-9f12-4463-999c-5504ecbe43b2
+  path: application.applicationfunction.write-lock-root
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeLockRoot
+  description: The project root a write to rootPath lands in, found without reading the model; exported so assertChangesetsExist can look a changeset up before the model loads.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/shared.ts
+        symbol: writeLockRoot
+  metadata:
+    created_at: 2026-12-12T13:00:20.949Z
+    updated_at: 2026-12-12T13:00:20.949Z
 application.applicationfunction.nearest-checkouts:
   id: fb7cd840-947c-44b6-bff9-dc78206edef8
   path: application.applicationfunction.nearest-checkouts

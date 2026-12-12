@@ -66,7 +66,7 @@ import {
   type McpToolContext,
   type McpToolDefinition,
 } from "./shared.js";
-import { resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, resolveChangeset } from "./changeset-shared.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landing-check.js";
 import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult } from "./changeset-landed.js";
@@ -399,6 +399,7 @@ export async function prepareLanding(
   // person is asked anything (#1427). Only the central process has the guard on.
   await assertRunningCodeInstalled();
   // The cached model names the project; the commit runs on a fresh read, like the viewer's.
+  await assertChangesetsExist(args.rootPath, [args.changeset]);
   const rootPath = (await loadModel(args.rootPath)).rootPath;
   const model = await Model.load(rootPath, { lazyLoad: false });
   const manager = new StagingAreaManager(model.rootPath, model);

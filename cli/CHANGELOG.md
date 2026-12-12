@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The changeset tools' errors name the argument and what it takes (#1928):** `changeset_verify` and `changeset_adopt_source_references` without `against` (or with one of the wrong type) now say `'against' is required` or `is not one of its forms` and list the shapes (the as-built changeset's name, `{changeset}`, `{base}`, `{code}`), where they said `Invalid input` at `against`. A misnamed argument the tools know a better name for says which: `from` for `against`, `purpose` for `changeset_create`'s `intent`, `changes` for `model_update`'s `updates`. The server instructions name `against` for the verify step.
+- **A changeset that doesn't exist is refused before the model loads (#1743):** `changeset_brief`, `changeset_impact`, `changeset_show`, `changeset_activate`, `changeset_update`, `changeset_unstage`, `changeset_discard`, `changeset_overlaps`, `changeset_verify`, `changeset_adopt_source_references` and `changeset_commit` look a named changeset up in the changeset folder first, so a wrong name answers in milliseconds, not after the seconds a big model takes to load.
+
 - **A session whose root holds no model gets a short answer that leads with the fix (#1925, #1929):** the no-model refusal now starts with "Pass rootPath with the checkout you are working in", then names the root, where it came from and at most three checkouts, the ones containing the session's working directory first (it named five, in registry order, and the suggestions listed every one). `project_status` no longer makes `project_init` the next step when checkouts with a model are registered under the root, and its `nextStep` is a few hundred bytes instead of about 20 KB. A client root with no model that contains the checkout the session's working directory is in (a workspace folder above a worktree) now resolves to that checkout instead of failing.
 
 ## [0.18.0] - 2026-12-10

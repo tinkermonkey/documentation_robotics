@@ -33,7 +33,7 @@ import { reviewForAgent } from "../../core/changeset-review.js";
 import { nextPageCall } from "../../core/paging.js";
 import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { elementCard, graphConnections } from "./element-card.js";
-import { changesetArg, changesetArgFields, loadChangesetGraph, milestoneArgs, milestoneField } from "./changeset-shared.js";
+import { assertChangesetsExist, changesetArg, changesetArgFields, loadChangesetGraph, milestoneArgs, milestoneField } from "./changeset-shared.js";
 
 const changesetFields = changesetArgFields("Changeset ID or name. Defaults to the active changeset.");
 
@@ -101,6 +101,7 @@ export type ChangesetImpactArgs = z.infer<z.ZodObject<typeof impactInputSchema>>
 
 export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise<CallToolResult> {
   return runTool(async () => {
+    await assertChangesetsExist(args.rootPath, [changesetArg(args)]);
     const model = await loadModel(args.rootPath);
     const { changeset, graph } = await loadChangesetGraph(model, changesetArg(args));
     const detail = args.detail ?? "compact";
@@ -345,6 +346,7 @@ export type ChangesetBriefArgs = z.infer<z.ZodObject<typeof briefInputSchema>>;
 
 export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<CallToolResult> {
   return runTool(async () => {
+    await assertChangesetsExist(args.rootPath, [changesetArg(args)]);
     const model = await loadModel(args.rootPath);
     const { manager, changeset, graph } = await loadChangesetGraph(model, changesetArg(args));
     // A milestone narrows the element sections to the changed elements in its scope (#1389).
@@ -563,6 +565,7 @@ export type ChangesetOverlapsArgs = z.infer<z.ZodObject<typeof overlapsInputSche
 
 export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Promise<CallToolResult> {
   return runTool(async () => {
+    await assertChangesetsExist(args.rootPath, args.changesets ?? []);
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
     const loaded: Changeset[] = [];

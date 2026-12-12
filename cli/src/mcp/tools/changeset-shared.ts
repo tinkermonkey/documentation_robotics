@@ -2,6 +2,8 @@
  * Helpers shared by the changeset-planning MCP tools.
  */
 
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 import type { Changeset } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
@@ -9,6 +11,7 @@ import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { DESCRIPTION_IS_MARKDOWN } from "../../core/changeset-description.js";
+import { writeLockRoot } from "./shared.js";
 
 /** What a tool's older name for its changeset argument says about itself. */
 export const CHANGESET_ALIAS_DESCRIPTION = "Older name for 'changeset'; accepted until the next release.";
@@ -111,6 +114,31 @@ export function changesetArg(args: object, options: ChangesetArgOptions = {}): s
   return value;
 }
 
+/** The refusal for a changeset no one staged under that id or name. */
+function changesetNotFound(id: string): CLIError {
+  return new CLIError(`Changeset ${id} not found`, ErrorCategory.NOT_FOUND, [
+    'Use "changeset_list" to see the staged changesets (status: "all" lists every one)',
+  ]);
+}
+
+/**
+ * Refuses a changeset that doesn't exist before the call loads the model (#1743): the model load
+ * takes seconds on a big model and a lookup that can only say "not found" shouldn't wait for it.
+ * Reads the changeset folder alone, so it needs no model; a project root with no model folder is
+ * left to the model load, which says what is wrong with the root. A name left out (the active
+ * changeset) is not checked here.
+ */
+export async function assertChangesetsExist(rootPath: string | undefined, names: ReadonlyArray<string | undefined>): Promise<void> {
+  const wanted = [...new Set(names.filter((n): n is string => typeof n === "string" && n.length > 0))];
+  if (wanted.length === 0) return;
+  const root = await writeLockRoot(rootPath);
+  if (!existsSync(path.join(root, "documentation-robotics"))) return;
+  const manager = new StagingAreaManager(root);
+  for (const name of wanted) {
+    if (!(await manager.load(name))) throw changesetNotFound(name);
+  }
+}
+
 /** Loads a changeset by id or name, or the active one when none is named. */
 export async function resolveChangeset(
   manager: StagingAreaManager,
@@ -126,11 +154,7 @@ export async function resolveChangeset(
     ]);
   }
   const changeset = await manager.load(id);
-  if (!changeset) {
-    throw new CLIError(`Changeset ${id} not found`, ErrorCategory.NOT_FOUND, [
-      'Use "changeset_list" to see the staged changesets (status: "all" lists every one)',
-    ]);
-  }
+  if (!changeset) throw changesetNotFound(id);
   return changeset;
 }
 
