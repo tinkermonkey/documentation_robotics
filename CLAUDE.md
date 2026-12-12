@@ -80,6 +80,24 @@ pre-commit run --all-files
 
 See `cli/README.md` for complete setup and usage documentation.
 
+## DR practice: this repo keeps its own model
+
+`documentation-robotics/` is DR's model of this codebase, and a change to the code carries its model check. Use the dr MCP tools (pass `rootPath` from a worktree); `project_status` says what to call next.
+
+1. **Index a new worktree first.** `codebase_index` (then `status: true` until `job.state` is `done`) before extracting, verifying or planning against the code.
+2. **Plan as a changeset before the first source edit.** `/dr-plan`: `changeset_create`, stage the model changes the work implies (`spec_type` for the type, link each new element to what it realizes or serves), pressure-test with `changeset_brief` and `changeset_impact`. A change with no model effect still gets the check in step 4.
+3. **Build from `changeset_brief`.** Don't extract or verify mid-build.
+4. **At PR time, verify as its own step.** With the build committed, run `codebase_extract` with `since=<the PR's base>`, read the code behind the cards, `changeset_verify`, and `changeset_adopt_source_references`. Zero cards means the change adds nothing to the model.
+5. **Land the changeset as the PR's last commit** (`changeset_commit`, with the code), so the merged model describes the merged code. A kept as-built record is committed beside the plan and never landed.
+6. **Record a zero-card extract in the PR description** when the PR changes no model, under this heading:
+
+   ```
+   ## DR model check
+   codebase_extract since=<base>: 0 cards
+   ```
+
+**CI behaviour** (`.github/workflows/dr-model-check.yml`, logic and threshold in `scripts/dr-model-check.mjs`; self-test `node --test scripts/dr-model-check.test.mjs`). A PR that changes model-relevant source (`cli/src`, `spec/schemas`, `spec/layers`, `spec/mappings`, `spec/tools`, `spec/scripts`, `integrations`, `scripts`; not the generated `cli/src/schemas/bundled`) fails unless it changes `documentation-robotics/` or its description carries the record above with `since` at or before the PR's base. Editing the description re-runs the check. Drift is git-based: commits and files touching those paths since the code commit of the model's last as-built landing (`reconciled.code_commit` in `documentation-robotics/model/landings/`); more than `MAX_DRIFT_COMMITS` (25) is over the threshold, and landing a plan does not reset it, only a bootstrap or reconcile does. An error in the check itself (no stamp, shallow clone) warns and passes. A weekly workflow (`dr-model-reconcile.yml`) opens or updates a "Reconcile the DR model" issue (label `dr-reconcile`) when drift on main passes the threshold, and closes it when it clears.
+
 ## Critical Rules
 
 ### 1. Spec vs. CLI Separation

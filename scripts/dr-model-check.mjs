@@ -1,0 +1,245 @@
+#!/usr/bin/env node
+/**
+ * DR model check (#1983): is the repo's own Documentation Robotics model kept as-built?
+ *
+ *   node scripts/dr-model-check.mjs check --base <ref> --head <ref> [--body-file <file>] [--base-name <branch>]
+ *   node scripts/dr-model-check.mjs drift [--ref <ref>] [--json]
+ *
+ * `check` is the pull-request gate (.github/workflows/dr-model-check.yml). It fails when the PR changes
+ * model-relevant source, has no documentation-robotics/ change and no recorded zero-card extract, and the
+ * code has drifted past the threshold below. `drift` measures drift on a ref and is what the weekly
+ * workflow (.github/workflows/dr-model-reconcile.yml) uses.
+ *
+ * Drift is git-based and deterministic: the baseline is the code commit the model's last as-built landing
+ * read (`reconciled.code_commit`, stamped in documentation-robotics/model/landings/*.yaml, or the manifest),
+ * and drift is the commits and files that touched model-relevant paths since then. The same stamp is what
+ * project_status's `codeDrift` counts from. Nothing here runs the CLI, so the check takes seconds.
+ *
+ * Any problem measuring (no stamp, commit not in the clone, git failure) is an infrastructure error: the
+ * check warns and passes rather than blocking a PR on its own fault.
+ */
+import { spawnSync } from "node:child_process";
+import { readFileSync, appendFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+/** The one place the check's tunables live. The workflows read nothing; they call this script. */
+export const CONFIG = {
+  /** Drift past this many commits touching model-relevant paths since the model's last reconcile needs the model brought up to date. (Same ~25 as the practice plugin's hook, claude-plugins#112.) */
+  MAX_DRIFT_COMMITS: 25,
+  /** A PR that changes more than this many model-relevant files must carry a model change or a recorded extract. 0: any source change. */
+  MAX_PR_SOURCE_FILES: 0,
+  /** Model-relevant code: what the model's source references point at (git pathspecs). Generated copies are left out. */
+  SOURCE_PATHS: [
+    "cli/src",
+    "spec/schemas",
+    "spec/layers",
+    "spec/mappings",
+    "spec/tools",
+    "spec/scripts",
+    "integrations",
+    "scripts",
+    ":(exclude)cli/src/schemas/bundled",
+  ],
+  /** A change under here is a model change. */
+  MODEL_DIR: "documentation-robotics",
+  /** Where the as-built landings (and their reconciled stamps) are kept. */
+  LANDINGS_DIR: "documentation-robotics/model/landings",
+  MANIFEST: "documentation-robotics/model/manifest.yaml",
+  /** The PR body heading under which a zero-card extract is recorded. */
+  RECORD_HEADING: "DR model check",
+};
+
+const SHA = /^[0-9a-f]{7,40}$/i;
+
+function git(cwd, args) {
+  const r = spawnSync("git", args, { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+  if (r.error) throw r.error;
+  if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${(r.stderr || "").trim() || `exit ${r.status}`}`);
+  return r.stdout;
+}
+
+function gitOk(cwd, args) {
+  const r = spawnSync("git", args, { cwd, encoding: "utf-8" });
+  return r.status === 0;
+}
+
+const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+
+/** The code commit a file's `reconciled:` block names, or null. */
+export function stampCommit(yamlText) {
+  const m = /^reconciled:[ \t]*\n((?:[ \t]+.*\n?)+)/m.exec(yamlText);
+  if (!m) return null;
+  const c = /^[ \t]+code_commit:[ \t]*["']?([0-9a-f]{7,40})["']?/im.exec(m[1]);
+  return c ? c[1] : null;
+}
+
+/** The code commit the model's last as-built landing read, at `ref`. */
+export function reconcileBaseline(cwd, ref, config = CONFIG) {
+  let files = [];
+  try {
+    files = lines(git(cwd, ["ls-tree", "-r", "--name-only", ref, "--", config.LANDINGS_DIR])).sort().reverse();
+  } catch {
+    // no landings directory at this ref: fall through to the manifest
+  }
+  for (const file of files) {
+    const commit = stampCommit(git(cwd, ["show", `${ref}:${file}`]));
+    if (commit) return { commit, source: file };
+  }
+  try {
+    const commit = stampCommit(git(cwd, ["show", `${ref}:${config.MANIFEST}`]));
+    if (commit) return { commit, source: config.MANIFEST };
+  } catch {
+    // no manifest
+  }
+  return null;
+}
+
+/** Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read). */
+export function measureDrift(cwd, ref, head = ref, config = CONFIG) {
+  const baseline = reconcileBaseline(cwd, ref, config);
+  if (!baseline) throw new Error(`no reconciled stamp (a code_commit) in ${config.LANDINGS_DIR} or ${config.MANIFEST} at ${ref}`);
+  if (!gitOk(cwd, ["cat-file", "-e", `${baseline.commit}^{commit}`])) {
+    throw new Error(`the reconciled commit ${baseline.commit.slice(0, 7)} is not in this clone (shallow? fetch full history)`);
+  }
+  const commits = Number(git(cwd, ["rev-list", "--count", `${baseline.commit}..${head}`, "--", ...config.SOURCE_PATHS]).trim());
+  const files = lines(git(cwd, ["diff", "--name-only", baseline.commit, head, "--", ...config.SOURCE_PATHS]));
+  return { baseline: baseline.commit, stampedBy: baseline.source, commits, files: files.length, overThreshold: commits > config.MAX_DRIFT_COMMITS };
+}
+
+/** The recorded zero-card extract in a PR body: { since } or null. */
+export function recordedExtract(body, config = CONFIG) {
+  const heading = new RegExp(`^#{2,4}[ \\t]+${config.RECORD_HEADING.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*$`, "im");
+  const h = heading.exec(body || "");
+  if (!h) return null;
+  const rest = body.slice(h.index + h[0].length);
+  const next = /^#{1,4}[ \t]+\S/m.exec(rest);
+  const section = next ? rest.slice(0, next.index) : rest;
+  const since = /codebase_extract\b[^\n]*?\bsince\s*[=:]\s*`?([^\s`,;)]+)/i.exec(section);
+  const zero = /\b(?:0|zero)\s+cards?\b|\bcards?\s*[:=]\s*(?:0|zero)\b/i.test(section);
+  return since && zero ? { since: since[1].replace(/[:.]+$/, "") } : null;
+}
+
+/** Does `since` cover everything the PR changed, i.e. is it the base (branch name) or a commit at or before the merge base? */
+function sinceCoversPr(cwd, since, base, baseName, mergeBase) {
+  if (since === baseName || since === `origin/${baseName}` || since === base) return true;
+  if (!gitOk(cwd, ["cat-file", "-e", `${since}^{commit}`])) return null; // can't tell
+  return gitOk(cwd, ["merge-base", "--is-ancestor", since, mergeBase]);
+}
+
+export const FIX = (config = CONFIG) =>
+  [
+    "To clear this check, do one of:",
+    "  1. Land a model change in this PR: plan it as a changeset with /dr-plan (before the source edit), build, then",
+    "     verify and land it (changeset_commit) as the PR's last commit, so documentation-robotics/ changes.",
+    "  2. If the change really adds nothing to the model, run codebase_extract with since=<this PR's base> (index the",
+    "     worktree first), read the cards, and when it returns zero cards record it in the PR description:",
+    "",
+    `       ## ${config.RECORD_HEADING}`,
+    "       codebase_extract since=<base>: 0 cards",
+    "",
+    "     Editing the description re-runs this check. Cards are a reason to land a changeset (option 1), not to hide them.",
+  ].join("\n");
+
+/**
+ * The pull-request gate. Returns { status, summary, detail } with status
+ * pass | not-applicable | fail | warn (infrastructure error: passes).
+ */
+export function runCheck({ cwd = process.cwd(), base, head, body = "", baseName = "main", config = CONFIG }) {
+  try {
+    const mergeBase = git(cwd, ["merge-base", base, head]).trim();
+    const changed = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", ...config.SOURCE_PATHS]));
+    if (changed.length === 0) return { status: "not-applicable", summary: "No model-relevant file changed: nothing to check." };
+    const modelChanged = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", config.MODEL_DIR]));
+    if (modelChanged.length > 0) {
+      return { status: "pass", summary: `The PR changes the model (${modelChanged.length} file(s) under ${config.MODEL_DIR}/).` };
+    }
+    const drift = measureDrift(cwd, base, head, config);
+    const record = recordedExtract(body, config);
+    if (record) {
+      const covers = sinceCoversPr(cwd, record.since, base, baseName, mergeBase);
+      if (covers === false) {
+        return {
+          status: "fail",
+          summary: `The recorded extract starts at since=${record.since}, which doesn't cover this PR's base.`,
+          detail: `Run codebase_extract with since=<this PR's base> (the merge base is ${mergeBase.slice(0, 7)}; "${baseName}" also works) and record that result.\n\n${FIX(config)}`,
+          drift,
+        };
+      }
+      return {
+        status: "pass",
+        summary: `Zero-card extract recorded (since=${record.since})${covers === null ? "; since couldn't be resolved here, accepted" : ""}.`,
+        drift,
+      };
+    }
+    const prOver = changed.length > config.MAX_PR_SOURCE_FILES;
+    if (!drift.overThreshold && !prOver) {
+      return {
+        status: "pass",
+        summary: `Under the drift threshold (${drift.commits} of ${config.MAX_DRIFT_COMMITS} commits since the model's last reconcile; ${changed.length} of ${config.MAX_PR_SOURCE_FILES} allowed PR files). Consider the model change anyway: /dr-plan.`,
+        drift,
+      };
+    }
+    const why = [];
+    if (drift.overThreshold) why.push(`${drift.commits} commits touched model-relevant paths since the model's last reconcile (limit ${config.MAX_DRIFT_COMMITS})`);
+    if (prOver) why.push(`this PR changes ${changed.length} model-relevant file(s) (limit ${config.MAX_PR_SOURCE_FILES})`);
+    return {
+      status: "fail",
+      summary: `This PR changes model-relevant source with no model change and no recorded zero-card extract: ${why.join("; ")}.`,
+      detail: `Changed: ${changed.slice(0, 10).join(", ")}${changed.length > 10 ? `, and ${changed.length - 10} more` : ""}.\nModel last reconciled at ${drift.baseline.slice(0, 7)} (${drift.stampedBy}).\n\n${FIX(config)}`,
+      drift,
+    };
+  } catch (error) {
+    return { status: "warn", summary: `The DR model check could not run (${error.message}); passing so an infrastructure problem doesn't block the PR.` };
+  }
+}
+
+function parseArgs(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith("--")) {
+      const key = argv[i].slice(2);
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith("--")) out[key] = true;
+      else (out[key] = next), i++;
+    } else out._.push(argv[i]);
+  }
+  return out;
+}
+
+function summaryOut(text) {
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
+}
+
+function main(argv) {
+  const args = parseArgs(argv);
+  const mode = args._[0];
+  if (mode === "check") {
+    const body = args["body-file"] ? readFileSync(args["body-file"], "utf-8") : "";
+    const result = runCheck({ base: args.base, head: args.head, body, baseName: args["base-name"] || "main" });
+    const text = [`### DR model check: ${result.status}`, result.summary, result.detail].filter(Boolean).join("\n\n");
+    console.log(text);
+    summaryOut(text);
+    if (result.status === "fail") {
+      console.log(`::error title=DR model check::${result.summary}`);
+      return 1;
+    }
+    if (result.status === "warn") console.log(`::warning title=DR model check::${result.summary}`);
+    return 0;
+  }
+  if (mode === "drift") {
+    const ref = args.ref || "HEAD";
+    let result;
+    try {
+      result = { ok: true, ...measureDrift(process.cwd(), ref) };
+    } catch (error) {
+      result = { ok: false, error: error.message };
+    }
+    if (args.json) console.log(JSON.stringify({ ...result, maxCommits: CONFIG.MAX_DRIFT_COMMITS }));
+    else console.log(result.ok ? `${result.commits} commit(s), ${result.files} file(s) since ${result.baseline.slice(0, 7)} (limit ${CONFIG.MAX_DRIFT_COMMITS} commits)` : `could not measure: ${result.error}`);
+    return 0;
+  }
+  console.error("usage: dr-model-check.mjs check --base <ref> --head <ref> [--body-file f] [--base-name main] | drift [--ref r] [--json]");
+  return 2;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(main(process.argv.slice(2)));

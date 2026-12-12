@@ -1,0 +1,44 @@
+name: DR Model Check
+
+# A PR that changes model-relevant source carries a DR model check (#1983): a documentation-robotics/
+# change, or a recorded zero-card `codebase_extract since=<base>` under "## DR model check" in the PR
+# description. The logic, the paths and the drift threshold live in scripts/dr-model-check.mjs, so this
+# workflow has no paths filter: the script reports "not applicable" in a second. Editing the description
+# (the `edited` type) re-runs the check. Git-based; it doesn't build or run the CLI.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  dr-model-check:
+    name: DR model check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the drift count needs history back to the model's last reconcile
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Self-test the check
+        run: node --test scripts/dr-model-check.test.mjs
+
+      - name: Check the PR
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_NAME: ${{ github.event.pull_request.base.ref }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          node scripts/dr-model-check.mjs check \
+            --base "$BASE_SHA" --head "$HEAD_SHA" \
+            --base-name "$BASE_NAME" --body-file "$RUNNER_TEMP/pr-body.md"
