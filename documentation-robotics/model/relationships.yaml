@@ -15877,6 +15877,18 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.detect-cache-key
+  target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.detect-changes-in-background
+  target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.detect-model-duplicates
   target: application.dataobject.element
   predicate: accesses
@@ -40671,6 +40683,16 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  target: motivation.outcome.verified-plan-to-build-difference-is-small
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  target: motivation.principle.no-unseen-limits
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-older-than-the-installed-cli
   target: motivation.outcome.one-viewer-process-serves-every-mapped-project
   predicate: realizes
@@ -41537,6 +41559,12 @@
   target: product.softwarecapability.model-extraction
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.extraction-to-a-changeset
+  target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.extraction-to-a-changeset
   target: motivation.requirement.developer-stays-in-the-conversation

@@ -1,0 +1,14 @@
+id: changeset-1797103058067-g6rsforkl
+name: extract-92f39db..b02ac1f
+description: "As-built record of #1976: the code in cli/src/mcp/tools/codebase-extract-detect.ts since origin/main, verifying plan resumable-extract-detect-jobs."
+created: 2026-12-12T19:17:38.174Z
+modified: 2026-12-12T19:18:19.652Z
+status: recorded
+baseSnapshot: v2:sha256:71cd0c176a709ef661ebd9ed8ff5354d6bf7a693b43d7aefd5d8d9628a6b9154
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797102072182-ed28rc2n4
+scope:
+  since: origin/main
+  codeCommit: b02ac1f8beb7fdcbdb57794d192438407d50ae7f
