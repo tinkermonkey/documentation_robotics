@@ -5297,6 +5297,26 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.dedupe-tombstones
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.drop-unstaged-changes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.list-with-problems
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.parse-changeset-file
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.staged-changeset-storage-add-change
   predicate: assigned-to
   layer: application
