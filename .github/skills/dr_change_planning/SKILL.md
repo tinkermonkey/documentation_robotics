@@ -98,7 +98,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
 A changeset is for a change to the model; a change to behavior only, which leaves the model as it is, needs none.
 
-1. **Frame.** `project_status` with `task: "plan"` (code drift is then information, not the step),
+1. **Frame.** `project_status` with `task: "plan"` (small drift is then information; a missing or stale index, or large drift, is the step),
    then `changeset_list`: if a changeset for this change exists, `changeset_activate` it and
    continue. Otherwise create one without asking: a changeset is a communication tool, not a gate.
    Call `changeset_create` with a short kebab-case `name` and the change's `intent`, both taken from

@@ -422,8 +422,10 @@ computed over the whole lists before anything is shortened.
 
 `task` says what the session is for, so `nextStep` fits it (#1301): `plan` (planning or building
 a change), `review` (reviewing a plan, such as a PR's) or `reconcile` (catching the model up with
-the code). With `plan` or `review`, code drift and the code index are said in `nextStep.info` and
-are never the step: a review is sent to the staged plan (`changeset_brief`, then `review_open`), or
+the code). With `plan` or `review`, small code drift is said in `nextStep.info` and is not the step; a
+missing or stale code index is the step for every task (`codebase_index`), and large drift
+(`LARGE_DRIFT` in `project-status.ts`: 10 referenced files or 25 code commits) makes the step the
+reconcile (`codebase_extract` with `since`), flagged `gating: true` (#1981). Otherwise a review is sent to the staged plan (`changeset_brief`, then `review_open`), or
 asked which one when several are staged, and planning goes on to `changeset_activate` or
 `changeset_create`. `reconcile`, or no `task`, keeps drift first; without a `task`, a drift step
 says how to ask for the other.

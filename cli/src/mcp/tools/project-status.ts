@@ -64,8 +64,9 @@ const inputSchema = {
     .describe(
       "What this session is for, so nextStep fits it. plan: planning or building a change; review: reviewing a " +
         "change (a PR's plan, a staged changeset); reconcile: catching the model up with the code. With plan or " +
-        "review, code drift and the code index are said in nextStep.info, not made the step. Omitted, the step " +
-        "covers everything, drift included."
+        "review, small code drift is said in nextStep.info, not made the step; a missing or stale code index is " +
+        "always the step, and large drift is the step too, flagged gating. Omitted, the step covers everything, " +
+        "drift included."
     ),
   list: z
     .enum(STATUS_LISTS)
@@ -122,6 +123,11 @@ export interface NextStep {
    * step: code drift and the index while planning or reviewing (task: plan or review).
    */
   info?: string;
+  /**
+   * Set when this step has to be done before the session's own work can be trusted: large code
+   * drift while planning or reviewing (#1981). Absent otherwise.
+   */
+  gating?: true;
 }
 
 export interface ProjectStatus extends Sections {
@@ -281,6 +287,13 @@ export async function projectStatusList(
 }
 
 /**
+ * When code drift is large enough that a plan or a review built on the model would rest on a model
+ * that no longer describes the code (#1981): the step is then to reconcile, not a note. Either
+ * bound is enough. Below it drift stays information (nextStep.info) for a plan or a review.
+ */
+export const LARGE_DRIFT = { referencedFilesChanged: 10, commits: 25 } as const;
+
+/**
  * The one thing to do next, in order: create a model, restart a dr server older than the installed
  * CLI when the spec versions disagree, upgrade the model, continue the active changeset, index the
  * code when drift needs a fresh index, catch the model up with the code, index the code. With task
@@ -289,9 +302,17 @@ export async function projectStatusList(
  */
 export function suggestNextStep(s: Sections, ctx: { root: string; rootPath?: string; task?: StatusTask }): NextStep {
   const picked = whileIndexing(pickNextStep(s, ctx.root, ctx.task), s);
-  const info = ctx.task === "plan" || ctx.task === "review" ? driftAsInformation(s) : undefined;
+  // A step that is already the index or the drift's reconcile says it itself (#1981); the rest is information.
+  const saysItself = picked.gating || picked.tool === "codebase_index";
+  const info =
+    (ctx.task === "plan" || ctx.task === "review") && !saysItself
+      ? driftAsInformation(s)
+      : undefined;
   const informed = info ? { ...picked, info } : picked;
-  const step = withUntrackedNote(withLegacyMarkerNote(withServerNote(withIndexNote(informed, s, ctx.task), s), s), s);
+  const step = withUntrackedNote(
+    withLegacyMarkerNote(withServerNote(withIndexNote(informed, s), s), s),
+    s
+  );
   if (!ctx.rootPath) return step;
   // A call that named its project passes it on, so the next call serves the same one.
   const withRoot = (args?: Record<string, unknown>) => ({ ...args, rootPath: ctx.rootPath });
@@ -312,7 +333,7 @@ const WAIT_ARGS = { status: true, wait: 30 };
  * The step itself stands: an active changeset is still the thing to pick up. The index call goes
  * in `also` unless the step already uses it, and in the summary either way.
  */
-function withIndexNote(step: NextStep, s: Sections, task?: StatusTask): NextStep {
+function withIndexNote(step: NextStep, s: Sections): NextStep {
   if (step.tool === "codebase_index") return step;
   let also: NextStep["also"];
   if (s.indexing?.status === "running") {
@@ -321,14 +342,20 @@ function withIndexNote(step: NextStep, s: Sections, task?: StatusTask): NextStep
       tool: "codebase_index",
       args: WAIT_ARGS,
     };
-  } else if (s.changesets?.status === "ok" && s.changesets.active && task !== "review") {
-    // Without an active changeset, pickNextStep already sends a stale index to codebase_index. A
-    // review reads the plan, not the code, so it is not told to refresh the index.
-    if (s.codeIndex?.status === "fresh-with-uncommitted-edits" || s.codeIndex?.status === "stale") {
+  } else if (s.changesets?.status === "ok" && s.changesets.active) {
+    // Without an active changeset, pickNextStep already sends a missing or stale index to
+    // codebase_index (#1981); an active changeset stays the step and the index is said beside it.
+    if (
+      s.codeIndex?.status === "fresh-with-uncommitted-edits" ||
+      s.codeIndex?.status === "stale" ||
+      s.codeIndex?.status === "absent"
+    ) {
       const why =
-        s.codeIndex.status === "stale"
-          ? `The code index is stale${s.codeIndex.reason ? `: ${s.codeIndex.reason}` : ""}.`
-          : `The code index predates uncommitted edits${s.codeIndex.reason ? `: ${s.codeIndex.reason}` : ""}.`;
+        s.codeIndex.status === "absent"
+          ? "The code has no index."
+          : s.codeIndex.status === "stale"
+            ? `The code index is stale${s.codeIndex.reason ? `: ${s.codeIndex.reason}` : ""}.`
+            : `The code index predates uncommitted edits${s.codeIndex.reason ? `: ${s.codeIndex.reason}` : ""}.`;
       also = {
         summary: `${why} Refresh it with codebase_index before extracting or verifying against the code.`,
         tool: "codebase_index",
@@ -486,31 +513,34 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
     };
   }
 
-  // A review reads a plan, and planning makes one: code drift and the index are said in
-  // nextStep.info for them, never made the step (#1301). Reconciling, or no task, puts them first.
-  if (task === "review") return reviewStep(changesets);
-  const upkeepFirst = task !== "plan";
+  const upkeepFirst = task !== "plan" && task !== "review";
   // Said with an upkeep step when the session didn't say what it is for.
   const taskHint = task ? "" : ` ${TASK_HINT}`;
 
+  // A missing or stale index is the step for every task (#1981): extraction and verification read it,
+  // so a session that goes on without it works from a model it can't check. With drift and a task that
+  // puts drift first, the drift block below says the index and the drift together.
+  const driftFirst =
+    upkeepFirst &&
+    (codeDrift.status === "drift" ||
+      (codeDrift.status === "unknown" && codeDrift.incompleteHistory));
+  if (!driftFirst) {
+    const refresh = missingIndexStep(s);
+    if (refresh) return refresh;
+  }
+
+  // Large drift on a fresh index gates a plan or a review (#1981); small drift is said in nextStep.info.
+  if (!upkeepFirst && codeDrift.status === "drift" && isLargeDrift(codeDrift)) {
+    return largeDriftStep(
+      codeDrift,
+      task,
+      task === "review" ? reviewStep(changesets) : undefined
+    );
+  }
+  if (task === "review") return reviewStep(changesets);
+
   if (upkeepFirst && codeDrift.status === "drift") {
-    const from = (codeDrift.countedFrom ?? codeDrift.modelCommit).sha;
-    // The count could not start where it should: a since run from where it did start would leave
-    // the earlier code unchecked and still end in "in step". Read the whole codebase instead.
-    const partial = codeDrift.incompleteHistory !== undefined;
-    const drift = `${codeDriftSentence(codeDrift)}${
-      partial
-        ? ` That is only what can be seen: the count should start earlier, at a commit this repository doesn't have${codeDrift.shallow ? " (it is a shallow clone)" : ""}.`
-        : ""
-    }`;
-    const clear = partial
-      ? "run codebase_extract with no since and no plan active, so code that changed before the commits this repository has is " +
-        "read too, and land the changeset it makes when the user asks. A since run would leave that code unchecked."
-      : codeDrift.basis === "last-reconciling-commit"
-        ? `run codebase_extract with since: "${from.slice(0, 7)}", an intent (what the user confirms it is for) and no plan active, and read the diff and the code against the reconcile changeset it makes, then land it when ` +
-          "the user asks. With an intent it makes the changeset even when it stages nothing, and an empty one lands as the record that the model " +
-          "matches the code (changeset_commit_preview says it moves the drift baseline). Don't make it with changeset_create: that makes a plan, which does not clear this."
-        : `model the changes with codebase_extract since ${from.slice(0, 7)} and purpose: "reconcile" (the model has no reconciled commit to match since against, so a since run alone makes a verification record), and no plan active.`;
+    const { from, partial, drift, clear } = reconcileCall(codeDrift);
     // codebase_verify refuses without a fresh index, so build or refresh it first.
     if (codeIndex.status !== "fresh") {
       const index =
@@ -552,20 +582,6 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
     };
   }
 
-  if (upkeepFirst && codeIndex.status === "absent") {
-    return {
-      summary: "The code has no index. Build one with codebase_index.",
-      tool: "codebase_index",
-      args: INDEX_ARGS,
-    };
-  }
-  if (upkeepFirst && codeIndex.status === "stale") {
-    return {
-      summary: `The code index is stale: ${codeIndex.reason ?? `it was built at ${codeIndex.indexedCommit.slice(0, 7)}`}. Refresh it with codebase_index.`,
-      tool: "codebase_index",
-      args: INDEX_ARGS,
-    };
-  }
   if (upkeepFirst && codeIndex.status === "fresh-with-uncommitted-edits") {
     return {
       summary: `The code index predates uncommitted edits: ${codeIndex.reason}. Refresh it with codebase_index.`,
@@ -742,7 +758,122 @@ function codeDriftSentence(codeDrift: CodeDrift): string {
 /** What an upkeep step adds when the session didn't say what it is for (#1301). */
 const TASK_HINT =
   'If this session is planning or reviewing a change rather than reconciling the model, call project_status with ' +
-  'task: "plan" or "review": drift is then said in nextStep.info, not made the step.';
+  'task: "plan" or "review": small drift is then said in nextStep.info, not made the step.';
+
+/** Whether drift reaches LARGE_DRIFT: committed referenced files or code commits, either one. */
+function isLargeDrift(codeDrift: CodeDrift): boolean {
+  const files =
+    (codeDrift.referencedFilesChanged ?? codeDrift.changedSourceFiles.length) +
+    (codeDrift.referencedFilesUncommitted ?? 0);
+  return (
+    files >= LARGE_DRIFT.referencedFilesChanged ||
+    codeDrift.commitsSince >= LARGE_DRIFT.commits
+  );
+}
+
+/** The drift sentence and the reconcile call that clears it (what codebase_extract to run, with or without since). */
+function reconcileCall(codeDrift: CodeDrift): {
+  from: string;
+  partial: boolean;
+  drift: string;
+  clear: string;
+} {
+  const from = (codeDrift.countedFrom ?? codeDrift.modelCommit).sha;
+  // The count could not start where it should: a since run from where it did start would leave
+  // the earlier code unchecked and still end in "in step". Read the whole codebase instead.
+  const partial = codeDrift.incompleteHistory !== undefined;
+  const drift = `${codeDriftSentence(codeDrift)}${
+    partial
+      ? ` That is only what can be seen: the count should start earlier, at a commit this repository doesn't have${codeDrift.shallow ? " (it is a shallow clone)" : ""}.`
+      : ""
+  }`;
+  const clear = partial
+    ? "run codebase_extract with no since and no plan active, so code that changed before the commits this repository has is " +
+      "read too, and land the changeset it makes when the user asks. A since run would leave that code unchecked."
+    : codeDrift.basis === "last-reconciling-commit"
+      ? `run codebase_extract with since: "${from.slice(0, 7)}", an intent (what the user confirms it is for) and no plan active, and read the diff and the code against the reconcile changeset it makes, then land it when ` +
+        "the user asks. With an intent it makes the changeset even when it stages nothing, and an empty one lands as the record that the model " +
+        "matches the code (changeset_commit_preview says it moves the drift baseline). Don't make it with changeset_create: that makes a plan, which does not clear this."
+      : `model the changes with codebase_extract since ${from.slice(0, 7)} and purpose: "reconcile" (the model has no reconciled commit to match since against, so a since run alone makes a verification record), and no plan active.`;
+  return { from, partial, drift, clear };
+}
+
+/**
+ * The step for a code index that is absent or stale, whatever the session is for (#1981); undefined
+ * when the index is usable. It carries the drift too when there is some, so it isn't lost behind
+ * the index, and for large drift the reconcile that follows the index.
+ */
+function missingIndexStep(s: Sections): NextStep | undefined {
+  const { codeIndex, codeDrift } = s;
+  if (codeIndex?.status !== "absent" && codeIndex?.status !== "stale")
+    return undefined;
+  const why =
+    codeIndex.status === "absent"
+      ? "The code has no index. Build one with codebase_index"
+      : `The code index is stale: ${codeIndex.reason ?? `it was built at ${codeIndex.indexedCommit.slice(0, 7)}`}. Refresh it with codebase_index`;
+  const drifted = codeDrift?.status === "drift";
+  const large = drifted && isLargeDrift(codeDrift);
+  const call = drifted ? reconcileCall(codeDrift) : undefined;
+  const then: NextStep["then"] = large
+    ? {
+        tool: "codebase_extract",
+        ...(call!.partial
+          ? {}
+          : { args: { since: call!.from, purpose: "reconcile" } })
+      }
+    : drifted
+      ? { tool: "codebase_verify" }
+      : undefined;
+  return {
+    summary:
+      `${why}: extraction and verification read it, and without a current one this session works from a model it can't check.` +
+      `${call ? ` ${call.drift}${large ? " That is large drift: after the index, reconcile the model with the code before planning or reviewing on it." : ""}` : ""}`,
+    tool: "codebase_index",
+    args: INDEX_ARGS,
+    ...(then ? { then } : {}),
+    ...(large ? { gating: true as const } : {})
+  };
+}
+
+/**
+ * The step when drift is large (LARGE_DRIFT) and the session is planning or reviewing (#1981):
+ * reconcile first, flagged gating. A review still reads its plan afterwards (`then`).
+ */
+function largeDriftStep(
+  codeDrift: CodeDrift,
+  task: StatusTask | undefined,
+  review: NextStep | undefined
+): NextStep {
+  const { from, partial, drift, clear } = reconcileCall(codeDrift);
+  const forWhat = task === "review" ? "reviewing" : "planning";
+  return {
+    summary:
+      `${drift} That is large drift (${LARGE_DRIFT.referencedFilesChanged} referenced files or ${LARGE_DRIFT.commits} commits or more): ` +
+      `${forWhat} on this model would rest on code it no longer describes. Reconcile first: ${clear}` +
+      `${review ? ` Then read the plan: ${review.summary}` : ""}`,
+    tool: "codebase_extract",
+    ...(partial
+      ? {}
+      : {
+          args: {
+            since: from,
+            ...(codeDrift.basis === "last-reconciling-commit" &&
+            codeDrift.reconciledBy?.codeCommit
+              ? {}
+              : { purpose: "reconcile" })
+          }
+        }),
+    ...(review?.tool
+      ? {
+          then: {
+            tool: review.tool,
+            ...(review.args ? { args: review.args } : {})
+          }
+        }
+      : {}),
+    gating: true
+  };
+}
 
 /**
  * The step for a session reviewing a change (task: review) with no changeset active: the staged
@@ -905,7 +1036,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists, its spec version against this CLI's, whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or older than this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git; landed plans do not reconcile; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, code drift and the index go in nextStep.info, not the step. The status is kept small, so its lists show their first entries by default: " +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists, its spec version against this CLI's, whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or older than this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git; landed plans do not reconcile; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
     `${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree; siblingPlansUnavailable says when the farm could not list them), ` +
