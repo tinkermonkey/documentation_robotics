@@ -461,9 +461,10 @@ modified: ${now}
     });
   });
 
-  // Serial: these tests set process.env.DR_MODEL_PATH, shared by concurrent tests in this file.
-  describe.serial("DR_MODEL_PATH branch", () => {
-    it("should silently handle ENOENT errors with DR_MODEL_PATH env var", async () => {
+  // These tests set process.env.DR_MODEL_PATH, shared by concurrent tests in this file, so each is
+  // `it.serial`: `describe.serial` is not inherited by the tests of a nested describe (#1931).
+  describe("DR_MODEL_PATH branch", () => {
+    it.serial("should silently handle ENOENT errors with DR_MODEL_PATH env var", async () => {
       const { mkdir, writeFile } = await import("fs/promises");
       const path = await import("path");
 
@@ -499,7 +500,7 @@ modified: ${now}
       }
     });
 
-    it("should throw error when manifest file cannot be found at DR_MODEL_PATH", async () => {
+    it.serial("should throw error when manifest file cannot be found at DR_MODEL_PATH", async () => {
       const oldEnv = process.env.DR_MODEL_PATH;
       try {
         process.env.DR_MODEL_PATH = "/nonexistent/path/that/does/not/exist";
