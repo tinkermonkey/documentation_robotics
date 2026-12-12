@@ -215,15 +215,22 @@ export interface SequenceInteraction {
  * An ordered scenario for each node of `scenario.type` (a C4 Dynamic diagram). Its steps are the
  * nodes `steps.type` its `steps.predicate` links reach, ordered by `steps.order_by`. For each step
  * every interaction's hops are walked from the step node, and each end (and the start) lifts to the
- * nearest element of kind `participants` at or above the element it reached. Applied after
+ * nearest element of any kind in `participants` at or above the element it reached. Applied after
  * containment and placements, so the tree it lifts through is settled.
+ *
+ * With `unowned: "caller"`, an end that lifts only to a stand-in the mapping made (nothing in the
+ * model says which participant holds it) reads as inside the participant that makes the call, so
+ * it is counted and not drawn. A person opening a view is not a call from a participant, so it
+ * keeps the stand-in.
  */
 export interface SequenceRule {
   id: string;
   scenario: { type: string };
   steps: { predicate: string; type: string; order_by: string };
-  /** The kind interactions run between (`container`). */
-  participants: string;
+  /** The kinds interactions run between (`container`, or `container` and `external-system` so a call can end at a system outside). One kind may be a bare string. */
+  participants: string | string[];
+  /** What an end held by a stand-in participant reads as; absent, it is drawn to the stand-in with an issue. */
+  unowned?: 'caller';
   actor: { kind: string; paths: HopPath[]; stand_in: { id: string; name: string } };
   interactions: SequenceInteraction[];
   curation?: Curation;

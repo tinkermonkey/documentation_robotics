@@ -1,0 +1,107 @@
+- type: add
+  elementId: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
+  layerName: testing
+  after:
+    id: 5ed3a39b-16f1-4452-af8a-8abd775581cf
+    path: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: project rules > in a since run, a none item of the call decides the cards the range changed and leaves the rest of its files alone (#1930)
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/analyzers/triage-rules.test.ts
+          symbol: project rules > in a since run, a none item of the call decides the cards the range changed and leaves the rest of its files alone (#1930)
+    metadata:
+      created_at: 2026-12-12T13:19:12.926Z
+      updated_at: 2026-12-12T13:19:12.926Z
+      version: 1
+  timestamp: 2026-12-12T13:19:12.983Z
+  sequenceNumber: 0
+#
+- type: add
+  elementId: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
+  layerName: testing
+  after:
+    id: db904363-b17c-4088-aec7-d167f760cb1e
+    path: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: project rules > a broad none item, a none rule the project keeps and a run without a range still cover every symbol
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/analyzers/triage-rules.test.ts
+          symbol: project rules > a broad none item, a none rule the project keeps and a run without a range still cover every symbol
+    metadata:
+      created_at: 2026-12-12T13:19:12.926Z
+      updated_at: 2026-12-12T13:19:12.926Z
+      version: 1
+  timestamp: 2026-12-12T13:19:12.983Z
+  sequenceNumber: 1
+#
+- type: update
+  elementId: application.applicationfunction.apply-project-rules
+  layerName: application
+  before:
+    id: 5304abce-c958-4dc6-8fa9-76b66f6e5a24
+    path: application.applicationfunction.apply-project-rules
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: applyProjectRules
+    description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. Reports what each rule decided, overrode and held."
+    source_reference: &a1
+      provenance: extracted
+      locations:
+        - file: cli/src/analyzers/project-rules.ts
+          symbol: applyProjectRules
+    metadata: &a2
+      created_at: 2026-11-20T16:56:25.765Z
+      updated_at: 2026-11-20T16:56:25.765Z
+      version: 1
+  after:
+    id: 5304abce-c958-4dc6-8fa9-76b66f6e5a24
+    path: application.applicationfunction.apply-project-rules
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: applyProjectRules
+    description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. In a since run, a typed rule and a none item of the call that names files cover only the symbols the range changed and count the rest as untouched (#1930); a broad none item and a none rule kept in the rules file still cover every symbol. Reports what each rule decided, overrode and held."
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-12T13:19:18.011Z
+  sequenceNumber: 2
+#
+- type: relationship-add
+  elementId: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4::tests::application.applicationfunction.apply-project-rules
+  layerName: testing
+  after:
+    source: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
+    target: application.applicationfunction.apply-project-rules
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-12T13:19:20.380Z
+  sequenceNumber: 3
+#
+- type: relationship-add
+  elementId: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1::tests::application.applicationfunction.apply-project-rules
+  layerName: testing
+  after:
+    source: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
+    target: application.applicationfunction.apply-project-rules
+    predicate: tests
+    layer: testing
+    targetLayer: application
+    category: structural
+  timestamp: 2026-12-12T13:19:20.380Z
+  sequenceNumber: 4
+#

@@ -639,12 +639,14 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
       }
       return [...found.values()].sort((a, b) => compare(keyOf(a.node), keyOf(b.node)));
     };
-    /** The nearest element of the rule's participant kind at or above the one this node is. */
-    const lift = (node: NeutralNode, kind: string): MappedElement | undefined => {
+    const participantKinds = Array.isArray(rule.participants) ? rule.participants : [rule.participants];
+    const participantNames = participantKinds.join(' or ');
+    /** The nearest element of one of the rule's participant kinds at or above the one this node is. */
+    const lift = (node: NeutralNode): MappedElement | undefined => {
       let current = byId.get(elementOf.get(node.id) ?? '');
       const seen = new Set<string>();
       while (current && !seen.has(current.id)) {
-        if (current.kind === kind) return current;
+        if (participantKinds.includes(current.kind)) return current;
         seen.add(current.id);
         current = current.parentId ? byId.get(current.parentId) : undefined;
       }
@@ -700,20 +702,25 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
         const starts = new Map<string, MappedElement[]>([['actor', [actor]]]);
         for (const interaction of rule.interactions) {
           const origin = starts.get(interaction.from) ?? [];
-          const targets: Array<{ element: MappedElement; text: string; linkIds: string[] }> = [];
+          const targets: Array<{ element: MappedElement; text: string; linkIds: string[]; unowned?: boolean }> = [];
+          // A caller that is a participant: `unowned: "caller"` keeps what a stand-in holds inside it.
+          const callerIsParticipant = rule.unowned === 'caller' && origin.length > 0 && origin.every((o) => participantKinds.includes(o.kind));
           for (const end of walk(step, interaction.to)) {
-            const element = lift(end.node, rule.participants);
+            const element = lift(end.node);
             if (!element) {
-              issues.push(label(`${end.node.name} sits in no ${rule.participants}, so ${interaction.id} skips it`));
+              issues.push(label(`${end.node.name} sits in no ${participantNames}, so ${interaction.id} skips it`));
               continue;
             }
-            if (element.synthetic) issues.push(label(`${end.node.name} is in the stand-in ${element.name} ${rule.participants}, nothing says which one holds it`));
-            targets.push({ element, text: labelOf(interaction.label, step, end.node), linkIds: end.linkIds });
+            const unowned = element.synthetic && callerIsParticipant;
+            if (element.synthetic && !unowned) issues.push(label(`${end.node.name} is in the stand-in ${element.name} ${participantNames}, nothing says which one holds it`));
+            targets.push({ element, text: labelOf(interaction.label, step, end.node), linkIds: end.linkIds, unowned });
           }
-          starts.set(interaction.id, [...new Map(targets.map((t) => [t.element.id, t.element])).values()]);
+          // What holds an unowned end is the caller, so the next interaction starts there.
+          const reached = targets.flatMap((t) => (t.unowned ? origin : [t.element]));
+          starts.set(interaction.id, [...new Map(reached.map((e) => [e.id, e])).values()]);
           for (const from of origin) {
             for (const to of targets) {
-              if (from.id === to.element.id) {
+              if (from.id === to.element.id || to.unowned) {
                 inside++;
                 continue;
               }
@@ -738,7 +745,7 @@ export function applyMapping(mapping: SpecMapping, input: NeutralGraph, options:
       issues.splice(0, issues.length, ...new Set(issues));
       interactions.forEach((interaction, index) => (interaction.sequence = index + 1));
       if (standIn) issues.push(`no person acts in this scenario, so a stand-in ${rule.actor.stand_in.name} does`);
-      if (inside > 0) issues.push(`${inside} interaction(s) stay inside one ${rule.participants} and are not drawn`);
+      if (inside > 0) issues.push(`${inside} interaction(s) stay inside one ${participantNames} and are not drawn`);
       if (steps.length === 0) issues.push(`no ${rule.steps.type} step is linked to it by ${rule.steps.predicate}`);
       fire(rule.id);
       sequences.push({

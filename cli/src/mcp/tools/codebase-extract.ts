@@ -77,6 +77,7 @@ import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/bu
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
+import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
 import { routeKey } from "../../analyzers/extraction-plan.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
@@ -331,6 +332,7 @@ const RUN_LISTS = [
   "outsideLayers",
   "storeCandidates",
   "routeCandidates",
+  "apiClientCandidates",
   "contentChanges",
 ] as const;
 
@@ -908,6 +910,14 @@ const ROUTE_CANDIDATES_NOTE =
   "Lines the range changed that call <object>.<http verb>(\"/path\", ...) and have no Route card for that verb and path: static analysis does not see every framework's routes, so these are listed for you to check, " +
   "never counted as missing or as drift, and nothing is staged for them. For each, read the code behind it (how the receiver is created and mounted: a prefix may change the path; the handler it registers), " +
   "then model_add the api.operation (sourceFile, sourceSymbol, sourceProvenance: \"extracted\") and link it to what serves it, or leave it out if it is not an API operation.";
+
+/** What a run says about API clients: evidence and a suggestion, the agent decides (#1945, #1944). */
+const API_CLIENT_CANDIDATES_NOTE =
+  "Where the code calls an API it does not own: a generated client (and the OpenAPI document it came from), an API description with no client, a URL the code calls, or a base URL read from the environment. " +
+  "Each says what it is based on. They are evidence for you to check, never drift, and nothing is staged for them. For each, read the code (where the application calls the client, which operations, through what), " +
+  "then model the client's side (an application component or interface for the client, and the services that use it), the api.operation entries it calls (sourceProvenance: \"extracted\" only for what you confirmed in the code), " +
+  "and a suggested external application component (type: \"external\") that realizes the services behind them, linked so the client reaches the API it calls. " +
+  "Where `ask` is set the code can't name the system behind the target (a variable, a missing description): answer it from the code, the configuration or the user, never guess a name.";
 
 /** What a run says about store candidates: evidence and a suggestion, the agent decides (#1196, #1492). */
 const STORE_CANDIDATES_NOTE =
@@ -5124,6 +5134,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let contentFolders: ContentFolderCandidate[] = [];
         let routeCandidates: RouteCandidate[] = [];
         let routesNotRead = 0;
+        let apiClientCandidates: ApiClientCandidate[] = [];
+        let apiClientsNotRead = 0;
         let unplacedWrites: CodeSite[] = [];
         if (!narrowing && !exactFiles && Date.now() < deadline) {
           const sources = (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot);
@@ -5144,6 +5156,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards);
             routeCandidates = found.candidates;
             routesNotRead = found.notRead.length;
+          }
+          if (!layers || layers.includes("api") || layers.includes("application")) {
+            const found = findApiClientCandidates(sources, rangeChanges?.changed);
+            apiClientCandidates = found.candidates;
+            apiClientsNotRead = found.notRead.length;
           }
           if (rangeChanges && inCodeScope) {
             const notRead = (f: string) => !inCodeScope!(f);
@@ -5182,6 +5199,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         keepList("retiredDecisions", plan.decisions?.retired ?? []);
         keepList("storeCandidates", storeCandidates);
         keepList("routeCandidates", routeCandidates);
+        keepList("apiClientCandidates", apiClientCandidates);
         keepList("contentChanges", contentChanges);
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
@@ -5755,6 +5773,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   },
                 }
               : {}),
+            ...(apiClientCandidates.length
+              ? {
+                  apiClientCandidates: {
+                    ...capped(apiClientCandidates, bulk, "apiClientCandidates"),
+                    ...(apiClientsNotRead ? { sourceFilesNotRead: apiClientsNotRead } : {}),
+                    note: API_CLIENT_CANDIDATES_NOTE,
+                  },
+                }
+              : {}),
             ...(storeCandidates.length || storeReadError
               ? {
                   storeCandidates: {
@@ -6108,8 +6135,9 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "noElement for a folder no element names) and byKind, with the totals over every card. Decide them in bulk with decide: [{where, as, reason}] " +
     "(as: a layer.type, none, or suggestion to accept each card's own suggestion; where: files (a path, folder or glob), file (a path, exactly), label, visibility, nested, name (the bare name), symbol (the card's Class.method), declaration, ownerType, suggestedBy, suggestedAs, confidence; " +
     "attributes for what a type requires): with preview: true it returns each item's count " +
-    "and a sample and changes nothing; without, it stages or records what the items cover, and keep: true writes an item to " +
-    `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. Each run reports what every rule decided (rules). ` +
+    "and a sample and changes nothing; without, it stages or records what the items cover (recorded in this checkout's .dr/, not in git), and keep: true writes an item to " +
+    `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. In a since run an item covers the cards the range changed, as a reject by files does: ` +
+    "the symbols it did not touch are counted (untouched) and left alone, not recorded. Each run reports what every rule decided (rules). " +
     "ruleWarnings, first in the answer, names each none rule that overrode suggested elements. decide with view answers with that view's page of the cards left. " +
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +

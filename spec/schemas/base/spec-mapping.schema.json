@@ -538,7 +538,7 @@
         "interactions"
       ],
       "additionalProperties": false,
-      "description": "An ordered scenario for each node of scenario.type (a C4 Dynamic diagram). Its steps are the nodes of steps.type that its steps.predicate links reach, ordered by steps.order_by. For each step every interaction's paths are walked from the step node, and each end lifts to the nearest element of kind `participants` at or above the element it reached.",
+      "description": "An ordered scenario for each node of scenario.type (a C4 Dynamic diagram). Its steps are the nodes of steps.type that its steps.predicate links reach, ordered by steps.order_by. For each step every interaction's paths are walked from the step node, and each end lifts to the nearest element of a kind in `participants` at or above the element it reached.",
       "properties": {
         "id": { "$ref": "#/definitions/ruleId" },
         "scenario": {
@@ -561,8 +561,21 @@
           }
         },
         "participants": {
+          "description": "The target kinds interactions run between (C4 Dynamic at container level: container, plus external-system so a call can end at a system outside). One kind may be a bare string.",
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string" }
+            }
+          ]
+        },
+        "unowned": {
           "type": "string",
-          "description": "The target kind interactions run between (C4 Dynamic at container level: container)."
+          "enum": ["caller"],
+          "description": "What an end held only by a stand-in participant (nothing in the model says which one holds it) reads as. `caller`: inside the participant that makes the call, so it is counted and not drawn. Absent, it is drawn to the stand-in with an issue. An interaction from the actor keeps the stand-in either way."
         },
         "actor": {
           "type": "object",

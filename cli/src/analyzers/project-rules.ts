@@ -594,7 +594,18 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     }
     // Any none rule, ahead of every typed rule. What Tier 0 or the node mapping suggested is only a
     // suggestion (#1492): the rule is the agent's decision and always applies; the run counts what it overrode.
-    const none = noneRules.find((r) => r.matches(subject));
+    // A none item of this call that names files is scoped like a reject by files (#1930): in a since run it covers the cards the range changed, not every symbol its
+    // files hold, so a decision about the cards shown isn't recorded for the symbols the range left alone. A broad none item (a label, a visibility) and a rule the project keeps in its file still sweep every symbol.
+    let none: CompiledRule | undefined;
+    for (const r of noneRules) {
+      if (!r.matches(subject)) continue;
+      if (inCall(r) && namesFiles(r) && context.changed && !context.changed(s)) {
+        untouched.set(r.rule.name, (untouched.get(r.rule.name) ?? 0) + 1);
+        continue;
+      }
+      none = r;
+      break;
+    }
     // A kept none rule (the project's file) gives way to a typed item of this call that names files: the agent's explicit decision beats the
     // suggestion the rule kept (#1896). It is not for a broad where that reaches the cards only through the rule's own conditions, and not for a none item of this call.
     let explicitOnly = false;

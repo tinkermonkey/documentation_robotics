@@ -1,0 +1,10 @@
+id: changeset-1797081459531-8vc129fv8
+name: c4-dynamic-external-systems
+description: The c4-dynamic mapping lets a call end at an external system and reads a service no component realizes as inside the calling container (#1943). **In scope:** `product.feature.dynamic-diagram-scenarios` description. **Done when:** the model says what the mapping now does.
+created: 2026-12-12T13:17:39.632Z
+modified: 2026-12-12T13:37:00.630Z
+status: committed
+baseSnapshot: v2:sha256:bc005982236d2f0f2708400ef4c597445bedf3f224ad8c278cd590aa21b2df41
+origin:
+  kind: plan
+purpose: plan
