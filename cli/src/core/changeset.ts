@@ -223,6 +223,40 @@ export function withSequenceNumbers(changes: Change[], floor = 0): StagedChange[
 }
 
 /**
+ * Takes out of `changes` the ones a tombstone says were unstaged: the same sequence number, element
+ * and type (#1929). Git's union merge of `changes.yaml` cannot honour a removal beside another
+ * branch's edit of a neighbouring line: it keeps both sides' lines, so an entry one branch unstaged
+ * comes back, while the tombstone that branch appended to `unstaged.yaml` is kept too. The
+ * tombstone wins: the unstage was decided, and restoring a change removes its tombstone. A
+ * tombstone of a rewritten change (an update folded into its add) does not unstage anything.
+ */
+export function dropUnstagedChanges<T extends Change>(changes: T[], unstaged: UnstagedChange[]): T[] {
+  const gone = new Set(
+    unstaged.filter((t) => !t.rewritten).map((t) => `${t.sequence}\u0000${t.change.type}\u0000${t.change.elementId}`)
+  );
+  if (gone.size === 0) return changes;
+  const kept = changes.filter((change) => {
+    const sequence = (change as Partial<StagedChange>).sequenceNumber;
+    return typeof sequence !== "number" || !gone.has(`${sequence}\u0000${change.type}\u0000${change.elementId}`);
+  });
+  return kept.length === changes.length ? changes : kept;
+}
+
+/**
+ * The tombstones with a repeat taken out: two branches that unstage the same change each write its
+ * tombstone (same sequence, element and revision), and git's union merge keeps both. The first stays.
+ */
+export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
+  const seen = new Set<string>();
+  return unstaged.filter((t) => {
+    const key = `${t.sequence}\u0000${t.removedAt}\u0000${t.rewritten ? 1 : 0}\u0000${t.change.type}\u0000${t.change.elementId}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/**
  * Gives a later change that repeats an earlier change's sequence number a new one, so every number
  * names one change (#1705). Two branches that each stage into one changeset number their changes
  * from the same point, and git's union merge of `changes.yaml` keeps both sides' entries: the

@@ -4,7 +4,7 @@
  * Manages the new storage structure:
  * documentation-robotics/changesets/{changeset-id}/
  * ├── metadata.yaml       # Name, description, dates, status, base snapshot, origin, purpose
- * ├── changes.yaml        # Delta-only change records (appended to; merged by git's union rule)
+ * ├── changes.yaml        # Delta-only change records, one entry per line (merged by git's union rule)
  * ├── unstaged.yaml       # Optional: tombstones of unstaged changes (also union-merged)
  * └── review.yaml         # Optional: the reviewer's per-change verdicts (see changeset-review.ts)
  */
@@ -19,7 +19,15 @@ import path from "path";
 import yaml from "yaml";
 import ansis from "ansis";
 import type { StagedChangesetData, StagedChange, UnstagedChange, LandedPart } from "./changeset.js";
-import { Changeset, compactChange, nextSequenceNumber, renumberDuplicateSequences, withSequenceNumbers } from "./changeset.js";
+import {
+  Changeset,
+  compactChange,
+  dedupeTombstones,
+  dropUnstagedChanges,
+  nextSequenceNumber,
+  renumberDuplicateSequences,
+  withSequenceNumbers,
+} from "./changeset.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { ChangesetOrigin, ChangesetReview, ReviewDecision } from "./changeset-review.js";
 import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changeset-review.js";
@@ -47,25 +55,38 @@ export function stringifyStaged(value: unknown): string {
 }
 
 /**
- * A list of entries as the text of changes.yaml or unstaged.yaml: each entry as a block of its own
- * followed by a separator line, and nothing for an empty list (not `[]`). Git's union merge (see
- * git-attributes.ts) works on lines. The separator after every entry keeps one branch's edit
- * inside an entry (amending its `after`) from touching the lines the other branch appends after
- * it, which union would otherwise join into a duplicated key; with it, a branch's appended entries
- * join the other's whole. The text is the same YAML list a reader of `[...]` or plain items gets.
+ * A list of entries as the text of changes.yaml or unstaged.yaml: one entry per line, each a YAML
+ * flow mapping (`- {"type":"add",...}`, the JSON of the entry), and nothing for an empty list (not
+ * `[]`). Git merges these files by lines (see git-attributes.ts), so an entry that is one line is
+ * never half-merged: a branch that removes an entry removes a whole line, a branch that appends adds
+ * whole lines, and whatever the merge keeps or brings back is still a list of complete entries.
+ * Block style put an entry on twenty lines, and a deletion beside another branch's edit could keep
+ * some of them (a mapping with duplicate keys, #1929). The text is the same YAML list a reader of
+ * block style gets: older files, written in block style, still load.
  *
- * The separator is a lone `#` comment line, not a blank one: a blank last line is trimmed by the
- * end-of-file-fixer hook, so the first commit of a landing would fail and rewrite the file (#1816),
- * and the committed file would no longer hold the separator the merge relies on.
+ * No separator line follows an entry, so the file ends in its last entry's newline (the
+ * end-of-file-fixer hook has nothing to trim, #1816).
  */
 export function stringifyEntries(entries: readonly unknown[]): string {
-  return entries
-    .map((entry) => {
-      const text = stringifyStaged([entry]);
-      // A keep-chomped block scalar (`|+`) would take the separator as content: none then
-      return text.includes("|+") ? text : `${text}#\n`;
-    })
-    .join("");
+  return entries.map((entry) => `- ${JSON.stringify(entry)}\n`).join("");
+}
+
+/**
+ * Parses one of a changeset's YAML files. A failure names the file (and the position the parser
+ * gives), because the folder's other files are fine: the one that is not is what has to be fixed. A
+ * duplicate key is the mark of a git merge that mixed two branches' edits of one entry.
+ */
+export function parseChangesetFile(file: string, text: string): unknown {
+  try {
+    return yaml.parse(text);
+  } catch (error) {
+    const message = getErrorMessage(error);
+    const merged = /unique/i.test(message)
+      ? ` Duplicate keys are what a git merge leaves when two branches edit the same entry of a changeset; ` +
+        `keep one copy of each entry, or restore the file from either branch.`
+      : "";
+    throw new Error(`${path.basename(file)} is not valid YAML (${file}): ${message}.${merged}`);
+  }
 }
 
 /**
@@ -354,7 +375,7 @@ export class StagedChangesetStorage {
     try {
       // Load metadata
       const metadataContent = await readFile(metadataPath, "utf-8");
-      const metadata = yaml.parse(metadataContent);
+      const metadata = parseChangesetFile(metadataPath, metadataContent) as any;
       // An empty file (one read mid-write, say) is no changeset yet: skipped, as listStatuses skips it.
       if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
         throw new Error("metadata.yaml is empty or not a mapping");
@@ -362,14 +383,22 @@ export class StagedChangesetStorage {
 
       // Load changes
       const changesContent = await readFile(changesPath, "utf-8");
-      const changes = (yaml.parse(changesContent) || []) as StagedChange[];
+      const parsedChanges = (parseChangesetFile(changesPath, changesContent) || []) as StagedChange[];
 
-      // Tombstones: their own file; an older changeset kept them in metadata.yaml
+      // Tombstones: their own file; an older changeset kept them in metadata.yaml. Two branches that
+      // unstage the same change each write its tombstone: one is kept.
       const unstagedPath = path.join(changesetPath, UNSTAGED_FILE);
       const unstaged = readTombstones(
-        (await fileExists(unstagedPath)) ? yaml.parse(await readFile(unstagedPath, "utf-8")) : metadata.unstaged,
+        (await fileExists(unstagedPath))
+          ? parseChangesetFile(unstagedPath, await readFile(unstagedPath, "utf-8"))
+          : metadata.unstaged,
         id
       );
+      if (unstaged) unstaged.splice(0, unstaged.length, ...dedupeTombstones(unstaged));
+
+      // A change git's union merge brought back (one branch unstaged it, the other left its line) is
+      // unstaged still: its tombstone says so (#1929)
+      const changes = dropUnstagedChanges(parsedChanges, unstaged ?? []);
       const prunedThrough = typeof metadata.unstagedPrunedThrough === "number" ? metadata.unstagedPrunedThrough : undefined;
       const stored = typeof metadata.lastSequence === "number" ? metadata.lastSequence : undefined;
       const bookkeeping = {
@@ -424,14 +453,13 @@ export class StagedChangesetStorage {
       return Changeset.fromJSON(data);
     } catch (error) {
       // YAML parsing or file read error - provide detailed guidance
+      // The error names the file that failed (see parseChangesetFile): not always metadata.yaml
       throw new Error(
-        `Failed to load changeset '${id}': YAML parsing failed.\n` +
-          `Error: ${getErrorMessage(error)}\n` +
-          `Location: ${metadataPath}\n` +
+        `Failed to load changeset '${id}': ${getErrorMessage(error)}\n` +
+          `Location: ${changesetPath}\n` +
           `This indicates file corruption. Try:\n` +
-          `  1. Validate YAML syntax with: yamllint ${metadataPath}\n` +
-          `  2. Restore from backup if available\n` +
-          `  3. Manually edit to fix syntax errors`
+          `  1. Restore the named file from git (git checkout <branch> -- <file>) or a backup\n` +
+          `  2. Or fix its syntax by hand`
       );
     }
   }
@@ -587,59 +615,52 @@ export class StagedChangesetStorage {
   }
 
   /**
-   * List all staged changesets
+   * List all staged changesets. One that can't be loaded is skipped with a warning; see
+   * {@link listWithProblems} for the ones skipped, with why.
    */
   async list(): Promise<Changeset[]> {
-    if (!(await fileExists(this.changesetsDir))) {
-      return [];
-    }
-
-    try {
-      const entries = await readdir(this.changesetsDir, { withFileTypes: true });
-      const changesets: Changeset[] = [];
-      let skippedCount = 0;
-
-      for (const entry of entries) {
-        if (entry.isDirectory()) {
-          try {
-            const changeset = await this.load(entry.name);
-            if (changeset) {
-              changesets.push(changeset);
-            } else {
-              // load() returned null - directory exists but no valid changeset
-              console.warn(
-                ansis.yellow(
-                  `⚠ Warning: Changeset directory '${entry.name}' exists but could not be loaded (may be corrupted)`
-                )
-              );
-              skippedCount++;
-            }
-          } catch (loadError) {
-            // load() threw an error - this is a corrupted changeset
-            console.warn(
-              ansis.yellow(
-                `⚠ Warning: Failed to load changeset '${entry.name}': ${loadError instanceof Error ? loadError.message : String(loadError)}`
-              )
-            );
-            skippedCount++;
-          }
-        }
+    const { changesets, unreadable } = await this.listWithProblems();
+    if (unreadable.length > 0) {
+      for (const u of unreadable) {
+        console.warn(ansis.yellow(`⚠ Warning: Failed to load changeset '${u.id}': ${u.error}`));
       }
-
-      // Show summary if any were skipped
-      if (skippedCount > 0) {
-        console.warn(
-          ansis.yellow(`\n⚠ ${skippedCount} changeset(s) could not be loaded and were skipped.`) +
-            ansis.dim(`\nRun 'dr changeset validate' to check for corruption and repair options.`)
-        );
-      }
-
-      return changesets;
-    } catch (error) {
-      throw new Error(
-        `Failed to list changesets: ${getErrorMessage(error)}`
+      console.warn(
+        ansis.yellow(`\n⚠ ${unreadable.length} changeset(s) could not be loaded and were skipped.`) +
+          ansis.dim(`\nRun 'dr changeset validate' to check for corruption and repair options.`)
       );
     }
+    return changesets;
+  }
+
+  /**
+   * Every changeset that loads, and each folder that doesn't with the error that says which file
+   * failed: a caller that reports to someone who can't see a console (a tool answer) says so.
+   */
+  async listWithProblems(): Promise<{ changesets: Changeset[]; unreadable: { id: string; error: string }[] }> {
+    const changesets: Changeset[] = [];
+    const unreadable: { id: string; error: string }[] = [];
+    if (!(await fileExists(this.changesetsDir))) {
+      return { changesets, unreadable };
+    }
+
+    let entries;
+    try {
+      entries = await readdir(this.changesetsDir, { withFileTypes: true });
+    } catch (error) {
+      throw new Error(`Failed to list changesets: ${getErrorMessage(error)}`);
+    }
+
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      try {
+        const changeset = await this.load(entry.name);
+        if (changeset) changesets.push(changeset);
+        else unreadable.push({ id: entry.name, error: "the folder exists but holds no changeset (may be corrupted)" });
+      } catch (loadError) {
+        unreadable.push({ id: entry.name, error: getErrorMessage(loadError) });
+      }
+    }
+    return { changesets, unreadable };
   }
 
   /**

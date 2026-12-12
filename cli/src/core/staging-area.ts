@@ -424,6 +424,11 @@ export class StagingAreaManager {
     return this.storage.list();
   }
 
+  /** The changesets that load, and the folders that don't, each with the error naming its file. */
+  async listWithProblems(): Promise<{ changesets: Changeset[]; unreadable: { id: string; error: string }[] }> {
+    return this.storage.listWithProblems();
+  }
+
   /**
    * Delete a changeset
    * If the changeset being deleted is the currently active changeset,
