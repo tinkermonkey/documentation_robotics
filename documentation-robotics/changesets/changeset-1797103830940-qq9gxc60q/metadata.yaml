@@ -1,0 +1,14 @@
+id: changeset-1797103830940-qq9gxc60q
+name: extract-1981-asbuilt
+description: As-built record for status-index-next-step (#1981)
+created: 2026-12-12T19:30:30.989Z
+modified: 2026-12-12T19:31:20.223Z
+status: recorded
+baseSnapshot: v2:sha256:71cd0c176a709ef661ebd9ed8ff5354d6bf7a693b43d7aefd5d8d9628a6b9154
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797102053267-yn02xzr3j
+scope:
+  since: origin/main
+  codeCommit: 1e5a85a7b30adece4e2325c63f998a145634c07d

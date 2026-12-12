@@ -20,6 +20,7 @@ import {
 } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import {
   projectStatus,
+  LARGE_DRIFT,
   projectStatusHandler,
   suggestNextStep,
 } from "../../../src/mcp/tools/project-status.js";
@@ -756,7 +757,8 @@ describe("project_status", () => {
       expect(data.nextStep.args).toEqual({ changeset: asBuilt.id, rootPath });
       expect(data.nextStep.summary).toContain("catch-up");
       expect(data.nextStep.summary).toContain("changeset_commit when they ask");
-      expect(data.nextStep.also).toBeUndefined();
+      // No index in this fixture: said beside the step, not instead of it (#1981).
+      expect(data.nextStep.also?.tool).toBe("codebase_index");
     });
   });
 
@@ -1430,8 +1432,27 @@ describe("project_status", () => {
         expect(data.nextStep.then).toEqual({ tool: "codebase_extract", args: { since: modelSha, purpose: "reconcile", rootPath } });
       });
 
-      describe("a session that says what it is for (task, #1301)", () => {
-        const statusFor = async (task: string) => ok(await projectStatusHandler({ rootPath, task } as any));
+      describe("a session that says what it is for (task, #1301; the index and large drift, #1981)", () => {
+        const statusFor = async (task?: string) =>
+          ok(
+            await projectStatusHandler({
+              rootPath,
+              ...(task ? { task } : {})
+            } as any)
+          );
+        const TASKS = [undefined, "plan", "review", "reconcile"] as const;
+        const freshIndex = async () =>
+          writeIndex(rootPath, git(rootPath, "rev-parse", "HEAD"));
+        /** Enough code commits that drift reaches LARGE_DRIFT. */
+        const driftLarge = async () => {
+          for (let i = 0; i < LARGE_DRIFT.commits; i++) {
+            await writeFile(
+              join(rootPath, "src", "checkout.ts"),
+              `export const checkout = ${i + 10};\n`
+            );
+            git(rootPath, "commit", "-q", "-am", `more code ${i}`);
+          }
+        };
 
         it("without a task keeps drift first, and says how to ask for the other", async () => {
           const data = await status(rootPath);
@@ -1450,76 +1471,223 @@ describe("project_status", () => {
           expect(data.nextStep.info).toBeUndefined();
         });
 
-        it("plan says drift and the index in info, and goes on to changeset_create", async () => {
-          const data = await statusFor("plan");
+        describe("no index", () => {
+          for (const task of TASKS) {
+            it(`makes codebase_index the step for task ${task ?? "(none)"}, never info`, async () => {
+              const data = await statusFor(task);
 
-          expect(data.nextStep.tool).toBe("changeset_create");
-          expect(data.nextStep.args).toEqual({ rootPath });
-          expect(data.nextStep.summary).toContain("The code has changed since the model was last reconciled");
-          expect(data.nextStep.summary).not.toContain("codebase_verify");
-          expect(data.nextStep.info).toContain("Not this session's task: 1 source file the model references changed");
-          expect(data.nextStep.info).toContain('task: "reconcile"');
-          expect(data.nextStep.info).toContain("The code has no index.");
-          // The status itself is unchanged: only the step reads it differently.
-          expect(data.codeDrift.status).toBe("drift");
-        });
+              expect(data.codeIndex.status).toBe("absent");
+              expect(data.nextStep.tool).toBe("codebase_index");
+              expect(data.nextStep.args).toEqual({ wait: 30, rootPath });
+              expect(data.nextStep.summary).toMatch(/no (usable )?index/);
+              expect(data.nextStep.summary).toContain(
+                "1 source file the model references changed"
+              );
+              expect(data.nextStep.info).toBeUndefined();
+              expect(data.nextStep.gating).toBeUndefined();
+            });
+          }
 
-        it("review sends the session to the one staged plan, not to the code", async () => {
-          const planId = await stagePlan(rootPath, "add-refunds", "refunds");
+          it("with large drift, says the reconcile that follows the index and is gating", async () => {
+            await driftLarge();
+            const data = await statusFor("plan");
 
-          const data = await statusFor("review");
-
-          expect(data.nextStep.tool).toBe("changeset_brief");
-          expect(data.nextStep.args).toEqual({ changeset: planId, rootPath });
-          expect(data.nextStep.then).toEqual({ tool: "review_open", args: { changeset: planId, rootPath } });
-          expect(data.nextStep.summary).toContain('Changeset "add-refunds" is staged, with 1 staged change.');
-          expect(data.nextStep.summary).toContain("per checkout");
-          expect(data.nextStep.info).toContain("1 source file the model references changed");
-        });
-
-        it("review asks which plan when several are staged, and says when none is", async () => {
-          const none = await statusFor("review");
-          expect(none.nextStep.tool).toBeNull();
-          expect(none.nextStep.summary).toContain("No changeset is staged in this checkout");
-
-          await stagePlan(rootPath, "add-refunds", "refunds");
-          await stagePlan(rootPath, "add-invoices", "invoices");
-          const two = await statusFor("review");
-          expect(two.nextStep.tool).toBe("changeset_list");
-          expect(two.nextStep.summary).toContain('2 changesets are staged: "add-');
-          expect(two.nextStep.summary).toContain("Ask the user which one is under review");
-        });
-
-        it("review counts plans only: an as-built record or an upgrade record is not what a review reads", async () => {
-          const model = await Model.load(rootPath, { lazyLoad: false });
-          const manager = new StagingAreaManager(model.rootPath, model);
-          await manager.create("extract-abc1234", "Staged by codebase_extract", { kind: "extract" }, {
-            purpose: "bootstrap",
+            expect(data.nextStep.tool).toBe("codebase_index");
+            expect(data.nextStep.gating).toBe(true);
+            expect(data.nextStep.then).toMatchObject({
+              tool: "codebase_extract",
+              args: { since: modelSha, purpose: "reconcile" }
+            });
+            expect(data.nextStep.summary).toContain("large drift");
           });
-          await manager.create("upgrade-drops-9.9.9", "Dropped relationships", { kind: "upgrade" }, {
-            purpose: "upgrade-record",
-          });
-          clearModelCache();
-
-          const none = await statusFor("review");
-          expect(none.nextStep.tool).toBeNull();
-          expect(none.nextStep.summary).toContain("No changeset is staged in this checkout");
-
-          const planId = await stagePlan(rootPath, "add-refunds", "refunds");
-          const one = await statusFor("review");
-          expect(one.nextStep.tool).toBe("changeset_brief");
-          expect(one.nextStep.args).toEqual({ changeset: planId, rootPath });
         });
 
-        it("review with a plan active reads that plan, and is not told to refresh the index", async () => {
+        describe("stale index", () => {
+          beforeEach(async () => writeIndex(rootPath, modelSha));
+
+          for (const task of TASKS) {
+            it(`makes codebase_index the step for task ${task ?? "(none)"}, never info`, async () => {
+              const data = await statusFor(task);
+
+              expect(data.codeIndex.status).toBe("stale");
+              expect(data.nextStep.tool).toBe("codebase_index");
+              expect(data.nextStep.summary).toContain("stale");
+              expect(data.nextStep.info).toBeUndefined();
+            });
+          }
+
+          it("with no drift at all (the code is as the model has it) still refreshes the index for plan and review", async () => {
+            git(rootPath, "reset", "-q", "--hard", modelSha);
+            await writeIndex(rootPath, "0".repeat(40));
+            for (const task of ["plan", "review"]) {
+              const data = await statusFor(task);
+              expect(data.codeDrift.status).not.toBe("drift");
+              expect(data.nextStep.tool).toBe("codebase_index");
+            }
+          });
+        });
+
+        describe("fresh index, small drift", () => {
+          beforeEach(freshIndex);
+
+          it("plan says the drift in info and goes on to changeset_create", async () => {
+            const data = await statusFor("plan");
+
+            expect(data.nextStep.tool).toBe("changeset_create");
+            expect(data.nextStep.args).toEqual({ rootPath });
+            expect(data.nextStep.gating).toBeUndefined();
+            expect(data.nextStep.summary).toContain(
+              "The code has changed since the model was last reconciled"
+            );
+            expect(data.nextStep.summary).not.toContain("codebase_verify");
+            expect(data.nextStep.info).toContain(
+              "Not this session's task: 1 source file the model references changed"
+            );
+            expect(data.nextStep.info).toContain('task: "reconcile"');
+            // The status itself is unchanged: only the step reads it differently.
+            expect(data.codeDrift.status).toBe("drift");
+          });
+
+          it("review sends the session to the one staged plan, not to the code", async () => {
+            const planId = await stagePlan(rootPath, "add-refunds", "refunds");
+
+            const data = await statusFor("review");
+
+            expect(data.nextStep.tool).toBe("changeset_brief");
+            expect(data.nextStep.args).toEqual({ changeset: planId, rootPath });
+            expect(data.nextStep.then).toEqual({
+              tool: "review_open",
+              args: { changeset: planId, rootPath }
+            });
+            expect(data.nextStep.summary).toContain(
+              'Changeset "add-refunds" is staged, with 1 staged change.'
+            );
+            expect(data.nextStep.summary).toContain("per checkout");
+            expect(data.nextStep.info).toContain(
+              "1 source file the model references changed"
+            );
+            expect(data.nextStep.gating).toBeUndefined();
+          });
+
+          it("reconcile and no task keep the verify-then-extract step", async () => {
+            for (const task of [undefined, "reconcile"] as const) {
+              const data = await statusFor(task);
+              expect(data.nextStep.tool).toBe("codebase_verify");
+              expect(data.nextStep.then.tool).toBe("codebase_extract");
+              expect(data.nextStep.gating).toBeUndefined();
+            }
+          });
+
+          it("review asks which plan when several are staged, and says when none is", async () => {
+            const none = await statusFor("review");
+            expect(none.nextStep.tool).toBeNull();
+            expect(none.nextStep.summary).toContain(
+              "No changeset is staged in this checkout"
+            );
+
+            await stagePlan(rootPath, "add-refunds", "refunds");
+            await stagePlan(rootPath, "add-invoices", "invoices");
+            const two = await statusFor("review");
+            expect(two.nextStep.tool).toBe("changeset_list");
+            expect(two.nextStep.summary).toContain(
+              '2 changesets are staged: "add-'
+            );
+            expect(two.nextStep.summary).toContain(
+              "Ask the user which one is under review"
+            );
+          });
+
+          it("review counts plans only: an as-built record or an upgrade record is not what a review reads", async () => {
+            const model = await Model.load(rootPath, { lazyLoad: false });
+            const manager = new StagingAreaManager(model.rootPath, model);
+            await manager.create(
+              "extract-abc1234",
+              "Staged by codebase_extract",
+              { kind: "extract" },
+              {
+                purpose: "bootstrap"
+              }
+            );
+            await manager.create(
+              "upgrade-drops-9.9.9",
+              "Dropped relationships",
+              { kind: "upgrade" },
+              {
+                purpose: "upgrade-record"
+              }
+            );
+            clearModelCache();
+
+            const none = await statusFor("review");
+            expect(none.nextStep.tool).toBeNull();
+            expect(none.nextStep.summary).toContain(
+              "No changeset is staged in this checkout"
+            );
+
+            const planId = await stagePlan(rootPath, "add-refunds", "refunds");
+            const one = await statusFor("review");
+            expect(one.nextStep.tool).toBe("changeset_brief");
+            expect(one.nextStep.args).toEqual({ changeset: planId, rootPath });
+          });
+        });
+
+        describe("fresh index, large drift", () => {
+          beforeEach(async () => {
+            await driftLarge();
+            await freshIndex();
+          });
+
+          it("is large by the one named threshold", async () => {
+            const data = await statusFor("plan");
+            expect(data.codeDrift.commitsSince).toBeGreaterThanOrEqual(
+              LARGE_DRIFT.commits
+            );
+          });
+
+          for (const task of ["plan", "review"] as const) {
+            it(`makes the reconcile the gating step for task ${task}`, async () => {
+              if (task === "review")
+                await stagePlan(rootPath, "add-refunds", "refunds");
+              const data = await statusFor(task);
+
+              expect(data.nextStep.tool).toBe("codebase_extract");
+              expect(data.nextStep.args).toEqual({
+                since: modelSha,
+                purpose: "reconcile",
+                rootPath
+              });
+              expect(data.nextStep.gating).toBe(true);
+              expect(data.nextStep.summary).toContain("large drift");
+              expect(data.nextStep.summary).toContain("Reconcile first");
+              expect(data.nextStep.info).toBeUndefined();
+              if (task === "review")
+                expect(data.nextStep.then.tool).toBe("changeset_brief");
+            });
+          }
+
+          it("reconcile and no task keep verify then extract, without the gating flag", async () => {
+            for (const task of [undefined, "reconcile"] as const) {
+              const data = await statusFor(task);
+              expect(data.nextStep.tool).toBe("codebase_verify");
+              expect(data.nextStep.then).toMatchObject({
+                tool: "codebase_extract"
+              });
+              expect(data.nextStep.gating).toBeUndefined();
+            }
+          });
+        });
+
+        it("review with a plan active reads that plan, and is told the stale index beside it", async () => {
           await writeIndex(rootPath, modelSha);
           const planId = await stagePlan(rootPath, "add-refunds", "refunds");
           await ok(await changesetActivateHandler({ changeset: planId, rootPath }));
 
           const data = await statusFor("review");
 
+          // The step with a stale index is codebase_index (#1981), whatever is active... except a
+          // plan being continued, which stays the step with the index said beside it.
           expect(data.nextStep.tool).toBe("changeset_brief");
-          expect(data.nextStep.also).toBeUndefined();
+          expect(data.nextStep.also?.tool).toBe("codebase_index");
           expect(data.nextStep.info).toContain("The code index is stale");
         });
       });
@@ -1984,14 +2152,27 @@ describe("suggestNextStep", () => {
       expect(step.also!.summary).toContain("src/a.ts");
     });
 
-    it("adds nothing when the index is fresh or absent", () => {
-      for (const codeIndex of [
-        { status: "fresh", analyzer: "cbm" },
-        { status: "absent", analyzer: null, reason: "none" },
-      ]) {
-        const step = suggestNextStep({ ...withChangeset, codeIndex }, { root: "/p" });
+    it("adds nothing when the index is fresh", () => {
+      const step = suggestNextStep(
+        { ...withChangeset, codeIndex: { status: "fresh", analyzer: "cbm" } },
+        { root: "/p" }
+      );
+      expect(step.tool).toBe("changeset_brief");
+      expect(step.also).toBeUndefined();
+    });
+
+    it("says an absent index beside the active changeset, for every task (#1981)", () => {
+      for (const task of [undefined, "plan", "review", "reconcile"] as const) {
+        const step = suggestNextStep(
+          {
+            ...withChangeset,
+            codeIndex: { status: "absent", analyzer: null, reason: "none" }
+          },
+          { root: "/p", task }
+        );
         expect(step.tool).toBe("changeset_brief");
-        expect(step.also).toBeUndefined();
+        expect(step.also?.tool).toBe("codebase_index");
+        expect(step.also?.summary).toContain("no index");
       }
     });
   });

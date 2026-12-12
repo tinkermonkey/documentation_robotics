@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797103830940-qq9gxc60q",
+  "changesetName": "extract-1981-asbuilt",
+  "gitHead": "1e5a85a7b30adece4e2325c63f998a145634c07d",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-12T19:30:32.466Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.large-drift-step",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "largeDriftStep",
+      "name": "largeDriftStep",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.missing-index-step",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "missingIndexStep",
+      "name": "missingIndexStep",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588",
+    "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.large-drift-step::accesses::data-model.objectschema.next-step",
+    "application.applicationfunction.large-drift-step::depends-on::application.applicationfunction.project-status",
+    "application.applicationfunction.missing-index-step::accesses::data-model.objectschema.next-step",
+    "application.applicationfunction.missing-index-step::accesses::data-model.objectschema.sections",
+    "application.applicationfunction.missing-index-step::depends-on::application.applicationfunction.project-status",
+    "application.applicationfunction.project-status::depends-on::application.applicationfunction.large-drift-step",
+    "application.applicationfunction.project-status::depends-on::application.applicationfunction.missing-index-step"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588",
+    "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c"
+  ]
+}
