@@ -330,7 +330,7 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
  *
  * @throws CLIError when no analyzer is installed, or the selected one is missing or won't start
  */
-async function selectAnalyzer(
+export async function selectAnalyzer(
   projectRoot: string,
   selected: string | undefined,
   deps: CodebaseToolDeps
@@ -365,7 +365,7 @@ async function selectAnalyzer(
  * for codebase-memory-mcp and the snapshot of the uncommitted source files as the run starts, so a
  * later check sees any change to them. codebase_index and indexFirst start their runs here.
  */
-async function launchIndexRun(
+export async function launchIndexRun(
   projectRoot: string,
   codebaseRoot: string,
   analyzer: string,

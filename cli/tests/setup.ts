@@ -68,6 +68,9 @@ if (!process.env.TEST_VERBOSE) {
 
 // Enable test-specific configuration
 process.env.NODE_ENV = "test";
+// MCP tool calls index a checkout that has no code index (mcp/auto-index.ts); no test wants a real analyzer run.
+// tests/unit/mcp/auto-index.test.ts passes its own environment.
+process.env.DR_AUTO_INDEX = "0";
 
 // Keep viewer records (written by every `dr visualize` a test starts, and inherited by its
 // children) out of the developer's real ~/.local/state/dr/viewers. Tests that need their own

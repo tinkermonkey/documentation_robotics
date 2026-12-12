@@ -423,6 +423,40 @@ export function stopIndexJobProcess(pid: number, kill: (pid: number, signal: Nod
   }
 }
 
+/**
+ * Records a run that could not start (no analyzer installed, no git HEAD, ...) as a `failed` job,
+ * so `project_status` (`indexing`) says why instead of the failure living only in a log line.
+ * Nothing is written while a run is in flight: its record is the truth.
+ */
+export async function recordIndexJobFailure(
+  projectRoot: string,
+  analyzer: string,
+  error: string,
+  options: { isAlive?: (pid: number) => boolean } = {}
+): Promise<IndexJob | null> {
+  return withRecordLock(projectRoot, async () => {
+    const current = await readIndexJob(projectRoot, { isAlive: options.isAlive });
+    if (current?.state === "running") return null;
+    const now = new Date().toISOString();
+    const job: IndexJob = {
+      version: 1,
+      jobId: randomUUID(),
+      pid: null,
+      state: "failed",
+      analyzer,
+      force: false,
+      startedAt: now,
+      finishedAt: now,
+      error,
+      progress: { phase: "failed", updatedAt: now },
+      logPath: indexJobLogPath(projectRoot),
+      result: null,
+    };
+    writeIndexJobSync(projectRoot, job);
+    return job;
+  });
+}
+
 /** What `startIndexJob` needs from a spawned child. */
 export interface SpawnedChild {
   pid?: number;
