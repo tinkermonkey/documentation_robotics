@@ -161,6 +161,54 @@ describe("c4-dynamic mapping", () => {
     expect(sequence.issues.some((i) => i.includes("1 interaction(s) stay inside one container"))).toBe(true);
   });
 
+  test("a service an external component realizes ends the call at the external system", async () => {
+    const input = base();
+    // the pay service now belongs to a system outside the model's own code
+    input.nodes.push(node("gateway", "application.applicationcomponent", "Payment gateway", { type: "external" }));
+    input.links = input.links.filter((l) => !(l.predicate === "realizes" && l.target === "pay-svc"));
+    input.links.push(link("gateway", "realizes", "pay-svc"));
+    const mapped = applyMapping(await loadMapping("c4-dynamic"), input);
+    const calls = mapped.sequences[0].steps.filter((s) => s.rule === "interaction.calls-service");
+    expect(calls.map((c) => [c.sourceId, c.targetId, c.label])).toEqual([["webapp", "gateway", "Payment service"]]);
+    expect(mapped.elements.find((e) => e.id === "gateway")?.kind).toBe("external-system");
+    expect(mapped.sequences[0].participants).toEqual(["shopper", "webapp", "gateway"]);
+    expect(mapped.sequences[0].issues).toEqual([]);
+  });
+
+  test("a service realized by a component an external component composes also ends at the external system", async () => {
+    const input = base();
+    input.nodes.push(node("gateway", "application.applicationcomponent", "Payment gateway", { type: "external" }), node("gw-core", "application.applicationcomponent", "Gateway core", { type: "library" }));
+    input.links = input.links.filter((l) => !(l.predicate === "realizes" && l.target === "pay-svc"));
+    input.links.push(link("gateway", "composes", "gw-core"), link("gw-core", "realizes", "pay-svc"));
+    const mapped = applyMapping(await loadMapping("c4-dynamic"), input);
+    const calls = mapped.sequences[0].steps.filter((s) => s.rule === "interaction.calls-service");
+    expect(calls.map((c) => [c.sourceId, c.targetId])).toEqual([["webapp", "gateway"]]);
+  });
+
+  test("a service no component realizes is inside the container that calls it", async () => {
+    const input = base();
+    input.nodes.push(node("orphan-svc", "application.applicationservice", "Orphan service"));
+    input.links.push(link("s1", "uses", "orphan-svc"));
+    const mapped = applyMapping(await loadMapping("c4-dynamic"), input);
+    // two containers (web app, API) and nothing says which holds it: not a call to an Unassigned container
+    expect(mapped.elements.some((e) => e.id === "container:unassigned")).toBe(true);
+    const sequence = mapped.sequences[0];
+    expect(sequence.steps.some((s) => s.targetId === "container:unassigned" || s.label === "Orphan service")).toBe(false);
+    expect(sequence.participants).not.toContain("container:unassigned");
+    expect(sequence.issues.some((i) => i.includes("1 interaction(s) stay inside one container or external-system"))).toBe(true);
+    expect(sequence.issues.some((i) => i.includes("stand-in"))).toBe(false);
+  });
+
+  test("a view no UX application holds still draws the person's arrow to the stand-in", async () => {
+    const input = base();
+    input.nodes.push(node("v-lost", "ux.view", "Lost view"), node("r-lost", "navigation.route", "Lost route"), node("s3", "navigation.flowstep", "Lost", { sequence: 3 }));
+    input.links.push(link("r-lost", "maps-to", "v-lost"), link("flow", "composes", "s3"), link("s3", "navigates-to", "r-lost"));
+    const mapped = applyMapping(await loadMapping("c4-dynamic"), input);
+    const open = mapped.sequences[0].steps.find((s) => s.stepId === "s3");
+    expect(open?.targetId).toBe("container:unassigned");
+    expect(mapped.sequences[0].issues.some((i) => i.includes("stand-in"))).toBe(true);
+  });
+
   test("the server's response schema describes it", async () => {
     const mapping = await loadMapping("c4-dynamic");
     const mapped = applyMapping(mapping, base());
