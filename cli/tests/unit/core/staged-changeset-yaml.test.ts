@@ -57,8 +57,8 @@ describe("a staged changeset on disk", () => {
     await storage.save(changeset);
 
     const text = await readFile(join(storage.getChangesetPath("yaml-values"), "changes.yaml"), "utf-8");
-    expect(text).toContain('mode: "off"');
-    expect(text).toContain('sync: "on"');
+    expect(text).toContain('"mode":"off"');
+    expect(text).toContain('"sync":"on"');
     expect(yaml.parse(text, { version: "1.1" })[0].after.attributes).toEqual(AMBIGUOUS);
     expect((await storage.load("yaml-values"))!.changes[0].after).toMatchObject({ attributes: AMBIGUOUS });
   }

@@ -152,7 +152,7 @@ describe("one entry per line", () => {
 
   it("writes each entry as a single line and reads the same list back", () => {
     const text = stringifyEntries(entries);
-    expect(text.split("\n").filter(Boolean)).toHaveLength(entries.length);
+    expect(text.split("\n").filter((l) => l && !l.startsWith("#"))).toHaveLength(entries.length);
     expect(yaml.parse(text)).toEqual(entries);
     expect(stringifyEntries([])).toBe("");
   });

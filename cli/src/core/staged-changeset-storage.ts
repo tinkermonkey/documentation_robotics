@@ -64,11 +64,13 @@ export function stringifyStaged(value: unknown): string {
  * some of them (a mapping with duplicate keys, #1929). The text is the same YAML list a reader of
  * block style gets: older files, written in block style, still load.
  *
- * No separator line follows an entry, so the file ends in its last entry's newline (the
- * end-of-file-fixer hook has nothing to trim, #1816).
+ * A lone `#` comment line follows every entry. It keeps two branches' edits of neighbouring entries
+ * (adopting source references into adjacent elements, #1382) from touching adjacent lines, which git
+ * would call a conflict. It is a comment, not a blank line: a blank last line is trimmed by the
+ * end-of-file-fixer hook, so the first commit of a landing would fail and rewrite the file (#1816).
  */
 export function stringifyEntries(entries: readonly unknown[]): string {
-  return entries.map((entry) => `- ${JSON.stringify(entry)}\n`).join("");
+  return entries.map((entry) => `- ${JSON.stringify(entry)}\n#\n`).join("");
 }
 
 /**
