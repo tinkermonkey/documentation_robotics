@@ -103,7 +103,7 @@ describe("MCP shared tool helpers", () => {
         expect(error).toBeInstanceOf(ModelNotFoundError);
         expect(error.message).toContain(`No DR model at ${root}`);
         expect(error.message).toContain("the folder the server was launched in");
-        expect(error.message).toContain(`Checkouts with a model under it: ${checkout}`);
+        expect(error.message).toContain(`Nearest checkouts with a model: ${checkout}`);
         expect(error.message).toContain("Pass rootPath");
         expect(error.mcpSuggestions[0]).toContain("Pass rootPath");
       } finally {
@@ -111,7 +111,7 @@ describe("MCP shared tool helpers", () => {
       }
     });
 
-    it("names at most five checkouts and counts the rest (#1906)", async () => {
+    it("names at most three checkouts and counts the rest (#1906, #1925)", async () => {
       const root = tmpProjectDir();
       await mkdir(root, { recursive: true });
       const many = Array.from({ length: 8 }, (_, i) => join(root, `wt${i}`));
@@ -121,8 +121,12 @@ describe("MCP shared tool helpers", () => {
           () => null,
           (e) => e
         );
-        expect(error.message).toContain(`${many[4]} and 3 more.`);
-        expect(error.message).not.toContain(many[5]);
+        expect(error.message).toContain(`${many[2]}`);
+        expect(error.message).toContain("5 more are registered under it");
+        expect(error.message).not.toContain(many[3]);
+        // The fix leads, and the suggestions don't list the registry either.
+        expect(error.message.startsWith("Pass rootPath")).toBe(true);
+        expect(error.mcpSuggestions.join("\n")).not.toContain(many[3]);
       } finally {
         await rm(root, { recursive: true, force: true });
       }

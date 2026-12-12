@@ -393,6 +393,9 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
   const { model, spec, changesets, codeDrift, codeIndex } = s;
 
   if (model.status === "absent") {
+    // Checkouts with a model are registered under this root: the answer is to name one with
+    // rootPath, never project_init, which would put a second model in a workspace folder (#1925).
+    if ((model.registeredCheckouts ?? 0) > 0) return { summary: model.fix, tool: null };
     return {
       summary: `${model.fix} Only if ${ctx.root} itself should hold a model, create one with project_init.`,
       tool: "project_init",
