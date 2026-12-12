@@ -21660,7 +21660,7 @@ application.applicationfunction.apply-project-rules:
   type: applicationfunction
   layer_id: application
   name: applyProjectRules
-  description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. Reports what each rule decided, overrode and held."
+  description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. In a since run, a typed rule and a none item of the call that names files cover only the symbols the range changed and count the rest as untouched (#1930); a broad none item and a none rule kept in the rules file still cover every symbol. Reports what each rule decided, overrode and held."
   source_reference:
     provenance: extracted
     locations:

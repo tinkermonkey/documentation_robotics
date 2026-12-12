@@ -56687,3 +56687,39 @@ testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-
     created_at: 2026-12-12T12:40:50.036Z
     updated_at: 2026-12-12T12:40:50.036Z
     version: 1
+testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4:
+  id: 5ed3a39b-16f1-4452-af8a-8abd775581cf
+  path: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > in a since run, a none item of the call decides the cards the range changed and leaves the rest of its files alone (#1930)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > in a since run, a none item of the call decides the cards the range changed and leaves the rest of its files alone (#1930)
+  metadata:
+    created_at: 2026-12-12T13:19:12.926Z
+    updated_at: 2026-12-12T13:19:12.926Z
+    version: 1
+testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1:
+  id: db904363-b17c-4088-aec7-d167f760cb1e
+  path: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > a broad none item, a none rule the project keeps and a run without a range still cover every symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > a broad none item, a none rule the project keeps and a run without a range still cover every symbol
+  metadata:
+    created_at: 2026-12-12T13:19:12.926Z
+    updated_at: 2026-12-12T13:19:12.926Z
+    version: 1
