@@ -1,0 +1,153 @@
+- type: add
+  elementId: application.applicationfunction.missing-index-step
+  layerName: application
+  after:
+    id: 5adb4eed-7790-4176-9fac-8971ca775b76
+    path: application.applicationfunction.missing-index-step
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: missingIndexStep
+    description: "nextStep for a code index that is absent or stale, for every task (plan, review, reconcile, none): codebase_index, with the drift said alongside when there is some."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/project-status.ts
+          symbol: missingIndexStep
+    metadata:
+      created_at: 2026-12-12T19:01:03.170Z
+      updated_at: 2026-12-12T19:01:03.170Z
+      version: 1
+  timestamp: 2026-12-12T19:01:03.312Z
+  sequenceNumber: 0
+#
+- type: add
+  elementId: application.applicationfunction.large-drift-step
+  layerName: application
+  after:
+    id: 2ef5a7e0-ddd5-4ace-abc0-44a60a7fb663
+    path: application.applicationfunction.large-drift-step
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: largeDriftStep
+    description: "nextStep when model drift reaches LARGE_DRIFT (referenced files or commits) on a fresh index, for plan and review: reconcile with codebase_extract since, flagged gating."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/tools/project-status.ts
+          symbol: largeDriftStep
+    metadata:
+      created_at: 2026-12-12T19:01:03.171Z
+      updated_at: 2026-12-12T19:01:03.171Z
+      version: 1
+  timestamp: 2026-12-12T19:01:03.312Z
+  sequenceNumber: 1
+#
+- type: relationship-add
+  elementId: application.applicationfunction.missing-index-step::depends-on::application.applicationfunction.project-status
+  layerName: application
+  after:
+    source: application.applicationfunction.missing-index-step
+    target: application.applicationfunction.project-status
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:01:03.312Z
+  sequenceNumber: 2
+#
+- type: relationship-add
+  elementId: application.applicationfunction.large-drift-step::depends-on::application.applicationfunction.project-status
+  layerName: application
+  after:
+    source: application.applicationfunction.large-drift-step
+    target: application.applicationfunction.project-status
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:01:03.312Z
+  sequenceNumber: 3
+#
+- type: relationship-add
+  elementId: application.applicationfunction.missing-index-step::realizes::application.applicationservice.project-status-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.missing-index-step
+    target: application.applicationservice.project-status-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:01:12.768Z
+  sequenceNumber: 4
+#
+- type: relationship-add
+  elementId: application.applicationfunction.large-drift-step::realizes::application.applicationservice.project-status-handler
+  layerName: application
+  after:
+    source: application.applicationfunction.large-drift-step
+    target: application.applicationservice.project-status-handler
+    predicate: realizes
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T19:01:12.768Z
+  sequenceNumber: 5
+#
+- type: update
+  elementId: application.applicationfunction.project-status
+  layerName: application
+  before:
+    id: 0a6a745c-8926-4868-9cf2-1fb72959c985
+    path: application.applicationfunction.project-status
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: projectStatus
+    description: Collects every section and picks the next step.
+    source_reference: &a1
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/tools/project-status.ts
+          symbol: projectStatus
+    metadata: &a2
+      created_at: 2026-11-20T15:06:30.044Z
+      updated_at: 2026-11-20T15:06:30.044Z
+      version: 1
+  after:
+    id: 0a6a745c-8926-4868-9cf2-1fb72959c985
+    path: application.applicationfunction.project-status
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: projectStatus
+    description: Collects every section and picks the next step. A missing or stale code index is the step for every task; large drift (LARGE_DRIFT) is the reconcile step, gating, for plan and review; small drift stays nextStep.info for them.
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-12T19:01:20.941Z
+  sequenceNumber: 6
+#
+- type: relationship-add
+  elementId: application.applicationfunction.missing-index-step::accesses::data-model.objectschema.next-step
+  layerName: application
+  after:
+    source: application.applicationfunction.missing-index-step
+    target: data-model.objectschema.next-step
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-12T19:01:25.324Z
+  sequenceNumber: 7
+#
+- type: relationship-add
+  elementId: application.applicationfunction.large-drift-step::accesses::data-model.objectschema.next-step
+  layerName: application
+  after:
+    source: application.applicationfunction.large-drift-step
+    target: data-model.objectschema.next-step
+    predicate: accesses
+    layer: application
+    targetLayer: data-model
+    category: structural
+  timestamp: 2026-12-12T19:01:25.324Z
+  sequenceNumber: 8
+#

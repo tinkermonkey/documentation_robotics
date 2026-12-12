@@ -21158,6 +21158,22 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.large-drift-step
+  target: data-model.objectschema.next-step
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.large-drift-step
+  target: application.applicationfunction.project-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.large-drift-step
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.large-file-hook
   target: data-model.objectschema.large-file-hook
   predicate: accesses
@@ -22864,6 +22880,22 @@
   category: structural
 - source: application.applicationfunction.milestone-scope
   target: application.applicationservice.model-search-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.missing-index-step
+  target: data-model.objectschema.next-step
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.missing-index-step
+  target: application.applicationfunction.project-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.missing-index-step
+  target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
   category: structural

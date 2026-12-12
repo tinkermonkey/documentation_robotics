@@ -1,0 +1,15 @@
+id: changeset-1797102053267-yn02xzr3j
+name: status-index-next-step
+description: |-
+  project_status (#1981): a missing or stale code index becomes nextStep (codebase_index) for every task, and large model drift (one named threshold) makes the next step reconcile (codebase_extract since) and is flagged gating for plan and review, instead of being demoted to nextStep.info.
+
+  **In scope:** `application.applicationfunction.project-status` (step selection), `product.feature.project-status`, `ProjectStatus` NextStep shape (new optional `gating`), a new `LARGE_DRIFT` threshold, unit tests in project-status-tool.test.ts.
+
+  **Done when:** no index / stale index / fresh+small drift / fresh+large drift each behave per task (plan, review, reconcile, none) and tests pin it.
+created: 2026-12-12T19:00:53.317Z
+modified: 2026-12-12T19:31:20.157Z
+status: committed
+baseSnapshot: v2:sha256:71cd0c176a709ef661ebd9ed8ff5354d6bf7a693b43d7aefd5d8d9628a6b9154
+origin:
+  kind: plan
+purpose: plan

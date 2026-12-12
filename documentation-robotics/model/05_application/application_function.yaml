@@ -9514,7 +9514,7 @@ application.applicationfunction.project-status:
   type: applicationfunction
   layer_id: application
   name: projectStatus
-  description: Collects every section and picks the next step.
+  description: Collects every section and picks the next step. A missing or stale code index is the step for every task; large drift (LARGE_DRIFT) is the reconcile step, gating, for plan and review; small drift stays nextStep.info for them.
   source_reference:
     provenance: extracted
     locations:
@@ -33729,4 +33729,37 @@ application.applicationfunction.detect-cache-key:
   metadata:
     created_at: 2026-12-12T19:01:23.778Z
     updated_at: 2026-12-12T19:01:23.778Z
+application.applicationfunction.missing-index-step:
+  id: 5adb4eed-7790-4176-9fac-8971ca775b76
+  path: application.applicationfunction.missing-index-step
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: missingIndexStep
+  description: "nextStep for a code index that is absent or stale, for every task (plan, review, reconcile, none): codebase_index, with the drift said alongside when there is some."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: missingIndexStep
+  metadata:
+    created_at: 2026-12-12T19:01:03.170Z
+    updated_at: 2026-12-12T19:01:03.170Z
+    version: 1
+application.applicationfunction.large-drift-step:
+  id: 2ef5a7e0-ddd5-4ace-abc0-44a60a7fb663
+  path: application.applicationfunction.large-drift-step
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: largeDriftStep
+  description: "nextStep when model drift reaches LARGE_DRIFT (referenced files or commits) on a fresh index, for plan and review: reconcile with codebase_extract since, flagged gating."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: largeDriftStep
+  metadata:
+    created_at: 2026-12-12T19:01:03.171Z
+    updated_at: 2026-12-12T19:01:03.171Z
     version: 1
