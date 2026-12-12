@@ -184,8 +184,8 @@ describe("project_status", () => {
     expect(data.nextStep.tool).toBe("project_init");
     expect(data.nextStep.args).toEqual({ rootPath });
     // The fix comes first: the root, where it came from, and to pass rootPath (#1723).
-    expect(data.nextStep.summary.startsWith(`No DR model at ${rootPath} (from the rootPath of this call)`)).toBe(true);
-    expect(data.nextStep.summary).toContain("Pass rootPath");
+    expect(data.nextStep.summary.startsWith("Pass rootPath with the checkout you are working in.")).toBe(true);
+    expect(data.nextStep.summary).toContain(`No DR model at ${rootPath} (from the rootPath of this call)`);
   });
 
   it("says how the root was resolved when no rootPath is given", async () => {

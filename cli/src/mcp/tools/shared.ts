@@ -32,7 +32,7 @@ import {
 import { ChangesetOnlyError } from "../../core/changeset-only-guard.js";
 import { changesetOnlyError } from "../changeset-only.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
-import { currentMcpSession, currentProjectRoot, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, whenProjectRootSettled } from "../project-root.js";
+import { currentMcpSession, currentProjectRoot, nearestCheckouts, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, whenProjectRootSettled } from "../project-root.js";
 
 /** Shared input field: lets a client point at a model outside the server's cwd. */
 export const rootPathSchema = z
@@ -240,12 +240,15 @@ async function readModelFromDisk(rootPath?: string): Promise<Model> {
  */
 async function noModelAtRoot(rootPath: string | undefined, root: string): Promise<ModelNotFoundError> {
   const from = rootPath !== undefined ? "the rootPath of this call" : PROJECT_ROOT_SOURCE_TEXT[currentProjectRoot().source];
-  const checkouts = await currentMcpSession().checkoutsUnder(root);
-  const message = noModelAtRootMessage(root, from, checkouts);
+  const session = currentMcpSession();
+  const checkouts = await session.checkoutsUnder(root);
+  const cwd = session.callerCwd ?? process.cwd();
+  const message = noModelAtRootMessage(root, from, checkouts, cwd);
+  const nearest = nearestCheckouts(checkouts, cwd);
   return new ModelNotFoundError(root, {
     message,
     suggestions: [
-      `Pass rootPath: the checkout you are working in${checkouts.length > 0 ? ` (registered: ${checkouts.join(", ")})` : ""}`,
+      `Pass rootPath: the checkout you are working in${nearest.length > 0 ? ` (nearest: ${nearest.join(", ")})` : ""}`,
       ...MCP_NO_MODEL_SUGGESTIONS,
     ],
   });

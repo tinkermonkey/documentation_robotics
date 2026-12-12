@@ -1,0 +1,10 @@
+id: changeset-1797079090992-8auuq3tax
+name: no-model-error-leads-with-rootpath
+description: '#1925, #1929: the no-model refusal leads with "pass rootPath", names at most three checkouts nearest the working directory, project_status does not point at project_init when checkouts exist under the root, and a client root with no model resolves to the one checkout the session''s working directory is in.'
+created: 2026-12-12T12:38:11.045Z
+modified: 2026-12-12T12:42:15.108Z
+status: committed
+baseSnapshot: v2:sha256:9a8c73700699cf31580108261381659a1c03a7a4607edfc4cea654302cbae771
+origin:
+  kind: plan
+purpose: plan

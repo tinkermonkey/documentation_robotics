@@ -42,7 +42,7 @@ export class McpSession {
     this.resolver = options.resolver;
     this.callerCwd = options.callerCwd;
     this.env = { ...(options.env ?? {}) };
-    this.root = new McpSessionRoot({ fallback: options.fallback, resolver: options.resolver, log: options.log });
+    this.root = new McpSessionRoot({ fallback: options.fallback, resolver: options.resolver, callerCwd: options.callerCwd, log: options.log });
     if (options.pinnedRoot) void this.root.pin(options.pinnedRoot);
     else void this.root.resolveFallback();
   }

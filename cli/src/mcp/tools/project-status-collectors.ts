@@ -137,7 +137,7 @@ async function gitTopLevel(git: GitRunner, dir: string): Promise<{ top: string }
 // model
 
 export type ModelSection =
-  | { status: "absent"; reason: string; /** The fix, first in nextStep (#1723): names the root, its source and the registered checkouts under it. */ fix: string }
+  | { status: "absent"; reason: string; /** How many checkouts with a model are registered under the root (#1925). */ registeredCheckouts?: number; /** The fix, first in nextStep (#1723): names the root, its source and the registered checkouts under it. */ fix: string }
   | {
       status: "present";
       path: string;
@@ -157,10 +157,12 @@ const SOURCE_OF: Record<Exclude<RootResolution, "rootPath">, ProjectRootSource> 
 export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
   if (!ctx.modelDir) {
     const from = ctx.resolvedBy === "rootPath" ? "the rootPath of this call" : PROJECT_ROOT_SOURCE_TEXT[SOURCE_OF[ctx.resolvedBy]];
-    const checkouts = await currentMcpSession().checkoutsUnder(ctx.root);
+    const session = currentMcpSession();
+    const checkouts = await session.checkoutsUnder(ctx.root);
     return {
       status: "absent",
-      fix: noModelAtRootMessage(ctx.root, from, checkouts),
+      fix: noModelAtRootMessage(ctx.root, from, checkouts, session.callerCwd ?? process.cwd()),
+      registeredCheckouts: checkouts.length,
       reason: ctx.projectRoot
         ? `${path.join(ctx.projectRoot, "documentation-robotics")} has no model/manifest.yaml`
         : `no documentation-robotics/ folder at or above ${ctx.root}`,

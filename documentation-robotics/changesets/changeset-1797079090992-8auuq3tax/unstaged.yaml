@@ -1,0 +1,14 @@
+- sequence: 2
+  removedAt: 3
+  change:
+    type: relationship-add
+    elementId: application.applicationfunction.load-model::depends-on::application.applicationfunction.nearest-checkouts
+    layerName: application
+    after:
+      source: application.applicationfunction.load-model
+      target: application.applicationfunction.nearest-checkouts
+      predicate: depends-on
+      layer: application
+      category: structural
+    timestamp: 2026-12-12T12:38:28.683Z
+#

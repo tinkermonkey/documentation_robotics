@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { loadOTLPConfig } from "../../../src/telemetry/config";
 
+import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeFileSync, unlinkSync } from "node:fs";
@@ -55,11 +56,13 @@ afterEach(() => {
   delete process.env.DR_OTLP_SERVICE_NAME;
 });
 
-// Serial: every test mutates process.env (OTEL_*/DR_OTLP_*/DR_CONFIG_PATH), which is shared by the
-// tests of a file under `bun test --concurrent`; concurrent runs reset each other's values mid-test.
-describe.serial("loadOTLPConfig()", () => {
+// Every test mutates process.env (OTEL_*/DR_OTLP_*/DR_CONFIG_PATH), which is shared by the tests of
+// a file under `bun test --concurrent`, so each test is `it.serial`. `describe.serial` does not do
+// this: bun does not pass it down to the tests of a nested describe, which then still run
+// concurrently and reset each other's values mid-test (#1931).
+describe("loadOTLPConfig()", () => {
   describe("Default Configuration", () => {
-    it("should return defaults when no env vars or config file", async () => {
+    it.serial("should return defaults when no env vars or config file", async () => {
       const config = await loadOTLPConfig();
 
       expect(config).toEqual({
@@ -72,7 +75,7 @@ describe.serial("loadOTLPConfig()", () => {
   });
 
   describe("Environment Variable Precedence", () => {
-    it("should use OTEL_EXPORTER_OTLP_ENDPOINT when set", async () => {
+    it.serial("should use OTEL_EXPORTER_OTLP_ENDPOINT when set", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://custom:4318/v1/traces";
 
       const config = await loadOTLPConfig();
@@ -80,7 +83,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.endpoint).toBe("http://custom:4318/v1/traces");
     });
 
-    it("should use OTEL_EXPORTER_OTLP_LOGS_ENDPOINT when set", async () => {
+    it.serial("should use OTEL_EXPORTER_OTLP_LOGS_ENDPOINT when set", async () => {
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "http://custom:4318/v1/logs";
 
       const config = await loadOTLPConfig();
@@ -88,7 +91,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.logsEndpoint).toBe("http://custom:4318/v1/logs");
     });
 
-    it("should use OTEL_SERVICE_NAME when set", async () => {
+    it.serial("should use OTEL_SERVICE_NAME when set", async () => {
       process.env.OTEL_SERVICE_NAME = "custom-service";
 
       const config = await loadOTLPConfig();
@@ -96,7 +99,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.serviceName).toBe("custom-service");
     });
 
-    it("should use all env vars when set", async () => {
+    it.serial("should use all env vars when set", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://env-endpoint:4318/v1/traces";
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "http://env-logs:4318/v1/logs";
       process.env.OTEL_SERVICE_NAME = "env-service";
@@ -113,7 +116,7 @@ describe.serial("loadOTLPConfig()", () => {
   });
 
   describe("File Configuration", () => {
-    it("should handle missing config file gracefully", async () => {
+    it.serial("should handle missing config file gracefully", async () => {
       // When config file doesn't exist (which is the normal case for most users)
       // the function should return defaults without errors
       const config = await loadOTLPConfig();
@@ -128,7 +131,7 @@ describe.serial("loadOTLPConfig()", () => {
   });
 
   describe("Configuration Precedence", () => {
-    it("should prefer env vars over defaults", async () => {
+    it.serial("should prefer env vars over defaults", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://env-endpoint:4318/v1/traces";
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "http://env-logs:4318/v1/logs";
       process.env.OTEL_SERVICE_NAME = "env-service";
@@ -143,7 +146,7 @@ describe.serial("loadOTLPConfig()", () => {
       });
     });
 
-    it("should demonstrate precedence pattern", async () => {
+    it.serial("should demonstrate precedence pattern", async () => {
       // When no env var is set, should use default
       delete process.env.OTEL_EXPORTER_OTLP_ENDPOINT;
 
@@ -155,7 +158,7 @@ describe.serial("loadOTLPConfig()", () => {
   });
 
   describe("Return Type", () => {
-    it("should return OTLPConfig interface with required fields", async () => {
+    it.serial("should return OTLPConfig interface with required fields", async () => {
       const config = await loadOTLPConfig();
 
       expect(typeof config.endpoint).toBe("string");
@@ -164,24 +167,24 @@ describe.serial("loadOTLPConfig()", () => {
       expect(typeof config.isExplicitlyConfigured).toBe("boolean");
     });
 
-    it("should set isExplicitlyConfigured false with only defaults", async () => {
+    it.serial("should set isExplicitlyConfigured false with only defaults", async () => {
       const config = await loadOTLPConfig();
       expect(config.isExplicitlyConfigured).toBe(false);
     });
 
-    it("should set isExplicitlyConfigured true when trace endpoint env var is set", async () => {
+    it.serial("should set isExplicitlyConfigured true when trace endpoint env var is set", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://collector:4318/v1/traces";
       const config = await loadOTLPConfig();
       expect(config.isExplicitlyConfigured).toBe(true);
     });
 
-    it("should set isExplicitlyConfigured true when logs endpoint env var is set", async () => {
+    it.serial("should set isExplicitlyConfigured true when logs endpoint env var is set", async () => {
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "http://collector:4318/v1/logs";
       const config = await loadOTLPConfig();
       expect(config.isExplicitlyConfigured).toBe(true);
     });
 
-    it("should return non-empty string values", async () => {
+    it.serial("should return non-empty string values", async () => {
       const config = await loadOTLPConfig();
 
       expect(config.endpoint.length).toBeGreaterThan(0);
@@ -191,7 +194,7 @@ describe.serial("loadOTLPConfig()", () => {
   });
 
   describe("Edge Cases", () => {
-    it("should handle empty environment variable values", async () => {
+    it.serial("should handle empty environment variable values", async () => {
       // Empty string env var should be treated as not set
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "";
 
@@ -201,7 +204,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.endpoint).toBe("http://localhost:4318/v1/traces");
     });
 
-    it("should preserve whitespace in configuration values", async () => {
+    it.serial("should preserve whitespace in configuration values", async () => {
       process.env.OTEL_SERVICE_NAME = "my-service ";
 
       const config = await loadOTLPConfig();
@@ -212,7 +215,7 @@ describe.serial("loadOTLPConfig()", () => {
   });
 
   describe("Special Characters and URLs", () => {
-    it("should handle URLs with special characters", async () => {
+    it.serial("should handle URLs with special characters", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT =
         "http://localhost:4318/v1/traces?api_key=secret&version=1";
 
@@ -221,7 +224,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.endpoint).toBe("http://localhost:4318/v1/traces?api_key=secret&version=1");
     });
 
-    it("should handle HTTPS URLs", async () => {
+    it.serial("should handle HTTPS URLs", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "https://secure.example.com:4318/v1/traces";
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "https://secure.example.com:4318/v1/logs";
 
@@ -233,7 +236,7 @@ describe.serial("loadOTLPConfig()", () => {
   });
 
   describe("URL Validation", () => {
-    it("should reject invalid endpoint URLs and use default", async () => {
+    it.serial("should reject invalid endpoint URLs and use default", async () => {
       // Set invalid URL in env var
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "not-a-valid-url";
 
@@ -243,7 +246,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.endpoint).toBe("http://localhost:4318/v1/traces");
     });
 
-    it("should reject invalid logs endpoint URLs and use default", async () => {
+    it.serial("should reject invalid logs endpoint URLs and use default", async () => {
       // Set invalid URL in env var
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "http://[invalid-ipv6]:4318";
 
@@ -253,7 +256,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.logsEndpoint).toBe("http://localhost:4318/v1/logs");
     });
 
-    it("should accept valid URLs with ports", async () => {
+    it.serial("should accept valid URLs with ports", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:9999/v1/traces";
 
       const config = await loadOTLPConfig();
@@ -261,7 +264,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.endpoint).toBe("http://localhost:9999/v1/traces");
     });
 
-    it("should accept valid URLs with paths", async () => {
+    it.serial("should accept valid URLs with paths", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318/custom/path/traces";
 
       const config = await loadOTLPConfig();
@@ -269,7 +272,7 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.endpoint).toBe("http://localhost:4318/custom/path/traces");
     });
 
-    it("should accept valid URLs with query parameters", async () => {
+    it.serial("should accept valid URLs with query parameters", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318/v1/traces?key=value&foo=bar";
 
       const config = await loadOTLPConfig();
@@ -277,13 +280,13 @@ describe.serial("loadOTLPConfig()", () => {
       expect(config.endpoint).toBe("http://localhost:4318/v1/traces?key=value&foo=bar");
     });
 
-    it("should prefer valid file config over invalid env var", async () => {
+    it.serial("should prefer valid file config over invalid env var", async () => {
       // Set invalid URL in env var
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "invalid-url-string";
 
       // Create a temporary config file with valid URL
 
-      const configPath = join(tmpdir(), `.dr-config-test-${Date.now()}.yaml`);
+      const configPath = join(tmpdir(), `.dr-config-test-${randomUUID()}.yaml`);
       process.env.DR_CONFIG_PATH = configPath;
       const configContent = `telemetry:
   otlp:
@@ -306,13 +309,13 @@ describe.serial("loadOTLPConfig()", () => {
       }
     });
 
-    it("should handle mixed valid and invalid URLs in config file", async () => {
+    it.serial("should handle mixed valid and invalid URLs in config file", async () => {
       // Set invalid logs endpoint in env var
       process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = "not a url";
 
       // Create config file with valid logs endpoint
 
-      const configPath = join(tmpdir(), `.dr-config-test-${Date.now()}.yaml`);
+      const configPath = join(tmpdir(), `.dr-config-test-${randomUUID()}.yaml`);
       process.env.DR_CONFIG_PATH = configPath;
       const configContent = `telemetry:
   otlp:
@@ -335,7 +338,7 @@ describe.serial("loadOTLPConfig()", () => {
       }
     });
 
-    it("should reject URLs missing scheme", async () => {
+    it.serial("should reject URLs missing scheme", async () => {
       process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "localhost:4318/v1/traces";
 
       const config = await loadOTLPConfig();

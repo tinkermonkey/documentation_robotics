@@ -31513,4 +31513,37 @@ application.applicationfunction.write-lock-root:
   metadata:
     created_at: 2026-12-12T13:00:20.949Z
     updated_at: 2026-12-12T13:00:20.949Z
+application.applicationfunction.nearest-checkouts:
+  id: fb7cd840-947c-44b6-bff9-dc78206edef8
+  path: application.applicationfunction.nearest-checkouts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nearestCheckouts
+  description: "The few registered checkouts worth naming in a no-model refusal: those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: nearestCheckouts
+  metadata:
+    created_at: 2026-12-12T12:38:22.193Z
+    updated_at: 2026-12-12T12:38:22.193Z
+    version: 1
+application.applicationfunction.no-model-at-root-message:
+  id: fb72a447-8b5c-4a91-b319-34f9089387cf
+  path: application.applicationfunction.no-model-at-root-message
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: noModelAtRootMessage
+  description: "The refusal for a root with no model: leads with the fix (pass rootPath), then names the root and where it came from, then the few checkouts under it nearest the working directory (#1925)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: noModelAtRootMessage
+  metadata:
+    created_at: 2026-12-12T12:40:50.035Z
+    updated_at: 2026-12-12T12:40:50.035Z
     version: 1

@@ -1,0 +1,160 @@
+- type: add
+  elementId: application.applicationfunction.nearest-checkouts
+  layerName: application
+  after:
+    id: 92fbbf9e-4d30-41bf-855d-ab015bb39e23
+    path: application.applicationfunction.nearest-checkouts
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: nearestCheckouts
+    description: "The few checkouts worth naming to a caller whose root has no model: the ones containing `cwd` (the folder the agent works in) first, then those sharing the most of its path. Never the whole registry (#1925)."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/project-root.ts
+          symbol: nearestCheckouts
+    metadata:
+      created_at: 2026-12-12T12:39:49.823Z
+      updated_at: 2026-12-12T12:39:49.823Z
+      version: 1
+  timestamp: 2026-12-12T12:39:52.038Z
+  sequenceNumber: 0
+  origin:
+    by: agent
+    rule: project:decide-card-0
+#
+- type: add
+  elementId: application.applicationfunction.no-model-at-root-message
+  layerName: application
+  after:
+    id: 9dfb789e-ed58-4f5b-ae46-e19a097242e5
+    path: application.applicationfunction.no-model-at-root-message
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: noModelAtRootMessage
+    description: "The refusal for a root with no model (#1723). It leads with the fix (pass rootPath, #1925), then names the root and where it came from, then a few of the checkouts under it nearest `cwd`. The server never picks one for the caller here: a session that can tell which one it is i..."
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/project-root.ts
+          symbol: noModelAtRootMessage
+    metadata:
+      created_at: 2026-12-12T12:39:49.823Z
+      updated_at: 2026-12-12T12:39:49.823Z
+      version: 1
+  timestamp: 2026-12-12T12:39:52.038Z
+  sequenceNumber: 1
+  origin:
+    by: agent
+    rule: project:decide-card-1
+#
+- type: add
+  elementId: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
+  layerName: testing
+  after:
+    id: 1bd364da-92fd-49bf-b7d7-5b8e7038ae30
+    path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout
+    metadata:
+      created_at: 2026-12-12T12:39:49.823Z
+      updated_at: 2026-12-12T12:39:49.823Z
+      version: 1
+  timestamp: 2026-12-12T12:39:52.038Z
+  sequenceNumber: 2
+  origin:
+    by: agent
+    rule: project:decide-card-5
+#
+- type: add
+  elementId: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b
+  layerName: testing
+  after:
+    id: bf97abbd-8ab7-4377-a6da-680ea8afc21f
+    path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder
+    metadata:
+      created_at: 2026-12-12T12:39:49.823Z
+      updated_at: 2026-12-12T12:39:49.823Z
+      version: 1
+  timestamp: 2026-12-12T12:39:52.038Z
+  sequenceNumber: 3
+  origin:
+    by: agent
+    rule: project:decide-card-6
+#
+- type: add
+  elementId: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
+  layerName: testing
+  after:
+    id: 7b3c83fa-acde-48ee-9f6b-b8b7760e1aa9
+    path: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory
+    metadata:
+      created_at: 2026-12-12T12:39:49.823Z
+      updated_at: 2026-12-12T12:39:49.823Z
+      version: 1
+  timestamp: 2026-12-12T12:39:52.038Z
+  sequenceNumber: 4
+  origin:
+    by: agent
+    rule: project:decide-card-7
+#
+- type: add
+  elementId: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
+  layerName: testing
+  after:
+    id: 8f4a87d5-d76e-4a93-a352-2972aed1da3d
+    path: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: the no-model refusal (#1925) > ranks checkouts containing the working directory first
+    attributes:
+      status: automated
+    source_reference:
+      provenance: extracted
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: the no-model refusal (#1925) > ranks checkouts containing the working directory first
+    metadata:
+      created_at: 2026-12-12T12:39:49.823Z
+      updated_at: 2026-12-12T12:39:49.823Z
+      version: 1
+  timestamp: 2026-12-12T12:39:52.038Z
+  sequenceNumber: 5
+  origin:
+    by: agent
+    rule: project:decide-card-8
+#

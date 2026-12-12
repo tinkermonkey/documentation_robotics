@@ -56615,3 +56615,75 @@ testing.testcasesketch.layer-report-api-refuses-an-unknown-layer-and-a-bad-limit
     created_at: 2026-12-08T21:11:18.279Z
     updated_at: 2026-12-08T21:11:18.279Z
     version: 1
+testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348:
+  id: d493fb06-d1cf-42cb-92e3-9422422b3945
+  path: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory
+  metadata:
+    created_at: 2026-12-12T12:40:50.036Z
+    updated_at: 2026-12-12T12:40:50.036Z
+    version: 1
+testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first:
+  id: f0973954-8990-4711-95d0-bf5c272c897b
+  path: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the no-model refusal (#1925) > ranks checkouts containing the working directory first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: the no-model refusal (#1925) > ranks checkouts containing the working directory first
+  metadata:
+    created_at: 2026-12-12T12:40:50.036Z
+    updated_at: 2026-12-12T12:40:50.036Z
+    version: 1
+testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b:
+  id: db2522bf-031e-4451-9f2c-fdcceb77889b
+  path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder
+  metadata:
+    created_at: 2026-12-12T12:40:50.036Z
+    updated_at: 2026-12-12T12:40:50.036Z
+    version: 1
+testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935:
+  id: cf182548-9e5e-428c-b789-69cd9788b899
+  path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout
+  metadata:
+    created_at: 2026-12-12T12:40:50.036Z
+    updated_at: 2026-12-12T12:40:50.036Z
+    version: 1
