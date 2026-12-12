@@ -1035,6 +1035,46 @@ paths:
                             version:
                               type: number
                           description: Element lifecycle metadata (timestamps, version)
+                        accepted_gaps:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              direction:
+                                type: string
+                                enum:
+                                  - outgoing
+                                  - incoming
+                              predicate:
+                                type: string
+                              other_spec_node_id:
+                                type: string
+                                description: Spec node type of the other end, layer.type
+                              reason:
+                                type: string
+                              decided_by:
+                                type: string
+                              decided_at:
+                                type: string
+                              changeset:
+                                type: string
+                              disposition:
+                                type: string
+                                enum:
+                                  - not-applicable
+                                  - flagged
+                                description: Absent means not-applicable; flagged is a real, open gap
+                            required:
+                              - direction
+                              - predicate
+                              - other_spec_node_id
+                              - reason
+                              - decided_by
+                              - decided_at
+                              - changeset
+                          description:
+                            Connections the catalog allows for this type that are deliberately
+                            absent (well-formed entries only)
                         properties:
                           type: object
                           additionalProperties: {}
