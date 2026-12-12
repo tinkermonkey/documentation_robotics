@@ -1,0 +1,14 @@
+id: changeset-1797079160038-1o48y4s3x
+name: extract-bd7703c..bc3b8f5
+description: "as-built for #1925: no-model error leads with rootPath"
+created: 2026-12-12T12:39:20.080Z
+modified: 2026-12-12T12:42:15.137Z
+status: recorded
+baseSnapshot: v2:sha256:9a8c73700699cf31580108261381659a1c03a7a4607edfc4cea654302cbae771
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797079090992-8auuq3tax
+scope:
+  since: bd7703c1
+  codeCommit: bc3b8f5a8fc33da1d1ddcc151d8be4c762dd2ea6

@@ -16,6 +16,8 @@ import {
   followClientRoots,
   markEnvProjectRoot,
   McpSessionRoot,
+  nearestCheckouts,
+  noModelAtRootMessage,
   pickProjectRoot,
   resetProjectRoot,
   registryCheckoutResolver,
@@ -288,6 +290,60 @@ describe("registryCheckoutResolver.checkoutsUnder (#1723)", () => {
     });
     try {
       expect(await resolver.checkoutsUnder!(ws)).toEqual([path.join(ws, "a"), path.join(ws, "a-wt")]);
+    } finally {
+      rmSync(ws, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("the no-model refusal (#1925)", () => {
+  const many = Array.from({ length: 250 }, (_, i) => `/ws/repo${i}`);
+
+  it("leads with the rootPath fix and names only the few checkouts nearest the working directory", () => {
+    const message = noModelAtRootMessage("/ws", "the MCP client's roots", many, "/ws/repo7/sub");
+    expect(message.startsWith("Pass rootPath with the checkout you are working in.")).toBe(true);
+    expect(message).toContain("/ws/repo7,");
+    expect(message).toContain("247 more are registered under it");
+    expect(message.length).toBeLessThan(500);
+  });
+
+  it("ranks checkouts containing the working directory first", () => {
+    expect(nearestCheckouts(["/ws/a", "/ws/b", "/ws/b/.wt/x", "/ws/c"], "/ws/b/.wt/x/src", 2)).toEqual(["/ws/b/.wt/x", "/ws/b"]);
+  });
+});
+
+describe("a client root with no model resolves to the checkout the session works in (#1925)", () => {
+  function workspace() {
+    const ws = realpathSync(mkdtempSync(path.join(tmpdir(), "dr-ws-")));
+    const mk = (dir: string) => {
+      mkdirSync(path.join(dir, "documentation-robotics", "model"), { recursive: true });
+      writeFileSync(path.join(dir, "documentation-robotics", "model", "manifest.yaml"), "name: x\n");
+    };
+    const wt = path.join(ws, "repo", ".claude", "worktrees", "feat");
+    mk(path.join(ws, "repo"));
+    mk(wt);
+    return { ws, wt, repo: path.join(ws, "repo") };
+  }
+
+  it("serves the worktree the caller is in instead of the workspace folder", async () => {
+    const { ws, wt } = workspace();
+    try {
+      const known = [checkout("repo", "wt", wt)];
+      const session = new McpSessionRoot({ resolver: fakeResolver(known), callerCwd: path.join(wt, "cli") });
+      await session.follow(roots(ws));
+      expect(session.get().root).toBe(wt);
+      expect(session.get().checkout).toEqual({ project: "repo", checkout: "wt" });
+    } finally {
+      rmSync(ws, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves the root alone when the working directory is outside it or in no checkout", async () => {
+    const { ws, wt } = workspace();
+    try {
+      const outside = new McpSessionRoot({ resolver: fakeResolver([checkout("repo", "wt", wt)]), callerCwd: "/elsewhere" });
+      await outside.follow(roots(ws));
+      expect(outside.get().root).toBe(ws);
     } finally {
       rmSync(ws, { recursive: true, force: true });
     }

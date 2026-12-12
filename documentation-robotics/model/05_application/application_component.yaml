@@ -2074,7 +2074,7 @@ application.applicationcomponent.mcp-session-root:
   type: applicationcomponent
   layer_id: application
   name: McpSessionRoot
-  description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry."
+  description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry. A client root that holds no model but contains the checkout the session's working directory is in resolves to that checkout (#1925)."
   attributes:
     type: internal
   source_reference:

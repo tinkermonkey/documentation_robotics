@@ -22624,6 +22624,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.no-model-at-root-message
+  target: application.applicationfunction.nearest-checkouts
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.no-usable-analyzers-report
   target: data-model.objectschema.discover-analyzer-option
   predicate: accesses

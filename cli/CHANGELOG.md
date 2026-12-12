@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A session whose root holds no model gets a short answer that leads with the fix (#1925, #1929):** the no-model refusal now starts with "Pass rootPath with the checkout you are working in", then names the root, where it came from and at most three checkouts, the ones containing the session's working directory first (it named five, in registry order, and the suggestions listed every one). `project_status` no longer makes `project_init` the next step when checkouts with a model are registered under the root, and its `nextStep` is a few hundred bytes instead of about 20 KB. A client root with no model that contains the checkout the session's working directory is in (a workspace folder above a worktree) now resolves to that checkout instead of failing.
+
 ## [0.18.0] - 2026-12-10
 
 This release is the dogfood-fixes release: `dr serve` no longer stalls for about 90 seconds on a layer report, `codebase_extract` follows the agent's decisions more closely (an explicit decision beats a kept `none` rule, `name` is honoured, a `view` indexes first, helpers and tests are grouped under their element), the MCP session picks the checkout the client is working in, `project_upgrade` and `dr validate` say and warn the same things, the Context Studio export carries bundle v3's class and attribute keys, and the cbm analyzer's minimum is 0.13.0, which resolves calls through injected ports. It bundles viewer 0.23.0, which adds the Trace and Coverage views.

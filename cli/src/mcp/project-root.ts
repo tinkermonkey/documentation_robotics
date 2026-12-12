@@ -1,17 +1,46 @@
-/** How many checkouts the no-model refusal names: a workspace folder can hold hundreds (#1906). */
-const MAX_CHECKOUTS_NAMED = 5;
+/** How many checkouts the no-model refusal names: a workspace folder can hold hundreds (#1906, #1925). */
+const MAX_CHECKOUTS_NAMED = 3;
+
+/** True when `inner` is `outer` or inside it. */
+function isWithin(outer: string, inner: string): boolean {
+  return inner === outer || inner.startsWith(outer.endsWith(path.sep) ? outer : outer + path.sep);
+}
+
+/** How many leading path segments two absolute paths share. */
+function sharedSegments(a: string, b: string): number {
+  const x = a.split(path.sep);
+  const y = b.split(path.sep);
+  let n = 0;
+  while (n < x.length && n < y.length && x[n] === y[n]) n++;
+  return n;
+}
 
 /**
- * The refusal for a root with no model (#1723): the root, where it came from, the checkouts the
- * project registry knows under it, and the fix. The server never picks one of them for the caller.
+ * The few checkouts worth naming to a caller whose root has no model: the ones containing `cwd`
+ * (the folder the agent works in) first, then those sharing the most of its path. Never the whole
+ * registry (#1925).
  */
-export function noModelAtRootMessage(root: string, from: string, checkouts: readonly string[]): string {
-  const shown = checkouts.slice(0, MAX_CHECKOUTS_NAMED);
-  const more = checkouts.length > shown.length ? ` and ${checkouts.length - shown.length} more` : "";
-  const known = shown.length > 0 ? ` Checkouts with a model under it: ${shown.join(", ")}${more}.` : "";
+export function nearestCheckouts(checkouts: readonly string[], cwd: string | undefined, limit = MAX_CHECKOUTS_NAMED): string[] {
+  if (!cwd) return checkouts.slice(0, limit);
+  const here = realOrResolved(cwd);
+  const ranked = checkouts.map((at, index) => ({ at, index, inside: isWithin(at, here), shared: sharedSegments(at, here) }));
+  ranked.sort((a, b) => Number(b.inside) - Number(a.inside) || b.shared - a.shared || a.index - b.index);
+  return ranked.slice(0, limit).map((r) => r.at);
+}
+
+/**
+ * The refusal for a root with no model (#1723). It leads with the fix (pass rootPath, #1925), then
+ * names the root and where it came from, then a few of the checkouts under it nearest `cwd`. The
+ * server never picks one for the caller here: a session that can tell which one it is in
+ * resolves to it before this is reached ({@link McpSessionRoot}).
+ */
+export function noModelAtRootMessage(root: string, from: string, checkouts: readonly string[], cwd?: string): string {
+  const shown = nearestCheckouts(checkouts, cwd);
+  const more = checkouts.length > shown.length ? ` (${checkouts.length - shown.length} more are registered under it)` : "";
+  const known = shown.length > 0 ? ` Nearest checkouts with a model: ${shown.join(", ")}${more}.` : "";
   return (
-    `No DR model at ${root} (from ${from}): no documentation-robotics/model/manifest.yaml in it or above it.${known} ` +
-    `Pass rootPath with the checkout you are working in.`
+    `Pass rootPath with the checkout you are working in. ` +
+    `No DR model at ${root} (from ${from}): no documentation-robotics/model/manifest.yaml in it or above it.${known}`
   );
 }
 
@@ -146,6 +175,8 @@ export interface McpSessionRootOptions {
   fallback?: string;
   /** Resolves paths to checkouts; without one (no registry) roots are served as they are. */
   resolver?: SessionCheckoutResolver;
+  /** The folder the agent session runs in: a client root with no model resolves to the one checkout it is in (#1925). */
+  callerCwd?: string;
   log?: (message: string) => void;
 }
 
@@ -159,9 +190,12 @@ export class McpSessionRoot {
   private conflict: CheckoutRef[] = [];
   private readonly resolver?: SessionCheckoutResolver;
   private readonly log: (message: string) => void;
+  /** The folder the agent session runs in, when known. */
+  readonly callerCwd?: string;
 
   constructor(options: McpSessionRootOptions = {}) {
     this.current = { root: options.fallback ?? process.cwd(), source: "cwd" };
+    this.callerCwd = options.callerCwd;
     this.resolver = options.resolver;
     this.log = options.log ?? ((message: string) => process.stderr.write(`[mcp] ${message}\n`));
   }
@@ -245,7 +279,7 @@ export class McpSessionRoot {
       }
 
       const paths = rootUrisToPaths(uris);
-      const picked = await pickProjectRoot(paths, undefined, this.resolver);
+      const picked = await this.checkoutOfCallerCwd(await pickProjectRoot(paths, undefined, this.resolver));
       if (!picked) return;
       this.conflict = await this.distinctCheckouts(paths, picked);
       const before = this.current.root;
@@ -257,6 +291,23 @@ export class McpSessionRoot {
         log(`after moving to ${picked.root}: ${getErrorMessage(error)}`);
       }
     });
+  }
+
+  /**
+   * A client root that holds no model (a workspace folder above the checkouts) but contains the
+   * checkout the agent session runs in: that checkout is the one the caller means, and it is
+   * unambiguous, so it is served instead of the empty root (#1925). Any other root stands.
+   */
+  private async checkoutOfCallerCwd(picked: PickedRoot | undefined): Promise<PickedRoot | undefined> {
+    if (!picked || !this.resolver || !this.callerCwd) return picked;
+    if (await findProjectRoot(picked.root).catch(() => null)) return picked;
+    const resolved = await this.resolver.resolve(this.callerCwd, { register: false }).catch(() => null);
+    if (!resolved) return picked;
+    // The project root holding the checkout's model, not the caller's subfolder of it.
+    const root = path.dirname(path.dirname(path.resolve(resolved.modelPath)));
+    if (!isWithin(realOrResolved(picked.root), realOrResolved(root))) return picked;
+    if (!existsSync(path.join(root, "documentation-robotics", "model", "manifest.yaml"))) return picked;
+    return { root, checkout: resolved };
   }
 
   /** The checkouts `paths` are in, the picked one first, when they are in more than one; else none. */

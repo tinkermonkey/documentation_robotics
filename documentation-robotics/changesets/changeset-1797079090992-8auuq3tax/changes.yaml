@@ -1,0 +1,190 @@
+- type: add
+  elementId: application.applicationfunction.nearest-checkouts
+  layerName: application
+  after:
+    id: fb7cd840-947c-44b6-bff9-dc78206edef8
+    path: application.applicationfunction.nearest-checkouts
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: nearestCheckouts
+    description: "The few registered checkouts worth naming in a no-model refusal: those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/project-root.ts
+          symbol: nearestCheckouts
+    metadata:
+      created_at: 2026-12-12T12:38:22.193Z
+      updated_at: 2026-12-12T12:38:22.193Z
+      version: 1
+  timestamp: 2026-12-12T12:38:22.204Z
+  sequenceNumber: 0
+#
+- type: update
+  elementId: application.applicationcomponent.mcp-session-root
+  layerName: application
+  before:
+    id: f8cc38a0-27a8-45e0-9f4b-147b791a6c91
+    path: application.applicationcomponent.mcp-session-root
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: McpSessionRoot
+    description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry."
+    attributes: &a1
+      type: internal
+    source_reference: &a2
+      provenance: extracted
+      locations:
+        - file: cli/src/mcp/project-root.ts
+          symbol: McpSessionRoot
+    metadata: &a3
+      created_at: 2026-11-24T21:43:21.601Z
+      updated_at: 2026-11-24T21:43:21.601Z
+      version: 1
+  after:
+    id: f8cc38a0-27a8-45e0-9f4b-147b791a6c91
+    path: application.applicationcomponent.mcp-session-root
+    spec_node_id: application.applicationcomponent
+    type: applicationcomponent
+    layer_id: application
+    name: McpSessionRoot
+    description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry. A client root that holds no model but contains the checkout the session's working directory is in resolves to that checkout (#1925)."
+    attributes: *a1
+    source_reference: *a2
+    metadata: *a3
+  timestamp: 2026-12-12T12:38:27.417Z
+  sequenceNumber: 1
+#
+- type: add
+  elementId: application.applicationfunction.no-model-at-root-message
+  layerName: application
+  after:
+    id: fb72a447-8b5c-4a91-b319-34f9089387cf
+    path: application.applicationfunction.no-model-at-root-message
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: noModelAtRootMessage
+    description: "The refusal for a root with no model: leads with the fix (pass rootPath), then names the root and where it came from, then the few checkouts under it nearest the working directory (#1925)."
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/mcp/project-root.ts
+          symbol: noModelAtRootMessage
+    metadata:
+      created_at: 2026-12-12T12:40:50.035Z
+      updated_at: 2026-12-12T12:40:50.035Z
+      version: 1
+  timestamp: 2026-12-12T12:40:50.048Z
+  sequenceNumber: 4
+#
+- type: add
+  elementId: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
+  layerName: testing
+  after:
+    id: d493fb06-d1cf-42cb-92e3-9422422b3945
+    path: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory
+    attributes:
+      status: automated
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: the no-model refusal (#1925) > leads with the rootPath fix and names only the few checkouts nearest the working directory
+    metadata:
+      created_at: 2026-12-12T12:40:50.036Z
+      updated_at: 2026-12-12T12:40:50.036Z
+      version: 1
+  timestamp: 2026-12-12T12:40:50.048Z
+  sequenceNumber: 5
+#
+- type: add
+  elementId: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
+  layerName: testing
+  after:
+    id: f0973954-8990-4711-95d0-bf5c272c897b
+    path: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: the no-model refusal (#1925) > ranks checkouts containing the working directory first
+    attributes:
+      status: automated
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: the no-model refusal (#1925) > ranks checkouts containing the working directory first
+    metadata:
+      created_at: 2026-12-12T12:40:50.036Z
+      updated_at: 2026-12-12T12:40:50.036Z
+      version: 1
+  timestamp: 2026-12-12T12:40:50.048Z
+  sequenceNumber: 6
+#
+- type: add
+  elementId: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b
+  layerName: testing
+  after:
+    id: db2522bf-031e-4451-9f2c-fdcceb77889b
+    path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder
+    attributes:
+      status: automated
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: a client root with no model resolves to the checkout the session works in (#1925) > serves the worktree the caller is in instead of the workspace folder
+    metadata:
+      created_at: 2026-12-12T12:40:50.036Z
+      updated_at: 2026-12-12T12:40:50.036Z
+      version: 1
+  timestamp: 2026-12-12T12:40:50.048Z
+  sequenceNumber: 7
+#
+- type: add
+  elementId: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
+  layerName: testing
+  after:
+    id: cf182548-9e5e-428c-b789-69cd9788b899
+    path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
+    spec_node_id: testing.testcasesketch
+    type: testcasesketch
+    layer_id: testing
+    name: a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout
+    attributes:
+      status: automated
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/tests/unit/mcp/project-root.test.ts
+          symbol: a client root with no model resolves to the checkout the session works in (#1925) > leaves the root alone when the working directory is outside it or in no checkout
+    metadata:
+      created_at: 2026-12-12T12:40:50.036Z
+      updated_at: 2026-12-12T12:40:50.036Z
+      version: 1
+  timestamp: 2026-12-12T12:40:50.048Z
+  sequenceNumber: 8
+#
+- type: relationship-add
+  elementId: application.applicationfunction.no-model-at-root-message::depends-on::application.applicationfunction.nearest-checkouts
+  layerName: application
+  after:
+    source: application.applicationfunction.no-model-at-root-message
+    target: application.applicationfunction.nearest-checkouts
+    predicate: depends-on
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T12:40:53.300Z
+  sequenceNumber: 9
+#
