@@ -20280,6 +20280,7 @@ data-model.objectschema.js-import:
   type: objectschema
   layer_id: data-model
   name: JsImport
+  description: 'One name a file imports: `import { a as b } from "./m"` is { module: "./m", local: "b", imported: "a" }.'
   attributes:
     type: object
   source_reference:
@@ -20289,7 +20290,7 @@ data-model.objectschema.js-import:
         symbol: JsImport
   metadata:
     created_at: 2026-12-03T19:45:48.472Z
-    updated_at: 2026-12-03T19:45:48.472Z
+    updated_at: 2026-12-12T17:07:32.538Z
     version: 1
 data-model.objectschema.link-open-args:
   id: 1d8bf22d-b358-47e6-a5ab-31275236996b
@@ -20522,4 +20523,1671 @@ data-model.objectschema.mapped-interaction:
   metadata:
     created_at: 2026-12-07T19:59:12.729Z
     updated_at: 2026-12-07T19:59:12.729Z
+    version: 1
+data-model.objectschema.api-client-candidate:
+  id: 7d8f0b02-7cee-454d-9cf5-fc92504fb2d8
+  path: data-model.objectschema.api-client-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ApiClientCandidate
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: ApiClientCandidate
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.api-client-reference:
+  id: 2b47af66-adcb-43ca-94a2-03387c4874c0
+  path: data-model.objectschema.api-client-reference
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ApiClientReference
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: ApiClientReference
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.api-client-result:
+  id: 80a4375f-4a3c-452c-9f0b-0b2044d2a857
+  path: data-model.objectschema.api-client-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ApiClientResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: ApiClientResult
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.api-description:
+  id: c8b27612-9ff6-4c63-ba63-a1a08876daa7
+  path: data-model.objectschema.api-description
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ApiDescription
+  description: An API description found in the codebase.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: ApiDescription
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.api-operation-ref:
+  id: 7bcba0bc-dc95-4bfd-a0bb-3f91a4583bdc
+  path: data-model.objectschema.api-operation-ref
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ApiOperationRef
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: ApiOperationRef
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.route-candidate:
+  id: bc013ecc-e7a1-4f83-a41d-186059bc0d75
+  path: data-model.objectschema.route-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RouteCandidate
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/route-candidates.ts
+        symbol: RouteCandidate
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.route-candidate-result:
+  id: 39aacf1a-9196-4db6-8c56-a249487d3cb3
+  path: data-model.objectschema.route-candidate-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RouteCandidateResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/route-candidates.ts
+        symbol: RouteCandidateResult
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.code-site:
+  id: 8b86509e-fb64-4138-8c01-aba8a79d2005
+  path: data-model.objectschema.code-site
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeSite
+  description: "A place in code: a call, an assignment, a line that digests values."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: CodeSite
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.key-site:
+  id: ecf10ad8-2a42-493a-8d08-3bc2c7f9e653
+  path: data-model.objectschema.key-site
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: KeySite
+  description: A line that takes part in how an entry is named, with how near it is to the writer.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: KeySite
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.written-directory-candidate:
+  id: 2d94dfec-75c7-491e-affb-7c4b2a6a2aaf
+  path: data-model.objectschema.written-directory-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WrittenDirectoryCandidate
+  description: A directory the code writes (#1205).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: WrittenDirectoryCandidate
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.written-store-suggestion:
+  id: 67232afc-9b51-4f64-8b0f-b25f901f2e0e
+  path: data-model.objectschema.written-store-suggestion
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WrittenStoreSuggestion
+  description: A `database` (FILE_STORE) with the access pattern and retention the evidence suggests.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: WrittenStoreSuggestion
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.checked-element:
+  id: 0d36193a-ef45-4a8c-b1d8-c79799c5bb9e
+  path: data-model.objectschema.checked-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckedElement
+  description: An element as the check reads it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: CheckedElement
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.checked-relationship:
+  id: 58453953-9032-48b3-8ef1-54eb0aee0ebc
+  path: data-model.objectschema.checked-relationship
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckedRelationship
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: CheckedRelationship
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.consumed-api-check:
+  id: 5b956459-1d66-479c-8d4c-84d034993ef0
+  path: data-model.objectschema.consumed-api-check
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ConsumedApiCheck
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: ConsumedApiCheck
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.consumed-api-finding:
+  id: 4e6ad4a2-4c1f-4949-b7d2-29a0f373b4b2
+  path: data-model.objectschema.consumed-api-finding
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ConsumedApiFinding
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: ConsumedApiFinding
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.folded-cards:
+  id: ad663764-ca74-4c7a-aa69-ee74c9dc01ba
+  path: data-model.objectschema.folded-cards
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FoldedCards
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/helper-groups.ts
+        symbol: FoldedCards
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.held-element:
+  id: 87a1a38d-d818-44a0-858d-1ba9e5b71096
+  path: data-model.objectschema.held-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HeldElement
+  description: "What grouping needs of a model element: its id and the code its source reference names."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/helper-groups.ts
+        symbol: HeldElement
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.cluster-member:
+  id: 1e5ae88e-3802-4d22-9684-7396f1316abd
+  path: data-model.objectschema.cluster-member
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ClusterMember
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: ClusterMember
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.sketch-ref:
+  id: 43cc8270-62a3-4126-a446-76ca37437309
+  path: data-model.objectschema.sketch-ref
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SketchRef
+  description: A test case sketch of the model.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: SketchRef
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.subject-ref:
+  id: 76552df7-797e-4245-9f34-c3f385176a5d
+  path: data-model.objectschema.subject-ref
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SubjectRef
+  description: "A production element a call can be followed to: the code it is sourced from."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: SubjectRef
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.suggest-options:
+  id: c3fe7399-3774-490f-bc5d-d3d9004125a9
+  path: data-model.objectschema.suggest-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SuggestOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: SuggestOptions
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.test-file-read:
+  id: 0b55886a-2972-4f13-8cf9-87d10a575695
+  path: data-model.objectschema.test-file-read
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestFileRead
+  description: A test file, read.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: TestFileRead
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.test-link-evidence:
+  id: 104368a2-eaaa-4bf0-bb04-95c8354a055c
+  path: data-model.objectschema.test-link-evidence
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestLinkEvidence
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: TestLinkEvidence
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.test-suggestions:
+  id: 58ec7f91-50c6-47de-b4d5-304d016f3715
+  path: data-model.objectschema.test-suggestions
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestSuggestions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: TestSuggestions
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.test-suggestion-stats:
+  id: a55971f4-e981-4a35-a497-b49fb67aad95
+  path: data-model.objectschema.test-suggestion-stats
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestSuggestionStats
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/test-suggestions.ts
+        symbol: TestSuggestionStats
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.regenerate-result:
+  id: fb412688-be94-42fa-9ddb-6d3f8379d20e
+  path: data-model.objectschema.regenerate-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RegenerateResult
+  description: "What a regeneration did: the files it wrote and the stale reports it removed (paths relative to the project root)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/reports.ts
+        symbol: RegenerateResult
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.renamed-value-change:
+  id: 63978219-95c8-4965-82b9-32bf5265ce83
+  path: data-model.objectschema.renamed-value-change
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RenamedValueChange
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/attribute-value-migration.ts
+        symbol: RenamedValueChange
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.value-migration-result:
+  id: ef12b274-b44f-4e3c-8c21-103e02e58326
+  path: data-model.objectschema.value-migration-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ValueMigrationResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/attribute-value-migration.ts
+        symbol: ValueMigrationResult
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.take-built-call:
+  id: 14155edf-903d-4eee-886c-79cc6fa1eea4
+  path: data-model.objectschema.take-built-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TakeBuiltCall
+  description: "A ready call that takes the built value for one divergence, for the agent to make once it has judged that the build is right (#1325). Offered, never applied: verify stays read-only. The calls stage into the active changeset, so activate the plan first."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: TakeBuiltCall
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.sibling-plan:
+  id: 58287e20-8a90-467a-b76f-ff435c5171e6
+  path: data-model.objectschema.sibling-plan
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SiblingPlan
+  description: "A staged plan in another checkout of the same project (#1368): what an agent planning here needs to see to avoid planning the same work twice."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/checkout-types.ts
+        symbol: SiblingPlan
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.code-probe:
+  id: 706ecefb-9def-4f38-98d9-95a8a88a05e5
+  path: data-model.objectschema.code-probe
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeProbe
+  description: What the code graph can be asked. Implemented by the analyzer.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: CodeProbe
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.extraction-summary:
+  id: dad0539d-3e41-4b65-b3e3-a5325c0639ac
+  path: data-model.objectschema.extraction-summary
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ExtractionSummary
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: ExtractionSummary
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.summary-source:
+  id: ac3cebd6-b3ad-4589-8f00-a2679aa5ea8d
+  path: data-model.objectschema.summary-source
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SummarySource
+  description: The fields of codebase_extract's stored record the summary is made from.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: SummarySource
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.summary-staged:
+  id: b8466687-7d7a-4a5a-a646-8b10fef4625b
+  path: data-model.objectschema.summary-staged
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SummaryStaged
+  description: "An element extraction staged: the symbol it came from and what verify must not compare."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: SummaryStaged
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merge-rule-result:
+  id: b722ef96-b5cc-4840-b5f4-dd3b977c4fe9
+  path: data-model.objectschema.merge-rule-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergeRuleResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-attributes.ts
+        symbol: MergeRuleResult
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.interface-element-text:
+  id: 284e274a-4dfb-4a88-b8db-e77d9ff5e280
+  path: data-model.objectschema.interface-element-text
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InterfaceElementText
+  description: The part of an element the migration reads besides its attributes.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/interface-protocol.ts
+        symbol: InterfaceElementText
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.interface-migration:
+  id: 81616d76-6f95-461e-8d8e-d4ef87036cfe
+  path: data-model.objectschema.interface-migration
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InterfaceMigration
+  description: What the 0.16.0 migration does to one application interface, for the summary and the preview.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/interface-protocol.ts
+        symbol: InterfaceMigration
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.interface-change:
+  id: b08c758a-e682-4437-810c-f926e2a47600
+  path: data-model.objectschema.interface-change
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InterfaceChange
+  description: One application interface the 0.16.0 migration changes (or, in a preview, would change), with the values it writes.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/migration-registry.ts
+        symbol: InterfaceChange
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merge-decisions:
+  id: d351f51e-1a5f-48a4-a8a4-f03d2784753e
+  path: data-model.objectschema.merge-decisions
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergeDecisions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: MergeDecisions
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merge-element:
+  id: 41f64c8d-634b-4620-a1ca-7566b4d316be
+  path: data-model.objectschema.merge-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergeElement
+  description: "An element as a model side holds it: its stored record, keyed by its dotted path."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: MergeElement
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merge-overlap:
+  id: 81893b0b-0a77-4f6d-a336-2929b6b6e24c
+  path: data-model.objectschema.merge-overlap
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergeOverlap
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: MergeOverlap
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merge-pairing:
+  id: 05e4114a-b5c4-492e-9866-3be260861311
+  path: data-model.objectschema.merge-pairing
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergePairing
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: MergePairing
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merge-relationship:
+  id: a1f9875a-a216-4893-a6b8-a9d4ed3f06d2
+  path: data-model.objectschema.merge-relationship
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergeRelationship
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: MergeRelationship
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merge-result:
+  id: 3fff6666-7fab-407b-a5f3-4e0c53ac398b
+  path: data-model.objectschema.merge-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergeResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: MergeResult
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.model-side:
+  id: ae86a1f2-429a-4aa2-a3b1-395b1bd77b2b
+  path: data-model.objectschema.model-side
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelSide
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: ModelSide
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.staged-summary:
+  id: 127721c3-d913-4cfd-b6cc-f22c494b4abc
+  path: data-model.objectschema.staged-summary
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StagedSummary
+  description: "The `status` of a changeset's metadata.yaml text, as loading it reads it: a top-level `status:` line is read directly; with no single such line (an unusual layout) the whole file is parsed. Metadata without a status is `staged`, as Changeset.fromJSON takes it. Null, a changese..."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedSummary
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.hop:
+  id: d161e91a-5951-4fd4-b2bb-609ab11e1f27
+  path: data-model.objectschema.hop
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Hop
+  description: One step of a path through the input graph, from the node reached so far.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/types.ts
+        symbol: Hop
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.label-source:
+  id: 9f65a699-ab88-41b3-8a17-df5efa7c1927
+  path: data-model.objectschema.label-source
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LabelSource
+  description: "Which attribute of a node a label reads: the first of `attributes` it has (`name` is its name)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/types.ts
+        symbol: LabelSource
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.sequence-interaction:
+  id: 4827ffa8-3dad-4435-ac89-5c115c62f0d4
+  path: data-model.objectschema.sequence-interaction
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SequenceInteraction
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/types.ts
+        symbol: SequenceInteraction
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.attribute-info:
+  id: 0fbbc448-090a-4226-8a36-745294496bb3
+  path: data-model.objectschema.attribute-info
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AttributeInfo
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/scripts/lib/mapping-conformance.ts
+        symbol: AttributeInfo
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.mapping-like:
+  id: c6ee85b6-c4e5-4578-a852-02502cf1ff03
+  path: data-model.objectschema.mapping-like
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappingLike
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/scripts/lib/mapping-conformance.ts
+        symbol: MappingLike
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.spec-catalog:
+  id: d9d551a0-b3dd-4721-82de-ef0713accf6b
+  path: data-model.objectschema.spec-catalog
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SpecCatalog
+  description: What the compiled spec defines, as far as a mapping can name it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/scripts/lib/mapping-conformance.ts
+        symbol: SpecCatalog
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.claims-file:
+  id: 880dce0c-b795-4687-ae27-712f02fa0bfd
+  path: data-model.objectschema.claims-file
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ClaimsFile
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/claims-document.ts
+        symbol: ClaimsFile
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.claims-options:
+  id: 11614004-3d55-488f-9ced-2343f242d215
+  path: data-model.objectschema.claims-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ClaimsOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/claims-document.ts
+        symbol: ClaimsOptions
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.dr-claim:
+  id: e6d5436c-d6d6-48e3-b347-a5ed72a4703e
+  path: data-model.objectschema.dr-claim
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DrClaim
+  description: A claim as split-notes.ts writes it (data/triage/claims.jsonl).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/claims-document.ts
+        symbol: DrClaim
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.dr-gold:
+  id: c30e2ac5-9cd4-474d-a60e-6f7cfd459fa8
+  path: data-model.objectschema.dr-gold
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DrGold
+  description: A person's or gold set's judgment of a claim (bench-gold.jsonl).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/claims-document.ts
+        symbol: DrGold
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.built-dataset:
+  id: a325622e-9e0f-4c83-bca9-a908c16e2c02
+  path: data-model.objectschema.built-dataset
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BuiltDataset
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/dataset-bundle.ts
+        symbol: BuiltDataset
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.dataset-options:
+  id: b112daba-ada2-4742-b3e6-549956e6a29e
+  path: data-model.objectschema.dataset-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DatasetOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/dataset-bundle.ts
+        symbol: DatasetOptions
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.model-element:
+  id: 10feb817-672c-4920-ab8a-29382307dae2
+  path: data-model.objectschema.model-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelElement
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/dataset-bundle.ts
+        symbol: ModelElement
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.model-relationship:
+  id: 253802c8-eaaf-491b-84e9-579ae3877e29
+  path: data-model.objectschema.model-relationship
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelRelationship
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/dataset-bundle.ts
+        symbol: ModelRelationship
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.skipped:
+  id: b052d6c1-cbd5-4bca-b6db-ccfb11e3a543
+  path: data-model.objectschema.skipped
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Skipped
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/dataset-bundle.ts
+        symbol: Skipped
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.decision:
+  id: a53bb7c4-3ef2-48e3-ba60-1e1a8fd11fe6
+  path: data-model.objectschema.decision
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Decision
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/reflection-document.ts
+        symbol: Decision
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.reflection-plan:
+  id: 1c9c4369-1a06-4517-a89c-3d7ce13a964c
+  path: data-model.objectschema.reflection-plan
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ReflectionPlan
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/reflection-document.ts
+        symbol: ReflectionPlan
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.translation:
+  id: cfb38493-9712-4d2e-9f4f-d6ef1b8c791f
+  path: data-model.objectschema.translation
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Translation
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/reflection-document.ts
+        symbol: Translation
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.spec-revision:
+  id: 24d75362-0377-4d97-ab8a-bf7581a01873
+  path: data-model.objectschema.spec-revision
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SpecRevision
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/revision.ts
+        symbol: SpecRevision
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.schemas-attribute-spec:
+  id: 88914a07-e02c-4051-af35-6699e04f56c6
+  path: data-model.objectschema.schemas-attribute-spec
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: schemas AttributeSpec
+  description: "Loaders for the hand-maintained spec sources (not spec/dist): node schemas, relationship schemas, layer files, predicates. These are what apply.ts edits."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: AttributeSpec
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.node-schema:
+  id: 88530e3f-e2bf-4f37-b355-cc03f7ca209a
+  path: data-model.objectschema.node-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NodeSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: NodeSchema
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.predicate:
+  id: 8a78dd84-6e30-4c16-9872-0e292d2e820d
+  path: data-model.objectschema.predicate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Predicate
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: Predicate
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.schemas-relationship-schema:
+  id: 4bdf9015-7175-4914-8590-4ed63ffc0775
+  path: data-model.objectschema.schemas-relationship-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: schemas RelationshipSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: RelationshipSchema
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.build-options:
+  id: d10123e6-0074-4bb2-aa89-3231dc70d435
+  path: data-model.objectschema.build-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BuildOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-bundle.ts
+        symbol: BuildOptions
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.built-bundle:
+  id: acc02827-651f-491f-8cb3-c1c31561d249
+  path: data-model.objectschema.built-bundle
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BuiltBundle
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-bundle.ts
+        symbol: BuiltBundle
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.kept-identifiers:
+  id: f62a9596-4179-4bd2-b056-a79763079d2c
+  path: data-model.objectschema.kept-identifiers
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: KeptIdentifiers
+  description: 'The identifiers Context Studio already holds where they differ from the computed ones, so a re-import recreates nothing: a relationship''s full id ("api.operation.delivers.api.response") and an attribute''s "{node id}.{attribute name}" to the identifier kept for it.'
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-bundle.ts
+        symbol: KeptIdentifiers
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.attribute-record:
+  id: 4bf09ccf-d7d2-4926-9b1c-6c2850e97e70
+  path: data-model.objectschema.attribute-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AttributeRecord
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: AttributeRecord
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.layer-record:
+  id: 301bf905-d277-4b6e-9bc7-d4ad655ca7e9
+  path: data-model.objectschema.layer-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LayerRecord
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: LayerRecord
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.node-record:
+  id: 6bfb82d1-594d-464c-81af-2524dc3dd910
+  path: data-model.objectschema.node-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NodeRecord
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: NodeRecord
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.relationship-record:
+  id: 6d7ac86c-d522-4157-b2de-60e04e6106ca
+  path: data-model.objectschema.relationship-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RelationshipRecord
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: RelationshipRecord
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.proposal-document-bundle-like:
+  id: a0c34d94-1786-4d07-8468-77b1fe78bcdb
+  path: data-model.objectschema.proposal-document-bundle-like
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: proposal-document BundleLike
+  description: "An optional bundle (the taxonomy's export): its DR references say which relationship type is which."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/proposal-document.ts
+        symbol: BundleLike
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.proposal-document:
+  id: afeee7bb-d176-47f3-b664-da91ffb3425c
+  path: data-model.objectschema.proposal-document
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ProposalDocument
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/proposal-document.ts
+        symbol: ProposalDocument
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.annotation-changeset-query-schema:
+  id: a3d963d9-f3ba-4e60-a9ed-4db89482a27b
+  path: data-model.objectschema.annotation-changeset-query-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AnnotationChangesetQuerySchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: AnnotationChangesetQuerySchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.annotation-filter-schema:
+  id: 5e732fa5-a66d-4a84-a41a-e88cdcb6cd4a
+  path: data-model.objectschema.annotation-filter-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AnnotationFilterSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: AnnotationFilterSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.annotation-schema:
+  id: d57ce5ed-701e-406f-b99d-27a3b956cb7c
+  path: data-model.objectschema.annotation-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AnnotationSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: AnnotationSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.graph-node-schema:
+  id: ca8b08b2-271e-4b98-8b2d-18f3fc075e7d
+  path: data-model.objectschema.graph-node-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: GraphNodeSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: GraphNodeSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.health-response-schema:
+  id: b2e0a3ad-6148-455a-9675-fff47628010f
+  path: data-model.objectschema.health-response-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HealthResponseSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: HealthResponseSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.layer-report-response-schema:
+  id: dcee45ab-cd88-4047-aceb-c014373e4b7c
+  path: data-model.objectschema.layer-report-response-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LayerReportResponseSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: LayerReportResponseSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.mapped-element-schema:
+  id: 49edccd0-beb9-4e64-843f-45e6bae96690
+  path: data-model.objectschema.mapped-element-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappedElementSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: MappedElementSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.mapped-graph-schema:
+  id: 77b79123-ed44-4a61-942b-a9da5c2c1aac
+  path: data-model.objectschema.mapped-graph-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappedGraphSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: MappedGraphSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.mapped-interaction-schema:
+  id: 6f790360-10ab-4aff-a31e-1e0f2e19934c
+  path: data-model.objectschema.mapped-interaction-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappedInteractionSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: MappedInteractionSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.mapped-relationship-schema:
+  id: b2a39c89-0a4e-4779-99e8-bd34d3e3db17
+  path: data-model.objectschema.mapped-relationship-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappedRelationshipSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: MappedRelationshipSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.mapped-sequence-schema:
+  id: cfe50c53-e8ea-4081-8053-ec350a8756f1
+  path: data-model.objectschema.mapped-sequence-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappedSequenceSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: MappedSequenceSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.mapping-list-schema:
+  id: 50d43ce2-1670-47ac-9638-a54aa31c6fc6
+  path: data-model.objectschema.mapping-list-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappingListSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: MappingListSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
+    version: 1
+data-model.objectschema.mapping-model-payload-schema:
+  id: a1273b51-d0ad-4b82-a6b8-ca70066f88ca
+  path: data-model.objectschema.mapping-model-payload-schema
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MappingModelPayloadSchema
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/schemas.ts
+        symbol: MappingModelPayloadSchema
+  metadata:
+    created_at: 2026-12-12T17:11:44.018Z
+    updated_at: 2026-12-12T17:11:44.018Z
     version: 1

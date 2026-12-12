@@ -10011,23 +10011,6 @@ application.applicationfunction.regenerate-layer-reports:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
-application.applicationfunction.has-layer-reports:
-  id: ed3989c8-c3d5-41c9-942c-f86bb6b22b65
-  path: application.applicationfunction.has-layer-reports
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: hasLayerReports
-  description: Check whether any layer reports exist in the reports directory.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/commands/reports.ts
-        symbol: hasLayerReports
-  metadata:
-    created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-11-20T15:06:32.643Z
-    version: 1
 application.applicationfunction.schema-commands:
   id: f779b271-a7a7-4c1c-b30d-690186030671
   path: application.applicationfunction.schema-commands
@@ -11898,40 +11881,6 @@ application.applicationfunction.model-report-orchestrator-regenerate-all:
     locations:
       - file: cli/src/reports/model-report-orchestrator.ts
         symbol: ModelReportOrchestrator.regenerateAll
-  metadata:
-    created_at: 2026-11-20T15:07:06.101Z
-    updated_at: 2026-11-20T15:07:06.101Z
-    version: 1
-application.applicationfunction.model-report-orchestrator-compute-affected-layers:
-  id: eceb80ce-362f-4a8e-ad94-13b711419d6e
-  path: application.applicationfunction.model-report-orchestrator-compute-affected-layers
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: ModelReportOrchestrator computeAffectedLayers
-  description: Compute the set of layers affected by a change to a primary layer.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/reports/model-report-orchestrator.ts
-        symbol: ModelReportOrchestrator.computeAffectedLayers
-  metadata:
-    created_at: 2026-11-20T15:07:06.101Z
-    updated_at: 2026-11-20T15:07:06.101Z
-    version: 1
-application.applicationfunction.model-report-orchestrator-compute-element-affected-layers:
-  id: 7049d89c-0ecb-4b96-91a5-2752ed1b85a3
-  path: application.applicationfunction.model-report-orchestrator-compute-element-affected-layers
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: ModelReportOrchestrator computeElementAffectedLayers
-  description: The layers whose reports a change to these elements can alter
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/reports/model-report-orchestrator.ts
-        symbol: ModelReportOrchestrator.computeElementAffectedLayers
   metadata:
     created_at: 2026-11-20T15:07:06.101Z
     updated_at: 2026-11-20T15:07:06.101Z
@@ -29415,23 +29364,6 @@ application.applicationfunction.is-agent-decision:
     created_at: 2026-11-28T14:29:57.076Z
     updated_at: 2026-11-28T14:29:57.076Z
     version: 1
-application.applicationfunction.metadata-status-counts:
-  id: 4c00e939-b9ea-44bb-a2cf-ed0ca9f5ade3
-  path: application.applicationfunction.metadata-status-counts
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: metadataStatusCounts
-  description: Process-wide counts of changeset status lookups served from the mtime cache and of metadata.yaml files read; a caller diffs two snapshots to cost one scan.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/staged-changeset-storage.ts
-        symbol: metadataStatusCounts
-  metadata:
-    created_at: 2026-11-28T17:31:35.689Z
-    updated_at: 2026-11-28T17:31:35.689Z
-    version: 1
 application.applicationfunction.suggest-attributes:
   id: 59556f12-b1c0-4bbc-9ea8-46f51f8ae246
   path: application.applicationfunction.suggest-attributes
@@ -31208,23 +31140,6 @@ application.applicationfunction.listable-plans:
     created_at: 2026-12-04T19:49:31.370Z
     updated_at: 2026-12-04T19:49:31.370Z
     version: 1
-application.applicationfunction.generated-files:
-  id: 946063ba-4c3b-4163-81e1-a0694fe2a0bd
-  path: application.applicationfunction.generated-files
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: generatedFiles
-  description: The README and reports folder a landing regenerates, when they exist and git does not ignore them.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/changeset-landed.ts
-        symbol: generatedFiles
-  metadata:
-    created_at: 2026-12-04T19:49:31.370Z
-    updated_at: 2026-12-04T19:49:31.370Z
-    version: 1
 application.applicationfunction.files-changed-between:
   id: caddf5a8-f309-4cdd-8531-581bd8ee2d43
   path: application.applicationfunction.files-changed-between
@@ -31614,4 +31529,2120 @@ application.applicationfunction.list-with-problems:
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
     updated_at: 2026-12-12T13:27:16.636Z
+    version: 1
+application.applicationfunction.load-change-records:
+  id: 8e6aaa05-daf5-4183-bd5a-fb56d80caa25
+  path: application.applicationfunction.load-change-records
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadChangeRecords
+  description: Load every applied-*.json under the given directories, oldest applied_at first
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/generate-relationship-migration.ts
+        symbol: loadChangeRecords
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.render-table:
+  id: 1ffe3d1e-04fe-4a23-8bfb-344202089f31
+  path: application.applicationfunction.render-table
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renderTable
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/generate-relationship-migration.ts
+        symbol: renderTable
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.find-api-client-candidates:
+  id: 8effae85-ccd8-4a7b-a774-7c469f0e1624
+  path: application.applicationfunction.find-api-client-candidates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findApiClientCandidates
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: findApiClientCandidates
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-api-description:
+  id: 0e6b8367-52d5-4c74-a657-4f65fa978ca4
+  path: application.applicationfunction.read-api-description
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readApiDescription
+  description: An OpenAPI, Swagger or AsyncAPI document's title, servers and operations; undefined when the text is not one.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: readApiDescription
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.find-route-candidates:
+  id: 7ee4b096-3bec-4e7b-9516-944435befbd4
+  path: application.applicationfunction.find-route-candidates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findRouteCandidates
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/route-candidates.ts
+        symbol: findRouteCandidates
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.check-consumed-apis:
+  id: 54622756-7db4-40c0-b1de-0a48f1b87bac
+  path: application.applicationfunction.check-consumed-apis
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkConsumedApis
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: checkConsumedApis
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.weak-call-keys:
+  id: aba2ced4-c9f7-4d90-9d54-929a1eb3df91
+  path: application.applicationfunction.weak-call-keys
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: weakCallKeys
+  description: "The calls the index resolved by name alone, with nothing to corroborate them (the call gate's verdict, as the links' `name-matched`): from-symbol and to-symbol of each, for {@link impactedElements}."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: weakCallKeys
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.attributes-need-type-message:
+  id: 6814139d-db81-4086-bdbb-9041f8017e88
+  path: application.applicationfunction.attributes-need-type-message
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: attributesNeedTypeMessage
+  description: "Why attributes are refused on a decision that has no type to give them to: names the kind the rule or item used and what to give instead. A type takes them, and so does `as: suggestion` (they go with each covered card's suggested type); `none` has no type."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/project-rules.ts
+        symbol: attributesNeedTypeMessage
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.is-card-decision:
+  id: bc7f9852-d686-498e-b794-ea09ef5655d5
+  path: application.applicationfunction.is-card-decision
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isCardDecision
+  description: "Whether an outcome is a decide item on one card (`card`): the agent's explicit decision about that card alone."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: isCardDecision
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.validate-planned-adds:
+  id: 499a4279-7d93-47a3-bd62-12ff1e9c3fec
+  path: application.applicationfunction.validate-planned-adds
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: validatePlannedAdds
+  description: Each add with its element and the schema's errors for it (none when it validates), layer by layer, each layer's in the order given.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/validate-planned.ts
+        symbol: validatePlannedAdds
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.is-flagged-gap:
+  id: 023a8a32-0de0-43dc-98c7-f645df97109c
+  path: application.applicationfunction.is-flagged-gap
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isFlaggedGap
+  description: Whether a gap is a flagged (real, open) one.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/accepted-gaps.ts
+        symbol: isFlaggedGap
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.migrate-renamed-values:
+  id: 2ad6aec6-fa91-43b4-9ce9-71790b9cad26
+  path: application.applicationfunction.migrate-renamed-values
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: migrateRenamedValues
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/attribute-value-migration.ts
+        symbol: migrateRenamedValues
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.summarize-renamed-values:
+  id: 45be9502-b06a-4faa-a855-c0359dca2ddd
+  path: application.applicationfunction.summarize-renamed-values
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: summarizeRenamedValues
+  description: '"technology.node.nodeType kubernetes-cluster -> cluster (2)"'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/attribute-value-migration.ts
+        symbol: summarizeRenamedValues
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.find-generated-reports:
+  id: 54c4d994-36da-4df0-b61c-42e7ab00754c
+  path: application.applicationfunction.find-generated-reports
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findGeneratedReports
+  description: The generated README and layer reports under projectRoot, relative to it, sorted. Reads only.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/generated-reports.ts
+        symbol: findGeneratedReports
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.remove-generated-reports:
+  id: a8698ce8-00fd-4f27-8265-5b5790ca47f6
+  path: application.applicationfunction.remove-generated-reports
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: removeGeneratedReports
+  description: Removes the generated README and layer reports (see {@link findGeneratedReports}); returns the files removed.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/generated-reports.ts
+        symbol: removeGeneratedReports
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.changeset-git-attributes-path:
+  id: 886472da-a2c7-4ce6-a16d-f0410d2e81fa
+  path: application.applicationfunction.changeset-git-attributes-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changesetGitAttributesPath
+  description: The changesets folder's `.gitattributes`.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-attributes.ts
+        symbol: changesetGitAttributesPath
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.model-merge-relationship-key:
+  id: 98ecd4b3-60f6-4fd2-97bb-6d7e93b05488
+  path: application.applicationfunction.model-merge-relationship-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: model-merge relationshipKey
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: relationshipKey
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.relationships-need-rewrite:
+  id: 16eaae77-904a-407a-9bbe-bb2697ba934d
+  path: application.applicationfunction.relationships-need-rewrite
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipsNeedRewrite
+  description: Whether the relationships.yaml at projectRoot is in an earlier dr's layout.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationships-file-migration.ts
+        symbol: relationshipsNeedRewrite
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.rewrite-relationships-file:
+  id: ee11936b-4015-4bc7-b37e-ca06f6857c39
+  path: application.applicationfunction.rewrite-relationships-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rewriteRelationshipsFile
+  description: Load the model and save its relationships; returns whether the file needed it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationships-file-migration.ts
+        symbol: rewriteRelationshipsFile
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.relationships-file-needs-rewrite:
+  id: c0209fbe-f1b3-4f47-8c59-273c1c9d6d67
+  path: application.applicationfunction.relationships-file-needs-rewrite
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipsFileNeedsRewrite
+  description: Whether a relationships.yaml's text has a `# Last updated` line or rows out of order.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationships-file.ts
+        symbol: relationshipsFileNeedsRewrite
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.relationships-file-text:
+  id: 02af7b1a-e5b2-4797-9d86-bcececd0fa97
+  path: application.applicationfunction.relationships-file-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipsFileText
+  description: The text of relationships.yaml for these rows. `existingHeader` (from extractRelationshipsHeader) keeps a file's own comment block; a `# Last updated` line in it is dropped.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationships-file.ts
+        symbol: relationshipsFileText
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.sort-relationships:
+  id: d7b1b10f-3cea-469b-934d-8aade4e15339
+  path: application.applicationfunction.sort-relationships
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sortRelationships
+  description: A copy of the rows sorted by (source, predicate, target), comparing the strings as written.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationships-file.ts
+        symbol: sortRelationships
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.changeset-files-stamp:
+  id: 74ec6230-6bd4-4b12-94da-c4947f500b21
+  path: application.applicationfunction.changeset-files-stamp
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changesetFilesStamp
+  description: "A changeset folder's files, as a stamp that changes when any of them is rewritten: a hash of metadata.yaml and the review file (small, and rewritten in place at the same size, say a status flip within one timestamp tick), and the mtime and size of changes.yaml (megabytes, and ..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: changesetFilesStamp
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.staged-changeset-storage-list-staged-summaries:
+  id: bc6cb961-0dde-4425-9cdd-0eedafd1232c
+  path: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagedChangesetStorage.listStagedSummaries
+  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). A folder whose metadata can't be read is not dropped silently: it is counted in `unreadable`, with why, so a caller can say it could not look."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedChangesetStorage.listStagedSummaries
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.staging-area-manager-list-with-problems:
+  id: 86ae1f36-411a-43f6-8339-95839c847da3
+  path: application.applicationfunction.staging-area-manager-list-with-problems
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager.listWithProblems
+  description: The changesets that load, and the folders that don't, each with the error naming its file.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.listWithProblems
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.claude-integration-manager-install-plugin:
+  id: 38c12da3-314d-4191-bd8d-8933774b930c
+  path: application.applicationfunction.claude-integration-manager-install-plugin
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ClaudeIntegrationManager.installPlugin
+  description: Install the dr Claude Code plugin from the copy bundled with this CLI (once per user, no project needed). Nothing is added when a dr plugin is already installed from any marketplace. Prints one line saying what happened and returns the outcome.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-manager.ts
+        symbol: ClaudeIntegrationManager.installPlugin
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.claude-integration-manager-remove-plugin:
+  id: 0f36ebfe-06bf-4622-b710-0370de38a51c
+  path: application.applicationfunction.claude-integration-manager-remove-plugin
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ClaudeIntegrationManager.removePlugin
+  description: Uninstall a plugin installed from the bundled marketplace.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-manager.ts
+        symbol: ClaudeIntegrationManager.removePlugin
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.claude-integration-manager-update-plugin:
+  id: cc23f9f7-9f56-4bd8-b136-ae54b19a6508
+  path: application.applicationfunction.claude-integration-manager-update-plugin
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ClaudeIntegrationManager.updatePlugin
+  description: Bring a plugin installed from the bundled marketplace up to this CLI's copy.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-manager.ts
+        symbol: ClaudeIntegrationManager.updatePlugin
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.bundled-marketplace-dir:
+  id: 19414f40-7bbf-4c43-8465-35df0fedf0ae
+  path: application.applicationfunction.bundled-marketplace-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: bundledMarketplaceDir
+  description: "The marketplace directory: the parent of the bundled plugin folder (`claude_code`)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-plugin.ts
+        symbol: bundledMarketplaceDir
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.describe-outcome:
+  id: 6f5bd724-dbe4-41f1-b5b0-cea1a02d2783
+  path: application.applicationfunction.describe-outcome
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeOutcome
+  description: One line for the CLI to print about an outcome.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-plugin.ts
+        symbol: describeOutcome
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.find-installed-plugin:
+  id: 19b47129-05ae-4174-8fbf-ddbd84535742
+  path: application.applicationfunction.find-installed-plugin
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findInstalledPlugin
+  description: The installed `dr` plugin, from whichever marketplace it came from.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-plugin.ts
+        symbol: findInstalledPlugin
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.install-bundled-plugin:
+  id: f6678f08-fa27-4285-b3a8-9616de07694a
+  path: application.applicationfunction.install-bundled-plugin
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: installBundledPlugin
+  description: Install the dr plugin from the CLI's bundled marketplace, unless a dr plugin is already installed. `pluginSourceRoot` is the bundled `claude_code` folder.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-plugin.ts
+        symbol: installBundledPlugin
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.remove-bundled-plugin:
+  id: fcb46fe0-6fc2-4371-9836-6f871bcc865e
+  path: application.applicationfunction.remove-bundled-plugin
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: removeBundledPlugin
+  description: Uninstall a plugin installed from the bundled marketplace; one from GitHub is left alone.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-plugin.ts
+        symbol: removeBundledPlugin
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.run-claude:
+  id: 7a299336-6e0d-40a0-90b7-a5cdd3d1d309
+  path: application.applicationfunction.run-claude
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runClaude
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-plugin.ts
+        symbol: runClaude
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.update-bundled-plugin:
+  id: 1872d386-2ee1-4ac5-9c50-bf7b3dc5cdaa
+  path: application.applicationfunction.update-bundled-plugin
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: updateBundledPlugin
+  description: Bring a plugin installed from the bundled marketplace up to this CLI's copy.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/integrations/claude-plugin.ts
+        symbol: updateBundledPlugin
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.dr-names-attribute:
+  id: 2f04929b-c923-499d-beba-6d5d7ba48409
+  path: application.applicationfunction.dr-names-attribute
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: DrNames.attribute
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: DrNames.attribute
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.dr-names-attribute-by:
+  id: dbb751ba-8df6-49f4-b648-2b89d7107d27
+  path: application.applicationfunction.dr-names-attribute-by
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: DrNames.attributeBy
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: DrNames.attributeBy
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.dr-names-class-of:
+  id: 1711187a-5416-4979-9d4f-5f276b23f41c
+  path: application.applicationfunction.dr-names-class-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: DrNames.classOf
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: DrNames.classOf
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.dr-names-property-of:
+  id: dfa55705-b94e-4644-b268-b44387f5b29b
+  path: application.applicationfunction.dr-names-property-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: DrNames.propertyOf
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: DrNames.propertyOf
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.dr-names-triple-of:
+  id: 973033cc-bbd5-449b-8cac-16a63d0f5a94
+  path: application.applicationfunction.dr-names-triple-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: DrNames.tripleOf
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: DrNames.tripleOf
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.dr-names-type-of:
+  id: 6c44399e-5722-466f-aca6-f02002a952c6
+  path: application.applicationfunction.dr-names-type-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: DrNames.typeOf
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/context-studio.ts
+        symbol: DrNames.typeOf
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.list-mappings:
+  id: b2ddec02-33ed-46b9-9b72-8f83a3d00ad8
+  path: application.applicationfunction.list-mappings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: listMappings
+  description: "The mappings this CLI carries: id, title and the vocabulary each reads the model into."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mapping/load.ts
+        symbol: listMappings
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.mcp-session-root-checkouts-under:
+  id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
+  path: application.applicationfunction.mcp-session-root-checkouts-under
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSessionRoot.checkoutsUnder
+  description: The registered checkouts under `root` (none when the session has no registry).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: McpSessionRoot.checkoutsUnder
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.mcp-session-root-conflicting-roots:
+  id: 9c8be391-acaa-451b-a425-7fd8cf09acf3
+  path: application.applicationfunction.mcp-session-root-conflicting-roots
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSessionRoot.conflictingRoots
+  description: "The checkouts the client's roots are in when they are in more than one, first served: the session can't know which the user means, so the caller asks for an explicit `rootPath`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: McpSessionRoot.conflictingRoots
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.mcp-session-root-reset:
+  id: b541c002-f004-4e52-9c0a-4f9236607aba
+  path: application.applicationfunction.mcp-session-root-reset
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSessionRoot.reset
+  description: "Test-only: forget any chosen root and pending resolution."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: McpSessionRoot.reset
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.is-reconnectable:
+  id: 1328af99-a558-4f9f-b317-c0a2559ffe99
+  path: application.applicationfunction.is-reconnectable
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isReconnectable
+  description: "The central process forgot the session, rotated its token (a 401: it restarted and wrote a new token file, #1616) or is not there: reconnect, which reads the token again, and replay."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/stdio-bridge.ts
+        symbol: isReconnectable
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.unauthorized-hint:
+  id: 648f8773-29cb-4e9c-80ed-e8910faaa6c4
+  path: application.applicationfunction.unauthorized-hint
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unauthorizedHint
+  description: What to do when the central process still refuses the bridge's token after a reconnect.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/stdio-bridge.ts
+        symbol: unauthorizedHint
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.prepare-landing:
+  id: 982b66ed-a1bb-4e74-bba1-26a139f43098
+  path: application.applicationfunction.prepare-landing
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: prepareLanding
+  description: Finds the staged changeset to land and reads its drift, which never refuses the landing. Returns a result instead when there is nothing to commit. Writes nothing.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-commit.ts
+        symbol: prepareLanding
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.normalize-against:
+  id: c59a156d-ff67-46c7-9bf2-df08d7a31581
+  path: application.applicationfunction.normalize-against
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: normalizeAgainst
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: normalizeAgainst
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.folded-for-reading:
+  id: 169162a5-1182-4363-8625-2f68df9b2513
+  path: application.applicationfunction.folded-for-reading
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldedForReading
+  description: "A since run's cards with the private helpers and tests of each modelled element folded into one card under it (#1910), and the note that says so. Only a reading aid: the members stay whole, each opened, decided or rejected by its own cardId; a run without since lists its cards..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: foldedForReading
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.indexes-first:
+  id: 3e0bc08a-27f7-4840-babf-d45ce61358a5
+  path: application.applicationfunction.indexes-first
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: indexesFirst
+  description: "Whether a call indexes first (#1347), the one place that decides it: a run does, and so does a first-page view (#1867, #1879: its cards are never read at an older commit; on a fresh index it starts nothing and reads the record), unless autoIndex is false. A preview never does,..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: indexesFirst
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.normalize-accept-links:
+  id: 85bf9725-69a7-465a-9ade-f67196c96044
+  path: application.applicationfunction.normalize-accept-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: normalizeAcceptLinks
+  description: 'acceptLinks as a list of items (#1907): a list, one item, or a string: "all" (every suggestion) or a source::predicate::target key. Any other string is refused, naming the forms.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: normalizeAcceptLinks
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.why-not-indexed-first:
+  id: f43a127a-a6e8-4924-a563-c4b0565cabfd
+  path: application.applicationfunction.why-not-indexed-first
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: whyNotIndexedFirst
+  description: "What a refused call is told about indexing (#1867, #1879): autoIndex is on by default, but a run and a first-page view index first, so a later page, list, preview or reject-only call that finds the index stale says why it didn't, and that a run or a view (page 1) does."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: whyNotIndexedFirst
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.summary-of:
+  id: 4a9a9863-d5ba-40e8-ba23-b290aa394736
+  path: application.applicationfunction.summary-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: summaryOf
+  description: "The summary-first answer (#1895): the result with every list left out. Statuses, coverage, summaries and each list's true length (page.totals) stay; the entries come from a call without `summary`, for one layer at a time."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: summaryOf
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.model-reports-handler:
+  id: 58e87c1c-4504-43a8-99ef-2d049e52eb5a
+  path: application.applicationfunction.model-reports-handler
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelReportsHandler
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-reports.ts
+        symbol: modelReportsHandler
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.sibling-plans-warning:
+  id: 65ed905f-c3fa-4ad9-8753-c4e2922236e7
+  path: application.applicationfunction.sibling-plans-warning
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: siblingPlansWarning
+  description: A section's sentence, or what to do about it, for the agent planning here.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/sibling-plans.ts
+        symbol: siblingPlansWarning
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.skill-body:
+  id: 4fceee87-5d1b-4a20-93ef-8056bc9236ac
+  path: application.applicationfunction.skill-body
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: skillBody
+  description: "A skill's instructions: the file without its frontmatter and generated-file note."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/workflow-prompts.ts
+        symbol: skillBody
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.format-detail-value:
+  id: 94b2139b-a2e7-470c-8fb6-470686a16b6e
+  path: application.applicationfunction.format-detail-value
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: formatDetailValue
+  description: A detail value as one line of text. A relationship row (source, predicate, target) reads as the link it is; any other object or list is JSON, never "[object Object]" (#1864).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/errors.ts
+        symbol: formatDetailValue
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.get-reported-cli-version:
+  id: 4c40fd32-23b0-43e8-a33e-ae5262710853
+  path: application.applicationfunction.get-reported-cli-version
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: getReportedCliVersion
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/spec-version.ts
+        symbol: getReportedCliVersion
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.is-release-build:
+  id: bd27d185-6e9f-4dcf-bd44-18088fa0f168
+  path: application.applicationfunction.is-release-build
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isReleaseBuild
+  description: Whether this is a released build (the version was substituted at build time) and not a run from a checkout or a local build, where {@link getCliVersion} reads package.json and can name a version nobody released (#1781).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/spec-version.ts
+        symbol: isReleaseBuild
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.check-shared-skills:
+  id: beae57db-9bbb-4ba7-b036-e3da13f4a485
+  path: application.applicationfunction.check-shared-skills
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkSharedSkills
+  description: "What has drifted: copies that are missing or differ from their sources."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/shared-skills.ts
+        symbol: checkSharedSkills
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.shared-skill-names:
+  id: 7f179668-1446-40c9-ba01-8446a099d5c4
+  path: application.applicationfunction.shared-skill-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedSkillNames
+  description: Names of the shared skills (folders holding a SKILL.md).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/shared-skills.ts
+        symbol: sharedSkillNames
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.to-shared-skill-copy:
+  id: d41662f2-4761-4728-ae71-89c444bda4e6
+  path: application.applicationfunction.to-shared-skill-copy
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: toSharedSkillCopy
+  description: "The copy of a shared skill: its source with a generated-file note under the frontmatter."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/shared-skills.ts
+        symbol: toSharedSkillCopy
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.write-shared-skills:
+  id: c978736b-ed63-4303-b1c7-e6dad3624109
+  path: application.applicationfunction.write-shared-skills
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeSharedSkills
+  description: Writes every copy. Returns the paths written.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/shared-skills.ts
+        symbol: writeSharedSkills
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.build-spec-catalog:
+  id: 1fdfd131-adaa-4b54-9f7d-4312e629dc9a
+  path: application.applicationfunction.build-spec-catalog
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildSpecCatalog
+  description: The catalog of the compiled layer files and the predicate catalog.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/scripts/lib/mapping-conformance.ts
+        symbol: buildSpecCatalog
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.record-path:
+  id: 221f7d57-8f85-40e7-8668-975db5f35a8c
+  path: application.applicationfunction.record-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordPath
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/cs-decisions-to-spec.ts
+        symbol: recordPath
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.revision-check:
+  id: 2c4515cc-2531-41bd-bcfa-51ba5eaa19e9
+  path: application.applicationfunction.revision-check
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: revisionCheck
+  description: Whether the export may land on the spec as it is now. An export names the commit and spec version it was drafted against (context-studio#1463); it is refused when a file it touches changed since that commit, and rebased (landed as it is) when none did. A refusal lists, per fil...
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/cs-decisions-to-spec.ts
+        symbol: revisionCheck
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.rollback:
+  id: 52fb29d8-0571-436a-a22e-7045550d4d20
+  path: application.applicationfunction.rollback
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rollback
+  description: "Put back what a landing run wrote or removed: tracked files return to HEAD, new files are deleted. Several decided proposals land as one unit, so a refusal part-way leaves the spec as it was."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/cs-decisions-to-spec.ts
+        symbol: rollback
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.landing-for:
+  id: 3ba4eacb-9904-48a4-93a9-d32615382277
+  path: application.applicationfunction.landing-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingFor
+  description: "The landing to report for a proposal: the commit that holds its change record, the spec version there, and the repository."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/cs-landed.ts
+        symbol: landingFor
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.record-for:
+  id: adba062a-6c1f-46d5-a735-1c9aa16b4df1
+  path: application.applicationfunction.record-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordFor
+  description: applied-cs-<id>.json, relative to the repository root.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/cs-landed.ts
+        symbol: recordFor
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.diff-bundles:
+  id: 94d37e98-0037-4aac-a8bd-a5d1211152af
+  path: application.applicationfunction.diff-bundles
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: diffBundles
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/bundle-diff.ts
+        symbol: diffBundles
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.claim-categories:
+  id: d59a9b30-d4c6-41e4-858c-5239a4adafc2
+  path: application.applicationfunction.claim-categories
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: claimCategories
+  description: "The categories the claims use, as `category: when it applies`, for a Context Studio pipeline configuration."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/claims-document.ts
+        symbol: claimCategories
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.claims-file-text:
+  id: 149b319a-5cfb-402b-979d-b66b59992f99
+  path: application.applicationfunction.claims-file-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: claimsFileText
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/claims-document.ts
+        symbol: claimsFileText
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.claims-to-file:
+  id: ec12d976-82b0-4239-b08c-8c3a9098a079
+  path: application.applicationfunction.claims-to-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: claimsToFile
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/claims-document.ts
+        symbol: claimsToFile
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.build-dataset-bundle:
+  id: 8d51ecb4-31ec-4a2f-ab31-afcc74030967
+  path: application.applicationfunction.build-dataset-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildDatasetBundle
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/dataset-bundle.ts
+        symbol: buildDatasetBundle
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-model:
+  id: 9ca17780-0e01-4906-aed1-5d2bceab543d
+  path: application.applicationfunction.read-model
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readModel
+  description: "The layer directories of a model (`01_motivation`, ...): `landings/` and the manifest are not elements."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/dataset-bundle.ts
+        symbol: readModel
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.flag-str:
+  id: f06f0fde-3e41-40ee-984e-89934cedb0ce
+  path: application.applicationfunction.flag-str
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: flagStr
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/flags.ts
+        symbol: flagStr
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.parse-flags:
+  id: fa916ee5-7517-4091-bea6-e32a2055b953
+  path: application.applicationfunction.parse-flags
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseFlags
+  description: Minimal --flag parsing for the tools in this package.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/flags.ts
+        symbol: parseFlags
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.cs-identifier:
+  id: 61e9c82b-75dd-4340-918e-684bb46ea85b
+  path: application.applicationfunction.cs-identifier
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: csIdentifier
+  description: The identifier Context Studio holds a mapping under.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/mapping-identifier.ts
+        symbol: csIdentifier
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.file-identifier:
+  id: fb841372-81aa-49a1-a6a7-16a1a30b9c9a
+  path: application.applicationfunction.file-identifier
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileIdentifier
+  description: "The file id for an identifier read from the bundle: the mapping file whose Context Studio identifier it is, or the identifier as it is for a mapping Context Studio holds that has no file here."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/mapping-identifier.ts
+        symbol: fileIdentifier
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.repo-root:
+  id: ae13bb4c-15bc-491a-86a7-6eea1a7d2504
+  path: application.applicationfunction.repo-root
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: repoRoot
+  description: The repository root, two levels above spec/tools.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/paths.ts
+        symbol: repoRoot
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.tools-dir:
+  id: 29e86a52-ae85-4be8-9871-0bedad94c97b
+  path: application.applicationfunction.tools-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: toolsDir
+  description: This package's directory (spec/tools).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/paths.ts
+        symbol: toolsDir
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.document-to-decisions:
+  id: 55586e2f-696f-4256-ae20-8ca53ebdaa89
+  path: application.applicationfunction.document-to-decisions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: documentToDecisions
+  description: "A decided document as the decisions proposal-import.ts reads: seq, status, the reviewer's edits in DR's vocabulary (class identifiers back to node type ids) and the reason. `seqMap` gives each document operation's seq in the plan the document was made from, as `Translation.pla..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/reflection-document.ts
+        symbol: documentToDecisions
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.plan-to-proposal-document:
+  id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
+  path: application.applicationfunction.plan-to-proposal-document
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planToProposalDocument
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/reflection-document.ts
+        symbol: planToProposalDocument
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.current-spec-revision:
+  id: d8b1d92c-ffe2-4d52-9fa7-8691aebaf04f
+  path: application.applicationfunction.current-spec-revision
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: currentSpecRevision
+  description: "The spec as it is in `repo` now: HEAD, spec/VERSION and the origin remote. `dirty` lists spec source files with uncommitted changes, which HEAD doesn't describe."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/revision.ts
+        symbol: currentSpecRevision
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.git:
+  id: c0fb7553-2e89-45ae-b42e-b61eac90d859
+  path: application.applicationfunction.git
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: git
+  description: Run git in `repo`; trimmed output and whether it succeeded.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/revision.ts
+        symbol: git
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.origin-url:
+  id: 83407c22-c830-4bd4-a526-7974c60bc6fe
+  path: application.applicationfunction.origin-url
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: originUrl
+  description: The origin remote's URL as git reports it (the form Context Studio's importer records), or null.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/revision.ts
+        symbol: originUrl
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-version:
+  id: e20502ad-7174-4888-b63b-1a547a89878d
+  path: application.applicationfunction.spec-version
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: specVersion
+  description: spec/VERSION in the working tree, or at `commit`; null when there is none.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/revision.ts
+        symbol: specVersion
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.describe-node-for-prompt:
+  id: 9e0fc172-e35f-456e-abc4-e452e6f49e0e
+  path: application.applicationfunction.describe-node-for-prompt
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeNodeForPrompt
+  description: Short, stable summary of a node schema for prompts.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: describeNodeForPrompt
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.load-layer-description:
+  id: 8854c84c-8cff-4006-95f5-b3e2bdc59dbb
+  path: application.applicationfunction.load-layer-description
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadLayerDescription
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: loadLayerDescription
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.load-layer-ids:
+  id: 835bfd9d-498f-4cfb-9911-df7b02dfc551
+  path: application.applicationfunction.load-layer-ids
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadLayerIds
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: loadLayerIds
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.load-node-schemas:
+  id: de178bb1-98a7-4092-8a06-7e1f8d0c9b28
+  path: application.applicationfunction.load-node-schemas
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadNodeSchemas
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: loadNodeSchemas
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.load-predicates:
+  id: 88c07f56-cee0-4ae9-b686-cc51a3fc20fa
+  path: application.applicationfunction.load-predicates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadPredicates
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: loadPredicates
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.load-relationship-schemas:
+  id: fc52c435-6dc7-4b8e-afac-bdad751971bb
+  path: application.applicationfunction.load-relationship-schemas
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadRelationshipSchemas
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: loadRelationshipSchemas
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.relationship-schema-path:
+  id: 65598a8e-01db-40ca-90e3-9e782d8981f5
+  path: application.applicationfunction.relationship-schema-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipSchemaPath
+  description: "Where the schema for relationship `id` goes: spec/schemas/relationships/{source layer}/ and the canonical file name, which carries the destination's layer when its type name is in more than one layer (spec/scripts/lib/relationship-file-name.ts)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: relationshipSchemaPath
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-dir:
+  id: a511d033-1275-4801-ac31-fbf40daf6d98
+  path: application.applicationfunction.spec-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: specDir
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: specDir
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.write-schema-file:
+  id: a8da0394-9961-4600-a30c-46e5bf026b1c
+  path: application.applicationfunction.write-schema-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeSchemaFile
+  description: Write a schema file back with 2-space indentation and a trailing newline (prettier-compatible).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/schemas.ts
+        symbol: writeSchemaFile
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.build-spec-bundle:
+  id: 9dc3aa25-2ffb-4ae7-b4b6-6b26f3627b87
+  path: application.applicationfunction.build-spec-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildSpecBundle
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-bundle.ts
+        symbol: buildSpecBundle
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.attribute-identifier:
+  id: 0439ae1f-663b-4bc0-a32f-835dc844727a
+  path: application.applicationfunction.attribute-identifier
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: attributeIdentifier
+  description: "A DR attribute name as an identifier: 'operationId' -> 'operation_id'."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: attributeIdentifier
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.cardinality-fields:
+  id: 6d6c7676-a62c-4622-b0cc-e076248f4950
+  path: application.applicationfunction.cardinality-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardinalityFields
+  description: A cardinality as the structure fields of a relationship type (many-to-many when the schema gives none).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: cardinalityFields
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.full-identifier:
+  id: 9a040960-5255-4424-aff9-af357c070341
+  path: application.applicationfunction.full-identifier
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fullIdentifier
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: fullIdentifier
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-charter:
+  id: 3b247dbb-41b1-450c-a41f-be5126c41873
+  path: application.applicationfunction.read-charter
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readCharter
+  description: 'The design charter as [vision, summary]: the summary is the text under "## In one paragraph", on one line.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: readCharter
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-layers:
+  id: cd3bba43-e2e4-422a-9305-ae142d9e66f3
+  path: application.applicationfunction.read-layers
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readLayers
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: readLayers
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-manifest:
+  id: ecc984f7-4978-483a-ae00-c173efb60b6d
+  path: application.applicationfunction.read-manifest
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readManifest
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: readManifest
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-nodes:
+  id: d000e9c9-c8ec-41d2-83b5-50ae11e40ec1
+  path: application.applicationfunction.read-nodes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readNodes
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: readNodes
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-predicate-catalog:
+  id: 40426bf4-ff71-4f1f-8e15-847194158d82
+  path: application.applicationfunction.read-predicate-catalog
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readPredicateCatalog
+  description: The predicate catalog, as spec/dist/base.json holds it, by predicate id (sorted).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: readPredicateCatalog
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.read-relationships:
+  id: be7161b8-691a-4f89-b150-c1a31344eba3
+  path: application.applicationfunction.read-relationships
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readRelationships
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: readRelationships
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.relationship-identifiers:
+  id: 328c6013-a101-486e-bc76-4ec4e904f5bb
+  path: application.applicationfunction.relationship-identifiers
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipIdentifiers
+  description: "Each relationship's identifier as Context Studio's loader assigns it: the layer-stripped `{source type}_{predicate}_{destination type}`, hashed (59 characters and 4 of a SHA-256) when it is over 64 characters or two relationships strip to the same form. `held` lists the identi..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: relationshipIdentifiers
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.scheme-identifier:
+  id: 84cb206a-01c9-448e-8807-9e99c16450e8
+  path: application.applicationfunction.scheme-identifier
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: schemeIdentifier
+  description: "A layer id as a scheme identifier: 'data-model' -> 'data_model'."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: schemeIdentifier
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.slugify-spec-node-id:
+  id: 561300ae-7ad2-4a92-9ddf-d281d6aae8f8
+  path: application.applicationfunction.slugify-spec-node-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: slugifySpecNodeId
+  description: "'motivation.goal' -> 'motivation_goal' (a class identifier)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-reader.ts
+        symbol: slugifySpecNodeId
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.predicate-map:
+  id: 3217d033-7f33-472c-9775-a1fbc6dd2093
+  path: application.applicationfunction.predicate-map
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: predicateMap
+  description: "predicates.json holds {predicates: {...}}; an older shape is the map itself."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: predicateMap
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-drop-node:
+  id: d1ad1177-fc99-4c26-8260-c41e785011fc
+  path: application.applicationfunction.spec-state-drop-node
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.dropNode
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.dropNode
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-drop-relationship:
+  id: 2652156f-b3c9-4169-8456-bd206fcb62a3
+  path: application.applicationfunction.spec-state-drop-relationship
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.dropRelationship
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.dropRelationship
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-edit-layer-node-types:
+  id: 84502d1e-fe1a-409e-be27-36f73d06be35
+  path: application.applicationfunction.spec-state-edit-layer-node-types
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.editLayerNodeTypes
+  description: Add or remove a node id in its layer file's node_types, keeping a sorted list sorted.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.editLayerNodeTypes
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-occupied:
+  id: 33345c9d-6eb3-40a6-aa5d-62fc8177f5ce
+  path: application.applicationfunction.spec-state-occupied
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.occupied
+  description: Whether a file exists once the planned edits are made.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.occupied
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-put-node:
+  id: 29267843-f173-41a5-a631-fa9e17962046
+  path: application.applicationfunction.spec-state-put-node
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.putNode
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.putNode
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-put-relationship:
+  id: 1a1c6573-a4a3-4ab4-8972-5a32ca2fb661
+  path: application.applicationfunction.spec-state-put-relationship
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.putRelationship
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.putRelationship
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-read:
+  id: 54123169-44cf-470d-beda-5ec0fe000298
+  path: application.applicationfunction.spec-state-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.read
+  description: A file's content as planned so far (a copy of the disk content on first read).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.read
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-rel:
+  id: d8ac3d6e-ecf4-4e00-b831-61ff059aa4d3
+  path: application.applicationfunction.spec-state-rel
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.rel
+  description: A path relative to the repository root, for messages and change records.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.rel
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-remove:
+  id: c647891f-f397-48f2-b897-82c6ba449a34
+  path: application.applicationfunction.spec-state-remove
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.remove
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.remove
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.spec-state-write:
+  id: 0df2c6fc-c5e9-4f43-8a84-59c095b957e8
+  path: application.applicationfunction.spec-state-write
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: SpecState.write
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: SpecState.write
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.split-node:
+  id: a49a0947-32d8-4069-ad8f-6e51a1ad4c47
+  path: application.applicationfunction.split-node
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: splitNode
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/spec-state.ts
+        symbol: splitNode
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.pair-of:
+  id: a04b0ae6-696e-4f70-9ffd-afd43a0b8f4e
+  path: application.applicationfunction.pair-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pairOf
+  description: "How a replacement triple's pair of element types compares with the original's: the same source and destination, the two swapped, or a different pair. Only a same or reversed pair can take over the original's model relationships (apply-walk.ts drops them otherwise); Context Stu..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/triples.ts
+        symbol: pairOf
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.parts:
+  id: 921575af-492b-4fba-b903-8e8328d1ed24
+  path: application.applicationfunction.parts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parts
+  description: Relationship triple ids ({source layer}.{source type}.{predicate}.{destination layer}.{destination type}) and how two of them compare. No catalog is loaded here, so any script can import it cheaply.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/lib/triples.ts
+        symbol: parts
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.is-proposal-document:
+  id: eff14bf0-c10a-40ee-bc84-0c5df3b9505e
+  path: application.applicationfunction.is-proposal-document
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isProposalDocument
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/proposal-document.ts
+        symbol: isProposalDocument
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.proposal-to-spec-changes:
+  id: 57743291-7a92-4f35-b476-56569a85ab63
+  path: application.applicationfunction.proposal-to-spec-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: proposalToSpecChanges
+  description: Translate a decided proposal document into the changes cs-decisions-to-spec.ts plans, resolving names against the spec on disk (and `bundle`, when given). Operations that can't be resolved or aren't landed go in `skipped` with the reason; nothing is guessed.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/proposal-document.ts
+        symbol: proposalToSpecChanges
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.held-bundle:
+  id: a72fa099-954f-4991-ae9c-397b603ff8d1
+  path: application.applicationfunction.held-bundle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: heldBundle
+  description: The bundle Context Studio holds for dr_spec, from a file or its REST API.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: spec/tools/src/spec-to-bundle.ts
+        symbol: heldBundle
+  metadata:
+    created_at: 2026-12-12T17:07:32.538Z
+    updated_at: 2026-12-12T17:07:32.538Z
     version: 1
