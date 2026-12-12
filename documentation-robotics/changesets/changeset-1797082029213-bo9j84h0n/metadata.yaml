@@ -1,0 +1,10 @@
+id: changeset-1797082029213-bo9j84h0n
+name: changeset-files-merge-safe
+description: "Fix #1929: changes.yaml and unstaged.yaml hold one entry per line so git's union merge never half-merges an entry; a load drops changes a tombstone says were unstaged and dedupes tombstones; YAML errors name the failing file; changeset_list reports unreadable changesets."
+created: 2026-12-12T13:27:09.276Z
+modified: 2026-12-12T13:46:32.260Z
+status: committed
+baseSnapshot: v2:sha256:5da719870f3058edb262cfae8c4eb01aa053143161f0fd29093a6b955643805a
+origin:
+  kind: plan
+purpose: plan

@@ -54,7 +54,7 @@ export async function changesetListHandler(args: ChangesetListArgs): Promise<Cal
   return runTool(async () => {
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
-    const changesets = await manager.list();
+    const { changesets, unreadable } = await manager.listWithProblems();
     const activeChangesetId = await manager.getActiveId();
     const status = args.status ?? "staged";
 
@@ -90,10 +90,19 @@ export async function changesetListHandler(args: ChangesetListArgs): Promise<Cal
       );
     }
 
+    // A changeset that can't be read is not a changeset that isn't there: say so, with the file
+    if (unreadable.length > 0) {
+      notes.push(
+        `${unreadable.length} changeset folder(s) could not be read and are NOT in this list (see unreadable): ` +
+          "fix or restore the file each error names."
+      );
+    }
+
     return jsonResult({
       version: "1.0.0",
       status,
       counts,
+      ...(unreadable.length > 0 ? { unreadable } : {}),
       changesets: changesetsById,
       activeChangesetId,
       page,

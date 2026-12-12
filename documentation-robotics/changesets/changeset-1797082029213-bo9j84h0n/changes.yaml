@@ -1,0 +1,173 @@
+- type: update
+  elementId: application.applicationfunction.stringify-entries
+  layerName: application
+  before:
+    id: d67bd683-a61b-4fd9-8b84-a6ccdbb7217f
+    path: application.applicationfunction.stringify-entries
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: stringifyEntries
+    description: Writes changes.yaml and unstaged.yaml as one block per entry, each followed by a blank line, an empty list as an empty file, so git's union merge joins appended entries whole (#1705)
+    source_reference: &a1
+      provenance: manual
+      locations:
+        - file: cli/src/core/staged-changeset-storage.ts
+          symbol: stringifyEntries
+    metadata: &a2
+      created_at: 2026-12-05T10:32:49.094Z
+      updated_at: 2026-12-05T10:32:49.094Z
+      version: 1
+  after:
+    id: d67bd683-a61b-4fd9-8b84-a6ccdbb7217f
+    path: application.applicationfunction.stringify-entries
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: stringifyEntries
+    description: Writes changes.yaml and unstaged.yaml as one entry per line (a flow-mapping list item, the entry's JSON), an empty list as an empty file, so git's union merge works on whole entries and never half-merges one (#1929).
+    source_reference: *a1
+    metadata: *a2
+  timestamp: 2026-12-12T13:27:13.245Z
+  sequenceNumber: 0
+#
+- type: add
+  elementId: application.applicationfunction.drop-unstaged-changes
+  layerName: application
+  after:
+    id: e47fa19e-8c13-4a6f-83d6-a85ed0df9bcd
+    path: application.applicationfunction.drop-unstaged-changes
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: dropUnstagedChanges
+    description: Takes out of a loaded changes list the changes a non-rewritten tombstone matches by sequence number, element and type, so an entry git's union merge brought back stays unstaged (#1929).
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/changeset.ts
+          symbol: dropUnstagedChanges
+    metadata:
+      created_at: 2026-12-12T13:27:16.636Z
+      updated_at: 2026-12-12T13:27:16.636Z
+      version: 1
+  timestamp: 2026-12-12T13:27:16.666Z
+  sequenceNumber: 1
+#
+- type: add
+  elementId: application.applicationfunction.dedupe-tombstones
+  layerName: application
+  after:
+    id: f70ff6e6-3352-4446-a86e-0e264e9f9802
+    path: application.applicationfunction.dedupe-tombstones
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: dedupeTombstones
+    description: Keeps the first of identical tombstones (same sequence, revision, element and type), which two branches unstaging the same change both write (#1929).
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/changeset.ts
+          symbol: dedupeTombstones
+    metadata:
+      created_at: 2026-12-12T13:27:16.636Z
+      updated_at: 2026-12-12T13:27:16.636Z
+      version: 1
+  timestamp: 2026-12-12T13:27:16.666Z
+  sequenceNumber: 2
+#
+- type: add
+  elementId: application.applicationfunction.parse-changeset-file
+  layerName: application
+  after:
+    id: f124eeef-17b6-4625-930c-3020700a2a11
+    path: application.applicationfunction.parse-changeset-file
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: parseChangesetFile
+    description: Parses one of a changeset's YAML files; a failure names that file and, for duplicate keys, says a git merge of two branches' edits is the likely cause (#1929).
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/staged-changeset-storage.ts
+          symbol: parseChangesetFile
+    metadata:
+      created_at: 2026-12-12T13:27:16.636Z
+      updated_at: 2026-12-12T13:27:16.636Z
+      version: 1
+  timestamp: 2026-12-12T13:27:16.666Z
+  sequenceNumber: 3
+#
+- type: add
+  elementId: application.applicationfunction.list-with-problems
+  layerName: application
+  after:
+    id: 95cd7f76-0f62-4e36-b316-85c10e146125
+    path: application.applicationfunction.list-with-problems
+    spec_node_id: application.applicationfunction
+    type: applicationfunction
+    layer_id: application
+    name: listWithProblems
+    description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929).
+    source_reference:
+      provenance: manual
+      locations:
+        - file: cli/src/core/staged-changeset-storage.ts
+          symbol: StagedChangesetStorage.listWithProblems
+    metadata:
+      created_at: 2026-12-12T13:27:16.636Z
+      updated_at: 2026-12-12T13:27:16.636Z
+      version: 1
+  timestamp: 2026-12-12T13:27:16.666Z
+  sequenceNumber: 4
+#
+- type: relationship-add
+  elementId: application.applicationcomponent.staged-changeset-storage::assigned-to::application.applicationfunction.parse-changeset-file
+  layerName: application
+  after:
+    source: application.applicationcomponent.staged-changeset-storage
+    target: application.applicationfunction.parse-changeset-file
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T13:27:23.662Z
+  sequenceNumber: 5
+#
+- type: relationship-add
+  elementId: application.applicationcomponent.staged-changeset-storage::assigned-to::application.applicationfunction.list-with-problems
+  layerName: application
+  after:
+    source: application.applicationcomponent.staged-changeset-storage
+    target: application.applicationfunction.list-with-problems
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T13:27:23.662Z
+  sequenceNumber: 6
+#
+- type: relationship-add
+  elementId: application.applicationcomponent.staged-changeset-storage::assigned-to::application.applicationfunction.drop-unstaged-changes
+  layerName: application
+  after:
+    source: application.applicationcomponent.staged-changeset-storage
+    target: application.applicationfunction.drop-unstaged-changes
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T13:27:23.662Z
+  sequenceNumber: 7
+#
+- type: relationship-add
+  elementId: application.applicationcomponent.staged-changeset-storage::assigned-to::application.applicationfunction.dedupe-tombstones
+  layerName: application
+  after:
+    source: application.applicationcomponent.staged-changeset-storage
+    target: application.applicationfunction.dedupe-tombstones
+    predicate: assigned-to
+    layer: application
+    category: structural
+  timestamp: 2026-12-12T13:27:23.662Z
+  sequenceNumber: 8
+#

@@ -147,14 +147,16 @@ describe("model writes keep files whose data is unchanged (#1246)", () => {
         join(root, "documentation-robotics", "model", "manifest.yaml"),
         join(root, "documentation-robotics", "model", "relationships.yaml"),
         join(changesetDir, "metadata.yaml"),
-        join(changesetDir, "changes.yaml"),
       ];
       for (const file of written) {
-        // changes.yaml ends each entry with a blank line (git's union merge, #1705), which prettier
-        // trims at the end of a file; the layout is otherwise the one prettier keeps
-        const text = (await readFile(file, "utf-8")).replace(/\n+$/, "\n");
+        const text = await readFile(file, "utf-8");
         expect({ file, text: await prettier.format(text, { parser: "yaml" }) }).toEqual({ file, text });
       }
+      // changes.yaml holds one entry per line (git's union merge works on lines, #1929): not a layout
+      // prettier keeps, and the DR folder is in .prettierignore for that reason
+      const changesText = await readFile(join(changesetDir, "changes.yaml"), "utf-8");
+      expect(changesText.split("\n").filter((l) => l && !l.startsWith("#"))).toHaveLength(1);
+
       // The long string is on its key's line
       expect(await readFile(layerFile(root, "goal.yaml"), "utf-8")).toContain(`  description: 'It fails with "The change`);
       expect(await readFile(join(root, "documentation-robotics", "model", "relationships.yaml"), "utf-8")).toContain(
