@@ -41643,6 +41643,27 @@
   predicate: depends-on
   layer: product
   category: structural
+- source: product.feature.model-drift-check-on-pull-requests
+  target: product.feature.extract-and-reconcile-workflow
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.model-drift-check-on-pull-requests
+  target: product.softwarecapability.change-verification
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.model-drift-check-on-pull-requests
+  target: motivation.requirement.a-code-change-carries-its-model-check
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.model-drift-check-on-pull-requests
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
 - source: product.feature.model-init
   target: product.softwarecapability.project-setup
   predicate: realizes
@@ -41841,6 +41862,27 @@
   category: structural
 - source: product.feature.rule-based-classification
   target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.scheduled-model-reconcile-issue
+  target: product.feature.model-drift-check-on-pull-requests
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.scheduled-model-reconcile-issue
+  target: product.softwarecapability.change-verification
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.scheduled-model-reconcile-issue
+  target: motivation.requirement.a-code-change-carries-its-model-check
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.scheduled-model-reconcile-issue
+  target: product.persona.developer
   predicate: serves
   layer: product
   category: structural

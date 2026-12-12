@@ -1,0 +1,10 @@
+id: changeset-1797102053223-csxw7nu2c
+name: ci-model-check
+description: "#1983: a PR workflow that fails when CLI source changes carry no model change or recorded zero-card extract, a weekly reconcile-issue workflow, and the DR practice in CLAUDE.md."
+created: 2026-12-12T19:00:53.317Z
+modified: 2026-12-12T19:07:15.966Z
+status: committed
+baseSnapshot: v2:sha256:71cd0c176a709ef661ebd9ed8ff5354d6bf7a693b43d7aefd5d8d9628a6b9154
+origin:
+  kind: plan
+purpose: plan

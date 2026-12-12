@@ -1091,3 +1091,43 @@ product.feature.verify-the-model-against-the-code:
     created_at: 2026-12-08T14:03:40.352Z
     updated_at: 2026-12-08T14:03:40.352Z
     version: 1
+product.feature.model-drift-check-on-pull-requests:
+  id: eed398b2-83b0-4272-b8fb-89121e410552
+  path: product.feature.model-drift-check-on-pull-requests
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Model drift check on pull requests
+  description: "CI workflow dr-model-check: a PR that changes model-relevant source (cli/src, spec sources, integrations, scripts) must carry a documentation-robotics/ change, or record a zero-card codebase_extract since=<base> under a fixed heading in the PR body, once the code has drifted past the threshold since the model's last reconcile. Git-based and deterministic; fails open with a warning on infrastructure errors."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: scripts/dr-model-check.mjs holds the logic and the threshold (MAX_DRIFT_COMMITS, 25), reads the manifest's reconciled stamp for the baseline commit, counts commits touching model-relevant paths since it, and checks the PR's changed files and body. .github/workflows/dr-model-check.yml runs it on pull requests touching those paths.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: .github/workflows/dr-model-check.yml
+  metadata:
+    created_at: 2026-12-12T19:01:33.066Z
+    updated_at: 2026-12-12T19:01:33.066Z
+    version: 1
+product.feature.scheduled-model-reconcile-issue:
+  id: 4e3f7206-4fa9-4ffa-95ca-98a4150d2bc8
+  path: product.feature.scheduled-model-reconcile-issue
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Scheduled model reconcile issue
+  description: "CI workflow dr-model-reconcile: weekly, measures drift on main the same way the PR check does and opens or updates one 'Reconcile the DR model' issue when it passes the threshold; closes it when the model is back in step."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: Runs scripts/dr-model-check.mjs in drift mode against main, then creates or edits the issue labelled dr-reconcile with gh.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: .github/workflows/dr-model-reconcile.yml
+  metadata:
+    created_at: 2026-12-12T19:01:33.066Z
+    updated_at: 2026-12-12T19:01:33.066Z
+    version: 1

@@ -576,3 +576,18 @@ motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines:
     created_at: 2026-12-03T15:15:51.577Z
     updated_at: 2026-12-03T15:15:51.577Z
     version: 1
+motivation.requirement.a-code-change-carries-its-model-check:
+  id: 99cecccd-830e-4adc-bf3c-c49c7db9ed5a
+  path: motivation.requirement.a-code-change-carries-its-model-check
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A code change carries its model check
+  description: A pull request that changes the code the model describes either changes the model or records a zero-card extract since its base, and drift on main past a threshold is surfaced as an open issue, so the model stays as-built without relying on each author to remember.
+  attributes:
+    priority: high
+    requirementType: quality
+  metadata:
+    created_at: 2026-12-12T19:01:44.703Z
+    updated_at: 2026-12-12T19:01:44.703Z
+    version: 1

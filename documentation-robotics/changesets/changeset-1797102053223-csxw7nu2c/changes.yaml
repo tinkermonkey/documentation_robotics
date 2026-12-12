@@ -1,0 +1,171 @@
+- type: add
+  elementId: product.feature.model-drift-check-on-pull-requests
+  layerName: product
+  after:
+    id: eed398b2-83b0-4272-b8fb-89121e410552
+    path: product.feature.model-drift-check-on-pull-requests
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Model drift check on pull requests
+    description: "CI workflow dr-model-check: a PR that changes model-relevant source (cli/src, spec sources, integrations, scripts) must carry a documentation-robotics/ change, or record a zero-card codebase_extract since=<base> under a fixed heading in the PR body, once the code has drifted past the threshold since the model's last reconcile. Git-based and deterministic; fails open with a warning on infrastructure errors."
+    attributes:
+      priority: high
+      status: delivered
+      documentation: scripts/dr-model-check.mjs holds the logic and the threshold (MAX_DRIFT_COMMITS, 25), reads the manifest's reconciled stamp for the baseline commit, counts commits touching model-relevant paths since it, and checks the PR's changed files and body. .github/workflows/dr-model-check.yml runs it on pull requests touching those paths.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: .github/workflows/dr-model-check.yml
+    metadata:
+      created_at: 2026-12-12T19:01:33.066Z
+      updated_at: 2026-12-12T19:01:33.066Z
+      version: 1
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 0
+#
+- type: add
+  elementId: product.feature.scheduled-model-reconcile-issue
+  layerName: product
+  after:
+    id: 4e3f7206-4fa9-4ffa-95ca-98a4150d2bc8
+    path: product.feature.scheduled-model-reconcile-issue
+    spec_node_id: product.feature
+    type: feature
+    layer_id: product
+    name: Scheduled model reconcile issue
+    description: "CI workflow dr-model-reconcile: weekly, measures drift on main the same way the PR check does and opens or updates one 'Reconcile the DR model' issue when it passes the threshold; closes it when the model is back in step."
+    attributes:
+      priority: medium
+      status: delivered
+      documentation: Runs scripts/dr-model-check.mjs in drift mode against main, then creates or edits the issue labelled dr-reconcile with gh.
+    source_reference:
+      provenance: manual
+      locations:
+        - file: .github/workflows/dr-model-reconcile.yml
+    metadata:
+      created_at: 2026-12-12T19:01:33.066Z
+      updated_at: 2026-12-12T19:01:33.066Z
+      version: 1
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 1
+#
+- type: relationship-add
+  elementId: product.feature.model-drift-check-on-pull-requests::realizes::product.softwarecapability.change-verification
+  layerName: product
+  after:
+    source: product.feature.model-drift-check-on-pull-requests
+    target: product.softwarecapability.change-verification
+    predicate: realizes
+    layer: product
+    category: structural
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 2
+#
+- type: relationship-add
+  elementId: product.feature.model-drift-check-on-pull-requests::serves::product.persona.developer
+  layerName: product
+  after:
+    source: product.feature.model-drift-check-on-pull-requests
+    target: product.persona.developer
+    predicate: serves
+    layer: product
+    category: structural
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 3
+#
+- type: relationship-add
+  elementId: product.feature.model-drift-check-on-pull-requests::depends-on::product.feature.extract-and-reconcile-workflow
+  layerName: product
+  after:
+    source: product.feature.model-drift-check-on-pull-requests
+    target: product.feature.extract-and-reconcile-workflow
+    predicate: depends-on
+    layer: product
+    category: structural
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 4
+#
+- type: relationship-add
+  elementId: product.feature.scheduled-model-reconcile-issue::realizes::product.softwarecapability.change-verification
+  layerName: product
+  after:
+    source: product.feature.scheduled-model-reconcile-issue
+    target: product.softwarecapability.change-verification
+    predicate: realizes
+    layer: product
+    category: structural
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 5
+#
+- type: relationship-add
+  elementId: product.feature.scheduled-model-reconcile-issue::serves::product.persona.developer
+  layerName: product
+  after:
+    source: product.feature.scheduled-model-reconcile-issue
+    target: product.persona.developer
+    predicate: serves
+    layer: product
+    category: structural
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 6
+#
+- type: relationship-add
+  elementId: product.feature.scheduled-model-reconcile-issue::depends-on::product.feature.model-drift-check-on-pull-requests
+  layerName: product
+  after:
+    source: product.feature.scheduled-model-reconcile-issue
+    target: product.feature.model-drift-check-on-pull-requests
+    predicate: depends-on
+    layer: product
+    category: structural
+  timestamp: 2026-12-12T19:01:33.072Z
+  sequenceNumber: 7
+#
+- type: add
+  elementId: motivation.requirement.a-code-change-carries-its-model-check
+  layerName: motivation
+  after:
+    id: 99cecccd-830e-4adc-bf3c-c49c7db9ed5a
+    path: motivation.requirement.a-code-change-carries-its-model-check
+    spec_node_id: motivation.requirement
+    type: requirement
+    layer_id: motivation
+    name: A code change carries its model check
+    description: A pull request that changes the code the model describes either changes the model or records a zero-card extract since its base, and drift on main past a threshold is surfaced as an open issue, so the model stays as-built without relying on each author to remember.
+    attributes:
+      priority: high
+      requirementType: quality
+    metadata:
+      created_at: 2026-12-12T19:01:44.703Z
+      updated_at: 2026-12-12T19:01:44.703Z
+      version: 1
+  timestamp: 2026-12-12T19:01:44.707Z
+  sequenceNumber: 8
+#
+- type: relationship-add
+  elementId: product.feature.model-drift-check-on-pull-requests::satisfies::motivation.requirement.a-code-change-carries-its-model-check
+  layerName: product
+  after:
+    source: product.feature.model-drift-check-on-pull-requests
+    target: motivation.requirement.a-code-change-carries-its-model-check
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-12-12T19:01:48.328Z
+  sequenceNumber: 9
+#
+- type: relationship-add
+  elementId: product.feature.scheduled-model-reconcile-issue::satisfies::motivation.requirement.a-code-change-carries-its-model-check
+  layerName: product
+  after:
+    source: product.feature.scheduled-model-reconcile-issue
+    target: motivation.requirement.a-code-change-carries-its-model-check
+    predicate: satisfies
+    layer: product
+    targetLayer: motivation
+    category: structural
+  timestamp: 2026-12-12T19:01:48.328Z
+  sequenceNumber: 10
+#
