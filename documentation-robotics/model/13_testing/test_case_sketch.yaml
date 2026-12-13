@@ -68241,3 +68241,39 @@ testing.testcasesketch.stale-cursor-2111-does-not-restart-on-any-other-error:
     created_at: 2026-12-13T20:38:20.889Z
     updated_at: 2026-12-13T20:38:20.889Z
     version: 1
+testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319:
+  id: 5321efdf-e7a2-4ed9-b6dd-c9b87a3f2278
+  path: testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm-responses > stale_cursor (#2111) > restarts when the stale answer comes on a detect_changes list other than the seeds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: cbm-responses > stale_cursor (#2111) > restarts when the stale answer comes on a detect_changes list other than the seeds
+  metadata:
+    created_at: 2026-12-13T21:01:56.229Z
+    updated_at: 2026-12-13T21:01:56.229Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40:
+  id: d0278b8c-7e08-4c40-a8e9-79a79241be37
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CbmAnalyzer with CBM 0.12.1 responses > query(): a read that reindexes keep interrupting says to repeat the call, as a system error (#2111)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: "CbmAnalyzer with CBM 0.12.1 responses > query(): a read that reindexes keep interrupting says to repeat the call, as a system error (#2111)"
+  metadata:
+    created_at: 2026-12-13T21:01:56.229Z
+    updated_at: 2026-12-13T21:01:56.229Z
+    version: 1
