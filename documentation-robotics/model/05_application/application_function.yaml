@@ -33763,3 +33763,821 @@ application.applicationfunction.large-drift-step:
     created_at: 2026-12-12T19:01:03.171Z
     updated_at: 2026-12-12T19:01:03.171Z
     version: 1
+application.applicationfunction.classify-args-for:
+  id: 63e56541-a617-45ea-b9d5-802a01ade98f
+  path: application.applicationfunction.classify-args-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: classifyArgsFor
+  description: The classify.ts arguments for one corpus of an experiment, with the spend left in the experiment's cap.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: classifyArgsFor
+  metadata:
+    created_at: 2026-12-13T13:48:59.871Z
+    updated_at: 2026-12-13T13:48:59.871Z
+    version: 1
+application.applicationfunction.configuration-of:
+  id: cf09aca7-9f94-4294-b921-470657f8c841
+  path: application.applicationfunction.configuration-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: configurationOf
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: configurationOf
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.corpus-run:
+  id: f7a62848-bf20-453b-be43-33fd9ea9870c
+  path: application.applicationfunction.corpus-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: corpusRun
+  description: One corpus's counts, from its prediction file.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: corpusRun
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.dataset-files:
+  id: 16f6a985-7585-48a8-a102-e0718092cdd4
+  path: application.applicationfunction.dataset-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: datasetFiles
+  description: "The files an experiment is scored against: they must be the same after its run as before."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: datasetFiles
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.gold-cards:
+  id: ea99e2ab-02b7-4405-abb5-85523463c935
+  path: application.applicationfunction.gold-cards
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: goldCards
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: goldCards
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.main:
+  id: 341f233f-e9da-4c23-bf6f-2e36b7ecb98e
+  path: application.applicationfunction.main
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: main
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.name-of:
+  id: ab51d80a-b225-44e9-8bca-314bd4df5ce7
+  path: application.applicationfunction.name-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nameOf
+  description: "A label for the id: --name, else the branch or ref, else the folder or repository the source is."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: nameOf
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.recorded:
+  id: a68c8029-aa5c-4695-9ee6-bc01fd4c7862
+  path: application.applicationfunction.recorded
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recorded
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: recorded
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.run-command:
+  id: f9e6093f-6579-4a32-a798-28efe2cc23f0
+  path: application.applicationfunction.run-command
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runCommand
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: runCommand
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.say:
+  id: 9b2e27de-b90b-44af-b5eb-fc4db8bb134a
+  path: application.applicationfunction.say
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: say
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: say
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.setup-command:
+  id: 84b1cf74-0408-44b5-a33e-2f2811eb2bef
+  path: application.applicationfunction.setup-command
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setupCommand
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: setupCommand
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.show-command:
+  id: 12eb1d1d-af74-4d9d-962d-9c17b12ee2e8
+  path: application.applicationfunction.show-command
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: showCommand
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: showCommand
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.source-from:
+  id: f5ace36c-de90-4289-9b8c-929afe91e012
+  path: application.applicationfunction.source-from
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sourceFrom
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: sourceFrom
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.run:
+  id: 125a6ebc-b5c5-4381-ba8f-386a3f18a4b3
+  path: application.applicationfunction.run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: run
+  description: Run `cmd args` and return its stdout (trimmed); throw a CommandError naming the command and its stderr when it fails.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/exec.ts
+        symbol: run
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.checkout-dir-for:
+  id: ad0da324-ed04-4fa4-b94f-07ad15de861b
+  path: application.applicationfunction.checkout-dir-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkoutDirFor
+  description: "The checkout's directory: one per commit, shared by every configuration of it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: checkoutDirFor
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.is-symlink:
+  id: 037c76d7-0bde-40f5-8771-03f5eaae0685
+  path: application.applicationfunction.is-symlink
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isSymlink
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: isSymlink
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.layout-of:
+  id: 8bba5fd8-0834-4c33-b00b-c5a46201b489
+  path: application.applicationfunction.layout-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: layoutOf
+  description: The pieces of a checkout dir, as the CLI lays them out.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: layoutOf
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.link-data:
+  id: a14fbb55-5109-4010-a10d-1608fff37364
+  path: application.applicationfunction.link-data
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linkData
+  description: "Point the checkout's classify-eval `data` at `mainData`. Refuses a checkout outside `experimentsRoot`: never touches a repository."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: linkData
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.read-marker:
+  id: a2c901e5-f272-4f41-8305-8aeec7a7695c
+  path: application.applicationfunction.read-marker
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readMarker
+  description: The marker of a finished setup, or null when the checkout isn't set up (or is half set up).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: readMarker
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.set-up-checkout:
+  id: 22e5d554-99d7-4e40-8d9d-53dd3e4b2de7
+  path: application.applicationfunction.set-up-checkout
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setUpCheckout
+  description: "Make (or reuse) the checkout of `source.commit`: fetch the commit, `npm ci` and `npm run build` in `cli/`, `bun install` in its classify-eval, and link its data to the main repository's. Output of the installs and the build goes to a log under the experiments folder, named whe..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: setUpCheckout
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.setup-log-path:
+  id: 0e03c744-1a1e-4a01-a78e-2f2dc14b9f15
+  path: application.applicationfunction.setup-log-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setupLogPath
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: setupLogPath
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.step:
+  id: 2e5de5f3-9249-49f4-8088-5598c009e82e
+  path: application.applicationfunction.step
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: step
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: step
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.corpora-for:
+  id: c2fa3410-3150-4f4a-8793-c2aa59a09df0
+  path: application.applicationfunction.corpora-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: corporaFor
+  description: "The corpora of a run: `--corpora a,b` as given, else the held-out ones, plus the seen ones with `--seen`. Never empty, never repeated."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-config.ts
+        symbol: corporaFor
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.experiments-dir:
+  id: e39e4172-227c-42c2-9e27-248ae52db370
+  path: application.applicationfunction.experiments-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: experimentsDir
+  description: "The shared folder an experiment's checkouts and setup logs live in: `--experiments-dir`, else `$DR_EVAL_EXPERIMENTS_DIR`, else `~/.dr-eval/experiments`. Always outside the repository."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-config.ts
+        symbol: experimentsDir
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.config-key:
+  id: 7cb8752e-797f-4c30-93b6-a6862b156c48
+  path: application.applicationfunction.config-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: configKey
+  description: A short stable hash of a configuration (corpora sorted, so their order is no difference).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: configKey
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.entry-path:
+  id: b8429550-c089-4cf8-93bc-0d977734b2d9
+  path: application.applicationfunction.entry-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: entryPath
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: entryPath
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.experiment-id:
+  id: 0061d53c-d213-410b-90dd-79c446c22893
+  path: application.applicationfunction.experiment-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: experimentId
+  description: "`<name>-<commit7>-<key6>`, the registry file name and the prediction tag. A rerun adds `-r<n>`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: experimentId
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.fingerprint-files:
+  id: d0f1759e-2682-426e-9732-97f7ff879102
+  path: application.applicationfunction.fingerprint-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fingerprintFiles
+  description: SHA-256 over the named files' bytes (missing files hash as empty), the fingerprint of what a run is scored against.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: fingerprintFiles
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.next-run:
+  id: 5226b0b9-0fda-4121-8761-76b20eefbb29
+  path: application.applicationfunction.next-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nextRun
+  description: "The next run number for an id's key: 1 for the first, one more than the highest registered after that."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: nextRun
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.read-entries:
+  id: d75f6caf-2049-4e7f-9d2a-51761f7023cb
+  path: application.applicationfunction.read-entries
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readEntries
+  description: Every entry, oldest first.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: readEntries
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.read-entry:
+  id: 47143a86-ed86-4e17-8ce8-346db307980a
+  path: application.applicationfunction.read-entry
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readEntry
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: readEntry
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.refusal:
+  id: 2afa293a-ff72-41cc-a55d-750d0bbefb22
+  path: application.applicationfunction.refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: refusal
+  description: "What stops a run from starting: the same commit and configuration already registered. null when it may go ahead."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: refusal
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.registry-dir:
+  id: b4f4f945-e355-4e0e-a7e1-3d95ce751d49
+  path: application.applicationfunction.registry-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: registryDir
+  description: "The registry directory: `experiments/` beside the harness."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: registryDir
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.same-experiment:
+  id: 86a73ff0-4284-44c6-a2c2-a06a58e71f6c
+  path: application.applicationfunction.same-experiment
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameExperiment
+  description: The entries of the same commit and configuration, oldest first.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: sameExperiment
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.slugify:
+  id: cd9f0ac9-82f5-4f4b-abfc-90921d9ec2b0
+  path: application.applicationfunction.slugify
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: slugify
+  description: "Lower-case kebab slug for ids and tags: letters, digits and single hyphens."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: slugify
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.spent-usd:
+  id: c91ec402-89f5-485f-bfb6-ec6a0098f0d5
+  path: application.applicationfunction.spent-usd
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: spentUsd
+  description: An experiment's per-card spend so far, over every corpus.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: spentUsd
+  metadata:
+    created_at: 2026-12-13T14:02:34.388Z
+    updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.update-entry:
+  id: 3e9ded4c-6772-40be-818b-1b2c4e8ae9dd
+  path: application.applicationfunction.update-entry
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: updateEntry
+  description: Change an entry in place, as a later step does to add its results; throws when the id isn't registered.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: updateEntry
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.write-entry:
+  id: 68ee9665-490b-4ad5-ba14-8487e545ca5a
+  path: application.applicationfunction.write-entry
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeEntry
+  description: "Write an entry (atomically: a half-written file would hide an experiment from the duplicate check)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: writeEntry
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.count-predictions:
+  id: 1f4a554d-b587-4329-8122-5d9ac7742d5f
+  path: application.applicationfunction.count-predictions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: countPredictions
+  description: "Counts from a prediction file's rows, by card: answered when any row for it has no error (classify.ts counts a card done on the same rule), failed when every row for it errored; cost is every row's, since a failed call may have been billed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: countPredictions
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.expected-cards:
+  id: dbfb16ed-a3f5-4a66-877c-5f51753e7ee3
+  path: application.applicationfunction.expected-cards
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: expectedCards
+  description: "Cards a corpus's run asks in total: every gold card, or `limit` of them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: expectedCards
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.find-prediction-file:
+  id: fb6724d7-f85f-4de0-9547-73c2389165fd
+  path: application.applicationfunction.find-prediction-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findPredictionFile
+  description: "The experiment's prediction file in a corpus directory: the one tagged `@<tag>.jsonl`, whatever the backend names it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: findPredictionFile
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.remaining-usd:
+  id: 81a19950-c80b-413b-86e7-a50b11f232e9
+  path: application.applicationfunction.remaining-usd
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: remainingUsd
+  description: "What the experiment may still spend: the cap less what its predictions have cost, never negative. Null cap: unlimited."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: remainingUsd
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.run-name-of:
+  id: 55a2dffe-7328-46f9-b483-efacfffeb8ec
+  path: application.applicationfunction.run-name-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runNameOf
+  description: "The run name `held-out.ts --run` and `compare.ts` take: a prediction file's stem, `<backend>@<tag>`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: runNameOf
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.classify-source:
+  id: d029e55a-1467-4346-b97c-6cada0ecf7ac
+  path: application.applicationfunction.classify-source
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: classifySource
+  description: "What `spec` names: an existing directory is a path, a URL a fork, anything else a branch or ref of this repository."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: classifySource
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.looks-like-url:
+  id: 0e66fd47-eba5-4631-b1a3-6bee0f74eb71
+  path: application.applicationfunction.looks-like-url
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: looksLikeUrl
+  description: "A git URL: scheme://..., scp-style user@host:path, or a file URL."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: looksLikeUrl
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.remote-commit:
+  id: 57d331f0-e3bd-4f91-97ff-cfa3123b1ee6
+  path: application.applicationfunction.remote-commit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: remoteCommit
+  description: "The commit a ref names at a remote: a full sha as given, else what `git ls-remote` returns (an annotated tag's peeled commit)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: remoteCommit
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.repo-toplevel:
+  id: 8c7aefb7-6752-417b-a9fa-baccc968665b
+  path: application.applicationfunction.repo-toplevel
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: repoToplevel
+  description: The repository's own top level, for a branch given by name.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: repoToplevel
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.resolve-source:
+  id: 686c17ea-8d3f-40ab-b136-42f91f572b5d
+  path: application.applicationfunction.resolve-source
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resolveSource
+  description: Resolve an experiment's source to its commit.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: resolveSource
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.rev-parse-commit:
+  id: e1613079-006f-4d9b-ad85-97381327bfb6
+  path: application.applicationfunction.rev-parse-commit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: revParseCommit
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: revParseCommit
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1

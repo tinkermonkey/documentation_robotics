@@ -2250,6 +2250,275 @@
   predicate: uses
   layer: application
   category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: data-model.objectschema.experiment-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: data-model.objectschema.experiment-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.checkout-dir-for
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.classify-args-for
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.classify-source
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.config-key
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.configuration-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.corpora-for
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.corpus-run
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.count-predictions
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.dataset-files
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.entry-path
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.expected-cards
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.experiment-id
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.experiments-dir
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.find-prediction-file
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.fingerprint-files
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.gold-cards
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.is-symlink
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.layout-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.link-data
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.looks-like-url
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.main
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.name-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.next-run
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.read-entries
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.read-entry
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.read-marker
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.recorded
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.refusal
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.registry-dir
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.remaining-usd
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.remote-commit
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.repo-toplevel
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.resolve-source
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.rev-parse-commit
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.run
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.run-command
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.run-name-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.same-experiment
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.say
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.set-up-checkout
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.setup-command
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.setup-log-path
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.show-command
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.slugify
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.source-from
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.spent-usd
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.step
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.update-entry
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.write-entry
+  predicate: assigned-to
+  layer: application
+  category: structural
 - source: application.applicationcomponent.claude-code-agent
   target: data-model.objectschema.agent-process-result
   predicate: accesses
@@ -12608,6 +12877,18 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.classify-args-for
+  target: data-model.objectschema.classify-run
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.classify-args-for
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.classify-report-with-tier1
   target: application.dataobject.changeset
   predicate: accesses
@@ -12659,6 +12940,17 @@
   category: structural
 - source: application.applicationfunction.classify-report-with-tier1
   target: application.applicationfunction.new-run-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.classify-source
+  target: data-model.schemadefinition.source-kind
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.classify-source
+  target: application.applicationfunction.looks-like-url
   predicate: depends-on
   layer: application
   category: structural
@@ -14434,6 +14726,23 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.config-key
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.configuration-of
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.configuration-of
+  target: application.applicationfunction.corpora-for
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.confirm-recorded-viewer
   target: data-model.objectschema.process-info
   predicate: accesses
@@ -14701,6 +15010,22 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.corpus-run
+  target: data-model.objectschema.corpus-run
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.corpus-run
+  target: application.applicationfunction.count-predictions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.corpus-run
+  target: application.applicationfunction.find-prediction-file
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.count-by-layer-and-type
   target: data-model.objectschema.layer-type-counts
@@ -17275,6 +17600,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.experiment-id
+  target: application.applicationfunction.slugify
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.explain-denied-tool-call
   target: data-model.objectschema.denied-tool-call
   predicate: accesses
@@ -19195,6 +19525,11 @@
 - source: application.applicationfunction.get-spec-reference-path
   target: application.applicationservice.version-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.gold-cards
+  target: application.applicationfunction.ranking-points
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.golden-copy-cache-manager-cleanup
@@ -21419,6 +21754,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.link-data
+  target: application.applicationfunction.is-symlink
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.link-data
+  target: application.applicationfunction.layout-of
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.list-chat-sessions
   target: application.applicationfunction.chat-logger-get-log-directory
   predicate: depends-on
@@ -22078,6 +22423,26 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.main
+  target: application.applicationfunction.run-command
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.main
+  target: application.applicationfunction.say
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.main
+  target: application.applicationfunction.setup-command
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.main
+  target: application.applicationfunction.show-command
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.manifest-volatile-data
   target: data-model.objectschema.manifest-volatile-data
@@ -23992,6 +24357,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.name-of
+  target: data-model.objectschema.experiment-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.name-spellings
   target: data-model.objectschema.evidence-element
   predicate: accesses
@@ -24189,6 +24560,12 @@
   target: application.applicationfunction.paged-lists-describe
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.next-run
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.next-sequence-number
   target: data-model.objectschema.change
@@ -27531,6 +27908,23 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.read-entries
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-entry
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-entry
+  target: application.applicationfunction.entry-path
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.read-extraction-record
   target: data-model.objectschema.extraction-record
   predicate: accesses
@@ -27626,6 +28020,12 @@
   target: application.applicationfunction.read-manifest
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.read-marker
+  target: data-model.objectschema.experiment-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.read-mentions
   target: data-model.objectschema.card-graph
@@ -27944,6 +28344,18 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.recorded
+  target: data-model.objectschema.experiment-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.recorded
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.recorded-purpose
   target: data-model.objectschema.extraction-purpose-decision
   predicate: accesses
@@ -27960,6 +28372,12 @@
   target: application.dataobject.validation-result
   predicate: accesses
   layer: application
+  category: structural
+- source: application.applicationfunction.refusal
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.refused-visualize-options
   target: data-model.objectschema.visualize-options
@@ -28723,6 +29141,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.remote-commit
+  target: application.applicationfunction.run
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.remove-bundled-plugin
   target: application.applicationfunction.find-installed-plugin
   predicate: depends-on
@@ -28921,6 +29344,11 @@
 - source: application.applicationfunction.repo-root
   target: application.applicationservice.send-claims-in-the-context-studio-claims-format
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.repo-toplevel
+  target: application.applicationfunction.run
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.report-data-model-collect
@@ -29433,6 +29861,32 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.resolve-source
+  target: data-model.objectschema.experiment-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.resolve-source
+  target: application.applicationfunction.classify-source
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolve-source
+  target: application.applicationfunction.remote-commit
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolve-source
+  target: application.applicationfunction.rev-parse-commit
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolve-source
+  target: application.applicationfunction.run
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.resolve-source-reference-options
   target: data-model.objectschema.resolved-source-reference-options
   predicate: accesses
@@ -29678,6 +30132,11 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.rev-parse-commit
+  target: application.applicationfunction.run
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.review-counts
   target: data-model.objectschema.changeset-review
@@ -29990,6 +30449,169 @@
 - source: application.applicationfunction.rule-warnings
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run
+  target: data-model.objectschema.command-error
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run
+  target: data-model.objectschema.run-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-command
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.classify-args-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.config-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.configuration-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.corpus-run
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.count-predictions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.dataset-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.expected-cards
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.experiment-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.experiments-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.find-prediction-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.fingerprint-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.gold-cards
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.name-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.next-run
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.read-entries
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.read-entry
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.recorded
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.registry-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.remaining-usd
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.run-name-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.same-experiment
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.say
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.set-up-checkout
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.slugify
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.source-from
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.spent-usd
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.update-entry
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.write-entry
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.run-cross-repo-pass
@@ -30607,6 +31229,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.same-experiment
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.same-fact
   target: application.applicationfunction.norm-path
   predicate: depends-on
@@ -31175,6 +31803,54 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: data-model.objectschema.experiment-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: data-model.objectschema.experiment-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: data-model.objectschema.set-up-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: application.applicationfunction.checkout-dir-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: application.applicationfunction.layout-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: application.applicationfunction.link-data
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: application.applicationfunction.read-marker
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: application.applicationfunction.setup-log-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up-checkout
+  target: application.applicationfunction.step
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.settle-index-counts
   target: data-model.objectschema.index-count-tools
   predicate: accesses
@@ -31184,6 +31860,21 @@
 - source: application.applicationfunction.settle-source-location-change
   target: application.applicationservice.model-update-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.setup-command
+  target: application.applicationfunction.experiments-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.setup-command
+  target: application.applicationfunction.set-up-checkout
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.setup-command
+  target: application.applicationfunction.source-from
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.shape-call-graph-node
@@ -31294,6 +31985,16 @@
   category: structural
 - source: application.applicationfunction.shorten-sections
   target: application.applicationfunction.source-file-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.show-command
+  target: application.applicationfunction.registry-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.show-command
+  target: application.applicationfunction.say
   predicate: depends-on
   layer: application
   category: structural
@@ -31526,6 +32227,22 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.source-from
+  target: data-model.objectschema.experiment-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.source-from
+  target: application.applicationfunction.repo-toplevel
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.source-from
+  target: application.applicationfunction.resolve-source
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.source-of
   target: data-model.schemadefinition.suggestion-source
@@ -32017,6 +32734,12 @@
   target: application.applicationfunction.format-usd
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.spent-usd
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.split-by-accepted-gaps
   target: data-model.objectschema.accepted-gap
@@ -33985,6 +34708,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.step
+  target: application.applicationfunction.run
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.stop-child-process
   target: application.applicationfunction.has-exited
   predicate: depends-on
@@ -35716,6 +36444,22 @@
 - source: application.applicationfunction.update-element
   target: application.applicationservice.model-update-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.update-entry
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.update-entry
+  target: application.applicationfunction.read-entry
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.update-entry
+  target: application.applicationfunction.write-entry
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.upgrade-model
@@ -37557,6 +38301,17 @@
   category: structural
 - source: application.applicationfunction.write-drop-record
   target: application.applicationfunction.staging-area-manager-create
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-entry
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.write-entry
+  target: application.applicationfunction.entry-path
   predicate: depends-on
   layer: application
   category: structural
@@ -40378,6 +41133,16 @@
   category: structural
 - source: data-model.objectschema.dr-bot-session-key
   target: data-model.objectschema.server-record
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.experiment-configuration
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.experiment-source
   predicate: references
   layer: data-model
   category: structural
@@ -65987,6 +66752,354 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-checkout-lays-a-checkout-out-as-the-cli-does-one-directory-per-commit
+  target: application.applicationfunction.checkout-dir-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-lays-a-checkout-out-as-the-cli-does-one-directory-per-commit
+  target: application.applicationfunction.layout-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-links-a-checkouts-data-to-the-main-repositorys-and-relinks-idempotently
+  target: application.applicationfunction.checkout-dir-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-links-a-checkouts-data-to-the-main-repositorys-and-relinks-idempotently
+  target: application.applicationfunction.layout-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-links-a-checkouts-data-to-the-main-repositorys-and-relinks-idempotently
+  target: application.applicationfunction.link-data
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-never-relinks-data-outside-the-experiments-folder-a-repositorys-own-data-is-not-c4af3513
+  target: application.applicationfunction.layout-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-never-relinks-data-outside-the-experiments-folder-a-repositorys-own-data-is-not-c4af3513
+  target: application.applicationfunction.link-data
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-refuses-a-commit-with-no-harness-naming-the-log-and-leaves-no-marker
+  target: application.applicationfunction.checkout-dir-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-refuses-a-commit-with-no-harness-naming-the-log-and-leaves-no-marker
+  target: application.applicationfunction.read-marker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-refuses-a-commit-with-no-harness-naming-the-log-and-leaves-no-marker
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-refuses-a-commit-with-no-harness-naming-the-log-and-leaves-no-marker
+  target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-refuses-a-commit-with-no-harness-naming-the-log-and-leaves-no-marker
+  target: application.applicationfunction.set-up-checkout
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-reuses-a-checkout-already-set-up-at-the-commit-and-sets-nothing-up-again
+  target: application.applicationfunction.checkout-dir-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-reuses-a-checkout-already-set-up-at-the-commit-and-sets-nothing-up-again
+  target: application.applicationfunction.layout-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-reuses-a-checkout-already-set-up-at-the-commit-and-sets-nothing-up-again
+  target: application.applicationfunction.read-marker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-checkout-reuses-a-checkout-already-set-up-at-the-commit-and-sets-nothing-up-again
+  target: application.applicationfunction.set-up-checkout
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-config-puts-experiments-in-the-flags-folder-else-the-environments-else-a-folder-in-the-fd4000ef
+  target: application.applicationfunction.experiments-dir
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-config-runs-on-the-held-out-corpora-adding-the-seen-ones-on-request
+  target: application.applicationfunction.corpora-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-config-takes-named-corpora-as-given-without-repeats
+  target: application.applicationfunction.corpora-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-finds-the-entries-of-the-same-commit-and-configuration
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-finds-the-entries-of-the-same-commit-and-configuration
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-finds-the-entries-of-the-same-commit-and-configuration
+  target: application.applicationfunction.same-experiment
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-fingerprints-files-by-name-and-content-and-a-missing-file-differs-from-an-empty-c5e7723d
+  target: application.applicationfunction.fingerprint-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-what-changes-the-measurement-not-by-the-order-of-its-a6d57ad7
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-lets-an-unfinished-experiment-be-resumed-and-says-so-when-it-refuses
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-lets-an-unfinished-experiment-be-resumed-and-says-so-when-it-refuses
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-lets-an-unfinished-experiment-be-resumed-and-says-so-when-it-refuses
+  target: application.applicationfunction.refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-names-an-experiment-by-its-label-commit-and-configuration-and-a-re-run-with-its-75b95e1f
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-names-an-experiment-by-its-label-commit-and-configuration-and-a-re-run-with-its-75b95e1f
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-numbers-a-forced-re-run-after-the-ones-registered
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-numbers-a-forced-re-run-after-the-ones-registered
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-numbers-a-forced-re-run-after-the-ones-registered
+  target: application.applicationfunction.next-run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-refuses-a-second-run-of-the-same-commit-and-configuration-unless-forced
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-refuses-a-second-run-of-the-same-commit-and-configuration-unless-forced
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-refuses-a-second-run-of-the-same-commit-and-configuration-unless-forced
+  target: application.applicationfunction.refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-slugs-a-label-into-id-safe-text
+  target: application.applicationfunction.slugify
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
+  target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
+  target: application.applicationfunction.spent-usd
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
+  target: application.applicationfunction.read-entries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
+  target: application.applicationfunction.read-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
+  target: application.applicationfunction.update-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
+  target: application.applicationfunction.write-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-records-no-ref-for-a-detached-worktree-and-a-named-ref-of-it-when-asked
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-records-no-ref-for-a-detached-worktree-and-a-named-ref-of-it-when-asked
+  target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-refuses-a-directory-that-isnt-a-git-checkout
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-refuses-a-worktree-with-uncommitted-changes-to-tracked-files-because-an-130e1e75
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-refuses-a-worktree-with-uncommitted-changes-to-tracked-files-because-an-130e1e75
+  target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-resolves-a-branch-of-this-repository
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-resolves-a-branch-of-this-repository
+  target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-resolves-a-forks-ref-at-its-url-defaulting-to-head-and-takes-a-full-commit-as-it-61b851ef
+  target: application.applicationfunction.remote-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-resolves-a-forks-ref-at-its-url-defaulting-to-head-and-takes-a-full-commit-as-it-61b851ef
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-resolves-a-forks-ref-at-its-url-defaulting-to-head-and-takes-a-full-commit-as-it-61b851ef
+  target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-resolves-a-worktree-to-its-head-and-branch
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-resolves-a-worktree-to-its-head-and-branch
+  target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-tells-a-path-a-url-and-a-branch-apart
+  target: application.applicationfunction.classify-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-tells-a-path-a-url-and-a-branch-apart
+  target: application.applicationfunction.looks-like-url
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.explain-denied-tool-call-1241-always-says-the-rule-that-nobody-was-asked-and-where-the-rule-lives
   target: application.applicationfunction.explain-denied-tool-call
   predicate: tests
@@ -79165,6 +80278,48 @@
   category: structural
 - source: testing.testcasesketch.run-central-process-sweeps-per-project-viewers-with-its-own-pid-and-its-launchers-excluded-and-logs-68b1c789
   target: application.applicationfunction.sweep-per-project-viewers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.running-per-card-builds-classify-tss-arguments-from-the-configuration-the-tag-and-what-is-left-to-dfec3e07
+  target: application.applicationfunction.classify-args-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.running-per-card-counts-cards-not-rows-a-card-answered-on-a-retry-isnt-failed-and-a-failed-calls-18572e75
+  target: application.applicationfunction.count-predictions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.running-per-card-finds-the-experiments-prediction-file-by-its-tag-whatever-the-backend-names-it
+  target: application.applicationfunction.find-prediction-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.running-per-card-finds-the-experiments-prediction-file-by-its-tag-whatever-the-backend-names-it
+  target: application.applicationfunction.run-name-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.running-per-card-never-sends-dry-run-force-or-a-different-data-directory-the-run-is-the-checkouts-475e9ac9
+  target: application.applicationfunction.classify-args-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.running-per-card-works-out-what-is-left-of-the-cap-and-how-many-cards-a-corpus-asks
+  target: application.applicationfunction.expected-cards
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.running-per-card-works-out-what-is-left-of-the-cap-and-how-many-cards-a-corpus-asks
+  target: application.applicationfunction.remaining-usd
   predicate: tests
   layer: testing
   targetLayer: application
