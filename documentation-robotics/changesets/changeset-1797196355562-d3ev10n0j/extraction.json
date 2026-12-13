@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797196355562-d3ev10n0j",
+  "changesetName": "extract-344b3ca..025c016",
+  "gitHead": "025c016a75de53c4628eb1d2b9af32b5726286d8",
+  "since": "344b3cae",
+  "layers": null,
+  "writtenAt": "2026-12-13T21:13:06.919Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-returns-an-empty-page-not-an-error-for-an-offset-3289dfda",
+      "file": "cli/tests/unit/mcp/project-status-answer-size.test.ts",
+      "symbol": "project_status for a root with no model (#1980, #1996) > returns an empty page, not an error, for an offset past the end",
+      "name": "project_status for a root with no model (#1980, #1996) > returns an empty page, not an error, for an offset past the end",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-keeps-the-older-version-note-2ace0c83",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > a dr server older than the checkout's own cli/ code (#1588) > keeps the older-version note when cli/ was also committed after the server started",
+      "name": "project_status > a dr server older than the checkout's own cli/ code (#1588) > keeps the older-version note when cli/ was also committed after the server started",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-dca1e7dd",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version, and points at no build",
+      "name": "project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version, and points at no build",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-8a02d9ea",
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588",
+    "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-8a02d9ea",
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588",
+    "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c"
+  ]
+}
