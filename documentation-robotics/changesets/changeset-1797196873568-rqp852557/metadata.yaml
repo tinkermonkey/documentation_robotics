@@ -1,0 +1,14 @@
+id: changeset-1797196873568-rqp852557
+name: extract-4813fa7..3951134
+description: "As-built record for dr project status (#2121): verify the cli-project-status plan against the code."
+created: 2026-12-13T21:21:13.621Z
+modified: 2026-12-13T21:25:59.506Z
+status: recorded
+baseSnapshot: v2:sha256:f5a874909866068ca87f2bed94b9a9b8c07754bd3191648c77ece0577a545d10
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797195333654-p2pk63rwf
+scope:
+  since: 4813fa77
+  codeCommit: 3951134864e76e8291264ca88c5ecb00c18d7032

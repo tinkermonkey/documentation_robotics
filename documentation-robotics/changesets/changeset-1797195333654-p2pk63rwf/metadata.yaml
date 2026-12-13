@@ -1,0 +1,19 @@
+id: changeset-1797195333654-p2pk63rwf
+name: cli-project-status
+description: |-
+  #2121 / #2125 (CLI 0.20.0): `dr project status`, the CLI face of the project_status MCP tool, so a session with only the CLI can ask what to call next (split from #2016, after #2122's `dr changeset brief` and `impact`).
+
+  It runs the tool's own handler (`projectStatusHandler`, with its `task`, `list`, `limit`, `offset` and rootPath from `--model`) and prints the answer. One addition on the CLI side: `nextStep` names MCP tools, so the answer says, for each tool the step names, the CLI command that does the same thing (or that none does and the dr MCP tools are needed).
+
+  **In scope:** `application.applicationservice.project-status-command`, `application.applicationfunction.register-project-commands`, `application.applicationfunction.with-cli-commands`, `data-model.objectschema.project-status-options`; `product.feature.project-status` (now also the CLI).
+
+  **Done when:** `dr project status [--task plan|review|reconcile] [--list ...] [--model path] [--json]` prints what project_status returns, its nextStep carries the CLI equivalents, unit and integration tests pass, docs name it beside the changeset commands.
+
+  **Pressure test:** brief shows no gaps and every element traced; impact reaches only the project-status feature, its handler (a hub) and the personas and workflow steps behind it, so nothing else is disturbed. Changed after the check: the intent named an element id that is `with-cli-commands`; the feature `product.feature.project-status` is updated to say the CLI face exists.
+created: 2026-12-13T20:55:33.707Z
+modified: 2026-12-13T21:25:59.481Z
+status: committed
+baseSnapshot: v2:sha256:fd23cddf8174c685307ffcd18aca37f0b4dd63b0d5cf07eb75d6ab953134b2ec
+origin:
+  kind: plan
+purpose: plan

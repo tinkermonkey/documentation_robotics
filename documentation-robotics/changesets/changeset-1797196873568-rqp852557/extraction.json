@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797196873568-rqp852557",
+  "changesetName": "extract-4813fa7..3951134",
+  "gitHead": "3951134864e76e8291264ca88c5ecb00c18d7032",
+  "since": "4813fa77",
+  "layers": null,
+  "writtenAt": "2026-12-13T21:23:31.150Z",
+  "staged": [
+    {
+      "id": "application.applicationservice.project-status-command",
+      "file": "cli/src/commands/project.ts",
+      "symbol": "projectStatusCommand",
+      "name": "projectStatusCommand",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.register-project-commands",
+      "file": "cli/src/commands/project.ts",
+      "symbol": "registerProjectCommands",
+      "name": "registerProjectCommands",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-cli-commands",
+      "file": "cli/src/commands/project.ts",
+      "symbol": "withCliCommands",
+      "name": "withCliCommands",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.project-status-options",
+      "file": "cli/src/commands/project.ts",
+      "symbol": "ProjectStatusOptions",
+      "name": "ProjectStatusOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-limit-or-offset-without-list-is-refused-in-the-clis-own-words-exit-1-as-json-with-eef1e2e4",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > --limit or --offset without --list is refused in the CLI's own words: exit 1, as JSON with --json",
+      "name": "dr project status > --limit or --offset without --list is refused in the CLI's own words: exit 1, as JSON with --json",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-list-pages-one-of-the-lists-as-the-tools-list-does",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > --list pages one of the lists as the tool's list does",
+      "name": "dr project status > --list pages one of the lists as the tool's list does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-is-listed-under-dr-help-and-has-its-own-help",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > is listed under dr --help and has its own help",
+      "name": "dr project status > is listed under dr --help and has its own help",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-prints-what-project-status-returns-and-the-cli-command-for-each-tool-its-next-43c742a5",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > prints what project_status returns, and the CLI command for each tool its nextStep names",
+      "name": "dr project status > prints what project_status returns, and the CLI command for each tool its nextStep names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-reads-the-project-from-model-wherever-it-runs",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > reads the project from --model, wherever it runs",
+      "name": "dr project status > reads the project from --model, wherever it runs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-refuses-a-task-or-list-the-tool-does-not-have-naming-the-ones-it-has",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > refuses a task or list the tool does not have, naming the ones it has",
+      "name": "dr project status > refuses a task or list the tool does not have, naming the ones it has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-says-to-run-dr-init-when-the-folder-has-no-model-and-that-the-cli-has-it",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > says to run dr init when the folder has no model, and that the CLI has it",
+      "name": "dr project status > says to run dr init when the folder has no model, and that the CLI has it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-command-of-tool-has-an-entry-for-every-mcp-tool-the-registry-registers-and-none-for-a-tool-that-ddf13a3c",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "CLI_COMMAND_OF_TOOL > has an entry for every MCP tool the registry registers, and none for a tool that is not there",
+      "name": "CLI_COMMAND_OF_TOOL > has an entry for every MCP tool the registry registers, and none for a tool that is not there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-command-of-tool-names-the-commands-the-planning-and-review-steps-send-an-agent-to",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "CLI_COMMAND_OF_TOOL > names the commands the planning and review steps send an agent to",
+      "name": "CLI_COMMAND_OF_TOOL > names the commands the planning and review steps send an agent to",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.with-cli-commands-covers-then-and-also-and-the-tools-its-sentences-name",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "withCliCommands > covers then and also, and the tools its sentences name",
+      "name": "withCliCommands > covers then and also, and the tools its sentences name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.with-cli-commands-does-not-take-a-word-that-is-not-a-tool-for-one-and-keeps-the-rest-of-the-answer",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "withCliCommands > does not take a word that is not a tool for one, and keeps the rest of the answer",
+      "name": "withCliCommands > does not take a word that is not a tool for one, and keeps the rest of the answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.with-cli-commands-leaves-a-step-with-no-tool-text-that-is-not-json-and-an-answer-with-no-next-step-94ed8db2",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "withCliCommands > leaves a step with no tool, text that is not JSON, and an answer with no nextStep as they are",
+      "name": "withCliCommands > leaves a step with no tool, text that is not JSON, and an answer with no nextStep as they are",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.with-cli-commands-says-the-command-for-the-tool-the-step-names",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "withCliCommands > says the command for the tool the step names",
+      "name": "withCliCommands > says the command for the tool the step names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.with-cli-commands-says-when-no-cli-command-does-what-the-tool-does",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "withCliCommands > says when no CLI command does what the tool does",
+      "name": "withCliCommands > says when no CLI command does what the tool does",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.is-json::realizes::application.applicationservice.project-status-command",
+    "application.applicationfunction.register-project-commands::accesses::data-model.objectschema.project-status-options",
+    "application.applicationfunction.run-changeset-analysis::realizes::application.applicationservice.project-status-command",
+    "application.applicationfunction.with-cli-commands::depends-on::application.applicationfunction.compact-json",
+    "application.applicationfunction.with-cli-commands::realizes::application.applicationservice.project-status-command",
+    "application.applicationservice.project-status-command::accesses::data-model.objectschema.project-status-args",
+    "application.applicationservice.project-status-command::accesses::data-model.objectschema.project-status-options",
+    "application.applicationservice.project-status-command::depends-on::application.applicationservice.project-status-handler",
+    "application.applicationservice.project-status-command::serves::application.applicationfunction.register-project-commands",
+    "testing.testcasesketch.with-cli-commands-covers-then-and-also-and-the-tools-its-sentences-name::tests::application.applicationfunction.with-cli-commands",
+    "testing.testcasesketch.with-cli-commands-does-not-take-a-word-that-is-not-a-tool-for-one-and-keeps-the-rest-of-the-answer::tests::application.applicationfunction.with-cli-commands",
+    "testing.testcasesketch.with-cli-commands-leaves-a-step-with-no-tool-text-that-is-not-json-and-an-answer-with-no-next-step-94ed8db2::tests::application.applicationfunction.with-cli-commands",
+    "testing.testcasesketch.with-cli-commands-says-the-command-for-the-tool-the-step-names::tests::application.applicationfunction.with-cli-commands",
+    "testing.testcasesketch.with-cli-commands-says-when-no-cli-command-does-what-the-tool-does::tests::application.applicationfunction.with-cli-commands"
+  ],
+  "suggestedDeletes": []
+}

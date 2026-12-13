@@ -130,7 +130,14 @@ dr init                     # Initialize new model
 dr info                     # Show model information
 dr validate                 # Validate model integrity
 dr upgrade                  # Check for spec upgrades
+dr project status           # Where the project stands with DR, and what to do next
 ```
+
+`dr project status` is the CLI face of the `project_status` MCP tool: a session that has only the CLI runs
+it first, as one with the dr MCP tools calls the tool. It prints the tool's JSON (`--task plan|review|reconcile`
+says what the session is for, `--list <name>` with `--limit` and `--offset` pages one of its lists,
+`--model <path>` names the project). Its `nextStep` names an MCP tool; `nextStep.cli` says which command does the
+same thing (`changeset_brief` is `dr changeset brief`), or that none does.
 
 ### Model Farms
 

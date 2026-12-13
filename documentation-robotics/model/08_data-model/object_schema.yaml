@@ -23128,3 +23128,22 @@ data-model.objectschema.rolled-up-end:
     created_at: 2026-12-13T19:46:04.789Z
     updated_at: 2026-12-13T19:46:04.789Z
     version: 1
+data-model.objectschema.project-status-options:
+  id: 9790d3c1-3fb8-48fc-8b2f-b0ad468a5a24
+  path: data-model.objectschema.project-status-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ProjectStatusOptions
+  description: "The options of `dr project status`: --task, --list, --limit, --offset, --model and --json."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/project.ts
+        symbol: ProjectStatusOptions
+  metadata:
+    created_at: 2026-12-13T20:55:49.698Z
+    updated_at: 2026-12-13T20:55:49.698Z
+    version: 1
