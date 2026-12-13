@@ -9,7 +9,8 @@ description: |-
 
   **Done when:** project and plugin copies list the same dr tools (only the server prefix differs) and a test fails when they drift; DrBot's tests still hold; no doc or skill mentions `confirmToken`.
 created: 2026-12-13T20:33:53.242Z
-status: staged
+modified: 2026-12-13T21:23:12.620Z
+status: committed
 baseSnapshot: v2:sha256:94a6c739a5b675280bf29cae8048765337af3f64d530336bedc9e8ec834569bb
 origin:
   kind: plan
