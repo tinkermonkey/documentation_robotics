@@ -21,6 +21,8 @@ export interface CodeSite {
 export interface CodeSymbolHit {
   exact: { file: string; symbol: string; line: number | null } | null;
   elsewhere: string[];
+  /** The symbol isn't in its file and the graph holds no code for that file (a configuration file's top-level keys): not an answer. */
+  fileHoldsNoCode?: boolean;
 }
 
 /** What the code graph can be asked. Implemented by the analyzer. */
@@ -140,6 +142,15 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
     if (hit?.exact) {
       report.elements.push({ planned: element.id, op: element.op, site, found: "found", line: hit.exact.line });
       report.summary.elements.found++;
+    } else if (hit?.fileHoldsNoCode) {
+      // A configuration file the graph holds only top-level keys for: the lookup says nothing, so the file is to read (#1965).
+      report.elementsNotChecked.push({
+        planned: element.id,
+        op: element.op,
+        reason: `the code graph holds no code symbols for ${site.file} (a workflow or other configuration file), so "${site.symbol}" can't be looked up there: read the file for what the element says`,
+        files: [site.file],
+      });
+      report.summary.elements.notChecked++;
     } else if (hit && hit.elsewhere.length > 0) {
       report.elements.push({ planned: element.id, op: element.op, site, found: "elsewhere", candidates: hit.elsewhere });
       report.summary.elements.elsewhere++;
@@ -184,7 +195,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
       const lacking = [!from ? rel.source : "", !to ? rel.target : ""].filter(Boolean);
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
-        reason: `${lacking.join(" and ")} ${lacking.length > 1 ? "have" : "has"} no source file and symbol in the plan`,
+        reason: `${lacking.join(" and ")} ${lacking.length > 1 ? "have" : "has"} no symbol the code graph can look up (no source file, or a file with no symbol, or a file the graph holds no code for): read the code or files behind each end for the link`,
       });
       report.summary.relationships.notChecked++;
     }

@@ -122,12 +122,12 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
     unchecked > 0
       ? [
           looked === 0
-            ? "The code graph could look up none of this plan (configuration and other files it holds no symbols for), so every item is not checked: that is what the graph can't see, not drift and not missing. The verification is your reading of the files."
+            ? `The code graph could look up none of this plan${report.toRead?.length ? " (configuration and other files it holds no symbols for)" : ""}, so every item is not checked: that is what the graph can't see, not drift and not missing. The verification is your reading.`
             : "Some of this plan is in files the code graph holds no symbols for: those items are not checked, which is not drift and not missing.",
           report.toRead?.length
             ? `Read each file in toRead (${report.toRead.length}) for its elements, one at a time: does the file say what the element says (the task, job, setting or step it names), and is each link between elements true in it? Say what you checked per element.`
             : "Read the files behind each not-checked element, one at a time: does the code say what the element says?",
-          ...(report.noSourceFile?.length ? [`${report.noSourceFile.length} not-checked element(s) name no source file (noSourceFile): find the code that holds each, then set its reference.`] : []),
+          ...(report.noSourceFile?.length ? [`${report.noSourceFile.length} not-checked element(s) name no source file (noSourceFile): for one the code realizes, find the code that holds it and set its reference; an intent element (motivation, business, product) has no file, so check its links and what it says instead.`] : []),
           "Once you have read an element's file, set its source reference with changeset_adopt_source_references and references: [{id, sourceFile, sourceSymbol}] (no against is needed, and no as-built changeset): the references you confirmed are set on the plan as they are.",
         ]
       : [];
@@ -218,7 +218,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
       "Read status first, then each layer's not_checked: a layer that was not checked is not in step.",
       "Read suggestionDrift: symbols whose suggestion moved between the last two full classify runs are leads, and not_checked says why it could not compare (it never means no drift). Read the code before you act on either.",
       "Take suggested_to_check and in_graph_only: read the code for each entry. Model it (model_add, or codebase_extract and decide), or record it as not an element, as your own decision.",
-      "Take in_model_only: read the code at its source file. Is the element drifted, moved, renamed, or in code the analyzer cannot see? Fix the model only on what you read.",
+      "Take in_model_only: read the code at its source file. Is the element drifted, moved, renamed, or in code the analyzer cannot see? Fix the model only on what you read: model_delete on each page of in_model_only is a ready call with the full ids, for the ones you find gone.",
       "Check what the analyzer cannot see or confirm (not_checked, not_indexed, tests_to_check) in the code yourself.",
     ],
   };

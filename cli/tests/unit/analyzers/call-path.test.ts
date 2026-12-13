@@ -102,6 +102,31 @@ describe("findSymbol (#1465)", () => {
   });
 });
 
+describe("findSymbol in a file the graph holds no code for (#1965)", () => {
+  const configGraph = (labels: string[][]): CardGraph => ({
+    project: "p",
+    async search() {
+      return [];
+    },
+    async snippet() {
+      return null;
+    },
+    async rows(cypher) {
+      return cypher.includes("RETURN labels(n)") ? labels.map((l) => [JSON.stringify(l)]) : [];
+    },
+  });
+
+  it("says so when the file holds only the file, its module and top-level keys", async () => {
+    const g = configGraph([["File"], ["Module"], ["Variable"], ["Variable"]]);
+    expect(await findSymbol(g, { file: ".github/workflows/x.yml", symbol: "deploy" })).toEqual({ exact: null, elsewhere: [], fileHoldsNoCode: true });
+  });
+
+  it("does not say it when the file holds a function or class", async () => {
+    const g = configGraph([["File"], ["Module"], ["Function"]]);
+    expect(await findSymbol(g, { file: "src/a.ts", symbol: "gone" })).toEqual({ exact: null, elsewhere: [] });
+  });
+});
+
 describe("a symbol with a quote in its name (#1597)", () => {
   it("escapes the quote with a backslash, the only form CBM's Cypher parser takes", async () => {
     const seen: string[] = [];

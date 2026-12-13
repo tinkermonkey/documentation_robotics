@@ -137,9 +137,37 @@ export interface SymbolHit {
   exact: { file: string; symbol: string; line: number | null } | null;
   /** The same name in other files (`file#symbol`), for a symbol that may have moved. */
   elsewhere: string[];
+  /**
+   * Set when the symbol is not in its file and the file holds no node of code (only the file and its
+   * module, and top-level keys, as a workflow or other configuration file does): the graph has nothing
+   * to look this symbol up in, so the lookup is not an answer, and the file is for the agent to read.
+   */
+  fileHoldsNoCode?: boolean;
 }
 
 const MAX_ELSEWHERE = 5;
+
+/** The labels CBM gives a file's own nodes and the top-level keys of a configuration file; anything else is code. */
+const NON_CODE_LABELS = new Set(["File", "Module", "Variable", "Folder", "Section"]);
+
+/** True when the graph holds nodes for the file and none is code (a configuration file's top-level keys). */
+async function fileHoldsNoCode(graph: CardGraph, file: string): Promise<boolean> {
+  const rows = await graph.rows(`MATCH (n) WHERE n.file_path = ${quote(file)} RETURN labels(n)`);
+  const labels = rows.flatMap((r) => {
+    const cell = r[0];
+    if (Array.isArray(cell)) return cell.map(String);
+    if (typeof cell === "string") {
+      try {
+        const parsed = JSON.parse(cell);
+        return Array.isArray(parsed) ? parsed.map(String) : [cell];
+      } catch {
+        return [cell];
+      }
+    }
+    return [];
+  });
+  return labels.length > 0 && labels.every((l) => NON_CODE_LABELS.has(l));
+}
 
 /** Looks a symbol up in the code graph: in its own file, else by name elsewhere (it may have moved). */
 export async function findSymbol(graph: CardGraph, at: CodeSymbol): Promise<SymbolHit> {
@@ -150,5 +178,7 @@ export async function findSymbol(graph: CardGraph, at: CodeSymbol): Promise<Symb
     .map(toRef)
     .filter((r): r is NodeRef => !!r && !!r.file && r.file !== at.file)
     .map(label);
-  return { exact: null, elsewhere: [...new Set(elsewhere)].slice(0, MAX_ELSEWHERE) };
+  const hit: SymbolHit = { exact: null, elsewhere: [...new Set(elsewhere)].slice(0, MAX_ELSEWHERE) };
+  if (await fileHoldsNoCode(graph, at.file)) hit.fileHoldsNoCode = true;
+  return hit;
 }

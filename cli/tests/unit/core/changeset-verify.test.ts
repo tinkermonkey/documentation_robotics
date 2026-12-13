@@ -1168,6 +1168,23 @@ describe("verifyAgainstCode for a change the code graph can't read (#1965)", () 
     expect(guidance).toContain("no against is needed");
   });
 
+  it("does not call a symbol absent from a file the graph holds no code for (a workflow's job)", async () => {
+    const withSymbol = planFromChangeset(changeset("job-plan", [addEl(WORKFLOW, { file: ".github/workflows/deploy.yml", symbol: "deploy" })]));
+    const report = await verifyAgainstCode(withSymbol, {
+      symbols: async () => [{ exact: null, elsewhere: [], fileHoldsNoCode: true }],
+      paths: async () => [],
+    });
+    expect(report.summary.elements).toEqual({ found: 0, elsewhere: 0, absent: 0, notChecked: 1 });
+    expect(report.elements).toEqual([]);
+    expect(report.toRead).toEqual([{ file: ".github/workflows/deploy.yml", elements: [WORKFLOW] }]);
+    expect(report.elementsNotChecked[0].reason).toContain("holds no code symbols for .github/workflows/deploy.yml");
+  });
+
+  it("says an intent element with no file is to be checked by its links, not given a source reference", async () => {
+    const report = await verifyAgainstCode(plan(), probe);
+    expect(report.interpret.start.join(" ")).toContain("an intent element (motivation, business, product) has no file");
+  });
+
   it("says nothing about reading files when everything was looked up", async () => {
     const found = planFromChangeset(changeset("code-plan", [addEl("application.applicationfunction.a", { file: "src/a.ts", symbol: "a" })]));
     const report = await verifyAgainstCode(found, {
