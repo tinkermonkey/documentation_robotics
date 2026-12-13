@@ -1,0 +1,1466 @@
+{
+  "format": "dr-completeness-suite/1",
+  "corpus": "miniflux",
+  "source_repository": "miniflux/v2",
+  "source_commit": "fb043227ef6ad98569c848e8cdade0d237dab87e",
+  "version": 1,
+  "held_out": true,
+  "note": "Held out (#2003): never read while writing extraction rules, question sets, criteria or thresholds, and never shown to the agent that builds the model; only the judge reads it. Drafted 2026-12-13 by a Claude Code subagent from a full read of the repository at source_commit, then reviewed against the code by a second pass that checked every fact, merged overlaps and moved code-grain particulars into detail.",
+  "questions": [
+    {
+      "id": "purpose-01",
+      "area": "purpose",
+      "question": "Who uses Miniflux, and what do they use it for?",
+      "yes_when": "The model says Miniflux is a minimalist, self-hosted web feed reader and names its users and what each does with it: readers (subscribe, read, star, search, save and share entries in the web UI), administrators (run the instance, manage accounts), existing third-party reader apps (sync through the Fever and Google Reader compatible APIs) and scripts and programs (the REST API, directly or through the Go client). It also names the stated aims: the reader's privacy, simplicity and low resource use, and saving or forwarding entries to other services.",
+      "detail": "One Go server backed by PostgreSQL. The README's feature list and its Privacy and Security and Technical Stuff sections state the aims; the Go client lives in client/.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "README.md",
+          "note": "feature list and stated aims"
+        },
+        {
+          "kind": "file",
+          "ref": "main.go"
+        },
+        {
+          "kind": "file",
+          "ref": "client/README.md",
+          "note": "Go client for the REST API"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/fever/README.md"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/googlereader/README.md"
+        }
+      ],
+      "bank": "Q1",
+      "layers": ["motivation", "business", "product"]
+    },
+    {
+      "id": "purpose-02",
+      "area": "purpose",
+      "question": "Which design decisions and constraints shape how Miniflux is built?",
+      "yes_when": "The model records these decisions, each tied to where it shows in the code: PostgreSQL is the only supported database and its own features are used directly; no ORM, with hand-written SQL; a single self-contained Go binary with all web assets embedded; a deliberately small set of third-party Go dependencies; vanilla JavaScript only where needed and no external scripts; configuration from environment variables (Twelve-Factor); and support for modern browsers only.",
+      "detail": "PostgreSQL features used: full-text search (tsvector column document_vectors), enum types, jsonb (web_sessions.state) and inet (web_sessions.ip). Hand-written SQL lives in internal/storage and internal/database/migrations.go. go:embed is used for templates (internal/template/engine.go), translations (internal/locale/catalog.go) and CSS, JavaScript and images (internal/ui/static/static.go). go.mod has 14 direct dependencies.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "README.md",
+          "note": "Technical Stuff section"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/storage",
+          "note": "hand-written SQL"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/static/static.go",
+          "note": "embedded assets"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/engine.go",
+          "note": "embedded templates"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/locale/catalog.go",
+          "note": "embedded translations"
+        },
+        {
+          "kind": "file",
+          "ref": "go.mod"
+        }
+      ],
+      "bank": "Q3",
+      "layers": ["motivation", "technology"]
+    },
+    {
+      "id": "purpose-03",
+      "area": "purpose",
+      "question": "Why does each major part of Miniflux exist: which user need or stated aim does it serve?",
+      "yes_when": "The model ties each major part to the need or aim it serves, so a reader can tell why it is there, for at least: feed fetching and entry processing (keeping subscriptions current and their content readable and clean); the web UI (reading and managing feeds); the REST API and Go client (automation); the Fever and Google Reader APIs (keeping existing reader apps); the integrations (saving and forwarding entries); the media proxy and HTML sanitizer (privacy and safety); the scheduler and cleanup (unattended polling, bounded storage); and the metrics and health probes (operating an instance).",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "README.md"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/processor/processor.go"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/mediaproxy"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/integration/integration.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/routes.go",
+          "note": "the front doors and probes"
+        }
+      ],
+      "bank": "Q2",
+      "layers": ["motivation", "product", "application"]
+    },
+    {
+      "id": "structure-01",
+      "area": "structure",
+      "question": "What are Miniflux's internal building blocks, and how do they depend on each other?",
+      "yes_when": "The model accounts for the main building blocks and their dependencies: the command-line entry point that loads configuration, opens the database and starts the daemon (HTTP server, worker pool, metrics); the four front doors (web UI, REST API, Fever API, Google Reader API), which reach data only through the storage layer over shared model types; the feed reader subsystem, used by the worker, the UI and the APIs; the integrations, used by feed refresh and saves; the shared support packages; and the Go client, a public package depending only on the standard library.",
+      "detail": "main.go calls internal/cli; it uses internal/config, internal/database, internal/storage and starts internal/http/server, internal/worker, internal/metric and internal/systemd. Front doors: internal/ui (internal/template, internal/locale, internal/ui/static), internal/api, internal/fever, internal/googlereader; only internal/database, internal/storage and internal/model import database/sql. internal/reader holds fetcher, parser and the per-format parsers (atom, rss, rdf, json, with dublincore, itunes, googleplay, media extensions), processor, scraper, readability, rewrite, sanitizer, filter, urlcleaner, icon, subscription, opml and handler (CreateFeed, RefreshFeed). internal/integration has one subpackage per service. Shared: internal/mediaproxy, internal/oauth2, internal/validator, internal/crypto, internal/urllib, internal/proxyrotator, internal/timezone, internal/http/client, internal/http/request, internal/http/response. client/ imports nothing from internal/.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "main.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/cli.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/routes.go"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/reader"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/storage"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/model"
+        },
+        {
+          "kind": "dir",
+          "ref": "client"
+        }
+      ],
+      "bank": "Q4",
+      "layers": ["application"]
+    },
+    {
+      "id": "features-01",
+      "area": "features",
+      "question": "What can a user do to subscribe to and manage feeds?",
+      "yes_when": "The model accounts for: the supported feed formats with automatic format detection; subscription discovery from a website URL (including YouTube, GitHub and RSS-Bridge); categories and their management; OPML import (file or URL) and export; manual refresh of a feed, a category or everything; feed icons; and the options kept with each feed, by kind: fetching, content extraction and rewriting, filtering, display, and per-feed notification settings.",
+      "detail": "Formats: Atom 0.3 and 1.0, RSS, RSS 1.0/RDF, JSON Feed (internal/reader/parser/format.go). Discovery order in the finder: URL is already a feed, YouTube channel and playlist URLs, GitHub pages, feed links in the page's HTML, RSS-Bridge when the user configured it, well-known feed paths. Categories: create, rename, remove, mark as read, refresh, hide globally. Per-feed options: fetching (user agent, cookie, HTTP username and password, the feed's own proxy URL or the application proxy, disable HTTP/2, ignore the HTTP cache, allow self-signed certificates, disabled); content (crawler, scraper rules, content rewrite rules, URL rewrite rules, ignore entry updates); filtering (block and keep filter rules, older regex block and keep lists); display (hide globally, no media player); notifications (ntfy and Pushover switches and priorities, ntfy topic, Apprise service URLs and webhook URL overriding the user's).",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/reader/parser/format.go",
+          "note": "format detection"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/subscription/finder.go",
+          "note": "discovery order"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/reader/opml"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/model/feed.go",
+          "note": "per-feed options"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/form/feed.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/templates/views/edit_feed.html"
+        }
+      ],
+      "layers": ["product", "application"]
+    },
+    {
+      "id": "features-02",
+      "area": "features",
+      "question": "What can a user do with entries once they have been fetched?",
+      "yes_when": "The model accounts for the entry views (unread, starred, history, full-text search, per feed, per category, per tag, and the user's shared entries) and the actions on entries: mark read or unread (singly or in bulk), star, save to the user's third-party services, fetch the original article content, share publicly by link and unshare, edit title and content (REST API), play enclosures with the playback position kept, and flush history. It names the two entry statuses in use, unread and read.",
+      "detail": "Bulk read marking covers a page, a feed, a category or everything. Star is called bookmark in the REST API. Search is PostgreSQL full-text search over entries.document_vectors (internal/storage/entry_query_builder.go). Sharing gives a share code served at GET /share/{shareCode}; the list is GET /shares. Playback position: POST /entry/enclosure/{enclosureID}/save-progression. The entry_status enum still holds a 'removed' value that is no longer used.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/ui/ui.go",
+          "note": "entry routes"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/storage/entry.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/storage/entry_query_builder.go",
+          "note": "full-text search"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/share.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/entry_enclosure_save_position.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/model/entry.go"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /share/{shareCode}"
+        }
+      ],
+      "layers": ["product", "application"]
+    },
+    {
+      "id": "features-03",
+      "area": "features",
+      "question": "What does Miniflux do to an entry's URL and content before storing it?",
+      "yes_when": "The model names the processing steps applied to each fetched entry, in order, and where each is configured (per feed, per user, or instance-wide): block and keep filter rules; tracking-parameter removal from the URL; URL rewrite rules; for crawler feeds, scraping the original page (custom or built-in rules, else a local Readability extractor); content rewrite rules; HTML sanitizing, always last; and reading-time estimation, including video watch time from external platforms when enabled.",
+      "detail": "Filters combine user-level and feed-level rules and run again after scraping when scraped content replaced the entry's. Tracking parameters: utm_*, fbclid and similar (internal/reader/urlcleaner). Scraping applies to new entries (or forced refreshes) using the feed's CSS scraper rules, else the built-in per-domain rules (internal/reader/scraper/rules.go), else Readability. Content rewrite uses the feed's own rules, or the built-in per-domain rules when the feed has none (including video player embeds), plus a PDF download link. The sanitizer removes scripts, unsafe markup and pixel trackers. Watch time: YouTube (page or YouTube Data API with YOUTUBE_API_KEY), Nebula, Odysee and Bilibili, switched by FETCH_*_WATCH_TIME. Entry point: ProcessFeedEntries.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "internal/reader/processor/processor.go#ProcessFeedEntries"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/filter/filter.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/urlcleaner/urlcleaner.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/rewrite/url_rewrite.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/scraper/rules.go",
+          "note": "built-in per-domain scraper rules"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/readability/readability.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/rewrite/content_rewrite_rules.go",
+          "note": "built-in per-domain rewrite rules"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/sanitizer/sanitizer.go"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/reader/readingtime"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/processor/youtube.go"
+        },
+        {
+          "kind": "env",
+          "ref": "FETCH_YOUTUBE_WATCH_TIME"
+        }
+      ],
+      "layers": ["application"]
+    },
+    {
+      "id": "features-04",
+      "area": "features",
+      "question": "Which third-party services can a user connect, and what triggers a call to each?",
+      "yes_when": "The model accounts for the per-user integrations configured on the Integrations page and kept in the integrations table, in three groups: the 21 save targets, called when the user saves an entry (web UI or REST API) or stars it through Fever or Google Reader; the 10 notification targets, called with the new entries a feed refresh finds; and RSS-Bridge, used during subscription discovery. It describes the webhook, which serves both groups, as an outbound interface with its two event types.",
+      "detail": "Save targets: Archive.org, Betula, Cubox, Espial, Instapaper, Karakeep, LinkAce, Linkding, LinkTaco, Linkwarden, Notion, Nunux Keeper, Omnivore, Pinboard, Raindrop, Readeck, Readwise Reader, Shaarli, Shiori, Wallabag, webhook (SendEntry). Notification targets: Apprise, Discord, Gotify, Matrix bot, ntfy and Pushover (each also switched on per feed), Readeck push, Slack, Telegram bot, webhook (PushEntries). Webhook events save_entry and new_entries, sent with X-Miniflux-Event-Type and an X-Miniflux-Signature HMAC-SHA256 of the body made with the user's webhook secret; a feed's webhook URL overrides the user's. 30 subpackages under internal/integration.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "internal/integration/integration.go#SendEntry"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/integration/integration.go#PushEntries"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/integration",
+          "note": "one subpackage per service"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/integration/webhook/webhook.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/integration/rssbridge/rssbridge.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/form/integration.go"
+        },
+        {
+          "kind": "table",
+          "ref": "integrations"
+        }
+      ],
+      "layers": ["application", "technology"]
+    },
+    {
+      "id": "user-flows-01",
+      "area": "user-flows",
+      "question": "How does a user subscribe to a new feed in the web UI, from entering a URL to reading its entries?",
+      "yes_when": "The model traces the flow across its pages and steps: the Add subscription page (also reached from the bookmarklet and the installed app's share target) submits a URL; subscription discovery finds candidate feeds; one feed is created at once, several lead to a choose-subscription page; creating the feed fetches, parses, processes and stores it with its entries and icon; the user lands on the feed's entries page. It also names the other ways in: the REST API, Google Reader quickadd and OPML import.",
+      "detail": "Routes: GET /subscribe, GET /bookmarklet (bookmarklet and web share target), POST /subscribe, POST /subscriptions (choice), redirect to /feed/{feedID}/entries. When the URL is itself a feed, the already-downloaded body is used (CreateFeedFromSubscriptionDiscovery). REST: POST /v1/discover, POST /v1/feeds. Google Reader: POST /reader/api/0/subscription/quickadd.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/ui/subscription_add.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/subscription_submit.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/subscription_choose.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/subscription_bookmarklet.go"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/reader/handler/handler.go#CreateFeed"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/templates/views/choose_subscription.html"
+        },
+        {
+          "kind": "route",
+          "ref": "POST /subscribe"
+        }
+      ],
+      "bank": "Q12",
+      "layers": ["product", "ux", "navigation"]
+    },
+    {
+      "id": "user-flows-02",
+      "area": "user-flows",
+      "question": "How does a user account come into existence, gain or lose admin rights, and get removed?",
+      "yes_when": "The model accounts for every way an account is created (the first admin from configuration at startup or interactively from the command line; an admin in the Users pages or through the REST API; automatically on first OAuth2/OIDC sign-in when allowed, with admin rights mapped from an identity-provider group; automatically from a trusted reverse proxy's header when allowed), how an account and its admin flag are changed, and how an account is removed.",
+      "detail": "Startup: CREATE_ADMIN with ADMIN_USERNAME and ADMIN_PASSWORD (or _FILE variants); interactive: -create-admin. UI: GET /user/create, POST /user/save, user edit and update; POST /users/{userID}/remove. REST: POST /v1/users, PUT /v1/users/{userID}, DELETE /v1/users/{userID}. OAuth2: OAUTH2_USER_CREATION, OAUTH2_ADMIN_GROUP via OAUTH2_GROUP_CLAIM, re-synced at each sign-in. Auth proxy: AUTH_PROXY_USER_CREATION. Password reset: -reset-password.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/cli/create_admin.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/reset_password.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/user_save.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/api/user_handlers.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/oauth2_callback.go",
+          "note": "user creation and admin group mapping"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/auth_proxy_middleware.go"
+        },
+        {
+          "kind": "env",
+          "ref": "OAUTH2_ADMIN_GROUP"
+        },
+        {
+          "kind": "env",
+          "ref": "AUTH_PROXY_USER_CREATION"
+        }
+      ],
+      "layers": ["product", "security"]
+    },
+    {
+      "id": "ui-01",
+      "area": "ui",
+      "question": "Which pages does the web UI offer, and how does a user move between them?",
+      "yes_when": "The model accounts for the 31 server-rendered pages, by group, and how each is reached: the main menu and the settings menu; the entry list pages and the single-entry page reached from each list, with previous and next navigation in that list; feed and category management; subscription pages; OPML import; user management (admins); API keys; sessions; passkey rename; and the pages open without signing in (login, offline, a shared entry).",
+      "detail": "Main menu: Unread, Starred, History, Feeds, Categories, Search, Settings, plus Add subscription and Logout (layout.html). Settings menu: Settings, Authentication, Integrations, API keys, Sessions, Users (admins), About. Lists: unread, starred, history, search, feed entries, category entries, tag entries, shared entries. The 31 view templates are in internal/template/templates/views. API key pages exist only when the API is enabled. Public routes: internal/ui/routes.go.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/ui/ui.go",
+          "note": "all UI routes"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/template/templates/views"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/templates/common/layout.html",
+          "note": "main menu"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/templates/common/settings_menu.html"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/routes.go",
+          "note": "public routes"
+        }
+      ],
+      "bank": "Q12",
+      "layers": ["ux", "navigation"]
+    },
+    {
+      "id": "ui-02",
+      "area": "ui",
+      "question": "What does the JavaScript running in the browser do, and which server routes does it call?",
+      "yes_when": "The model accounts for the five browser scripts and what each handles: the main application script (entry actions such as read status, star, save, fetch original content, share, mark page read, refresh and remove feed; media playback progress; menus and notifications; the install prompt), which posts to UI routes with the session's CSRF token; keyboard shortcuts; touch gestures; passkey registration and sign-in (only when passkeys are on); and the service worker that serves an offline page.",
+      "detail": "Files in internal/ui/static/js: app.js, keyboard_handler.js (about 35 bindings registered in app.js, such as g u, j, k, m, s, f, d, v), touch_handler.js (swipe and gesture navigation), webauthn_handler.js (bundled only when WEBAUTHN is on; /webauthn/ routes), service_worker.js. They are minified into two bundles, app and service-worker. Routes posted to include POST /entry/status, /entry/star/{entryID}, /entry/save/{entryID}, /entry/download/{entryID}, /entry/enclosure/{enclosureID}/save-progression, read from data attributes the templates set; the token travels in the X-Csrf-Token header. Share uses the Web Share API.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/ui/static/js/app.js"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/static/js/keyboard_handler.js"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/static/js/touch_handler.js"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/static/js/webauthn_handler.js"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/static/js/service_worker.js"
+        },
+        {
+          "kind": "route",
+          "ref": "POST /entry/status"
+        }
+      ],
+      "bank": "Q8",
+      "layers": ["ux"]
+    },
+    {
+      "id": "ui-03",
+      "area": "ui",
+      "question": "How are the web pages rendered, styled and translated?",
+      "yes_when": "The model says pages are rendered on the server from Go templates (a common layout plus one template per page); that stylesheets, scripts and images are minified at startup and served under content-versioned URLs; that there are six themes; that the interface is translated into 24 locales, chosen per user; that dates follow each user's timezone; and that a web app manifest makes the UI installable.",
+      "detail": "Go html/template; template functions build route paths and rewrite media URLs for the media proxy (internal/template/functions.go). URLs: /stylesheets/{checksum}/{filename}, /js/{checksum}/{filename}, /icon/{checksum}/{filename}. Themes: light, dark and system, each serif or sans-serif (internal/model/theme.go). Translations are JSON catalogs in internal/locale/translations. Manifest at GET /manifest.json (internal/ui/static_manifest.go), with shortcuts and a share target.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/template/engine.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/functions.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/static/static.go"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/locale/translations"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/model/theme.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/static_manifest.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/timezone/timezone.go"
+        }
+      ],
+      "layers": ["ux", "technology"]
+    },
+    {
+      "id": "api-01",
+      "area": "api",
+      "question": "What does the REST API expose, how is it organised, and who calls it?",
+      "yes_when": "The model accounts for the 51 routes of the REST API by resource group (users, categories, feed discovery, feeds, OPML, entries, history, icons, enclosures, integration status, version, API keys), the request and response shapes they exchange, and the callers: the Go client library (also used by the API integration tests), third-party scripts and apps, and the request collections in contrib. It notes the API can be turned off.",
+      "detail": "Routes under /v1/ registered in internal/api/api.go: users and current user 7; categories with their feeds, entries, refresh and mark-as-read 9; discover 1; feeds with counters, refresh one or all, icon, mark-as-read, entries and entry import 13; export and import 2; entries with ID listing, bulk status and starred update, read and update one, bookmark and star, save, fetch-content 9; flush-history 2; icons 1; enclosures 2; integrations status 1; version 1; api-keys 3. Shapes mirrored in client/model.go (users, categories, feeds, entries with enclosures, icons, feed counters, discovered subscriptions, API keys, entry result sets and filters). Collections: contrib/bruno, contrib/thunder_client. DISABLE_API removes the API and the API key pages.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "internal/api/api.go#NewHandler"
+        },
+        {
+          "kind": "file",
+          "ref": "client/client.go"
+        },
+        {
+          "kind": "file",
+          "ref": "client/model.go"
+        },
+        {
+          "kind": "dir",
+          "ref": "contrib/bruno"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /v1/entries"
+        },
+        {
+          "kind": "route",
+          "ref": "POST /v1/feeds"
+        },
+        {
+          "kind": "env",
+          "ref": "DISABLE_API"
+        }
+      ],
+      "bank": "Q5",
+      "layers": ["api", "data-model"]
+    },
+    {
+      "id": "api-02",
+      "area": "api",
+      "question": "What do the Fever and Google Reader compatible APIs offer, to which clients, and how does a user turn them on?",
+      "yes_when": "The model accounts for both compatibility APIs over the same feeds and entries: the Fever API (a single endpoint whose operation is chosen by parameters: groups, feeds, favicons, item lists and marking) and the Google Reader API (a ClientLogin call plus 14 routes covering tokens, user info, tags, subscriptions, item streams and mark-all-read). It says they serve existing third-party reader apps and that each user enables them on the Integrations page with credentials separate from the account's.",
+      "detail": "Fever: API version 3 at /fever/; parameters groups, feeds, favicons, items, unread_item_ids, saved_item_ids, and mark=item|feed|group with as=read|unread|saved|unsaved. Google Reader: POST /accounts/ClientLogin and /reader/api/0 routes token, user-info, tag/list, edit-tag, rename-tag, disable-tag, subscription/list, subscription/edit, subscription/quickadd, stream/items/ids, stream/items/contents, mark-all-as-read, and GET and POST fallbacks. Credentials kept in the integrations table. Returned entry content has media URLs rewritten for the media proxy.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/fever/handler.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/fever/README.md"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/googlereader/handler.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/googlereader/README.md"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/routes.go",
+          "note": "mount points"
+        },
+        {
+          "kind": "route",
+          "ref": "POST /accounts/ClientLogin"
+        },
+        {
+          "kind": "table",
+          "ref": "integrations"
+        }
+      ],
+      "bank": "Q5",
+      "layers": ["api"]
+    },
+    {
+      "id": "data-01",
+      "area": "data",
+      "question": "Which tables does Miniflux keep in PostgreSQL, what does each hold, and how do they relate?",
+      "yes_when": "The model accounts for the 14 tables the migrations leave in place, what each holds (accounts and preferences, categories, feeds with their fetch state, entries, enclosures, icons and their link to feeds, per-user integration settings, API keys, web sessions, passkeys, entry tombstones, certificate cache, schema version), the enum types, and the ownership links between them.",
+      "detail": "Tables: users, categories, feeds, entries, enclosures, icons, feed_icons, integrations, api_keys, web_sessions, webauthn_credentials, entry_tombstones, acme_cache, schema_version. feeds keep ETag and Last-Modified, next_check_at and parsing_error_count; entries keep status, starred, share_code, tags and the document_vectors full-text column. Enums: entry_status (unread, read, and an unused removed), entry_sorting_direction, entry_sorting_order, webapp_display_mode, linktaco_link_visibility. Links (on delete cascade): a user owns categories, feeds, entries, enclosures, API keys, sessions, passkeys and integration settings; a feed belongs to a category; an entry to a feed; an enclosure to an entry; feed_icons joins feeds and icons; tombstones belong to a feed. Earlier tables sessions, user_sessions and tokens were dropped.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/database/migrations.go"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/storage"
+        },
+        {
+          "kind": "table",
+          "ref": "entries"
+        },
+        {
+          "kind": "table",
+          "ref": "feeds"
+        },
+        {
+          "kind": "table",
+          "ref": "users"
+        },
+        {
+          "kind": "table",
+          "ref": "entry_tombstones"
+        },
+        {
+          "kind": "table",
+          "ref": "web_sessions"
+        }
+      ],
+      "bank": "Q7",
+      "layers": ["data-store", "data-model"]
+    },
+    {
+      "id": "data-02",
+      "area": "data",
+      "question": "How is the database schema created and upgraded, and what stops the application from running against an outdated schema?",
+      "yes_when": "The model says the schema is built by an ordered list of 135 migrations, each applied in its own transaction together with the new schema version; that migrations run on an explicit command or at startup when configured to (as the packaged configuration and the examples do); and that startup refuses to continue when the stored schema version is behind the code's.",
+      "detail": "Migrations are Go functions in internal/database/migrations.go; schemaVersion = len(migrations); the version is kept in schema_version. Run with -migrate or RUN_MIGRATIONS=1 (packaging/miniflux.conf, contrib/docker-compose, the Ansible role). IsSchemaUpToDate fails startup with 'the database schema is not up to date'.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "internal/database/database.go#Migrate"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/database/database.go#IsSchemaUpToDate"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/database/migrations.go"
+        },
+        {
+          "kind": "file",
+          "ref": "packaging/miniflux.conf"
+        },
+        {
+          "kind": "table",
+          "ref": "schema_version"
+        },
+        {
+          "kind": "env",
+          "ref": "RUN_MIGRATIONS"
+        }
+      ],
+      "layers": ["data-store", "technology"]
+    },
+    {
+      "id": "data-03",
+      "area": "data",
+      "question": "What data does Miniflux delete automatically or on request, under which rules, and how does it avoid re-importing deleted entries?",
+      "yes_when": "The model accounts for: the periodic cleanup deleting old read and old unread entries (never starred or shared ones) in batches, old web sessions, and icons no feed uses; the user's flush-history action deleting read entries that are neither starred nor shared; the tombstone kept for each deleted entry so later refreshes do not import it again; and the cascading deletes when a user, category or feed is removed.",
+      "detail": "Ages: CLEANUP_ARCHIVE_READ_DAYS and CLEANUP_ARCHIVE_UNREAD_DAYS on created_at, CLEANUP_ARCHIVE_BATCH_SIZE per run (ArchiveEntries). Sessions: CLEANUP_REMOVE_SESSIONS_DAYS, and anonymous pre-login sessions after a shorter lifetime. Tombstones (feed_id, hash) in entry_tombstones are only removed with their feed; inserts check them atomically. FlushHistory records tombstones too.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/cli/cleanup_tasks.go"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/storage/entry.go#ArchiveEntries"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/storage/entry.go#FlushHistory"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/storage/web_session.go"
+        },
+        {
+          "kind": "table",
+          "ref": "entry_tombstones"
+        },
+        {
+          "kind": "env",
+          "ref": "CLEANUP_ARCHIVE_READ_DAYS"
+        }
+      ],
+      "bank": "Q7",
+      "layers": ["data-store", "application"]
+    },
+    {
+      "id": "async-01",
+      "area": "async",
+      "question": "What runs in the background, what starts each piece of work, and what consumes it?",
+      "yes_when": "The model accounts for: the feed scheduler that periodically takes a batch of due feeds and hands them as jobs to the worker pool; the worker pool that refreshes feeds, also fed by refresh-all and refresh-category requests from the UI and REST API; the cleanup scheduler; the metrics collector; the background calls to integrations after a refresh and after a save; and the process signals for graceful shutdown and certificate reload. It also says the scheduler can be turned off and replaced by cron running one-shot commands.",
+      "detail": "Intervals: POLLING_FREQUENCY (feed scheduler), WORKER_POOL_SIZE goroutines, CLEANUP_FREQUENCY_HOURS, METRICS_REFRESH_INTERVAL. Integrations run in goroutines (go integration.PushEntries, go integration.SendEntry). SIGINT and SIGTERM shut down servers and workers; SIGHUP reloads TLS certificates. The scheduler does not start in maintenance mode or with DISABLE_SCHEDULER_SERVICE; cron replacements are -refresh-feeds and -run-cleanup-tasks.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/cli/scheduler.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/worker/pool.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/worker/worker.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/daemon.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/refresh_feeds.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/metric/metric.go"
+        },
+        {
+          "kind": "env",
+          "ref": "WORKER_POOL_SIZE"
+        },
+        {
+          "kind": "env",
+          "ref": "DISABLE_SCHEDULER_SERVICE"
+        }
+      ],
+      "bank": "Q8",
+      "layers": ["application"]
+    },
+    {
+      "id": "async-02",
+      "area": "async",
+      "question": "How does Miniflux decide when to poll each feed, and how does it avoid overloading feed hosts or retrying broken feeds forever?",
+      "yes_when": "The model accounts for: how a batch is chosen (size, only enabled and due feeds, broken feeds skipped past an error limit, a per-host cap); the two scheduling policies, round robin and entry frequency, with their bounds; how the next check is pushed out by the feed's own hints and by rate limiting; conditional requests using the HTTP cache validators; and the error counter reset after a successful refresh.",
+      "detail": "Settings: BATCH_SIZE, POLLING_PARSING_ERROR_LIMIT, POLLING_LIMIT_PER_HOST, POLLING_SCHEDULER (round_robin with SCHEDULER_ROUND_ROBIN_MIN_INTERVAL and _MAX_INTERVAL; entry_frequency from the weekly entry count and SCHEDULER_ENTRY_FREQUENCY_FACTOR, with its own min and max). Hints: RSS TTL, Cache-Control max-age, Expires, Retry-After on rate-limited responses. ETag and Last-Modified are sent unless the feed ignores the HTTP cache or the refresh is forced. -reset-feed-errors and -reset-feed-next-check-at clear state by hand.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/storage/batch.go"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/model/feed.go#ScheduleNextCheck"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/fetcher/response_handler.go"
+        },
+        {
+          "kind": "env",
+          "ref": "POLLING_SCHEDULER"
+        },
+        {
+          "kind": "env",
+          "ref": "POLLING_LIMIT_PER_HOST"
+        }
+      ],
+      "layers": ["application"]
+    },
+    {
+      "id": "request-path-01",
+      "area": "request-path",
+      "question": "What happens, step by step, when a feed is refreshed, from a worker taking the job to stored entries and notifications?",
+      "yes_when": "The model traces the refresh through the parts that perform it: the worker hands the job to the feed refresh handler; it loads the feed, fetches its URL with the feed's fetch settings; on an error (or a duplicate of another feed) it records the error on the feed and stops; when unchanged it saves the feed and stops; otherwise it parses the body, runs the entry processing pipeline, stores new and changed entries (skipping tombstoned ones), starts the push of new entries to notification integrations, updates the feed icon and saves the feed.",
+      "detail": "Packages: internal/worker, internal/reader/handler (RefreshFeed), internal/reader/fetcher (request builder: user agent, cookie, credentials, proxy rotation or per-feed proxy, TLS and HTTP/2 options, conditional headers), internal/reader/parser with format detection, internal/reader/processor, internal/storage (RefreshFeedEntries), internal/integration (PushEntries, in a goroutine), internal/reader/icon. Errors are translated into the user's language before being stored on the feed.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/worker/worker.go"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/reader/handler/handler.go#RefreshFeed"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/fetcher/request_builder.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/parser/parser.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/processor/processor.go"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/storage/entry.go#RefreshFeedEntries"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/integration/integration.go#PushEntries"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/icon/checker.go"
+        }
+      ],
+      "bank": "Q6",
+      "layers": ["application", "data-store"]
+    },
+    {
+      "id": "request-path-02",
+      "area": "request-path",
+      "question": "How does a REST API request to create a feed (POST /v1/feeds) travel through the server to the database and back?",
+      "yes_when": "The model traces the request through: the root router and base path; the shared server middleware (client IP resolution behind trusted proxies, HSTS, request logging); maintenance mode; the API handler mounted under /v1/ when the API is enabled; the API middleware chain (CORS, API key, then HTTP Basic auth); the create-feed handler with its validation and default category; the shared feed creation that fetches, parses and processes the feed; storing the feed and its icon; and the created response carrying the new feed's ID.",
+      "detail": "Base path from BASE_URL; trusted proxies from TRUSTED_REVERSE_PROXY_NETWORKS. API key in the X-Auth-Token header; Basic auth refused when DISABLE_LOCAL_AUTH is set; the user is put in the request context. The handler uses the user's first category when none is given, internal/validator, then CreateFeed in internal/reader/handler; response 201 with feed_id.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/http/server/routes.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/api/middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/api/feed_handlers.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/validator/feed.go"
+        },
+        {
+          "kind": "symbol",
+          "ref": "internal/reader/handler/handler.go#CreateFeed"
+        },
+        {
+          "kind": "route",
+          "ref": "POST /v1/feeds"
+        }
+      ],
+      "bank": "Q6",
+      "layers": ["api", "application", "data-store"]
+    },
+    {
+      "id": "request-path-03",
+      "area": "request-path",
+      "question": "What happens when a signed-in user opens an unread entry in the web UI, including how its images are loaded?",
+      "yes_when": "The model traces the request through: the shared server middleware; the web session check (redirect to login without a session); the CSRF check (skipped for reads); the handler loading the entry, its previous and next unread neighbours, marking it read when the user's settings say so, or redirecting to the original article; rendering the entry page with media URLs rewritten for the media proxy; and the media proxy route that verifies each signed URL, fetches the upstream media and streams it back.",
+      "detail": "Route GET /unread/entry/{entryID}. Session ID and secret come from the cookie and are checked against web_sessions. Rewriting follows MEDIA_PROXY_MODE and MEDIA_PROXY_RESOURCE_TYPES. Proxy route GET /proxy/{encodedDigest}/{encodedURL}: HMAC-SHA256 with MEDIA_PROXY_PRIVATE_KEY, response under a restrictive Content Security Policy; MEDIA_PROXY_CUSTOM_URL hands proxying to an external service.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/ui/web_session_middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/csrf_middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/entry_unread.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/mediaproxy/rewriter.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/mediaproxy/url.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/proxy.go"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /proxy/{encodedDigest}/{encodedURL}"
+        },
+        {
+          "kind": "env",
+          "ref": "MEDIA_PROXY_MODE"
+        }
+      ],
+      "bank": "Q6",
+      "layers": ["ux", "application", "data-store"]
+    },
+    {
+      "id": "deployment-01",
+      "area": "deployment",
+      "question": "How is Miniflux built, packaged and published?",
+      "yes_when": "The model accounts for: the single Go binary built by the Makefile with its cross-compile targets; the Alpine and distroless container images, built for several architectures and pushed to three registries; Debian and RPM packages, uploaded to a package repository; the Heroku Procfile; the man page; and the GitHub Actions workflows that produce these and what triggers them.",
+      "detail": "Version stamped into internal/version by linker flags. Targets: Linux amd64, arm64, armv7, armv6, armv5, riscv64; macOS amd64, arm64; FreeBSD amd64, arm64; OpenBSD amd64. Registries: Docker Hub, GitHub Container Registry, Quay. Debian for amd64, arm64, armv7, riscv64 (built in Docker); RPM x86_64; both pushed to Gemfury on version tags. Triggers: version tags publish; a nightly schedule publishes nightly images; a twice-weekly schedule test-builds packages; pull requests touching build files only build; binaries are kept as workflow artifacts.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "Makefile"
+        },
+        {
+          "kind": "file",
+          "ref": "packaging/docker/alpine/Dockerfile"
+        },
+        {
+          "kind": "file",
+          "ref": "packaging/docker/distroless/Dockerfile"
+        },
+        {
+          "kind": "dir",
+          "ref": "packaging/debian"
+        },
+        {
+          "kind": "file",
+          "ref": "packaging/rpm/miniflux.spec"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/docker.yml"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/build_binaries.yml"
+        },
+        {
+          "kind": "file",
+          "ref": "Procfile"
+        },
+        {
+          "kind": "file",
+          "ref": "miniflux.1"
+        }
+      ],
+      "bank": "Q9",
+      "layers": ["technology"]
+    },
+    {
+      "id": "deployment-02",
+      "area": "deployment",
+      "question": "How does a Miniflux instance run in production, and what does it need around it?",
+      "yes_when": "The model accounts for: one process serving HTTP and running the scheduler and workers, which can be split; a required PostgreSQL database with a connection pool; the listener modes (plain HTTP, TLS with certificate files, automatic Let's Encrypt certificates, Unix sockets, systemd socket activation); running behind a reverse proxy under a base path; the systemd unit and the service user the packages create; the container images; and the community deployment examples in contrib.",
+      "detail": "Split with DISABLE_HTTP_SERVICE and DISABLE_SCHEDULER_SERVICE. DATABASE_URL and DATABASE_MIN_CONNS/MAX_CONNS/CONNECTION_LIFETIME. LISTEN_ADDR (several addresses allowed), CERT_FILE and KEY_FILE, CERT_DOMAIN with an HTTP challenge server and certificates cached in acme_cache. BASE_URL, TRUSTED_REVERSE_PROXY_NETWORKS. systemd: Type=notify, WatchdogSec=60s, sandboxing directives, EnvironmentFile=/etc/miniflux.conf, User=miniflux. Containers: port 8080, unprivileged user. contrib: docker-compose (PostgreSQL, optionally Caddy or Traefik), sysvinit script, Ansible role.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "internal/http/server/server.go#StartWebServer"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/daemon.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/database/postgresql.go"
+        },
+        {
+          "kind": "file",
+          "ref": "packaging/systemd/miniflux.service"
+        },
+        {
+          "kind": "file",
+          "ref": "packaging/debian/miniflux.postinst"
+        },
+        {
+          "kind": "dir",
+          "ref": "contrib/docker-compose"
+        },
+        {
+          "kind": "dir",
+          "ref": "contrib/ansible"
+        },
+        {
+          "kind": "env",
+          "ref": "LISTEN_ADDR"
+        },
+        {
+          "kind": "env",
+          "ref": "CERT_DOMAIN"
+        }
+      ],
+      "bank": "Q9",
+      "layers": ["technology"]
+    },
+    {
+      "id": "deployment-03",
+      "area": "deployment",
+      "question": "What can an operator do with the miniflux command-line flags?",
+      "yes_when": "The model accounts for the command-line operations and what each does: show build information or version; load a configuration file and dump the parsed configuration; debug logging; run migrations; create an admin; reset a password; flush sessions; reset feed errors and next-check times; export a user's feeds as OPML; refresh one batch of feeds; run the cleanup tasks; and perform a health check; and that with no command flag the binary starts the daemon.",
+      "detail": "Flags in internal/cli/cli.go: -info (-i), -version (-v), -config-file (-c), -config-dump, -debug, -migrate, -create-admin, -reset-password, -flush-sessions, -reset-feed-errors, -reset-feed-next-check-at, -export-user-feeds <username>, -refresh-feeds, -run-cleanup-tasks, -healthcheck <url|auto>.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "internal/cli/cli.go#Parse"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/export_feeds.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/flush_sessions.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/info.go"
+        },
+        {
+          "kind": "file",
+          "ref": "miniflux.1"
+        }
+      ],
+      "layers": ["technology", "application"]
+    },
+    {
+      "id": "dependencies-01",
+      "area": "dependencies",
+      "question": "Which external systems does a running instance depend on or call, apart from the per-user third-party integrations?",
+      "yes_when": "The model accounts for: PostgreSQL (required); the websites and feeds users subscribe to (feeds, article pages, favicons); outbound HTTP proxies; the identity providers for sign-in (Google, and any OpenID Connect provider); Let's Encrypt when automatic certificates are on; the video platforms queried for watch time and the video embed hosts; and an optional external media proxy.",
+      "detail": "Proxies: HTTP_CLIENT_PROXY, the rotated HTTP_CLIENT_PROXIES list, per-feed proxy URLs, and the standard proxy environment variables. OIDC through OAUTH2_OIDC_DISCOVERY_ENDPOINT. Let's Encrypt with CERT_DOMAIN. Watch time: YouTube pages or the YouTube Data API (YOUTUBE_API_KEY), the Bilibili API, Nebula, Odysee. Embeds: youtube-nocookie.com by default, YOUTUBE_EMBED_URL_OVERRIDE, INVIDIOUS_INSTANCE. External media proxy: MEDIA_PROXY_CUSTOM_URL.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/database/postgresql.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/proxyrotator/proxyrotator.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/oauth2/google.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/oauth2/oidc.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/processor/youtube.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/processor/bilibili.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/rewrite/content_rewrite_functions.go",
+          "note": "video embeds"
+        },
+        {
+          "kind": "env",
+          "ref": "HTTP_CLIENT_PROXIES"
+        }
+      ],
+      "bank": "Q9",
+      "layers": ["technology", "application"]
+    },
+    {
+      "id": "dependencies-02",
+      "area": "dependencies",
+      "question": "Which third-party libraries does Miniflux build on for its core concerns, and what does each do for it?",
+      "yes_when": "The model names the libraries the server's architecture rests on and what uses each: the PostgreSQL driver; the HTML parsing and querying libraries used across the feed reader and media proxy; the OAuth2 and OpenID Connect libraries; the WebAuthn library for passkeys; the Prometheus client for metrics; the minifier for assets and scraped content; and the crypto library for password hashing and automatic certificates. Smaller utility dependencies need not be listed.",
+      "detail": "lib/pq; PuerkitoBio/goquery with andybalholm/cascadia, and golang.org/x/net/html (subscription discovery, scraping, Readability, content rewriting, sanitizing, icon finding, media proxy rewriting); coreos/go-oidc and golang.org/x/oauth2; go-webauthn/webauthn; prometheus/client_golang; tdewolff/minify; golang.org/x/crypto (bcrypt, acme/autocert). Not required: andybalholm/brotli, golang.org/x/image, golang.org/x/text, golang.org/x/term.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "go.mod"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/database/postgresql.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/scraper/scraper.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/oauth2/oidc.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/metric/metric.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/crypto/crypto.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/server.go",
+          "note": "ACME autocert"
+        }
+      ],
+      "bank": "Q9",
+      "layers": ["technology"]
+    },
+    {
+      "id": "configuration-01",
+      "area": "configuration",
+      "question": "How is an instance configured, where do the settings come from, and which options exist?",
+      "yes_when": "The model accounts for the sources and rules (environment variables, optionally over a configuration file, with secrets readable from files; validation at startup that stops the process on invalid or conflicting values) and for the 91 options by group: database; HTTP server and TLS; polling and workers; cleanup; outbound HTTP and private-network access; media proxy; accounts and authentication; video; logging; metrics; and the systemd watchdog. Options may be named by group or prefix; each need not be described.",
+      "detail": "File via -config-file, KEY=VALUE lines; environment values override it. _FILE variants: ADMIN_USERNAME_FILE, ADMIN_PASSWORD_FILE, DATABASE_URL_FILE, METRICS_USERNAME_FILE, METRICS_PASSWORD_FILE, OAUTH2_CLIENT_ID_FILE, OAUTH2_CLIENT_SECRET_FILE. Validation examples: CERT_FILE without KEY_FILE, CERT_DOMAIN with CERT_FILE, AUTH_PROXY_HEADER without TRUSTED_REVERSE_PROXY_NETWORKS. Groups: DATABASE_*, RUN_MIGRATIONS; LISTEN_ADDR, PORT, BASE_URL, HTTPS, CERT_*, KEY_FILE, HTTP_SERVER_TIMEOUT, DISABLE_HSTS, DISABLE_HTTP_SERVICE, TRUSTED_REVERSE_PROXY_NETWORKS, MAINTENANCE_*; POLLING_*, SCHEDULER_*, BATCH_SIZE, WORKER_POOL_SIZE, DISABLE_SCHEDULER_SERVICE, FORCE_REFRESH_INTERVAL; CLEANUP_*; HTTP_CLIENT_*, FETCHER_ALLOW_PRIVATE_*, INTEGRATION_ALLOW_PRIVATE_NETWORKS; MEDIA_PROXY_*; CREATE_ADMIN, ADMIN_*, AUTH_PROXY_*, OAUTH2_*, WEBAUTHN, DISABLE_LOCAL_AUTH, DISABLE_API; FETCH_*_WATCH_TIME, YOUTUBE_API_KEY, YOUTUBE_EMBED_URL_OVERRIDE, INVIDIOUS_INSTANCE; LOG_*; METRICS_*; WATCHDOG.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/config/options.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/config/parser.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/config/validators.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/cli.go"
+        },
+        {
+          "kind": "file",
+          "ref": "miniflux.1",
+          "note": "documents the options"
+        },
+        {
+          "kind": "env",
+          "ref": "DATABASE_URL_FILE"
+        }
+      ],
+      "layers": ["technology"]
+    },
+    {
+      "id": "configuration-02",
+      "area": "configuration",
+      "question": "Which preferences can each user set for themselves, and where are they kept?",
+      "yes_when": "The model accounts for the per-user preferences kept on the user's record and edited on the Settings page (and through the REST API), by kind: appearance and locale; entry listing and home page; reading behaviour; keyboard and touch navigation; reading time; media playback; external links; custom stylesheet and JavaScript; and the user-wide filter rules. It also names the separate per-user settings on the Integrations and Authentication pages.",
+      "detail": "Fields in internal/model/user.go: theme, language, timezone; entries per page, entry sorting order and direction, categories sorting order, default home page, web app display mode; mark read on view or on media completion; keyboard shortcuts, entry swipe, gesture navigation; show reading time with default and CJK reading speeds; media playback rate; always open external links, open in new tab; stylesheet, custom JS, external font hosts; block and keep filter rules. Authentication page: password, passkeys, linked OAuth2 account. REST: PUT /v1/users/{userID}.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/model/user.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/form/settings.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/settings_update.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/templates/views/settings.html"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/templates/views/authentication.html"
+        },
+        {
+          "kind": "table",
+          "ref": "users"
+        }
+      ],
+      "layers": ["data-model", "ux"]
+    },
+    {
+      "id": "security-01",
+      "area": "security",
+      "question": "How is each kind of caller authenticated, and what may an admin do that a regular user may not?",
+      "yes_when": "The model accounts for authentication at every entry point: web sign-in by password, passkey, OAuth2/OIDC or a trusted reverse proxy's header, with server-side web sessions the user can list and revoke; the REST API by API key or HTTP Basic auth; Fever and Google Reader by their own credentials and tokens; the metrics endpoint by network and optional Basic auth; and the routes open without sign-in. It also covers authorization: admin-only user management and instance configuration view, and every other operation scoped to the requesting user.",
+      "detail": "Password sign-in POST /login refused when DISABLE_LOCAL_AUTH; passkeys on the /webauthn/ routes when WEBAUTHN; OAuth2 redirect and callback with state and PKCE; AUTH_PROXY_HEADER accepted only from TRUSTED_REVERSE_PROXY_NETWORKS. Session cookie holds session ID and secret, checked against web_sessions. REST: X-Auth-Token, else Basic. Fever: api_key token from username and password. Google Reader: ClientLogin, then a GoogleLogin auth header or T form token. Metrics: METRICS_ALLOWED_NETWORKS, METRICS_USERNAME/PASSWORD. Public: login, offline, manifest, shared entries, static assets and feed icons, signed media proxy URLs, health probes. REST: creating, listing, looking up and removing users is admin-only; a regular user may update only their own account and never grant admin.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/ui/login_check.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/webauthn.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/oauth2_callback.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/oauth2/authorization.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/auth_proxy_middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/web_session_middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/api/middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/fever/middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/googlereader/middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/metrics.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/routes.go",
+          "note": "public routes"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/api/user_handlers.go",
+          "note": "admin checks"
+        }
+      ],
+      "bank": "Q10",
+      "layers": ["security"]
+    },
+    {
+      "id": "security-02",
+      "area": "security",
+      "question": "Which attacks is Miniflux built to resist, and which mechanism handles each?",
+      "yes_when": "The model names each threat with its mechanism: cross-site request forgery (session-bound CSRF token); cross-site scripting from feed content (HTML sanitizer, Content Security Policy with Trusted Types, a locked-down policy on proxied media and icons); server-side request forgery (feed and integration requests refuse private addresses unless allowed); open redirects; clickjacking and MIME sniffing; referrer leaks and tracking; spoofed client IPs; timing attacks; stolen password databases; protocol downgrade; and search indexing.",
+      "detail": "CSRF token from the csrf form field or X-Csrf-Token header on every non-GET UI request. CSP per-request nonce, require-trusted-types-for 'script'. SSRF checked at dial time; FETCHER_ALLOW_PRIVATE_NETWORKS, FETCHER_ALLOW_PRIVATE_FEED_PROXY, INTEGRATION_ALLOW_PRIVATE_NETWORKS. Open redirect: only a relative redirect_url after login. Headers: X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy no-referrer. Tracking: pixel tracker and tracking-parameter removal, media proxy. Forwarded headers and the auth proxy header trusted only from TRUSTED_REVERSE_PROXY_NETWORKS. Constant-time comparisons; bcrypt; HSTS unless DISABLE_HSTS; robots.txt disallows everything.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/ui/csrf_middleware.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/sanitizer/sanitizer.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/template/functions.go",
+          "note": "CSP with nonce and Trusted Types"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/response/builder.go",
+          "note": "security headers"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/reader/fetcher/request_builder.go",
+          "note": "private network check at dial time"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/client/client.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/request/client_ip.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/crypto/crypto.go"
+        },
+        {
+          "kind": "file",
+          "ref": "SECURITY.md"
+        },
+        {
+          "kind": "env",
+          "ref": "FETCHER_ALLOW_PRIVATE_NETWORKS"
+        }
+      ],
+      "bank": "Q10",
+      "layers": ["security"]
+    },
+    {
+      "id": "security-03",
+      "area": "security",
+      "question": "Which data held by Miniflux is sensitive, and how is each kind stored or protected?",
+      "yes_when": "The model identifies each kind of sensitive data and how it is kept: account passwords (hashed); web session secrets (hashed); API keys (stored as issued); passkey credentials; linked identity-provider IDs; each user's third-party credentials and tokens in the integration settings; per-feed credentials, cookies and proxy URLs; the media proxy signing key; and the instance secrets in configuration, which the admin-only About page shows redacted.",
+      "detail": "Passwords: bcrypt in users. Session secrets: SHA-256 hashes in web_sessions. api_keys.token in clear, with last_used_at. webauthn_credentials. google_id, openid_connect_id. integrations: service API keys, passwords, webhook secret; Google Reader password as bcrypt; Fever token as MD5 of username:password. feeds: username, password, cookie, proxy_url. MEDIA_PROXY_PRIVATE_KEY random at each start when unset. Secret options: DATABASE_URL, ADMIN_PASSWORD, METRICS_PASSWORD, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET, YOUTUBE_API_KEY, HTTP_CLIENT_PROXY, HTTP_CLIENT_PROXIES, MEDIA_PROXY_PRIVATE_KEY; -config-dump prints them in full.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/storage/user.go",
+          "note": "CheckPassword, UserByAPIKey"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/model/web_session.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/model/integration.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/ui/integration_update.go",
+          "note": "Fever and Google Reader credentials"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/model/feed.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/config/parser.go",
+          "note": "random media proxy key"
+        },
+        {
+          "kind": "table",
+          "ref": "api_keys"
+        },
+        {
+          "kind": "table",
+          "ref": "webauthn_credentials"
+        },
+        {
+          "kind": "env",
+          "ref": "MEDIA_PROXY_PRIVATE_KEY"
+        }
+      ],
+      "bank": "Q10",
+      "layers": ["security", "data-store"]
+    },
+    {
+      "id": "observability-01",
+      "area": "observability",
+      "question": "What does Miniflux record about its own behaviour in production, and where does it go?",
+      "yes_when": "The model accounts for: structured logs (text or JSON, configurable level and destination), including per-request debug lines, feed fetch and refresh problems, cleanup results, and authentication successes and failures across every entry point; Prometheus metrics (feed refresh, scraper and cleanup durations; counts of users, feeds, broken feeds and entries; database pool statistics) on an optional, access-restricted endpoint; per-feed fetch errors kept on the feed and shown to its user; and the Grafana dashboard. It also makes clear that nothing records traces.",
+      "detail": "Go slog; LOG_FORMAT, LOG_LEVEL (debug with -debug), LOG_FILE (stdout, stderr or a file), LOG_DATE_TIME. Auth log events carry authentication_successful or authentication_failed with client IP and user agent (UI, REST API, Fever, Google Reader, metrics). Metrics in the miniflux namespace at GET /metrics when METRICS_COLLECTOR is on: histograms background_feed_refresh_duration, scraper_request_duration, archive_entries_duration; gauges users, feeds, broken_feeds, entries, db_* pool gauges; restricted by METRICS_ALLOWED_NETWORKS and optional METRICS_USERNAME and METRICS_PASSWORD. Dashboard: contrib/grafana/dashboard.json.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/cli/logger.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/middleware.go",
+          "note": "request log"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/metric/metric.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/metrics.go"
+        },
+        {
+          "kind": "file",
+          "ref": "contrib/grafana/dashboard.json"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /metrics"
+        },
+        {
+          "kind": "env",
+          "ref": "METRICS_COLLECTOR"
+        },
+        {
+          "kind": "env",
+          "ref": "LOG_FORMAT"
+        }
+      ],
+      "bank": "Q11",
+      "layers": ["apm"]
+    },
+    {
+      "id": "observability-02",
+      "area": "observability",
+      "question": "How can an operator or an orchestrator tell whether an instance is alive and ready?",
+      "yes_when": "The model accounts for the probes: liveness (always OK) and readiness (checks the database) at the server root whatever the base path, and a health check under the base path; the command-line health check meant for container health checks; the systemd readiness notification and the watchdog loop that pings the database; and maintenance mode, which answers application requests with a message.",
+      "detail": "Root: /liveness and /healthz; /readiness and /readyz answer 503 on a failed database ping. GET /healthcheck under the base path. -healthcheck auto builds the URL from LISTEN_ADDR and the base path (a commented example in contrib/docker-compose/basic.yml). Watchdog: WATCHDOG; notifies at a third of the systemd watchdog interval when the ping succeeds. MAINTENANCE_MODE and MAINTENANCE_MESSAGE; the scheduler does not start in maintenance mode.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "internal/http/server/healthcheck.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/http/server/routes.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/health_check.go"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/cli/daemon.go",
+          "note": "watchdog loop"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /healthcheck"
+        },
+        {
+          "kind": "env",
+          "ref": "WATCHDOG"
+        }
+      ],
+      "bank": "Q11",
+      "layers": ["apm", "technology"]
+    },
+    {
+      "id": "testing-01",
+      "area": "testing",
+      "question": "What is tested, at what level, and what is left untested?",
+      "yes_when": "The model accounts for three levels: Go unit tests (99 test files, concentrated on the feed reader pipeline, validators, configuration, HTTP helpers, locale and templates, UI forms and middleware, the Google Reader API, the worker pool, the media proxy, the Go client and a few integration clients); API integration tests that drive a running server and PostgreSQL through the Go client, in CI; and static checks for Go and the browser scripts. It names the notable untested parts: the Fever API, the command-line package, the migrations, the feed refresh handler and most integration clients.",
+      "detail": "make test runs go test with race detector and coverage on Linux CI; plain go test on Windows and macOS. Reader tests cover per-format parsers with testdata fixtures, encodings, dates, fetcher, sanitizer, rewrite, scraper, Readability, URL cleaner, filters, icons, subscription discovery, OPML. Integration clients tested: Gotify, Karakeep, LinkTaco, Linkwarden, Raindrop, Readeck, Wallabag (7 of 30). internal/api/api_integration_test.go has 91 tests; make integration-test starts the server and sets TEST_MINIFLUX_* variables; CI uses a PostgreSQL service. Static checks: go vet (make lint), gofmt, golangci-lint, jshint and ESLint, CodeQL for Go and JavaScript, a commit message checker. Also untested: metrics, crypto, the Google OAuth2 provider; storage only through entry_test.go; browser JavaScript only linted.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": ".github/workflows/tests.yml"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/linters.yml"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/codeql-analysis.yml"
+        },
+        {
+          "kind": "file",
+          "ref": "Makefile",
+          "note": "test and integration-test targets"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/api/api_integration_test.go"
+        },
+        {
+          "kind": "dir",
+          "ref": "internal/reader/parser/testdata"
+        },
+        {
+          "kind": "file",
+          "ref": "internal/storage/entry_test.go"
+        },
+        {
+          "kind": "file",
+          "ref": "client/client_test.go"
+        }
+      ],
+      "bank": "Q13",
+      "layers": ["testing"]
+    }
+  ]
+}

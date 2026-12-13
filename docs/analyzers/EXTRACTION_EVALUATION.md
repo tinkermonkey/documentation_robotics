@@ -116,13 +116,17 @@ the completeness questions for the held-out corpora"
 ([#2003](https://github.com/tinkermonkey/documentation_robotics/issues/2003)). That workstream owns
 the file format, and its work brings the suites, the format's definition (a "Completeness questions"
 section of the classify-eval README) and a validator (`lib/completeness.ts`, `bun completeness.ts
---check`); until it lands, none of them is in the repository. This page doesn't restate the format.
+--check`). This page doesn't restate the format.
 What matters for the measure:
 
 - A question is one a real user of an architecture model of that codebase needs answered, in the
   spirit of the review question bank (a question may name the bank question it instantiates). It
   names no DR type and says nothing about how a symbol should be classified.
 - Each question has a `yes_when` (what a confident yes rests on) and evidence pointers into the clone.
+  `yes_when` is written at the grain of an architecture model (the parts, how they connect, what each
+  is for); the code-level particulars are in an optional `detail`, which the judge checks an answer
+  against but which never turns a yes into a no. A bar at the grain of the code would leave every
+  model at zero and tell experiments apart poorly.
 - The suite has a `version` and a fingerprint; a result is only comparable with another made on the
   same version and fingerprint.
 - **The suites are held out twice**: never read while writing extraction rules, question sets,
@@ -214,14 +218,14 @@ Agent runs cost time, and on the subscription they share capacity with everythin
 
 ## Where things are
 
-| What                             | Where                                                                                       |
-| -------------------------------- | ------------------------------------------------------------------------------------------- |
-| Corpus roles                     | `data/<corpus>/meta.json` (`held_out`, `seen`), `lib/corpora.ts`                            |
-| Whole-repository clones          | `bun corpora.ts --fetch`, `~/workspace/eval-corpus/<corpus>`                                |
-| Question suites and their format | `data/<corpus>/completeness/suite.json`, the README's "Completeness questions" (with #2003) |
-| Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                    |
-| The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                |
-| The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                          |
+| What                             | Where                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Corpus roles                     | `data/<corpus>/meta.json` (`held_out`, `seen`), `lib/corpora.ts`                                              |
+| Whole-repository clones          | `bun corpora.ts --fetch`, `~/workspace/eval-corpus/<corpus>`                                                  |
+| Question suites and their format | `data/<corpus>/completeness/suite.json`, the README's "Completeness questions"; `bun completeness.ts --check` |
+| Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                                      |
+| The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                                  |
+| The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                                            |
 
 All paths are under `cli/scripts/classify-eval/` unless they say otherwise.
 

@@ -318,6 +318,60 @@ Two more checks of a fit or a configuration: `bun fit-stability.ts --run clef@<t
 bands, leave-one-corpus-out fits and a bootstrap), and `bun compare.ts --corpus dr-cli,fastapi,petclinic
 --a ... --b ...` (one paired test pooled over the corpora).
 
+## Completeness questions (#2003)
+
+An experiment's end-to-end measure: a Claude Code agent builds a model of a held-out corpus's whole
+repository from the experiment's extraction, and a judge agent answers that corpus's **completeness
+questions** against it. A question counts when the judge can answer it "yes" with confidence; completeness
+is the share of a suite answered that way. The idea follows the architecture review question bank
+(`cli/scripts/assess-eval/questions.json`, [REVIEW_QUESTION_BANK.md](../../../docs/analyzers/REVIEW_QUESTION_BANK.md)),
+whose generic questions every repository gets, and adds what only one codebase can be asked: its own
+features, endpoints, tables, jobs and deployment, named.
+
+Each held-out corpus has one suite, `data/<corpus>/completeness/suite.json` (jaeger-ui, miniflux, umami;
+the test fails if a corpus the registry holds out has none).
+**The suites are held out**: never read while writing extraction rules, question sets, criteria or
+thresholds, and never shown to the agent that builds the model (only the judge reads them), or the
+measure would teach to the test. Their evidence paths are relative to the corpus clone, found as
+`bun corpora.ts` finds it (`--dir`, else `DR_EVAL_CORPUS_DIR`, else `~/workspace/eval-corpus/<corpus>`)
+and checked out at the suite's `source_commit` (`bun corpora.ts --fetch` puts it there).
+
+```bash
+bun completeness.ts --check [--corpus miniflux] [--dir <clones>]
+# -> each suite's version, fingerprint and question count by area; exits 1 on a format error, a clone
+#    that is missing or at another commit, or an evidence path that isn't in the clone
+```
+
+The format, `dr-completeness-suite/1` (types and validator: `lib/completeness.ts`; unknown keys are rejected):
+
+| Field                                                    | Meaning                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`, `corpus`, `source_repository`, `source_commit` | The format id, and the corpus and commit, which must match `data/<corpus>/meta.json`.                                                                                                                                                                                |
+| `version`                                                | An integer, bumped on any edit that changes a question. The unit test records each suite's version and fingerprint, so an edit without a bump fails it.                                                                                                              |
+| `held_out`, `note`                                       | Always `true`, and the held-out statement with how the suite was written.                                                                                                                                                                                            |
+| `questions[].id`                                         | `<area>-<NN>`: unique, stable across versions, never reused.                                                                                                                                                                                                         |
+| `questions[].area`                                       | `purpose`, `structure`, `features`, `user-flows`, `ui`, `api`, `data`, `async`, `request-path`, `deployment`, `dependencies`, `configuration`, `security`, `observability` or `testing`.                                                                             |
+| `questions[].question`                                   | One question a real user of an architecture model of this codebase needs answered. It names no DR type and never says how a symbol should be classified.                                                                                                             |
+| `questions[].yes_when`                                   | What a confident "yes" rests on in this codebase: the named things a complete answer accounts for.                                                                                                                                                                   |
+| `questions[].detail`                                     | Optional: finer points the code shows, for the judge to check the model's answer is right. Missing one does not make the answer "no": only `yes_when` decides.                                                                                                       |
+| `questions[].evidence`                                   | Pointers the judge checks the model against: `kind` (`file`, `dir`, `symbol` as `path#Name`, `route`, `table`, `service`, `env`, `config`), `ref`, optional `note`. File, dir and symbol paths must exist in the clone, and a symbol's name must appear in its file. |
+| `questions[].bank`                                       | Optional: the generic bank question it instantiates (`Q1`..`Q14`).                                                                                                                                                                                                   |
+| `questions[].layers`                                     | Optional: where in a DR model a reader would look first. A reading hint for the judge, not a modelling rule.                                                                                                                                                         |
+
+Each question stands on its own. The judge answers from the model, and uses the code and the evidence
+only to check that the model's answer is right and complete: an answer found only in the code is not a
+"yes". `yes_when` sets the bar at the grain of an architecture model (the parts, how they connect, and
+what each is for), not of the code: the code-level particulars are in `detail`, so a model that holds the
+architecture but not every header name or keyboard shortcut can still answer "yes". A count in `yes_when`
+is the population at `source_commit` ("the 12 queues"): the answer accounts for all of it, by name or by
+the groups `yes_when` names. A judge result is cached per experiment, corpus, suite `version` and `suiteFingerprint` (a hash of
+the corpus, commit and questions), so an edited suite never reuses an old answer.
+
+The suites were drafted on 2026-12-13 by one Claude Code subagent per corpus (Sonnet) from a full read
+of its repository. An Opus pass per corpus then checked every claim against the code at `source_commit`,
+dropped overlap, added what no question reached, and split each criterion into the architecture-grain
+`yes_when` and the code-grain `detail`. jaeger-ui has 35 questions, miniflux 36 and umami 36.
+
 ## Running an extraction experiment
 
 An experiment is a CLI worktree or fork with a different extraction capability: a commit of the CLI.
