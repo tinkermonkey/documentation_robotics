@@ -48,8 +48,10 @@ compared with the baseline of its own configuration
 - **Tier 0 plus Clef** on Cloudflare Workers AI, today's production cascade. It is recorded now.
 - **Tier 0 plus Claude Haiku**, the Claude arm of
   [#1593](https://github.com/tinkermonkey/documentation_robotics/issues/1593)
-  (`claude-haiku --effort medium --kind-narrow --tier0`). It is recorded once a valid Anthropic API
-  key is available. #1593's "without suggestions" arm is then an experiment against it.
+  (`claude-haiku --effort medium --kind-narrow --tier0`). It is recorded as the registry entry
+  `haiku-with-suggestions-51bc0a4-2a5bcf` (2026-12-13). #1593's "without suggestions" arm,
+  `haiku-without-suggestions-51bc0a4-2d49cc`, is an experiment against it; its comparison is in
+  [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md) section 21.
 
 An experiment is measured three ways: end to end, per card, and by cost.
 
