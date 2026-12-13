@@ -22453,3 +22453,41 @@ data-model.objectschema.evidence-pointer:
     created_at: 2026-12-13T13:48:53.400Z
     updated_at: 2026-12-13T13:48:53.400Z
     version: 1
+data-model.objectschema.judge-verdict:
+  id: d425c560-acee-4951-a6f4-9208ed663af4
+  path: data-model.objectschema.judge-verdict
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: JudgeVerdict
+  description: "One question's verdict: question id, answer (yes or no), confidence (high, medium, low), basis, the model elements and code it rests on, what of yes_when the model lacks, and an optional note on the suite."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: JudgeVerdict
+  metadata:
+    created_at: 2026-12-13T14:46:28.285Z
+    updated_at: 2026-12-13T14:46:28.285Z
+    version: 1
+data-model.objectschema.judgment:
+  id: 459e82ff-cf40-4183-ae6f-7a5fe54b842c
+  path: data-model.objectschema.judgment
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Judgment
+  description: "A judge run's record on an experiment's registry entry (endToEnd.judgments): corpus, suite version and fingerprint, agent model, model folder and its hash, status (complete or incomplete), the verdicts file, completeness counts, and the sessions' cost (turns, tokens, time)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: Judgment
+  metadata:
+    created_at: 2026-12-13T14:46:28.285Z
+    updated_at: 2026-12-13T14:46:28.285Z
+    version: 1

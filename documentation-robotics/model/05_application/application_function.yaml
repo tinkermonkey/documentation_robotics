@@ -34955,3 +34955,105 @@ application.applicationfunction.comparable-to:
     created_at: 2026-12-13T14:33:29.904Z
     updated_at: 2026-12-13T14:33:29.904Z
     version: 1
+application.applicationfunction.build-judge-prompt:
+  id: 8f8a88d8-9a1d-4e1b-8438-4c8a68d1234e
+  path: application.applicationfunction.build-judge-prompt
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildJudgePrompt
+  description: "The judge's mission: the model and code it reads, how to read yes_when (a count is the whole population at the commit, by name or by named group; detail checks a yes but never makes it a no; an answer found only in the code is not a yes), and the verdict line it writes for each question as it decides."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: buildJudgePrompt
+  metadata:
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
+    version: 1
+application.applicationfunction.parse-verdict-lines:
+  id: 4762129c-c774-4508-93ae-36a3cf2f7bfd
+  path: application.applicationfunction.parse-verdict-lines
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseVerdictLines
+  description: "Reads verdict lines from every assistant text of the session: one JSON object per line with a suite question id, answer yes or no, confidence high, medium or low, the basis, the model elements and code it rests on. A later line for a question replaces an earlier one; a line that breaks the contract (unknown id, a yes citing no model element) is reported, not kept."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: parseVerdictLines
+  metadata:
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
+    version: 1
+application.applicationfunction.score-judgments:
+  id: 5771f80d-62bd-4490-816f-a8fc7da2d032
+  path: application.applicationfunction.score-judgments
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: scoreJudgments
+  description: "Completeness from verdicts: per corpus and pooled, the questions answered yes with confidence (high or medium) over the suite's questions, with unanswered ones counted as not yes and listed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: scoreJudgments
+  metadata:
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
+    version: 1
+application.applicationfunction.judge-refusal:
+  id: 344ce624-ba57-440b-998b-3941fe4d552f
+  path: application.applicationfunction.judge-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: judgeRefusal
+  description: "What stops a judge run: a judgment already held for the experiment, corpus, suite version and fingerprint and agent model (complete: --force; incomplete: --resume), a model changed since it was judged, or caps that are not positive."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: judgeRefusal
+  metadata:
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
+    version: 1
+application.applicationfunction.claude-code-invoker:
+  id: 534a2139-629b-4d02-afef-6cb9050b5e81
+  path: application.applicationfunction.claude-code-invoker
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: claudeCodeInvoker
+  description: "assess-eval's headless Claude Code invoker, shared by step A and the completeness judge: one `claude -p` session with only the given MCP servers (--strict-mcp-config), the allowed tools, optional built-in tool list, settings sources and extra arguments, an environment it is given (the judge drops ANTHROPIC_API_KEY so it runs on the subscription), a turn cap and a wall-clock cap; reports turns, tokens (cache included), duration, cost and every assistant text."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: claudeCodeInvoker
+  metadata:
+    created_at: 2026-12-13T14:46:06.593Z
+    updated_at: 2026-12-13T14:46:06.593Z
+    version: 1
+application.applicationfunction.judge-corpus:
+  id: ae92219c-ee5f-4d5b-8785-b3069460c22a
+  path: application.applicationfunction.judge-corpus
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: judgeCorpus
+  description: "Runs the judge for one experiment and corpus: plans the session (prompt, sealed command, read-only tools, caps), invokes Claude Code through the shared invoker, merges the verdict lines into the judgment, and writes the verdicts file and the registry entry after the session."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/judge.ts
+        symbol: run
+  metadata:
+    created_at: 2026-12-13T14:46:28.285Z
+    updated_at: 2026-12-13T14:46:28.285Z
+    version: 1
