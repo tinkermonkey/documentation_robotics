@@ -1,0 +1,15 @@
+id: changeset-1797170986789-ajoz4vond
+name: measures-agent-model-and-baselines
+description: |-
+  Record two maintainer decisions of 2026-12-13 on PR #2012's measures: agent runs (builder and judge, test runs included) use Opus, and the agent model is part of an experiment's configuration; baselines are keyed by configuration (backend plus flags): Tier 0 plus Clef now, #1593's Claude Haiku arm once an Anthropic key is valid.
+
+  **In scope:** the description of `motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy`.
+
+  **Done when:** the requirement states both decisions and the change lands as the PR's last commit.
+created: 2026-12-13T14:09:46.861Z
+modified: 2026-12-13T14:10:41.140Z
+status: committed
+baseSnapshot: v2:sha256:85edfcbeb1787cd2b60d491657d31c773f90d4e94958954e34a8ce281afe4e6b
+origin:
+  kind: plan
+purpose: plan
