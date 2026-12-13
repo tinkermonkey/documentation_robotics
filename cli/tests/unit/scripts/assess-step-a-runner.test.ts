@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import {
+  chmodSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -19,7 +20,9 @@ import {
   buildClaudeArgs,
   claudeCodeInvoker,
   mcpConfigJson,
+  redactedEnv,
   resultFromStream,
+  sessionEnv,
   stopOf
 } from "../../../scripts/assess-eval/step-a-claude.js";
 import {
@@ -280,6 +283,76 @@ describe("Claude Code invoker", () => {
       costUsd: 0.5,
       stop: "complete",
       inputTokens: 10
+    });
+  });
+  it("serves the named dr in process, so its own code answers and not the user's central DR process", () => {
+    const cfg = JSON.parse(mcpConfigJson(inv().mcpServers));
+    expect(cfg.mcpServers.dr.env.DR_MCP_IN_PROCESS).toBe("1");
+  });
+  it("ends a session its caller aborts, as an error, and keeps its transcript", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "fake-claude-"));
+    const bin = path.join(dir, "claude");
+    writeFileSync(
+      bin,
+      `#!/bin/sh\necho '{"type":"system","subtype":"init"}'\nexec sleep 30\n`
+    );
+    chmodSync(bin, 0o755);
+    const transcriptPath = path.join(dir, "transcript.jsonl");
+    try {
+      const stop = new AbortController();
+      const aborted = claudeCodeInvoker(bin).invoke({
+        ...inv(),
+        cwd: dir,
+        transcriptPath,
+        signal: stop.signal
+      });
+      setTimeout(() => stop.abort(), 300);
+      expect(await aborted).toMatchObject({
+        stop: "error",
+        error: "interrupted"
+      });
+      expect(readFileSync(transcriptPath, "utf8")).toContain('"init"');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+  it("hides environment values when printing a command, except dr's own settings", () => {
+    const servers = inv().mcpServers.map((s) => ({
+      ...s,
+      env: { ...s.env, CLOUDFLARE_API_TOKEN: "secret" }
+    }));
+    const printed = mcpConfigJson(redactedEnv(servers));
+    expect(printed).not.toContain("secret");
+    expect(printed).toContain("/repo");
+  });
+  it("starts the session without Claude Code's nested-session marker", () => {
+    const env = sessionEnv({ CLAUDECODE: "1", PATH: "/bin" });
+    expect(env.CLAUDECODE).toBeUndefined();
+    expect(env.PATH).toBe("/bin");
+  });
+  it("reads cache tokens and time from the result", () => {
+    const r = resultFromStream(
+      [
+        JSON.stringify({
+          type: "result",
+          subtype: "success",
+          result: "x",
+          num_turns: 2,
+          duration_ms: 1234,
+          usage: {
+            input_tokens: 1,
+            output_tokens: 2,
+            cache_read_input_tokens: 3,
+            cache_creation_input_tokens: 4
+          }
+        })
+      ],
+      5
+    );
+    expect(r).toMatchObject({
+      cacheReadTokens: 3,
+      cacheCreationTokens: 4,
+      durationMs: 1234
     });
   });
   it("reads a budget stop, and a stream with no result", () => {

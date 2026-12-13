@@ -56,6 +56,10 @@ export interface AgentInvocation {
    * returned ends the session at once, recorded as an error with that reason.
    */
   onInit?: (init: SessionInit) => string | null;
+  /** Where to append the session's stream-json lines as they arrive (its transcript). */
+  transcriptPath?: string;
+  /** Ends the session early when aborted (stop `error`, "interrupted"); the invoker still cleans up after it. */
+  signal?: AbortSignal;
 }
 
 export type Stop = "complete" | "max-turns" | "budget" | "timeout" | "error";
@@ -234,7 +238,10 @@ export function buildMcpServers(
       name: "dr",
       command: o.drCommand.command,
       args: [...o.drCommand.args, "mcp"],
-      env: { DR_MCP_ROOT_PATH: o.repo }
+      // In process: the named dr serves the tools itself. Without it `dr mcp` bridges to the user's
+      // central DR process, whatever dr that runs, and a --dr-command (or an experiment's dr) is not
+      // what answers.
+      env: { DR_MCP_ROOT_PATH: o.repo, DR_MCP_IN_PROCESS: "1" }
     },
     {
       name: "codebase-memory-mcp",

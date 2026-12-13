@@ -56,12 +56,71 @@ export interface CorpusRun {
   finishedAt: string | null;
 }
 
-/** A thing an experiment produced, for any step to append: `kind` says what (`predictions`, later `model`, `verdicts`, ...). */
+/** A thing an experiment produced, for any step to append: `kind` says what (`predictions`, `model`, later `verdicts`, ...). */
 export interface ExperimentOutput {
   kind: string;
   corpus: string | null;
-  /** Relative to the classify-eval directory. */
+  /** Relative to the classify-eval directory, or absolute for what lives outside the repository (a built model). */
   path: string;
+}
+
+export type BuildStatus = "running" | "complete" | "max-turns" | "timeout" | "error" | "failed";
+
+/**
+ * One build of a corpus's model for an experiment (build-model.ts), appended to `endToEnd.builds`. The agent
+ * interprets the experiment's extraction of the corpus's whole repository into a model; `modelDir` is that
+ * model, the judge's input. A build stopped by a cap (`max-turns`, `timeout`) still ends with a model: it is
+ * what the agent built in the time it had. `failed` means no model was built (set-up or extraction failed).
+ */
+export interface CorpusBuild {
+  /** `<corpus>-<agentModel>`, with `-r<n>` on a forced rebuild: unique within the entry. */
+  id: string;
+  corpus: string;
+  /** The commit of the corpus's repository the build read (its clone's `source_commit`). */
+  corpusCommit: string;
+  agent: "claude-code";
+  agentModel: string;
+  agentVersion: string | null;
+  /** A test run: kept and listed, never a result. */
+  test: boolean;
+  status: BuildStatus;
+  note: string | null;
+  /** The built `documentation-robotics/` folder, absolute (in the scratch copy, outside the repository). */
+  modelDir: string;
+  /** The scratch copy of the corpus's repository the agent worked in: the code the model describes. */
+  scratchDir: string;
+  /** The experiment checkout's `dr` entry point the extraction and the agent's dr MCP server ran (`node <dr> mcp`). */
+  dr: string;
+  /** The agent session's stream-json transcript. */
+  transcript: string;
+  startedAt: string;
+  finishedAt: string | null;
+  caps: { maxTurns: number; maxMinutes: number; clefCapUsd: number };
+  extraction: {
+    /** The CLI Tier-1 opt-in used (`cloudflare-workers-ai:clef`), or null when the build ran Tier 0 only. */
+    tier1: string | null;
+    /** Why Tier 1 was off, when it was. */
+    tier1Off: string | null;
+    /** What Tier 0 left: every card, those it decided, rejected or narrowed, and those it left undecided. */
+    cards: { total: number; decided: number; rejected: number; narrowed: number; undecided: number } | null;
+    /** The estimate the cap was checked against, in USD. */
+    clefEstimateUsd: number | null;
+  };
+  cost: {
+    turns: number | null;
+    inputTokens: number | null;
+    outputTokens: number | null;
+    cacheReadTokens: number | null;
+    cacheCreationTokens: number | null;
+    /** Wall-clock time of the agent session. */
+    durationMs: number | null;
+    /** Claude Code's own dollar figure: notional on the subscription, recorded but never compared. */
+    notionalUsd: number | null;
+    /** What Tier 1 billed for this build (its spend ledger), in USD. */
+    clefUsd: number;
+  };
+  /** The model the build ended with. */
+  model: { elements: number; relationships: number; byLayer: Record<string, number>; unlanded: number } | null;
 }
 
 /** A set-up experiment checkout (the seam a whole-corpus run uses): see lib/experiment-checkout.ts. */
@@ -104,8 +163,17 @@ export interface ExperimentEntry {
   outputs: ExperimentOutput[];
   /** Spend. `perCardUsd` is the backend's; later steps add their own keys (an agent's turns, tokens and time). */
   cost: { perCardUsd: number } & Record<string, unknown>;
-  /** The agent-built model of each corpus and the judge's verdicts; null until they run. */
-  endToEnd: Record<string, unknown> | null;
+  /**
+   * The agent-built model of each corpus and the judge's verdicts; null until they run. The builder appends to
+   * `builds` and touches no other key; the judge adds its own beside it.
+   */
+  endToEnd: ({ builds?: CorpusBuild[] } & Record<string, unknown>) | null;
+  /**
+   * A test entry: made by a test build (build-model.ts --test) for a source with no per-card run, to try the
+   * end-to-end path. It is never the same experiment as a real run of that commit and configuration, nor a
+   * baseline or a comparison.
+   */
+  testRun?: boolean;
   /** The comparison with the baseline; null until it is made. */
   comparison: Record<string, unknown> | null;
 }
@@ -135,7 +203,7 @@ export function armKey(c: ExperimentConfiguration): string {
 /** The registered experiments an experiment with this configuration is compared with: same arm key, any suggestions setting. */
 export function comparableTo(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry[] {
   const key = armKey(c);
-  return entries.filter((e) => armKey(e.configuration) === key);
+  return entries.filter((e) => !e.testRun && armKey(e.configuration) === key);
 }
 
 /** `<name>-<commit7>-<key6>`, the registry file name and the prediction tag. A rerun adds `-r<n>`. */
@@ -194,9 +262,9 @@ export function updateEntry(dir: string, id: string, change: (entry: ExperimentE
   return entry;
 }
 
-/** The entries of the same commit and configuration, oldest first. */
+/** The entries of the same commit and configuration, oldest first. A test entry is none: it never blocks a real run. */
 export function sameExperiment(entries: ExperimentEntry[], commit: string, key: string): ExperimentEntry[] {
-  return entries.filter((e) => e.source.commit === commit && e.configKey === key);
+  return entries.filter((e) => !e.testRun && e.source.commit === commit && e.configKey === key);
 }
 
 /** What stops a run from starting: the same commit and configuration already registered. null when it may go ahead. */

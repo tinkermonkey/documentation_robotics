@@ -34368,7 +34368,7 @@ application.applicationfunction.same-experiment:
   type: applicationfunction
   layer_id: application
   name: sameExperiment
-  description: The entries of the same commit and configuration, oldest first.
+  description: The entries of the same commit and configuration, oldest first, test entries left out.
   source_reference:
     provenance: extracted
     locations:
@@ -34945,7 +34945,7 @@ application.applicationfunction.comparable-to:
   type: applicationfunction
   layer_id: application
   name: comparableTo
-  description: "The registered experiments a configuration is compared with: those with the same arm key, whatever their suggestions setting."
+  description: "The registered experiments a configuration is compared with: those with the same arm key, whatever their suggestions setting, never a test entry."
   source_reference:
     provenance: extracted
     locations:
@@ -35098,7 +35098,7 @@ application.applicationfunction.subscription-env:
   type: applicationfunction
   layer_id: application
   name: subscriptionEnv
-  description: "The judge session's environment: this process's without what sends Claude Code to paid access (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK, _VERTEX, _FOUNDRY), so it runs on the subscription."
+  description: "The environment of a judge session or a corpus build's agent: this process's without what sends Claude Code to paid access (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK, _VERTEX, _FOUNDRY), so it runs on the subscription."
   source_reference:
     provenance: extracted
     locations:
@@ -35115,7 +35115,7 @@ application.applicationfunction.judge-init-problem:
   type: applicationfunction
   layer_id: application
   name: judgeInitProblem
-  description: "Why a judge session must end at its start, before it spends anything: an auth source other than the subscription's login (none), or a dr or codebase-memory MCP server not connected."
+  description: "Why a judge session or a corpus build's agent must end at its start, before it spends anything: an auth source other than the subscription's login (none), or a dr or codebase-memory MCP server not connected."
   source_reference:
     provenance: extracted
     locations:
@@ -35175,4 +35175,140 @@ application.applicationfunction.next-judgment-run:
   metadata:
     created_at: 2026-12-13T15:19:07.869Z
     updated_at: 2026-12-13T15:19:07.869Z
+    version: 1
+application.applicationfunction.tier1-for:
+  id: 3a396928-960b-47c5-a5b3-1b5829c4d5a8
+  path: application.applicationfunction.tier1-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: tier1For
+  description: "The CLI Tier-1 opt-in an experiment's configuration implies: provider and model for a decision-model backend the CLI's Tier 1 serves, or why the whole-repository extraction can't reproduce the configuration (a Claude backend, a question set other than the checkout's, Tier 0 or kind narrowing turned off)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: tier1For
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.clef-estimate:
+  id: 34dfa5e6-25be-4a0a-a6bf-fc1a221c7f69
+  path: application.applicationfunction.clef-estimate
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: clefEstimate
+  description: "The Clef dollars a build's Tier-1 fill would spend: cards Tier 0 leaves undecided or narrowed, times the corpus's measured price per asked card."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: clefEstimate
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.build-refusal:
+  id: 058b7b89-8903-419a-b6c3-db6602fb29a1
+  path: application.applicationfunction.build-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildRefusal
+  description: "Why a build may not start: a build of the same corpus and agent model is already recorded in the entry (unless forced). A failed build can be run again."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildRefusal
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.build-prompt:
+  id: a8bfe279-dad0-4e94-b6e9-54bf105032af
+  path: application.applicationfunction.build-prompt
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildPrompt
+  description: "The builder agent's prompt: model the whole repository through the dr extract flow, interpreting every card (founding rule), add what no card shows, and land its changesets. It never names the completeness questions."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildPrompt
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.model-size:
+  id: c906036d-12e6-4614-9086-a1131cf3fd3f
+  path: application.applicationfunction.model-size
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelSize
+  description: Elements and relationships per layer of the built model folder, and the changesets left staged.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: modelSizeOf
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.with-model-output:
+  id: 2a5913b5-2c3d-4882-b9c0-e48bd10840ae
+  path: application.applicationfunction.with-model-output
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: With Model Output
+  description: Sets an experiment entry's model output for a corpus to the build's model folder. The judge reads the first model output of a corpus, so a newer build replaces the corpus's earlier one; the earlier build keeps its folder in endToEnd.builds.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: withModelOutput
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+application.applicationfunction.record-build:
+  id: f61a1371-a7c4-4850-934c-61ac3d1d92dc
+  path: application.applicationfunction.record-build
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordBuild
+  description: "Records a build in its experiment entry: replaces the build of the same id in endToEnd.builds, points the corpus's model output at its model when the build ended with one (a failed build leaves an earlier good one), and totals cost.buildClefUsd. Every other key, the judge's included, is kept."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: recordBuild
+  metadata:
+    created_at: 2026-12-13T15:29:32.214Z
+    updated_at: 2026-12-13T15:29:32.214Z
+    version: 1
+application.applicationfunction.has-judged-model:
+  id: 8c40ece6-c02a-430d-bb57-7722230e78b6
+  path: application.applicationfunction.has-judged-model
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: hasJudgedModel
+  description: "Whether a build's model is one for the judge to read: the build ended (not running or failed) and its model has elements."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: hasJudgedModel
+  metadata:
+    created_at: 2026-12-13T15:29:32.214Z
+    updated_at: 2026-12-13T15:29:32.214Z
     version: 1

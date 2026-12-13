@@ -101,10 +101,15 @@ bun log-check.ts --model heimdall
   repeats, give each run its own `--log` (`--force` replaces a log; the default refuses).
 - **Agents.** `AgentInvoker` (`step-a-runner.ts`) is the interface: `describe`, `version`, `invoke`.
   Claude Code's is `step-a-claude.ts`. Copilot's goes beside it and into `INVOKERS` in `step-a.ts`
-  (`--agent copilot`); nothing else changes.
-- **Not done yet.** The P0 pre-pass (`codebase_extract`) is left to the agent inside a session, and
-  the real `claude -p` invocation has not been run live (no model spend was approved): its stream
-  parsing is tested against a hand-built stream, so check the first live run's record.
+  (`--agent copilot`); nothing else changes. Claude Code's session gets only the listed built-in
+  tools (`--tools`, anything else denied, so no `Bash` and no subagents), none of the user's
+  settings or plugins (`--setting-sources project,local`), and the named `dr` served in process
+  (`DR_MCP_IN_PROCESS=1`), so that `dr`'s own code answers rather than the user's central DR
+  process. It also runs from inside a Claude Code session (the nested-session marker is removed).
+- **Not done yet.** The P0 pre-pass (`codebase_extract`) is left to the agent inside a session.
+  Step A itself has not been run live (no model spend was approved). The invoker has: classify-eval's
+  `build-model.ts` drives it to build a corpus's model, so check step A's first live record against
+  that.
 - **Tests.** `tests/unit/scripts/assess-step-a-runner.test.ts` drives the runner with a stub
   invoker, offline.
 
