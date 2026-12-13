@@ -10,8 +10,10 @@ import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
 import {
+  CbmIndexChangedError,
   CbmTools,
   CbmToolError,
+  MAX_STALE_RESTARTS,
   ROUTE_HANDLERS_QUERY,
   assertToolResult,
   ROUTE_EDGE_TYPES_QUERY,
@@ -31,6 +33,7 @@ import {
   routeEdgeTypesFromQuery,
   routeHandlersFromQuery,
 } from "@/analyzers/cbm-responses.js";
+import { ErrorCategory } from "@/utils/errors.js";
 import type { CbmToolInvoker } from "@/analyzers/cbm-responses.js";
 
 const FIXTURES = join(import.meta.dir, "../../fixtures/cbm-0.12.1");
@@ -420,7 +423,7 @@ describe("cbm-responses", () => {
       let index = 1;
       let left = reindexes;
       return fakeClient((_tool, args) => {
-        const cursor = args.cursor ?? args.seed_cursor;
+        const cursor = args.cursor ?? args.seed_cursor ?? args.impact_cursor;
         if (!cursor) return page1(index);
         if (left > 0) {
           left--;
@@ -463,20 +466,33 @@ describe("cbm-responses", () => {
       expect(detect.calls.map((c) => c.args.seed_cursor)).toEqual([undefined, "i1:2", undefined, "i2:2"]);
     });
 
+    it("restarts when the stale answer comes on a detect_changes list other than the seeds", async () => {
+      const caller = (qn: string) => ({ qn, label: "Function", file: "b.ts", hop: 1, via_qn: "p.s", via_edge: "CALLS" });
+      const base = { merge_base: "abc", changed_files: [], seeds: [], seed_has_more: false };
+      const detect = reindexing(
+        1,
+        (i) => ({ ...base, impacted: [caller(`p.i${i}b`)], impacted_has_more: false }),
+        (i) => ({ ...base, impacted: [caller(`p.i${i}a`)], impacted_has_more: true, impacted_next_cursor: `i${i}:2` })
+      );
+      const changes = await new CbmTools(detect.client).detectChanges({ project: "p", since: "main" });
+      expect(changes.impacted.map((x) => x.qualifiedName)).toEqual(["p.i2a", "p.i2b"]);
+      expect(detect.calls.map((c) => c.args.impact_cursor)).toEqual([undefined, "i1:2", undefined, "i2:2"]);
+    });
+
     it("says to repeat the call when every restart is answered stale_cursor", async () => {
-      // The index changes under every second page: the first read and three restarts, two calls each.
+      // The index changes under every second page: the first read and each restart, two calls apiece.
       const { client, calls } = reindexing(
         Infinity,
         () => ({ columns: ["qn"], rows: [], has_more: false }),
         (i) => ({ columns: ["qn"], rows: [[`i${i}.a`]], has_more: true, next_cursor: `i${i}:2` })
       );
       const error = await new CbmTools(client).queryGraph("MATCH (n) RETURN n", "p").catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(CbmToolError);
-      const failure = error as CbmToolError;
-      expect(failure.message).toContain("reindexed 4 times");
+      expect(error).toBeInstanceOf(CbmIndexChangedError);
+      const failure = error as CbmIndexChangedError;
+      expect(failure.exitCode).toBe(ErrorCategory.SYSTEM);
+      expect(failure.message).toContain(`${MAX_STALE_RESTARTS + 1} times in a row`);
       expect(failure.message).toContain("Repeat the call");
-      expect(failure.suggestions?.join(" ")).toContain("Repeat the same call");
-      expect(calls).toHaveLength(8);
+      expect(calls).toHaveLength(2 * (MAX_STALE_RESTARTS + 1));
     });
 
     it("does not restart on any other error", async () => {

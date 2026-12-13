@@ -117,6 +117,22 @@ export class CbmToolError extends CLIError {
   }
 }
 
+/**
+ * A paged read that CBM answered `stale_cursor` on every restart: the project was reindexed
+ * under it again and again (#2111). A system condition, not a mistake in the call: it says to
+ * repeat the call, and is never restarted again or reworded as a user error.
+ */
+export class CbmIndexChangedError extends CbmToolError {
+  constructor(tool: string, restarts: number) {
+    super(
+      tool,
+      `the project was reindexed while this read was paging through its results, ${restarts + 1} times in a row (stale_cursor). Repeat the call`,
+      "codebase-memory-mcp reindexes by itself after a commit or an edit, and a paged read that one lands in the middle of has to start over. It succeeds once the code stops changing."
+    );
+    this.name = "CbmIndexChangedError";
+  }
+}
+
 type Obj = Record<string, unknown>;
 
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -136,11 +152,11 @@ const MAX_PAGES = 1000;
  * How many times one paged read starts over from its first page when CBM answers `stale_cursor`
  * (the project was reindexed between its pages) before it gives up and says to repeat the call.
  */
-const MAX_STALE_RESTARTS = 3;
+export const MAX_STALE_RESTARTS = 3;
 
 /** CBM refused a cursor because the project was reindexed after it was issued (#2111). */
 function isStaleCursor(error: unknown): error is CbmToolError {
-  return error instanceof CbmToolError && /stale_cursor/i.test(error.detail);
+  return error instanceof CbmToolError && !(error instanceof CbmIndexChangedError) && /stale_cursor/i.test(error.detail);
 }
 
 /**
@@ -743,11 +759,7 @@ export class CbmTools {
       } catch (error) {
         if (!isStaleCursor(error)) throw error;
         if (restarts >= MAX_STALE_RESTARTS) {
-          throw new CbmToolError(
-            tool,
-            `the project was reindexed ${restarts + 1} times while this read was paging through its results (stale_cursor). Repeat the call`,
-            "codebase-memory-mcp reindexes by itself after a commit or an edit, and a paged read that one lands in the middle of has to start over. Repeat the same call; it succeeds once the code stops changing."
-          );
+          throw new CbmIndexChangedError(tool, restarts);
         }
       }
     }
