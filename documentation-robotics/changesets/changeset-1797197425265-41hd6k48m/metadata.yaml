@@ -1,0 +1,10 @@
+id: changeset-1797197425265-41hd6k48m
+name: cli-project-status-review-fixes
+description: "Review of #2133: three test cases added with the fixes (notes where a command differs from its tool; only commands the CLI has; notes only for tools with a command), linked to what they test, and withCliCommands's description says it adds notes."
+created: 2026-12-13T21:30:25.328Z
+modified: 2026-12-13T21:39:20.691Z
+status: committed
+baseSnapshot: v2:sha256:a323f05f5d0e710d2fe1e7e12430619b3436432d1723f55f8db53ad2d779ebdc
+origin:
+  kind: plan
+purpose: plan

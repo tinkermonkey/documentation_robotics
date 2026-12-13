@@ -21850,6 +21850,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.is-json
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.is-json
   target: application.applicationservice.prune-relationships-command
   predicate: realizes
   layer: application
@@ -29973,6 +29978,12 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.register-project-commands
+  target: data-model.objectschema.project-status-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.registered-by-name
   target: data-model.objectschema.build-file
   predicate: accesses
@@ -32044,6 +32055,11 @@
   category: structural
 - source: application.applicationfunction.run-changeset-analysis
   target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationservice.project-status-command
   predicate: realizes
   layer: application
   category: structural
@@ -57400,6 +57416,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cli-command-of-tool-only-has-notes-for-tools-that-have-a-command
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cli-error-hints-keep-flags-and-commands-schema-lookup-hint-names-a-dr-schema-command-that-exists
   target: application.applicationfunction.schema-lookup-hint
   predicate: tests
@@ -68093,6 +68115,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.dr-project-status-list-pages-one-of-the-lists-as-the-tools-list-does
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-names-only-commands-the-cli-has-every-one-answers-help
   target: application.applicationservice.project-status-command
   predicate: tests
   layer: testing
@@ -93161,6 +93189,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.with-cli-commands-leaves-a-step-with-no-tool-text-that-is-not-json-and-an-answer-with-no-next-step-94ed8db2
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.with-cli-commands-says-beside-a-command-what-differs-from-the-tools-for-the-tools-the-step-names
   target: application.applicationfunction.with-cli-commands
   predicate: tests
   layer: testing

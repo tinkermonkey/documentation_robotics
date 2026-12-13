@@ -1,0 +1,14 @@
+id: changeset-1797197896504-1yhn4bm4h
+name: extract-ae914cd..10420bc
+description: "As-built record of the review fixes to `dr project status` (#2133): the three test cases added with them. Verifies `cli-project-status-review-fixes`; never landed."
+created: 2026-12-13T21:38:16.558Z
+modified: 2026-12-13T21:39:20.714Z
+status: recorded
+baseSnapshot: v2:sha256:507b276fb2dfbb5a75d1db5f6734b57743e47788f8d7de97896e1d6f38999719
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797197425265-41hd6k48m
+scope:
+  since: ae914cd9
+  codeCommit: 10420bce184cb83ae338dd0eda647a3c6fef83a0

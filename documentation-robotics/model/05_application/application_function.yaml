@@ -36625,7 +36625,7 @@ application.applicationfunction.with-cli-commands:
   type: applicationfunction
   layer_id: application
   name: withCliCommands
-  description: "Adds `cli` to the status's nextStep: for every dr MCP tool the step names (tool, then, also, or in its sentences), the CLI command that does the same thing, or that none does and the dr MCP tools are needed. The tool-to-command table lists every MCP tool, and a unit test fails when a tool has no entry."
+  description: "Adds `cli` to the status's nextStep: `commands` has, for every dr MCP tool the step names (tool, then, also, or in its sentences), the CLI command that does the same thing, or that none does and the dr MCP tools are needed; `notes` says where a command differs from its tool (no --model or --wait, preview instead of apply); `options` says how the tools' arguments are written. The tool-to-command table lists every MCP tool, and tests fail when a tool has no entry or an entry names a command the CLI lacks."
   source_reference:
     provenance: manual
     locations:

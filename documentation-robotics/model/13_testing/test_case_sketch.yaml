@@ -68671,3 +68671,57 @@ testing.testcasesketch.with-cli-commands-says-when-no-cli-command-does-what-the-
     created_at: 2026-12-13T21:24:29.493Z
     updated_at: 2026-12-13T21:24:29.493Z
     version: 1
+testing.testcasesketch.with-cli-commands-says-beside-a-command-what-differs-from-the-tools-for-the-tools-the-step-names:
+  id: 00128380-caaf-4466-a93e-d14d8eee4e82
+  path: testing.testcasesketch.with-cli-commands-says-beside-a-command-what-differs-from-the-tools-for-the-tools-the-step-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withCliCommands > says beside a command what differs from the tool's, for the tools the step names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: withCliCommands > says beside a command what differs from the tool's, for the tools the step names
+  metadata:
+    created_at: 2026-12-13T21:30:33.675Z
+    updated_at: 2026-12-13T21:30:33.675Z
+    version: 1
+testing.testcasesketch.cli-command-of-tool-only-has-notes-for-tools-that-have-a-command:
+  id: c467d8ae-aa6c-4965-b479-a5ef5cba9608
+  path: testing.testcasesketch.cli-command-of-tool-only-has-notes-for-tools-that-have-a-command
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CLI_COMMAND_OF_TOOL > only has notes for tools that have a command
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: CLI_COMMAND_OF_TOOL > only has notes for tools that have a command
+  metadata:
+    created_at: 2026-12-13T21:30:33.675Z
+    updated_at: 2026-12-13T21:30:33.675Z
+    version: 1
+testing.testcasesketch.dr-project-status-names-only-commands-the-cli-has-every-one-answers-help:
+  id: 493076ce-a19e-4ca8-8aa0-3d2dc44317af
+  path: testing.testcasesketch.dr-project-status-names-only-commands-the-cli-has-every-one-answers-help
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr project status > names only commands the CLI has: every one answers --help"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: "dr project status > names only commands the CLI has: every one answers --help"
+  metadata:
+    created_at: 2026-12-13T21:30:33.675Z
+    updated_at: 2026-12-13T21:30:33.675Z
+    version: 1

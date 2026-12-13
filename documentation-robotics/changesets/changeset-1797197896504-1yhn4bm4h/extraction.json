@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797197896504-1yhn4bm4h",
+  "changesetName": "extract-ae914cd..10420bc",
+  "gitHead": "10420bce184cb83ae338dd0eda647a3c6fef83a0",
+  "since": "ae914cd9",
+  "layers": null,
+  "writtenAt": "2026-12-13T21:38:39.592Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.dr-project-status-names-only-commands-the-cli-has-every-one-answers-help",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > names only commands the CLI has: every one answers --help",
+      "name": "dr project status > names only commands the CLI has: every one answers --help",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-command-of-tool-only-has-notes-for-tools-that-have-a-command",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "CLI_COMMAND_OF_TOOL > only has notes for tools that have a command",
+      "name": "CLI_COMMAND_OF_TOOL > only has notes for tools that have a command",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.with-cli-commands-says-beside-a-command-what-differs-from-the-tools-for-the-tools-the-step-names",
+      "file": "cli/tests/unit/commands/project-status-cli.test.ts",
+      "symbol": "withCliCommands > says beside a command what differs from the tool's, for the tools the step names",
+      "name": "withCliCommands > says beside a command what differs from the tool's, for the tools the step names",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.is-json::realizes::application.applicationservice.project-status-command",
+    "application.applicationfunction.register-project-commands::accesses::data-model.objectschema.project-status-options",
+    "application.applicationfunction.run-changeset-analysis::realizes::application.applicationservice.project-status-command",
+    "application.applicationfunction.with-cli-commands::depends-on::application.applicationfunction.compact-json",
+    "application.applicationservice.project-status-command::accesses::data-model.objectschema.project-status-args",
+    "testing.testcasesketch.with-cli-commands-says-beside-a-command-what-differs-from-the-tools-for-the-tools-the-step-names::tests::application.applicationfunction.with-cli-commands"
+  ],
+  "suggestedDeletes": []
+}
