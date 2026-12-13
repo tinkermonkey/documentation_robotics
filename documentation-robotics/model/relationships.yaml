@@ -43175,6 +43175,11 @@
   predicate: specializes
   layer: data-model
   category: structural
+- source: data-model.objectschema.relationship-plan
+  target: data-model.objectschema.unmodelled-call
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.repository
   target: motivation.requirement.a-checkout-is-addressed-below-its-project
   predicate: satisfies
@@ -57649,6 +57654,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-1086-a-call-to-a-function-no-element-names-69902427
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application
