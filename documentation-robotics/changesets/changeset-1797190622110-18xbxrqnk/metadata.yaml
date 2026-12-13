@@ -1,0 +1,14 @@
+id: changeset-1797190622110-18xbxrqnk
+name: extract-3f9ff20..6324e14
+description: "As-built record of the rolled-up-calls fix (#2019): what extraction reads from the code built on the plan."
+created: 2026-12-13T19:37:02.214Z
+modified: 2026-12-13T19:53:06.292Z
+status: recorded
+baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797188974491-4f2rsx8hc
+scope:
+  since: 3f9ff20e6b88ad2f47908cb38ace66b905e855ad
+  codeCommit: 6324e144e1ee06c12f57094d587e537806aff1b8

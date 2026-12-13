@@ -3592,7 +3592,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, and a suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:

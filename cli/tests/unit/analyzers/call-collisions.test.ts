@@ -195,22 +195,40 @@ describe("a write to a member of a class that has no element, in a file with one
     to: end("p.local-server.domain.mapping.effect.RuleScope.ids", EFFECT_FILE),
     evidence: { strategy, confidence: 0.75, candidates: 1, callee: "ids", calleeImportance: 3 },
   });
-  const run = (edges: ExtractedEdge[]) => {
+  // An element the model sources at the whole of effect.py: it stands for the module, so its members count as its own.
+  const wholeFileModel = {
+    elements: new Map([[SCHEMA, { id: SCHEMA, layer: "data-model", type: "objectschema", status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: EFFECT_FILE }] } }]]),
+    getRelationship: () => undefined,
+  } as any;
+  const run = (edges: ExtractedEdge[], existing = model, elementMap = elementOf) => {
     const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols, edges, fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
-    return planRelationships(extraction, model, elementOf, elements, hasTriple);
+    return planRelationships(extraction, existing, elementMap, elements, hasTriple);
   };
+  const imports: ExtractedEdge = { type: "IMPORTS", from: end("p.local-server.dr_drift.py", "local-server/dr_drift.py"), to: end("p.local-server.domain.mapping.effect", EFFECT_FILE) };
 
-  it("does not link the schema the file's only element stands for from a name-only write to another class's member", () => {
-    const r = run([write("unique_name")]);
+  it("does not link the class that only shares the file with the member's class, and says the member is unmodelled (#2019)", () => {
+    const r = run([write("unique_name"), imports]);
+    expect(triples(r).filter((t) => t.includes(SCHEMA))).toEqual([]);
+    expect(r.unmodelledCalls).toEqual([expect.objectContaining({ callee: "local-server.domain.mapping.effect.RuleScope.ids", file: EFFECT_FILE, calls: 1, callers: [PLAN], callerCount: 1 })]);
+  });
+
+  it("does not link the schema the file as a whole stands for from a name-only write to another class's member", () => {
+    const r = run([write("unique_name")], wholeFileModel, new Map([["p.local-server.dr_drift._plan_schemes", PLAN]]));
     expect(triples(r).filter((t) => t.includes(SCHEMA))).toEqual([]);
     expect(r.weakCallPairs.map((w) => w.reason)).toEqual(["member-of-unreferenced-class"]);
   });
 
-  it("links it when the caller's file imports the class's module", () => {
-    const imports: ExtractedEdge = { type: "IMPORTS", from: end("p.local-server.dr_drift.py", "local-server/dr_drift.py"), to: end("p.local-server.domain.mapping.effect", EFFECT_FILE) };
-    expect(triples(run([imports, write("unique_name")])).some((t) => t.includes(SCHEMA))).toBe(true);
+  it("links it when the caller's file imports the class's module, and the evidence says the member was rolled up to the file", () => {
+    const r = run([imports, write("unique_name")], wholeFileModel, new Map([["p.local-server.dr_drift._plan_schemes", PLAN]]));
+    const link = r.relationships.find((x) => x.target === SCHEMA || x.source === SCHEMA);
+    expect(link).toBeDefined();
+    expect(link!.evidence).toMatchObject({
+      rolledUp: true,
+      rolledUpEnds: [{ symbol: "local-server.domain.mapping.effect.RuleScope.ids", element: SCHEMA, as: "file", in: EFFECT_FILE }],
+    });
   });
 });
+
 
 describe("a test sketch's links rest on its own case's calls (#1642)", () => {
   // context-studio #1922: two cases in one Python test file, only the first has a sketch.

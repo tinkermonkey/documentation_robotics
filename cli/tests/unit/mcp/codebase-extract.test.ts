@@ -4110,6 +4110,35 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
     expect(rels).toContain("application.applicationfunction.build-plan::realizes::application.applicationservice.run-command");
   });
 
+  it("a call to a function no element names is listed as unmodelled, not linked to another function in its file (#2019)", async () => {
+    await indexed();
+    const h = harness();
+    const fn = (file: string, name: string) => ({
+      label: "Function",
+      name,
+      qualified_name: `${P}.${file.replace(/\.tsx?$/, "").replace(/\//g, ".")}.${name}`,
+      file_path: file,
+      start_line: 1,
+      end_line: 9,
+      source: `export function ${name}() {}`,
+    });
+    const check = fn("src/scripts/completeness.ts", "main");
+    const fetch = fn("src/scripts/corpora.ts", "fetchCorpora");
+    const inspect = fn("src/scripts/corpora.ts", "inspectClone");
+    h.project.nodes.push(check, fetch, inspect);
+    h.project.edges.push({ type: "CALLS", from: check.qualified_name, to: inspect.qualified_name, evidence: { strategy: "lsp_ts_import", confidence: 0.95, candidates: 1, callee: "inspectClone", importance: 4 } });
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ pageSize: 50, rootPath }));
+    const fnElement = (name: string, file: string) => ({ layer: "application", type: "applicationfunction", name, sourceFile: file, sourceSymbol: name, sourceProvenance: "extracted" as const });
+    ok(await modelAddHandler({ elements: [fnElement("main", check.file_path), fnElement("fetchCorpora", fetch.file_path)], rootPath }));
+    clearModelCache();
+    const second = ok(await handler({ acceptLinks: [{ all: true }], changeset: first.changeset.name, rootPath }));
+    expect((await relationshipIds(first.changeset.id)).filter((r) => r.includes("completeness") || r.includes("corpora") || r.includes("main") || r.includes("fetch-corpora"))).toEqual([]);
+    // The agent is told which call it is and what to do, instead of a link to fetchCorpora.
+    expect(second.unchanged.unmodelledCalls.items).toEqual([expect.objectContaining({ callee: "src.scripts.corpora.inspectClone", file: "src/scripts/corpora.ts", calls: 1, callerCount: 1 })]);
+    expect(second.unchanged.unmodelledCalls.note).toContain("no element names");
+  });
+
   it("keeps a call CBM resolved confidently, or without evidence", async () => {
     expect((await runWith({ strategy: "lsp_type_dispatch", confidence: 0.95, candidates: 1, callee: "controller.showOwner", importance: 4 })).rels).toContain(TESTS_HANDLER);
     expect((await runWith(undefined)).rels).toContain(TESTS_HANDLER);

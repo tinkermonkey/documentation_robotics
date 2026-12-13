@@ -1,0 +1,15 @@
+id: changeset-1797188974491-4f2rsx8hc
+name: rolled-up-calls-name-the-right-owner
+description: |-
+  Fix #2019 (workstream #2031, 0.20.0): `codebase_extract` rolled a call to an unmodelled symbol up to any element sourced to the callee's file, so `inspectClone` in `corpora.ts` became a call to `fetch-corpora` and a `fetch-corpora --realizes--> completeness-suite-check` link the code does not have was suggested.
+
+  **In scope:** `planRelationships` in `cli/src/analyzers/extraction-plan.ts` (`application.applicationfunction.plan-relationships`): a symbol with no element counts as the element of its class or module, or of an element sourced to the whole file, and nothing else; a call whose callee nothing names is listed as an unmodelled call (`data-model.objectschema.unmodelled-call`, on `RelationshipPlan` and in the extract answer) for the agent to decide; a suggested link's evidence says which ends were rolled up and to what.
+
+  **Done when:** the #2019 case suggests no link and lists `inspectClone` as unmodelled; a callee with its own element and a callee inside a modelled module or class link as before; unit and integration tests pass.
+created: 2026-12-13T19:09:34.542Z
+modified: 2026-12-13T19:53:06.111Z
+status: committed
+baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
+origin:
+  kind: plan
+purpose: plan
