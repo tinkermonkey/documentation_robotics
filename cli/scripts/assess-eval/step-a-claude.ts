@@ -9,10 +9,14 @@
  * process at the cap, so it does not depend on a `claude` flag; so is the wall-clock cap
  * (`timeoutMs`). The budget cap is `claude`'s own `--max-budget-usd`. A session ended by a cap writes no
  * result line, so its tokens are summed from the assistant messages it did write. An `onInit` check can
- * end a session at its start (on the wrong auth source, or an MCP server that failed to start).
+ * end a session at its start (on the wrong auth source, or an MCP server that failed to start), and an
+ * aborted `signal` ends it at once.
+ *
+ * classify-eval's corpus model builder (build-model.ts) uses it too, with its own tools and no budget
+ * cap: a build runs on the subscription and is capped by turns and time.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
@@ -42,6 +46,32 @@ export function mcpConfigJson(servers: McpServerSpec[]): string {
       env: s.env
     };
   return JSON.stringify({ mcpServers }, null, 2);
+}
+
+/** The servers with their environment values hidden, for printing: an env may carry a key. */
+export function redactedEnv(servers: McpServerSpec[]): McpServerSpec[] {
+  return servers.map((s) => ({
+    ...s,
+    env: Object.fromEntries(
+      Object.entries(s.env).map(([k, v]) => [
+        k,
+        k.startsWith("DR_MCP_") ? v : "<set>"
+      ])
+    )
+  }));
+}
+
+/**
+ * The session's environment: the caller's, without `CLAUDECODE`. Claude Code sets it in the
+ * processes it starts and refuses to run nested under it, so a runner started from a Claude Code
+ * session would otherwise fail at once (the CLI's own client strips it the same way).
+ */
+export function sessionEnv(
+  env: NodeJS.ProcessEnv = process.env
+): NodeJS.ProcessEnv {
+  const out = { ...env };
+  delete out.CLAUDECODE;
+  return out;
 }
 
 export function buildClaudeArgs(
@@ -106,8 +136,7 @@ export function foldStreamLine(state: StreamState, raw: string): StreamState {
   if (o.type === "assistant") {
     state.turns += 1;
     const msg = o.message as
-      | { id?: unknown; usage?: unknown; content?: unknown }
-      | undefined;
+      { id?: unknown; usage?: unknown; content?: unknown } | undefined;
     if (msg && typeof msg.usage === "object" && msg.usage)
       state.usage.set(
         typeof msg.id === "string" ? msg.id : `#${state.turns}`,
@@ -200,13 +229,16 @@ export function resultFromStream(
   };
 }
 
-/** Why the invoker ended a session: a cap, or the reason an `onInit` check gave. */
-export type Ended = "turns" | "time" | { refused: string } | null;
+/** Why the invoker ended a session: a cap, its caller's abort, or the reason an `onInit` check gave. */
+export type Ended =
+  "turns" | "time" | "interrupted" | { refused: string } | null;
 
 /** The stop a session ended on, once the invoker's own caps and checks are taken into account. */
 export function stopOf(r: AgentResult, ended: Ended): AgentResult {
   if (ended && typeof ended === "object")
     return { ...r, stop: "error", error: `refused at start: ${ended.refused}` };
+  if (ended === "interrupted")
+    return { ...r, stop: "error", error: "interrupted" };
   if (ended === "time" && r.stop !== "complete")
     return { ...r, stop: "timeout", error: undefined };
   if (ended === "turns" && r.stop === "error")
@@ -224,7 +256,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       .map((a) => (/\s/.test(a) ? JSON.stringify(a.slice(0, 60) + "...") : a))
       .join(" ") +
     `\n  (cwd ${inv.cwd}; the session is ended at ${inv.maxTurns} assistant turns${inv.timeoutMs ? ` or after ${Math.round(inv.timeoutMs / 60000)} minutes` : ""})\n  mcp-config:\n` +
-    mcpConfigJson(inv.mcpServers)
+    mcpConfigJson(redactedEnv(inv.mcpServers))
       .split("\n")
       .map((l) => "    " + l)
       .join("\n"),
@@ -239,7 +271,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       writeFileSync(cfg, mcpConfigJson(inv.mcpServers), { mode: 0o600 });
       const child = spawn(bin, buildClaudeArgs(inv, cfg), {
         cwd: inv.cwd,
-        env: inv.env ?? process.env,
+        env: sessionEnv(inv.env ?? process.env),
         stdio: ["ignore", "pipe", "inherit"]
       });
       const lines: string[] = [];
@@ -256,9 +288,13 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       const timer = inv.timeoutMs
         ? setTimeout(() => end("time"), inv.timeoutMs)
         : null;
+      const abort = () => end("interrupted");
+      if (inv.signal?.aborted) abort();
+      else inv.signal?.addEventListener("abort", abort, { once: true });
       const done = (fn: () => void) => {
         if (timer) clearTimeout(timer);
         if (killTimer) clearTimeout(killTimer);
+        inv.signal?.removeEventListener("abort", abort);
         rmSync(dir, { recursive: true, force: true });
         fn();
       };
@@ -270,6 +306,8 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
           buf = buf.slice(i + 1);
           if (!line.trim()) continue;
           lines.push(line);
+          if (inv.transcriptPath)
+            appendFileSync(inv.transcriptPath, line + "\n");
           if (inv.onInit && /"subtype"\s*:\s*"init"/.test(line)) {
             let o: Record<string, unknown> | null = null;
             try {
@@ -289,7 +327,11 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       child.on("error", (e) => done(() => reject(e)));
       child.on("close", () =>
         done(() => {
-          if (buf.trim()) lines.push(buf);
+          if (buf.trim()) {
+            lines.push(buf);
+            if (inv.transcriptPath)
+              appendFileSync(inv.transcriptPath, buf + "\n");
+          }
           resolve(stopOf(resultFromStream(lines, inv.maxTurns), ended));
         })
       );

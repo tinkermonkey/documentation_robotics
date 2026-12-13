@@ -22198,7 +22198,7 @@ data-model.objectschema.experiment-entry:
   type: objectschema
   layer_id: data-model
   name: ExperimentEntry
-  description: "A registry entry for an extraction experiment: id, source, what it changed, configuration, per-card outputs and cost, with endToEnd and comparison left for later results."
+  description: "A registry entry for an extraction experiment: id, source, what it changed, configuration, per-card outputs and cost, the builds of each corpus's model (endToEnd.builds) and the judge's results; testRun marks a test entry, never a baseline."
   attributes:
     type: object
   source_reference:
@@ -22347,7 +22347,7 @@ data-model.objectschema.experiment-output:
   type: objectschema
   layer_id: data-model
   name: ExperimentOutput
-  description: "A thing an experiment produced, for any step to append: `kind` says what (`predictions`, later `model`, `verdicts`, ...)."
+  description: "A thing an experiment produced, for any step to append: `kind` says what (`predictions`, `model`, `verdicts`, ...). A built model's path is absolute, since the model lives outside the repository."
   attributes:
     type: object
   source_reference:
@@ -22509,6 +22509,25 @@ data-model.objectschema.verdicts-file:
   metadata:
     created_at: 2026-12-13T15:18:30.481Z
     updated_at: 2026-12-13T15:18:30.481Z
+    version: 1
+data-model.objectschema.corpus-build:
+  id: 9c867d04-579a-4f36-9bda-7ad0809ffbf4
+  path: data-model.objectschema.corpus-build
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CorpusBuild
+  description: "One build of a corpus's model for an experiment, under the entry's endToEnd.builds: corpus and commit, agent and agent model, test flag, status, the model folder (the judge's input), caps, extraction (Tier 1 and the Clef estimate) and cost (turns, tokens, time, Clef dollars), and the model's size."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: CorpusBuild
+  metadata:
+    created_at: 2026-12-13T14:48:46.574Z
+    updated_at: 2026-12-13T14:48:46.574Z
     version: 1
 data-model.objectschema.arm-card:
   id: f55b12c3-84d6-4ce1-941f-32d4fa529640

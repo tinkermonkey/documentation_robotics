@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "test-origin-main-07e884c-2c8e11",
+  "name": "test-origin-main",
+  "changes": "test entry for a test build of miniflux: no per-card run, never a result or a baseline",
+  "source": {
+    "kind": "branch",
+    "location": "/Users/austinsand/workspace/documentation_robotics/.claude/worktrees/2010-corpus-model-builder-88be14",
+    "ref": "origin/main",
+    "commit": "07e884cdf3ae54542a75002a080fe7a0e1b75134"
+  },
+  "configuration": {
+    "backend": "cloudflare:clef",
+    "qset": null,
+    "effort": null,
+    "agentModel": "opus",
+    "kindNarrow": true,
+    "tier0": true,
+    "corpora": ["miniflux"],
+    "limit": null
+  },
+  "configKey": "2c8e1177",
+  "rerunOf": null,
+  "created": "2026-12-13T15:06:16.452Z",
+  "updated": "2026-12-13T15:38:06.907Z",
+  "status": "complete",
+  "note": "a test entry (testRun): made by build-model.ts --test, with no per-card run",
+  "checkout": {
+    "dir": "/Users/austinsand/.dr-eval/experiments/checkouts/07e884cdf3ae-8e9321",
+    "cliDir": "/Users/austinsand/.dr-eval/experiments/checkouts/07e884cdf3ae-8e9321/cli",
+    "harnessDir": "/Users/austinsand/.dr-eval/experiments/checkouts/07e884cdf3ae-8e9321/cli/scripts/classify-eval",
+    "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/07e884cdf3ae-8e9321/cli/dist/cli.js",
+    "cliVersion": "0.19.0",
+    "builtAt": "2026-12-13T14:58:55.764Z"
+  },
+  "perCard": {
+    "tag": "test-origin-main-07e884c-2c8e11",
+    "maxUsd": null,
+    "corpora": {}
+  },
+  "outputs": [
+    {
+      "kind": "model",
+      "corpus": "miniflux",
+      "path": "/Users/austinsand/.dr-eval/builds/test-origin-main-07e884c-2c8e11/miniflux-opus-tier0/repo/documentation-robotics"
+    }
+  ],
+  "cost": {
+    "perCardUsd": 0,
+    "buildClefUsd": 0
+  },
+  "endToEnd": {
+    "builds": [
+      {
+        "id": "miniflux-opus-tier0",
+        "corpus": "miniflux",
+        "corpusCommit": "fb043227ef6ad98569c848e8cdade0d237dab87e",
+        "agent": "claude-code",
+        "agentModel": "opus",
+        "agentVersion": "2.1.340 (Claude Code)",
+        "test": true,
+        "status": "complete",
+        "note": "ran on ANTHROPIC_API_KEY (from the repository's .env), not the subscription: its cost.notionalUsd was billed to the API. Builds since are held to the subscription.",
+        "modelDir": "/Users/austinsand/.dr-eval/builds/test-origin-main-07e884c-2c8e11/miniflux-opus-tier0/repo/documentation-robotics",
+        "scratchDir": "/Users/austinsand/.dr-eval/builds/test-origin-main-07e884c-2c8e11/miniflux-opus-tier0/repo",
+        "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/07e884cdf3ae-8e9321/cli/dist/cli.js",
+        "transcript": "/Users/austinsand/.dr-eval/builds/test-origin-main-07e884c-2c8e11/miniflux-opus-tier0/transcript.jsonl",
+        "startedAt": "2026-12-13T15:06:16.572Z",
+        "finishedAt": "2026-12-13T15:27:39.104Z",
+        "caps": {
+          "maxTurns": 400,
+          "maxMinutes": 150,
+          "clefCapUsd": 0
+        },
+        "extraction": {
+          "tier1": null,
+          "tier1Off": "--tier0-only (test: Clef over budget)",
+          "cards": {
+            "total": 2906,
+            "decided": 1241,
+            "rejected": 63,
+            "narrowed": 4,
+            "undecided": 1598
+          },
+          "clefEstimateUsd": 1.99
+        },
+        "cost": {
+          "turns": 112,
+          "inputTokens": 160,
+          "outputTokens": 159960,
+          "cacheReadTokens": 15708399,
+          "cacheCreationTokens": 322916,
+          "durationMs": 1250236,
+          "notionalUsd": 9.072684400000002,
+          "clefUsd": 0
+        },
+        "model": {
+          "elements": 557,
+          "relationships": 1156,
+          "byLayer": {
+            "motivation": 14,
+            "product": 22,
+            "security": 31,
+            "application": 141,
+            "technology": 48,
+            "api": 77,
+            "data-model": 26,
+            "data-store": 41,
+            "ux": 61,
+            "navigation": 43,
+            "apm": 13,
+            "testing": 40
+          },
+          "unlanded": 0
+        }
+      }
+    ]
+  },
+  "comparison": null,
+  "testRun": true
+}

@@ -2216,4 +2216,41 @@ application.applicationcomponent.classify-eval-arms-report:
   metadata:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
+application.applicationcomponent.classify-eval-corpus-model-builder:
+  id: 3046c7dc-4a6a-417e-a649-e060c1c2a39c
+  path: application.applicationcomponent.classify-eval-corpus-model-builder
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval corpus model builder
+  description: "Maintainer tooling that builds a held-out corpus's DR model from an extraction experiment: a scratch copy of the corpus's whole repository, the experiment checkout's own dr extraction (init, index, Tier 0 classify, Tier 1 when the configuration's backend maps to the CLI's opt-in and the Clef estimate fits the cap), then a headless Claude Code agent on the experiment's agent model that interprets the cards into a model. Records the build in the experiment's registry entry; runs only on request."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/build-model.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationcomponent.assess-eval-claude-code-invoker:
+  id: 556c47b7-bc8d-4ffa-abf4-5dbee2a18283
+  path: application.applicationcomponent.assess-eval-claude-code-invoker
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Assess-eval Claude Code invoker
+  description: "Runs a headless Claude Code session for assess-eval's step A, the completeness judge and the corpus model builder: only the MCP servers it is given (the named dr in process), the built-in tools, allowed tools, extra arguments and environment the caller names (without Claude Code's nested-session marker), caps on turns and time, a start check that can end the session, an abort signal that ends it (stop error, interrupted), a transcript, and turns, tokens, time and list price read from the stream; server credentials are hidden when it prints a command."
+  attributes:
+    type: internal
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: claudeCodeInvoker
+  metadata:
+    created_at: 2026-12-13T15:12:43.668Z
+    updated_at: 2026-12-13T15:12:43.668Z
     version: 1
