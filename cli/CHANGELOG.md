@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-13
+
+This release is the dogfood-fixes release: a new worktree indexes its code by itself, `codebase_extract` over a long range is resumable and lists the APIs a codebase calls, `codebase_verify` lists the API clients the model leaves unlinked, `project_status` makes a missing index or large drift the next step, `GET /api/model` carries accepted gaps, the c4-dynamic mapping draws calls to external systems, changeset files survive git merges, and the telemetry config test no longer flakes. It bundles viewer 0.24.0, which flags accepted gaps in the Model inspector.
+
+**Specification Support:** v0.21.0
+**Bundled viewer:** v0.24.0
+
 ### Added
 
 - **A new worktree indexes its code by itself (#1982, #1978):** the first MCP tool call in a checkout that has a DR model but no code index starts the background `codebase_index` job without waiting for it (an index builds in about 11 s), so extraction and verification work in a fresh `git worktree`. One job per checkout however many calls or sessions arrive together; a failure to start (no analyzer installed, no git commit) is logged and recorded as a failed job, which `project_status` shows under `indexing`, and is not retried on every call. `DR_AUTO_INDEX=0` turns it off. A stale index is left to `codebase_index`.
