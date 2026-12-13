@@ -294,6 +294,66 @@ Two more checks of a fit or a configuration: `bun fit-stability.ts --run clef@<t
 bands, leave-one-corpus-out fits and a bootstrap), and `bun compare.ts --corpus dr-cli,fastapi,petclinic
 --a ... --b ...` (one paired test pooled over the corpora).
 
+## Running an extraction experiment
+
+An experiment is a CLI worktree or fork with a different extraction capability: a commit of the CLI.
+`experiment.ts` sets it up, runs **its own** `classify.ts` per card, and records it in a committed registry,
+so no experiment runs twice (#1900). It is maintainer tooling beside the product and changes nothing in the CLI.
+
+```bash
+# an experiment: a worktree path (at its HEAD, which must be committed), a branch of this repository,
+# or a fork (a git URL at --ref, default its HEAD). Compare against origin/main, not a stale local main.
+bun experiment.ts run /path/to/cli-worktree --changes "Tier 0 reads Electron ipcMain handlers" --dry-run
+bun experiment.ts run my-branch --changes "cluster evidence in the state" --max-usd 0.60
+bun experiment.ts run https://github.com/someone/documentation_robotics.git --ref v0.20.0 \
+  --changes "upstream release, for the record" --name upstream-0-20
+bun experiment.ts run my-branch --changes "..." --seen          # also viewer and eshop, reported as "seen"
+bun experiment.ts run my-branch --resume                         # continue a stopped or capped run
+bun experiment.ts run my-branch --changes "..." --force         # run the same commit and configuration again, as a new entry
+bun experiment.ts setup my-branch                                # only the checkout; prints it as JSON (the seam below)
+bun experiment.ts show <id>                                      # a registry entry
+```
+
+**Set-up.** The commit is fetched into `<experiments folder>/checkouts/<commit12>` (`--experiments-dir`, else
+`$DR_EVAL_EXPERIMENTS_DIR`, else `~/.dr-eval/experiments`; outside the repository, shared by every session, one
+checkout per commit), then `npm ci` and `npm run build` in its `cli/` and `bun install` in its
+`cli/scripts/classify-eval`. Their output goes to `<experiments folder>/logs/<commit12>.setup.log`. A checkout
+already set up is reused. A commit with no `classify-eval` (it predates the harness) is refused.
+
+**Per card.** `bun classify.ts` runs from the **checkout's** `classify-eval`, so it asks with that commit's Tier 0
+rules, criteria, question sets and card builder. Its `data/` is replaced by a symlink to this repository's `data/`,
+so it reads this repository's committed cards and gold and writes its predictions here as
+`data/<corpus>/pred-<backend>@<id>.jsonl`. The runner fingerprints each corpus's cards, facts, gold and meta before
+and after the run and fails the experiment if they changed: an experiment can't change what it is scored against.
+Corpora default to the held-out three (`jaeger-ui`, `miniflux`, `umami`); `--seen` adds `viewer` and `eshop`;
+`--corpora a,b` names them. Defaults live in `lib/experiment-config.ts`. The configuration is the shipped cascade:
+`cloudflare:clef` with `--kind-narrow --tier0` and the checkout's current question set (`--backend`, `--qset`,
+`--no-kind-narrow`, `--no-tier0` change it). Score a run as usual: `bun held-out.ts --run clef@<id> --corpus jaeger-ui,miniflux,umami`.
+
+**Spend.** `--max-usd` (default $1) caps the whole experiment's per-card spend, counted from the predictions' billed
+`cost_usd` across corpora; each corpus's `classify.ts` gets what is left, and a capped run is `partial` (`--resume`
+with a higher cap asks the rest). `--limit n` asks at most n cards per corpus (a smoke run: it is part of the
+configuration, so it never blocks the full run), and `--dry-run` prints what would be run (the resolved commit, the
+configuration, the cards per corpus) and does nothing else.
+
+**The registry.** `experiments/<id>.json`, one committed file per experiment, id `<name>-<commit7>-<config6>`. Entry
+(schema 1): `id`, `name`, `changes` (required: a sentence from whoever runs it), `source` (`kind` path|branch|url,
+`location`, `ref`, `commit`), `configuration` and `configKey`, `rerunOf`, `created`, `updated`, `status`
+(`running`, `partial`, `complete`, `failed`) and `note`, `checkout` (the set-up checkout), `perCard` (the tag, the cap,
+and per corpus: its prediction file, cards expected, answered, failed, cost, and the SHA-256 of the data it was scored
+against), `outputs` (a list any step appends to: `{ kind, corpus, path }`), `cost` (`perCardUsd`, to which later steps add
+their own keys), and `endToEnd` and `comparison`, both `null` until the steps that fill them in
+(`updateEntry` in `lib/experiment-registry.ts`) — the agent-built model and judge's verdicts, and the comparison with the
+baseline — so results are added, not reshaped. The same commit and configuration (`source.commit` and `configKey`) is
+**refused** a second time unless `--force` (a new entry, id suffix `-r2`, `rerunOf` set) or, while unfinished, `--resume`.
+
+**Seam for a whole-corpus run.** `setUpCheckout` (`lib/experiment-checkout.ts`) returns the checkout of a commit,
+set up and idempotent: `harnessDir` (its classify-eval), `cliDir`, and `dr`, the built entry point to run as
+`node <dr> ...` against a corpus clone to index it and run that checkout's extraction. `experiment.ts setup` prints
+the same as JSON, and a run records it in the entry's `checkout`. Nothing in the runner indexes or extracts a whole corpus.
+
+Tests: `cli/tests/unit/scripts/classify-eval-experiment.test.ts`.
+
 ## Training set (#1473 step 1)
 
 `bun trainset.ts --repos-root /path --repos documentation_robotics,documentation_robotics_viewer,heimdall` builds
