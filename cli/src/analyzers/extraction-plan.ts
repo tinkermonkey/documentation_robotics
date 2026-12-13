@@ -220,7 +220,7 @@ export interface Retyped {
 }
 
 /**
- * `unhandled-route`: a route nothing in the code handles (a URL tests or clients call); last in the list.
+ * `unhandled-route`: a route the graph shows nothing serving (no HANDLES edge; no file of its own in product code, or only HTTP_CALLS reach it): code calls it, registers it without a linked handler, or only names it. It carries no suggestion, and its `reach` says which edges reach it; last in the list.
  * `decision-record`: an architecture decision record, for a motivation element (decision-records.ts).
  * `group`: a reading aid in a `since` run, never a card to decide: the helpers and tests of one modelled element folded into one entry (helper-groups.ts); its `members` are their cards.
  * `suggested`: a rule, the node mapping or route recognition suggests a type (or that it is not an element); the card's `suggestion` says which and why. Nothing is staged until the agent decides.
@@ -943,6 +943,20 @@ function cardOf(
   };
 }
 
+/**
+ * Why a route is unhandled (cards/extract.ts `handled`), in the words of its own card: no HANDLES edge
+ * reaches it, and either it has no file of its own in product code, or the one it has is not enough
+ * (CBM's ANY method, as for a URL it saw only as text, or only HTTP_CALLS reaching it).
+ */
+function unhandledRouteCause(s: ExtractedSymbol): string {
+  const file = s.card.file_path;
+  if (!file || TEST_PATH.test(file)) return "No HANDLES edge reaches this route and it has no file of its own in product code";
+  const why = /^__route__ANY__/.test(s.card.qualified_name)
+    ? "the analyzer gives it the method ANY, as for a URL it saw only as text"
+    : "only HTTP_CALLS reach it";
+  return `No HANDLES edge reaches this route; it has a file of its own (${file}), but ${why}`;
+}
+
 /** Plan the element changes. Relationships are planned after the adds are validated ({@link planRelationships}). */
 export function planElements(extraction: ExtractionGraph, existing: ChangesetGraph, options: PlanOptions): ElementPlan {
   const { project } = extraction;
@@ -1240,7 +1254,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         cardFor(
           s,
           "unhandled-route",
-          "No HANDLES edge reaches this route and it has no file of its own in product code, so it carries no suggestion. " +
+          `${unhandledRouteCause(s)}, so it carries no suggestion. ` +
             (s.reach ? `${describeRouteReach(s.reach)} ` : "") +
             "Read the code behind reach: a route this codebase serves (a registration the analyzer did not link to its handler) is an api.operation; " +
             "a route it calls on another API is evidence of a dependency on that API (an external application component or interface it consumes), not an operation of its own; " +
@@ -1520,7 +1534,7 @@ export function isTier1Rule(rule: string | undefined): boolean {
 /**
  * The cards Tier 1 is asked about, from a first planning pass: those Tier 0 narrowed (`narrowed`)
  * or left open (`no-rule`). Not the other kinds: `needs-attributes` (Tier 0 decided the type),
- * `ambiguous` (a matching question), `unhandled-route` (the node mapping fixes the type) and
+ * `ambiguous` (a matching question), `unhandled-route` (the agent reads its reach: an operation, a dependency or nothing) and
  * `decision-record` (documentation, for the agent's upper layers). A symbol with an element never becomes a card, so
  * Tier 1 is never asked about one.
  */

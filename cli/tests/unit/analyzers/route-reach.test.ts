@@ -53,6 +53,21 @@ describe("routeReach", () => {
       "Reached by CALLS 1, from internal/http/server/routes.go."
     );
   });
+
+  it("keeps every file an edge comes from, and the reason counts the ones it does not name", () => {
+    const edges = [
+      ...Array.from({ length: ROUTE_REACH_LISTED }, (_, i) => ({ edge: "HTTP_CALLS", from: `p.client.go.Call${i}`, file: "client/client.go" })),
+      { edge: "HTTP_CALLS", from: "p.ui.entry.go.Show", file: "internal/ui/entry.go" },
+      { edge: "HTTP_CALLS", from: "p.a.go.A", file: "internal/a.go" },
+      { edge: "HTTP_CALLS", from: "p.b.go.B", file: "internal/b.go" },
+    ];
+    const reach = routeReach(edges);
+    expect(reach.from.map((f) => f.file)).not.toContain("internal/ui/entry.go");
+    expect(reach.files).toEqual(["client/client.go", "internal/a.go", "internal/b.go", "internal/ui/entry.go"]);
+    expect(describeRouteReach(reach)).toBe(
+      "Reached by HTTP_CALLS 9, from client/client.go, internal/a.go, internal/b.go and 1 more file (reach.files lists them all)."
+    );
+  });
 });
 
 function graph(routes: GraphNode[], edges: Array<[string, string | null, string, string]>): CardGraph {
@@ -126,6 +141,11 @@ describe("Route cards and their reach in extraction (#2062)", () => {
     expect(card.suggestion).toBeUndefined();
     expect(card.reach?.edges).toEqual({ HTTP_CALLS: 1 });
     expect(card.reason).toContain("Reached by HTTP_CALLS 1, from internal/integration/shiori.go.");
+    // The cause is the card's own: it has a file, but only HTTP_CALLS reach it.
+    expect(card.reason).toContain("it has a file of its own (internal/integration/shiori.go), but only HTTP_CALLS reach it");
+    expect(card.reason).not.toContain("no file of its own");
+    const clientCard = plan.undecided.find((c) => c.symbol === "POST /v1/users")!;
+    expect(clientCard.reason).toStartWith("No HANDLES edge reaches this route and it has no file of its own in product code");
     expect(card.reason).toContain("dependency on that API");
     const served = plan.undecided.find((c) => c.symbol === "GET /v1/feeds");
     expect(served?.reach?.edges).toEqual({ HANDLES: 1 });

@@ -5484,16 +5484,19 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           if (!layers || layers.includes("api")) {
             // Only the routes the code serves: a route it calls (unhandled) must not hide a registration of the same verb and path (#2062).
-            const routeCards = new Set(
-              extraction.symbols.filter((s) => s.card.label === "Route" && !s.unhandled).flatMap((s) => routeKey(s.card.qualified_name) ?? []),
-            );
-            // A line the graph already has as a call into (or an unlinked registration of) a route card, from that file, is on that card.
+            // Read from every route in the graph, not only this run's cards: a since run's cards cover only routes in its range.
+            const graphRoutes = extraction.graphRoutes ?? [];
+            const routeCards = new Set([
+              ...extraction.symbols.filter((s) => s.card.label === "Route" && !s.unhandled).flatMap((s) => routeKey(s.card.qualified_name) ?? []),
+              ...graphRoutes.filter((r) => r.served).flatMap((r) => routeKey(r.qualifiedName) ?? []),
+            ]);
+            // A line the graph already has as a call into (or an unlinked registration of) a route, from that file, is on that route's card.
             const reachedFrom = new Set(
-              extraction.symbols
-                .filter((s) => s.card.label === "Route" && s.unhandled)
-                .flatMap((s) => {
-                  const key = routeKey(s.card.qualified_name);
-                  return key ? (s.reachFiles ?? []).map((f) => `${key}@${f}`) : [];
+              graphRoutes
+                .filter((r) => !r.served)
+                .flatMap((r) => {
+                  const key = routeKey(r.qualifiedName);
+                  return key ? r.files.map((f) => `${key}@${f}`) : [];
                 }),
             );
             const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards, reachedFrom);
@@ -6114,7 +6117,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   routeCandidates: {
                     ...capped(routeCandidates, bulk, "routeCandidates"),
-                    ...(routeCandidatesByFile.length ? { byFile: routeCandidatesByFile.slice(0, 20), ...(routeCandidatesByFile.length > 20 ? { byFileTotal: routeCandidatesByFile.length } : {}) } : {}),
+                    // Every file, one short line each: the candidates themselves are the paged list (no silent limits).
+                    ...(routeCandidatesByFile.length ? { byFile: routeCandidatesByFile } : {}),
                     ...(routesNotRead ? { sourceFilesNotRead: routesNotRead } : {}),
                     ...(extraction.handRoutesPartial?.length
                       ? { handRoutedPartly: { files: extraction.handRoutesPartial, note: HAND_ROUTED_PARTLY_NOTE } }

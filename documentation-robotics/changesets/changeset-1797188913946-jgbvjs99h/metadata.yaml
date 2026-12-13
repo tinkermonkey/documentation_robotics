@@ -6,14 +6,15 @@ description: |-
   On miniflux most Route nodes are URLs the code calls (integration clients, the Go client, redirect URLs) and the served Go 1.22 `ServeMux` routes are missing; on jaeger-ui they are GA categories and test fixtures. The card gave the agent nothing to tell them apart.
 
   **In scope:**
-  - `application.applicationfunction.route-reach` (new): the edges into a Route node (HANDLES, HTTP_CALLS, CALLS, other), each with the symbol and file it comes from and whether that file is a test, read from `buildEdgeIndex`. Every Route card carries it as `reach`; a route reached by no edge says the graph has only the string.
-  - `collectExtraction`: the node-mapping `api.operation` suggestion stays only on a route with a HANDLES edge (or a file of its own in product code, not reached only by HTTP_CALLS). An unhandled-route card's reason states the edges it has instead of guessing.
-  - `findRouteCandidates`: also reads method-pattern registrations (`mux.HandleFunc("POST /v1/users", ...)`, Go 1.22) and `Handle`/`HandleFunc("/path", ...)`; compares only with served Route cards (an outbound card of the same verb and path no longer hides a served registration); groups the candidates by file.
-  - `codebase_extract`: lists the files that hand-route only in part (`handRoutesPartial`, computed but never shown).
+  - `application.applicationfunction.route-reach` (new) and its shape `data-model.objectschema.route-reach`: the edges into a Route node by type (HANDLES, HTTP_CALLS, CALLS, other), the first ones with symbol and file, and every file an edge comes from, read from `buildEdgeIndex` (`data-model.objectschema.route-edge`). Every Route card carries it as `reach`; a route no edge reaches says the graph has only the string.
+  - `collectExtraction`: the node-mapping `api.operation` suggestion stays only on a route with a HANDLES edge (or a file of its own in product code, not reached only by HTTP_CALLS). It also returns `graphRoutes`: every graph route's served flag and reaching files, whatever the run's scope.
+  - `planElements` with `application.applicationfunction.describe-route-reach` (new): an unhandled-route card's reason states its real cause and the edges that reach it, naming up to three files and counting the rest.
+  - `findRouteCandidates`: also reads method-pattern registrations (`mux.HandleFunc("POST /v1/users", ...)`, Go 1.22) and `Handle`/`HandleFunc("/path", ...)`; is hidden only by a served route or the graph's own edge from that file (read from `graphRoutes`, so a `since` run sees routes outside its range); skips block-comment lines and lists a route once per line; groups the candidates by file (`byFile`, every file).
+  - `codebase_extract`: lists the files that hand-route only in part (`handRoutedPartly`, computed but never shown).
 
-  **Done when:** a Route card on miniflux and jaeger-ui says which edges reach it; miniflux's `internal/api/api.go`, `internal/ui/ui.go` and `internal/googlereader/handler.go` registrations are listed as route candidates; the classify-eval experiment's verdict against `cascade-baseline-6fab409-25937e` is recorded.
+  **Done when:** a Route card on miniflux and jaeger-ui says which edges reach it; miniflux's `internal/api/api.go`, `internal/ui/ui.go` and `internal/googlereader/handler.go` registrations are listed as route candidates. The classify-eval measurement waits for codebase-memory 0.13.0 (#2095), on the maintainer's decision.
 created: 2026-12-13T19:08:34.010Z
-modified: 2026-12-13T19:18:50.271Z
+modified: 2026-12-13T19:35:02.835Z
 status: staged
 baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
 origin:

@@ -197,6 +197,8 @@ export interface RouteReach {
   edges: Record<string, number>;
   /** The first {@link ROUTE_REACH_LISTED} edges, `HANDLES` first: the type, the symbol it comes from, its file, and whether that file is a test. */
   from: Array<{ edge: string; symbol: string; file: string | null; test?: true }>;
+  /** Every distinct file an edge into the route comes from, sorted: all of them, not only those in {@link RouteReach.from}. */
+  files: string[];
   /** Every edge comes from a test file. */
   testOnly?: true;
 }
@@ -218,6 +220,7 @@ export function routeReach(edges: ReadonlyArray<{ edge: string; from: string; fi
   return {
     edges: Object.fromEntries(Object.entries(counts).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))),
     from: sorted.slice(0, ROUTE_REACH_LISTED).map((e) => ({ edge: e.edge, symbol: short(e.from), file: e.file, ...(isTest(e.file) ? { test: true as const } : {}) })),
+    files: [...new Set(edges.map((e) => e.file).filter((f): f is string => !!f))].sort(),
     ...(edges.length && edges.every((e) => isTest(e.file)) ? { testOnly: true as const } : {}),
   };
 }
@@ -227,6 +230,9 @@ export function describeRouteReach(reach: RouteReach): string {
   const types = Object.entries(reach.edges);
   if (!types.length) return "No edge reaches this route in the code graph: it holds only the path as a string (a test fixture, an analytics event or a sample name, or a registration the analyzer did not link).";
   const counted = types.map(([t, n]) => `${t} ${n}`).join(", ");
-  const files = [...new Set(reach.from.map((f) => f.file).filter((f): f is string => !!f))];
-  return `Reached by ${counted}${files.length ? `, from ${files.slice(0, 3).join(", ")}${files.length > 3 ? " and more" : ""}` : ""}${reach.testOnly ? " (test files only)" : ""}.`;
+  // The files in the card's own order (product before test), then the rest; the count of those not named is always said.
+  const listed = [...new Set([...reach.from.map((f) => f.file).filter((f): f is string => !!f), ...reach.files])];
+  const more = listed.length - 3;
+  const from = listed.length ? `, from ${listed.slice(0, 3).join(", ")}${more > 0 ? ` and ${more} more file${more === 1 ? "" : "s"} (reach.files lists them all)` : ""}` : "";
+  return `Reached by ${counted}${from}${reach.testOnly ? " (test files only)" : ""}.`;
 }

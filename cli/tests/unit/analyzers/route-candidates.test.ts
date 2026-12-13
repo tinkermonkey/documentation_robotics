@@ -83,4 +83,12 @@ describe("findRouteCandidates: a line already on a route card (#2062)", () => {
     const { candidates } = findRouteCandidates(sources, undefined, new Set(), new Set(["POST /v1/users@client/client.go"]));
     expect(candidates.map((c) => c.file)).toEqual(["internal/api/api.go"]);
   });
+
+  it("skips block-comment lines and lists a route once per line", () => {
+    const files: Record<string, string> = {
+      "src/routes.ts": '/** e.g. app.get("/doc", handler) */\nmux.Handle("/v1/", a); mux.Handle("/v1/", a)',
+    };
+    const sources = { files: Object.keys(files), read: (f: string) => files[f] };
+    expect(findRouteCandidates(sources, undefined, new Set()).candidates.map((c) => `${c.method} ${c.path} :${c.line}`)).toEqual(["ANY /v1/ :2"]);
+  });
 });

@@ -800,7 +800,12 @@
         "format": "json"
       },
       "response": {
-        "columns": ["a.qualified_name", "a.file_path", "x.qualified_name"],
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "x.qualified_name",
+          "type(r)"
+        ],
         "rows": [],
         "returned": 0,
         "total": 0,

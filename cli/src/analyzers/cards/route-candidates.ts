@@ -74,13 +74,17 @@ export function findRouteCandidates(
     const lines = text.split("\n");
     lines.forEach((raw, i) => {
       const trimmed = raw.trim();
-      if (trimmed.startsWith("//") || trimmed.startsWith("#") || trimmed.startsWith("*")) return;
+      if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("#") || trimmed.startsWith("*")) return;
       const found: Array<{ receiver: string; method: string; path: string }> = [];
       for (const m of raw.matchAll(REGISTRATION)) found.push({ receiver: m[1], method: m[2].toUpperCase() === "ALL" ? "ANY" : m[2].toUpperCase(), path: m[4] });
       for (const m of raw.matchAll(METHOD_PATTERN)) found.push({ receiver: m[1], method: m[3], path: m[4] });
       for (const m of raw.matchAll(HANDLE_PATH)) found.push({ receiver: m[1], method: "ANY", path: m[3] });
+      const onLine = new Set<string>();
       for (const { receiver, method, path } of found) {
         const key = routeKey(`${method} ${path}`);
+        // One candidate per route a line registers, however many patterns read it.
+        if (onLine.has(`${method} ${path}`)) continue;
+        onLine.add(`${method} ${path}`);
         if (key && (routeCards.has(key) || reachedFrom.has(`${key}@${file}`))) continue;
         candidates.push({
           file,
