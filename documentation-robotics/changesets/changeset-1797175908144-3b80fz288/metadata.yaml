@@ -1,0 +1,15 @@
+id: changeset-1797175908144-3b80fz288
+name: extract-decisions-apply-only-what-the-agent-meant
+description: |-
+  Issue #2027 (CLI 0.20.0): codebase_extract's decide and reject apply only what the agent meant (#1941, #1977, #1994, #1995).
+
+  **In scope:** decide previews a match that reaches beyond the cards in view and applies it only with `confirm: true`; `Variable` and `Channel` are rule labels; a `none` item that would swallow a typed item is previewed first; acceptLinks says when minConfidence matched nothing for lack of recorded confidence; reject `except` protects every staged element; decide uses the name it is given or says why not.
+
+  **Done when:** each behaviour has unit tests, `npm run test:unit` and `test:integration` pass, and the as-built extract shows only the touched code elements.
+created: 2026-12-13T15:31:48.192Z
+modified: 2026-12-13T16:30:08.029Z
+status: committed
+baseSnapshot: v2:sha256:09b913790856a17225937122d907a2639a0af00c18e043e14536afdff4ef9a94
+origin:
+  kind: plan
+purpose: plan
