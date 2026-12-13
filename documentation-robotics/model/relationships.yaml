@@ -2280,12 +2280,27 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.checkout-name
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.classify-args-for
   predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.classify-flags-used
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.classify-source
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.concurrency-of
   predicate: assigned-to
   layer: application
   category: structural
@@ -2390,6 +2405,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.parse-entry
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.read-entries
   predicate: assigned-to
   layer: application
@@ -2455,6 +2475,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.run-corpora
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.run-name-of
   predicate: assigned-to
   layer: application
@@ -2466,6 +2491,11 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.say
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.set-up
   predicate: assigned-to
   layer: application
   category: structural
@@ -2506,6 +2536,16 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.step
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.stopped-message
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.unsupported-flags
   predicate: assigned-to
   layer: application
   category: structural
@@ -12835,6 +12875,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.checkout-dir-for
+  target: application.applicationfunction.checkout-name
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.checkout-key
   target: data-model.objectschema.checkout-ref
   predicate: accesses
@@ -19525,11 +19570,6 @@
 - source: application.applicationfunction.get-spec-reference-path
   target: application.applicationservice.version-command
   predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.gold-cards
-  target: application.applicationfunction.ranking-points
-  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.golden-copy-cache-manager-cleanup
@@ -27914,6 +27954,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.read-entries
+  target: application.applicationfunction.parse-entry
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.read-entry
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -27922,6 +27967,11 @@
   category: structural
 - source: application.applicationfunction.read-entry
   target: application.applicationfunction.entry-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-entry
+  target: application.applicationfunction.parse-entry
   predicate: depends-on
   layer: application
   category: structural
@@ -30475,6 +30525,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-command
+  target: application.applicationfunction.concurrency-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
   target: application.applicationfunction.config-key
   predicate: depends-on
   layer: application
@@ -30570,6 +30625,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-command
+  target: application.applicationfunction.run-corpora
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
   target: application.applicationfunction.run-name-of
   predicate: depends-on
   layer: application
@@ -30611,6 +30671,36 @@
   category: structural
 - source: application.applicationfunction.run-command
   target: application.applicationfunction.write-entry
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.classify-args-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.classify-flags-used
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.recorded
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.set-up-checkout
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.stopped-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.unsupported-flags
   predicate: depends-on
   layer: application
   category: structural
@@ -31842,6 +31932,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.set-up-checkout
+  target: application.applicationfunction.set-up
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up-checkout
   target: application.applicationfunction.setup-log-path
   predicate: depends-on
   layer: application
@@ -31874,6 +31969,11 @@
   category: structural
 - source: application.applicationfunction.setup-command
   target: application.applicationfunction.source-from
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.setup-log-path
+  target: application.applicationfunction.checkout-name
   predicate: depends-on
   layer: application
   category: structural
@@ -41137,12 +41237,27 @@
   layer: data-model
   category: structural
 - source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.corpus-run
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
   target: data-model.objectschema.experiment-configuration
   predicate: references
   layer: data-model
   category: structural
 - source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.experiment-output
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
   target: data-model.objectschema.experiment-source
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.recorded-checkout
   predicate: references
   layer: data-model
   category: structural
@@ -66752,6 +66867,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-checkout-finds-the-flags-a-checkouts-classify-ts-doesnt-read-so-a-commit-that-would-c5df9f76
+  target: application.applicationfunction.unsupported-flags
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-checkout-lays-a-checkout-out-as-the-cli-does-one-directory-per-commit
   target: application.applicationfunction.checkout-dir-for
   predicate: tests
@@ -66848,6 +66969,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-checkout-treats-a-marker-cut-short-by-a-crash-as-no-marker-so-set-up-starts-again
+  target: application.applicationfunction.read-marker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-config-puts-experiments-in-the-flags-folder-else-the-environments-else-a-folder-in-the-fd4000ef
   target: application.applicationfunction.experiments-dir
   predicate: tests
@@ -66914,6 +67041,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b
+  target: application.applicationfunction.parse-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b
+  target: application.applicationfunction.read-entries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-registry-names-an-experiment-by-its-label-commit-and-configuration-and-a-re-run-with-its-75b95e1f
   target: application.applicationfunction.config-key
   predicate: tests
@@ -66969,12 +67108,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
-  target: application.applicationfunction.run
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
   target: application.applicationfunction.spent-usd
   predicate: tests
   layer: testing
@@ -67012,6 +67145,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
   target: application.applicationfunction.write-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-names-a-mistyped-branch-or-path-instead-of-reporting-a-bare-git-exit
+  target: application.applicationfunction.resolve-source
   predicate: tests
   layer: testing
   targetLayer: application
@@ -67084,6 +67223,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-source-resolves-a-worktree-to-its-head-and-branch
   target: application.applicationfunction.run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-takes-a-ref-by-its-exact-name-a-ref-that-only-ends-in-it-is-another-ref
+  target: application.applicationfunction.remote-commit
   predicate: tests
   layer: testing
   targetLayer: application

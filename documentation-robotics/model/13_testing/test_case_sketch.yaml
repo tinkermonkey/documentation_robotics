@@ -64480,3 +64480,98 @@ testing.testcasesketch.running-per-card-works-out-what-is-left-of-the-cap-and-ho
     created_at: 2026-12-13T14:02:34.398Z
     updated_at: 2026-12-13T14:02:34.398Z
     version: 1
+testing.testcasesketch.experiment-checkout-finds-the-flags-a-checkouts-classify-ts-doesnt-read-so-a-commit-that-would-c5df9f76:
+  id: c5db4a58-e1e9-4a4e-8927-93eac090cab5
+  path: testing.testcasesketch.experiment-checkout-finds-the-flags-a-checkouts-classify-ts-doesnt-read-so-a-commit-that-would-c5df9f76
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run
+  description: "Unit test: finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-checkout-treats-a-marker-cut-short-by-a-crash-as-no-marker-so-set-up-starts-again:
+  id: b61c78f7-72e9-4605-ab2f-db64bbb2b540
+  path: testing.testcasesketch.experiment-checkout-treats-a-marker-cut-short-by-a-crash-as-no-marker-so-set-up-starts-again
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > treats a marker cut short by a crash as no marker, so set-up starts again
+  description: "Unit test: treats a marker cut short by a crash as no marker, so set-up starts again"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > treats a marker cut short by a crash as no marker, so set-up starts again
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b:
+  id: 1dcc4eb1-1c80-48cc-b72f-c8382762e1b5
+  path: testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > names a registry file that isn't JSON, so one corrupt entry can be found and repaired
+  description: "Unit test: names a registry file that isn't JSON, so one corrupt entry can be found and repaired"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > names a registry file that isn't JSON, so one corrupt entry can be found and repaired
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-source-names-a-mistyped-branch-or-path-instead-of-reporting-a-bare-git-exit:
+  id: 88d2cd9a-d018-4ea7-a668-3a80114d7a94
+  path: testing.testcasesketch.experiment-source-names-a-mistyped-branch-or-path-instead-of-reporting-a-bare-git-exit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > names a mistyped branch or path instead of reporting a bare git exit
+  description: "Unit test: names a mistyped branch or path instead of reporting a bare git exit"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > names a mistyped branch or path instead of reporting a bare git exit
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-source-takes-a-ref-by-its-exact-name-a-ref-that-only-ends-in-it-is-another-ref:
+  id: 0769dd12-80b4-4b8b-9ced-7590c5595299
+  path: testing.testcasesketch.experiment-source-takes-a-ref-by-its-exact-name-a-ref-that-only-ends-in-it-is-another-ref
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "experiment source > takes a ref by its exact name: a ref that only ends in it is another ref"
+  description: "Unit test: takes a ref by its exact name: a ref that only ends in it is another ref"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: "experiment source > takes a ref by its exact name: a ref that only ends in it is another ref"
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1

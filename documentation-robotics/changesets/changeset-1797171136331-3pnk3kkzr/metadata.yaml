@@ -1,0 +1,13 @@
+id: changeset-1797171136331-3pnk3kkzr
+name: classify-eval-experiment-runner-review-fixes
+description: |-
+  Close the model gaps found reviewing the classify-eval experiment runner PR: the functions and tests the review fixes added (`classifyFlagsUsed`, `stoppedMessage`, `concurrencyOf`, `runCorpora`, `unsupportedFlags`, `checkoutName`, `setUp`, `parseEntry`), links from `ExperimentEntry` to the types it embeds, and two wrong links on the landed plan (`goldCards` to `rankingPoints`, a spend test to `exec.run`).
+
+  **Done when:** the model describes the merged runner code.
+created: 2026-12-13T14:12:16.381Z
+modified: 2026-12-13T14:13:39.286Z
+status: committed
+baseSnapshot: v2:sha256:609baa1bf5737c8e4d9c9740e2d032c308c1b55d576552ff4568514dc2208c3a
+origin:
+  kind: plan
+purpose: plan

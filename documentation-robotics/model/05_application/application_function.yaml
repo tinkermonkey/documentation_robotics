@@ -34581,3 +34581,139 @@ application.applicationfunction.rev-parse-commit:
     created_at: 2026-12-13T14:02:34.389Z
     updated_at: 2026-12-13T14:02:34.389Z
     version: 1
+application.applicationfunction.classify-flags-used:
+  id: ae7595d5-9d34-4ab3-8880-66c923b9e088
+  path: application.applicationfunction.classify-flags-used
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: classifyFlagsUsed
+  description: The flags a run passes to the checkout's classify.ts, from the configuration (kind-narrow, tier0, qset, concurrency only when set).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: classifyFlagsUsed
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+application.applicationfunction.stopped-message:
+  id: 893357bd-8ae4-4881-b137-afa285470bf9
+  path: application.applicationfunction.stopped-message
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stoppedMessage
+  description: "Why a classify.ts child stopped: its own routing/api/auth/payment exit, a program that could not start, or a signal."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: stoppedMessage
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+application.applicationfunction.concurrency-of:
+  id: feb776b2-4c5c-49f4-ba76-0b39968492cf
+  path: application.applicationfunction.concurrency-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: concurrencyOf
+  description: The --concurrency flag as a positive number, or null.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: concurrencyOf
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+application.applicationfunction.run-corpora:
+  id: d6dba42f-6e8c-4b79-9458-69ca80ab47dc
+  path: application.applicationfunction.run-corpora
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runCorpora
+  description: Sets up the checkout, checks the data baseline and the checkout's classify.ts flags, runs classify.ts per corpus under the spend cap, re-checks every corpus's data, and records the result in the entry.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: runCorpora
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+application.applicationfunction.unsupported-flags:
+  id: 26b73cc8-8201-4806-afd4-89d3bca89578
+  path: application.applicationfunction.unsupported-flags
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unsupportedFlags
+  description: The flags a run passes that a checkout's classify.ts does not read, so a commit that would ignore the cap or tag is refused.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: unsupportedFlags
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+application.applicationfunction.checkout-name:
+  id: 07ee275b-ab7c-4b24-8335-6603750d46aa
+  path: application.applicationfunction.checkout-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkoutName
+  description: Names a checkout by its commit and the data directory it is linked to.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: checkoutName
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+application.applicationfunction.set-up:
+  id: e4d27f91-d374-4419-b3a8-4a52140b5468
+  path: application.applicationfunction.set-up
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setUp
+  description: Fetches, installs and builds a checkout under the set-up lock and writes its marker.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: setUp
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+application.applicationfunction.parse-entry:
+  id: 13009e4e-018f-4720-808e-b824924d8eff
+  path: application.applicationfunction.parse-entry
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseEntry
+  description: Parses one registry file, naming it when it is not JSON.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: parseEntry
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
