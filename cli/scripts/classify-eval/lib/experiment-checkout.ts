@@ -106,7 +106,7 @@ export function setUpCheckout(source: ExperimentSource, options: SetUpOptions): 
     }
   };
   try {
-    step("fetching the commit", "git", ["init", "--quiet", dir], root);
+    step("creating the checkout", "git", ["init", "--quiet", dir], root);
     step("fetching the commit", "git", ["fetch", "--quiet", "--depth", "1", source.location, source.commit], dir);
     step("checking out the commit", "git", ["checkout", "--quiet", "--detach", "FETCH_HEAD"], dir);
     const { cliDir, harnessDir, dr } = layoutOf(dir);

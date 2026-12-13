@@ -318,7 +318,8 @@ bun experiment.ts show <id>                                      # a registry en
 `$DR_EVAL_EXPERIMENTS_DIR`, else `~/.dr-eval/experiments`; outside the repository, shared by every session, one
 checkout per commit), then `npm ci` and `npm run build` in its `cli/` and `bun install` in its
 `cli/scripts/classify-eval`. Their output goes to `<experiments folder>/logs/<commit12>.setup.log`. A checkout
-already set up is reused. A commit with no `classify-eval` (it predates the harness) is refused.
+already set up is reused. A commit with no `classify-eval` (it predates the harness) is refused. Set-up runs that
+commit's own install and build scripts, so set up only forks you trust.
 
 **Per card.** `bun classify.ts` runs from the **checkout's** `classify-eval`, so it asks with that commit's Tier 0
 rules, criteria, question sets and card builder. Its `data/` is replaced by a symlink to this repository's `data/`,
