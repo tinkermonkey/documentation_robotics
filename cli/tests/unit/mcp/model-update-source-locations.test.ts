@@ -94,21 +94,82 @@ describe("model_update and source locations (#1260)", () => {
     });
   });
 
-  it("refuses a removal that matches nothing, naming the locations, and a location change beside sourceFile", async () => {
+  it("refuses a removal that matches nothing, naming the locations", async () => {
     const rootPath = await newProject();
     try {
       const nothing = await modelUpdateHandler({ id: ID, removeSourceLocation: { file: "src/elsewhere.ts" }, rootPath });
       expect(nothing.isError).toBe(true);
       expect(nothing.content[0].text).toContain("src/orders.ts#loadOrders");
+      expect(await reference(rootPath)).toEqual({ provenance: "extracted", locations: [{ file: "src/orders.ts", symbol: "loadOrders" }] });
+    } finally {
+      clearModelCache();
+      await rm(rootPath, { recursive: true, force: true });
+    }
+  });
 
+  it("takes sourceFile and sourceSymbol with addSourceLocation: the first sets the primary location, the second adds another (#1939)", async () => {
+    await inEachMode(async (rootPath) => {
+      const result = parse(
+        await modelUpdateHandler({
+          id: ID,
+          sourceFile: "src/a.ts",
+          sourceSymbol: "a",
+          addSourceLocation: { file: "src/b.ts", symbol: "b" },
+          rootPath,
+        })
+      );
+      expect(result.changedFields).toContain("source_reference");
+      expect(await reference(rootPath)).toEqual({
+        provenance: "manual",
+        locations: [
+          { file: "src/a.ts", symbol: "a" },
+          { file: "src/b.ts", symbol: "b" },
+        ],
+      });
+    });
+  });
+
+  it("keeps the provenance of a file the element has when sourceFile names it, and a removal acts on the locations sourceFile sets", async () => {
+    await inEachMode(async (rootPath) => {
+      // Removal goes after the replacement and before the add: nothing of the old reference is left to remove.
+      const refused = await modelUpdateHandler({
+        id: ID,
+        sourceFile: "src/orders.ts",
+        sourceSymbol: "loadAllOrders",
+        removeSourceLocation: { file: "src/orders.ts", symbol: "loadOrders" },
+        rootPath,
+      });
+      expect(refused.isError).toBe(true);
+      expect(refused.content[0].text).toContain("src/orders.ts#loadAllOrders");
+      await modelUpdateHandler({
+        id: ID,
+        sourceFile: "src/orders.ts",
+        sourceSymbol: "loadAllOrders",
+        addSourceLocation: { file: "src/hooks.ts", symbol: "useOrders" },
+        rootPath,
+      });
+      expect(await reference(rootPath)).toEqual({
+        provenance: "extracted",
+        locations: [
+          { file: "src/orders.ts", symbol: "loadAllOrders" },
+          { file: "src/hooks.ts", symbol: "useOrders" },
+        ],
+      });
+    });
+  });
+
+  it("refuses clearSourceReference beside a location change, naming the call to make instead", async () => {
+    const rootPath = await newProject();
+    try {
       const both = await modelUpdateHandler({
         id: ID,
-        sourceFile: "src/a.ts",
+        clearSourceReference: true,
         addSourceLocation: { file: "src/b.ts" },
         rootPath,
       });
       expect(both.isError).toBe(true);
-      expect(both.content[0].text).toContain("sourceFile replaces them all");
+      expect(both.content[0].text).toContain("clearSourceReference removes the source reference");
+      expect(both.content[0].text).toContain("alone");
       expect(await reference(rootPath)).toEqual({ provenance: "extracted", locations: [{ file: "src/orders.ts", symbol: "loadOrders" }] });
     } finally {
       clearModelCache();
