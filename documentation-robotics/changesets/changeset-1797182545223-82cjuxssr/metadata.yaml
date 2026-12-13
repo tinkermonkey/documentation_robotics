@@ -1,0 +1,19 @@
+id: changeset-1797182545223-82cjuxssr
+name: search-validate-narrow-to-what-you-check
+description: |-
+  Issue #2034 (CLI 0.20.0; closes #2017, #1988, #2020). model_search and model_validate narrow to what the agent is checking.
+
+  **In scope:**
+  - `product.feature.model-search-and-read`: `sourceFile` (and `dr search --source-file`) matches a path, a folder or a glob (the matcher `changeset_show` and `codebase_extract` use); the query folds `_`, `-` and spaces and ranks an id, name or id name part that equals or starts with it above test sketches.
+  - `product.feature.model-validation`: new `ids` (element ids) and `changeset` (the elements a changeset adds or updates) filters narrow errors, warnings and orphans to those elements.
+  - Ten test sketches for `cli/tests/unit/mcp/narrow-search-validate.test.ts`, each testing `model-search-handler`, `model-validate-handler` or `search-command`.
+  - No new handlers: the helpers are private to the two handler files.
+
+  **Done when:** unit tests cover the three fixes, `query: "project_status"` on this repo's model puts the project-status elements first (checked), and the as-built record verifies the plan with nothing missing or unplanned.
+created: 2026-12-13T17:22:25.317Z
+modified: 2026-12-13T17:59:01.281Z
+status: committed
+baseSnapshot: v2:sha256:0726a90ec4de26a870ca9647edc8e4097eb5c7261bf35a9fa7ff046538785267
+origin:
+  kind: plan
+purpose: plan

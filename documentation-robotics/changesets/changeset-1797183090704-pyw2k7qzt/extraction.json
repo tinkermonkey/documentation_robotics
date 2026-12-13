@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797183090704-pyw2k7qzt",
+  "changesetName": "extract-7a3c817..72f03c2",
+  "gitHead": "72f03c22e5b776605e660a95c58dcf5242dabd89",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-13T17:33:11.322Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-finds-project-status-elements-96080995",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_search: separators fold and what the query starts is first (#1988) > finds project-status elements with project_status, and ranks them above test sketches",
+      "name": "model_search: separators fold and what the query starts is first (#1988) > finds project-status elements with project_status, and ranks them above test sketches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-ranks-an-ids-name-part-that-3c8004b9",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_search: separators fold and what the query starts is first (#1988) > ranks an id's name part that equals the query first, then the shorter of the ones that start with it",
+      "name": "model_search: separators fold and what the query starts is first (#1988) > ranks an id's name part that equals the query first, then the shorter of the ones that start with it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-still-ranks-an-exact-name-33fb9e89",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_search: separators fold and what the query starts is first (#1988) > still ranks an exact name first and keeps the words of match: any apart",
+      "name": "model_search: separators fold and what the query starts is first (#1988) > still ranks an exact name first and keeps the words of match: any apart",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-dr-search-source-file-reads-a-folder-the-8a6a6203",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_search: sourceFile is a file, a folder or a glob (#2017) > dr search --source-file reads a folder the same way",
+      "name": "model_search: sourceFile is a file, a folder or a glob (#2017) > dr search --source-file reads a folder the same way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-matches-the-file-everything-under-a-1771ee77",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_search: sourceFile is a file, a folder or a glob (#2017) > matches the file, everything under a folder, and a glob; not a name prefix",
+      "name": "model_search: sourceFile is a file, a folder or a glob (#2017) > matches the file, everything under a folder, and a glob; not a name prefix",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_validate: ids and changeset narrow to the elements checked (#2020) > changeset keeps the elements it adds or updates, whether or not it is active, and leaves the rest out",
+      "name": "model_validate: ids and changeset narrow to the elements checked (#2020) > changeset keeps the elements it adds or updates, whether or not it is active, and leaves the rest out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-combines-ids-and-a-changeset-24dbf81d",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_validate: ids and changeset narrow to the elements checked (#2020) > combines ids and a changeset, and says so when the changeset changes nothing",
+      "name": "model_validate: ids and changeset narrow to the elements checked (#2020) > combines ids and a changeset, and says so when the changeset changes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-ids-keeps-the-issues-about-d2700bf3",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_validate: ids and changeset narrow to the elements checked (#2020) > ids keeps the issues about those elements and counts only them",
+      "name": "model_validate: ids and changeset narrow to the elements checked (#2020) > ids keeps the issues about those elements and counts only them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-narrows-the-orphans-and-the-c98474d3",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_validate: ids and changeset narrow to the elements checked (#2020) > narrows the orphans and the default summary too",
+      "name": "model_validate: ids and changeset narrow to the elements checked (#2020) > narrows the orphans and the default summary too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-refuses-an-id-the-model-lacks-aa7901cf",
+      "file": "cli/tests/unit/mcp/narrow-search-validate.test.ts",
+      "symbol": "model_validate: ids and changeset narrow to the elements checked (#2020) > refuses an id the model lacks, naming a close one, rather than answering clean",
+      "name": "model_validate: ids and changeset narrow to the elements checked (#2020) > refuses an id the model lacks, naming a close one, rather than answering clean",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.model-validate-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.model-validate-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.model-validate-handler",
+    "application.applicationfunction.staging-area-manager-load::realizes::application.applicationservice.model-validate-handler",
+    "application.applicationservice.model-search-handler::accesses::application.dataobject.element",
+    "application.applicationservice.search-command::accesses::application.dataobject.element"
+  ],
+  "suggestedDeletes": []
+}
