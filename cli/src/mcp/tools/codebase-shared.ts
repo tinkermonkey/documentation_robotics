@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { AnalyzerRegistry } from "../../analyzers/registry.js";
+import { analyzerInstallGuide } from "../../analyzers/install-guide.js";
 import { analyzerHomepage, currentGitHead, installedAnalyzerVersion, readIndexFreshness, type IndexFreshness } from "../../analyzers/active-analyzer.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
@@ -125,11 +126,14 @@ export async function canonicalRoots(model: { rootPath: string; codebaseRoot: st
   return { projectRoot: await resolve(model.rootPath), codebaseRoot: await resolve(model.codebaseRoot) };
 }
 
-/** How to install an analyzer, for an agent to relay. */
+/**
+ * What to do after the install command (the error's message carries the command itself,
+ * analyzerInstallGuide), for an agent to relay.
+ */
 export async function installSuggestions(name: string): Promise<string[]> {
   const homepage = await analyzerHomepage(name);
   return [
-    `Install codebase-memory-mcp (${homepage}), for example: npm install -g codebase-memory-mcp`,
+    `About it: ${homepage}`,
     "Make sure the binary is on the PATH the dr MCP server runs with (restart the client after installing)",
     "Then call codebase_index again",
   ];
@@ -148,7 +152,7 @@ export async function notInstalledError(name: string, detail?: string): Promise<
       "Then call codebase_index again",
     ]);
   }
-  return new CLIError(`The code analyzer is not installed: ${name}`, ErrorCategory.USER, await installSuggestions(name));
+  return new CLIError(`The code analyzer is not installed: ${name}. ${analyzerInstallGuide()}`, ErrorCategory.USER, await installSuggestions(name));
 }
 
 export function analyzerNotFoundError(name: string): CLIError {

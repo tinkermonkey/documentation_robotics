@@ -122,6 +122,13 @@ A changeset is for a change to the model; a change to behavior only, which leave
    requirement or feature it serves (`model_search` in motivation, business, product). If there is
    none, stage one, or ask the human what the change is for.
 
+   If the index can't be made (`codebase_index` answers "No code analyzer is installed"), plan anyway,
+   and say plainly, in the changeset's intent and to the human, that **the plan was made without a code
+   index**: nothing in it was checked against the code, and Verify can't run until there is one. The
+   analyzer is `codebase-memory-mcp` 0.13.0 or later, installed with `npm install -g codebase-memory-mcp`
+   by the user (a global install is theirs to run); once it is on the dr MCP server's PATH (restart the
+   client), `codebase_index` works.
+
 2. **Orient.** `model_search` / `model_show` / `model_trace` for the elements the change touches.
    Inside a changeset these read the plan as it stands (each result carries a change status).
    `model_search` with `excludeLayers: ["testing"]` leaves test sketches out, and with

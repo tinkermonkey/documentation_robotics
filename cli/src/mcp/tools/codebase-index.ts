@@ -32,6 +32,7 @@ import { fillProgress } from "../../analyzers/classifier/status.js";
 import { readSession, writeSession } from "../../analyzers/session-state.js";
 import { currentGitHead, type IndexFreshness } from "../../analyzers/active-analyzer.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { analyzerInstallGuide } from "../../analyzers/install-guide.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolContext, type McpToolDefinition } from "./shared.js";
 import {
   analyzerNotFoundError,
@@ -343,7 +344,7 @@ export async function selectAnalyzer(
       const failed = discovery.found.find((f) => f.error);
       if (failed) throw await notInstalledError(failed.name, failed.error);
       const name = discovery.found[0]?.name ?? "cbm";
-      throw new CLIError("No code analyzer is installed", ErrorCategory.USER, await installSuggestions(name));
+      throw new CLIError(`No code analyzer is installed. ${analyzerInstallGuide()}`, ErrorCategory.USER, await installSuggestions(name));
     }
     analyzer = discovery.selected;
     discovered = true;

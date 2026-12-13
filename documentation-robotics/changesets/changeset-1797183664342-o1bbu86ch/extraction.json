@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797183664342-o1bbu86ch",
+  "changesetName": "setup-and-analyzer-as-built",
+  "gitHead": "0d6af69ce959deb1ede34ead6324ac266c54c82e",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-13T17:42:30.849Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.setup-problem",
+      "file": "cli/scripts/check-setup.js",
+      "symbol": "setupProblem",
+      "name": "setupProblem",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.analyzer-install-guide",
+      "file": "cli/src/analyzers/install-guide.ts",
+      "symbol": "analyzerInstallGuide",
+      "name": "analyzerInstallGuide",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.no-analyzer-selected-status",
+      "file": "cli/src/commands/discover-logic.ts",
+      "symbol": "noAnalyzerSelectedStatus",
+      "name": "noAnalyzerSelectedStatus",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.report-top-level-error",
+      "file": "cli/src/utils/errors.ts",
+      "symbol": "reportTopLevelError",
+      "name": "reportTopLevelError",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.no-analyzer-selected-status",
+      "file": "cli/src/commands/discover-logic.ts",
+      "symbol": "NoAnalyzerSelectedStatus",
+      "name": "NoAnalyzerSelectedStatus",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.analyzer-unavailable-error::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.normalize-detect-changes::accesses::data-model.schemadefinition.error-category"
+  ],
+  "suggestedDeletes": []
+}

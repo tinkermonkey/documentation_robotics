@@ -1,0 +1,10 @@
+id: changeset-1797185480508-p4rea8ywy
+name: close-gaps-reviewing-pr-2087
+description: "Close model gaps found reviewing PR #2087: `no-usable-analyzers-report` prints the install step the guide owns, so it depends on `analyzer-install-guide`."
+created: 2026-12-13T18:11:20.562Z
+modified: 2026-12-13T18:11:37.796Z
+status: committed
+baseSnapshot: v2:sha256:758f11b7b00ad560828b3e08009d896c5bdcbc9524ff70a47ad0aa05d35c9986
+origin:
+  kind: plan
+purpose: plan

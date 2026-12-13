@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { CLIError, ValidationError, ErrorCategory, handleError, handleWarning, handleSuccess, handleInfo } from "../../src/utils/errors.js";
+import { CLIError, ValidationError, ErrorCategory, handleError, handleWarning, handleSuccess, handleInfo, reportTopLevelError } from "../../src/utils/errors.js";
 
 // Mock console methods to capture output
 let capturedLogs: string[] = [];
@@ -193,6 +193,82 @@ describe("Error Handling in JSON Mode", () => {
       expect(json.relatedElements).toEqual(["elem1", "elem2", "elem3"]);
 
       setJsonMode(false);
+    });
+  });
+
+  describe("reportTopLevelError (the CLI's last-resort report, #2015)", () => {
+    it("prints a JSON error object on stdout for a CLIError nothing printed", async () => {
+      const { setJsonMode } = await import("../../src/utils/globals.js");
+      setJsonMode(true);
+
+      reportTopLevelError(
+        new CLIError("No analyzer selected. Run `dr analyzer discover` first.", ErrorCategory.USER, ["Run discover"])
+      );
+
+      expect(capturedErrors.length).toBe(0);
+      expect(capturedLogs.length).toBe(1);
+      const json = JSON.parse(capturedLogs[0]);
+      expect(json.status).toBe("error");
+      expect(json.code).toBe(ErrorCategory.USER);
+      expect(json.message).toContain("No analyzer selected");
+      expect(json.suggestions).toEqual(["Run discover"]);
+
+      setJsonMode(false);
+    });
+
+    it("prints a JSON error object for a plain Error and for a value that is not an Error", async () => {
+      const { setJsonMode } = await import("../../src/utils/globals.js");
+      setJsonMode(true);
+
+      reportTopLevelError(new Error("boom"));
+      reportTopLevelError("a string");
+
+      expect(capturedLogs.map((l) => JSON.parse(l).message)).toEqual(["boom", "An unexpected error occurred"]);
+      expect(capturedErrors.length).toBe(0);
+
+      setJsonMode(false);
+    });
+
+    it("prints nothing more for an error handleError already printed as JSON", async () => {
+      const { setJsonMode } = await import("../../src/utils/globals.js");
+      setJsonMode(true);
+
+      for (const error of [new CLIError("printed", ErrorCategory.USER), new Error("printed too")]) {
+        let thrown: unknown;
+        try {
+          handleError(error);
+        } catch (e) {
+          thrown = e;
+        }
+        reportTopLevelError(thrown);
+      }
+      let thrownValue: unknown;
+      try {
+        handleError("not an error");
+      } catch (e) {
+        thrownValue = e;
+      }
+      reportTopLevelError(thrownValue);
+
+      // one object per handleError call, none from the top-level report
+      expect(capturedLogs.length).toBe(3);
+      expect(capturedErrors.length).toBe(0);
+
+      setJsonMode(false);
+    });
+
+    it("prints the text form on stderr outside JSON mode", async () => {
+      const { setJsonMode } = await import("../../src/utils/globals.js");
+      setJsonMode(false);
+
+      reportTopLevelError(new CLIError("Test error message", ErrorCategory.USER, ["Try this"]));
+      reportTopLevelError(new Error("plain"));
+
+      expect(capturedLogs.length).toBe(0);
+      const output = capturedErrors.join("\n");
+      expect(output).toContain("Test error message");
+      expect(output).toContain("Try this");
+      expect(output).toContain("plain");
     });
   });
 
