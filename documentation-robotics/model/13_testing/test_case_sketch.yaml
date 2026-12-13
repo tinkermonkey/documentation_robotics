@@ -60394,42 +60394,6 @@ testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-s
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-adopt-source-references-names-eaab6c14:
-  id: 26236f15-2b0f-4a44-aa7d-3edcb03bf698
-  path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-adopt-source-references-names-eaab6c14
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: argument errors name the argument and its shapes (#1928) > changeset_adopt_source_references names against for from
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
-        symbol: argument errors name the argument and its shapes (#1928) > changeset_adopt_source_references names against for from
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
-testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-create-names-intent-for-purpose-cc0038de:
-  id: ea819bc0-a6c7-47d7-944d-3ad3c3682274
-  path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-create-names-intent-for-purpose-cc0038de
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: argument errors name the argument and its shapes (#1928) > changeset_create names intent for purpose, model_update names updates for changes
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
-        symbol: argument errors name the argument and its shapes (#1928) > changeset_create names intent for purpose, model_update names updates for changes
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
 testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-with-an-against-of-the-wrong-494d5dc4:
   id: d29fadcc-6603-4a68-94c9-07456980dd66
   path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-with-an-against-of-the-wrong-494d5dc4

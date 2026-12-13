@@ -1,0 +1,2 @@
+- {"sequence":3,"removedAt":9,"change":{"type":"relationship-add","elementId":"application.applicationfunction.with-argument-notes::depends-on::application.applicationfunction.normalize-tool-arguments","layerName":"application","after":{"source":"application.applicationfunction.with-argument-notes","target":"application.applicationfunction.normalize-tool-arguments","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-13T15:34:03.809Z"}}
+#

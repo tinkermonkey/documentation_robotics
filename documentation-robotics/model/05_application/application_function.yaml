@@ -7245,7 +7245,7 @@ application.applicationfunction.unknown-arguments-message:
   type: applicationfunction
   layer_id: application
   name: unknownArgumentsMessage
-  description: "The message for arguments a tool doesn't take: the argument that was probably meant (by name, or by a synonym the tool knows: from for against, purpose for intent, changes for updates), and the arguments it does take. itemOrOther's refusal of a missing or wrong union value says the same of the argument and its forms (#1928)."
+  description: "The message for arguments a tool doesn't take: the argument that was probably meant (by name, or by a synonym the tool knows), and the arguments it does take. A synonym the tool accepts (normalizeToolArguments) never reaches it. itemOrOther's refusal of a missing or wrong union value says the same of the argument and its forms (#1928)."
   source_reference:
     provenance: extracted
     locations:
@@ -8638,7 +8638,7 @@ application.applicationfunction.registered-input-schema:
   type: applicationfunction
   layer_id: application
   name: registeredInputSchema
-  description: The schema a tool is registered with
+  description: "The schema a tool is registered with: its arguments plus the optional rootPath, strict, with its parse reading the call through normalizeToolArguments first (null is absent, a synonym is its canonical argument) and keeping the notes for the result."
   source_reference:
     provenance: extracted
     locations:
@@ -21218,7 +21218,7 @@ application.applicationfunction.read-batch-file:
   type: applicationfunction
   layer_id: application
   name: readBatchFile
-  description: Reads a batch file and returns its lists, validated with the tool's own item schemas
+  description: Reads a batch file and returns its lists, validated with the tool's own item schemas; a null-valued key (of the file's list items) is absent, as it is in a call.
   source_reference:
     provenance: extracted
     locations:
@@ -34955,6 +34955,39 @@ application.applicationfunction.comparable-to:
     created_at: 2026-12-13T14:33:29.904Z
     updated_at: 2026-12-13T14:33:29.904Z
     version: 1
+application.applicationfunction.normalize-tool-arguments:
+  id: 3aacf397-b04d-48ba-ba8d-66e6333bfcb6
+  path: application.applicationfunction.normalize-tool-arguments
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: normalizeToolArguments
+  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, and a name the tool does not take but ARGUMENT_SYNONYMS maps to one it does (name for changeset, path for id, changes for updates, ids for elementId, type for otherType) is read as that canonical argument, never when the call also sends the canonical one. Returns the arguments and a note per synonym read, so the result can say which name was meant. Nothing is renamed: the canonical names are the only ones the tools list."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/strict-schema.ts
+        symbol: normalizeToolArguments
+  metadata:
+    created_at: 2026-12-13T15:34:03.780Z
+    updated_at: 2026-12-13T15:34:03.780Z
+    version: 1
+application.applicationfunction.with-argument-notes:
+  id: eba3113a-7d00-49dc-bbf0-1939cbeed077
+  path: application.applicationfunction.with-argument-notes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withArgumentNotes
+  description: "Adds the notes normalizeToolArguments left (one line each: 'name was read as changeset') to a tool result as argumentNotes, so a caller sees which canonical name the call should use next time."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tool-registry.ts
+        symbol: withArgumentNotes
+  metadata:
+    created_at: 2026-12-13T15:34:03.782Z
+    updated_at: 2026-12-13T15:34:03.782Z
 application.applicationfunction.build-judge-prompt:
   id: 8f8a88d8-9a1d-4e1b-8438-4c8a68d1234e
   path: application.applicationfunction.build-judge-prompt

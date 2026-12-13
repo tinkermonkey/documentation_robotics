@@ -67,7 +67,15 @@ const provenanceSchema = z
 
 const elementFields = {
   description: z.string().optional(),
-  attributes: z.record(z.string(), z.unknown()).optional().describe("Type-specific attributes, validated against the element's spec schema."),
+  attributes: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .describe(
+      "Type-specific attributes, validated against the element's spec schema. Most types require some " +
+        "(product.feature: priority and status; testing.testcasesketch: status; application.applicationservice: " +
+        "serviceType): spec_type {layer, type} lists a type's with their allowed values, so send them with the add. " +
+        "A refused add lists every one that is missing."
+    ),
   sourceFile: z.string().optional().describe("Source file path relative to the repository root."),
   sourceSymbol: z.string().optional(),
   sourceProvenance: provenanceSchema,
@@ -783,8 +791,10 @@ function idFor(spec: ElementSpec): string | undefined {
 export const modelAddTool: McpToolDefinition<typeof inputSchema> = {
   name: "model_add",
   description:
-    "Add elements, validated against their spec schemas. Most types have required attributes: spec_type lists " +
-    "them with their allowed values, and a refused batch lists them per type (requiredAttributes). Send one " +
+    "Add elements, validated against their spec schemas. Most types have required attributes: call spec_type for " +
+    "the type first, which lists them with their allowed values; a refused add lists every missing one, and a " +
+    "refused batch lists them per type (requiredAttributes) with each refused item's reason under causes. A refused " +
+    "element is not staged, so model_update can't change it: send it again with the attributes. Send one " +
     "(layer/type/name) or many (elements: [...], with optional relationships: [...]); a list is staged in one " +
     "write, so use it when adding several, and put a large one in a JSON file (file) instead of the call. An " +
     "element's id is layer.type.kebab-name, with the name split at camelCase and after a digit that a capitalised " +
