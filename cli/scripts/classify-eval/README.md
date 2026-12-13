@@ -565,6 +565,16 @@ the same as JSON, and a run records it in the entry's `checkout`. Nothing in the
 
 Tests: `cli/tests/unit/scripts/classify-eval-experiment.test.ts`.
 
+**Two runs of one backend, with and without the suggestions (#1593).** `bun arms-report.ts --a <with
+backend@tag> --b <without backend@tag>` reads the two runs' committed predictions (no model calls) and
+adds to `compare.ts` what it doesn't do: it splits the cards **the model answered** from the cards **a
+Tier 0 rule decided with no model call** in run A (and, of the model's, the ones a narrowing rule sent
+candidates for), reports paired accuracy on each pool (the same exact McNemar test), how each run uses
+`none`, calibration of the self-reported confidences (Brier, expected calibration error, reliability
+bins) and cost and latency over model calls only. Held-out is each corpus's `meta.json`; it writes
+`data/arms@<b>-vs-<a>.md`. The measures are in `lib/arms.ts`, tested in
+`cli/tests/unit/scripts/classify-eval-arms.test.ts`. TIER1_CALIBRATION.md section 21 is its first use.
+
 ## Building a corpus's model
 
 The end-to-end measure (`docs/analyzers/EXTRACTION_EVALUATION.md`) reads the model a Claude Code agent builds of a

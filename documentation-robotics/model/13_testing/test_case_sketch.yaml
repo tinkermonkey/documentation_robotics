@@ -66181,3 +66181,183 @@ testing.testcasesketch.claude-code-invoker-ends-a-session-its-caller-aborts-as-a
     created_at: 2026-12-13T15:44:38.360Z
     updated_at: 2026-12-13T15:44:38.360Z
     version: 1
+testing.testcasesketch.score-of-scores-layer-and-type-end-to-end-and-none-as-no-type:
+  id: 94d3fcf6-88fb-4305-a82c-53c5ce56e46d
+  path: testing.testcasesketch.score-of-scores-layer-and-type-end-to-end-and-none-as-no-type
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: scoreOf > scores layer and type end to end, and none as no type
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: scoreOf > scores layer and type end to end, and none as no type
+  metadata:
+    created_at: 2026-12-13T15:25:26.912Z
+    updated_at: 2026-12-13T15:25:26.912Z
+    version: 1
+testing.testcasesketch.score-of-counts-a-missing-row-or-a-failed-call-as-wrong:
+  id: 14402da7-08dd-434a-b70b-865887a5fa24
+  path: testing.testcasesketch.score-of-counts-a-missing-row-or-a-failed-call-as-wrong
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: scoreOf > counts a missing row or a failed call as wrong
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: scoreOf > counts a missing row or a failed call as wrong
+  metadata:
+    created_at: 2026-12-13T15:25:26.912Z
+    updated_at: 2026-12-13T15:25:26.912Z
+    version: 1
+testing.testcasesketch.mcnemar-is-exact-and-two-sided:
+  id: 1a0a3446-49ae-4280-aea6-0bf6ea743b95
+  path: testing.testcasesketch.mcnemar-is-exact-and-two-sided
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mcnemar > is exact and two-sided
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: mcnemar > is exact and two-sided
+  metadata:
+    created_at: 2026-12-13T15:25:26.912Z
+    updated_at: 2026-12-13T15:25:26.912Z
+    version: 1
+testing.testcasesketch.split-of-and-accuracy-of-treats-a-deciding-rule-as-no-model-call-and-a-narrowing-rule-as-a-model-9c3a58c7:
+  id: b25d98f9-798f-47ef-94a3-9258b0ed236f
+  path: testing.testcasesketch.split-of-and-accuracy-of-treats-a-deciding-rule-as-no-model-call-and-a-narrowing-rule-as-a-model-9c3a58c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: splitOf and accuracyOf > treats a deciding rule as no model call and a narrowing rule as a model answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: splitOf and accuracyOf > treats a deciding rule as no model call and a narrowing rule as a model answer
+  metadata:
+    created_at: 2026-12-13T15:25:26.912Z
+    updated_at: 2026-12-13T15:25:26.912Z
+    version: 1
+testing.testcasesketch.split-of-and-accuracy-of-pairs-the-runs-and-counts-the-discordant-cards-from-bs-side:
+  id: 6c029eee-df10-493b-8a96-3a2a45b34174
+  path: testing.testcasesketch.split-of-and-accuracy-of-pairs-the-runs-and-counts-the-discordant-cards-from-bs-side
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: splitOf and accuracyOf > pairs the runs and counts the discordant cards from B's side
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: splitOf and accuracyOf > pairs the runs and counts the discordant cards from B's side
+  metadata:
+    created_at: 2026-12-13T15:25:26.913Z
+    updated_at: 2026-12-13T15:25:26.913Z
+    version: 1
+testing.testcasesketch.calibration-of-is-perfect-when-confidence-matches-the-outcome-and-bins-by-confidence:
+  id: 12481d18-64e5-4056-9c7f-441fc6e676c5
+  path: testing.testcasesketch.calibration-of-is-perfect-when-confidence-matches-the-outcome-and-bins-by-confidence
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: calibrationOf > is perfect when confidence matches the outcome and bins by confidence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: calibrationOf > is perfect when confidence matches the outcome and bins by confidence
+  metadata:
+    created_at: 2026-12-13T15:25:26.913Z
+    updated_at: 2026-12-13T15:25:26.913Z
+    version: 1
+testing.testcasesketch.calibration-of-measures-overconfidence-and-leaves-out-pairs-with-no-confidence:
+  id: 831c27d0-9426-4cf8-acd4-51a879571a20
+  path: testing.testcasesketch.calibration-of-measures-overconfidence-and-leaves-out-pairs-with-no-confidence
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: calibrationOf > measures overconfidence, and leaves out pairs with no confidence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: calibrationOf > measures overconfidence, and leaves out pairs with no confidence
+  metadata:
+    created_at: 2026-12-13T15:25:26.913Z
+    updated_at: 2026-12-13T15:25:26.913Z
+    version: 1
+testing.testcasesketch.calibration-of-calibrates-the-layer-on-every-model-answer-and-the-type-on-element-answers-only:
+  id: d9b653e9-39ae-453c-982d-a6d1445df8f7
+  path: testing.testcasesketch.calibration-of-calibrates-the-layer-on-every-model-answer-and-the-type-on-element-answers-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: calibrationOf > calibrates the layer on every model answer and the type on element answers only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: calibrationOf > calibrates the layer on every model answer and the type on element answers only
+  metadata:
+    created_at: 2026-12-13T15:25:26.913Z
+    updated_at: 2026-12-13T15:25:26.913Z
+    version: 1
+testing.testcasesketch.spend-of-and-none-use-sums-cost-and-takes-latency-over-model-calls-only:
+  id: 95c5eade-ab36-4bf7-8aad-9c1ddf16967a
+  path: testing.testcasesketch.spend-of-and-none-use-sums-cost-and-takes-latency-over-model-calls-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: spendOf and noneUse > sums cost and takes latency over model calls only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: spendOf and noneUse > sums cost and takes latency over model calls only
+  metadata:
+    created_at: 2026-12-13T15:25:26.913Z
+    updated_at: 2026-12-13T15:25:26.913Z
+    version: 1
+testing.testcasesketch.spend-of-and-none-use-counts-how-a-run-uses-none:
+  id: 845f65e9-07f8-405b-9b82-6c023020eab1
+  path: testing.testcasesketch.spend-of-and-none-use-counts-how-a-run-uses-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: spendOf and noneUse > counts how a run uses none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-arms.test.ts
+        symbol: spendOf and noneUse > counts how a run uses none
+  metadata:
+    created_at: 2026-12-13T15:25:26.913Z
+    updated_at: 2026-12-13T15:25:26.913Z
+    version: 1

@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "id": "haiku-without-suggestions-51bc0a4-2d49cc",
+  "name": "haiku-without-suggestions",
+  "changes": "Without suggestions (#1593): claude-haiku at effort medium with Tier 0 and the kind rule's note off, so the model is asked every card with no suggestion, compared with the haiku-with-suggestions baseline (same CLI commit 51bc0a4, same corpora)",
+  "source": {
+    "kind": "branch",
+    "location": "/Users/austinsand/workspace/documentation_robotics/.claude/worktrees/2004-eval-measures-corpora-f8fad8",
+    "ref": "51bc0a4cf32b17806127a3a70846c27e098d5543",
+    "commit": "51bc0a4cf32b17806127a3a70846c27e098d5543"
+  },
+  "configuration": {
+    "backend": "claude-haiku",
+    "qset": null,
+    "effort": "medium",
+    "agentModel": "opus",
+    "kindNarrow": false,
+    "tier0": false,
+    "corpora": [
+      "dr-cli",
+      "eshop",
+      "fastapi",
+      "jaeger-ui",
+      "miniflux",
+      "petclinic",
+      "umami",
+      "viewer"
+    ],
+    "limit": null
+  },
+  "configKey": "2d49cc64",
+  "rerunOf": null,
+  "created": "2026-12-13T14:56:36.205Z",
+  "updated": "2026-12-13T15:13:10.160Z",
+  "status": "partial",
+  "note": "some cards failed or the spend cap was reached; --resume asks the rest",
+  "checkout": {
+    "dir": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f",
+    "cliDir": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f/cli",
+    "harnessDir": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f/cli/scripts/classify-eval",
+    "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f/cli/dist/cli.js",
+    "cliVersion": "0.19.0",
+    "builtAt": "2026-12-13T14:39:15.935Z"
+  },
+  "perCard": {
+    "tag": "haiku-without-suggestions-51bc0a4-2d49cc",
+    "maxUsd": 1.6,
+    "corpora": {
+      "dr-cli": {
+        "predictions": "data/dr-cli/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 240,
+        "answered": 239,
+        "failed": 1,
+        "costUsd": 0.220734,
+        "dataSha256": "3963e3e8f16c338775355550706324abf58407de8a33e163cd3507beeff455a8",
+        "finishedAt": "2026-12-13T14:58:45.012Z"
+      },
+      "eshop": {
+        "predictions": "data/eshop/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 233,
+        "answered": 233,
+        "failed": 0,
+        "costUsd": 0.22768,
+        "dataSha256": "93c145337cf9dd2f768cf933e17431ea08b99935b4b124c56de1d016f1a5aae3",
+        "finishedAt": "2026-12-13T15:01:31.968Z"
+      },
+      "fastapi": {
+        "predictions": "data/fastapi/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 143,
+        "answered": 143,
+        "failed": 0,
+        "costUsd": 0.13626,
+        "dataSha256": "52bc6462a4437a069905ff15e8a7431bfa28db589747396dfbd4a3470d415347",
+        "finishedAt": "2026-12-13T15:03:07.325Z"
+      },
+      "jaeger-ui": {
+        "predictions": "data/jaeger-ui/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 223,
+        "answered": 222,
+        "failed": 1,
+        "costUsd": 0.200336,
+        "dataSha256": "edfe3dfbfe44dd7da7dab565521858a1c5d6859938b10032b410750d6a6b1efb",
+        "finishedAt": "2026-12-13T15:04:58.311Z"
+      },
+      "miniflux": {
+        "predictions": "data/miniflux/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 295,
+        "answered": 292,
+        "failed": 3,
+        "costUsd": 0.280043,
+        "dataSha256": "c3d521164cf2250d3869d4bc1bf3b61ddc71af484dd6f391d5a511563ccba5e5",
+        "finishedAt": "2026-12-13T15:08:05.684Z"
+      },
+      "petclinic": {
+        "predictions": "data/petclinic/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 106,
+        "answered": 106,
+        "failed": 0,
+        "costUsd": 0.102621,
+        "dataSha256": "317219d86635e2f065d83a43e85c69f21ceedeeac8d2ffb2d0b12e206d3ce762",
+        "finishedAt": "2026-12-13T15:09:17.449Z"
+      },
+      "umami": {
+        "predictions": "data/umami/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 202,
+        "answered": 202,
+        "failed": 0,
+        "costUsd": 0.187346,
+        "dataSha256": "aaa5d5fa29e71f15c32343d55843df39259f737ce07447ea2da61d6719de78a7",
+        "finishedAt": "2026-12-13T15:11:13.914Z"
+      },
+      "viewer": {
+        "predictions": "data/viewer/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl",
+        "expected": 215,
+        "answered": 215,
+        "failed": 0,
+        "costUsd": 0.198926,
+        "dataSha256": "33958e9562b46b978ea5e77b21baf2bdb2e22e7a54626ac770594b73177b6ecb",
+        "finishedAt": "2026-12-13T15:13:10.144Z"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "kind": "predictions",
+      "corpus": "dr-cli",
+      "path": "data/dr-cli/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "eshop",
+      "path": "data/eshop/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "fastapi",
+      "path": "data/fastapi/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "jaeger-ui",
+      "path": "data/jaeger-ui/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "miniflux",
+      "path": "data/miniflux/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "petclinic",
+      "path": "data/petclinic/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "umami",
+      "path": "data/umami/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "viewer",
+      "path": "data/viewer/pred-claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc.jsonl"
+    }
+  ],
+  "cost": {
+    "perCardUsd": 1.553946
+  },
+  "endToEnd": null,
+  "comparison": null
+}

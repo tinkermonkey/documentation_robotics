@@ -22529,3 +22529,155 @@ data-model.objectschema.corpus-build:
     created_at: 2026-12-13T14:48:46.574Z
     updated_at: 2026-12-13T14:48:46.574Z
     version: 1
+data-model.objectschema.arm-card:
+  id: f55b12c3-84d6-4ce1-941f-32d4fa529640
+  path: data-model.objectschema.arm-card
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ArmCard
+  description: One card of one corpus with both runs' predictions (missing when the run has no row).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: ArmCard
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.paired:
+  id: cf51f911-c3cc-44f5-8210-49fb2a8f182a
+  path: data-model.objectschema.paired
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Paired
+  description: "One measure of two runs on a pool: cards, each run's right count, the cards B lost and gained, and the exact McNemar p."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Paired
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.accuracy:
+  id: 4c22bd81-274e-4d8f-b3a1-efb5f3840ce7
+  path: data-model.objectschema.accuracy
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Accuracy
+  description: The paired layer and end-to-end type accuracy of a pool.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Accuracy
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.split:
+  id: 3f8a5702-bbed-4564-b1b2-dd7979059c2c
+  path: data-model.objectschema.split
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Split
+  description: "The pools of one scope: all cards, the cards the model answered (narrowed and not), the cards a Tier 0 rule decided."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Split
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.reliability-bin:
+  id: ee58df40-4f78-4955-bfe1-50c16e11ca38
+  path: data-model.objectschema.reliability-bin
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ReliabilityBin
+  description: "One confidence bin of a reliability table: its range, cards, mean stated confidence and accuracy."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: ReliabilityBin
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.calibration:
+  id: 2e380a40-45e3-427b-a1d9-0b32058c0cd6
+  path: data-model.objectschema.calibration
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Calibration
+  description: Brier score, expected calibration error and reliability bins of confidence against outcome.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Calibration
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.calibration-of:
+  id: da9566ac-58f7-47e7-bc87-cee777658b74
+  path: data-model.objectschema.calibration-of
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CalibrationOf
+  description: A run's layer calibration and its type calibration.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: CalibrationOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.spend:
+  id: 33e8f308-5469-4d60-8fa4-de88122e58bc
+  path: data-model.objectschema.spend
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Spend
+  description: A run's prediction rows, model calls, failures, cost and latency over its model calls.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Spend
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1

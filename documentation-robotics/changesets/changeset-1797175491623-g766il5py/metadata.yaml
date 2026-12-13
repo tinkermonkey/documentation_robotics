@@ -1,0 +1,10 @@
+id: changeset-1797175491623-g766il5py
+name: classify-eval-arms-report
+description: "#1593: the report that compares two runs of one backend, with and without the suggestions (arms-report.ts, lib/arms.ts). Splits the cards the model answered from the cards a Tier 0 rule decided, and reports paired accuracy, none use, calibration, cost and time. Sits beside compare.ts and the experiment runner; reads committed predictions, makes no model calls."
+created: 2026-12-13T15:24:51.687Z
+modified: 2026-12-13T15:35:55.854Z
+status: committed
+baseSnapshot: v2:sha256:09b913790856a17225937122d907a2639a0af00c18e043e14536afdff4ef9a94
+origin:
+  kind: plan
+purpose: plan
