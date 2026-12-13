@@ -125,6 +125,8 @@ export interface Judgment extends JudgmentKeyParts {
   status: JudgmentStatus;
   /** The model folder judged and a hash of its files, so a changed model is never read as the judged one. */
   model: { path: string; sha256: string };
+  /** The builder's build of the model (`endToEnd.builds[].id`), when the model came from one. */
+  buildId?: string;
   /** The corpus clone the code was read from, and its commit. */
   code: { path: string; commit: string };
   /** The verdicts file, relative to the classify-eval directory (absolute when the registry is elsewhere). */
@@ -539,4 +541,35 @@ export function modelFingerprint(modelDir: string): string {
     h.update("\0");
   }
   return h.digest("hex").slice(0, 16);
+}
+
+/** What the judge reads of a builder's record (`endToEnd.builds[]`, #2010): the rest is the builder's. */
+export interface ModelBuild {
+  id: string;
+  corpus: string;
+  corpusCommit: string;
+  modelDir: string;
+  /** The experiment checkout's dr entry script, to read the model with the dr that built it. */
+  dr?: string;
+}
+
+/**
+ * The model to judge for a corpus and the build that made it: the corpus's latest `model` output, and the
+ * build whose `modelDir` is that folder (latest first), if the builder recorded one. `given` (--model) wins.
+ * Relative paths are read from `base` (the classify-eval directory); the path returned is absolute.
+ */
+export function modelSource(
+  outputs: { kind: string; corpus?: string | null; path: string }[],
+  builds: unknown,
+  corpus: string,
+  base: string,
+  given?: string,
+): { path: string; build?: ModelBuild } | null {
+  const named = given ?? [...outputs].reverse().find((o) => o.kind === "model" && o.corpus === corpus)?.path;
+  if (!named) return null;
+  const chosen = path.resolve(base, named);
+  const list = (Array.isArray(builds) ? builds : []) as ModelBuild[];
+  const same = (dir: string, p: string) => path.resolve(base, dir) === p || path.resolve(base, dir) === path.join(p, "documentation-robotics");
+  const build = [...list].reverse().find((b) => b && b.corpus === corpus && typeof b.modelDir === "string" && same(b.modelDir, chosen));
+  return build ? { path: chosen, build } : { path: chosen };
 }

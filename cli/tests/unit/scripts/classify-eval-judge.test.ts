@@ -19,6 +19,7 @@ import {
   JUDGE_CBM_TOOLS,
   JUDGE_DR_TOOLS,
   modelFingerprint,
+  modelSource,
   parseVerdictLines,
   questionsToAsk,
   scoreJudgments,
@@ -273,5 +274,24 @@ describe("judge: cost and the model's hash", () => {
     writeFileSync(path.join(dir, "model", "05_application", "a.yaml"), "a: 2\n");
     expect(modelFingerprint(dir)).not.toBe(before);
     expect(() => modelFingerprint(path.join(dir, "missing"))).toThrow(/no model folder/);
+  });
+});
+
+describe("judge: the model and the build it came from", () => {
+  const b1 = { id: "miniflux-opus", corpus: "miniflux", corpusCommit: "c1", modelDir: "/b/1/repo/documentation-robotics", dr: "/x/dr.js" };
+  const b2 = { ...b1, id: "miniflux-opus-r2", modelDir: "/b/2/repo/documentation-robotics" };
+  const outputs = [
+    { kind: "model", corpus: "miniflux", path: "/b/1/repo/documentation-robotics" },
+    { kind: "model", corpus: "umami", path: "/u/repo" },
+    { kind: "model", corpus: "miniflux", path: "/b/2/repo" },
+  ];
+  it("takes the corpus's latest model output and the build whose folder it is", () => {
+    expect(modelSource(outputs, [b1, b2], "miniflux", "/h")).toEqual({ path: "/b/2/repo", build: b2 });
+    expect(modelSource(outputs.slice(0, 2), [b1, b2], "miniflux", "/h")).toEqual({ path: "/b/1/repo/documentation-robotics", build: b1 });
+  });
+  it("reads --model from the harness directory and finds no build for a folder no build made", () => {
+    expect(modelSource(outputs, [b1, b2], "miniflux", "/h", "scratch/m")).toEqual({ path: "/h/scratch/m" });
+    expect(modelSource(outputs, undefined, "umami", "/h")).toEqual({ path: "/u/repo" });
+    expect(modelSource([], [b1], "miniflux", "/h")).toBeNull();
   });
 });

@@ -389,8 +389,12 @@ bun judge.ts score --experiment <id>                                  # complete
 ```
 
 **What it reads.** The model is `--model` (a `documentation-robotics/` folder, or the project folder holding one),
-else the entry's `model` output for the corpus (`{ kind: "model", corpus, path }`, which the builder records; a
-path outside this directory is kept absolute). The code is the corpus clone (`--dir`, else `DR_EVAL_CORPUS_DIR`,
+else the entry's latest `model` output for the corpus (`{ kind: "model", corpus, path }`, which the builder
+records; a path outside this directory is kept absolute). When the builder's `endToEnd.builds` records the build
+whose `modelDir` that is, the judgment names it (`buildId`), the build's `corpusCommit` must be the suite's
+commit, and the dr server reads the model with the build's own `dr` unless `--dr` is given. The judge decides
+nothing about baselines: a test build or a `testRun` entry is judged like any other, and the comparison report
+leaves it out. The code is the corpus clone (`--dir`, else `DR_EVAL_CORPUS_DIR`,
 else `~/workspace/eval-corpus`), which must be at the suite's `source_commit`. The agent model is `--agent-model`,
 else the experiment's configured one, else `opus`.
 
@@ -442,7 +446,7 @@ that cites no model element. A placeholder in a list ("none", "n/a", "-") is dro
 and its verdict or `null`, so the comparison with a baseline can pair questions. The entry gets:
 
 - `endToEnd.judgments`: per judgment, the key, run, status (`complete` or `incomplete`), the model folder and its
-  hash, the clone and commit, the verdicts path, the counts and completeness, and each session;
+  hash, the build it came from, the clone and commit, the verdicts path, the counts and completeness, and each session;
 - a `verdicts` output;
 - `cost.judge`: every judgment's sessions summed.
 

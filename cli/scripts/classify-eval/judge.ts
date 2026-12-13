@@ -9,7 +9,9 @@
  *   bun judge.ts score --experiment <id> [--agent-model opus] [--registry <dir>]
  *
  * The model is `--model` (a `documentation-robotics/` folder, or the project folder holding one), else the
- * experiment's `model` output for the corpus (what the builder records). The code is the corpus clone
+ * experiment's latest `model` output for the corpus (what the builder records, #2010). When the builder's
+ * `endToEnd.builds` records the build that made it, the judgment names it (`buildId`), the build must be of
+ * the suite's commit, and the dr server reads the model with that build's dr unless `--dr` says otherwise. The code is the corpus clone
  * (`--dir`, else DR_EVAL_CORPUS_DIR, else ~/workspace/eval-corpus), which must be at the suite's commit.
  * The agent model is `--agent-model`, else the experiment's configured one, else opus.
  *
@@ -48,6 +50,7 @@ import {
   JUDGE_CBM_TOOLS,
   JUDGE_DR_TOOLS,
   modelFingerprint,
+  modelSource,
   parseVerdictLines,
   questionsToAsk,
   scoreJudgments,
@@ -58,6 +61,7 @@ import {
   verdictsPath,
   type JudgeSession,
   type JudgeVerdict,
+  type ModelBuild,
   type Judgment,
   type VerdictsFile,
 } from "./lib/judge.js";
@@ -81,15 +85,17 @@ function entryFor(flags: Flags): { dir: string; entry: ExperimentEntry } {
   return { dir, entry };
 }
 
-/** The `documentation-robotics/` folder to judge: --model, else the experiment's `model` output for the corpus. */
-function modelDirFor(flags: Flags, entry: ExperimentEntry, corpus: string): string {
-  const given = flagStr(flags, "model") ?? entry.outputs.find((o) => o.kind === "model" && o.corpus === corpus)?.path;
-  if (!given) throw new Error(`no model for ${corpus}: pass --model <documentation-robotics folder>, or record the builder's model as a "model" output of ${entry.id}`);
-  const abs = path.resolve(harnessDir(), given);
-  const inner = path.join(abs, "documentation-robotics");
-  const dir = existsSync(inner) ? inner : abs;
+/**
+ * The `documentation-robotics/` folder to judge: --model, else the experiment's latest `model` output for the
+ * corpus; and the builder's build that made it, when `endToEnd.builds` records one.
+ */
+function modelFor(flags: Flags, entry: ExperimentEntry, corpus: string): { dir: string; build?: ModelBuild } {
+  const src = modelSource(entry.outputs, entry.endToEnd?.builds, corpus, harnessDir(), flagStr(flags, "model"));
+  if (!src) throw new Error(`no model for ${corpus}: pass --model <documentation-robotics folder>, or record the builder's model as a "model" output of ${entry.id}`);
+  const inner = path.join(src.path, "documentation-robotics");
+  const dir = existsSync(inner) ? inner : src.path;
   if (!existsSync(path.join(dir, "model"))) throw new Error(`${dir} is not a DR model folder (it has no model/)`);
-  return dir;
+  return { dir, build: src.build };
 }
 
 /** A path as the registry records it: relative to the classify-eval directory when it is inside it. */
@@ -98,9 +104,11 @@ function recorded(abs: string): string {
   return rel.startsWith("..") || path.isAbsolute(rel) ? abs : rel;
 }
 
-function mcpServers(modelRoot: string, flags: Flags): McpServerSpec[] {
+/** The dr server reads the model with --dr, else the dr the build was made with, else the installed dr. */
+function mcpServers(modelRoot: string, flags: Flags, build?: ModelBuild): McpServerSpec[] {
   const split = (cmd: string) => cmd.split(" ").filter(Boolean);
-  const [drCmd, ...drArgs] = split(flagStr(flags, "dr", "dr")!);
+  const given = flagStr(flags, "dr");
+  const [drCmd, ...drArgs] = given ? split(given) : build?.dr ? ["node", build.dr] : ["dr"];
   const [cbmCmd, ...cbmArgs] = split(flagStr(flags, "cbm", "codebase-memory-mcp")!);
   return [
     { name: "dr", command: drCmd, args: [...drArgs, "mcp"], env: { DR_MCP_ROOT_PATH: modelRoot } },
@@ -121,7 +129,9 @@ async function run(flags: Flags): Promise<number> {
   const agentModel = flagStr(flags, "agent-model") ?? configured ?? DEFAULT_AGENT_MODEL;
   if (configured && agentModel !== configured) say(`Note: ${entry.id} is configured for agent model ${configured}; judging on ${agentModel} gives a result compared only with others on ${agentModel}.`);
 
-  const modelDir = modelDirFor(flags, entry, corpus);
+  const { dir: modelDir, build } = modelFor(flags, entry, corpus);
+  if (build && build.corpusCommit !== suite.source_commit)
+    throw new Error(`build ${build.id} is of ${corpus} at ${build.corpusCommit}, not the suite's ${suite.source_commit}: its model can't be judged against these questions`);
   const modelRoot = path.dirname(modelDir);
   const modelSha = modelFingerprint(modelDir);
   const codeDir = cloneDir(cloneRoot(flagStr(flags, "dir")), corpus);
@@ -161,7 +171,7 @@ async function run(flags: Flags): Promise<number> {
     questionId: `${corpus}:${questions.length}`,
     prompt,
     cwd: codeDir,
-    mcpServers: mcpServers(modelRoot, flags),
+    mcpServers: mcpServers(modelRoot, flags, build),
     maxTurns,
     maxBudgetUsd: NaN,
     model: agentModel,
@@ -191,6 +201,7 @@ async function run(flags: Flags): Promise<number> {
           run: runNo,
           status: "incomplete",
           model: { path: recorded(modelDir), sha256: modelSha },
+          ...(build ? { buildId: build.id } : {}),
           code: { path: codeDir, commit: suite.source_commit },
           verdicts: recorded(verdictsAbs),
           counts: { questions: suite.questions.length, answered: 0, yes: 0, counted: 0, unanswered: suite.questions.length },
