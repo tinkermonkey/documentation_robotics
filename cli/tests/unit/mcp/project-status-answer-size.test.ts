@@ -79,6 +79,14 @@ describe("project_status for a root with no model (#1980, #1996)", () => {
     expect(rest.more).toBeUndefined();
   });
 
+  it("returns an empty page, not an error, for an offset past the end", async () => {
+    const past = await inWorkspace(10, 0, () => projectStatusList({ rootPath: workspace, list: "checkouts", offset: 50 }));
+    expect(past.items).toEqual([]);
+    expect(past.page.total).toBe(10);
+    expect(past.page.returned).toBe(0);
+    expect(past.more).toBeUndefined();
+  });
+
   it("says so when no checkout with a model is registered under the root", async () => {
     const none = await inWorkspace(0, 0, () => projectStatusList({ rootPath: workspace, list: "checkouts" }));
     expect(none.items).toEqual([]);

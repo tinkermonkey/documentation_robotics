@@ -90,7 +90,7 @@ export class McpSession {
       const why = viaRoots ? "the one the client's roots are in" : "the one this session is pinned to";
       return {
         ...named,
-        note: `Used ${namedIs}, ${why}; the server's working directory is the project's main worktree (${here.checkout.path}). Pass rootPath to choose another.`,
+        note: `Used ${namedIs}, ${why}; the session's working directory is in the project's main worktree (${here.checkout.path}). Pass rootPath to choose another.`,
       };
     }
     const hereIs = describeCheckout(here.ref, here.checkout.branch);
@@ -121,7 +121,7 @@ export class McpSession {
     const served = this.root.get();
     if (!served.checkout) return null;
     const fresh = (await this.resolver?.resolve(served.root, { register: false }).catch(() => null)) ?? null;
-    // Unresolvable now (removed, not a repository): the branch is unknown, said as null.
-    return { ...served.checkout, branch: fresh ? fresh.checkout.branch : null };
+    // Unresolvable now (removed, not a repository): the branch is unknown, so it is left out (null means detached).
+    return fresh ? { ...served.checkout, branch: fresh.checkout.branch } : { ...served.checkout };
   }
 }

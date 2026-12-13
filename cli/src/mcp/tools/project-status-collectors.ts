@@ -364,9 +364,9 @@ export async function collectServer(ctx: StatusContext): Promise<ServerSection> 
   const newerCommit = lastChange !== null && Date.parse(lastChange.date) > startedAt;
   // How to make the tools answer from this checkout's code: the plugin starts the installed `dr`.
   const runBuild =
-    `To run this checkout's build instead: npm run build, then npm install -g . in ${checkoutCode.path}, ` +
-    "then restart the DR process (dr serve --stop) and reconnect the dr tools.";
-  if (order > 0 || newerCommit) {
+    `To run this checkout's build instead: npm run build, then npm install -g . in ${checkoutCode.path} ` +
+    "(that replaces the installed dr for every session and project), then restart the DR process (dr serve --stop) and reconnect the dr tools.";
+  if (order > 0 || (order === 0 && newerCommit)) {
     const why =
       order > 0
         ? `this checkout's cli/ is ${checkoutCode.version}, this server ${section.version}`
@@ -383,11 +383,13 @@ export async function collectServer(ctx: StatusContext): Promise<ServerSection> 
         `Its tools can differ from the checkout's (a field removed or added, a tool missing). ${runBuild}`,
     };
   }
-  // The checkout's cli/ is an older version than the one answering: a different build either way.
+  // The checkout's cli/ is an older version than the one answering (a branch from before the last
+  // bump): say which answered, and don't point at a build, since installing this one would replace
+  // the newer installed dr for every session.
   if (order < 0) {
     const mismatch =
-      `This dr server answers from CLI ${section.version}, not this checkout's code, which is ${checkoutCode.version}: ` +
-      `its tools can differ from the checkout's. ${runBuild}`;
+      `This dr server answers from CLI ${section.version}, newer than this checkout's code (${checkoutCode.version}): ` +
+      "its tools can differ from the checkout's. Merging the base branch brings the checkout up to that version.";
     return { ...section, checkoutCode, note: section.note ? `${section.note} ${mismatch}` : mismatch };
   }
   return { ...section, checkoutCode };
