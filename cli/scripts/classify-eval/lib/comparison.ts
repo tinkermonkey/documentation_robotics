@@ -449,12 +449,14 @@ export function pairedText(name: string, p: Paired): string {
 }
 
 /**
- * The plain verdict by the measures doc's rule. An experiment improves extraction when, on the held-out corpora,
- * its models are more complete than the baseline's by a paired test that can tell, and per card shows no loss.
- * It is worse when end to end or per card (held out, every card, layer or type) is worse by a test that can
- * tell. Anything else can't be told: per card alone never makes an improvement, since completeness is the
- * measure the decision put first. Cost is reported, never netted. `notes` lead the reasons (a partial run's
- * unanswered cards).
+ * The plain verdict by the measures doc's rule. An experiment improves extraction when, on the held-out corpora
+ * pooled (every one of them judged for both), its models are more complete than the baseline's by a paired test
+ * that can tell, and per card shows no loss. It is worse when end to end is worse by a test that can tell (on
+ * the corpora paired), or when per card (held out, every card, layer or type) is worse and end to end is not
+ * better. More complete end to end but worse per card is a trade the maintainer weighs: can't tell. Anything
+ * else can't be told: per card alone never makes an improvement, since completeness is the measure the decision
+ * put first. Cost is reported, never netted. `notes` lead the reasons (data changed since the runs, a partial
+ * run's unanswered cards).
  */
 export function comparisonVerdict(heldOut: PerCardScope | null, endToEnd: EndToEndComparison, notes: string[] = []): ComparisonSummary["verdict"] {
   const reasons: string[] = [...notes];
@@ -477,6 +479,13 @@ export function comparisonVerdict(heldOut: PerCardScope | null, endToEnd: EndToE
   }
   if (e2e?.call === "worse") return { result: "worse", decidedBy: "end-to-end", reasons };
   if (e2e?.call === "better") {
+    const unpaired = endToEnd.corpora.filter((c) => !c.paired).map((c) => c.corpus);
+    if (unpaired.length) {
+      reasons.push(
+        `More complete end to end on ${e2e.corpora.length} of ${endToEnd.corpora.length} held-out corpora: an improvement is judged on all of them pooled; judge both arms on ${unpaired.join(", ")} to tell.`,
+      );
+      return { result: "cant-tell", decidedBy: null, reasons };
+    }
     if (cardLoss) {
       reasons.push("More complete end to end but worse per card: the maintainer weighs the trade.");
       return { result: "cant-tell", decidedBy: null, reasons };

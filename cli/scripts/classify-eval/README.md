@@ -702,10 +702,14 @@ are not test builds and that both used Tier 1 or both did not. Otherwise it is r
 **Cost.** The per-card run's spend, per card, model calls and latency; each build's turns, tokens, time, notional
 dollars, Clef and model size (test builds left out); the judge's sessions summed. Reported, never netted.
 
-**The verdict.** `improved` when the held-out models are more complete by a paired test that can tell (six or more
-discordant questions, p < 0.05) and per card (held out, every card, layer or type) is not worse by such a test;
-`worse` when end to end, or per card, is worse by one; otherwise `can't tell`. Per card alone never makes an
-improvement. Each verdict lists the numbers behind it.
+**The verdict.** `improved` when the held-out models, every held-out corpus judged for both and pooled, are more
+complete by a paired test that can tell (six or more discordant questions, p < 0.05) and per card (held out, every
+card, layer or type) is not worse by such a test. `worse` when end to end is worse by one, or per card is worse and
+end to end is not better. More complete end to end but worse per card is a trade for the maintainer to weigh, and
+an end-to-end gain on only some of the held-out corpora is not yet an improvement: both are `can't tell`, as is
+everything else. Per card alone never makes an improvement. Each verdict lists the numbers behind it, and says when
+a corpus's cards or gold changed since the runs (both are then scored against today's) or a partial run left cards
+unanswered (they count as wrong; a corpus a spend cap stopped before has no answers at all).
 
 **What is written.** The entry's `comparison` (`ExperimentComparison` in `lib/comparison.ts`): the baseline and how it
 was picked, when, `entryDigest` of both entries, the report's path, the verdict and its reasons, and the per-card,

@@ -28,6 +28,7 @@ import { backendSettings, corporaFor, DEFAULT_AGENT_MODEL, DEFAULT_BACKEND, DEFA
 import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, remainingUsd, runNameOf } from "./lib/experiment-run.js";
 import {
   configKey,
+  datasetFiles,
   experimentId,
   fingerprintFiles,
   nextRun,
@@ -50,12 +51,6 @@ import { writeExperimentList } from "./lib/experiment-list.js";
 import type { Gold, Prediction } from "./lib/types.js";
 
 const say = (line: string) => console.error(line);
-
-/** The files an experiment is scored against: they must be the same after its run as before. */
-function datasetFiles(corpus: string): string[] {
-  const dir = corpusDir(corpus);
-  return ["cards.jsonl", "facts.jsonl", "gold.jsonl", "meta.json"].map((f) => path.join(dir, f));
-}
 
 function goldCards(corpus: string): number {
   const dir = corpusDir(corpus);

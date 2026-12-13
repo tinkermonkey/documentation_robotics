@@ -31,7 +31,7 @@
   "configKey": "2d49cc64",
   "rerunOf": null,
   "created": "2026-12-13T14:56:36.205Z",
-  "updated": "2026-12-13T16:06:48.414Z",
+  "updated": "2026-12-13T16:13:11.302Z",
   "status": "partial",
   "note": "some cards failed or the spend cap was reached; --resume asks the rest",
   "checkout": {
@@ -171,7 +171,7 @@
     "experiment": "haiku-without-suggestions-51bc0a4-2d49cc",
     "baseline": "haiku-with-suggestions-51bc0a4-2a5bcf",
     "baselinePicked": "arm",
-    "made": "2026-12-13T16:06:48.412Z",
+    "made": "2026-12-13T16:13:11.301Z",
     "inputs": {
       "experiment": "dcf359aef382",
       "baseline": "4172084a81b9"

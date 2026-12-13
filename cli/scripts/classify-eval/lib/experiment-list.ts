@@ -168,7 +168,8 @@ export function experimentList(entries: ExperimentEntry[], unreadable: Unreadabl
 export function writeExperimentList(dir: string): string {
   const { entries, unreadable } = readForList(dir);
   const file = path.join(dir, LIST_FILE);
-  const tmp = `${file}.tmp`;
+  // One temporary file per process: two runs may write the registry at once.
+  const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, experimentList(entries, unreadable));
   renameSync(tmp, file);
   return file;

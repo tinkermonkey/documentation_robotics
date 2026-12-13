@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ExperimentSource } from "./experiment-source.js";
+import { corpusDir } from "./io.js";
 // The list of every experiment is regenerated on every registry write. experiment-list.ts reads this module's
 // helpers in its functions only, so the two modules' circular import is safe.
 import { writeExperimentList } from "./experiment-list.js";
@@ -304,7 +305,7 @@ export function readEntries(dir: string): ExperimentEntry[] {
 /**
  * Write an entry (atomically: a half-written file would hide an experiment from the duplicate check), then
  * regenerate the registry's list of every experiment (`experiments.md`, lib/experiment-list.ts), so the list
- * changes whenever the registry does.
+ * changes whenever the registry does. A list that fails to regenerate is a warning, never a lost entry.
  */
 export function writeEntry(dir: string, entry: ExperimentEntry): void {
   mkdirSync(dir, { recursive: true });
@@ -312,7 +313,13 @@ export function writeEntry(dir: string, entry: ExperimentEntry): void {
   const tmp = `${file}.tmp`;
   writeFileSync(tmp, JSON.stringify(entry, null, 2) + "\n");
   renameSync(tmp, file);
-  writeExperimentList(dir);
+  try {
+    writeExperimentList(dir);
+  } catch (e) {
+    // The list is derived from the entries and a unit test catches a stale one: the entry, just written, must
+    // not be lost to it at the end of a long run.
+    console.error(`warning: ${entry.id} is registered, but experiments.md was not regenerated (${e instanceof Error ? e.message : String(e)}): run \`bun experiment.ts list\``);
+  }
 }
 
 /** Change an entry in place, as a later step does to add its results; throws when the id isn't registered. */
@@ -351,6 +358,12 @@ export function nextRun(existing: ExperimentEntry[]): number {
 /** An experiment's per-card spend so far, over every corpus. */
 export function spentUsd(entry: Pick<ExperimentEntry, "perCard">): number {
   return Object.values(entry.perCard.corpora).reduce((sum, c) => sum + c.costUsd, 0);
+}
+
+/** The files an experiment is scored against: they must be the same after its run as before. */
+export function datasetFiles(corpus: string): string[] {
+  const dir = corpusDir(corpus);
+  return ["cards.jsonl", "facts.jsonl", "gold.jsonl", "meta.json"].map((f) => path.join(dir, f));
 }
 
 /** SHA-256 over the named files' bytes (missing files hash as empty), the fingerprint of what a run is scored against. */

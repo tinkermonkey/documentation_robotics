@@ -35,7 +35,17 @@ import {
 } from "./lib/comparison.js";
 import { loadCorpora } from "./lib/corpora.js";
 import { harnessDir } from "./lib/env.js";
-import { entryDigest, readEntries, registryDir, updateEntry, type CorpusBuild, type ExperimentEntry } from "./lib/experiment-registry.js";
+import {
+  datasetFiles,
+  entryDigest,
+  fingerprintFiles,
+  readEntries,
+  registryDir,
+  updateEntry,
+  type CorpusBuild,
+  type CorpusRun,
+  type ExperimentEntry,
+} from "./lib/experiment-registry.js";
 import { flagStr, parseFlags, readJsonl } from "./lib/io.js";
 import type { Judgment, VerdictsFile } from "./lib/judge.js";
 import type { Prediction } from "./lib/types.js";
@@ -47,10 +57,30 @@ export function runOf(predictions: string): string {
   return path.basename(predictions).replace(/^pred-/, "").replace(/\.jsonl$/, "");
 }
 
-/** Each corpus both runs predicted on, paired card by card against gold (A the baseline, B the experiment). */
-function pairedCards(baseline: ExperimentEntry, experiment: ExperimentEntry): { byCorpus: Map<string, ArmCard[]>; skipped: PerCardComparison["skipped"] } {
+/**
+ * A run's predictions on a corpus, by card. A corpus the run recorded but never asked (a spend cap stopped it
+ * first, so no prediction file was written and nothing was answered) has none: its cards are unanswered and
+ * count as wrong. A file the registry names for answered predictions must exist.
+ */
+export function predictionsOf(run: CorpusRun, dir: string = harnessDir()): Map<string, Prediction> {
+  const abs = path.resolve(dir, run.predictions);
+  if (!existsSync(abs)) {
+    if (run.answered === 0 && run.failed === 0) return new Map();
+    throw new Error(`${abs} is missing: the registry names it as the predictions of a run that answered ${run.answered} cards`);
+  }
+  // A resumed run's later row for a card replaces the earlier one.
+  return new Map(readJsonl<Prediction>(abs).map((p) => [p.card_id, p]));
+}
+
+/**
+ * Each corpus both runs predicted on, paired card by card against gold (A the baseline, B the experiment). Both
+ * are scored against today's gold; a corpus whose cards, facts or gold changed since the runs is still a fair
+ * pair (both sides see the same gold) but is named in `notes`, since the numbers are not the ones recorded.
+ */
+function pairedCards(baseline: ExperimentEntry, experiment: ExperimentEntry): { byCorpus: Map<string, ArmCard[]>; skipped: PerCardComparison["skipped"]; notes: string[] } {
   const byCorpus = new Map<string, ArmCard[]>();
   const skipped: PerCardComparison["skipped"] = [];
+  const notes: string[] = [];
   const corpora = [...new Set([...Object.keys(baseline.perCard.corpora), ...Object.keys(experiment.perCard.corpora)])].sort();
   for (const corpus of corpora) {
     const rb = baseline.perCard.corpora[corpus];
@@ -63,25 +93,23 @@ function pairedCards(baseline: ExperimentEntry, experiment: ExperimentEntry): { 
       skipped.push({ corpus, reason: `the two runs were scored against different cards, facts or gold (data ${rb.dataSha256.slice(0, 8)} against ${re.dataSha256.slice(0, 8)}): not a pair` });
       continue;
     }
-    const read = (file: string) => {
-      const abs = path.resolve(harnessDir(), file);
-      if (!existsSync(abs)) throw new Error(`${abs} is missing: the registry names it as a run's predictions`);
-      // A resumed run's later row for a card replaces the earlier one.
-      return new Map(readJsonl<Prediction>(abs).map((p) => [p.card_id, p]));
-    };
-    const pb = read(rb.predictions);
-    const pe = read(re.predictions);
+    if (fingerprintFiles(datasetFiles(corpus)) !== rb.dataSha256)
+      notes.push(`${corpus}'s cards, facts or gold changed since both runs: they are scored here against today's, so its numbers differ from the ones each run recorded.`);
+    const pb = predictionsOf(rb);
+    const pe = predictionsOf(re);
     byCorpus.set(
       corpus,
       [...goldOf(corpus).values()].map((gold) => ({ corpus, gold, a: pb.get(gold.card_id), b: pe.get(gold.card_id) })),
     );
   }
-  return { byCorpus, skipped };
+  return { byCorpus, skipped, notes };
 }
 
 /** A run's ranking verdict over the held-out corpora, as held-out.ts gives it, or why it has none. */
 function rankingOf(entry: ExperimentEntry, heldOut: string[]): RankingVerdict {
-  const runs = [...new Set(heldOut.map((c) => entry.perCard.corpora[c]?.predictions).filter((p): p is string => !!p).map(runOf))];
+  // A corpus the run never asked has no prediction file to rank (its recorded path is a placeholder).
+  const asked = heldOut.filter((c) => (entry.perCard.corpora[c]?.answered ?? 0) + (entry.perCard.corpora[c]?.failed ?? 0) > 0);
+  const runs = [...new Set(asked.map((c) => entry.perCard.corpora[c].predictions).map(runOf))];
   if (!heldOut.length || !runs.length) return { none: "no predictions on a held-out corpus" };
   if (runs.length > 1) return { none: `its held-out prediction files are of more than one run (${runs.join(", ")})` };
   try {
@@ -109,7 +137,7 @@ function verdictsReader(j: Judgment): VerdictsFile | null {
 
 export function compare(entries: ExperimentEntry[], experiment: ExperimentEntry, baseline: ExperimentEntry, picked: "arm" | "named", reportPath: string): ExperimentComparison {
   const roles = new Map(loadCorpora().map((c) => [c.corpus, c.role] as const));
-  const { byCorpus, skipped } = pairedCards(baseline, experiment);
+  const { byCorpus, skipped, notes } = pairedCards(baseline, experiment);
   const heldOut = [...byCorpus.keys()].filter((c) => roles.get(c) === "held-out");
   const perCard = perCardComparison(byCorpus, roles, skipped, { baseline: rankingOf(baseline, heldOut), experiment: rankingOf(experiment, heldOut) });
   const side = (e: ExperimentEntry) => ({ entry: e, judgments: (e.endToEnd?.judgments ?? []) as Judgment[], builds: (e.endToEnd?.builds ?? []) as CorpusBuild[] });
@@ -126,7 +154,7 @@ export function compare(entries: ExperimentEntry[], experiment: ExperimentEntry,
     made: new Date().toISOString(),
     inputs: { experiment: entryDigest(experiment), baseline: entryDigest(baseline) },
     report: reportPath,
-    verdict: comparisonVerdict(heldScope, endToEnd, unansweredNotes(all, { baseline: baseline.status, experiment: experiment.status })),
+    verdict: comparisonVerdict(heldScope, endToEnd, [...notes, ...unansweredNotes(all, { baseline: baseline.status, experiment: experiment.status })]),
     perCard,
     endToEnd,
     cost,

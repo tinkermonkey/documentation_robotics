@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { predictionsOf } from "../../../scripts/classify-eval/compare-experiment.js";
 import type { ArmCard } from "../../../scripts/classify-eval/lib/arms.js";
 import {
   callOf,
@@ -348,8 +349,31 @@ describe("the plain verdict", () => {
     expect(comparisonVerdict(null, none).reasons).toContain("Per card: no held-out corpus has predictions in both runs.");
   });
 
+  it("can't tell from an end-to-end gain on only some of the held-out corpora", () => {
+    const some: EndToEndComparison = { ...e2e(0, 8), corpora: [{ corpus: "umami", paired: false, reason: "no judgment of the experiment" }] };
+    const v = comparisonVerdict(heldOut(0, 0), some);
+    expect(v).toMatchObject({ result: "cant-tell", decidedBy: null });
+    expect(v.reasons.join(" ")).toContain("judge both arms on umami to tell");
+    expect(comparisonVerdict(heldOut(0, 0), { ...e2e(8, 0), corpora: some.corpora })).toMatchObject({ result: "worse", decidedBy: "end-to-end" });
+  });
+
   it("leads with the notes it is given", () => {
     expect(comparisonVerdict(heldOut(0, 0), none, ["a note"]).reasons[0]).toBe("a note");
+  });
+});
+
+describe("a run's predictions on a corpus", () => {
+  const run = (predictions: string, answered: number) => ({ predictions, expected: 3, answered, failed: 0, costUsd: 0, dataSha256: "d", finishedAt: null });
+
+  it("are none for a corpus a spend cap stopped the run before, and its cards then count as unanswered", () => {
+    expect(predictionsOf(run("data/viewer/pred-*@x.jsonl", 0), fresh()).size).toBe(0);
+  });
+
+  it("must exist when the run answered cards, and a resumed run's later row wins", () => {
+    const dir = fresh();
+    expect(() => predictionsOf(run("pred-x.jsonl", 2), dir)).toThrow("answered 2 cards");
+    writeFileSync(path.join(dir, "pred-x.jsonl"), [{ card_id: "c1", layer: "a" }, { card_id: "c1", layer: "b" }].map((r) => JSON.stringify(r)).join("\n") + "\n");
+    expect((predictionsOf(run("pred-x.jsonl", 1), dir).get("c1") as unknown as { layer: string }).layer).toBe("b");
   });
 });
 
@@ -450,7 +474,14 @@ describe("the list of every experiment", () => {
     writeFileSync(path.join(dir, "broken.json"), "{");
     writeEntry(dir, test);
     expect(readFileSync(path.join(dir, LIST_FILE), "utf8")).toContain("| `broken.json` | unreadable |");
-    expect(existsSync(path.join(dir, `${LIST_FILE}.tmp`))).toBe(false);
+    expect(existsSync(path.join(dir, `${LIST_FILE}.${process.pid}.tmp`))).toBe(false);
+  });
+
+  it("never loses an entry to a list that fails to regenerate", () => {
+    const dir = fresh();
+    writeFileSync(path.join(dir, "odd.json"), JSON.stringify({ id: "odd", created: "2026-01-01T00:00:00Z" }));
+    expect(() => writeEntry(dir, base)).not.toThrow();
+    expect(existsSync(path.join(dir, "base.json"))).toBe(true);
   });
 
   it("is current with the committed registry (regenerate it with bun experiment.ts list)", () => {
