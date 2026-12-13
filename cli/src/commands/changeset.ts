@@ -25,6 +25,7 @@ import { CLIError, ErrorCategory, getErrorMessage, handleSuccess, handleInfo, ha
 import { isJson } from "../utils/globals.js";
 import { findElementLayer } from "../utils/element-utils.js";
 import { changesetVerifyCommand } from "./changeset-verify.js";
+import { registerChangesetAnalysisCommands } from "./changeset-analysis.js";
 
 /**
  * Generate a unique ID for imported changesets
@@ -2623,6 +2624,8 @@ Examples:
     .action(async (planned, options) => {
       await changesetVerifyCommand(planned, options);
     });
+
+  registerChangesetAnalysisCommands(changesetGroup);
 
   changesetGroup.showSuggestionAfterError();
 }
