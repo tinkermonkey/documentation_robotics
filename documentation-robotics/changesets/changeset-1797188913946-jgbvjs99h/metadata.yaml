@@ -11,10 +11,11 @@ description: |-
   - `planElements` with `application.applicationfunction.describe-route-reach` (new): an unhandled-route card's reason states its real cause and the edges that reach it, naming up to three files and counting the rest.
   - `findRouteCandidates`: also reads method-pattern registrations (`mux.HandleFunc("POST /v1/users", ...)`, Go 1.22) and `Handle`/`HandleFunc("/path", ...)`; is hidden only by a served route or the graph's own edge from that file (read from `graphRoutes`, so a `since` run sees routes outside its range); skips block-comment lines and lists a route once per line; groups the candidates by file (`byFile`, every file).
   - `codebase_extract`: lists the files that hand-route only in part (`handRoutedPartly`, computed but never shown).
+  - `isServedRoute`, for `codebase_verify` and endpoint discovery, reads a route the way extraction does (#2110): `routeEdgeTypesFromQuery` and `attachRouteEdgeTypes` (new) give each Route node the types of the edges into it, and a route with no handler that only HTTP_CALLS reach is not served, even with a file of its own.
 
-  **Done when:** a Route card on miniflux and jaeger-ui says which edges reach it; miniflux's `internal/api/api.go`, `internal/ui/ui.go` and `internal/googlereader/handler.go` registrations are listed as route candidates. The classify-eval measurement waits for codebase-memory 0.13.0 (#2095), on the maintainer's decision.
+  **Done when:** a Route card on miniflux and jaeger-ui says which edges reach it; miniflux's `internal/api/api.go`, `internal/ui/ui.go` and `internal/googlereader/handler.go` registrations are listed as route candidates; verify and extraction agree on a route only HTTP_CALLS reach. The classify-eval measurement waits for codebase-memory 0.13.0 (#2095), on the maintainer's decision.
 created: 2026-12-13T19:08:34.010Z
-modified: 2026-12-13T19:35:02.835Z
+modified: 2026-12-13T19:51:35.694Z
 status: staged
 baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
 origin:
