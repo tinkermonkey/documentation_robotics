@@ -222,8 +222,8 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
     for (const issue of outOfScopeIssues) result.addError(issue);
     // What `ids` and `changeset` keep: the issues about those elements. The pipeline ran over the whole view.
     if (narrowing) {
-      result.errors = result.errors.filter((issue) => !!issue.elementId && narrowing.ids.has(issue.elementId));
-      result.warnings = result.warnings.filter((issue) => !!issue.elementId && narrowing.ids.has(issue.elementId));
+      result.errors = result.errors.filter((issue) => keptWhenNarrowed(issue, narrowing.ids));
+      result.warnings = result.warnings.filter((issue) => keptWhenNarrowed(issue, narrowing.ids));
     }
 
     // Includes acceptedGaps: informational, reported beside the result, never as errors or warnings.
@@ -358,6 +358,15 @@ async function elementScope(model: Model, view: Model, args: ModelValidateArgs):
 }
 
 /** The validation JSON for a call narrowed to some elements: the counts of those elements, not of the model. */
+/**
+ * An issue survives `ids` / `changeset` when it is about one of those elements, or when it is about the run itself
+ * (layer "system": a stage could not run, so the answer is not whole): dropping those would read as valid.
+ */
+export function keptWhenNarrowed(issue: { elementId?: string; layer?: string }, ids: Set<string>): boolean {
+  if (issue.layer === "system" && !issue.elementId) return true;
+  return !!issue.elementId && ids.has(issue.elementId);
+}
+
 function narrowedFormat(whole: Record<string, unknown>, result: { errors: unknown[]; warnings: unknown[] }, ids: Set<string>): Record<string, unknown> {
   const orphans = ((whole.orphanedElements as string[] | undefined) ?? []).filter((id) => ids.has(id));
   const { layerStats: _layers, relationshipsByPredicate: _predicates, acceptedGaps: _gaps, ...rest } = whole;

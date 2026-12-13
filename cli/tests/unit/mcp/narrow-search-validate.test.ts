@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelSearchHandler } from "../../../src/mcp/tools/model-search.js";
-import { modelValidateHandler } from "../../../src/mcp/tools/model-validate.js";
+import { modelValidateHandler, keptWhenNarrowed } from "../../../src/mcp/tools/model-validate.js";
 import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { searchCommand } from "../../../src/commands/search.js";
@@ -278,5 +278,13 @@ describe("model_validate: ids and changeset narrow to the elements checked (#202
       expect(bothIds).toContain(UNTIDY);
       expect(bothIds).not.toContain(TIDY);
     });
+  });
+
+  it("keeps an issue about the run itself when narrowing, so a stage that could not run never reads as valid", () => {
+    const ids = new Set(["business.service.a"]);
+    expect(keptWhenNarrowed({ layer: "system" }, ids)).toBe(true);
+    expect(keptWhenNarrowed({ layer: "business", elementId: "business.service.a" }, ids)).toBe(true);
+    expect(keptWhenNarrowed({ layer: "business", elementId: "business.service.b" }, ids)).toBe(false);
+    expect(keptWhenNarrowed({ layer: "business" }, ids)).toBe(false);
   });
 });
