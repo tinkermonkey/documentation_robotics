@@ -17,7 +17,8 @@ import { Model } from "@/core/model.js";
 import { CbmAnalyzer } from "@/analyzers/cbm-analyzer.js";
 import { MappingLoader } from "@/analyzers/mapping-loader.js";
 import { StdioClient } from "@/analyzers/stdio-client.js";
-import { CbmTools, ROUTE_EDGE_TYPES_QUERY, ROUTE_HANDLERS_QUERY } from "@/analyzers/cbm-responses.js";
+import { CbmIndexChangedError, CbmTools, ROUTE_EDGE_TYPES_QUERY, ROUTE_HANDLERS_QUERY } from "@/analyzers/cbm-responses.js";
+import { ErrorCategory } from "@/utils/errors.js";
 import { VerifyEngine } from "@/analyzers/verify-engine.js";
 
 const FIXTURES = join(import.meta.dir, "../../fixtures/cbm-0.12.1");
@@ -326,5 +327,19 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
     await expect(analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n LIMIT x")).rejects.toThrow(
       "Query failed: expected token type 87"
     );
+  });
+
+  it("query(): a read that reindexes keep interrupting says to repeat the call, as a system error (#2111)", async () => {
+    let reads = 0;
+    StdioClient.prototype.invokeTool = async function (tool: string, args?: unknown) {
+      if (tool === "list_projects") return { projects: [{ name: PETCLINIC, root_path: CODEBASE_ROOT }] };
+      const a = (args ?? {}) as Record<string, unknown>;
+      if (!a.cursor) return { columns: ["n"], rows: [[++reads]], has_more: true, next_cursor: `c${reads}` };
+      return "stale_cursor: the project was reindexed since this cursor was issued";
+    };
+    const error = await analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(CbmIndexChangedError);
+    expect((error as CbmIndexChangedError).exitCode).toBe(ErrorCategory.SYSTEM);
+    expect((error as CbmIndexChangedError).message).toContain("Repeat the call");
   });
 });
