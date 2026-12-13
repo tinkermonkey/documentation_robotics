@@ -29543,6 +29543,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.record-runner
+  target: application.applicationfunction.apply-runner-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-runner
+  target: application.applicationfunction.update-entry
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.record-snapshot
   target: data-model.objectschema.suggestion-snapshot
   predicate: accesses
@@ -31847,6 +31857,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-command
+  target: application.applicationfunction.record-runner
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
   target: application.applicationfunction.recorded
   predicate: depends-on
   layer: application
@@ -31948,6 +31963,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.record-runner
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
   target: application.applicationfunction.recorded
   predicate: depends-on
   layer: application
@@ -31964,11 +31984,6 @@
   category: structural
 - source: application.applicationfunction.run-corpora
   target: application.applicationfunction.unsupported-flags
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.run-corpora
-  target: application.applicationfunction.write-entry
   predicate: depends-on
   layer: application
   category: structural
@@ -39666,12 +39681,6 @@
   target: application.applicationservice.relationship-delete-handler
   predicate: realizes
   layer: application
-  category: structural
-- source: application.applicationfunction.with-registry-lock
-  target: data-model.objectschema.experiment-entry
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.with-result-checkout
   target: data-model.objectschema.mcp-result-checkout
@@ -69084,6 +69093,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
+  target: application.applicationfunction.update-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0
   target: application.applicationfunction.arm-key
   predicate: tests
@@ -69224,6 +69239,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
   target: application.applicationfunction.update-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
+  target: application.applicationfunction.with-registry-lock
   predicate: tests
   layer: testing
   targetLayer: application
