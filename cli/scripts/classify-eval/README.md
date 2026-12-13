@@ -723,6 +723,14 @@ end-to-end and cost records. The report is `experiments/comparisons/<id>.md`. A 
 when either entry changes (a judgment added, a run resumed) or the arm's baseline moves, the list marks it stale and
 it is run again by hand.
 
+**Writers share the registry.** The per-card runner, the model builder and the judge may run on one experiment at
+once. Every registry write holds one lock file, `experiments/.registry.lock` (`withRegistryLock` in
+`lib/experiment-registry.ts`), and `updateEntry` reads, changes and writes under it. The runner changes only what it
+owns (`status`, `note`, `perCard`, `checkout`, its prediction outputs and `cost.perCardUsd`; `applyRunnerFields` in
+`lib/experiment-run.ts`), so a build's or judgment's `endToEnd`, model outputs and cost keys survive its next write. A
+lock whose process is gone, or that is over two minutes old, is broken with a warning; one a live process holds past 30
+seconds stops the write with the lock's path and holder. If no run or build is going, delete that file and run again.
+
 **The list of every experiment.** `experiments/experiments.md`, generated from the registry by `writeEntry` on every
 write (`lib/experiment-list.ts`), and by `bun experiment.ts list`. One row per entry: its id, its part (the arm's
 baseline, an experiment against it, a test run, or no baseline yet), status, source and commit, configuration and

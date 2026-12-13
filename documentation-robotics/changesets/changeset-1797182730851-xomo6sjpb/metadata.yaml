@@ -1,0 +1,15 @@
+id: changeset-1797182730851-xomo6sjpb
+name: registry-writes-safe-for-concurrent-writers
+description: |-
+  Fix #2080: the experiment runner overwrote a build's or judge's record, and `updateEntry` could lose a concurrent writer's change.
+
+  **In scope:** `application.applicationfunction.update-entry`, `write-entry`, `run-corpora` in classify-eval; a new registry lock (`withRegistryLock`) and a runner-owned-fields helper (`applyRunnerFields`).
+
+  **Done when:** `runCorpora` writes only `perCard`, `checkout`, the prediction outputs, `cost.perCardUsd`, `status` and `note` through `updateEntry`; every registry write holds one lock on the registry folder; a lock left by a crashed process is broken, and a live one that outlasts the wait names the file and how to clear it; the entry list still regenerates on each write; tests cover the runner writing while a build records a result and two `updateEntry` writers.
+created: 2026-12-13T17:25:30.898Z
+modified: 2026-12-13T17:32:15.613Z
+status: committed
+baseSnapshot: v2:sha256:0726a90ec4de26a870ca9647edc8e4097eb5c7261bf35a9fa7ff046538785267
+origin:
+  kind: plan
+purpose: plan

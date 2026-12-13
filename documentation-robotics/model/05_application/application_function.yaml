@@ -34420,7 +34420,7 @@ application.applicationfunction.update-entry:
   type: applicationfunction
   layer_id: application
   name: updateEntry
-  description: Change an entry in place, as a later step does to add its results; throws when the id isn't registered.
+  description: Change an entry in place, as a later step does to add its results; throws when the id isn't registered. The read, the change and the write happen under the registry lock (withRegistryLock), so a change another process records at the same time is neither missed nor overwritten.
   source_reference:
     provenance: extracted
     locations:
@@ -34437,7 +34437,7 @@ application.applicationfunction.write-entry:
   type: applicationfunction
   layer_id: application
   name: writeEntry
-  description: "Write an entry (atomically: a half-written file would hide an experiment from the duplicate check)."
+  description: Write an entry atomically under the registry lock (a half-written file would hide an experiment from the duplicate check), then regenerate the list of every experiment. For a new entry; to change one that exists, updateEntry holds the lock across the read.
   source_reference:
     provenance: extracted
     locations:
@@ -36226,4 +36226,55 @@ application.applicationfunction.write-shown:
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
     updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.with-registry-lock:
+  id: bb0bbf37-e6a7-46df-a9a4-1a3b4d4b5f85
+  path: application.applicationfunction.with-registry-lock
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withRegistryLock
+  description: Runs a registry write while holding one lock file on the registry folder, so two writers (the runner, the builder, the judge) take turns. A lock whose holder died, or that is older than any write takes, is broken; a live one that outlasts the wait throws, naming the lock file, its holder and how to clear it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: withRegistryLock
+  metadata:
+    created_at: 2026-12-13T17:25:37.539Z
+    updated_at: 2026-12-13T17:25:37.539Z
+    version: 1
+application.applicationfunction.apply-runner-fields:
+  id: bcca6a0f-dcf1-4572-b89c-3056e7238ea2
+  path: application.applicationfunction.apply-runner-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyRunnerFields
+  description: "Copies onto a registry entry only what the per-card runner owns: perCard, checkout, the prediction outputs, cost.perCardUsd, and the run's status and note. Used with updateEntry, so a build's or judge's endToEnd and model outputs written meanwhile are kept."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: applyRunnerFields
+  metadata:
+    created_at: 2026-12-13T17:25:37.539Z
+    updated_at: 2026-12-13T17:25:37.539Z
+    version: 1
+application.applicationfunction.record-runner:
+  id: 03723baf-71df-4222-9d91-8ef6da9c72be
+  path: application.applicationfunction.record-runner
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordRunner
+  description: Writes the runner's part of its in-memory entry to the registry with updateEntry and applyRunnerFields, so a build or judgment recorded on the entry meanwhile is kept.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: recordRunner
+  metadata:
+    created_at: 2026-12-13T17:36:35.818Z
+    updated_at: 2026-12-13T17:36:35.818Z
     version: 1
