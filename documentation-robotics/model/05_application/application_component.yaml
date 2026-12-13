@@ -2254,3 +2254,22 @@ application.applicationcomponent.assess-eval-claude-code-invoker:
     created_at: 2026-12-13T15:12:43.668Z
     updated_at: 2026-12-13T15:12:43.668Z
     version: 1
+application.applicationcomponent.classify-eval-experiment-comparison:
+  id: 607e68ec-8061-4d7a-bfad-c5ebfa2c9791
+  path: application.applicationcomponent.classify-eval-experiment-comparison
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval experiment comparison
+  description: "Maintainer tooling (compare-experiment.ts) that compares a registered extraction experiment with its baseline from what the registry, the prediction files and the judge's verdicts files record: no model calls, no paid runs. Writes the comparison into the experiment's registry entry and a markdown report under experiments/comparisons/."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/compare-experiment.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T15:57:21.899Z
+    updated_at: 2026-12-13T15:57:21.899Z
+    version: 1

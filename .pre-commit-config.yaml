@@ -35,7 +35,8 @@ repos:
         # documentation-robotics/ is dr's own output (the model and its changesets), written in dr's
         # layout. Prettier is for the code and the documentation. Without this, a commit holding only
         # files from that folder fails: .prettierignore leaves prettier with nothing to check.
-        exclude: ^(documentation-robotics/|CHANGELOG\.md|spec/CHANGELOG\.md|cli/CHANGELOG\.md|spec/browser/.*-layer-report\.md|spec/browser/README\.md)
+        # cli/scripts/classify-eval/experiments/experiments.md is generated from the registry, and a test checks it is current.
+        exclude: ^(documentation-robotics/|CHANGELOG\.md|spec/CHANGELOG\.md|cli/CHANGELOG\.md|spec/browser/.*-layer-report\.md|spec/browser/README\.md|cli/scripts/classify-eval/experiments/experiments\.md)
 
   # Markdown linting
   - repo: https://github.com/igorshubovych/markdownlint-cli
@@ -43,7 +44,7 @@ repos:
     hooks:
       - id: markdownlint
         args: [--fix, --config, .markdownlint.json]
-        exclude: ^(CHANGELOG\.md|spec/CHANGELOG\.md|spec/browser/.*-layer-report\.md|spec/browser/README\.md)
+        exclude: ^(CHANGELOG\.md|spec/CHANGELOG\.md|spec/browser/.*-layer-report\.md|spec/browser/README\.md|cli/scripts/classify-eval/experiments/experiments\.md)
 
   # Spec schema synchronization
   - repo: local

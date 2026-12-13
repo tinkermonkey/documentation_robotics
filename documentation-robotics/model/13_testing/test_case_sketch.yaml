@@ -65080,24 +65080,6 @@ testing.testcasesketch.validate-suite-an-id-is-its-own-area-and-a-number-not-a-l
     created_at: 2026-12-13T14:30:28.403Z
     updated_at: 2026-12-13T14:30:28.403Z
     version: 1
-testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf:
-  id: 6636cead-0e78-4a75-b4f9-9581e7e48f49
-  path: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: experiment registry > keys a configuration by effort and agent model too, and a baseline by everything but the suggestions
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
-        symbol: experiment registry > keys a configuration by effort and agent model too, and a baseline by everything but the suggestions
-  metadata:
-    created_at: 2026-12-13T14:33:29.904Z
-    updated_at: 2026-12-13T14:33:29.904Z
-    version: 1
 testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d:
   id: 18aadf9e-90bd-4fbe-8a45-c60b2c95579c
   path: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
@@ -66361,237 +66343,561 @@ testing.testcasesketch.spend-of-and-none-use-counts-how-a-run-uses-none:
     created_at: 2026-12-13T15:25:26.913Z
     updated_at: 2026-12-13T15:25:26.913Z
     version: 1
-testing.testcasesketch.verify-changeset-a-planned-element-the-build-named-another-id-pairs-a-planned-element-with-no-0414b8dc:
-  id: 4d89ee7e-93a3-46cb-b0ff-000b8c406d86
-  path: testing.testcasesketch.verify-changeset-a-planned-element-the-build-named-another-id-pairs-a-planned-element-with-no-0414b8dc
+testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
+  id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
+  path: testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: verifyChangeset, a planned element the build named another id > pairs a planned element with no source reference by its layer, type and name when the build named it the same
+  name: a paired test's call > never decides on fewer than six discordant items, and decides at p < 0.05
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/core/changeset-verify-renamed-end.test.ts
-        symbol: verifyChangeset, a planned element the build named another id > pairs a planned element with no source reference by its layer, type and name when the build named it the same
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: a paired test's call > never decides on fewer than six discordant items, and decides at p < 0.05
   metadata:
-    created_at: 2026-12-13T16:29:19.095Z
-    updated_at: 2026-12-13T16:29:19.095Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.verify-changeset-a-planned-element-the-build-named-another-id-pairs-the-element-by-its-source-and-da3f65c4:
-  id: 479e077f-4306-4566-82fd-a4f142f522ff
-  path: testing.testcasesketch.verify-changeset-a-planned-element-the-build-named-another-id-pairs-the-element-by-its-source-and-da3f65c4
+testing.testcasesketch.a-runs-predictions-on-a-corpus-are-none-for-a-corpus-a-spend-cap-stopped-the-run-before-and-its-8b3822ee:
+  id: 699300f4-150b-487a-bfe0-51d60f46ea29
+  path: testing.testcasesketch.a-runs-predictions-on-a-corpus-are-none-for-a-corpus-a-spend-cap-stopped-the-run-before-and-its-8b3822ee
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: verifyChangeset, a planned element the build named another id > pairs the element by its source and does not report its relationship missing
+  name: a run's predictions on a corpus > are none for a corpus a spend cap stopped the run before, and its cards then count as unanswered
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/core/changeset-verify-renamed-end.test.ts
-        symbol: verifyChangeset, a planned element the build named another id > pairs the element by its source and does not report its relationship missing
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: a run's predictions on a corpus > are none for a corpus a spend cap stopped the run before, and its cards then count as unanswered
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-accepts-variable-and-channel-as-rule-1007dfa0:
-  id: b757f888-445b-4c42-8014-b34a3693d25e
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-accepts-variable-and-channel-as-rule-1007dfa0
+testing.testcasesketch.a-runs-predictions-on-a-corpus-must-exist-when-the-run-answered-cards-and-a-resumed-runs-later-row-8d853bcf:
+  id: d75b0b6a-1035-48b9-9043-944bccc0eb45
+  path: testing.testcasesketch.a-runs-predictions-on-a-corpus-must-exist-when-the-run-answered-cards-and-a-resumed-runs-later-row-8d853bcf
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > accepts Variable and Channel as rule labels (#1977)
+  name: a run's predictions on a corpus > must exist when the run answered cards, and a resumed run's later row wins
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > accepts Variable and Channel as rule labels (#1977)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: a run's predictions on a corpus > must exist when the run answered cards, and a resumed run's later row wins
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-an-except-entry-naming-an-element-5b7f0e63:
-  id: db8bb4ce-6020-47d2-8446-f7b2a2baf818
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-an-except-entry-naming-an-element-5b7f0e63
+testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model:
+  id: 5e87d69f-6590-48ee-8e21-f33228ab8d70
+  path: testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > an except entry naming an element staged on the active plan protects its code from a files reject (#1994)
+  name: end to end > pairs the highest suite version both judged on the same fingerprint and agent model
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > an except entry naming an element staged on the active plan protects its code from a files reject (#1994)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: end to end > pairs the highest suite version both judged on the same fingerprint and agent model
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-applies-a-where-item-that-covers-141a9b4b:
-  id: 32ddbabe-b6ac-4426-b9b0-7995a4a6cfd5
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-applies-a-where-item-that-covers-141a9b4b
+testing.testcasesketch.end-to-end-pairs-the-verdicts-by-question-per-corpus-and-pooled-with-completeness-and-its-interval:
+  id: b21aefb4-2525-485b-a6a5-e5dd784a5616
+  path: testing.testcasesketch.end-to-end-pairs-the-verdicts-by-question-per-corpus-and-pooled-with-completeness-and-its-interval
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > applies a where item that covers only the cards the last answer listed, and a card item, as sent (#1941)
+  name: end to end > pairs the verdicts by question, per corpus and pooled, with completeness and its interval
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > applies a where item that covers only the cards the last answer listed, and a card item, as sent (#1941)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: end to end > pairs the verdicts by question, per corpus and pooled, with completeness and its interval
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-typed-item-a-none-item-of-f925ab95:
-  id: 030525b3-b028-442a-bd71-0727f37f651e
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-typed-item-a-none-item-of-f925ab95
+testing.testcasesketch.end-to-end-refuses-a-corpus-not-judged-by-both-judged-on-another-suite-from-a-test-build-from-no-ccebba1d:
+  id: 418d377b-336e-4651-a8dc-4f7b591958da
+  path: testing.testcasesketch.end-to-end-refuses-a-corpus-not-judged-by-both-judged-on-another-suite-from-a-test-build-from-no-ccebba1d
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > holds a typed item a none item of the same call takes cards from, and applies both with confirm (#1977)
+  name: end to end > refuses a corpus not judged by both, judged on another suite, from a test build, from no build, or a Tier-0 build against a Tier-1 one
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > holds a typed item a none item of the same call takes cards from, and applies both with confirm (#1977)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: end to end > refuses a corpus not judged by both, judged on another suite, from a test build, from no build, or a Tier-0 build against a Tier-1 one
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-where-item-that-covers-cards-a24fb427:
-  id: 8d9ce6bd-3781-439e-a308-6dcd44c5abfd
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-where-item-that-covers-cards-a24fb427
+testing.testcasesketch.end-to-end-refuses-a-pair-whose-verdicts-file-is-missing:
+  id: 5c8e97f8-719a-4512-b454-66afa22784db
+  path: testing.testcasesketch.end-to-end-refuses-a-pair-whose-verdicts-file-is-missing
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > holds a where item that covers cards the last answer did not list, pages the symbols, and applies it with confirm (#1941)
+  name: end to end > refuses a pair whose verdicts file is missing
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > holds a where item that covers cards the last answer did not list, pages the symbols, and applies it with confirm (#1941)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: end to end > refuses a pair whose verdicts file is missing
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-a-where-items-name-is-its-rules-af862864:
-  id: 348e54de-d2f6-4a97-a49f-26e6bb51ef9a
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-a-where-items-name-is-its-rules-af862864
+testing.testcasesketch.per-card-notes-the-cards-a-run-has-no-answer-for:
+  id: a3223392-ea73-491c-848e-fa16004321e0
+  path: testing.testcasesketch.per-card-notes-the-cards-a-run-has-no-answer-for
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > says a where item's name is its rule's, not the element's, and uses the name a card item gives (#1995)
+  name: per card > notes the cards a run has no answer for
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > says a where item's name is its rule's, not the element's, and uses the name a card item gives (#1995)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: per card > notes the cards a run has no answer for
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-when-accept-links-min-9a1c24e1:
-  id: 38b62db6-ec0f-440f-b971-b23bb899ec61
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-when-accept-links-min-9a1c24e1
+testing.testcasesketch.per-card-pools-the-held-out-seen-and-in-sample-corpora-apart-and-keeps-each-corpus:
+  id: 45501f42-1094-4b81-be5d-55c8e2f6258e
+  path: testing.testcasesketch.per-card-pools-the-held-out-seen-and-in-sample-corpora-apart-and-keeps-each-corpus
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > says when acceptLinks' minConfidence matched nothing because the links have no recorded confidence (#1977)
+  name: per card > pools the held-out, seen and in-sample corpora apart and keeps each corpus
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > says when acceptLinks' minConfidence matched nothing because the links have no recorded confidence (#1977)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: per card > pools the held-out, seen and in-sample corpora apart and keeps each corpus
   metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-so-when-an-item-with-only-min-2c3c63f7:
-  id: 8ac2275b-65c7-44ae-90a0-db87aefbd71a
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-so-when-an-item-with-only-min-2c3c63f7
+testing.testcasesketch.per-card-splits-the-cards-by-whose-rule-decided-them-and-counts-lost-and-gained-from-the-f7fd23db:
+  id: 1cd047e0-76d6-4434-9220-51aee7a1dff9
+  path: testing.testcasesketch.per-card-splits-the-cards-by-whose-rule-decided-them-and-counts-lost-and-gained-from-the-f7fd23db
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > says so when an item with only minConfidence matched nothing for lack of recorded confidence (#1977)
+  name: per card > splits the cards by whose rule decided them, and counts lost and gained from the experiment's side
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > says so when an item with only minConfidence matched nothing for lack of recorded confidence (#1977)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: per card > splits the cards by whose rule decided them, and counts lost and gained from the experiment's side
   metadata:
-    created_at: 2026-12-13T16:46:42.682Z
-    updated_at: 2026-12-13T16:46:42.682Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-an-except-entry-naming-a-staged-406967ec:
-  id: 8a243800-46c5-4f35-a427-cf0df9a022f9
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-an-except-entry-naming-a-staged-406967ec
+testing.testcasesketch.the-baseline-of-an-arm-digests-an-entry-without-its-comparison-and-update-time:
+  id: 87f04c85-2340-4cf0-95d8-59584d85e2fb
+  path: testing.testcasesketch.the-baseline-of-an-arm-digests-an-entry-without-its-comparison-and-update-time
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > an except entry naming a staged element protects its code from a files reject sent with decide items too (#1994)
+  name: the baseline of an arm > digests an entry without its comparison and update time
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > an except entry naming a staged element protects its code from a files reject sent with decide items too (#1994)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the baseline of an arm > digests an entry without its comparison and update time
   metadata:
-    created_at: 2026-12-13T16:46:42.682Z
-    updated_at: 2026-12-13T16:46:42.682Z
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-does-not-hold-an-item-for-symbols-59023d61:
-  id: 1c69f1aa-f718-46f7-b764-7e5a09b83788
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-does-not-hold-an-item-for-symbols-59023d61
+testing.testcasesketch.the-baseline-of-an-arm-is-the-earliest-complete-run-of-the-arm-with-the-suggestions-on-never-a-test-bdc9160e:
+  id: c82fbb21-4db3-4f79-a7c1-1475de058c28
+  path: testing.testcasesketch.the-baseline-of-an-arm-is-the-earliest-complete-run-of-the-arm-with-the-suggestions-on-never-a-test-bdc9160e
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > does not hold an item for symbols that are no longer cards, a recorded non-element among them (#2027 review)
+  name: the baseline of an arm > is the earliest complete run of the arm with the suggestions on, never a test run or another arm
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > does not hold an item for symbols that are no longer cards, a recorded non-element among them (#2027 review)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the baseline of an arm > is the earliest complete run of the arm with the suggestions on, never a test run or another arm
   metadata:
-    created_at: 2026-12-13T16:46:42.683Z
-    updated_at: 2026-12-13T16:46:42.683Z
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-what-a-held-call-already-754cde67:
-  id: 0571440a-f835-4406-83b2-0de88098d8bf
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-what-a-held-call-already-754cde67
+testing.testcasesketch.the-baseline-of-an-arm-refuses-a-test-run-a-run-still-going-or-failed-and-an-arm-with-no-baseline-a51f25cd:
+  id: 29fbfed8-f9b1-4976-9da1-5add1a91aa04
+  path: testing.testcasesketch.the-baseline-of-an-arm-refuses-a-test-run-a-run-still-going-or-failed-and-an-arm-with-no-baseline-a51f25cd
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)
+  name: the baseline of an arm > refuses a test run, a run still going or failed, and an arm with no baseline; compares a partial run
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the baseline of an arm > refuses a test run, a run still going or failed, and an arm with no baseline; compares a partial run
   metadata:
-    created_at: 2026-12-13T16:46:42.683Z
-    updated_at: 2026-12-13T16:46:42.683Z
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-baseline-of-an-arm-refuses-to-compare-the-baseline-with-itself:
+  id: e1984d2f-a848-447b-97e5-07a2733bebaa
+  path: testing.testcasesketch.the-baseline-of-an-arm-refuses-to-compare-the-baseline-with-itself
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the baseline of an arm > refuses to compare the baseline with itself
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the baseline of an arm > refuses to compare the baseline with itself
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-baseline-of-an-arm-takes-a-named-baseline-only-from-the-same-arm-complete-not-a-test-run-and-d38987c5:
+  id: 319a3445-11f0-4af9-b1be-98f29d52ad8b
+  path: testing.testcasesketch.the-baseline-of-an-arm-takes-a-named-baseline-only-from-the-same-arm-complete-not-a-test-run-and-d38987c5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the baseline of an arm > takes a named baseline only from the same arm, complete, not a test run and not the experiment
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the baseline of an arm > takes a named baseline only from the same arm, complete, not a test run and not the experiment
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b:
+  id: 6dcae080-41a4-48d9-a462-9f4f3391de54
+  path: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the list of every experiment > is current with the committed registry (regenerate it with bun experiment.ts list)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the list of every experiment > is current with the committed registry (regenerate it with bun experiment.ts list)
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-list-of-every-experiment-is-regenerated-whenever-the-registry-is-written:
+  id: d794db74-969c-4c2f-ab95-e751f52ff0e1
+  path: testing.testcasesketch.the-list-of-every-experiment-is-regenerated-whenever-the-registry-is-written
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the list of every experiment > is regenerated whenever the registry is written
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the list of every experiment > is regenerated whenever the registry is written
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-list-of-every-experiment-lists-every-entry-with-its-details-and-a-registry-file-it-cant-read-as-a92a1585:
+  id: 5e07b824-f587-41c1-a6f9-10a0f460f284
+  path: testing.testcasesketch.the-list-of-every-experiment-lists-every-entry-with-its-details-and-a-registry-file-it-cant-read-as-a92a1585
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the list of every experiment > lists every entry with its details, and a registry file it can't read as a row of its own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the list of every experiment > lists every entry with its details, and a registry file it can't read as a row of its own
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-list-of-every-experiment-names-the-ref-only-when-it-isnt-the-commit:
+  id: 4d6fbe8d-3597-4d45-9114-ba29c33c7802
+  path: testing.testcasesketch.the-list-of-every-experiment-names-the-ref-only-when-it-isnt-the-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the list of every experiment > names the ref only when it isn't the commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the list of every experiment > names the ref only when it isn't the commit
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-list-of-every-experiment-never-loses-an-entry-to-a-list-that-fails-to-regenerate:
+  id: fc21e12c-4f28-4d74-8861-820cb27befb4
+  path: testing.testcasesketch.the-list-of-every-experiment-never-loses-an-entry-to-a-list-that-fails-to-regenerate
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the list of every experiment > never loses an entry to a list that fails to regenerate
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the list of every experiment > never loses an entry to a list that fails to regenerate
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-list-of-every-experiment-says-each-entrys-part-and-its-baseline:
+  id: af2b1b0c-7cc9-4e64-aa8b-15f41cb95faa
+  path: testing.testcasesketch.the-list-of-every-experiment-says-each-entrys-part-and-its-baseline
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the list of every experiment > says each entry's part and its baseline
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the list of every experiment > says each entry's part and its baseline
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-list-of-every-experiment-shows-a-comparisons-result-and-marks-it-stale-when-either-entry-794f8f60:
+  id: 8dba679f-29e1-4cf3-991e-568e286fef06
+  path: testing.testcasesketch.the-list-of-every-experiment-shows-a-comparisons-result-and-marks-it-stale-when-either-entry-794f8f60
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the list of every experiment > shows a comparison's result, and marks it stale when either entry changed or the arm's baseline moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the list of every experiment > shows a comparison's result, and marks it stale when either entry changed or the arm's baseline moved
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-plain-verdict-cant-tell-from-an-end-to-end-gain-on-only-some-of-the-held-out-corpora:
+  id: bdf72e5f-946b-43fd-aed9-03d2e1637e38
+  path: testing.testcasesketch.the-plain-verdict-cant-tell-from-an-end-to-end-gain-on-only-some-of-the-held-out-corpora
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the plain verdict > can't tell from an end-to-end gain on only some of the held-out corpora
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the plain verdict > can't tell from an end-to-end gain on only some of the held-out corpora
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-plain-verdict-cant-tell-from-per-card-alone-or-from-too-few-discordant-questions-and-says-why:
+  id: 837af4bf-f86e-49e5-9a78-0ee4e337c25d
+  path: testing.testcasesketch.the-plain-verdict-cant-tell-from-per-card-alone-or-from-too-few-discordant-questions-and-says-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the plain verdict > can't tell from per card alone, or from too few discordant questions, and says why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the plain verdict > can't tell from per card alone, or from too few discordant questions, and says why
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-plain-verdict-is-improved-only-when-more-complete-end-to-end-by-a-test-that-can-tell-with-no-379fdf4d:
+  id: 9bdeaa15-71ed-412e-ba63-d062a2d76ef6
+  path: testing.testcasesketch.the-plain-verdict-is-improved-only-when-more-complete-end-to-end-by-a-test-that-can-tell-with-no-379fdf4d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the plain verdict > is improved only when more complete end to end by a test that can tell, with no loss per card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the plain verdict > is improved only when more complete end to end by a test that can tell, with no loss per card
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-plain-verdict-is-worse-when-end-to-end-or-per-card-is-worse-by-a-test-that-can-tell:
+  id: 2fc7c904-c5b4-4c9e-83b2-08384a3e57bb
+  path: testing.testcasesketch.the-plain-verdict-is-worse-when-end-to-end-or-per-card-is-worse-by-a-test-that-can-tell
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the plain verdict > is worse when end to end or per card is worse by a test that can tell
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the plain verdict > is worse when end to end or per card is worse by a test that can tell
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-plain-verdict-leads-with-the-notes-it-is-given:
+  id: fca1e8be-20a1-438c-88e3-5edc3f162350
+  path: testing.testcasesketch.the-plain-verdict-leads-with-the-notes-it-is-given
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the plain verdict > leads with the notes it is given
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the plain verdict > leads with the notes it is given
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f:
+  id: 19850557-52a9-4ee8-8548-af418a3bb769
+  path: testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the report and its cost > renders the verdict, both measures and the cost, and keeps test builds out of the cost
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the report and its cost > renders the verdict, both measures and the cost, and keeps test builds out of the cost
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+testing.testcasesketch.the-baseline-of-an-arm-is-found-on-a-run-that-covers-the-experiments-corpora-never-one-that-covers-34940098:
+  id: e13cb5b0-6c3e-486c-ab58-1558d398814c
+  path: testing.testcasesketch.the-baseline-of-an-arm-is-found-on-a-run-that-covers-the-experiments-corpora-never-one-that-covers-34940098
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the baseline of an arm > is found on a run that covers the experiment's corpora, never one that covers fewer, and keeps the qset strict
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the baseline of an arm > is found on a run that covers the experiment's corpora, never one that covers fewer, and keeps the qset strict
+  metadata:
+    created_at: 2026-12-13T16:33:40.846Z
+    updated_at: 2026-12-13T16:33:40.846Z
+    version: 1
+testing.testcasesketch.the-baseline-of-an-arm-compares-on-the-experiments-corpora-names-the-baselines-others-and-refuses-a-aa5ccab4:
+  id: 6fbc3678-cabf-472d-8053-69b2b44109c6
+  path: testing.testcasesketch.the-baseline-of-an-arm-compares-on-the-experiments-corpora-names-the-baselines-others-and-refuses-a-aa5ccab4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the baseline of an arm > compares on the experiment's corpora, names the baseline's others, and refuses a pair with no held-out corpus in common
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the baseline of an arm > compares on the experiment's corpora, names the baseline's others, and refuses a pair with no held-out corpus in common
+  metadata:
+    created_at: 2026-12-13T16:33:40.846Z
+    updated_at: 2026-12-13T16:33:40.846Z
+    version: 1
+testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0:
+  id: b04ea64f-1035-48a0-bc31-b26a2d3b0203
+  path: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > keys a configuration by effort and agent model too, and a baseline by everything but the suggestions and the corpora
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > keys a configuration by effort and agent model too, and a baseline by everything but the suggestions and the corpora
+  metadata:
+    created_at: 2026-12-13T14:33:29.904Z
+    updated_at: 2026-12-13T16:33:58.211Z
     version: 1

@@ -1169,3 +1169,43 @@ product.feature.completeness-judge:
     created_at: 2026-12-13T14:46:28.284Z
     updated_at: 2026-12-13T14:46:28.284Z
     version: 1
+product.feature.experiment-comparison-with-the-baseline:
+  id: e4137730-7bf5-4316-bcd9-c3a9dd732552
+  path: product.feature.experiment-comparison-with-the-baseline
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Experiment comparison with the baseline
+  description: "One report per extraction experiment against the baseline of its arm (the registered experiment of the same backend, effort, agent model and corpora with the suggestions on; never a test run): per card, paired accuracy with the exact McNemar test split into rule-decided and model-answered cards, calibration and the held-out ranking verdicts; end to end, completeness per corpus and pooled with Wilson intervals and a question-level paired test, refused unless both were judged on the same suite version, fingerprint and agent model; cost in Clef dollars and Claude Code turns, tokens and time; and a plain verdict (improved, worse, can't tell) by the measures doc's rule. Written to the entry's comparison field and a markdown report. Maintainer tooling in cli/scripts/classify-eval."
+  attributes:
+    priority: high
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/compare-experiment.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T15:57:33.038Z
+    updated_at: 2026-12-13T15:57:33.038Z
+    version: 1
+product.feature.list-of-every-experiment:
+  id: bf0d280a-b0c5-41de-ae7c-e54f38e4e3ed
+  path: product.feature.list-of-every-experiment
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: List of every experiment
+  description: "A generated, committed list of every registered extraction experiment: id, source and commit, what it changed, its configuration, whether it is a baseline, an experiment or a test run, its outputs, its cost and its result against the baseline (marked stale when either entry changed since). Regenerated whenever the registry is written, so no experiment is run twice unnoticed."
+  attributes:
+    priority: high
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: writeExperimentList
+  metadata:
+    created_at: 2026-12-13T15:57:33.038Z
+    updated_at: 2026-12-13T15:57:33.038Z
+    version: 1

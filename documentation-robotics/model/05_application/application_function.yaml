@@ -34929,7 +34929,7 @@ application.applicationfunction.arm-key:
   type: applicationfunction
   layer_id: application
   name: armKey
-  description: "The key a baseline is looked up by: the configuration without its suggestions (kind-narrow, tier 0), so the with and without arms of one backend, effort, agent model and corpus set share it and a Clef baseline is never read as a Claude one."
+  description: "The key a baseline is looked up by: the backend and its flags (qset, effort), the agent model and the card limit, without the suggestions or the corpora. The qset is strict."
   source_reference:
     provenance: extracted
     locations:
@@ -34946,7 +34946,7 @@ application.applicationfunction.comparable-to:
   type: applicationfunction
   layer_id: application
   name: comparableTo
-  description: "The registered experiments a configuration is compared with: those with the same arm key, whatever their suggestions setting, never a test entry."
+  description: "The registered experiments a configuration is compared with: the same arm key, any suggestions setting, run on every corpus it is run on, never a test entry."
   source_reference:
     provenance: extracted
     locations:
@@ -35548,88 +35548,597 @@ application.applicationfunction.none-use:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
     version: 1
-application.applicationfunction.cards-beyond-view:
-  id: 484bf45c-bca0-4fb0-94cd-062da6a3f32b
-  path: application.applicationfunction.cards-beyond-view
+application.applicationfunction.baseline-of:
+  id: 5cb3acab-621a-41be-a593-dc89713e1858
+  path: application.applicationfunction.baseline-of
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: cardsBeyondView
-  description: "The cards a decide item covers that the agent's last answer did not list (#1941): the ones that hold the item until confirm: true."
+  name: baselineOf
+  description: "The baseline of a configuration's arm: of the entries comparableTo lists (same arm key, its corpora covered, never a test entry), the earliest complete one with the suggestions on."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: cardsBeyondView
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: baselineOf
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T15:57:21.900Z
+    updated_at: 2026-12-13T15:57:21.900Z
     version: 1
-application.applicationfunction.held-message:
-  id: 2ae5a796-3a59-4270-b762-9218720f1300
-  path: application.applicationfunction.held-message
+application.applicationfunction.comparison-refusal:
+  id: ba73524d-de29-40d6-bd97-cebd547295ec
+  path: application.applicationfunction.comparison-refusal
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: heldMessage
-  description: "The answer's words for a decide call held for confirm: which items cover cards beyond the agent's view or cards a none item of the call takes (#1941, #1977)."
+  name: comparisonRefusal
+  description: "Why an experiment can't be compared with a baseline: it is a test run, the named baseline is a test run, of another arm, incomplete or the experiment itself, the experiment is its arm's baseline, or the arm has no baseline yet."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: heldMessage
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: comparisonRefusal
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T15:57:21.900Z
+    updated_at: 2026-12-13T15:57:21.900Z
     version: 1
-application.applicationfunction.rule-name-note:
-  id: 8796c106-8cd1-49c5-bda2-6a805208853e
-  path: application.applicationfunction.rule-name-note
+application.applicationfunction.per-card-comparison:
+  id: 4a2fe88f-d698-48fa-ab05-991ad22e09f7
+  path: application.applicationfunction.per-card-comparison
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: ruleNameNote
-  description: Says a where item's name is its rule's, not the name of the element it staged, and how to name an element (a card item with name) (#1995).
+  name: perCardComparison
+  description: "The per-card comparison over paired cards, per scope (held out pooled, seen, in-sample): accuracyOf on every card, the cards the model answered in both runs, and the cards a rule decided in either run (lib/arms.ts's ruleDecided and splitOf), runCalibration of each run, spendOf of each."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: ruleNameNote
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: perCardComparison
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T15:57:21.900Z
+    updated_at: 2026-12-13T15:57:21.900Z
     version: 1
-application.applicationfunction.read-shown:
-  id: 6b89905c-0866-48cf-8052-849ddcd7e905
-  path: application.applicationfunction.read-shown
+application.applicationfunction.end-to-end-comparison:
+  id: 6998fc89-ad29-48fa-ae77-f2da03e08646
+  path: application.applicationfunction.end-to-end-comparison
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: readShown
-  description: Reads the cards the agent's last codebase_extract answer listed one by one, for the run it is deciding in.
+  name: endToEndComparison
+  description: "Pairs the experiment's and the baseline's judge verdicts by question, per held-out corpus and pooled: completeness with Wilson intervals and the exact McNemar test on discordant questions. Refuses a corpus, saying why, unless both have a complete judgment on the same suite version, fingerprint and agent model, of builds that both used Tier 1 or both did not, neither a test build."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
-        symbol: readShown
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: endToEndComparison
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T15:57:21.900Z
+    updated_at: 2026-12-13T15:57:21.900Z
     version: 1
-application.applicationfunction.write-shown:
-  id: b44cf3c9-19b7-4893-8d37-917779c7008b
-  path: application.applicationfunction.write-shown
+application.applicationfunction.comparison-verdict:
+  id: 66fbcf38-703e-478c-9a63-452829ed623c
+  path: application.applicationfunction.comparison-verdict
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: writeShown
-  description: "Records the cards an answer listed (a run's answer replaces the record, a later page adds to it): what a decide item may cover without confirm."
+  name: comparisonVerdict
+  description: "The plain verdict by the measures doc's rule: improved when the held-out models are more complete by a paired test that can tell (six or more discordant questions, p < 0.05) and per card shows no significant loss; worse when end to end or per card is significantly worse; otherwise can't tell, with the numbers behind it. Cost is reported, never netted."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: comparisonVerdict
+  metadata:
+    created_at: 2026-12-13T15:57:21.900Z
+    updated_at: 2026-12-13T15:57:21.900Z
+    version: 1
+application.applicationfunction.cost-comparison:
+  id: a3c3ce3a-af2b-4607-af66-1f3ae3cf7743
+  path: application.applicationfunction.cost-comparison
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: costComparison
+  description: "Cost of the experiment beside its baseline: per-card Clef or API dollars, model calls and latency; per build the agent's turns, tokens, time, notional dollars and Clef spend; the judge's sessions summed."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: costComparison
+  metadata:
+    created_at: 2026-12-13T15:57:21.900Z
+    updated_at: 2026-12-13T15:57:21.900Z
+    version: 1
+application.applicationfunction.experiment-list:
+  id: faf88345-f736-49f3-92c5-3df98a706100
+  path: application.applicationfunction.experiment-list
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: experimentList
+  description: "Renders the list of every experiment from the registry entries: one row per entry (id, source and commit, changes, configuration, role, outputs, cost, result) with the baseline each arm picks and a stale mark when a comparison's inputs changed."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: experimentList
+  metadata:
+    created_at: 2026-12-13T15:57:21.900Z
+    updated_at: 2026-12-13T15:57:21.900Z
+    version: 1
+application.applicationfunction.compare:
+  id: 432b763e-193c-4b07-a799-5abab8a938e5
+  path: application.applicationfunction.compare
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compare
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
-        symbol: writeShown
+      - file: cli/scripts/classify-eval/compare-experiment.ts
+        symbol: compare
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.predictions-of:
+  id: b86fd6a0-300b-4946-a166-75971c14833c
+  path: application.applicationfunction.predictions-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: predictionsOf
+  description: "A run's predictions on a corpus, by card. A corpus the run recorded but never asked (a spend cap stopped it first, so no prediction file was written and nothing was answered) has none: its cards are unanswered and count as wrong. A file the registry names for answered predicti..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/compare-experiment.ts
+        symbol: predictionsOf
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.run-of:
+  id: 38e6c78b-fc59-4952-9979-d312b35f1a09
+  path: application.applicationfunction.run-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runOf
+  description: A run's prediction file stem (`claude-haiku@<tag>`), from the path the registry records (`data/<corpus>/pred-<stem>.jsonl`).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/compare-experiment.ts
+        symbol: runOf
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.arm-text:
+  id: fcca023e-f56c-4dd9-8781-111da012e688
+  path: application.applicationfunction.arm-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: armText
+  description: "The arm in words, for a refusal: what `armKey` keys on."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: armText
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.call-of:
+  id: 0604f08b-1370-4d9a-a137-a6544508f74c
+  path: application.applicationfunction.call-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: callOf
+  description: "The call a paired test makes: too few discordant items never decide; otherwise p < ALPHA decides which way."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: callOf
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.comparison-report:
+  id: ab7c5514-5e1f-4615-9086-b52c7020ea27
+  path: application.applicationfunction.comparison-report
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: comparisonReport
+  description: The comparison as a markdown report.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: comparisonReport
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.paired-text:
+  id: 3a6ac7e7-a15b-470e-aea7-0e0e0ab53f43
+  path: application.applicationfunction.paired-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pairedText
+  description: "A paired accuracy measure in words: baseline -> experiment, lost / gained, p, and the call."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: pairedText
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.pair-judgments:
+  id: a0d1fb80-e1f3-4135-a70e-328c3918c4b2
+  path: application.applicationfunction.pair-judgments
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pairJudgments
+  description: "The judgments to pair for a corpus: the highest suite version both judged on the same fingerprint and agent model, completely; then the judged builds must both use Tier 1 or both not, and neither be a test build."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: pairJudgments
+  metadata:
+    created_at: 2026-12-13T16:17:38.025Z
+    updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.pair-verdicts:
+  id: 6e4fc2b6-b3dd-483c-b064-6285d4bed0c2
+  path: application.applicationfunction.pair-verdicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pairVerdicts
+  description: Pair two verdicts files of one suite by question id.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: pairVerdicts
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.per-card-scope:
+  id: 2685eb3f-1ba6-4d04-9b40-ada7c125531f
+  path: application.applicationfunction.per-card-scope
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: perCardScope
+  description: One scope's comparison over cards paired with A the baseline and B the experiment.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: perCardScope
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.side-cost:
+  id: 443fecd8-953c-4229-b114-d745cb32fabd
+  path: application.applicationfunction.side-cost
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sideCost
+  description: "One side's cost: the per-card run's spend (from its predictions: `spendOf`), its builds, its judge."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: sideCost
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.unanswered-notes:
+  id: 789fb2b6-f1fd-4a9b-8b5c-1f0494a61240
+  path: application.applicationfunction.unanswered-notes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unansweredNotes
+  description: "Cards a run has no answer for (no row, or a failed call): they count as wrong. A note for the verdict when any run has some."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: unansweredNotes
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.configuration-text:
+  id: 81294a3d-30f5-4adc-9f86-de3049f2ff1d
+  path: application.applicationfunction.configuration-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: configurationText
+  description: The configuration in a line.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: configurationText
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.cost-text:
+  id: e58e5207-648e-4e91-9c89-4be53b66a016
+  path: application.applicationfunction.cost-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: costText
+  description: "What the experiment cost: per card, its builds' Clef and agent time, the judge's."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: costText
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.outputs-text:
+  id: cf26a5a7-c181-4aab-aeb5-8f7f0d3063ba
+  path: application.applicationfunction.outputs-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: outputsText
+  description: "What the experiment produced: its outputs by kind, its builds and judgments."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: outputsText
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.read-for-list:
+  id: c9d089d7-5824-436f-9a4e-3aa89d0395bf
+  path: application.applicationfunction.read-for-list
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readForList
+  description: Every registry file in `dir`, parsed, oldest first, with the ones that don't parse apart.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: readForList
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.result-of:
+  id: 2e953828-929c-488c-b1d0-140fa76a5dd1
+  path: application.applicationfunction.result-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resultOf
+  description: "The result column: what the comparison found, or why there is none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: resultOf
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.role-of:
+  id: 624c4651-3caa-45fa-91c3-c610f6d26c15
+  path: application.applicationfunction.role-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: roleOf
+  description: "An entry's part: a test run, its arm's baseline, an experiment against one, or one whose arm has no baseline yet."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: roleOf
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.source-text:
+  id: 7a40e593-dcf9-4cde-82d6-cad4bd054d99
+  path: application.applicationfunction.source-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sourceText
+  description: "Where the experiment's code came from: the kind of source, its ref (when it isn't the commit itself) and the commit."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: sourceText
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.staleness:
+  id: 3ec37a28-74f8-4a29-a882-d5aa76961339
+  path: application.applicationfunction.staleness
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleness
+  description: Why an entry's recorded comparison no longer describes it, or null when it still does.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: staleness
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.write-experiment-list:
+  id: fda0181d-0d0d-45aa-bd2a-552761438c6a
+  path: application.applicationfunction.write-experiment-list
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeExperimentList
+  description: Regenerate `<dir>/experiments.md` from the registry files in `dir` (atomically).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: writeExperimentList
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.experiment-registry-dataset-files:
+  id: 5478ce5a-5d42-4ce4-94f4-187865e8b18a
+  path: application.applicationfunction.experiment-registry-dataset-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: experiment-registry datasetFiles
+  description: "The files an experiment is scored against: they must be the same after its run as before."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: datasetFiles
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.entry-digest:
+  id: 2c583430-7bd2-4f33-8a04-c547082fce8f
+  path: application.applicationfunction.entry-digest
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: entryDigest
+  description: "A digest of what a comparison reads from an entry: everything but its own `comparison` and `updated`. A comparison records both entries' digests, so the list can say when either changed since (a new judgment, a resumed run) and the comparison is stale."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: entryDigest
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.with-suggestions:
+  id: 6f0b2ddc-8903-43c2-85e8-fc7ce8f66b25
+  path: application.applicationfunction.with-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withSuggestions
+  description: "Whether an entry runs the cascade as shipped: the suggestions on (Tier 0 rules and the kind rule's narrowing)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: withSuggestions
+  metadata:
+    created_at: 2026-12-13T16:17:38.026Z
+    updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.covers-corpora:
+  id: 2e13e1ad-da41-49fe-bf6a-2cd68aed0224
+  path: application.applicationfunction.covers-corpora
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: coversCorpora
+  description: "Whether a run on one configuration's corpora has every corpus of another: a baseline must cover the experiment's corpora."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: coversCorpora
+  metadata:
+    created_at: 2026-12-13T16:33:40.846Z
+    updated_at: 2026-12-13T16:33:40.846Z
+    version: 1
+application.applicationfunction.corpora-compared:
+  id: 4572219e-d9da-410d-ba2e-c4f1fd3e1e4a
+  path: application.applicationfunction.corpora-compared
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: corporaCompared
+  description: The corpora a comparison pairs (the experiment's, all of which its baseline covers) and the baseline's own left out.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: corporaCompared
+  metadata:
+    created_at: 2026-12-13T16:33:40.846Z
+    updated_at: 2026-12-13T16:33:40.846Z
+    version: 1
+application.applicationfunction.overlap-refusal:
+  id: ca4afa6a-77cb-41a5-9a9a-1831d6342862
+  path: application.applicationfunction.overlap-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: overlapRefusal
+  description: "Why a pair can't be judged on its corpora: none of the corpora it compares is held out, and the held-out corpora decide."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: overlapRefusal
+  metadata:
+    created_at: 2026-12-13T16:33:40.846Z
+    updated_at: 2026-12-13T16:33:40.846Z
+    version: 1
+application.applicationfunction.qsets-asked:
+  id: ef5b4455-dafd-4e82-89c5-493edd2068d1
+  path: application.applicationfunction.qsets-asked
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: qsetsAsked
+  description: The question set ids a run's predictions record, so a run left to the checkout's default qset still says which one it asked.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: qsetsAsked
+  metadata:
+    created_at: 2026-12-13T16:33:40.846Z
+    updated_at: 2026-12-13T16:33:40.846Z
     version: 1

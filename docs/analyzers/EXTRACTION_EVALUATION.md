@@ -39,7 +39,9 @@ imports the CLI's code by relative path, so an experiment's own checkout of clas
 that checkout's extraction. Setting one up and running it is the workstream "Run an extraction
 experiment from a CLI checkout" ([#1900](https://github.com/tinkermonkey/documentation_robotics/issues/1900));
 comparing it with the baseline and listing every experiment is "Compare an experiment with the
-baseline and list every experiment" ([#1901](https://github.com/tinkermonkey/documentation_robotics/issues/1901)).
+baseline and list every experiment" ([#1901](https://github.com/tinkermonkey/documentation_robotics/issues/1901)):
+`bun compare-experiment.ts <id>` writes the comparison below into the experiment's registry entry and a report,
+and `experiments/experiments.md` lists every experiment with its result.
 
 **Baselines are keyed by configuration**, the decision backend plus its flags, and an experiment is
 compared with the baseline of its own configuration
@@ -52,6 +54,12 @@ compared with the baseline of its own configuration
   `haiku-with-suggestions-51bc0a4-2a5bcf` (2026-12-13). #1593's "without suggestions" arm,
   `haiku-without-suggestions-51bc0a4-2d49cc`, is an experiment against it; its comparison is in
   [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md) section 21.
+
+The corpora decide which cards are compared, not which baseline applies: a baseline run on all eight corpora
+serves an experiment run on the three held out, compared on the corpora both have
+([#1901](https://github.com/tinkermonkey/documentation_robotics/issues/1901); decided 2026-12-13). The question
+set stays part of the configuration: a run on the checkout's default question set and one that names a question
+set are different arms.
 
 An experiment is measured three ways: end to end, per card, and by cost.
 
@@ -240,6 +248,8 @@ Agent runs cost time, and on the subscription they share capacity with everythin
 | The judge and its verdicts       | `judge.ts`, `lib/judge.ts`, the README's "Judging completeness"; `experiments/judgments/`                     |
 | Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                                      |
 | Building a corpus's model        | `build-model.ts`, `lib/corpus-build.ts`; the README's "Building a corpus's model"                             |
+| Comparing with the baseline      | `compare-experiment.ts`, `lib/comparison.ts`; the README's "Comparing an experiment with its baseline"        |
+| Every experiment and its result  | `experiments/experiments.md`, generated from the registry (`lib/experiment-list.ts`)                          |
 | The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                                  |
 | The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                                            |
 
