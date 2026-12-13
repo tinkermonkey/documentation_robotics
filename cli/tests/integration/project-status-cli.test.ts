@@ -15,6 +15,7 @@ import { StagingAreaManager } from "../../src/core/staging-area.js";
 import { runDr } from "../helpers/cli-runner.js";
 import { projectStatusHandler } from "../../src/mcp/tools/project-status.js";
 import { clearModelCache } from "../../src/mcp/tools/shared.js";
+import { CLI_COMMAND_OF_TOOL } from "../../src/commands/project.js";
 
 /** The JSON object a command printed (from its first brace). */
 function jsonOf(stdout: string): any {
@@ -107,6 +108,17 @@ describe("dr project status", () => {
     clearModelCache();
     const tool = textOf(await projectStatusHandler({ list: "stagedChangesets", limit: 1, rootPath: realpathSync(root) }));
     expect(printed).toEqual(tool);
+  });
+
+  it("names only commands the CLI has: every one answers --help", async () => {
+    const commands = new Set(Object.values(CLI_COMMAND_OF_TOOL).filter((c): c is string => c !== null));
+    for (const command of commands) {
+      const words = command.split(" ").slice(1);
+      const end = words.findIndex((word) => word.startsWith("--"));
+      const path = end === -1 ? words : words.slice(0, end);
+      const help = await runDr([...path, "--help"], { cwd: root });
+      expect({ command, exitCode: help.exitCode }).toEqual({ command, exitCode: 0 });
+    }
   });
 
   it("refuses a task or list the tool does not have, naming the ones it has", async () => {

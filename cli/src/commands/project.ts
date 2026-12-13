@@ -36,7 +36,7 @@ export interface ProjectStatusOptions {
 export const CLI_COMMAND_OF_TOOL: Readonly<Record<string, string | null>> = {
   project_status: "dr project status",
   project_init: "dr init",
-  project_upgrade: "dr upgrade",
+  project_upgrade: "dr upgrade --dry-run",
   project_list: null,
   model_list: "dr list",
   model_show: "dr show",
@@ -50,7 +50,7 @@ export const CLI_COMMAND_OF_TOOL: Readonly<Record<string, string | null>> = {
   model_validate: "dr validate",
   model_export: "dr export",
   model_reload: null,
-  model_reports: null,
+  model_reports: "dr reports regenerate",
   relationship_add: "dr relationship add",
   relationship_delete: "dr relationship delete",
   spec_type: "dr schema node",
@@ -61,7 +61,7 @@ export const CLI_COMMAND_OF_TOOL: Readonly<Record<string, string | null>> = {
   changeset_deactivate: "dr changeset deactivate",
   changeset_update: null,
   changeset_unstage: "dr changeset unstage",
-  changeset_discard: null,
+  changeset_discard: "dr changeset delete",
   changeset_brief: "dr changeset brief",
   changeset_impact: "dr changeset impact",
   changeset_overlaps: null,
@@ -72,7 +72,7 @@ export const CLI_COMMAND_OF_TOOL: Readonly<Record<string, string | null>> = {
   changeset_commit_preview: null,
   codebase_index: "dr analyzer index",
   codebase_extract: null,
-  codebase_verify: "dr analyzer verify",
+  codebase_verify: "dr analyzer verify --layer api --layer data-store --layer technology --layer testing",
   codebase_query: "dr analyzer query",
   codebase_tests: null,
   gap_accept: null,
@@ -90,13 +90,30 @@ export const CLI_COMMAND_OF_TOOL: Readonly<Record<string, string | null>> = {
   annotation_reply: null,
 };
 
+/**
+ * What differs between a tool and the command named for it, said beside the command in
+ * `nextStep.cli.notes`: where the command has no option for an argument of the step, where it runs,
+ * what it does that the tool does not.
+ */
+export const CLI_COMMAND_NOTES: Readonly<Record<string, string>> = {
+  codebase_index: "runs in the working directory (no --model) and waits for the index to finish: it has no --wait or --status",
+  codebase_verify: "without --layer the command checks only the api layer; the tool checks every layer that has a check",
+  project_init: "runs in the working directory (no --model)",
+  project_upgrade: "--dry-run previews, as the tool does; apply with dr upgrade --yes once the user approves (without a terminal it refuses to apply without --yes)",
+  changeset_discard: "deletes the changeset permanently, as the tool does; it refuses the active changeset (deactivate it first) and asks for confirmation unless -f is passed. dr changeset discard only drops staged changes",
+  changeset_unstage: "takes an element id; the tool also unstages by change sequence and relationships",
+  spec_type: "prints one type's attributes; dr schema types <layer> lists a layer's types and dr schema relationship <source_type> [predicate] the relationships",
+};
+
 /** What `nextStep.cli.commands` says for a tool no CLI command does the work of. */
 export const NO_CLI_COMMAND = "no CLI command does this: it needs the dr MCP tools";
 
 /** What `nextStep.cli.options` says: the answer is written in the tools' arguments, and a command takes them as options. */
 export const CLI_OPTIONS_NOTE =
-  "The answer names arguments as the MCP tools take them: a command takes the same ones as options, in kebab-case " +
-  "(rootPath is --model, the project root; sections is --sections). Run a command with --help for its options.";
+  "The answer names arguments as the MCP tools take them. Where a command has the option, it is the argument in kebab-case " +
+  "(sections is --sections; rootPath is --model on dr project status and dr changeset). Not every command has every option: " +
+  "most take the project from the working directory, so run them from the project root, and an argument a command lacks " +
+  "(wait, status) does not apply. Check dr <command> --help, and see notes for what differs.";
 
 /** The tools a nextStep names: its tool, then and also, and every tool name its sentences mention. */
 function toolsNamedBy(step: Record<string, unknown>): string[] {
@@ -138,8 +155,10 @@ export function withCliCommands(text: string): string {
   if (step === undefined || step === null || typeof step !== "object") return text;
   const tools = toolsNamedBy(step);
   if (tools.length === 0) return text;
+  const notes = Object.fromEntries(tools.filter((tool) => tool in CLI_COMMAND_NOTES).map((tool) => [tool, CLI_COMMAND_NOTES[tool]]));
   step.cli = {
     commands: Object.fromEntries(tools.map((tool) => [tool, CLI_COMMAND_OF_TOOL[tool] ?? NO_CLI_COMMAND])),
+    ...(Object.keys(notes).length > 0 ? { notes } : {}),
     options: CLI_OPTIONS_NOTE,
   };
   return compactJson(answer);

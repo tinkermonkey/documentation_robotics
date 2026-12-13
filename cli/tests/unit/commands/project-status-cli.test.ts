@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from "bun:test";
 import {
+  CLI_COMMAND_NOTES,
   CLI_COMMAND_OF_TOOL,
   CLI_OPTIONS_NOTE,
   NO_CLI_COMMAND,
@@ -21,6 +22,10 @@ describe("CLI_COMMAND_OF_TOOL", () => {
     expect(Object.keys(CLI_COMMAND_OF_TOOL).sort()).toEqual(registered);
   });
 
+  it("only has notes for tools that have a command", () => {
+    for (const tool of Object.keys(CLI_COMMAND_NOTES)) expect(CLI_COMMAND_OF_TOOL[tool]).toBeTruthy();
+  });
+
   it("names the commands the planning and review steps send an agent to", () => {
     expect(CLI_COMMAND_OF_TOOL.changeset_brief).toBe("dr changeset brief");
     expect(CLI_COMMAND_OF_TOOL.changeset_impact).toBe("dr changeset impact");
@@ -28,6 +33,8 @@ describe("CLI_COMMAND_OF_TOOL", () => {
     expect(CLI_COMMAND_OF_TOOL.codebase_index).toBe("dr analyzer index");
     expect(CLI_COMMAND_OF_TOOL.changeset_commit).toBe("dr changeset commit");
     expect(CLI_COMMAND_OF_TOOL.codebase_extract).toBeNull();
+    expect(CLI_COMMAND_OF_TOOL.project_upgrade).toBe("dr upgrade --dry-run");
+    expect(CLI_COMMAND_OF_TOOL.codebase_verify).toContain("--layer testing");
   });
 });
 
@@ -54,9 +61,18 @@ describe("withCliCommands", () => {
       codebase_index: "dr analyzer index",
       changeset_verify: "dr changeset verify",
       codebase_extract: NO_CLI_COMMAND,
-      project_upgrade: "dr upgrade",
+      project_upgrade: "dr upgrade --dry-run",
       project_status: "dr project status",
     });
+  });
+
+  it("says beside a command what differs from the tool's, for the tools the step names", () => {
+    const out = JSON.parse(withCliCommands(answer({ summary: "Index it.", tool: "codebase_index", also: { summary: "Upgrade.", tool: "project_upgrade" } })));
+    expect(out.nextStep.cli.notes.codebase_index).toContain("no --model");
+    expect(out.nextStep.cli.notes.project_upgrade).toContain("--yes");
+    expect(Object.keys(out.nextStep.cli.notes)).toEqual(["codebase_index", "project_upgrade"]);
+    const plain = JSON.parse(withCliCommands(answer({ summary: "Brief.", tool: "changeset_brief" })));
+    expect(plain.nextStep.cli.notes).toBeUndefined();
   });
 
   it("says when no CLI command does what the tool does", () => {
