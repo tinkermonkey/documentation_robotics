@@ -274,7 +274,23 @@ describe("project_status", () => {
       expect(data.server.status).toBe("behind-checkout");
       expect((data.server as any).checkoutCode).toMatchObject({ version: "99.0.0" });
       expect((data.server as any).note).toContain(`this checkout's cli/ is 99.0.0, this server ${getCliVersion()}`);
-      expect(data.nextStep.summary).toContain("Also: This dr server runs the CLI installed at");
+      expect(data.nextStep.summary).toContain("Also: This dr server answers from CLI");
+      // Plainly the version that answered, and how to run the checkout's build instead (#2099).
+      expect((data.server as any).note).toContain(`answers from CLI ${getCliVersion()}`);
+      expect((data.server as any).note).toContain("To run this checkout's build instead: npm run build, then npm install -g . in");
+      expect((data.server as any).note).toContain("dr serve --stop");
+    });
+
+    it("says the version that answered when the checkout's cli/ is an older version", async () => {
+      await initModel(rootPath);
+      await writeCli("0.0.1");
+
+      const data = await projectStatus({ rootPath });
+
+      expect(data.server).toMatchObject({ status: "current", version: getCliVersion(), checkoutCode: { version: "0.0.1" } });
+      expect((data.server as any).note).toContain(`answers from CLI ${getCliVersion()}, not this checkout's code, which is 0.0.1`);
+      expect((data.server as any).note).toContain("To run this checkout's build instead");
+      expect(data.nextStep.summary).toContain("Also: This dr server answers from CLI");
     });
 
     it("says behind-checkout when cli/ was committed after the server started, at the same version", async () => {
@@ -298,6 +314,7 @@ describe("project_status", () => {
       const data = await projectStatus({ rootPath });
 
       expect(data.server).toMatchObject({ status: "current", checkoutCode: { version: getCliVersion(), lastChange: null } });
+      expect(data.server).not.toHaveProperty("note");
     });
 
     it("says nothing about a project that is not the dr repository", async () => {

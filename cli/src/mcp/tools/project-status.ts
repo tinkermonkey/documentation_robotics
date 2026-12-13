@@ -14,7 +14,7 @@ import type { Model } from "../../core/model.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
 import { fileExists } from "../../utils/file-io.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
-import { currentProjectRoot, whenProjectRootSettled, type ProjectRootSource } from "../project-root.js";
+import { currentMcpSession, currentProjectRoot, nearestCheckouts, whenProjectRootSettled, type ProjectRootSource } from "../project-root.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import {
   collectChangesets,
@@ -52,6 +52,13 @@ import { DEFAULT_CENTRAL_DEPS, type CentralDeps } from "./central-viewer.js";
 /** How many entries a `list` call returns when `limit` is not given. */
 export const LIST_PAGE_DEFAULT = 50;
 
+/**
+ * The lists `list` takes: the status's shortened lists, and `checkouts`, the registered checkouts
+ * under a root with no model, which the no-model answer only counts (#1980, #1996).
+ */
+export const PAGED_LISTS = [...STATUS_LISTS, "checkouts"] as const;
+export type PagedList = (typeof PAGED_LISTS)[number];
+
 /** What a session is for, as project_status's `task` takes it (#1301). */
 export const STATUS_TASKS = ["plan", "review", "reconcile"] as const;
 export type StatusTask = (typeof STATUS_TASKS)[number];
@@ -69,13 +76,13 @@ const inputSchema = {
         "drift included."
     ),
   list: z
-    .enum(STATUS_LISTS)
+    .enum(PAGED_LISTS)
     .optional()
     .describe(
       "Return one of the lists the status shortens, in full and paged, instead of the status: stagedChangesets, " +
         "changedSourceFiles and uncommittedSourceFiles (each file with every element that references it), " +
         "unreferencedFiles, landedSince (latest first), changedSinceIndex, uncommittedEdits, otherCheckouts (the project's " +
-        "other checkouts) or siblingPlans (plans staged in them). The status's more lines name the call."
+        "other checkouts), siblingPlans (plans staged in them) or checkouts (the registered checkouts under a root with no model, nearest the session's working directory first). The status's more lines name the call."
     ),
   limit: z
     .number()
@@ -227,7 +234,7 @@ export async function projectStatus(args: ProjectStatusArgs, options: StatusOpti
 
 /** One page of a list the status shortens, in the shape every paged dr tool answers with. */
 export interface StatusListPage {
-  list: StatusList;
+  list: PagedList;
   items: unknown[];
   /** Where the page sits in the list: total, returned, offset, and nextOffset while entries are left. */
   page: ListPage;
@@ -255,11 +262,12 @@ const LIST_SECTION: Record<StatusList, "changesets" | "codeIndex" | "codeDrift" 
  * the list runs. `limit` has no upper bound, so one call can return all of it.
  */
 export async function projectStatusList(
-  args: ProjectStatusArgs & { list: StatusList },
+  args: ProjectStatusArgs & { list: PagedList },
   options: StatusOptions = {}
 ): Promise<StatusListPage> {
   // The list is the call for the rest, so every staged changeset's drift is described in full here.
   const ctx: StatusContext = { ...(await statusContext(args, options)), describeDrift: "all" };
+  if (args.list === "checkouts") return registeredCheckoutsPage(args as ProjectStatusArgs & { list: "checkouts" }, ctx);
   const key = LIST_SECTION[args.list];
   let section: Sections[typeof key];
   try {
@@ -271,7 +279,12 @@ export async function projectStatusList(
   if ("unavailable" in read) {
     return { list: args.list, items: [], page: { total: 0, returned: 0, offset: 0 }, note: read.unavailable };
   }
-  const { items, page } = pageOf(read.items, args.offset ?? 0, args.limit ?? LIST_PAGE_DEFAULT);
+  return pagedList(args, read.items);
+}
+
+/** One page of `all` for `list`, in the shape every list answers with. */
+function pagedList(args: ProjectStatusArgs & { list: PagedList }, all: readonly unknown[]): StatusListPage {
+  const { items, page } = pageOf(all, args.offset ?? 0, args.limit ?? LIST_PAGE_DEFAULT);
   return {
     list: args.list,
     items,
@@ -284,6 +297,19 @@ export async function projectStatusList(
         }
       : {}),
   };
+}
+
+/**
+ * `list: "checkouts"`: every registered checkout with a model under the root, nearest the session's
+ * working directory first (the ones a caller could pass as rootPath). The no-model answer names the
+ * nearest few and counts the rest; this pages them.
+ */
+async function registeredCheckoutsPage(args: ProjectStatusArgs & { list: "checkouts" }, ctx: StatusContext): Promise<StatusListPage> {
+  const session = currentMcpSession();
+  const all = await session.checkoutsUnder(ctx.root);
+  const ordered = nearestCheckouts(all, session.callerCwd ?? process.cwd(), all.length);
+  const page = pagedList(args, ordered);
+  return all.length === 0 ? { ...page, note: `No registered checkout with a model is under ${ctx.root}.` } : page;
 }
 
 /**
@@ -376,6 +402,8 @@ function withIndexNote(step: NextStep, s: Sections): NextStep {
  */
 function withServerNote(step: NextStep, s: Sections): NextStep {
   if (s.server?.status === "behind-checkout") return { ...step, summary: `${step.summary} Also: ${s.server.note}` };
+  // A server of another version than the dr repository's own cli/ (an older checkout): say so too (#2099).
+  if (s.server?.status === "current" && s.server.checkoutCode && s.server.note) return { ...step, summary: `${step.summary} Also: ${s.server.note}` };
   const stale = staleServer(s.server);
   if (!stale || step.summary.toLowerCase().includes(restart().toLowerCase())) return step;
   return { ...step, summary: `${step.summary} Also: ${stale.note}` };
@@ -422,7 +450,17 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
   if (model.status === "absent") {
     // Checkouts with a model are registered under this root: the answer is to name one with
     // rootPath, never project_init, which would put a second model in a workspace folder (#1925).
-    if ((model.registeredCheckouts ?? 0) > 0) return { summary: model.fix, tool: null };
+    // model.fix names the nearest few, once: this step points at it, so a workspace root with
+    // hundreds of checkouts is not told twice (#1980, #1996).
+    const registered = model.registeredCheckouts ?? 0;
+    if (registered > 0) {
+      return {
+        summary:
+          `Pass rootPath with the checkout you are working in: model.fix names the nearest of the ${registered} registered under ${ctx.root}, ` +
+          `and project_status with list: "checkouts" pages all of them.`,
+        tool: null,
+      };
+    }
     return {
       summary: `${model.fix} Only if ${ctx.root} itself should hold a model, create one with project_init.`,
       tool: "project_init",
@@ -1025,7 +1063,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
     if (list) return jsonResult(await projectStatusList({ ...args, list }), { compact: true });
     if (args.limit !== undefined || args.offset !== undefined) {
       throw new CLIError("limit and offset page one of the status's lists, so they need list", ErrorCategory.USER, [
-        `Pass list with them: one of ${STATUS_LISTS.join(", ")}`,
+        `Pass list with them: one of ${PAGED_LISTS.join(", ")}`,
         "Or call project_status without them for the status itself",
       ]);
     }
@@ -1036,7 +1074,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists, its spec version against this CLI's, whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or older than this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git; landed plans do not reconcile; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists, its spec version against this CLI's, which CLI version answered (server.version) and whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build),  the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git; landed plans do not reconcile; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
     `${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree; siblingPlansUnavailable says when the farm could not list them), ` +

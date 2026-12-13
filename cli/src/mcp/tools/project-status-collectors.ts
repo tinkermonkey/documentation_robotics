@@ -28,7 +28,7 @@ import {
   readActiveMarker,
 } from "../../core/active-changeset-marker.js";
 import type { ProjectListCheckout, SiblingPlan } from "../../core/checkout-types.js";
-import { currentMcpSession, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, type ProjectRootSource } from "../project-root.js";
+import { currentMcpSession, describeCheckout, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, type ProjectRootSource } from "../project-root.js";
 import { shortPlan } from "./sibling-plans.js";
 import { DEFAULT_CENTRAL_DEPS, runningCentralLink, type CentralDeps, type SessionCheckout } from "./central-viewer.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
@@ -359,26 +359,38 @@ export async function collectServer(ctx: StatusContext): Promise<ServerSection> 
   const checkoutCode = await readCheckoutCode(ctx);
   if (!checkoutCode) return section;
   const startedAt = Date.parse(section.startedAt);
-  const newerVersion = compareVersions(checkoutCode.version, section.version) > 0;
+  const order = compareVersions(checkoutCode.version, section.version);
   const lastChange = checkoutCode.lastChange;
   const newerCommit = lastChange !== null && Date.parse(lastChange.date) > startedAt;
-  if (!newerVersion && !newerCommit) return { ...section, checkoutCode };
-  const why = newerVersion
-    ? `this checkout's cli/ is ${checkoutCode.version}, this server ${section.version}`
-    : `this checkout's cli/ changed in ${lastChange!.sha.slice(0, 7)} (${lastChange!.date}), after this server started (${section.startedAt})`;
-  return {
-    status: "behind-checkout",
-    version: section.version,
-    comparedWith: section.comparedWith,
-    pid: section.pid,
-    startedAt: section.startedAt,
-    checkoutCode,
-    note:
-      `This dr server runs the CLI installed at ${section.comparedWith}, not this checkout's code, and it is behind it: ${why}. ` +
-      "Its tools can differ from the checkout's (a field removed or added, a tool missing). Install the checkout's build " +
-      `(npm run build in ${checkoutCode.path}, then install it globally) and restart the DR process (dr serve --stop), ` +
-      "or read with the tools of this build in mind.",
-  };
+  // How to make the tools answer from this checkout's code: the plugin starts the installed `dr`.
+  const runBuild =
+    `To run this checkout's build instead: npm run build, then npm install -g . in ${checkoutCode.path}, ` +
+    "then restart the DR process (dr serve --stop) and reconnect the dr tools.";
+  if (order > 0 || newerCommit) {
+    const why =
+      order > 0
+        ? `this checkout's cli/ is ${checkoutCode.version}, this server ${section.version}`
+        : `this checkout's cli/ changed in ${lastChange!.sha.slice(0, 7)} (${lastChange!.date}), after this server started (${section.startedAt})`;
+    return {
+      status: "behind-checkout",
+      version: section.version,
+      comparedWith: section.comparedWith,
+      pid: section.pid,
+      startedAt: section.startedAt,
+      checkoutCode,
+      note:
+        `This dr server answers from CLI ${section.version} installed at ${section.comparedWith}, not this checkout's code, and it is behind it: ${why}. ` +
+        `Its tools can differ from the checkout's (a field removed or added, a tool missing). ${runBuild}`,
+    };
+  }
+  // The checkout's cli/ is an older version than the one answering: a different build either way.
+  if (order < 0) {
+    const mismatch =
+      `This dr server answers from CLI ${section.version}, not this checkout's code, which is ${checkoutCode.version}: ` +
+      `its tools can differ from the checkout's. ${runBuild}`;
+    return { ...section, checkoutCode, note: section.note ? `${section.note} ${mismatch}` : mismatch };
+  }
+  return { ...section, checkoutCode };
 }
 
 /**
@@ -1950,6 +1962,8 @@ export type CheckoutSection =
       status: "ok";
       project: string;
       checkout: string;
+      /** What this checkout is, with its real branch ("the main worktree of x, branch y"): the key `main` is not a branch (#1998). */
+      label: string;
       path: string;
       branch: string | null;
       head: string;
@@ -1997,6 +2011,7 @@ export async function collectCheckout(ctx: StatusContext): Promise<CheckoutSecti
     status: "ok",
     project: ref.project,
     checkout: ref.checkout,
+    label: describeCheckout(ref, checkout.branch),
     path: checkout.path,
     branch: checkout.branch,
     head: checkout.head,
