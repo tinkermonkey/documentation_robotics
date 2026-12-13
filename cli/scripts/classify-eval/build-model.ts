@@ -3,7 +3,7 @@
  * (#2002) is the second). Runs only on request, and never twice for the same experiment, corpus, agent model
  * and Tier-1 use unless forced.
  *
- *   bun build-model.ts <experiment-id> --corpus <corpus> [--clef-cap-usd <usd> | --tier0-only]
+ *   bun build-model.ts <experiment-id> --corpus <corpus> [--clef-cap-usd <usd> | --tier0-only ["<why>"]]
  *       [--agent-model opus] [--max-turns 400] [--max-minutes 150] [--builds-dir <dir>] [--experiments-dir <dir>]
  *       [--dry-run] [--force]
  *   bun build-model.ts --test <path|branch|url> --corpus <corpus> [--ref <ref>] [--name <label>] [--backend ...]
@@ -217,7 +217,7 @@ async function main(): Promise<number> {
   const flags = parseFlags(positional ? argv.slice(1) : argv);
   const corpus = flagStr(flags, "corpus");
   if (!corpus || (!positional && !flagStr(flags, "test"))) {
-    say("Usage: bun build-model.ts <experiment-id> --corpus <corpus> [--clef-cap-usd <usd> | --tier0-only] [--max-turns n] [--max-minutes n] [--dry-run] [--force]");
+    say('Usage: bun build-model.ts <experiment-id> --corpus <corpus> [--clef-cap-usd <usd> | --tier0-only ["<why>"]] [--max-turns n] [--max-minutes n] [--dry-run] [--force]');
     say("       bun build-model.ts --test <path|branch|url> --corpus <corpus> [--ref r] [--name label] [... as above]");
     return 2;
   }
@@ -238,7 +238,8 @@ async function main(): Promise<number> {
   const agentModel = flagStr(flags, "agent-model", configuration.agentModel)!;
   if (agentModel !== configuration.agentModel) say(`note: the configuration's agent model is ${configuration.agentModel}; this build uses ${agentModel}, and is compared only with builds on it`);
   const decision = decisionBackendOf(configuration.backend);
-  const plan: Tier1Plan = tier0Only ? { ok: false, reason: "--tier0-only" } : tier1For(configuration, decision);
+  const tier0Why = flags["tier0-only"];
+  const plan: Tier1Plan = tier0Only ? { ok: false, reason: typeof tier0Why === "string" ? `--tier0-only (${tier0Why})` : "--tier0-only" } : tier1For(configuration, decision);
   if (!plan.ok && !tier0Only) {
     say(`Not built: ${plan.reason}. --tier0-only builds it with Tier 0 alone, recorded as such.`);
     return 1;

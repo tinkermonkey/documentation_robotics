@@ -462,7 +462,7 @@ and corpus at a time, only when asked (#2010). The judge (#2002) then reads the 
 bun corpora.ts --fetch                                                   # the whole-repository clones, once
 bun build-model.ts <experiment-id> --corpus miniflux --dry-run           # free: the scratch copy, Tier 0 and the Clef estimate
 bun build-model.ts <experiment-id> --corpus miniflux --clef-cap-usd 2.50 # Tier 0 plus Tier 1, refused if the estimate is over the cap
-bun build-model.ts <experiment-id> --corpus miniflux --tier0-only        # no Tier 1: recorded as a Tier-0 build, a different build
+bun build-model.ts <experiment-id> --corpus miniflux --tier0-only "why"  # no Tier 1: recorded as a Tier-0 build (with the reason), a different build
 bun build-model.ts --test origin/main --corpus miniflux --tier0-only     # a test build of a source with no per-card run
 bun build-model.ts <experiment-id> --corpus miniflux --force             # build it again, as a new build (-r2)
 ```
@@ -492,7 +492,7 @@ so the user's own plugins and hooks don't steer it. The invoker is assess-eval's
 Claude Code client is a chat client and records no turns, tokens or cost.
 
 **Clef.** A Tier-1 build asks Clef about every card Tier 0 leaves undecided or narrowed, across the whole repository.
-On origin/main (2026-12-13) that is 1,602 of miniflux's 2,906 cards (about $2.05 at its measured $0.00128 a card),
+On origin/main (2026-12-13) that is 1,602 of miniflux's 2,906 cards (about $1.99 at its measured price a card),
 2,340 of jaeger-ui's 8,666 (about $2.46) and 4,133 of umami's 6,740 (about $5.37): about $10 per experiment that uses
 Clef. The price per card is the mean of the corpus's committed `pred-<model>@*.jsonl` predictions that cost something.
 `--clef-cap-usd` is required for a Tier-1 build; a build whose estimate is over it is refused before anything is sent,
@@ -514,6 +514,20 @@ outside the repository: the registry records where.
 **Test builds.** `--test <source>` builds from a source with no per-card run, in a test entry (`testRun: true`, id
 `test-<name>-<commit7>-<config6>`). A test entry is never the same experiment as a real run of that commit and
 configuration (`sameExperiment` skips it) nor a baseline (`comparableTo` skips it), and its builds carry `test: true`.
+
+**Reading the record.** What the judge, the baseline and the comparison report rely on:
+
+| Field                                         | What it holds                                                                             | Who reads it                                                                                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `outputs[]` `{ kind: "model", corpus, path }` | the corpus's latest model folder, absolute (one per corpus; a rebuild replaces it)        | the judge, to find the model                                                                                                        |
+| `endToEnd.builds[]`                           | every build, by `id`; the one whose `modelDir` is that `path` is the judged build         | the judge (`buildId`, `corpusCommit` against the suite's commit, `dr` to read the model with)                                       |
+| `endToEnd.builds[].extraction`                | `tier1` (the CLI Tier 1 used) or `tier1Off` (why not), Tier 0's counts, the Clef estimate | the comparison report, so a Tier-0 build is never compared with a Tier-1 one                                                        |
+| `endToEnd.builds[].cost`, `.model`            | the agent's turns, tokens, time and notional dollars, the Clef spent, the model's size    | the comparison report                                                                                                               |
+| `cost.buildClefUsd`                           | the Clef the entry's builds spent                                                         | the milestone's spend tally                                                                                                         |
+| `testRun: true`, `builds[].test`              | a test entry or build: never the same experiment as a real run, never a baseline          | `sameExperiment` and `comparableTo` skip test entries; the judge judges them like any other and leaves excluding them to the report |
+
+The builder writes only these keys. The judge's are `endToEnd.judgments`, `cost.judge` and a `{ kind: "verdicts" }`
+output (the judge, #2002).
 
 Tests: `cli/tests/unit/scripts/classify-eval-corpus-build.test.ts` (and the invoker's in
 `cli/tests/unit/scripts/assess-step-a-runner.test.ts`).
