@@ -3,7 +3,7 @@
  * verdict lines, the key and the refusal, scoring, cost and the model's hash. Offline: no session is run.
  */
 import { describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { SUITE_FORMAT, type CompletenessSuite } from "../../../scripts/classify-eval/lib/completeness.js";
@@ -24,6 +24,11 @@ import {
   questionsToAsk,
   scoreJudgments,
   subscriptionEnv,
+  applyJudgment,
+  judgeInitProblem,
+  nextRun,
+  stagedActiveChangeset,
+  type Judgment,
   totalCost,
   verdictsFile,
   verdictsOf,
@@ -102,6 +107,7 @@ describe("judge: key, refusal and caps", () => {
   it("needs positive caps", () => {
     expect(capProblems({ maxTurns: 10, timeoutMin: 5 })).toEqual([]);
     expect(capProblems({ maxTurns: 0, timeoutMin: NaN })).toHaveLength(2);
+    expect(capProblems({ maxTurns: 10, timeoutMin: 40_000 })).toEqual([expect.stringMatching(/at most 35791 minutes/)]);
   });
   it("asks every question, or only those not yet answered, narrowed by --only", () => {
     expect(questionsToAsk(suite(), new Set()).map((q) => q.id)).toEqual(["api-01", "data-01", "data-02"]);
@@ -113,8 +119,26 @@ describe("judge: key, refusal and caps", () => {
 
 describe("judge: the sealed session", () => {
   it("leaves the API key and token out of the environment, so the session runs on the subscription", () => {
-    const env = subscriptionEnv({ PATH: "/bin", ANTHROPIC_API_KEY: "k", ANTHROPIC_AUTH_TOKEN: "t", HOME: "/h", X: undefined });
+    const env = subscriptionEnv({
+      PATH: "/bin",
+      ANTHROPIC_API_KEY: "k",
+      ANTHROPIC_AUTH_TOKEN: "t",
+      ANTHROPIC_BASE_URL: "https://proxy",
+      CLAUDE_CODE_USE_BEDROCK: "1",
+      CLAUDE_CODE_USE_VERTEX: "1",
+      HOME: "/h",
+      X: undefined,
+    });
     expect(env).toEqual({ PATH: "/bin", HOME: "/h" });
+  });
+  it("ends a session at its start on paid auth or an MCP server that didn't connect", () => {
+    const ok = [{ name: "dr", status: "connected" }, { name: "cbm", status: "connected" }];
+    expect(judgeInitProblem({ authSource: "none", mcpServers: ok }, ["dr", "cbm"])).toBeNull();
+    expect(judgeInitProblem({ authSource: "ANTHROPIC_API_KEY", mcpServers: ok }, ["dr"])).toMatch(/ANTHROPIC_API_KEY, not the subscription/);
+    expect(judgeInitProblem({ mcpServers: ok }, ["dr"])).toMatch(/unreported source/);
+    expect(judgeInitProblem({ authSource: "none", mcpServers: [{ name: "dr", status: "failed" }] }, ["dr", "cbm"])).toBe(
+      "MCP servers not connected: dr (failed), cbm (missing)",
+    );
   });
   it("loads no settings, adds the model folder and refuses what isn't allowed", () => {
     expect(judgeClaudeArgs("/m")).toEqual(["--setting-sources", "", "--add-dir", "/m", "--permission-mode", "dontAsk"]);
@@ -207,6 +231,20 @@ describe("judge: reading the verdict lines", () => {
     expect(verdicts.has("data-01")).toBe(false);
     expect(unusable.map((u) => u.reason)).toEqual(["a yes must cite the model elements it rests on"]);
   });
+  it("reads a verdict whatever wraps it on its line, and reports one it can't read rather than dropping it", () => {
+    const { verdicts, unusable } = parseVerdictLines(
+      [
+        [
+          `1. ${line({ question: "api-01", answer: "no", confidence: "high" })}`,
+          "`" + line({ question: "data-01", answer: "no", confidence: "low" }) + "`",
+          `data-01: {"question": "data-01", "answer": "no"`,
+        ].join("\n"),
+      ],
+      asked,
+    );
+    expect([...verdicts.keys()]).toEqual(["api-01", "data-01"]);
+    expect(unusable.map((u) => u.reason)).toEqual(["not valid JSON on one line"]);
+  });
 });
 
 describe("judge: counting, the verdicts file and scoring", () => {
@@ -252,6 +290,21 @@ describe("judge: counting, the verdicts file and scoring", () => {
     expect(s.pooled.interval?.lo).toBeGreaterThan(0);
     expect(scoreJudgments(files, "sonnet").pooled).toMatchObject({ corpora: ["third"], counted: 3 });
   });
+  it("pools a corpus once: its latest suite version, and neither of two fingerprints of one version", () => {
+    const on = (version: number, fp: string, v: Map<string, JudgeVerdict>, corpus = "demo") => {
+      const k = { ...parts, corpus, suiteVersion: version, suiteFingerprint: fp };
+      return verdictsFile({ ...k, key: judgmentKey(k), run: 1, status: "complete", model: { path: "m", sha256: "s" } }, { ...suite(), corpus, version }, v);
+    };
+    const all = new Map(["api-01", "data-01", "data-02"].map((q) => [q, yes(q)]));
+    const s = scoreJudgments([on(1, "aaaa", all), on(2, "bbbb", new Map()), on(3, "c1", all, "x"), on(3, "c2", all, "x")], "opus");
+    expect(s.corpora.map((c) => [c.corpus, c.suiteVersion, c.pooled, c.note ?? null])).toEqual([
+      ["demo", 1, false, "suite v1; v2 is pooled"],
+      ["demo", 2, true, null],
+      ["x", 3, false, "two fingerprints of suite v3 are judged: re-judge one so x is pooled once"],
+      ["x", 3, false, "two fingerprints of suite v3 are judged: re-judge one so x is pooled once"],
+    ]);
+    expect(s.pooled).toMatchObject({ corpora: ["demo"], counted: 0, questions: 3 });
+  });
 });
 
 describe("judge: cost and the model's hash", () => {
@@ -293,5 +346,68 @@ describe("judge: the model and the build it came from", () => {
     expect(modelSource(outputs, [b1, b2], "miniflux", "/h", "scratch/m")).toEqual({ path: "/h/scratch/m" });
     expect(modelSource(outputs, undefined, "umami", "/h")).toEqual({ path: "/u/repo" });
     expect(modelSource([], [b1], "miniflux", "/h")).toBeNull();
+  });
+});
+
+describe("judge: the run's record on the registry entry", () => {
+  const judgment = (run: number, o: Partial<Judgment> = {}): Judgment => ({
+    ...parts,
+    key: judgmentKey(parts),
+    run,
+    status: "complete",
+    model: { path: "m", sha256: "s" },
+    code: { path: "c", commit: "a" },
+    verdicts: `v${run}.json`,
+    counts: { questions: 3, answered: 3, yes: 0, counted: 0, unanswered: 0 },
+    completeness: 0,
+    sessions: [],
+    cost: { sessions: 1, turns: run, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0, durationMs: 0, wallMs: 0, notionalUsd: 1 },
+    started: "t",
+    updated: "t",
+    ...o,
+  });
+  it("numbers a run: the first is 1, a forced one the next, a resumed one its own", () => {
+    expect(nextRun([], false)).toBe(1);
+    expect(nextRun([judgment(1), judgment(2)], false)).toBe(3);
+    expect(nextRun([judgment(1), judgment(2)], true)).toBe(2);
+  });
+  it("replaces its own key and run, keeps the builder's keys, adds its verdicts output once and sums the judge cost", () => {
+    const entry = { endToEnd: { builds: [{ id: "b" }] } as Record<string, unknown> | null, outputs: [{ kind: "model", corpus: "demo", path: "/m" }], cost: { perCardUsd: 2 } as Record<string, unknown> };
+    applyJudgment(entry, judgment(1, { status: "incomplete" }));
+    applyJudgment(entry, judgment(1));
+    applyJudgment(entry, judgment(2));
+    expect(entry.endToEnd?.builds).toEqual([{ id: "b" }]);
+    expect((entry.endToEnd?.judgments as Judgment[]).map((j) => [j.run, j.status])).toEqual([
+      [1, "complete"],
+      [2, "complete"],
+    ]);
+    expect(entry.outputs).toEqual([
+      { kind: "model", corpus: "demo", path: "/m" },
+      { kind: "verdicts", corpus: "demo", path: "v1.json" },
+      { kind: "verdicts", corpus: "demo", path: "v2.json" },
+    ]);
+    expect(entry.cost).toMatchObject({ perCardUsd: 2, judge: { sessions: 2, turns: 3, notionalUsd: 2 } });
+  });
+  it("finds a changeset active on the model only while it is staged", () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "judge-active-"));
+    const cs = (id: string, status: string) => {
+      mkdirSync(path.join(root, "documentation-robotics", "changesets", id), { recursive: true });
+      writeFileSync(path.join(root, "documentation-robotics", "changesets", id, "metadata.yaml"), `id: ${id}\nstatus: ${status}\n`);
+    };
+    try {
+      expect(stagedActiveChangeset(root)).toBeNull();
+      cs("cs-1", "staged");
+      cs("cs-2", "committed");
+      mkdirSync(path.join(root, ".dr"));
+      writeFileSync(path.join(root, ".dr", "active-changeset"), "cs-1\n");
+      expect(stagedActiveChangeset(root)).toBe("cs-1");
+      writeFileSync(path.join(root, ".dr", "active-changeset"), "cs-2\n");
+      expect(stagedActiveChangeset(root)).toBeNull();
+      writeFileSync(path.join(root, ".dr", "active-changeset"), "");
+      writeFileSync(path.join(root, "documentation-robotics", "changesets", ".active"), "cs-1");
+      expect(stagedActiveChangeset(root)).toBeNull();
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

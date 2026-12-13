@@ -50,12 +50,15 @@ import {
   JUDGE_CBM_TOOLS,
   JUDGE_DR_TOOLS,
   modelFingerprint,
+  nextRun,
+  applyJudgment,
+  judgeInitProblem,
+  stagedActiveChangeset,
   modelSource,
   parseVerdictLines,
   questionsToAsk,
   scoreJudgments,
   subscriptionEnv,
-  totalCost,
   verdictsFile,
   verdictsOf,
   verdictsPath,
@@ -133,6 +136,11 @@ async function run(flags: Flags): Promise<number> {
   if (build && build.corpusCommit !== suite.source_commit)
     throw new Error(`build ${build.id} is of ${corpus} at ${build.corpusCommit}, not the suite's ${suite.source_commit}: its model can't be judged against these questions`);
   const modelRoot = path.dirname(modelDir);
+  const active = stagedActiveChangeset(modelRoot);
+  if (active)
+    throw new Error(`changeset ${active} is active on ${modelRoot}: dr reads would show the model with it applied, which isn't the model judged. Land or deactivate it first`);
+  if (build?.dr && !flagStr(flags, "dr") && !existsSync(build.dr))
+    throw new Error(`build ${build.id}'s dr (${build.dr}) is gone: pass --dr <command> to read the model with another dr`);
   const modelSha = modelFingerprint(modelDir);
   const codeDir = cloneDir(cloneRoot(flagStr(flags, "dir")), corpus);
   const clone = inspectClone(codeDir);
@@ -155,7 +163,7 @@ async function run(flags: Flags): Promise<number> {
     return 1;
   }
   const last = held[held.length - 1];
-  const runNo = resume ? last.run : (last?.run ?? 0) + 1;
+  const runNo = nextRun(held, resume);
   const verdictsAbs = path.join(registry, verdictsPath(parts, runNo));
   const prior: Map<string, JudgeVerdict> =
     resume && existsSync(verdictsAbs) ? verdictsOf(JSON.parse(readFileSync(verdictsAbs, "utf8")) as VerdictsFile) : new Map();
@@ -166,12 +174,13 @@ async function run(flags: Flags): Promise<number> {
     return 0;
   }
 
+  const servers = mcpServers(modelRoot, flags, build);
   const prompt = buildJudgePrompt({ suite, questions, modelDir, codeDir, maxTurns, timeoutMin });
   const invocation: AgentInvocation = {
     questionId: `${corpus}:${questions.length}`,
     prompt,
     cwd: codeDir,
-    mcpServers: mcpServers(modelRoot, flags, build),
+    mcpServers: servers,
     maxTurns,
     maxBudgetUsd: NaN,
     model: agentModel,
@@ -180,6 +189,8 @@ async function run(flags: Flags): Promise<number> {
     extraArgs: judgeClaudeArgs(modelRoot),
     env: subscriptionEnv(process.env),
     timeoutMs: timeoutMin * 60_000,
+    // Ended at its start on paid auth or a server that didn't connect, before it spends anything.
+    onInit: (init) => judgeInitProblem(init, servers.map((m) => m.name)),
   };
   const invoker = claudeCodeInvoker(flagStr(flags, "claude", "claude"));
   say(`Judgment ${key} (run ${runNo}${resume ? ", resumed" : ""})`);
@@ -221,13 +232,7 @@ async function run(flags: Flags): Promise<number> {
     judgment.updated = now();
     mkdirSync(path.dirname(verdictsAbs), { recursive: true });
     writeJson(verdictsAbs, verdictsFile(judgment, suite, verdicts));
-    updateEntry(registry, entry.id, (e) => {
-      const all = judgmentsOf(e).filter((j) => !(j.key === key && j.run === runNo));
-      all.push(judgment);
-      e.endToEnd = { ...(e.endToEnd ?? {}), judgments: all };
-      if (!e.outputs.some((o) => o.kind === "verdicts" && o.path === judgment.verdicts)) e.outputs.push({ kind: "verdicts", corpus, path: judgment.verdicts });
-      e.cost = { ...e.cost, judge: totalCost(all.map((j) => j.cost)) };
-    });
+    updateEntry(registry, entry.id, (e) => applyJudgment(e, judgment));
   };
   // Recorded before the session starts, so a run that dies still leaves a judgment --resume continues.
   save();
@@ -249,6 +254,7 @@ async function run(flags: Flags): Promise<number> {
     unusable,
     agentModelId: result.agentModel,
     authSource: result.authSource,
+    mcpServers: result.mcpServers,
     turns: result.turns,
     inputTokens: result.inputTokens,
     outputTokens: result.outputTokens,
@@ -266,7 +272,7 @@ async function run(flags: Flags): Promise<number> {
   if (session.authSource && session.authSource !== "none") say(`Warning: Claude Code authenticated with ${session.authSource}, not the subscription.`);
   for (const u of unusable) say(`  unusable line (${u.reason}): ${u.line}`);
   say(
-    `Cost: ${session.turns} turns, ${session.inputTokens ?? 0} in + ${session.cacheReadTokens ?? 0} cache read + ${session.cacheCreationTokens ?? 0} cache written, ${session.outputTokens ?? 0} out, ${Math.round(session.wallMs / 1000)} s (list price $${(session.notionalUsd ?? 0).toFixed(2)}, not billed on the subscription).`,
+    `Cost: ${session.turns} turns, ${session.inputTokens ?? 0} in + ${session.cacheReadTokens ?? 0} cache read + ${session.cacheCreationTokens ?? 0} cache written, ${session.outputTokens ?? 0} out, ${Math.round(session.wallMs / 1000)} s (${session.notionalUsd === undefined ? "no list price: the session wrote no result line, so its tokens were summed from its messages" : `list price $${session.notionalUsd.toFixed(2)}, not billed on the subscription`}).`,
   );
   say(`${judgment.status === "complete" ? "Complete" : "Incomplete"}: ${c.counted} of ${c.questions} yes with confidence (${pct(judgment.completeness)}); ${c.yes} yes, ${c.answered - c.yes} no, ${c.unanswered} unanswered.`);
   if (judgment.status !== "complete") say(`Unanswered questions stay unanswered until --resume asks them.`);
@@ -291,7 +297,7 @@ function score(flags: Flags): number {
   const iv = (x: { interval: { lo: number; hi: number } | null }) => (x.interval ? ` [${pct(x.interval.lo)}, ${pct(x.interval.hi)}]` : "");
   console.log(`Completeness of ${entry.id}, agent model ${agentModel} (yes with confidence / questions, Wilson 95%):`);
   for (const c of s.corpora)
-    console.log(`  ${c.corpus} v${c.suiteVersion} ${c.suiteFingerprint} run ${c.run}: ${c.counted}/${c.questions} = ${pct(c.completeness)}${iv(c)}${c.status === "complete" ? "" : ` (incomplete: ${c.unanswered} unanswered, not pooled)`}`);
+    console.log(`  ${c.corpus} v${c.suiteVersion} ${c.suiteFingerprint} run ${c.run}: ${c.counted}/${c.questions} = ${pct(c.completeness)}${iv(c)}${c.status === "complete" ? (c.note ? ` (not pooled: ${c.note})` : "") : ` (incomplete: ${c.unanswered} unanswered, not pooled)`}`);
   console.log(`  pooled over ${s.pooled.corpora.join(", ") || "no complete judgment"}: ${s.pooled.counted}/${s.pooled.questions} = ${pct(s.pooled.completeness)}${iv(s.pooled)}`);
   return 0;
 }

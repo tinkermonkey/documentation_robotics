@@ -400,14 +400,22 @@ else the experiment's configured one, else `opus`.
 
 **The session.** One `claude -p` session per run, through assess-eval's invoker (`step-a-claude.ts`), sealed:
 
-- on the subscription: `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` are left out of its environment, and the
-  session's reported auth source is recorded (`none` is the subscription's login);
+- on the subscription: what sends Claude Code to paid access is left out of its environment (`ANTHROPIC_API_KEY`,
+  `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK`, `_VERTEX`, `_FOUNDRY`), and a session
+  whose start reports any auth source but `none` (the subscription's login) is ended there, before it spends
+  anything;
+- with its MCP servers up: a session whose start reports the dr or codebase-memory server not `connected` is ended
+  there too, so a judge that can't read the model never records a judgment of "no";
 - no user, project or local settings (`--setting-sources ""`), so none of the maintainer's plugins, hooks or memory
   files reach it;
 - the dr server (the model, read tools only: `model_*` reads and `spec_type`) and the codebase-memory server (the
   code graph) as its only MCP servers, Read, Grep and Glob as its only built-in tools, anything else refused
   (`--permission-mode dontAsk`);
-- caps: `--max-turns` (default 400 Claude Code assistant messages) and `--timeout-min` (default 90).
+- caps: `--max-turns` (default 400 Claude Code assistant messages) and `--timeout-min` (default 90). A session at a
+  cap gets SIGTERM, then SIGKILL 10 s later if it hasn't closed.
+
+The model must have no changeset active: dr reads would show the model with it applied, which the model's hash
+doesn't cover, so the judge refuses until it is landed or deactivated.
 
 **How it judges.** The prompt (`buildJudgePrompt` in `lib/judge.ts`) asks it to answer from the model and check
 the answer against the code. An answer found only in the code is "no". `yes_when` is the bar, at the grain of an
@@ -437,7 +445,8 @@ keeps what it decided:
 against the code), `medium` (it checked most of it) or `low` (it couldn't settle it). **A question counts when
 it is answered yes at high or medium confidence.** A low-confidence yes, a no and an unanswered question count
 as not yes. The last line for a question wins. A line that breaks the contract is reported and not kept, and its
-question stays unanswered. That covers an id it wasn't asked, another answer or confidence, no basis, and a yes
+question stays unanswered. A verdict is read wherever it sits on its line (after a list marker, a number or a label,
+inside backticks). That covers an id it wasn't asked, another answer or confidence, no basis, and a yes
 that cites no model element. A placeholder in a list ("none", "n/a", "-") is dropped, so it never counts as a citation.
 
 **What is recorded.** The verdicts file is
@@ -452,8 +461,9 @@ and its verdict or `null`, so the comparison with a baseline can pair questions.
 
 Each session records its id (its transcript is under `~/.claude/projects`), how it stopped, the questions asked
 and answered, unusable lines, the model and auth source Claude Code reported, turns, input, output and cache
-tokens, Claude Code's duration and the wall time, and the list-price cost Claude Code reports (nothing is billed
-on the subscription). The judgment is written before the session starts, so a run that dies leaves an incomplete
+tokens, Claude Code's duration and the wall time, the MCP servers' status at start, and the list-price cost Claude
+Code reports (nothing is billed on the subscription). A session ended at a cap writes no result line: its tokens
+are summed from its own messages and it has no list price. The judgment is written before the session starts, so a run that dies leaves an incomplete
 judgment that `--resume` continues.
 
 **Only when required.** A judgment is keyed by experiment, corpus, suite `version` and `suiteFingerprint`, and
@@ -463,7 +473,8 @@ changed model needs `--force`.
 
 **Scoring.** `score` reads the latest run of each key on one agent model. It reports completeness per corpus, with
 per-area counts in the verdicts file, and pooled over the complete judgments, each with a Wilson 95% interval.
-Incomplete judgments are listed but never pooled.
+Incomplete judgments are listed but never pooled. A corpus is pooled once: its complete judgment on its latest
+suite version. Two complete judgments on different fingerprints of that version pool neither, and say so.
 
 **What it cost on a test run.** On a hand-built 21-element model of miniflux (a scratch copy, not an experiment's
 model), Opus answered all 36 questions in one session: 5 turns, 54 s, about 451k cache-read and 119k

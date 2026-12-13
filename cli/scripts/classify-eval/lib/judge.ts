@@ -91,6 +91,8 @@ export interface JudgeSession {
   /** The model the session ran on and how it was authenticated, as Claude Code reported them (`none` is the subscription). */
   agentModelId?: string;
   authSource?: string;
+  /** Its MCP servers and their status at start. */
+  mcpServers?: { name: string; status: string }[];
   turns: number;
   inputTokens?: number;
   outputTokens?: number;
@@ -176,11 +178,15 @@ export function judgeRefusal(existing: Pick<Judgment, "key" | "run" | "status" |
   return `${last.key} (run ${last.run}) was started and is incomplete: --resume continues it${changed ? " (but the model changed since, so --force judges anew)" : ""}, --force judges anew`;
 }
 
+/** The longest timer JavaScript keeps (2^31 - 1 ms): a longer one fires at once. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
 /** Problems with a live run's caps (empty when they hold). Zero, negative and NaN are no cap. */
 export function capProblems(o: { maxTurns: number; timeoutMin: number }): string[] {
   const p: string[] = [];
   if (!Number.isFinite(o.maxTurns) || o.maxTurns <= 0) p.push("--max-turns must be a positive number");
   if (!Number.isFinite(o.timeoutMin) || o.timeoutMin <= 0) p.push("--timeout-min must be a positive number of minutes");
+  else if (o.timeoutMin * 60_000 > MAX_TIMER_MS) p.push(`--timeout-min must be at most ${Math.floor(MAX_TIMER_MS / 60_000)} minutes (a longer timer fires at once)`);
   return p;
 }
 
@@ -212,14 +218,38 @@ export const JUDGE_CBM_TOOLS = [
 /** The built-in tools the session has at all: reading files, nothing that writes or runs. */
 export const JUDGE_BUILTIN_TOOLS = ["Read", "Grep", "Glob"];
 
+/** Environment variables that send Claude Code to paid API access instead of the subscription. */
+export const PAID_AUTH_ENV = [
+  "ANTHROPIC_API_KEY",
+  "ANTHROPIC_AUTH_TOKEN",
+  "ANTHROPIC_BASE_URL",
+  "CLAUDE_CODE_USE_BEDROCK",
+  "CLAUDE_CODE_USE_VERTEX",
+  "CLAUDE_CODE_USE_FOUNDRY",
+];
+
 /**
- * The session's environment: this process's, without the Anthropic API key or token, so Claude Code runs on
- * the subscription (the maintainer's decision: judge runs never use the API key).
+ * The session's environment: this process's, without what sends Claude Code to paid API access (the API key
+ * or token, another base URL, a cloud provider), so it runs on the subscription (the maintainer's decision:
+ * judge runs never use the API key). `judgeInitProblem` then ends any session that starts on another source.
  */
 export function subscriptionEnv(env: Record<string, string | undefined>): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(env)) if (v !== undefined && k !== "ANTHROPIC_API_KEY" && k !== "ANTHROPIC_AUTH_TOKEN") out[k] = v;
+  for (const [k, v] of Object.entries(env)) if (v !== undefined && !PAID_AUTH_ENV.includes(k)) out[k] = v;
   return out;
+}
+
+/**
+ * Why a judge session must end at its start, or null: it authenticated with anything but the subscription's
+ * login (`none`), or one of its MCP servers isn't connected (a judge without the dr server reads no model,
+ * and its "no" verdicts would be recorded as a judgment).
+ */
+export function judgeInitProblem(init: { authSource?: string; mcpServers?: { name: string; status: string }[] }, servers: string[]): string | null {
+  if (init.authSource !== "none") return `Claude Code authenticated with ${init.authSource ?? "an unreported source"}, not the subscription`;
+  const down = servers.filter((name) => init.mcpServers?.find((m) => m.name === name)?.status !== "connected");
+  if (down.length)
+    return `MCP server${down.length > 1 ? "s" : ""} not connected: ${down.map((n) => `${n} (${init.mcpServers?.find((m) => m.name === n)?.status ?? "missing"})`).join(", ")}`;
+  return null;
 }
 
 /**
@@ -320,8 +350,11 @@ export function parseVerdictLines(texts: string[], asked: ReadonlySet<string>): 
   const unusable: { line: string; reason: string }[] = [];
   for (const text of texts)
     for (const raw of text.split("\n")) {
-      const line = raw.trim().replace(/^[-*]\s+/, "");
-      if (!line.startsWith("{") || !/"question"\s*:/.test(line)) continue;
+      // A verdict line is a JSON object with a "question" key; whatever wraps it on the line (a list marker,
+      // a number, backticks, a label) is left out.
+      const trimmed = raw.trim();
+      if (!/"question"\s*:/.test(trimmed) || !trimmed.includes("{")) continue;
+      const line = trimmed.slice(trimmed.indexOf("{"), trimmed.lastIndexOf("}") + 1) || trimmed.slice(trimmed.indexOf("{"));
       const bad = (reason: string) => unusable.push({ line: line.slice(0, 300), reason });
       let o: unknown;
       try {
@@ -464,12 +497,17 @@ export interface CorpusCompleteness extends CompletenessScore {
   agentModel: string;
   unanswered: number;
   byArea: Record<string, { questions: number; counted: number }>;
+  /** Whether it is in the pooled score: one complete judgment per corpus, on its latest suite version. */
+  pooled: boolean;
+  /** Why a complete judgment is left out of the pool. */
+  note?: string;
 }
 
 /**
  * Completeness from judgments' verdicts files: per corpus (the latest run of each key) and pooled over the
  * complete ones, for one agent model at a time (results are only compared on the same agent model).
- * Incomplete judgments are reported but never pooled.
+ * Incomplete judgments are reported but never pooled. A corpus is pooled once: its complete judgment on the
+ * latest suite version; two complete judgments on different fingerprints of that version pool neither.
  */
 export function scoreJudgments(files: VerdictsFile[], agentModel: string): { corpora: CorpusCompleteness[]; pooled: CompletenessScore & { corpora: string[] } } {
   const latest = new Map<string, VerdictsFile>();
@@ -497,10 +535,20 @@ export function scoreJudgments(files: VerdictsFile[], agentModel: string): { cor
         agentModel: f.agentModel,
         unanswered: f.questions.filter((q) => !q.verdict).length,
         byArea,
+        pooled: false,
         ...scoreOf(c, f.questions.length),
       };
     });
-  const pool = corpora.filter((c) => c.status === "complete");
+  for (const corpus of new Set(corpora.map((c) => c.corpus))) {
+    const complete = corpora.filter((c) => c.corpus === corpus && c.status === "complete");
+    if (!complete.length) continue;
+    const top = Math.max(...complete.map((c) => c.suiteVersion));
+    const latest = complete.filter((c) => c.suiteVersion === top);
+    for (const c of complete) if (c.suiteVersion < top) c.note = `suite v${c.suiteVersion}; v${top} is pooled`;
+    if (latest.length === 1) latest[0].pooled = true;
+    else for (const c of latest) c.note = `two fingerprints of suite v${top} are judged: re-judge one so ${corpus} is pooled once`;
+  }
+  const pool = corpora.filter((c) => c.pooled);
   return {
     corpora,
     pooled: {
@@ -572,4 +620,42 @@ export function modelSource(
   const same = (dir: string, p: string) => path.resolve(base, dir) === p || path.resolve(base, dir) === path.join(p, "documentation-robotics");
   const build = [...list].reverse().find((b) => b && b.corpus === corpus && typeof b.modelDir === "string" && same(b.modelDir, chosen));
   return build ? { path: chosen, build } : { path: chosen };
+}
+
+/**
+ * The changeset active on a project, or null: the one its marker names (`.dr/active-changeset`, else the old
+ * `documentation-robotics/changesets/.active` when `.dr/` has no marker) while that changeset is still staged.
+ * dr reads show the model with an active changeset applied, which the model's hash doesn't cover, so the
+ * judge refuses to judge a model with one active.
+ */
+export function stagedActiveChangeset(projectRoot: string): string | null {
+  const marker = path.join(projectRoot, ".dr", "active-changeset");
+  const legacy = path.join(projectRoot, "documentation-robotics", "changesets", ".active");
+  const file = existsSync(marker) ? marker : legacy;
+  const id = existsSync(file) ? readFileSync(file, "utf8").trim() : "";
+  if (!id) return null;
+  const meta = path.join(projectRoot, "documentation-robotics", "changesets", id, "metadata.yaml");
+  return existsSync(meta) && /^status:\s*staged\s*$/m.test(readFileSync(meta, "utf8")) ? id : null;
+}
+
+/** The run number a judge run writes: the held judgment's own when resuming, else one past the last. */
+export function nextRun(held: Pick<Judgment, "run">[], resume: boolean): number {
+  const last = held[held.length - 1];
+  return resume && last ? last.run : (last?.run ?? 0) + 1;
+}
+
+/**
+ * Records a judgment on an experiment's registry entry, in place: it replaces the same key and run in
+ * `endToEnd.judgments` (keeping every other `endToEnd` key, the builder's included), adds its `verdicts` output
+ * once, and sets `cost.judge` to every judgment's cost summed.
+ */
+export function applyJudgment(
+  entry: { endToEnd: Record<string, unknown> | null; outputs: { kind: string; corpus: string | null; path: string }[]; cost: Record<string, unknown> },
+  judgment: Judgment,
+): void {
+  const held = ((entry.endToEnd?.judgments as Judgment[] | undefined) ?? []).filter((j) => !(j.key === judgment.key && j.run === judgment.run));
+  held.push(judgment);
+  entry.endToEnd = { ...(entry.endToEnd ?? {}), judgments: held };
+  if (!entry.outputs.some((o) => o.kind === "verdicts" && o.path === judgment.verdicts)) entry.outputs.push({ kind: "verdicts", corpus: judgment.corpus, path: judgment.verdicts });
+  entry.cost.judge = totalCost(held.map((j) => j.cost));
 }

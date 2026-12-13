@@ -17,6 +17,7 @@ import { checkLog, parseLog } from "../../../scripts/assess-eval/log-check.js";
 import {
   ALLOWED_TOOLS,
   buildClaudeArgs,
+  claudeCodeInvoker,
   mcpConfigJson,
   resultFromStream,
   stopOf
@@ -352,5 +353,71 @@ describe("Claude Code invoker", () => {
     expect(stopOf(cut, "time")).toMatchObject({ stop: "timeout", error: undefined });
     expect(stopOf({ ...cut, stop: "complete" }, "time").stop).toBe("complete");
     expect(stopOf(cut, null).stop).toBe("error");
+    expect(stopOf(cut, { refused: "no dr" })).toMatchObject({ stop: "error", error: "refused at start: no dr" });
+  });
+  it("sums a cut-off session's usage from its messages, once per message, and reads its servers and id at start", () => {
+    const msg = (id: string, block: object, usage: object) =>
+      JSON.stringify({ type: "assistant", message: { id, content: [block], usage } });
+    const u1 = { input_tokens: 2, output_tokens: 5, cache_read_input_tokens: 100, cache_creation_input_tokens: 10 };
+    const r = resultFromStream(
+      [
+        JSON.stringify({
+          type: "system",
+          subtype: "init",
+          session_id: "s-1",
+          apiKeySource: "none",
+          mcp_servers: [{ name: "dr", status: "connected" }, { name: "codebase-memory-mcp", status: "failed" }]
+        }),
+        msg("m1", { type: "text", text: "a" }, u1),
+        msg("m1", { type: "tool_use", name: "Read" }, u1),
+        msg("m2", { type: "text", text: "b" }, { input_tokens: 1, output_tokens: 7, cache_read_input_tokens: 200 })
+      ],
+      3
+    );
+    expect(r).toMatchObject({
+      stop: "max-turns",
+      sessionId: "s-1",
+      inputTokens: 3,
+      outputTokens: 12,
+      cacheReadTokens: 300,
+      cacheCreationTokens: 10,
+      mcpServers: [{ name: "dr", status: "connected" }, { name: "codebase-memory-mcp", status: "failed" }]
+    });
+    expect(r.costUsd).toBeUndefined();
+  });
+});
+
+describe("Claude Code invoker, run against a stub claude", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), "stub-claude-"));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  // A claude that reports its start, then hangs: only the invoker's own checks and caps can end it.
+  const stub = (init: object) => {
+    const bin = path.join(dir, "claude");
+    writeFileSync(bin, `#!/bin/sh\necho '${JSON.stringify({ type: "system", subtype: "init", ...init })}'\nexec sleep 30\n`, { mode: 0o755 });
+    return bin;
+  };
+  const inv = (extra: object) => ({
+    questionId: "q",
+    prompt: "p",
+    cwd: dir,
+    mcpServers: [],
+    maxTurns: 10,
+    maxBudgetUsd: NaN,
+    ...extra
+  });
+  it("ends a session its start check refuses, as an error with the reason", async () => {
+    const t0 = Date.now();
+    const r = await claudeCodeInvoker(stub({ apiKeySource: "ANTHROPIC_API_KEY" })).invoke(
+      inv({ onInit: (i: { authSource?: string }) => (i.authSource === "none" ? null : `auth ${i.authSource}`) })
+    );
+    expect(r).toMatchObject({ stop: "error", error: "refused at start: auth ANTHROPIC_API_KEY", authSource: "ANTHROPIC_API_KEY" });
+    expect(Date.now() - t0).toBeLessThan(5000);
+  });
+  it("ends a session at its wall-clock cap as a timeout", async () => {
+    const r = await claudeCodeInvoker(stub({ apiKeySource: "none" })).invoke(inv({ timeoutMs: 300 }));
+    expect(r).toMatchObject({ stop: "timeout", authSource: "none" });
   });
 });

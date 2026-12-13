@@ -51,9 +51,22 @@ export interface AgentInvocation {
   env?: Record<string, string>;
   /** End the session after this many milliseconds (a wall-clock cap); none when absent. */
   timeoutMs?: number;
+  /**
+   * Read the session's start (its model, auth source and MCP servers) before it does anything: a reason
+   * returned ends the session at once, recorded as an error with that reason.
+   */
+  onInit?: (init: SessionInit) => string | null;
 }
 
 export type Stop = "complete" | "max-turns" | "budget" | "timeout" | "error";
+
+/** What Claude Code reports when a session starts. */
+export interface SessionInit {
+  model?: string;
+  authSource?: string;
+  mcpServers?: { name: string; status: string }[];
+  sessionId?: string;
+}
 
 export interface AgentResult {
   /** The agent's final message: where its verdict lines are read from. */
@@ -73,6 +86,8 @@ export interface AgentResult {
   authSource?: string;
   /** Every assistant text of the session, in order: a capped session's earlier answers are here. */
   texts?: string[];
+  /** The MCP servers and their status at start (`connected`, `failed`, ...), as Claude Code reported them. */
+  mcpServers?: { name: string; status: string }[];
   sessionId?: string;
   stop: Stop;
   error?: string;
