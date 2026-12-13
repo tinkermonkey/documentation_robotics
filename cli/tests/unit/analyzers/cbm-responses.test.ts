@@ -407,6 +407,90 @@ describe("cbm-responses", () => {
     });
   });
 
+  describe("stale_cursor (#2111)", () => {
+    const STALE =
+      "stale_cursor: the project was reindexed since this cursor was issued — re-run the original query without 'cursor'";
+
+    /**
+     * A fake CBM whose index is reindexed `reindexes` times, each just before the second page of a
+     * read is served: a cursor issued by an older index is answered with stale_cursor, and every
+     * row says which index it came from.
+     */
+    function reindexing(reindexes: number, page2: (index: number) => unknown, page1: (index: number) => unknown) {
+      let index = 1;
+      let left = reindexes;
+      return fakeClient((_tool, args) => {
+        const cursor = args.cursor ?? args.seed_cursor;
+        if (!cursor) return page1(index);
+        if (left > 0) {
+          left--;
+          index++;
+        }
+        return cursor === `i${index}:2` ? page2(index) : STALE;
+      });
+    }
+
+    it("restarts a query_graph read from its first page without the cursor and keeps no row of the stale pass", async () => {
+      const { client, calls } = reindexing(
+        1,
+        (i) => ({ columns: ["qn"], rows: [[`i${i}.b`]], has_more: false }),
+        (i) => ({ columns: ["qn"], rows: [[`i${i}.a`]], has_more: true, next_cursor: `i${i}:2` })
+      );
+      const result = await new CbmTools(client).queryGraph("MATCH (n) RETURN n.qualified_name AS qn", "p");
+      // Both pages are index 2's: nothing of index 1's first page is kept, nothing is counted twice.
+      expect(result.rows).toEqual([["i2.a"], ["i2.b"]]);
+      expect(calls.map((c) => c.args.cursor)).toEqual([undefined, "i1:2", undefined, "i2:2"]);
+    });
+
+    it("restarts a trace_path and a detect_changes read the same way", async () => {
+      const trace = reindexing(
+        1,
+        (i) => ({ has_more: false, callees: { cols: ["name", "hop"], groups: [{ qn_prefix: `i${i}`, rows: [["b", 1]] }] } }),
+        (i) => ({ has_more: true, next_cursor: `i${i}:2`, callees: { cols: ["name", "hop"], groups: [{ qn_prefix: `i${i}`, rows: [["a", 1]] }] } })
+      );
+      const traced = await new CbmTools(trace.client).tracePath({ function_name: "f", direction: "outbound", depth: 1, project: "p" });
+      expect(traced!.nodes.map((n) => n.qualified_name)).toEqual(["i2.a", "i2.b"]);
+      expect(trace.calls.map((c) => c.args.cursor)).toEqual([undefined, "i1:2", undefined, "i2:2"]);
+
+      const seed = (qn: string) => ({ qn, label: "Function", file: "a.ts", start: 1, end: 2, seed_reason: "hunk" });
+      const detect = reindexing(
+        1,
+        (i) => ({ merge_base: "abc", changed_files: [], seeds: [seed(`p.i${i}b`)], seed_has_more: false, impacted: [] }),
+        (i) => ({ merge_base: "abc", changed_files: [], seeds: [seed(`p.i${i}a`)], seed_has_more: true, seed_next_cursor: `i${i}:2`, impacted: [] })
+      );
+      const changes = await new CbmTools(detect.client).detectChanges({ project: "p", since: "main" });
+      expect(changes.seeds.map((x) => x.qualifiedName)).toEqual(["p.i2a", "p.i2b"]);
+      expect(detect.calls.map((c) => c.args.seed_cursor)).toEqual([undefined, "i1:2", undefined, "i2:2"]);
+    });
+
+    it("says to repeat the call when every restart is answered stale_cursor", async () => {
+      // The index changes under every second page: the first read and three restarts, two calls each.
+      const { client, calls } = reindexing(
+        Infinity,
+        () => ({ columns: ["qn"], rows: [], has_more: false }),
+        (i) => ({ columns: ["qn"], rows: [[`i${i}.a`]], has_more: true, next_cursor: `i${i}:2` })
+      );
+      const error = await new CbmTools(client).queryGraph("MATCH (n) RETURN n", "p").catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(CbmToolError);
+      const failure = error as CbmToolError;
+      expect(failure.message).toContain("reindexed 4 times");
+      expect(failure.message).toContain("Repeat the call");
+      expect(failure.suggestions?.join(" ")).toContain("Repeat the same call");
+      expect(calls).toHaveLength(8);
+    });
+
+    it("does not restart on any other error", async () => {
+      let served = 0;
+      const { client, calls } = fakeClient(() =>
+        served++ === 0
+          ? { columns: ["qn"], rows: [["a"]], has_more: true, next_cursor: "c2" }
+          : "Cypher syntax error near 'RETURN'"
+      );
+      await expect(new CbmTools(client).queryGraph("MATCH (n) RETURN n", "p")).rejects.toThrow("Cypher syntax error");
+      expect(calls).toHaveLength(2);
+    });
+  });
+
   describe("helpers", () => {
     it("builds qualified names from the qn rule", () => {
       expect(groupedQualifiedName("", "__route__GET__/")).toBe("__route__GET__/");
