@@ -34768,3 +34768,122 @@ application.applicationfunction.parse-entry:
     created_at: 2026-12-13T14:13:13.835Z
     updated_at: 2026-12-13T14:13:13.835Z
     version: 1
+application.applicationfunction.validate-suite:
+  id: 2d902f5e-b1b9-4089-b28e-5388fccd80d3
+  path: application.applicationfunction.validate-suite
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: validateSuite
+  description: "Checks a suite's shape and returns every problem: format, full commit, held-out mark, unique <area>-<NN> ids, known areas and layers, yes criteria, non-empty detail, generic-bank ids, evidence kinds and relative paths, and no unknown keys."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: validateSuite
+  metadata:
+    created_at: 2026-12-13T13:48:45.651Z
+    updated_at: 2026-12-13T13:48:45.651Z
+    version: 1
+application.applicationfunction.check-evidence-paths:
+  id: e01912b5-98dd-41e2-9ea0-f39e0eb70cf8
+  path: application.applicationfunction.check-evidence-paths
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkEvidencePaths
+  description: Checks that each file, dir and symbol pointer names a path of the right kind in the corpus clone, stays inside the clone once links are followed, and that a symbol's name appears in its file as a whole identifier. The caller checks the clone's commit.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: checkEvidencePaths
+  metadata:
+    created_at: 2026-12-13T13:48:45.651Z
+    updated_at: 2026-12-13T13:48:45.651Z
+    version: 1
+application.applicationfunction.suite-fingerprint:
+  id: e2f01da0-a8e0-4656-8003-56085039a04f
+  path: application.applicationfunction.suite-fingerprint
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suiteFingerprint
+  description: "A 16-hex hash of the canonical JSON of the suite's corpus, source commit and questions (not its note): the judge's run-cache key with the suite version."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: suiteFingerprint
+  metadata:
+    created_at: 2026-12-13T13:48:45.651Z
+    updated_at: 2026-12-13T13:48:45.651Z
+    version: 1
+application.applicationfunction.load-suite:
+  id: ae3bf642-94c4-4d84-8c52-aba14bcbf97d
+  path: application.applicationfunction.load-suite
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadSuite
+  description: Reads data/<corpus>/completeness/suite.json, validates it, and checks its corpus, repository and commit against the corpus's meta.json, which must name the commit. Throws with every problem, naming the file on a JSON syntax error.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: loadSuite
+  metadata:
+    created_at: 2026-12-13T13:48:45.651Z
+    updated_at: 2026-12-13T13:48:45.651Z
+    version: 1
+application.applicationfunction.bank-ids-from:
+  id: 4f0ad237-e0cb-4c83-97ff-9c9876180bcd
+  path: application.applicationfunction.bank-ids-from
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: bankIdsFrom
+  description: Reads the generic review bank's question ids (cli/scripts/assess-eval/questions.json), so a suite's bank references can be checked.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: bankIdsFrom
+  metadata:
+    created_at: 2026-12-13T14:20:38.632Z
+    updated_at: 2026-12-13T14:20:38.632Z
+    version: 1
+application.applicationfunction.pointer-path:
+  id: 8c5fc602-8329-4bdf-9130-aa44095ee9e9
+  path: application.applicationfunction.pointer-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pointerPath
+  description: The repository path an evidence pointer names, or null for kinds that name no path; symbol refs are path#Name.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: pointerPath
+  metadata:
+    created_at: 2026-12-13T14:20:38.632Z
+    updated_at: 2026-12-13T14:20:38.632Z
+    version: 1
+application.applicationfunction.suite-path:
+  id: 8fe366dd-7edb-4cb2-bb3b-e1bc0d259eca
+  path: application.applicationfunction.suite-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suitePath
+  description: "Where a corpus's suite lives: data/<corpus>/completeness/suite.json."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: suitePath
+  metadata:
+    created_at: 2026-12-13T14:20:38.632Z
+    updated_at: 2026-12-13T14:20:38.632Z
+    version: 1

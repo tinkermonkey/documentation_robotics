@@ -10,7 +10,7 @@ description: |-
 
   **Done when:** the elements say what the code does, no PR element is orphaned, and `codebase_extract since=<base>` leaves no card open.
 created: 2026-12-13T14:25:53.943Z
-modified: 2026-12-13T14:30:57.918Z
+modified: 2026-12-13T14:32:39.694Z
 status: committed
 baseSnapshot: v2:sha256:152a867e378d62ce17b79eb8b3f32a3d773dbf4fb04d5e96134a04506fbaaaa2
 origin:
