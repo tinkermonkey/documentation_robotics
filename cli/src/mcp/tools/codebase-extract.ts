@@ -65,12 +65,12 @@
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
 import { writeExtractionSummary } from "../../core/extraction-summary.js";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { itemOrOther, strictItem } from "../strict-schema.js";
-import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkKey, tally, type AcceptLinkItem } from "../../analyzers/suggestions.js";
+import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkKey, tally, type AcceptDeleteItem, type AcceptLinkItem } from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { codeChangesSince, inDirs, scopeChanges, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
@@ -84,7 +84,7 @@ import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/ca
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
 import type { AnalyzerBackend } from "../../analyzers/base-analyzer.js";
 import type { DetectedChanges, ImpactedSymbol } from "../../analyzers/types.js";
-import { detectChangesInBackground, detectJobStatus, type DetectJob } from "./codebase-extract-detect.js";
+import { detectChangesInBackground, detectJobStatus, detectionFallbackNotice, type DetectJob } from "./codebase-extract-detect.js";
 import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
@@ -225,6 +225,8 @@ import {
   type CardRef,
   type DecideResult,
   type RuleReport,
+  type RuleSaved,
+  RULE_SAVED_NOTE,
 } from "./codebase-extract-decide.js";
 import { loadSpecCriteria } from "../../analyzers/classifier/criteria.js";
 import type { Tier1Session } from "../../analyzers/classifier/session.js";
@@ -541,11 +543,10 @@ const inputSchema = {
         "Nothing is staged without it: a link is a suggestion until you read its evidence and accept it, and one you don't accept is left out of the model (reject it to stop it coming back). " +
         "A suggestion whose end is not in the model (or this run's adds) is not staged and says so. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
     ),
-  acceptDeletes: z
-    .array(acceptDeleteItemSchema)
+  acceptDeletes: itemOrOther([acceptDeleteItemSchema, z.string().min(1), z.array(itemOrOther([acceptDeleteItemSchema, z.string().min(1)]))])
     .optional()
     .describe(
-      "Accept suggested deletions (candidateDeletes lists them, each with its evidence) as your own decision: by evidence, files or ids, or all: true. " +
+      "An item, a list of items, or a string (\"all\", or one evidence kind). Accept suggested deletions (candidateDeletes lists them, each with its evidence) as your own decision: by evidence, files or ids, or all: true. " +
         "Each is staged as a delete with the relationships that name it, origin agent. An element that is the as-built changeset's own add, is not in the base model, " +
         "or is still referenced by an element that stays is not staged and says why. Nothing is deleted without it: check the code, then accept. " +
         "A run with acceptDeletes needs the run's own arguments; it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left."
@@ -606,7 +607,7 @@ const inputSchema = {
   })
     .optional()
     .describe(
-      "Read the last run's cards by filter, a page at a time (page, pageSize): nothing is extracted or staged. {} lists every card. " +
+      "Read the last run's cards by filter, a page at a time (page and pageSize are top-level arguments; limit or pageSize inside view is read as pageSize): nothing is extracted or staged. {} lists every card. " +
         "Its groups are those of the filtered cards, so a folder can be opened a level at a time (with groupDepth). " +
         'A candidate list several cards share is given once (undecided.candidateLists) and named on each card (candidateList); groupBy: "file" groups the page by file. ' +
         "With decide, the call is a run: the items apply first and the answer is this view's page of the cards left. " +
@@ -656,7 +657,7 @@ const inputSchema = {
 
 type RawCodebaseExtractArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 /** The call's arguments once acceptLinks is read as a list of items (see {@link normalizeAcceptLinks}). */
-export type CodebaseExtractArgs = Omit<RawCodebaseExtractArgs, "acceptLinks"> & { acceptLinks?: AcceptLinkItem[] };
+export type CodebaseExtractArgs = Omit<RawCodebaseExtractArgs, "acceptLinks" | "acceptDeletes"> & { acceptLinks?: AcceptLinkItem[]; acceptDeletes?: AcceptDeleteItem[] };
 
 /**
  * acceptLinks as a list of items (#1907): a list, one item, or a string: "all" (every suggestion) or a
@@ -670,6 +671,26 @@ export function normalizeAcceptLinks(value: RawCodebaseExtractArgs["acceptLinks"
     if (v.split("::").length === 3) return { keys: [v] };
     throw new CLIError(`acceptLinks: '${v}' is not an item`, ErrorCategory.USER, [
       'Pass "all", one source::predicate::target key, an item ({edge, predicate, files, source, target, minConfidence, keys, all}) or a list of them',
+    ]);
+  };
+  return (Array.isArray(value) ? value : [value]).map(one);
+}
+
+/** The evidence kinds a suggested delete rests on (candidateDeletes lists them): a string that names one is an item with it. */
+const DELETE_EVIDENCE = ["file-deleted", "symbol-missing", "file-renamed", "file-missing", "reference-never-matched", "decision-superseded"];
+
+/**
+ * acceptDeletes as a list of items (#1973), as acceptLinks is: a list, one item, or a string: "all" (every suggested delete) or an
+ * evidence kind. Any other string is refused, naming the forms.
+ */
+export function normalizeAcceptDeletes(value: RawCodebaseExtractArgs["acceptDeletes"]): AcceptDeleteItem[] | undefined {
+  if (value === undefined) return undefined;
+  const one = (v: string | AcceptDeleteItem): AcceptDeleteItem => {
+    if (typeof v !== "string") return v;
+    if (v === "all") return { all: true };
+    if (DELETE_EVIDENCE.includes(v)) return { evidence: v };
+    throw new CLIError(`acceptDeletes: '${v}' is not an item`, ErrorCategory.USER, [
+      `Pass "all", one evidence kind (${DELETE_EVIDENCE.join(", ")}), an item ({evidence, files, ids, all}) or a list of them`,
     ]);
   };
   return (Array.isArray(value) ? value : [value]).map(one);
@@ -863,19 +884,50 @@ interface ShownCards {
   changesetName: string;
   gitHead: string;
   cardIds: string[];
+  /** The file of each shown card, so a commit that leaves a card's file alone does not make the agent's view stale (#2028). */
+  files?: Record<string, string>;
 }
 
-async function readShown(projectRoot: string, changesetName: string, gitHead: string): Promise<Set<string>> {
+/**
+ * The cards the last answer listed. After a commit since (the agent committed between the run and its decide), the cards in files
+ * that commit did not change are still what the agent saw; those in changed files, or any card when git can't say, are not.
+ */
+export async function readShown(projectRoot: string, changesetName: string, gitHead: string, codebaseRoot?: string): Promise<Set<string>> {
   const record = await readJson<ShownCards>(path.join(extractDir(projectRoot), SHOWN_FILE));
-  return new Set(record && record.changesetName === changesetName && record.gitHead === gitHead ? record.cardIds : []);
+  if (!record || record.changesetName !== changesetName) return new Set();
+  if (record.gitHead === gitHead) return new Set(record.cardIds);
+  if (!codebaseRoot || !record.files) return new Set();
+  const changed = filesChangedBetween(codebaseRoot, record.gitHead, gitHead);
+  if (!changed) return new Set();
+  const moved = new Set(changed.map(normFile));
+  return new Set(record.cardIds.filter((id) => record.files![id] !== undefined && !moved.has(normFile(record.files![id]))));
 }
 
-/** Records the cards an answer listed: it replaces the record when `add` is false (a run's answer), else adds to the same run's. */
-async function writeShown(projectRoot: string, changesetName: string, gitHead: string, cardIds: readonly string[], add: boolean): Promise<void> {
-  const before = add ? await readShown(projectRoot, changesetName, gitHead) : new Set<string>();
-  const record: ShownCards = { changesetName, gitHead, cardIds: [...new Set([...before, ...cardIds])] };
+/**
+ * Records the cards an answer listed: it replaces the record when `add` is false (a run's answer), else adds to the same run's. Under a
+ * lock, so two calls of one project (the server answers several at once) don't lose each other's cards (#2028).
+ */
+export async function writeShown(
+  projectRoot: string,
+  changesetName: string,
+  gitHead: string,
+  cards: ReadonlyArray<{ cardId: string; file?: string | null }>,
+  add: boolean,
+  codebaseRoot?: string
+): Promise<void> {
+  const file = path.join(extractDir(projectRoot), SHOWN_FILE);
   await mkdir(extractDir(projectRoot), { recursive: true });
-  await writeFile(path.join(extractDir(projectRoot), SHOWN_FILE), JSON.stringify(record), "utf-8");
+  await new FileLock(file).withLock(async () => {
+    const before = add ? await readShown(projectRoot, changesetName, gitHead, codebaseRoot) : new Set<string>();
+    const previous = add ? await readJson<ShownCards>(file) : undefined;
+    const files: Record<string, string> = {};
+    for (const id of before) if (previous?.files?.[id] !== undefined) files[id] = previous.files[id];
+    for (const c of cards) if (c.file) files[c.cardId] = c.file;
+    const record: ShownCards = { changesetName, gitHead, cardIds: [...new Set([...before, ...cards.map((c) => c.cardId)])], files };
+    const tmp = `${file}.${process.pid}.tmp`;
+    await writeFile(tmp, JSON.stringify(record), "utf-8");
+    await rename(tmp, file);
+  });
 }
 
 const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, PREVIEW_FILE, SHOWN_FILE]);
@@ -1901,10 +1953,10 @@ function helpersStep(h: SharedHelpers): string {
 }
 
 /** How to read the cards after this page: the cut's paging call when the page was cut. */
-/** The files that differ between two commits of `dir`, or undefined when git can't say. */
+/** The files that differ between two commits of `dir`, as paths from `dir` (it may be a folder of the repository), or undefined when git can't say. */
 export function filesChangedBetween(dir: string, from: string, to: string): string[] | undefined {
   try {
-    const r = spawnSync("git", ["diff", "--name-only", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    const r = spawnSync("git", ["diff", "--name-only", "--relative", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
     return r.status === 0 ? r.stdout.split("\n").map((l) => l.trim()).filter(Boolean) : undefined;
   } catch {
     return undefined;
@@ -3188,8 +3240,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
   return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
     return runTool(async () => {
       const acceptLinks = normalizeAcceptLinks(rawArgs.acceptLinks);
-      const { acceptLinks: _raw, ...rest } = rawArgs;
-      const args: CodebaseExtractArgs = { ...rest, ...(acceptLinks ? { acceptLinks } : {}) };
+      const acceptDeletes = normalizeAcceptDeletes(rawArgs.acceptDeletes);
+      const { acceptLinks: _links, acceptDeletes: _deletes, ...rest } = rawArgs;
+      const args: CodebaseExtractArgs = { ...rest, ...(acceptLinks ? { acceptLinks } : {}), ...(acceptDeletes ? { acceptDeletes } : {}) };
       const startedAt = Date.now();
       const deadline = startedAt + (deps.budgetMs ?? DEFAULT_BUDGET_MS);
       /** What the run got through, with the time it was in when it did: said when the budget runs out. */
@@ -3368,6 +3421,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             name = active.name;
             stored = record;
             usedActive = active.name;
+          } else if (args.since === undefined && record?.since) {
+            // A decide that names no since and no changeset, while a since run's extraction is active, would extract the whole repository
+            // into a new bootstrap changeset and stage the decisions there, silently (#2067): refuse, naming what to pass.
+            throw new CLIError(
+              `The active changeset '${active.name}' is an extraction of a since run (since: ${record.since}): a decide that names no since and no changeset would start a new bootstrap changeset and stage there`,
+              ErrorCategory.USER,
+              [
+                `To decide in that run, repeat the call with changeset: "${active.name}" (and since: "${record.since}")`,
+                "For a bootstrap of the whole repository, name its changeset: changeset: <a new name>",
+              ]
+            );
           }
         }
       }
@@ -4149,7 +4213,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               notElements: Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason })),
             };
             const listName = args.list === "ruleDecided" ? (args.rule ? `ruleDecided:${args.rule}` : "") : args.list;
-            const items = storedLists[listName];
+            // A list the run answers when it has items is empty, not missing, when it has none (#1992): total 0 is an answer.
+            const items = storedLists[listName] ?? ((RUN_LISTS as readonly string[]).includes(args.list) && args.list !== "ruleDecided" ? [] : undefined);
             if (!items) {
               const available = Object.keys(storedLists).sort();
               throw new CLIError(
@@ -4197,7 +4262,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const p = page(readFolded.cards, pageNumber, effectivePageSize);
           const viewArg = viewCallArgs(args);
           // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941).
-          if (!previewRead) await writeShown(projectRoot, runName, head, p.items.map((c) => c.cardId), true);
+          if (!previewRead) await writeShown(projectRoot, runName, head, p.items, true, codebaseRoot);
           return jsonResult(
             asPreviewReads(previewRead, fitCards(p.items, p, (items, fit) => ({
               ...readHeader,
@@ -4787,7 +4852,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
         const decideResults: DecideResult[] = [...decided.problems];
         // The cards the agent was shown: a where item that covers others is held for confirm (#1941).
-        const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head) : new Set<string>();
+        const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head, codebaseRoot) : new Set<string>();
         const symbolOfCard = new Map(extraction.symbols.map((x) => [x.card.id, `${x.card.file_path ?? ""}#${sourceSymbolOf(x)}`] as const));
         /** The decide items held: what they cover beyond the agent's view, or what a none item of the call takes from them. */
         const heldItems = new Map<number, { why: "beyond-view" | "shadowed"; symbols: string[] }>();
@@ -4895,6 +4960,20 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
         decideResults.sort((a, b) => a.index - b.index);
 
+        // Where every rule lives (#1940): in the rules file, or applied to this run only. A kept item is written below
+        // (once a call is not a preview and not held for warming; those say would-save), and one that matched nothing is not kept.
+        // Rules the file already held under another name: saved, but not by this call.
+        const heldAlready = new Set<string>();
+        const savedByRule = new Map<string, RuleSaved>(fileRules.map((f) => [f.rule.name, "rules-file" as const]));
+        for (const d of decided.rules) {
+          const result = decideResults.find((x) => x.index === d.index && x.rule === d.compiled.rule.name);
+          const keeps = d.keep && result !== undefined && result.status !== "no-match";
+          const saved: RuleSaved = keeps ? (preview || heldForWarming ? "would-save" : "rules-file") : savedByRule.get(d.compiled.rule.name) ?? "this-run";
+          savedByRule.set(d.compiled.rule.name, saved);
+          if (result && result.status !== "invalid") result.saved = saved;
+        }
+        for (const report of ruleReports) report.saved = savedByRule.get(report.rule) ?? "this-run";
+
         // A decide that covers more than the agent was shown, or a typed item a none item of the call swallows, applies nothing until the agent confirms (#1941, #1977).
         if (!preview && !args.confirm && heldItems.size) {
           const offset = args.offset ?? 0;
@@ -4902,8 +4981,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const results = decideResults.map((r) => {
             const held = heldItems.get(r.index);
             const written = r.status === "applied" || r.status === "kept";
-            if (!held) return written ? { ...r, status: r.status === "kept" ? "would-keep" : "would-apply" } : r;
-            const { sample: _sample, ...rest } = r;
+            if (!held) return written ? { ...r, status: r.status === "kept" ? "would-keep" : "would-apply", saved: r.status === "kept" ? "would-save" : "this-run" } : r;
+            const { sample: _sample, saved: _saved, ...rest } = r;
             return {
               ...rest,
               status: "held",
@@ -4917,6 +4996,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             };
           });
           const heldList = [...heldItems].map(([index, h]) => ({ index, why: h.why }));
+          // The held items with more symbols than this answer lists, and the call that reads on (#2028).
+          const heldMore = [...heldItems].flatMap(([index, h]) =>
+            h.symbols.length > offset + limit
+              ? [{ index, total: h.symbols.length, next: `Call codebase_extract with the same arguments and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.` }]
+              : []
+          );
           // Reject items of the call that name a card, a relationship or an element were recorded before the decide could be held; a files item waits for the decide.
           const waiting = new Set(deferredFiles.map((f) => f.index));
           const recordedNow = rejectItems.flatMap((_, i) => (waiting.has(i) || problemAt.has(i) ? [] : [i]));
@@ -4935,7 +5020,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 items: heldList.length,
                 message: heldMessage(heldList),
               },
-              decide: batchReport(results as DecideResult[], { verbose: args.verbose, limit: args.limit, written: ["would-apply", "would-keep"] }),
+              // limit and offset page the held symbols, not the report: the report keeps its own default page (#2028).
+              decide: batchReport(results as DecideResult[], { verbose: args.verbose, written: ["would-apply", "would-keep"] }),
+              ...(heldMore.length ? { heldSymbols: heldMore } : {}),
               ...(rejectNote ? { reject: rejectNote } : {}),
               next: [
                 `${rejectNote ? "No decide item was applied. " : "Nothing was staged or recorded. "}Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items${rejectNote ? ", and leave out the reject items recorded above (they would find nothing a second time)" : ""}.`,
@@ -5169,6 +5256,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } });
               if (saved.duplicateOf) {
+                heldAlready.add(r.name);
                 const result = decideResults.find((x) => x.index === d.index);
                 if (result) result.notes = [...(result.notes ?? []), `The rules file already holds this rule as '${saved.duplicateOf}': not written again.`];
               }
@@ -5270,18 +5358,22 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           },
           byKind,
         });
+        const savedByThisCall = ruleReports.filter((r) => r.saved === "rules-file" && !heldAlready.has(r.rule) && !fileRules.some((f) => f.rule.name === r.rule)).map((r) => r.rule);
         const rulesSection = (listLimit?: number) =>
           fileRules.length || ruleReports.length
             ? {
                 rules: {
                   file: `documentation-robotics/${PROJECT_RULES_FILE}`,
                   inFile: fileRules.length,
+                  // The rules this call wrote to the file (a kept decide item): inFile counts what the file held when the call read it.
+                  ...(savedByThisCall.length ? { savedByThisCall } : {}),
                   decided: capped(ruleReports, listLimit, "rules"),
                   ...(ruleReports.length
                     ? {
                         note:
                           "What each rule decided in this run, before cards were made: notElements, staged, relationships kept from staging, and a sample. " +
-                          'list: "ruleDecided" with rule: <name> lists everything one rule decided.',
+                          'list: "ruleDecided" with rule: <name> lists everything one rule decided. ' +
+                          RULE_SAVED_NOTE,
                       }
                     : {}),
                 },
@@ -5340,6 +5432,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           : {};
         // What a rule did to Tier 0's suggestions, where the answer starts, never only as a nested count (#1424).
         const warnings = ruleWarnings(ruleReports, preview || heldForWarming);
+        // detect_changes did not answer and git's changed lines stood in: said first, with what to do (#1991).
+        const fallbackNotice = detection?.method === "git-hunks" ? detectionFallbackNotice(detection.fallback) : undefined;
         const helpersSection = (listLimit?: number) =>
           helpers.helpers.length
             ? {
@@ -5469,6 +5563,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             `and ${summary.relationships} relationship(s) into '${target}', and leave ${summary.cards} card(s) and ${summary.candidateDeletes} candidate delete(s).`;
           return jsonResult(
             asPreviewReads(preview, {
+              ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
               ...(warnings.length ? { ruleWarnings: warnings } : {}),
               ...(preview
                 ? { preview: true, message: `Preview: nothing was staged or recorded. ${would}` }
@@ -5929,6 +6024,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // A compact answer shows the totals of the lists that are suggestions and bulk, and keeps the ones that need attention.
         const bulk = fit.compact ? 0 : fit.listLimit;
         return {
+            ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
             changeset: changesetRef ? { ...changesetRef, created, active, ...(changeset?.purpose ? { purpose: changeset.purpose } : {}) } : null,
             ...(usedActive
               ? {
@@ -6084,23 +6180,20 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   },
                 }
               : {}),
-            ...(suggestedLinks.length || suggestedUpdatesList.length || suggestedElements.elements + suggestedElements.notElements + suggestedElements.narrowed > 0 || args.acceptLinks?.length || args.acceptDeletes?.length
-              ? {
-                  suggested: {
+            // Always there, so no suggested updates (total 0) and a list never computed don't look the same (#1992).
+            suggested: {
                     // Elements: the cards' suggestions, by what they suggest (the cards themselves carry each one's rule, confidence and source).
                     ...(suggestedElements.elements + suggestedElements.notElements + suggestedElements.narrowed > 0
                       ? { elements: { elements: suggestedElements.elements, notElements: suggestedElements.notElements, narrowed: suggestedElements.narrowed } }
                       : {}),
-                    ...(suggestedUpdatesList.length
+                    updates: suggestedUpdatesList.length
                       ? {
-                          updates: {
-                            ...capped(suggestedUpdatesList, bulk, "suggestedUpdates"),
-                            note:
-                              "Not staged: the code says these elements the model already has differ (source references, facts, description). Read the code and the evidence, then accept them as your decision " +
-                              'with decide: [{where: {files, symbol or label...}, as: "suggestion", reason}] (a where item covers the symbols the element names too; suggestedBy needs a type suggestion, which these may not have), or leave them.',
-                          },
+                          ...capped(suggestedUpdatesList, bulk, "suggestedUpdates"),
+                          note:
+                            "Not staged: the code says these elements the model already has differ (source references, facts, description). Read the code and the evidence, then accept them as your decision " +
+                            'with decide: [{where: {files, symbol or label...}, as: "suggestion", reason}] (a where item covers the symbols the element names too; suggestedBy needs a type suggestion, which these may not have), or leave them.',
                         }
-                      : {}),
+                      : { total: 0, items: [], note: 'No updates to elements the model already has are suggested: the code says nothing the elements lack. list: "suggestedUpdates" answers with this empty list.' },
                     ...(linksOutsideRange > 0 ? { linksOutsideRange: { count: linksOutsideRange, note: "Links whose calls, usages and imports the range did not touch (both ends untouched symbols that share a changed file): left out of a since run, not rejected. A run without since lists them." } } : {}),
                     ...(suggestedLinks.length
                       ? {
@@ -6154,9 +6247,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                           },
                         }
                       : {}),
-                  },
-                }
-              : {}),
+            },
             unchanged: {
               elements: plan.unchanged,
               modelled: plan.modelled,
@@ -6351,7 +6442,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         };
         // The cards this answer lists are the ones in the agent's view (#1941): a grouped or compact answer lists none, and leaves what an earlier answer listed.
         if (!preview && (!compactAnswer || viewAfterRun)) {
-          await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : cards.items.map((c) => c.cardId), false);
+          await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : cards.items, false, codebaseRoot);
         }
         return jsonResult(
           compactAnswer
@@ -6382,7 +6473,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "attributes for what a type requires): with preview: true it returns each item's count " +
     "and a sample and changes nothing; without, it stages or records what the items cover (recorded in this checkout's .dr/, not in git), and keep: true writes an item to " +
     `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. In a since run an item covers the cards the range changed, as a reject by files does: ` +
-    "the symbols it did not touch are counted (untouched) and left alone, not recorded. Each run reports what every rule decided (rules). " +
+    "the symbols it did not touch are counted (untouched) and left alone, not recorded. Each run reports what every rule decided (rules), and each says saved: rules-file (in the rules file), this-run (this run only) or would-save (a kept item in a preview). " +
     "ruleWarnings, first in the answer, names each none rule that overrode suggested elements. decide with view answers with that view's page of the cards left. " +
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +
@@ -6392,7 +6483,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name; the active changeset is then left alone, the as-built changeset is not made active and verifies that plan), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +
     "With since, scope.changedSymbols says how changed symbols were found (the analyzer's detect_changes, or git's changed " +
-    "lines, with why), and impacted lists existing elements whose code calls changed code: review hints, never staged. " +
+    "lines, with why; detectChangesFallback, first in the answer, says when detect_changes failed and what to do next), and impacted lists existing elements whose code calls changed code: review hints, never staged. " +
     "Extraction reads no card from files that are not code (fixtures, sample projects, data files): with since, the ones the range changed come back as contentChanges, grouped by folder, and folders that code names by path " +
     "come back as storeCandidates, each with the code that names it, what the folder holds and a suggested FILE_STORE database, and so do directories the code writes (caches, settings folders), each with its writers, readers and the lines that digest values to name an entry (keyDerivation, for the access pattern's keyCondition). Both are evidence for you to check, never drift, and nothing is staged for them: " +
     "decide from the code whether a folder is state the code uses as files, then model_add it and link the code and tests that access it. " +

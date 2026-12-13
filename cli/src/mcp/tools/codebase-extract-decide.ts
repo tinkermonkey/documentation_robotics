@@ -143,6 +143,8 @@ export interface DecideResult extends BatchItemResult {
   sample?: string[];
   /** Whether it was written to the project's rules file. */
   kept?: boolean;
+  /** Where the rule lives after this call (#1940): the rules file, or this run only. Absent on an item that was invalid. */
+  saved?: RuleSaved;
   /** A none item: symbols Tier 0 or the node mapping suggested as elements that it decided are not. */
   tier0Overridden?: number;
   /** A kept none item: recorded rejections it covers, removed from decisions.json because the rule now holds them. */
@@ -366,7 +368,21 @@ export interface RuleReport {
   sample: string[];
   /** How many the sample is taken from. */
   sampleOf: number;
+  /**
+   * Where the rule lives (#1940): `rules-file` is in documentation-robotics/extraction-rules.yaml (commit it), `this-run` was
+   * applied to this run only (a none item is also recorded in this checkout's .dr/, not in git), `would-save` is a
+   * kept item a preview would write.
+   */
+  saved?: RuleSaved;
 }
+
+/** Where a rule lives: see {@link RuleReport.saved}. */
+export type RuleSaved = "rules-file" | "this-run" | "would-save";
+
+/** What `saved` means, said once beside the rules it labels. */
+export const RULE_SAVED_NOTE =
+  "saved: rules-file is in the project's rules file (committed with the code, applied by every later run and checkout); this-run was applied to this run only " +
+  "(a none item is also recorded in this checkout's .dr/, which git does not hold); would-save is a kept item a preview would write. A decide item with keep: true saves its rule.";
 
 /** A rule's part of a plan as a report line: every rule gets one, one that decided nothing included (with 0s). */
 export function ruleReport(
