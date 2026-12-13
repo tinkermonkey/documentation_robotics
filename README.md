@@ -15,7 +15,7 @@ step. This README gets you installed and points to the rest.
 [![Specification](https://img.shields.io/badge/Specification-v0.21.0-blue)](spec/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![Documentation Robotics Header](docs/logo/page-header.png)
+![Documentation Robotics: code, optionally through a code graph, into an agentic coding assistant, which builds the model and the viewer, projected into 13 layers](docs/logo/hero.svg)
 
 | Part               | What it does                                                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |

@@ -1,6 +1,8 @@
 name: CLI Tests
 
 on:
+  push:
+    branches: [main] # keeps the README badge on main's latest run
   pull_request:
     branches: [main]
   workflow_dispatch: # Manual trigger; also runs the comprehensive job
