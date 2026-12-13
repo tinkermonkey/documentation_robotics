@@ -16926,6 +16926,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.detection-fallback-notice
+  target: data-model.objectschema.detection-fallback-notice
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detection-fallback-notice
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.diff-briefs
   target: application.dataobject.layer
   predicate: accesses
@@ -21242,6 +21253,12 @@
   target: application.applicationfunction.index-holds-no-code
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.indexes-first
+  target: data-model.objectschema.codebase-extract-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.init-project
   target: data-model.objectschema.dot-dr-ignore-result
@@ -25912,6 +25929,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.normalize-accept-deletes
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.normalize-against
   target: application.applicationservice.changeset-verify-handler
   predicate: realizes
@@ -29353,6 +29375,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-shown
+  target: application.applicationfunction.files-changed-between
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.read-shown
   target: application.applicationservice.create-codebase-extract-handler
@@ -39522,6 +39549,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.why-not-indexed-first
+  target: data-model.objectschema.codebase-extract-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.with-billed
   target: data-model.objectschema.billed-usage
   predicate: accesses
@@ -40017,6 +40050,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.write-shown
+  target: application.applicationfunction.file-lock-with-lock
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.write-shown
   target: application.applicationfunction.read-shown

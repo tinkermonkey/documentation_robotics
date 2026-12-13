@@ -34996,7 +34996,7 @@ application.applicationfunction.normalize-tool-arguments:
   type: applicationfunction
   layer_id: application
   name: normalizeToolArguments
-  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, and a name the tool does not take but ARGUMENT_SYNONYMS maps to one it does (name for changeset, path for id, changes for updates, ids for elementId, type for otherType) is read as that canonical argument, never when the call also sends the canonical one. Returns the arguments and a note per synonym read, so the result can say which name was meant. Nothing is renamed: the canonical names are the only ones the tools list."
+  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, a name the tool does not take but ARGUMENT_SYNONYMS maps to one it does (name for changeset, path for id, changes for updates, ids for elementId, type for otherType) is read as that canonical argument, never when the call also sends the canonical one, and a key HOISTED_FROM_OBJECT names inside an object argument (codebase_extract view: limit, pageSize, page) is read as the tool's own top-level argument, unless that is also sent (#2028). Returns the arguments and a note per synonym or hoist read, so the result can say which name was meant. Nothing is renamed: the canonical names are the only ones the tools list."
   source_reference:
     provenance: extracted
     locations:
@@ -36226,4 +36226,38 @@ application.applicationfunction.write-shown:
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
     updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.normalize-accept-deletes:
+  id: 6352a7b6-6c14-4c40-98e1-694de3128e2c
+  path: application.applicationfunction.normalize-accept-deletes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: normalizeAcceptDeletes
+  description: 'acceptDeletes as a list of items (#1973): a list, one item, or the string "all" (every suggested delete) or an evidence kind. Any other string is refused, naming the forms.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: normalizeAcceptDeletes
+  metadata:
+    created_at: 2026-12-13T17:23:49.692Z
+    updated_at: 2026-12-13T17:23:49.692Z
+    version: 1
+application.applicationfunction.detection-fallback-notice:
+  id: b4fb4866-07f7-408c-9e72-aefbaf8c91a2
+  path: application.applicationfunction.detection-fallback-notice
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detectionFallbackNotice
+  description: Says at the top of a since run's answer that detect_changes failed and git's changed lines stood in (#1991), why, and what to do next.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: detectionFallbackNotice
+  metadata:
+    created_at: 2026-12-13T17:23:49.692Z
+    updated_at: 2026-12-13T17:23:49.692Z
     version: 1

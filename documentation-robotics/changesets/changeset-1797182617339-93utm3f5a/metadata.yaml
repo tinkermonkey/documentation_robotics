@@ -1,0 +1,20 @@
+id: changeset-1797182617339-93utm3f5a
+name: extract-answers-say-what-happened
+description: |-
+  Extract answers say what happened (#2028; closes #1940, #1991, #1992, #1973's codebase_extract part).
+
+  **In scope:** `codebase_extract` (cli/src/mcp/tools/codebase-extract.ts, codebase-extract-decide.ts, cli/src/mcp/strict-schema.ts):
+  - each rule in `rules.decided` and each decide result says whether it was saved to extraction-rules.yaml or applied only to this run (`RuleReport.saved`);
+  - a detect_changes failure is said at the top of the answer with the next step;
+  - `suggestedUpdates` is always a list (empty, total 0) so `list: "suggestedUpdates"` answers;
+  - acceptDeletes takes an item, "all" or a list; view takes limit/page/pageSize as the top-level paging, with a note;
+  - #2066's known gaps: shown.json keyed on the git head, unlocked reads/writes, held answer's limit and next hint.
+
+  **Done when:** each fix has a unit test, the CHANGELOG says so, and codebase_extract since=base shows no unplanned model change.
+created: 2026-12-13T17:23:37.407Z
+modified: 2026-12-13T17:56:22.871Z
+status: committed
+baseSnapshot: v2:sha256:0726a90ec4de26a870ca9647edc8e4097eb5c7261bf35a9fa7ff046538785267
+origin:
+  kind: plan
+purpose: plan

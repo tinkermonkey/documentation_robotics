@@ -17411,7 +17411,7 @@ data-model.objectschema.rule-report:
   type: objectschema
   layer_id: data-model
   name: RuleReport
-  description: What a rule decided in a plan, as the response reports it.
+  description: "What a rule decided in a plan, as the response reports it, and where the rule lives: saved says whether it is in the project's rules file (rules-file) or applied only to this run (this-run), or would be written by the call that previews it (would-save) (#1940)."
   attributes:
     type: object
   source_reference:
@@ -22957,4 +22957,23 @@ data-model.objectschema.shown-cards:
   metadata:
     created_at: 2026-12-13T16:10:56.670Z
     updated_at: 2026-12-13T16:10:56.670Z
+    version: 1
+data-model.objectschema.detection-fallback-notice:
+  id: bcd32811-9c78-4c66-86b7-449dbb96e431
+  path: data-model.objectschema.detection-fallback-notice
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DetectionFallbackNotice
+  description: "What a since run puts first in its answer (detectChangesFallback) when detect_changes did not answer and git's changed lines stood in: the method used, why, what that costs (the impacted list) and the next step for the reason (#1991)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: DetectionFallbackNotice
+  metadata:
+    created_at: 2026-12-13T17:51:25.147Z
+    updated_at: 2026-12-13T17:51:25.147Z
     version: 1
