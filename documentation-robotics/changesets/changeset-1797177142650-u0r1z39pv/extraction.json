@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797177142650-u0r1z39pv",
+  "changesetName": "extract-07e884c..c07338a",
+  "gitHead": "c07338ac4b46c02dcd1716ecf179b3bf685f6642",
+  "since": "07e884cd",
+  "layers": null,
+  "writtenAt": "2026-12-13T15:52:25.160Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.normalize-tool-arguments",
+      "file": "cli/src/mcp/strict-schema.ts",
+      "symbol": "normalizeToolArguments",
+      "name": "normalizeToolArguments",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-argument-notes",
+      "file": "cli/src/mcp/tool-registry.ts",
+      "symbol": "withArgumentNotes",
+      "name": "withArgumentNotes",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-adopt-source-references-names-eaab6c14",
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-create-names-intent-for-purpose-cc0038de"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.model-delete-handler",
+    "application.applicationfunction.registered-input-schema::depends-on::application.applicationfunction.normalize-tool-arguments",
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-string-against-and-each-object-shape-are-d71405bd::tests::application.applicationfunction.registered-input-schema",
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-with-an-against-of-the-wrong-494d5dc4::tests::application.applicationfunction.registered-input-schema",
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1::tests::application.applicationfunction.registered-input-schema",
+    "testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-refuses-unknown-keys-in-relationship-add-841e7ba3::tests::application.applicationfunction.registered-input-schema"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-adopt-source-references-names-eaab6c14",
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-create-names-intent-for-purpose-cc0038de"
+  ]
+}

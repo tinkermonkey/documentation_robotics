@@ -19108,7 +19108,7 @@ data-model.objectschema.code-evidence-report:
   type: objectschema
   layer_id: data-model
   name: CodeEvidenceReport
-  description: What the code graph shows for a plan, per planned element (found, elsewhere, absent) and link (direct, throughCalls, none), with what could not be checked and the interpret block; evidence, not a verdict.
+  description: "What the code graph shows for a plan, per planned element (found, elsewhere, absent) and link (direct, throughCalls, none), with what could not be checked (toRead: the files to read with their elements; noSourceFile: the elements that name no file) and the interpret block; evidence, not a verdict."
   attributes:
     type: object
   source_reference:
@@ -21046,7 +21046,7 @@ data-model.objectschema.take-built-call:
   type: objectschema
   layer_id: data-model
   name: TakeBuiltCall
-  description: "A ready call that takes the built value for one divergence, for the agent to make once it has judged that the build is right (#1325). Offered, never applied: verify stays read-only. The calls stage into the active changeset, so activate the plan first."
+  description: "A ready call that takes the built value for one divergence, or takes an unplanned item (a model_add or relationship_add for what the build added, a model_delete for an element the build deleted that the plan keeps), for the agent to make once it has judged that the build is right (#1325, #1979). Offered, never applied: verify stays read-only. The calls stage into the active changeset, so activate the plan first."
   attributes:
     type: object
   source_reference:
@@ -22198,7 +22198,7 @@ data-model.objectschema.experiment-entry:
   type: objectschema
   layer_id: data-model
   name: ExperimentEntry
-  description: "A registry entry for an extraction experiment: id, source, what it changed, configuration, per-card outputs and cost, with endToEnd and comparison left for later results."
+  description: "A registry entry for an extraction experiment: id, source, what it changed, configuration, per-card outputs and cost, the builds of each corpus's model (endToEnd.builds) and the judge's results; testRun marks a test entry, never a baseline."
   attributes:
     type: object
   source_reference:
@@ -22347,7 +22347,7 @@ data-model.objectschema.experiment-output:
   type: objectschema
   layer_id: data-model
   name: ExperimentOutput
-  description: "A thing an experiment produced, for any step to append: `kind` says what (`predictions`, later `model`, `verdicts`, ...)."
+  description: "A thing an experiment produced, for any step to append: `kind` says what (`predictions`, `model`, `verdicts`, ...). A built model's path is absolute, since the model lives outside the repository."
   attributes:
     type: object
   source_reference:
@@ -22453,22 +22453,231 @@ data-model.objectschema.evidence-pointer:
     created_at: 2026-12-13T13:48:53.400Z
     updated_at: 2026-12-13T13:48:53.400Z
     version: 1
-data-model.objectschema.shown-cards:
-  id: b7804644-79c8-41b8-93c2-5ce432529d29
-  path: data-model.objectschema.shown-cards
+data-model.objectschema.judge-verdict:
+  id: d425c560-acee-4951-a6f4-9208ed663af4
+  path: data-model.objectschema.judge-verdict
   spec_node_id: data-model.objectschema
   type: objectschema
   layer_id: data-model
-  name: ShownCards
-  description: "The record of the cards the last codebase_extract answer listed (.dr/analyzers/extract/shown.json): the changeset and commit it is for, and the card ids."
+  name: JudgeVerdict
+  description: "One question's verdict: question id, answer (yes or no), confidence (high, medium, low), basis, the model elements and code it rests on, what of yes_when the model lacks, and an optional note on the suite."
   attributes:
     type: object
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
-        symbol: ShownCards
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: JudgeVerdict
   metadata:
-    created_at: 2026-12-13T16:10:56.670Z
-    updated_at: 2026-12-13T16:10:56.670Z
+    created_at: 2026-12-13T14:46:28.285Z
+    updated_at: 2026-12-13T14:46:28.285Z
+    version: 1
+data-model.objectschema.judgment:
+  id: 459e82ff-cf40-4183-ae6f-7a5fe54b842c
+  path: data-model.objectschema.judgment
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Judgment
+  description: "A judge run's record on an experiment's registry entry (endToEnd.judgments): its key (experiment, corpus, suite version and fingerprint, agent model) and run, status (complete or incomplete), the model folder and its hash, the builder's build it came from (buildId), the code and its commit, the verdicts file, completeness counts, and every session with its stop, MCP servers at start and cost (turns, tokens, time, list price)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: Judgment
+  metadata:
+    created_at: 2026-12-13T14:46:28.285Z
+    updated_at: 2026-12-13T14:46:28.285Z
+    version: 1
+data-model.objectschema.verdicts-file:
+  id: ad7bde15-c2f7-4b22-b6bb-5aefbd181578
+  path: data-model.objectschema.verdicts-file
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerdictsFile
+  description: "A judgment's verdicts file (dr-completeness-verdicts/1, judgments/<experiment>/<corpus>.v<version>.<fingerprint>.<agent model>[.r<run>].json): every suite question in order with its area, whether it counts, and its verdict or null, so a comparison can pair questions across experiments."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: VerdictsFile
+  metadata:
+    created_at: 2026-12-13T15:18:30.481Z
+    updated_at: 2026-12-13T15:18:30.481Z
+    version: 1
+data-model.objectschema.corpus-build:
+  id: 9c867d04-579a-4f36-9bda-7ad0809ffbf4
+  path: data-model.objectschema.corpus-build
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CorpusBuild
+  description: "One build of a corpus's model for an experiment, under the entry's endToEnd.builds: corpus and commit, agent and agent model, test flag, status, the model folder (the judge's input), caps, extraction (Tier 1 and the Clef estimate) and cost (turns, tokens, time, Clef dollars), and the model's size."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: CorpusBuild
+  metadata:
+    created_at: 2026-12-13T14:48:46.574Z
+    updated_at: 2026-12-13T14:48:46.574Z
+    version: 1
+data-model.objectschema.arm-card:
+  id: f55b12c3-84d6-4ce1-941f-32d4fa529640
+  path: data-model.objectschema.arm-card
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ArmCard
+  description: One card of one corpus with both runs' predictions (missing when the run has no row).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: ArmCard
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.paired:
+  id: cf51f911-c3cc-44f5-8210-49fb2a8f182a
+  path: data-model.objectschema.paired
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Paired
+  description: "One measure of two runs on a pool: cards, each run's right count, the cards B lost and gained, and the exact McNemar p."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Paired
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.accuracy:
+  id: 4c22bd81-274e-4d8f-b3a1-efb5f3840ce7
+  path: data-model.objectschema.accuracy
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Accuracy
+  description: The paired layer and end-to-end type accuracy of a pool.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Accuracy
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.split:
+  id: 3f8a5702-bbed-4564-b1b2-dd7979059c2c
+  path: data-model.objectschema.split
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Split
+  description: "The pools of one scope: all cards, the cards the model answered (narrowed and not), the cards a Tier 0 rule decided."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Split
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.reliability-bin:
+  id: ee58df40-4f78-4955-bfe1-50c16e11ca38
+  path: data-model.objectschema.reliability-bin
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ReliabilityBin
+  description: "One confidence bin of a reliability table: its range, cards, mean stated confidence and accuracy."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: ReliabilityBin
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.calibration:
+  id: 2e380a40-45e3-427b-a1d9-0b32058c0cd6
+  path: data-model.objectschema.calibration
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Calibration
+  description: Brier score, expected calibration error and reliability bins of confidence against outcome.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Calibration
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.calibration-of:
+  id: da9566ac-58f7-47e7-bc87-cee777658b74
+  path: data-model.objectschema.calibration-of
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CalibrationOf
+  description: A run's layer calibration and its type calibration.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: CalibrationOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.spend:
+  id: 33e8f308-5469-4d60-8fa4-de88122e58bc
+  path: data-model.objectschema.spend
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Spend
+  description: A run's prediction rows, model calls, failures, cost and latency over its model calls.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: Spend
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
     version: 1

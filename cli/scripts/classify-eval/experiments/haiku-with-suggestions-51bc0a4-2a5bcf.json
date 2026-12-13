@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "id": "haiku-with-suggestions-51bc0a4-2a5bcf",
+  "name": "haiku-with-suggestions",
+  "changes": "Claude Haiku baseline for Claude-backend experiments (#1593): claude-haiku at effort medium with the suggestions on (Tier 0 rules decide some cards, the kind rule's application types go to the model as a note), on origin/main at 51bc0a4",
+  "source": {
+    "kind": "branch",
+    "location": "/Users/austinsand/workspace/documentation_robotics/.claude/worktrees/2004-eval-measures-corpora-f8fad8",
+    "ref": "origin/main",
+    "commit": "51bc0a4cf32b17806127a3a70846c27e098d5543"
+  },
+  "configuration": {
+    "backend": "claude-haiku",
+    "qset": null,
+    "effort": "medium",
+    "agentModel": "opus",
+    "kindNarrow": true,
+    "tier0": true,
+    "corpora": [
+      "dr-cli",
+      "eshop",
+      "fastapi",
+      "jaeger-ui",
+      "miniflux",
+      "petclinic",
+      "umami",
+      "viewer"
+    ],
+    "limit": null
+  },
+  "configKey": "2a5bcf7c",
+  "rerunOf": null,
+  "created": "2026-12-13T14:38:59.206Z",
+  "updated": "2026-12-13T14:56:23.050Z",
+  "status": "complete",
+  "note": null,
+  "checkout": {
+    "dir": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f",
+    "cliDir": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f/cli",
+    "harnessDir": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f/cli/scripts/classify-eval",
+    "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/51bc0a4cf32b-0d135f/cli/dist/cli.js",
+    "cliVersion": "0.19.0",
+    "builtAt": "2026-12-13T14:39:15.935Z"
+  },
+  "perCard": {
+    "tag": "haiku-with-suggestions-51bc0a4-2a5bcf",
+    "maxUsd": 1.6,
+    "corpora": {
+      "dr-cli": {
+        "predictions": "data/dr-cli/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 240,
+        "answered": 240,
+        "failed": 0,
+        "costUsd": 0.270167,
+        "dataSha256": "3963e3e8f16c338775355550706324abf58407de8a33e163cd3507beeff455a8",
+        "finishedAt": "2026-12-13T14:41:50.322Z"
+      },
+      "eshop": {
+        "predictions": "data/eshop/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 233,
+        "answered": 233,
+        "failed": 0,
+        "costUsd": 0.236944,
+        "dataSha256": "93c145337cf9dd2f768cf933e17431ea08b99935b4b124c56de1d016f1a5aae3",
+        "finishedAt": "2026-12-13T14:44:51.443Z"
+      },
+      "fastapi": {
+        "predictions": "data/fastapi/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 143,
+        "answered": 143,
+        "failed": 0,
+        "costUsd": 0.093006,
+        "dataSha256": "52bc6462a4437a069905ff15e8a7431bfa28db589747396dfbd4a3470d415347",
+        "finishedAt": "2026-12-13T14:46:05.321Z"
+      },
+      "jaeger-ui": {
+        "predictions": "data/jaeger-ui/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 223,
+        "answered": 223,
+        "failed": 0,
+        "costUsd": 0.207502,
+        "dataSha256": "edfe3dfbfe44dd7da7dab565521858a1c5d6859938b10032b410750d6a6b1efb",
+        "finishedAt": "2026-12-13T14:48:19.113Z"
+      },
+      "miniflux": {
+        "predictions": "data/miniflux/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 295,
+        "answered": 295,
+        "failed": 0,
+        "costUsd": 0.220713,
+        "dataSha256": "c3d521164cf2250d3869d4bc1bf3b61ddc71af484dd6f391d5a511563ccba5e5",
+        "finishedAt": "2026-12-13T14:51:14.891Z"
+      },
+      "petclinic": {
+        "predictions": "data/petclinic/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 106,
+        "answered": 106,
+        "failed": 0,
+        "costUsd": 0.06995,
+        "dataSha256": "317219d86635e2f065d83a43e85c69f21ceedeeac8d2ffb2d0b12e206d3ce762",
+        "finishedAt": "2026-12-13T14:52:02.183Z"
+      },
+      "umami": {
+        "predictions": "data/umami/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 202,
+        "answered": 202,
+        "failed": 0,
+        "costUsd": 0.170988,
+        "dataSha256": "aaa5d5fa29e71f15c32343d55843df39259f737ce07447ea2da61d6719de78a7",
+        "finishedAt": "2026-12-13T14:54:05.954Z"
+      },
+      "viewer": {
+        "predictions": "data/viewer/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl",
+        "expected": 215,
+        "answered": 215,
+        "failed": 0,
+        "costUsd": 0.20044,
+        "dataSha256": "33958e9562b46b978ea5e77b21baf2bdb2e22e7a54626ac770594b73177b6ecb",
+        "finishedAt": "2026-12-13T14:56:23.015Z"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "kind": "predictions",
+      "corpus": "dr-cli",
+      "path": "data/dr-cli/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "eshop",
+      "path": "data/eshop/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "fastapi",
+      "path": "data/fastapi/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "jaeger-ui",
+      "path": "data/jaeger-ui/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "miniflux",
+      "path": "data/miniflux/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "petclinic",
+      "path": "data/petclinic/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "umami",
+      "path": "data/umami/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "viewer",
+      "path": "data/viewer/pred-claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf.jsonl"
+    }
+  ],
+  "cost": {
+    "perCardUsd": 1.46971
+  },
+  "endToEnd": null,
+  "comparison": null
+}

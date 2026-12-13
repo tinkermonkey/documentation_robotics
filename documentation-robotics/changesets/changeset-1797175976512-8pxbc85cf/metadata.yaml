@@ -1,0 +1,15 @@
+id: changeset-1797175976512-8pxbc85cf
+name: verify-covers-config-only-changes-and-stale-sketches
+description: |-
+  Verify answers for changes the code graph can't read and for stale model elements (#2035: closes #1965, #1979, #2023).
+
+  **In scope:** `application.applicationfunction.run-verify` (refusal names `against: {code: true}`); `application.applicationfunction.verify-against-code` and `application.applicationfunction.codebase-verify-interpret` / `changeset-verify-interpret` (config-only changes: what to read, element by element, not drift); `application.applicationfunction.verify-layer` (data-store says why a collection wasn't checked, what it reads, what would make it checkable); a new function offering a ready `model_delete` for `in_model_only`; unplanned deletes in `changeset_verify` carry a ready `model_delete`; `/dr-plan` and the `dr_change_planning` skill describe the path for code the extractor can't read.
+
+  **Done when:** the three issues' expected answers are in the tool output and guidance, with unit tests; nothing is deleted, linked or accepted for the agent.
+created: 2026-12-13T15:32:56.571Z
+modified: 2026-12-13T16:07:41.352Z
+status: committed
+baseSnapshot: v2:sha256:09b913790856a17225937122d907a2639a0af00c18e043e14536afdff4ef9a94
+origin:
+  kind: plan
+purpose: plan

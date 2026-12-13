@@ -1,0 +1,14 @@
+id: changeset-1797177142650-u0r1z39pv
+name: extract-07e884c..c07338a
+description: "As-built record for #2032: one argument vocabulary (synonyms, null as absent, source forms, required-attribute hints)."
+created: 2026-12-13T15:52:22.722Z
+modified: 2026-12-13T15:54:28.768Z
+status: recorded
+baseSnapshot: v2:sha256:09b913790856a17225937122d907a2639a0af00c18e043e14536afdff4ef9a94
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797176029845-z9rvlnawo
+scope:
+  since: 07e884cd
+  codeCommit: c07338ac4b46c02dcd1716ecf179b3bf685f6642

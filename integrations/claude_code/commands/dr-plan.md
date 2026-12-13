@@ -81,6 +81,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `codebase_extract` with no plan active and `since` set to the commit `project_status` says the
    model was last reconciled with: any other `since` makes a verification record. A bootstrap and a
    reconcile work the same way: extraction first, then your own reading of the code.
+   **Code the extractor can't read** (Ansible, GitHub workflow files, other configuration): `codebase_extract` stages nothing, so there is no as-built changeset. Verify by reading: `changeset_verify` with `against: {code: true}` (alone: no as-built changeset) lists each element as not checked, with the files to read under `toRead`; that is what the tool can't see, never drift or missing. Read each file for its elements and say what you checked, then set the source references you confirmed with `changeset_adopt_source_references` and `references: [{id, sourceFile, sourceSymbol}]` and no `against`.
 8. **Land**: the PR carries the plan, not the as-built changeset, and a person approves it there.
    Land it with the code that builds it, once you have read the verify evidence against the code and settled it: `changeset_commit` (no dialog, no token: git and the PR
    are the gate; `changesets: [...]` lands several in order). Then commit its `filesToCommit`, the

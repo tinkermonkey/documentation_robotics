@@ -7245,7 +7245,7 @@ application.applicationfunction.unknown-arguments-message:
   type: applicationfunction
   layer_id: application
   name: unknownArgumentsMessage
-  description: "The message for arguments a tool doesn't take: the argument that was probably meant (by name, or by a synonym the tool knows: from for against, purpose for intent, changes for updates), and the arguments it does take. itemOrOther's refusal of a missing or wrong union value says the same of the argument and its forms (#1928)."
+  description: "The message for arguments a tool doesn't take: the argument that was probably meant (by name, or by a synonym the tool knows), and the arguments it does take. A synonym the tool accepts (normalizeToolArguments) never reaches it. itemOrOther's refusal of a missing or wrong union value says the same of the argument and its forms (#1928)."
   source_reference:
     provenance: extracted
     locations:
@@ -8638,7 +8638,7 @@ application.applicationfunction.registered-input-schema:
   type: applicationfunction
   layer_id: application
   name: registeredInputSchema
-  description: The schema a tool is registered with
+  description: "The schema a tool is registered with: its arguments plus the optional rootPath, strict, with its parse reading the call through normalizeToolArguments first (null is absent, a synonym is its canonical argument) and keeping the notes for the result."
   source_reference:
     provenance: extracted
     locations:
@@ -8807,7 +8807,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: Compares the plan with what was built, reading the model fresh from disk.
+  description: "Compares the plan with what was built, reading the model fresh from disk. With nothing to verify against, the refusal offers an as-built changeset, the base model and against: {code: true} (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -16029,6 +16029,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence and never a verdict. An unplanned delete (the as-built deletes an element the plan keeps) carries a ready model_delete in takeBuilt, offered and never applied (#1979)."
   source_reference:
     provenance: extracted
     locations:
@@ -21218,7 +21219,7 @@ application.applicationfunction.read-batch-file:
   type: applicationfunction
   layer_id: application
   name: readBatchFile
-  description: Reads a batch file and returns its lists, validated with the tool's own item schemas
+  description: Reads a batch file and returns its lists, validated with the tool's own item schemas; a null-valued key (of the file's list items) is absent, as it is in a call.
   source_reference:
     provenance: extracted
     locations:
@@ -29421,7 +29422,7 @@ application.applicationfunction.code-evidence-interpret:
   type: applicationfunction
   layer_id: application
   name: codeEvidenceInterpret
-  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan."
+  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan. When items could not be looked up it says what the graph can't see is not drift and not missing, points at toRead (the files to read, element by element) and noSourceFile, and says how to set the references once read (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -29455,7 +29456,7 @@ application.applicationfunction.verify-against-code:
   type: applicationfunction
   layer_id: application
   name: verifyAgainstCode
-  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path, and reports the evidence with its interpret block. A test sketch is looked up by its test file and title among the test cases read from the file (a test case is not a graph node); what it can't confirm, and any link with a test sketch at an end, is listed as not checked for the agent, never as absent (#1684)."
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path. A test sketch is looked up by its test file and title among the test cases read from the file, and a link with a sketch at an end is not checked. An element with a source file but no symbol, or a symbol in a file the graph holds no code for (YAML, workflow files), is listed per file in toRead as not checked, with the instruction to read it element by element; one with no file is in noSourceFile. That is never drift or missing (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -29591,7 +29592,7 @@ application.applicationfunction.verify-layer:
   type: applicationfunction
   layer_id: application
   name: verifyLayer
-  description: Compares one layer's elements (data-store, technology or testing) with what the analyzer found in the code, into matched, in_graph_only, in_model_only and suggested_to_check lists with a status; what the analyzer cannot see is listed as not checked, never as drift.
+  description: Compares one layer's elements (data-store, technology or testing) with what the analyzer found in the code, into matched, in_graph_only, in_model_only, suggested_to_check and not_checked, with a status; what the analyzer cannot see is listed as not checked, never as drift. A data-store collection it can't check says why (no CREATE TABLE for it in the .sql files read, with tablesReadNote saying which were read), names what it reads and what would make it checkable (#2023).
   source_reference:
     provenance: extracted
     locations:
@@ -30807,7 +30808,7 @@ application.applicationfunction.find-symbol:
   type: applicationfunction
   layer_id: application
   name: findSymbol
-  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Escapes a quote in a symbol's name for CBM's Cypher parser (#1597)."
+  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Escapes a quote in a symbol's name for CBM's Cypher parser (#1597). When the symbol is in neither and the file holds no code in the graph (a configuration file), it says so (fileHoldsNoCode) rather than reporting the symbol absent (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -34368,7 +34369,7 @@ application.applicationfunction.same-experiment:
   type: applicationfunction
   layer_id: application
   name: sameExperiment
-  description: The entries of the same commit and configuration, oldest first.
+  description: The entries of the same commit and configuration, oldest first, test entries left out.
   source_reference:
     provenance: extracted
     locations:
@@ -34945,7 +34946,7 @@ application.applicationfunction.comparable-to:
   type: applicationfunction
   layer_id: application
   name: comparableTo
-  description: "The registered experiments a configuration is compared with: those with the same arm key, whatever their suggestions setting."
+  description: "The registered experiments a configuration is compared with: those with the same arm key, whatever their suggestions setting, never a test entry."
   source_reference:
     provenance: extracted
     locations:
@@ -34955,88 +34956,595 @@ application.applicationfunction.comparable-to:
     created_at: 2026-12-13T14:33:29.904Z
     updated_at: 2026-12-13T14:33:29.904Z
     version: 1
-application.applicationfunction.cards-beyond-view:
-  id: 484bf45c-bca0-4fb0-94cd-062da6a3f32b
-  path: application.applicationfunction.cards-beyond-view
+application.applicationfunction.model-delete-call-for:
+  id: d88b4aa2-c9d5-43c0-b646-c71900b42bcd
+  path: application.applicationfunction.model-delete-call-for
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: cardsBeyondView
-  description: "The cards a decide item covers that the agent's last answer did not list (#1941): the ones that hold the item until confirm: true."
+  name: modelDeleteCallFor
+  description: "The ready model_delete call codebase_verify offers with each page of a layer's in_model_only list: the full ids of the page's elements, for the agent to send once it has read the code and confirmed each is gone. Nothing is deleted for the agent."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: cardsBeyondView
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: modelDeleteCallFor
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T15:33:03.230Z
+    updated_at: 2026-12-13T15:33:03.230Z
     version: 1
-application.applicationfunction.held-message:
-  id: 2ae5a796-3a59-4270-b762-9218720f1300
-  path: application.applicationfunction.held-message
+application.applicationfunction.tables-read-note:
+  id: 1255fd1a-4967-4ead-a8d8-291b10b215ab
+  path: application.applicationfunction.tables-read-note
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: heldMessage
-  description: "The answer's words for a decide call held for confirm: which items cover cards beyond the agent's view or cards a none item of the call takes (#1941, #1977)."
+  name: tablesReadNote
+  description: Says which CREATE TABLE statements in which .sql files a data-store verify run read (or that it read none), so a collection with no match is told apart from one the check could not see. Appended to the data-store not-checked reasons; never counted as drift.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/layer-verify.ts
+        symbol: tablesReadNote
+  metadata:
+    created_at: 2026-12-13T15:55:23.914Z
+    updated_at: 2026-12-13T15:55:23.914Z
+application.applicationfunction.normalize-tool-arguments:
+  id: 3aacf397-b04d-48ba-ba8d-66e6333bfcb6
+  path: application.applicationfunction.normalize-tool-arguments
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: normalizeToolArguments
+  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, and a name the tool does not take but ARGUMENT_SYNONYMS maps to one it does (name for changeset, path for id, changes for updates, ids for elementId, type for otherType) is read as that canonical argument, never when the call also sends the canonical one. Returns the arguments and a note per synonym read, so the result can say which name was meant. Nothing is renamed: the canonical names are the only ones the tools list."
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: heldMessage
+      - file: cli/src/mcp/strict-schema.ts
+        symbol: normalizeToolArguments
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T15:34:03.780Z
+    updated_at: 2026-12-13T15:34:03.780Z
     version: 1
-application.applicationfunction.rule-name-note:
-  id: 8796c106-8cd1-49c5-bda2-6a805208853e
-  path: application.applicationfunction.rule-name-note
+application.applicationfunction.with-argument-notes:
+  id: eba3113a-7d00-49dc-bbf0-1939cbeed077
+  path: application.applicationfunction.with-argument-notes
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: ruleNameNote
-  description: Says a where item's name is its rule's, not the name of the element it staged, and how to name an element (a card item with name) (#1995).
+  name: withArgumentNotes
+  description: "Adds the notes normalizeToolArguments left (one line each: 'name was read as changeset') to a tool result as argumentNotes, so a caller sees which canonical name the call should use next time."
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: ruleNameNote
+      - file: cli/src/mcp/tool-registry.ts
+        symbol: withArgumentNotes
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T15:34:03.782Z
+    updated_at: 2026-12-13T15:34:03.782Z
+application.applicationfunction.build-judge-prompt:
+  id: 8f8a88d8-9a1d-4e1b-8438-4c8a68d1234e
+  path: application.applicationfunction.build-judge-prompt
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildJudgePrompt
+  description: "The judge's mission: the model and code it reads, how to read yes_when (a count is the whole population at the commit, by name or by named group; detail checks a yes but never makes it a no; an answer found only in the code is not a yes), and the verdict line it writes for each question as it decides."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: buildJudgePrompt
+  metadata:
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
     version: 1
-application.applicationfunction.read-shown:
-  id: 6b89905c-0866-48cf-8052-849ddcd7e905
-  path: application.applicationfunction.read-shown
+application.applicationfunction.parse-verdict-lines:
+  id: 4762129c-c774-4508-93ae-36a3cf2f7bfd
+  path: application.applicationfunction.parse-verdict-lines
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: readShown
-  description: Reads the cards the agent's last codebase_extract answer listed one by one, for the run it is deciding in.
+  name: parseVerdictLines
+  description: "Reads verdict lines from every assistant text of the session: one JSON object per line with a suite question id, answer yes or no, confidence high, medium or low, the basis, the model elements and code it rests on. A later line for a question replaces an earlier one; a line that breaks the contract (unknown id, a yes citing no model element) is reported, not kept."
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
-        symbol: readShown
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: parseVerdictLines
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
     version: 1
-application.applicationfunction.write-shown:
-  id: b44cf3c9-19b7-4893-8d37-917779c7008b
-  path: application.applicationfunction.write-shown
+application.applicationfunction.score-judgments:
+  id: 5771f80d-62bd-4490-816f-a8fc7da2d032
+  path: application.applicationfunction.score-judgments
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: writeShown
-  description: "Records the cards an answer listed (a run's answer replaces the record, a later page adds to it): what a decide item may cover without confirm."
+  name: scoreJudgments
+  description: "Completeness from verdicts files, for one agent model: per corpus (the latest run of each key), the questions answered yes with confidence (high or medium) over the suite's questions, with per-area counts and the unanswered counted as not yes; pooled over complete judgments only, one per corpus (its latest suite version; two fingerprints of that version pool neither, with a note), each with a Wilson 95% interval."
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
-        symbol: writeShown
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: scoreJudgments
   metadata:
-    created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
+    version: 1
+application.applicationfunction.judge-refusal:
+  id: 344ce624-ba57-440b-998b-3941fe4d552f
+  path: application.applicationfunction.judge-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: judgeRefusal
+  description: "What stops a judge run: --force with --resume (pass one); --resume with nothing held; a complete judgment already held for the experiment, corpus, suite version and fingerprint and agent model (--force judges anew); an incomplete one (--resume continues it, on the same model only); or, resuming, a model that changed since the judgment started."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: judgeRefusal
+  metadata:
+    created_at: 2026-12-13T14:46:06.592Z
+    updated_at: 2026-12-13T14:46:06.592Z
+    version: 1
+application.applicationfunction.claude-code-invoker:
+  id: 534a2139-629b-4d02-afef-6cb9050b5e81
+  path: application.applicationfunction.claude-code-invoker
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: claudeCodeInvoker
+  description: "assess-eval's headless Claude Code invoker, shared by step A and the completeness judge: one `claude -p` session with only the given MCP servers (--strict-mcp-config), the allowed tools, optional built-in tool list, settings sources and extra arguments, an environment it is given, a turn cap and a wall-clock cap (SIGTERM, then SIGKILL after 10 s), and an optional start check that reads the init line (model, auth source, MCP servers) and ends the session there; reports turns, tokens (cache included, summed from the messages when a cut-off session writes no result line), duration, cost, model, auth source, MCP servers and every assistant text."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: claudeCodeInvoker
+  metadata:
+    created_at: 2026-12-13T14:46:06.593Z
+    updated_at: 2026-12-13T14:46:06.593Z
+    version: 1
+application.applicationfunction.judge-corpus:
+  id: ae92219c-ee5f-4d5b-8785-b3069460c22a
+  path: application.applicationfunction.judge-corpus
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: judgeCorpus
+  description: "Runs the judge for one experiment and corpus: reads the suite and the model (and the builder's build it came from, refusing one built at another commit, a model with a staged changeset active, or a build whose dr is gone), checks the clone is at the suite's commit, plans one sealed session (prompt, read-only tools, subscription-only environment, caps, a start check that ends it on paid auth or a disconnected MCP server), invokes Claude Code through the shared invoker, merges the verdict lines, and writes the verdicts file and the registry entry before and after the session."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/judge.ts
+        symbol: run
+  metadata:
+    created_at: 2026-12-13T14:46:28.285Z
+    updated_at: 2026-12-13T14:46:28.285Z
+    version: 1
+application.applicationfunction.model-source:
+  id: 4c918e3b-471a-4e57-90e9-92876cc64715
+  path: application.applicationfunction.model-source
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelSource
+  description: "The DR model a judge run reads for a corpus and the builder's build it came from: --model, else the corpus's latest model output on the entry, matched to the endToEnd build whose model folder it is (its id, corpus commit and dr)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: modelSource
+  metadata:
+    created_at: 2026-12-13T15:18:30.477Z
+    updated_at: 2026-12-13T15:18:30.477Z
+    version: 1
+application.applicationfunction.cap-problems:
+  id: c2aa0539-e7cb-4a3e-bc77-4ea32d6e8ed3
+  path: application.applicationfunction.cap-problems
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: capProblems
+  description: "Problems with a live judge run's caps: --max-turns and --timeout-min must be positive, and the timeout at most 35791 minutes (a longer timer fires at once)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: capProblems
+  metadata:
+    created_at: 2026-12-13T15:18:30.478Z
+    updated_at: 2026-12-13T15:18:30.478Z
+    version: 1
+application.applicationfunction.subscription-env:
+  id: 9d0b0172-7c63-4013-af9f-f2d9597ac712
+  path: application.applicationfunction.subscription-env
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: subscriptionEnv
+  description: "The environment of a judge session or a corpus build's agent: this process's without what sends Claude Code to paid access (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK, _VERTEX, _FOUNDRY), so it runs on the subscription."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: subscriptionEnv
+  metadata:
+    created_at: 2026-12-13T15:18:30.478Z
+    updated_at: 2026-12-13T15:18:30.478Z
+    version: 1
+application.applicationfunction.judge-init-problem:
+  id: 6473dd99-ff39-423e-9208-ac6b11a82c07
+  path: application.applicationfunction.judge-init-problem
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: judgeInitProblem
+  description: "Why a judge session or a corpus build's agent must end at its start, before it spends anything: an auth source other than the subscription's login (none), or a dr or codebase-memory MCP server not connected."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: judgeInitProblem
+  metadata:
+    created_at: 2026-12-13T15:18:30.479Z
+    updated_at: 2026-12-13T15:18:30.479Z
+    version: 1
+application.applicationfunction.staged-active-changeset:
+  id: b8d18c4f-2eb8-47b0-8687-327b106e756b
+  path: application.applicationfunction.staged-active-changeset
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stagedActiveChangeset
+  description: "The changeset active on a model's project while it is still staged (.dr/active-changeset, else the older changesets/.active): the judge refuses such a model, since dr reads would show it with the changeset applied."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: stagedActiveChangeset
+  metadata:
+    created_at: 2026-12-13T15:18:30.479Z
+    updated_at: 2026-12-13T15:18:30.479Z
+    version: 1
+application.applicationfunction.apply-judgment:
+  id: f202c63c-1580-4ca5-a143-421ca81edb5e
+  path: application.applicationfunction.apply-judgment
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyJudgment
+  description: "Records a judgment on an experiment's registry entry: replaces the same key and run in endToEnd.judgments, keeps the builder's keys, adds its verdicts output once and sets cost.judge to every judgment's cost summed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: applyJudgment
+  metadata:
+    created_at: 2026-12-13T15:18:30.480Z
+    updated_at: 2026-12-13T15:18:30.480Z
+    version: 1
+application.applicationfunction.next-judgment-run:
+  id: 4ce063db-0c85-4e93-8413-447b15bc3448
+  path: application.applicationfunction.next-judgment-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nextJudgmentRun
+  description: "The run number a judge run writes: the held judgment's own when resuming, else one past the last."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: nextJudgmentRun
+  metadata:
+    created_at: 2026-12-13T15:19:07.869Z
+    updated_at: 2026-12-13T15:19:07.869Z
+    version: 1
+application.applicationfunction.tier1-for:
+  id: 3a396928-960b-47c5-a5b3-1b5829c4d5a8
+  path: application.applicationfunction.tier1-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: tier1For
+  description: "The CLI Tier-1 opt-in an experiment's configuration implies: provider and model for a decision-model backend the CLI's Tier 1 serves, or why the whole-repository extraction can't reproduce the configuration (a Claude backend, a question set other than the checkout's, Tier 0 or kind narrowing turned off)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: tier1For
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.clef-estimate:
+  id: 34dfa5e6-25be-4a0a-a6bf-fc1a221c7f69
+  path: application.applicationfunction.clef-estimate
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: clefEstimate
+  description: "The Clef dollars a build's Tier-1 fill would spend: cards Tier 0 leaves undecided or narrowed, times the corpus's measured price per asked card."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: clefEstimate
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.build-refusal:
+  id: 058b7b89-8903-419a-b6c3-db6602fb29a1
+  path: application.applicationfunction.build-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildRefusal
+  description: "Why a build may not start: a build of the same corpus and agent model is already recorded in the entry (unless forced). A failed build can be run again."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildRefusal
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.build-prompt:
+  id: a8bfe279-dad0-4e94-b6e9-54bf105032af
+  path: application.applicationfunction.build-prompt
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildPrompt
+  description: "The builder agent's prompt: model the whole repository through the dr extract flow, interpreting every card (founding rule), add what no card shows, and land its changesets. It never names the completeness questions."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildPrompt
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.model-size:
+  id: c906036d-12e6-4614-9086-a1131cf3fd3f
+  path: application.applicationfunction.model-size
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelSize
+  description: Elements and relationships per layer of the built model folder, and the changesets left staged.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: modelSizeOf
+  metadata:
+    created_at: 2026-12-13T14:48:41.096Z
+    updated_at: 2026-12-13T14:48:41.096Z
+    version: 1
+application.applicationfunction.with-model-output:
+  id: 2a5913b5-2c3d-4882-b9c0-e48bd10840ae
+  path: application.applicationfunction.with-model-output
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: With Model Output
+  description: Sets an experiment entry's model output for a corpus to the build's model folder. The judge reads the first model output of a corpus, so a newer build replaces the corpus's earlier one; the earlier build keeps its folder in endToEnd.builds.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: withModelOutput
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+application.applicationfunction.record-build:
+  id: f61a1371-a7c4-4850-934c-61ac3d1d92dc
+  path: application.applicationfunction.record-build
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordBuild
+  description: "Records a build in its experiment entry: replaces the build of the same id in endToEnd.builds, points the corpus's model output at its model when the build ended with one (a failed build leaves an earlier good one), and totals cost.buildClefUsd. Every other key, the judge's included, is kept."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: recordBuild
+  metadata:
+    created_at: 2026-12-13T15:29:32.214Z
+    updated_at: 2026-12-13T15:29:32.214Z
+    version: 1
+application.applicationfunction.has-judged-model:
+  id: 8c40ece6-c02a-430d-bb57-7722230e78b6
+  path: application.applicationfunction.has-judged-model
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: hasJudgedModel
+  description: "Whether a build's model is one for the judge to read: the build ended (not running or failed) and its model has elements."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: hasJudgedModel
+  metadata:
+    created_at: 2026-12-13T15:29:32.214Z
+    updated_at: 2026-12-13T15:29:32.214Z
+    version: 1
+application.applicationfunction.file-holds-no-code:
+  id: 9d9ef959-47ba-4bc6-948a-eb194b880135
+  path: application.applicationfunction.file-holds-no-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileHoldsNoCode
+  description: Asks the code graph whether a file holds nodes and none of them is code (only the file, its module and top-level keys, as a workflow or other configuration file does). findSymbol reports it, so verify against the code lists such a symbol as not checked, with the file to read, and never as absent (#1965).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: fileHoldsNoCode
+  metadata:
+    created_at: 2026-12-13T16:16:38.449Z
+    updated_at: 2026-12-13T16:16:38.449Z
+application.applicationfunction.rule-decided:
+  id: 8b3f3b55-9087-4dc1-8f2b-69c8933cf3ea
+  path: application.applicationfunction.rule-decided
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ruleDecided
+  description: Whether a Tier 0 rule answered the card without the model (it decided or rejected it).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: ruleDecided
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.arms-score-of:
+  id: 81f75a12-307b-4114-bd44-00a317ad56a4
+  path: application.applicationfunction.arms-score-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: arms scoreOf
+  description: An answer's correctness against gold; a missing row or a failed call is wrong.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: scoreOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.mcnemar:
+  id: fa870525-22a7-4b17-b7a6-438c769c4144
+  path: application.applicationfunction.mcnemar
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mcnemar
+  description: Exact two-sided sign-test p-value for lost against gained discordant pairs (as compare.ts).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: mcnemar
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.accuracy-of:
+  id: e3c17923-baec-4a30-aa48-94c29ccbdff9
+  path: application.applicationfunction.accuracy-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: accuracyOf
+  description: "Layer and end-to-end type accuracy of the two runs on a pool of cards, paired: cards each gets right, those B loses and gains against A, and the McNemar p."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: accuracyOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.split-of:
+  id: 5762bbfc-d4f8-43f0-b5f8-ac44f0d6e131
+  path: application.applicationfunction.split-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: splitOf
+  description: "Splits cards by run A's Tier 0 rule: the cards the model answered (and of those, where a narrowing rule sent candidates) and the cards a rule decided with no model call."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: splitOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.calibration-of:
+  id: bd5bc683-5e93-450b-a76c-cbc470ce7ff4
+  path: application.applicationfunction.calibration-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: calibrationOf
+  description: "Calibration of (confidence, outcome) pairs: Brier score, expected calibration error and reliability bins; pairs with no confidence are left out."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: calibrationOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.run-calibration:
+  id: c0f92b0b-16d4-4ded-8269-8d3f45ff2b4d
+  path: application.applicationfunction.run-calibration
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runCalibration
+  description: "Calibration of one run over the cards it answered with the model: the layer on every answer, the type on element answers."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: runCalibration
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.spend-of:
+  id: 07c2c2ca-f790-466c-b902-a053345b1a00
+  path: application.applicationfunction.spend-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: spendOf
+  description: A run's model calls, failures, cost, and mean and median latency over the model calls only.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: spendOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.none-use:
+  id: cffbddae-0157-4c04-be37-1425841c0a20
+  path: application.applicationfunction.none-use
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: noneUse
+  description: "How a run uses none on a pool: the gold-none cards it places as an element and the cards it answers none, with how many of those are right."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: noneUse
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
     version: 1

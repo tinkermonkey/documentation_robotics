@@ -31,6 +31,7 @@ import type { SourceReference } from "../../types/index.js";
 import { schemaLookupHint, undefinedTypeWarning } from "../../utils/error-hints.js";
 import { SchemaValidator, suggestNodeTypes } from "../../validators/schema-validator.js";
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions, getErrorMessage } from "../../utils/errors.js";
+import { requiredAttributesLine } from "../../utils/required-attributes.js";
 import { effectiveAttributePatch, resolveAttributeUpdate } from "../../utils/attribute-patch.js";
 import { deriveElementId } from "../../utils/id-generator.js";
 import { checkNewId, renameElementId, type RenameOutcome } from "./model-rename.js";
@@ -88,7 +89,8 @@ const updateFields = {
     .optional()
     .describe(
       "Replaces the element's source locations with this one file (and sourceSymbol with it). To add a location " +
-        "beside the ones the element has, use addSourceLocation; to remove one, removeSourceLocation. Sent without " +
+        "beside the ones the element has, use addSourceLocation; to remove one, removeSourceLocation. Sent with " +
+        "them, this sets the primary location first and they then remove and add beside it, in one call. Sent without " +
         "sourceProvenance, a file the element doesn't reference yet is set by hand, so it gets 'manual'; a file it " +
         "already references keeps the element's provenance."
     ),
@@ -120,7 +122,7 @@ const updateFields = {
   removeSourceLocation: sourceLocationSchema.describe(
     "Remove source locations: {file} every location in that file, {file, symbol} that one. Refused when none " +
       "matches. Removing the last location of an 'extracted' or 'manual' reference removes the reference. Applied " +
-      "before addSourceLocation, so the two move a location."
+      "before addSourceLocation, so the two move a location. With sourceFile, they change the locations it sets."
   ),
 };
 
@@ -164,21 +166,21 @@ function validateUpdateSourceReferenceOptions(args: UpdateSpec): void {
   }
 
   if (args.addSourceLocation || args.removeSourceLocation) {
-    const conflicting = (["sourceFile", "sourceSymbol", "clearSourceReference"] as const).filter(
-      (field) => args[field] !== undefined
-    );
-    if (conflicting.length > 0) {
-      const verb = conflicting.length === 1 ? "replaces" : "replace";
+    // sourceFile and sourceSymbol set the primary location first (#1939), the location fields then
+    // remove and add beside it. Only clearSourceReference has no meaning with them: it leaves no
+    // reference for a location to go on.
+    if (args.clearSourceReference) {
       throw new CLIError(
-        `addSourceLocation and removeSourceLocation change one location; ${conflicting.join(" and ")} ${verb} them all`,
+        "clearSourceReference removes the source reference, so addSourceLocation and removeSourceLocation have nothing to change",
         ErrorCategory.USER,
         [
-          "Send one or the other: sourceFile (with sourceSymbol) to replace the locations, or the location fields " +
-            "to add or remove one",
+          "Send clearSourceReference alone to remove the reference, or the location fields (with sourceFile and " +
+            "sourceSymbol if you also set the primary location) to change it",
         ]
       );
     }
-    // Provenance and repository go with the location change; they are checked there.
+    // The primary location's own options are checked when it is settled against the element.
+    if (args.sourceFile || args.sourceSymbol) precheckUpdateSourceReferenceOptions(args, "mcp");
     return;
   }
 
@@ -325,6 +327,27 @@ function alreadyAsSent(
   return true;
 }
 
+/**
+ * The refusal for an id the model and the active changeset don't have. An element whose model_add was
+ * refused (a batch stages the valid items and reports the rest as invalid) was never staged, so an
+ * update of it lands here: say so, and that model_add with the attributes its type requires is the
+ * call (#1935).
+ */
+function elementNotFound(id: string): CLIError {
+  const [layer, type] = id.split(".");
+  // Only a type with required attributes can have been refused for them; others get the plain refusal.
+  const required = layer && type ? requiredAttributesLine(`${layer}.${type}`) : undefined;
+  return new CLIError(`Element ${id} not found`, ErrorCategory.NOT_FOUND, [
+    'Use "model_search" to find similar elements',
+    ...(required
+      ? [
+          "If its model_add was refused for missing attributes it was never staged, and an update can't change it: " +
+            `send model_add again with the attributes (${required})`,
+        ]
+      : []),
+  ]);
+}
+
 /** Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. */
 export async function updateElement(model: Model, args: UpdateSpec): Promise<UpdateOutcome> {
   validateUpdateSourceReferenceOptions(args);
@@ -334,34 +357,32 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   const attributePatch = effectiveAttributePatch(args.attributePatch);
 
   const layerName = await findElementLayer(model, args.id);
-  if (!layerName) {
-    throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, [
-      'Use "model_search" to find similar elements',
-    ]);
-  }
+  if (!layerName) throw elementNotFound(args.id);
 
   const layer = await model.getLayer(layerName);
   const element = layer?.getElement(args.id);
-  if (!layer || !element) {
-    throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, [
-      'Use "model_search" to find similar elements',
-    ]);
-  }
+  if (!layer || !element) throw elementNotFound(args.id);
 
   // Settle partial source fields first: one that is ignored (with a warning) is not an update.
   const currentSource = element.getSourceReference();
   // A location added or removed (#1260) settles against the element's reference on its own.
+  // With sourceFile or sourceSymbol too, those set the primary location first and the change goes on
+  // that reference: replace, then remove, then add (#1939).
+  const primary =
+    (args.addSourceLocation || args.removeSourceLocation) && (args.sourceFile || args.sourceSymbol)
+      ? resolveSourceReferenceOptions(args, "mcp", currentSource)
+      : undefined;
   const locationChange =
     args.addSourceLocation || args.removeSourceLocation
       ? settleSourceLocationChange(
           { add: args.addSourceLocation, remove: args.removeSourceLocation },
-          currentSource,
+          (primary && buildSourceReference(primary.options, currentSource)) || currentSource,
           args,
           "mcp"
         )
       : undefined;
   const source = locationChange
-    ? { options: {}, warnings: locationChange.warnings }
+    ? { options: {}, warnings: [...(primary?.warnings ?? []), ...locationChange.warnings] }
     : resolveSourceReferenceOptions(args, "mcp", currentSource);
   const warnings: string[] = [...source.warnings];
 
@@ -580,7 +601,8 @@ export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
     "Update an existing element's name, description, type, attributes, or source reference. attributes replaces " +
     "all attributes; attributePatch changes only the keys it names (null removes one). newId renames the id " +
     "(after a name change), moving the element's relationships with it. sourceFile replaces the " +
-    "element's source locations; addSourceLocation and removeSourceLocation add or remove one. Send one (id and its " +
+    "element's source locations; addSourceLocation and removeSourceLocation add or remove one, beside it when sent with " +
+    "sourceFile. Send one (id and its " +
     "fields) or many (updates: [{id, ...}, ...], or file for a large list). An update the element already matches " +
     "is unchanged, and nothing is written. The items that need attention are invalid (with the reason), no-op, or " +
     "applied with a warning. " +

@@ -1,0 +1,14 @@
+id: changeset-1797178637909-2nvdub8ug
+name: review-fixes-verify-descriptions-2059-as-built
+description: "As-built record for review-fixes-verify-descriptions-2059 (review of PR #2059): the plan verified against the code the review fixes build."
+created: 2026-12-13T16:17:17.969Z
+modified: 2026-12-13T16:17:56.025Z
+status: recorded
+baseSnapshot: v2:sha256:dd65cd859b1024bb650f430f8452a898679995167fc303f493c3f35e2e65f28b
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797178500753-qulqj3vmj
+scope:
+  since: 3489a83
+  codeCommit: 611e8e08d9dba449f999d872d42c6053d61e6dc2

@@ -1,0 +1,14 @@
+id: changeset-1797177058190-vrk57mluw
+name: verify-covers-config-only-changes-and-stale-sketches-as-built
+description: "As-built record for verify-covers-config-only-changes-and-stale-sketches (#2035): the plan verified against the code the PR builds."
+created: 2026-12-13T15:50:58.275Z
+modified: 2026-12-13T16:07:41.385Z
+status: recorded
+baseSnapshot: v2:sha256:09b913790856a17225937122d907a2639a0af00c18e043e14536afdff4ef9a94
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797175976512-8pxbc85cf
+scope:
+  since: 07e884cd
+  codeCommit: 25830d62006f42a215a80ac575834f6545347f40

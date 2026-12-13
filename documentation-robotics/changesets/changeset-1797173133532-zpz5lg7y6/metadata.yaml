@@ -1,0 +1,19 @@
+id: changeset-1797173133532-zpz5lg7y6
+name: completeness-judge
+description: |-
+  A judge agent that answers a held-out corpus's completeness questions against the DR model an extraction experiment ended with, headless through Claude Code on Opus, only when required (#2002, workstream #2005).
+
+  **In scope:**
+  - `product.feature.completeness-judge`, realizing `product.softwarecapability.extraction-experiment-measurement`, scheduled for the Extraction evaluation framework milestone.
+  - `bun judge.ts` in `cli/scripts/classify-eval` (`application.applicationservice.completeness-judge-run`): for one experiment and corpus, reads the suite and the model folder, runs one sealed `claude -p` session (subscription only, user settings and plugins not loaded, read-only dr and codebase-memory tools plus Read/Grep/Glob, turn and time caps), collects per-question verdicts (yes or no, confidence, evidence in model elements and code), and records them with their cost on the experiment's registry entry (`endToEnd.judgments`, `outputs`, `cost.judge`). Refused when a judgment exists for the experiment, corpus, suite version and fingerprint and agent model, unless forced; an incomplete one resumes with `--resume`.
+  - The pure parts in `lib/judge.ts`: prompt building, verdict parsing, scoring (completeness per corpus and pooled), the cache key and refusal.
+  - assess-eval's Claude Code invoker (`step-a-claude.ts`) shared, not copied: options for the tool list, extra arguments, environment, a wall-clock cap, cache tokens and every assistant text.
+
+  **Done when:** the unit tests cover the pure parts, a real Opus run on a small scratch model of one held-out corpus gives honest, evidenced verdicts, and its cost is recorded.
+created: 2026-12-13T14:45:33.992Z
+modified: 2026-12-13T15:05:35.237Z
+status: committed
+baseSnapshot: v2:sha256:ffea36ee4ea744a0917cbf3c989eb3538ce80083dab49d0cd8357b70bbcefd6c
+origin:
+  kind: plan
+purpose: plan

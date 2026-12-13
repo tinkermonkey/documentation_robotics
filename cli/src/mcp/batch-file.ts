@@ -27,7 +27,7 @@ import { lstat, readFile, readlink, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { z, type ZodRawShape } from "zod";
 import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
-import { unknownArgumentsMessage } from "./strict-schema.js";
+import { unknownArgumentsMessage, withoutNulls } from "./strict-schema.js";
 
 /** The largest batch file read. A batch near this size is better sent as several. */
 export const MAX_BATCH_FILE_BYTES = 64 * 1024 * 1024;
@@ -315,7 +315,9 @@ export async function readBatchFile<Shape extends ZodRawShape>(
     ]);
   }
 
-  const unknown = Object.keys(parsed).filter((key) => !names.includes(key));
+  // A null is absent in a file as it is in a call (#1968).
+  parsed = withoutNulls(parsed as Record<string, unknown>);
+  const unknown = Object.keys(parsed as Record<string, unknown>).filter((key) => !names.includes(key));
   if (unknown.length > 0) {
     throw new CLIError(
       unknownArgumentsMessage(`${tool}'s file`, names, unknown),

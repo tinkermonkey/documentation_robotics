@@ -87,3 +87,22 @@ describe("takeBuilt on an unplanned element (#1714)", () => {
     expect((await relationshipAddHandler({ ...(link.arguments as any), rootPath })).isError).toBeFalsy();
   });
 });
+
+describe("takeBuilt on an unplanned delete (#1979)", () => {
+  it("is a ready model_delete for an element the as-built changeset deletes and the plan keeps", () => {
+    const STALE = "testing.testcasesketch.a-renamed-test";
+    const gone = {
+      id: STALE,
+      layer: "testing",
+      type: "testcasesketch",
+      name: "a renamed test",
+      attributes: {},
+      change: "deleted" as const,
+    };
+    const built = { label: "as-built", kind: "changeset" as const, elements: [], relationships: [], changedElements: [gone], changedRelationships: [], notes: [] };
+    const plan = planFromChangeset(changeset([]));
+    const unplanned = verifyChangeset(plan, built as never).elements.unplanned.find((u) => u.id === STALE);
+    expect(unplanned?.change).toBe("deleted");
+    expect(unplanned?.takeBuilt).toEqual([expect.objectContaining({ tool: "model_delete", arguments: { ids: [STALE] } })]);
+  });
+});

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797178637909-2nvdub8ug",
+  "changesetName": "review-fixes-verify-descriptions-2059-as-built",
+  "gitHead": "611e8e08d9dba449f999d872d42c6053d61e6dc2",
+  "since": "3489a83",
+  "layers": null,
+  "writtenAt": "2026-12-13T16:17:19.572Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.file-holds-no-code",
+      "file": "cli/src/analyzers/call-path.ts",
+      "symbol": "fileHoldsNoCode",
+      "name": "fileHoldsNoCode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-does-not-say-it-when-the-file-holds-a-a4aebf90",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findSymbol in a file the graph holds no code for (#1965) > does not say it when the file holds a function or class",
+      "name": "findSymbol in a file the graph holds no code for (#1965) > does not say it when the file holds a function or class",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-says-so-when-the-file-holds-only-the-file-5d3cf2a0",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findSymbol in a file the graph holds no code for (#1965) > says so when the file holds only the file, its module and top-level keys",
+      "name": "findSymbol in a file the graph holds no code for (#1965) > says so when the file holds only the file, its module and top-level keys",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-does-not-call-a-symbol-absent-from-a-164e4d39",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > does not call a symbol absent from a file the graph holds no code for (a workflow's job)",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > does not call a symbol absent from a file the graph holds no code for (a workflow's job)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-says-an-intent-element-with-no-file-e2ce3ab9",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > says an intent element with no file is to be checked by its links, not given a source reference",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > says an intent element with no file is to be checked by its links, not given a source reference",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

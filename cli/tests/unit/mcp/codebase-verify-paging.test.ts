@@ -4,7 +4,7 @@
  * summary are over everything whatever the page.
  */
 import { describe, expect, it } from "bun:test";
-import { pageLayerReport, summaryOf, VERIFY_PAGE_SIZE } from "../../../src/mcp/tools/codebase-verify.js";
+import { modelDeleteCallFor, pageLayerReport, summaryOf, VERIFY_PAGE_SIZE } from "../../../src/mcp/tools/codebase-verify.js";
 import type { LayerVerifyEntry, LayerVerifyReport } from "../../../src/analyzers/types.js";
 
 const entry = (i: number): LayerVerifyEntry => ({ id: `testing.testcasesketch.case-${i}`, type: "testing.testcasesketch", name: `case ${i}`, files: ["tests/a.test.ts"] });
@@ -125,5 +125,48 @@ describe("summaryOf (#1895)", () => {
     expect(summary.layers[0].not_checked).toBeUndefined();
     expect(summary.interpret).toEqual({ what: "x" });
     expect(summary.more).toContain("without summary");
+  });
+});
+
+describe("in_model_only comes with a ready model_delete (#1979)", () => {
+  const stale = (n: number) =>
+    Array.from({ length: n }, (_, i): LayerVerifyEntry => ({
+      id: `testing.testcasesketch.a-very-long-test-title-that-went-stale-after-the-file-was-renamed-and-keeps-going-on-${i}`,
+      type: "testing.testcasesketch",
+      name: `stale ${i}`,
+      files: ["tests/old.test.ts"],
+      reason: "the code has no symbol this element names",
+    }));
+
+  it("sends the full ids of the page's elements, never shortened, and deletes nothing itself", () => {
+    const whole = { ...layer(0, 0, 0), buckets: { matched: [], in_graph_only: [], in_model_only: stale(31), not_indexed: [] } };
+    const { layer: paged } = pageLayerReport(whole, { limit: 40 });
+    expect(paged.model_delete!.tool).toBe("model_delete");
+    const ids = (paged.model_delete!.arguments as { ids: string[] }).ids;
+    expect(ids).toHaveLength(31);
+    expect(ids[0]).toBe(whole.buckets.in_model_only[0].id);
+    expect(ids[0].length).toBeGreaterThan(90);
+    expect(paged.model_delete!.note).toContain("Nothing is deleted for you");
+    expect(paged.model_delete!.note).toContain("read the code");
+  });
+
+  it("covers only the ids on the page, and is absent when the list is empty", () => {
+    const whole = { ...layer(0, 0, 0), buckets: { matched: [], in_graph_only: [], in_model_only: stale(10), not_indexed: [] } };
+    const { layer: paged } = pageLayerReport(whole, { limit: 4, offset: 4 });
+    expect((paged.model_delete!.arguments as { ids: string[] }).ids).toEqual(whole.buckets.in_model_only.slice(4, 8).map((e) => e.id));
+    expect(pageLayerReport(layer(3, 0, 0), {}).layer.model_delete).toBeUndefined();
+    expect(modelDeleteCallFor([])).toBeUndefined();
+  });
+
+  it("uses an API entry's dotted path, not its internal id", () => {
+    expect(modelDeleteCallFor([{ id: "2d1c0a0e-uuid", path: "api.operation.get-users" }])!.arguments).toEqual({ ids: ["api.operation.get-users"] });
+  });
+
+  it("is left out of the summary, which holds no entries", () => {
+    const whole = { ...layer(0, 0, 0), buckets: { matched: [], in_graph_only: [], in_model_only: stale(3), not_indexed: [] } };
+    const { layer: paged } = pageLayerReport(whole, {});
+    const summary = summaryOf({ page: { totals: {} }, layers: [paged], buckets: {}, model_delete: paged.model_delete }) as { layers: Array<Record<string, unknown>> };
+    expect(summary.layers[0]).not.toHaveProperty("model_delete");
+    expect(summary).not.toHaveProperty("model_delete");
   });
 });

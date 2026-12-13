@@ -48,8 +48,10 @@ compared with the baseline of its own configuration
 - **Tier 0 plus Clef** on Cloudflare Workers AI, today's production cascade. It is recorded now.
 - **Tier 0 plus Claude Haiku**, the Claude arm of
   [#1593](https://github.com/tinkermonkey/documentation_robotics/issues/1593)
-  (`claude-haiku --effort medium --kind-narrow --tier0`). It is recorded once a valid Anthropic API
-  key is available. #1593's "without suggestions" arm is then an experiment against it.
+  (`claude-haiku --effort medium --kind-narrow --tier0`). It is recorded as the registry entry
+  `haiku-with-suggestions-51bc0a4-2a5bcf` (2026-12-13). #1593's "without suggestions" arm,
+  `haiku-without-suggestions-51bc0a4-2d49cc`, is an experiment against it; its comparison is in
+  [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md) section 21.
 
 An experiment is measured three ways: end to end, per card, and by cost.
 
@@ -99,12 +101,20 @@ model is a different experiment, not a comparison.
    their suggestions are a head start, and the agent reads the code and decides. A suggestion is never
    accepted as is just because it was made, so what is measured is how much the extraction helps an
    agent, not how many of its suggestions survive. Building is the workstream "Build each held-out
-   corpus's model with an experiment" ([#2010](https://github.com/tinkermonkey/documentation_robotics/issues/2010)).
+   corpus's model with an experiment" ([#2010](https://github.com/tinkermonkey/documentation_robotics/issues/2010)):
+   `build-model.ts` runs the experiment checkout's own `dr` on a scratch copy of the repository and the agent
+   with that `dr`'s MCP server, and records the model folder with the experiment (the classify-eval README's
+   "Building a corpus's model").
 2. **Judge.** A second agent, the judge, answers the corpus's completeness questions from the model,
    checking the model's answer against the code and the question's evidence pointers. An answer found
    only in the code is not a "yes". Judging is the workstream "Judge an extraction's model complete
-   with an agent" ([#2002](https://github.com/tinkermonkey/documentation_robotics/issues/2002)), which
-   defines the judge's verdicts.
+   with an agent" ([#2002](https://github.com/tinkermonkey/documentation_robotics/issues/2002)):
+   `bun judge.ts` runs one sealed Claude Code session per corpus, on the subscription, with read-only
+   tools. Per question it answers yes or no with a confidence (high, medium or low), the model
+   elements and code it rests on, and, for a no, what the model lacks. A question counts when it is
+   answered yes at high or medium confidence. A count in `yes_when` is the population at the commit,
+   accounted for by name or by a named group. The classify-eval README's "Judging completeness" has
+   the verdict format and what is recorded.
 3. **Score.** **Completeness is the share of questions answered "yes" with confidence**: the model
    accounts for everything the question's `yes_when` names. Anything less (partial, no, unsure)
    counts as not yes. It is reported per corpus, pooled over the held-out corpora, and per question
@@ -161,9 +171,13 @@ Reported, never netted against quality: a cheaper experiment that is worse is st
 maintainer weighs the trade.
 
 - **Clef dollars**: each prediction's `cost_usd` (Workers AI list price), summed per corpus and in
-  all. The milestone's Clef spend is capped at $5, mostly for the baseline.
+  all. The milestone's Clef spend is capped at $5, mostly for the baseline. A whole-repository build
+  costs far more than the per-card run: Tier 1 is asked about every card Tier 0 leaves, about 1,600
+  in miniflux, 2,300 in jaeger-ui and 4,100 in umami, so roughly $2, $2.50 and $5.40 (about $10 an
+  experiment) on origin/main of 2026-12-13. A build's Clef spend is capped and recorded with it.
 - **Claude Code**: for each agent run (build and judge apart), turns, input and output tokens, and
-  wall-clock time, from the run's result record (`num_turns`, `usage`, `duration_ms`). Runs are on
+  wall-clock time, from the run's result record (`num_turns`, `usage` with its cache reads and
+  writes, `duration_ms`). Runs are on
   the subscription; the dollar figure Claude Code reports is notional and is recorded but not
   compared.
 
@@ -223,7 +237,9 @@ Agent runs cost time, and on the subscription they share capacity with everythin
 | Corpus roles                     | `data/<corpus>/meta.json` (`held_out`, `seen`), `lib/corpora.ts`                                              |
 | Whole-repository clones          | `bun corpora.ts --fetch`, `~/workspace/eval-corpus/<corpus>`                                                  |
 | Question suites and their format | `data/<corpus>/completeness/suite.json`, the README's "Completeness questions"; `bun completeness.ts --check` |
+| The judge and its verdicts       | `judge.ts`, `lib/judge.ts`, the README's "Judging completeness"; `experiments/judgments/`                     |
 | Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                                      |
+| Building a corpus's model        | `build-model.ts`, `lib/corpus-build.ts`; the README's "Building a corpus's model"                             |
 | The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                                  |
 | The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                                            |
 

@@ -28,9 +28,14 @@ describe("registeredInputSchema", () => {
     expect(refusal(registeredInputSchema("changeset_brief", BRIEF), { changeset: "x" })).toBe(
       "changeset_brief doesn't take 'changeset' (did you mean 'changesetId' for 'changeset'?). It takes: changesetId, sections, rootPath."
     );
-    expect(refusal(registeredInputSchema("changeset_commit", COMMIT), { changesetId: "x" })).toContain(
+    expect(refusal(registeredInputSchema("a_tool", COMMIT), { changesetId: "x" })).toContain(
       "did you mean 'changeset' for 'changesetId'"
     );
+    // changeset_commit knows changesetId as a synonym (#1973): it reads it as changeset.
+    expect(registeredInputSchema("changeset_commit", COMMIT).safeParse({ changesetId: "x" })).toMatchObject({
+      success: true,
+      data: { changeset: "x" },
+    });
   });
 
   it("gives every tool the optional rootPath", () => {
