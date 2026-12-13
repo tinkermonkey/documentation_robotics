@@ -8,8 +8,8 @@
  * scope (the held-out corpora pooled, every corpus pooled, each corpus alone) and per pool of cards:
  *
  * - all cards; the cards the model answered in A (a Tier 0 rule did not decide them, so A and B are
- *   one model with and without the notes), and of those the ones a narrowing rule sent candidates for; the cards A's Tier 0 rule decided with no model
- *   call (A is a rule, B the model);
+ *   one model with and without the notes), and of those the ones a narrowing rule sent candidates for;
+ *   the cards A's Tier 0 rule decided with no model call (A is a rule, B the model);
  * - layer and end-to-end type accuracy against gold, paired, with the exact McNemar test on the cards
  *   one run gets right and the other wrong (as compare.ts); a failed call counts as wrong;
  * - how each run uses `none`; calibration of each run's self-reported confidence (Brier score, expected
@@ -71,9 +71,7 @@ function load(corpus: string, a: string, b: string): ArmCard[] {
 function accuracyRow(name: string, cards: ArmCard[]): string {
   const acc = accuracyOf(cards);
   const cell = (p: Paired, side: "a" | "b") => ci(p[side], p.cards);
-  return [
-    `| ${name} | ${cards.length} | ${cell(acc.layer, "a")} | ${cell(acc.layer, "b")} | ${acc.layer.lost} / ${acc.layer.gained} | ${pText(acc.layer.p)} | ${cell(acc.type, "a")} | ${cell(acc.type, "b")} | ${acc.type.lost} / ${acc.type.gained} | ${pText(acc.type.p)} |`
-  ].join("");
+  return `| ${name} | ${cards.length} | ${cell(acc.layer, "a")} | ${cell(acc.layer, "b")} | ${acc.layer.lost} / ${acc.layer.gained} | ${pText(acc.layer.p)} | ${cell(acc.type, "a")} | ${cell(acc.type, "b")} | ${acc.type.lost} / ${acc.type.gained} | ${pText(acc.type.p)} |`;
 }
 
 const ACCURACY_HEAD = [
@@ -81,9 +79,8 @@ const ACCURACY_HEAD = [
   "|---|---|---|---|---|---|---|---|---|---|"
 ];
 
-function calibrationRows(name: string, c: Calibration): string[] {
-  const head = `| ${name} | ${c.n} | ${num(c.brier)} | ${num(c.ece)} |`;
-  return [head];
+function calibrationRow(name: string, c: Calibration): string {
+  return `| ${name} | ${c.n} | ${num(c.brier)} | ${num(c.ece)} |`;
 }
 
 function reliability(c: Calibration): string {
@@ -151,12 +148,10 @@ function scopeSection(title: string, cards: ArmCard[]): string[] {
     "|---|---|---|---|"
   );
   md.push(
-    ...calibrationRows("layer, with", ca.layer),
-    ...calibrationRows("layer, without", cb.layer)
-  );
-  md.push(
-    ...calibrationRows("type, with", ca.type),
-    ...calibrationRows("type, without", cb.type),
+    calibrationRow("layer, with", ca.layer),
+    calibrationRow("layer, without", cb.layer),
+    calibrationRow("type, with", ca.type),
+    calibrationRow("type, without", cb.type),
     ""
   );
   md.push(`- Type reliability, with: ${reliability(ca.type) || "n/a"}`);
