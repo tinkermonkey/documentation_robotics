@@ -67423,3 +67423,21 @@ testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-c
     created_at: 2026-12-13T17:33:44.120Z
     updated_at: 2026-12-13T17:33:44.120Z
     version: 1
+testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-keeps-an-issue-about-the-run-ce32309a:
+  id: 1324b195-72c2-405a-aa2b-5a1ac34b23d0
+  path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-keeps-an-issue-about-the-run-ce32309a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: ids and changeset narrow to the elements checked (#2020) > keeps an issue about the run itself when narrowing, so a stage that could not run never reads as valid"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_validate: ids and changeset narrow to the elements checked (#2020) > keeps an issue about the run itself when narrowing, so a stage that could not run never reads as valid"
+  metadata:
+    created_at: 2026-12-13T18:04:00.798Z
+    updated_at: 2026-12-13T18:04:00.798Z
+    version: 1

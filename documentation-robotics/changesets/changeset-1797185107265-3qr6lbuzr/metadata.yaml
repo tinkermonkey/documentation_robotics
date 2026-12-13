@@ -1,0 +1,14 @@
+id: changeset-1797185107265-3qr6lbuzr
+name: extract-e6c72c3..c146d82
+description: "As-built record verifying close-model-gaps-reviewing-pr-2084 (PR #2084 review fix)."
+created: 2026-12-13T18:05:07.317Z
+modified: 2026-12-13T18:05:56.213Z
+status: recorded
+baseSnapshot: v2:sha256:3831a05d93d3e9c2ffa84b0ecbdc118bbab4524b4580a985b7ec8f913b13835f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797185029728-ajs50jc41
+scope:
+  since: origin/main
+  codeCommit: c146d8285071723fc825d0701cbd0dc4fc14d242

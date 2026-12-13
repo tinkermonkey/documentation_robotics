@@ -1,0 +1,15 @@
+id: changeset-1797185029728-ajs50jc41
+name: close-model-gaps-reviewing-pr-2084
+description: |-
+  Close the model gaps found reviewing PR #2084: a narrowed model_validate keeps run-level errors (a stage that could not run), so the model-validation feature says so and says an unknown id is refused; the features' documentation attribute carries the same text; one test sketch for the new test.
+
+  **In scope:** `product.feature.model-validation`, `product.feature.model-search-and-read`, one `testing.testcasesketch` linked to `application.applicationservice.model-validate-handler`.
+
+  **Done when:** `changeset_verify` against the as-built extract finds the sketch and its link, and the landing is the PR's last commit.
+created: 2026-12-13T18:03:49.781Z
+modified: 2026-12-13T18:05:56.193Z
+status: committed
+baseSnapshot: v2:sha256:3831a05d93d3e9c2ffa84b0ecbdc118bbab4524b4580a985b7ec8f913b13835f
+origin:
+  kind: plan
+purpose: plan
