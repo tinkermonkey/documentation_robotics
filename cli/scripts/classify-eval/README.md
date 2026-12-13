@@ -372,6 +372,119 @@ of its repository. An Opus pass per corpus then checked every claim against the 
 dropped overlap, added what no question reached, and split each criterion into the architecture-grain
 `yes_when` and the code-grain `detail`. jaeger-ui has 35 questions, miniflux 36 and umami 36.
 
+## Judging completeness (#2002)
+
+The judge is a Claude Code agent that answers a held-out corpus's suite against the DR model an experiment ended
+with, checking the model against the corpus's code. Completeness is the share of questions it answers "yes" with
+confidence. It runs only when asked.
+
+```bash
+bun judge.ts run --experiment <id> --corpus miniflux --dry-run        # the command, the caps and the prompt; nothing runs
+bun judge.ts run --experiment <id> --corpus miniflux                  # judge the experiment's model of miniflux
+bun judge.ts run --experiment <id> --corpus miniflux --model <dir>    # a model folder the entry doesn't name yet
+bun judge.ts run --experiment <id> --corpus miniflux --resume         # ask only what a capped session left unanswered
+bun judge.ts run --experiment <id> --corpus miniflux --force          # judge anew (a new run number)
+bun judge.ts run --experiment <id> --corpus miniflux --force --only data-01,api-01  # a new run asking only these (incomplete)
+bun judge.ts score --experiment <id>                                  # completeness per corpus and pooled
+```
+
+**What it reads.** The model is `--model` (a `documentation-robotics/` folder, or the project folder holding one),
+else the entry's latest `model` output for the corpus (`{ kind: "model", corpus, path }`, which the builder
+records; a path outside this directory is kept absolute). When the builder's `endToEnd.builds` records the build
+whose `modelDir` that is, the judgment names it (`buildId`), the build's `corpusCommit` must be the suite's
+commit, and the dr server reads the model with the build's own `dr` unless `--dr` is given. The judge decides
+nothing about baselines: a test build or a `testRun` entry is judged like any other, and the comparison report
+leaves it out. The code is the corpus clone (`--dir`, else `DR_EVAL_CORPUS_DIR`,
+else `~/workspace/eval-corpus`), which must be at the suite's `source_commit`. The agent model is `--agent-model`,
+else the experiment's configured one, else `opus`.
+
+**The session.** One `claude -p` session per run, through assess-eval's invoker (`step-a-claude.ts`), sealed:
+
+- on the subscription: what sends Claude Code to paid access is left out of its environment (`ANTHROPIC_API_KEY`,
+  `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK`, `_VERTEX`, `_FOUNDRY`), and a session
+  whose start reports any auth source but `none` (the subscription's login) is ended there, before it spends
+  anything;
+- with its MCP servers up: a session whose start reports the dr or codebase-memory server not `connected` is ended
+  there too, so a judge that can't read the model never records a judgment of "no";
+- no user, project or local settings (`--setting-sources ""`), so none of the maintainer's plugins, hooks or memory
+  files reach it;
+- the dr server (the model, read tools only: `model_*` reads and `spec_type`) and the codebase-memory server (the
+  code graph) as its only MCP servers, Read, Grep and Glob as its only built-in tools, anything else refused
+  (`--permission-mode dontAsk`);
+- caps: `--max-turns` (default 400 Claude Code assistant messages) and `--timeout-min` (default 90). A session at a
+  cap gets SIGTERM, then SIGKILL 10 s later if it hasn't closed.
+
+The model must have no changeset active: dr reads would show the model with it applied, which the model's hash
+doesn't cover, so the judge refuses until it is landed or deactivated.
+
+**How it judges.** The prompt (`buildJudgePrompt` in `lib/judge.ts`) asks it to answer from the model and check
+the answer against the code. An answer found only in the code is "no". `yes_when` is the bar, at the grain of an
+architecture model. A count in `yes_when` is the whole population at the commit, accounted for by name or by a
+named group that plainly covers it; the model need not state the number. Where the code shows a different
+population, the judge goes by the code and says so in `suite_note`. `detail` checks that a yes is right, but a
+missing detail never turns a yes into a no. A demanding `yes_when` (umami `configuration-01`, miniflux
+`testing-01`) is held like any other, neither lowered nor raised.
+
+**Verdicts.** The judge writes one JSON line per question as soon as it decides it, so a session cut off by a cap
+keeps what it decided:
+
+```json
+{
+  "question": "data-01",
+  "answer": "no",
+  "confidence": "high",
+  "basis": "...",
+  "elements": ["data-store.collection.feeds"],
+  "code": ["internal/database/migrations.go"],
+  "missing": ["10 of the 14 tables"],
+  "suite_note": ""
+}
+```
+
+`answer` is `yes` or `no`. `confidence` is `high` (it found the model's answer, or its absence, and checked it
+against the code), `medium` (it checked most of it) or `low` (it couldn't settle it). **A question counts when
+it is answered yes at high or medium confidence.** A low-confidence yes, a no and an unanswered question count
+as not yes. The last line for a question wins. A line that breaks the contract is reported and not kept, and its
+question stays unanswered. A verdict is read wherever it sits on its line (after a list marker, a number or a label,
+inside backticks). That covers an id it wasn't asked, another answer or confidence, no basis, and a yes
+that cites no model element. A placeholder in a list ("none", "n/a", "-") is dropped, so it never counts as a citation.
+
+**What is recorded.** The verdicts file is
+`experiments/judgments/<experiment>/<corpus>.v<version>.<fingerprint>.<agent model>[.r<n>].json` (format
+`dr-completeness-verdicts/1`). It holds every suite question in suite order with its `area`, whether it counted,
+and its verdict or `null`, so the comparison with a baseline can pair questions. The entry gets:
+
+- `endToEnd.judgments`: per judgment, the key, run, status (`complete` or `incomplete`), the model folder and its
+  hash, the build it came from, the clone and commit, the verdicts path, the counts and completeness, and each session;
+- a `verdicts` output;
+- `cost.judge`: every judgment's sessions summed.
+
+Each session records its id (its transcript is under `~/.claude/projects`), how it stopped, the questions asked
+and answered, unusable lines, the model and auth source Claude Code reported, turns, input, output and cache
+tokens, Claude Code's duration and the wall time, the MCP servers' status at start, and the list-price cost Claude
+Code reports (nothing is billed on the subscription). A session ended at a cap writes no result line: its tokens
+are summed from its own messages and it has no list price. The judgment is written before the session starts, so a run that dies leaves an incomplete
+judgment that `--resume` continues.
+
+**Only when required.** A judgment is keyed by experiment, corpus, suite `version` and `suiteFingerprint`, and
+agent model. A complete one is never judged again unless `--force`. An incomplete one continues only with
+`--resume`, and only on the same model: the model's hash (its files, without `changesets/`) is recorded, and a
+changed model needs `--force`.
+
+**Scoring.** `score` reads the latest run of each key on one agent model. It reports completeness per corpus, with
+per-area counts in the verdicts file, and pooled over the complete judgments, each with a Wilson 95% interval.
+Incomplete judgments are listed but never pooled. A corpus is pooled once: its complete judgment on its latest
+suite version. Two complete judgments on different fingerprints of that version pool neither, and say so.
+
+**What it cost on a test run.** On a hand-built 21-element model of miniflux (a scratch copy, not an experiment's
+model), Opus answered all 36 questions in one session: 5 turns, 54 s, about 451k cache-read and 119k
+cache-written input tokens and 6.7k output tokens (list price $1.17, not billed on the subscription). Every answer
+was no, each citing the nearest elements and the code it checked. With the CLI's flags added to the model, a
+re-judge of `deployment-03` answered yes (high), checked flag by flag against `internal/cli/cli.go`. A larger model
+will take more turns: the cost grows with what there is to read.
+
+Tests: `cli/tests/unit/scripts/classify-eval-judge.test.ts`; the shared invoker's in `assess-step-a-runner.test.ts`.
+
 ## Running an extraction experiment
 
 An experiment is a CLI worktree or fork with a different extraction capability: a commit of the CLI.
@@ -484,13 +597,17 @@ card shows, and landing its changesets. It never names a completeness question: 
 builder. A changeset the agent leaves staged is landed after it, so the model folder holds all its work. The build's
 folder keeps `build.log` (the `dr` commands), `transcript.jsonl` (the agent's stream) and `summary.md` (its last message).
 
-Three things keep the agent's run the experiment's and nothing else's. `dr mcp` runs **in process**
+Four things keep the agent's run the experiment's and nothing else's. `dr mcp` runs **in process**
 (`DR_MCP_IN_PROCESS=1`): without it, it bridges to the user's central DR process, and that process's `dr`, not the
 experiment's, would answer. Claude Code starts an MCP server without its own environment, so a Tier-1 build passes the
 provider's credentials (from the repository's `.env`) in the server's config, a private temporary file; without them the
 cards carry no Tier-1 hints. And the session loads no settings at all (an empty `--setting-sources`): not the user's
 own plugins and hooks, and not the corpus's committed `.claude/` settings, whose hooks would run as shell commands with
-no trust prompt. The invoker is assess-eval's (`step-a-claude.ts`); the CLI's
+no trust prompt; its only built-in tools are Read, Grep and Glob, and anything not allowed is refused
+(`--permission-mode dontAsk`). And it runs **on the subscription**: the paid-access variables this process loads from
+the repository's `.env` (`ANTHROPIC_API_KEY` among them) are left out of its environment, and a session whose start
+reports another auth source, or a server not connected, is ended there, with the judge's own guard. The invoker is
+assess-eval's (`step-a-claude.ts`); the CLI's
 Claude Code client is a chat client and records no turns, tokens or cost.
 
 **Clef.** A Tier-1 build asks Clef about every card Tier 0 leaves undecided or narrowed, across the whole repository.

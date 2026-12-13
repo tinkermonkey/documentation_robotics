@@ -65152,6 +65152,636 @@ testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort
     created_at: 2026-12-13T14:33:29.905Z
     updated_at: 2026-12-13T14:33:29.905Z
     version: 1
+testing.testcasesketch.judge-key-refusal-and-caps-keys-a-judgment-by-experiment-corpus-suite-version-and-fingerprint-and-55c8adf0:
+  id: ad5f6ab8-be62-462c-8b21-2ca3e63cd620
+  path: testing.testcasesketch.judge-key-refusal-and-caps-keys-a-judgment-by-experiment-corpus-suite-version-and-fingerprint-and-55c8adf0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: key, refusal and caps > keys a judgment by experiment, corpus, suite version and fingerprint and agent model"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: key, refusal and caps > keys a judgment by experiment, corpus, suite version and fingerprint and agent model"
+  metadata:
+    created_at: 2026-12-13T15:18:30.481Z
+    updated_at: 2026-12-13T15:18:30.481Z
+    version: 1
+testing.testcasesketch.judge-key-refusal-and-caps-goes-ahead-with-nothing-held-and-refuses-a-resume-of-nothing:
+  id: 04d9685b-bc05-426c-b369-89a499327186
+  path: testing.testcasesketch.judge-key-refusal-and-caps-goes-ahead-with-nothing-held-and-refuses-a-resume-of-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: key, refusal and caps > goes ahead with nothing held, and refuses a resume of nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: key, refusal and caps > goes ahead with nothing held, and refuses a resume of nothing"
+  metadata:
+    created_at: 2026-12-13T15:18:30.481Z
+    updated_at: 2026-12-13T15:18:30.481Z
+    version: 1
+testing.testcasesketch.judge-key-refusal-and-caps-never-judges-a-complete-judgment-again-unless-forced:
+  id: a032debd-87d4-47ce-a75d-c24de7466afb
+  path: testing.testcasesketch.judge-key-refusal-and-caps-never-judges-a-complete-judgment-again-unless-forced
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: key, refusal and caps > never judges a complete judgment again unless forced"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: key, refusal and caps > never judges a complete judgment again unless forced"
+  metadata:
+    created_at: 2026-12-13T15:18:30.482Z
+    updated_at: 2026-12-13T15:18:30.482Z
+    version: 1
+testing.testcasesketch.judge-key-refusal-and-caps-continues-an-incomplete-judgment-only-with-resume-and-only-on-the-same-d9b73a9e:
+  id: 53647afa-d766-46d9-8b6a-6ae77a7c9d03
+  path: testing.testcasesketch.judge-key-refusal-and-caps-continues-an-incomplete-judgment-only-with-resume-and-only-on-the-same-d9b73a9e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: key, refusal and caps > continues an incomplete judgment only with --resume, and only on the same model"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: key, refusal and caps > continues an incomplete judgment only with --resume, and only on the same model"
+  metadata:
+    created_at: 2026-12-13T15:18:30.482Z
+    updated_at: 2026-12-13T15:18:30.482Z
+    version: 1
+testing.testcasesketch.judge-key-refusal-and-caps-needs-positive-caps:
+  id: 507fdd20-4eab-4850-aadf-55b9cacabba3
+  path: testing.testcasesketch.judge-key-refusal-and-caps-needs-positive-caps
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: key, refusal and caps > needs positive caps"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: key, refusal and caps > needs positive caps"
+  metadata:
+    created_at: 2026-12-13T15:18:30.482Z
+    updated_at: 2026-12-13T15:18:30.482Z
+    version: 1
+testing.testcasesketch.judge-key-refusal-and-caps-asks-every-question-or-only-those-not-yet-answered-narrowed-by-only:
+  id: 919d451c-739b-49ec-8b27-bc768034f297
+  path: testing.testcasesketch.judge-key-refusal-and-caps-asks-every-question-or-only-those-not-yet-answered-narrowed-by-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: key, refusal and caps > asks every question, or only those not yet answered, narrowed by --only"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: key, refusal and caps > asks every question, or only those not yet answered, narrowed by --only"
+  metadata:
+    created_at: 2026-12-13T15:18:30.482Z
+    updated_at: 2026-12-13T15:18:30.482Z
+    version: 1
+testing.testcasesketch.judge-the-sealed-session-leaves-the-api-key-and-token-out-of-the-environment-so-the-session-runs-on-b8bcbc53:
+  id: 803ff8e8-4db8-4928-ada6-903e313833df
+  path: testing.testcasesketch.judge-the-sealed-session-leaves-the-api-key-and-token-out-of-the-environment-so-the-session-runs-on-b8bcbc53
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the sealed session > leaves the API key and token out of the environment, so the session runs on the subscription"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the sealed session > leaves the API key and token out of the environment, so the session runs on the subscription"
+  metadata:
+    created_at: 2026-12-13T15:18:30.482Z
+    updated_at: 2026-12-13T15:18:30.482Z
+    version: 1
+testing.testcasesketch.judge-the-sealed-session-ends-a-session-at-its-start-on-paid-auth-or-an-mcp-server-that-didnt-d29f8528:
+  id: 0dae2b90-ab74-4d6e-aa2c-8072fe11011b
+  path: testing.testcasesketch.judge-the-sealed-session-ends-a-session-at-its-start-on-paid-auth-or-an-mcp-server-that-didnt-d29f8528
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the sealed session > ends a session at its start on paid auth or an MCP server that didn't connect"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the sealed session > ends a session at its start on paid auth or an MCP server that didn't connect"
+  metadata:
+    created_at: 2026-12-13T15:18:30.482Z
+    updated_at: 2026-12-13T15:18:30.482Z
+    version: 1
+testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model-folder-and-refuses-what-isnt-allowed:
+  id: 01d41c72-dc3a-40f6-ae16-d8697c0d2654
+  path: testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model-folder-and-refuses-what-isnt-allowed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the sealed session > loads no settings, adds the model folder and refuses what isn't allowed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the sealed session > loads no settings, adds the model folder and refuses what isn't allowed"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-the-sealed-session-allows-only-tools-that-read:
+  id: d94d6e16-3900-408f-8a74-b5a65e364fb7
+  path: testing.testcasesketch.judge-the-sealed-session-allows-only-tools-that-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the sealed session > allows only tools that read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the sealed session > allows only tools that read"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-the-prompt-asks-the-questions-given-with-their-bar-detail-and-evidence-and-not-the-bank-id:
+  id: 6af37cc6-07a0-4348-8802-f06249b97586
+  path: testing.testcasesketch.judge-the-prompt-asks-the-questions-given-with-their-bar-detail-and-evidence-and-not-the-bank-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the prompt > asks the questions given, with their bar, detail and evidence, and not the bank id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the prompt > asks the questions given, with their bar, detail and evidence, and not the bank id"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-the-prompt-states-the-reading-rules-model-first-counts-as-populations-detail-never-a-no-7a349a7e:
+  id: 6c96249d-3541-4249-9a89-092137ef0a01
+  path: testing.testcasesketch.judge-the-prompt-states-the-reading-rules-model-first-counts-as-populations-detail-never-a-no-7a349a7e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the prompt > states the reading rules: model first, counts as populations, detail never a no, confidence"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the prompt > states the reading rules: model first, counts as populations, detail never a no, confidence"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-the-prompt-names-the-model-the-code-the-commit-and-the-caps-and-asks-for-a-line-per-question-8dd37c37:
+  id: 0e2151b3-5cca-4755-b448-3517c0b4ec83
+  path: testing.testcasesketch.judge-the-prompt-names-the-model-the-code-the-commit-and-the-caps-and-asks-for-a-line-per-question-8dd37c37
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the prompt > names the model, the code, the commit and the caps, and asks for a line per question as it decides"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the prompt > names the model, the code, the commit and the caps, and asks for a line per question as it decides"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-reading-the-verdict-lines-keeps-well-formed-lines-from-every-text-inside-fences-as-list-items-97f43965:
+  id: 13a43f0a-b974-482a-9fe9-451165dfe0c7
+  path: testing.testcasesketch.judge-reading-the-verdict-lines-keeps-well-formed-lines-from-every-text-inside-fences-as-list-items-97f43965
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: reading the verdict lines > keeps well-formed lines from every text, inside fences, as list items or bare; the last for a question wins"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: reading the verdict lines > keeps well-formed lines from every text, inside fences, as list items or bare; the last for a question wins"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-reading-the-verdict-lines-reports-lines-that-break-the-contract-and-keeps-none-of-them:
+  id: 88d1be11-6346-4b79-939a-6ce0c9641db6
+  path: testing.testcasesketch.judge-reading-the-verdict-lines-reports-lines-that-break-the-contract-and-keeps-none-of-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: reading the verdict lines > reports lines that break the contract and keeps none of them"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: reading the verdict lines > reports lines that break the contract and keeps none of them"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-reading-the-verdict-lines-drops-placeholders-such-as-none-from-the-lists-so-a-yes-cannot-cite-1a92459d:
+  id: 756e6335-9e60-4828-b5ec-efe8535c7bc5
+  path: testing.testcasesketch.judge-reading-the-verdict-lines-drops-placeholders-such-as-none-from-the-lists-so-a-yes-cannot-cite-1a92459d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: reading the verdict lines > drops placeholders such as none from the lists, so a yes cannot cite one"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: reading the verdict lines > drops placeholders such as none from the lists, so a yes cannot cite one"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-reading-the-verdict-lines-reads-a-verdict-whatever-wraps-it-on-its-line-and-reports-one-it-a50e99a5:
+  id: d0033e35-d4f7-420b-abcf-bd93a5ebc7fd
+  path: testing.testcasesketch.judge-reading-the-verdict-lines-reads-a-verdict-whatever-wraps-it-on-its-line-and-reports-one-it-a50e99a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: reading the verdict lines > reads a verdict whatever wraps it on its line, and reports one it can't read rather than dropping it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: reading the verdict lines > reads a verdict whatever wraps it on its line, and reports one it can't read rather than dropping it"
+  metadata:
+    created_at: 2026-12-13T15:18:30.483Z
+    updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-counts-a-yes-only-with-high-or-medium-confidence-and-55e5f9fa:
+  id: e1afb09a-4f3a-488c-a301-b8184c180483
+  path: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-counts-a-yes-only-with-high-or-medium-confidence-and-55e5f9fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: counting, the verdicts file and scoring > counts a yes only with high or medium confidence, and an unanswered question as not yes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: counting, the verdicts file and scoring > counts a yes only with high or medium confidence, and an unanswered question as not yes"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-writes-every-suite-question-in-order-with-its-area-so-9fd185f7:
+  id: c23df520-3e8f-43bb-a929-3a58a25a131a
+  path: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-writes-every-suite-question-in-order-with-its-area-so-9fd185f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: counting, the verdicts file and scoring > writes every suite question in order with its area, so a comparison can pair them, and reads them back"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: counting, the verdicts file and scoring > writes every suite question in order with its area, so a comparison can pair them, and reads them back"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-scores-the-latest-run-per-corpus-pools-only-complete-d5e622e1:
+  id: f6341173-c7c2-4720-b68b-f4e40026bcfe
+  path: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-scores-the-latest-run-per-corpus-pools-only-complete-d5e622e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: counting, the verdicts file and scoring > scores the latest run per corpus, pools only complete judgments, and keeps to one agent model"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: counting, the verdicts file and scoring > scores the latest run per corpus, pools only complete judgments, and keeps to one agent model"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-pools-a-corpus-once-its-latest-suite-version-and-79d8b008:
+  id: e2d2eb73-046d-45c1-a410-51637f42e543
+  path: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-pools-a-corpus-once-its-latest-suite-version-and-79d8b008
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: counting, the verdicts file and scoring > pools a corpus once: its latest suite version, and neither of two fingerprints of one version"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: counting, the verdicts file and scoring > pools a corpus once: its latest suite version, and neither of two fingerprints of one version"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-cost-and-the-models-hash-sums-a-judgments-sessions-and-judgments-into-the-experiments-judge-a818545e:
+  id: 3705a16e-21d0-4542-9b8d-a39cebdb8240
+  path: testing.testcasesketch.judge-cost-and-the-models-hash-sums-a-judgments-sessions-and-judgments-into-the-experiments-judge-a818545e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: cost and the model's hash > sums a judgment's sessions, and judgments into the experiment's judge cost"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: cost and the model's hash > sums a judgment's sessions, and judgments into the experiment's judge cost"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-cost-and-the-models-hash-hashes-the-models-files-not-its-staged-changesets-or-dot-folders:
+  id: 5af049bf-7739-42b1-9269-aa74c89872b9
+  path: testing.testcasesketch.judge-cost-and-the-models-hash-hashes-the-models-files-not-its-staged-changesets-or-dot-folders
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: cost and the model's hash > hashes the model's files, not its staged changesets or dot-folders"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: cost and the model's hash > hashes the model's files, not its staged changesets or dot-folders"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-the-model-and-the-build-it-came-from-takes-the-corpuss-latest-model-output-and-the-build-cae8b8a0:
+  id: 96373efe-df60-4474-941b-43f1fe3cd165
+  path: testing.testcasesketch.judge-the-model-and-the-build-it-came-from-takes-the-corpuss-latest-model-output-and-the-build-cae8b8a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the model and the build it came from > takes the corpus's latest model output and the build whose folder it is"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the model and the build it came from > takes the corpus's latest model output and the build whose folder it is"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-the-model-and-the-build-it-came-from-reads-model-from-the-harness-directory-and-finds-no-b1d5a4bb:
+  id: 8aeafadb-d31c-4cca-9ee8-a58740b2e87e
+  path: testing.testcasesketch.judge-the-model-and-the-build-it-came-from-reads-model-from-the-harness-directory-and-finds-no-b1d5a4bb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the model and the build it came from > reads --model from the harness directory and finds no build for a folder no build made"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the model and the build it came from > reads --model from the harness directory and finds no build for a folder no build made"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-numbers-a-run-the-first-is-1-a-forced-one-the-next-a-f3130d0e:
+  id: 1b09d364-bbd1-488c-8ff5-423b80390f25
+  path: testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-numbers-a-run-the-first-is-1-a-forced-one-the-next-a-f3130d0e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the run's record on the registry entry > numbers a run: the first is 1, a forced one the next, a resumed one its own"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the run's record on the registry entry > numbers a run: the first is 1, a forced one the next, a resumed one its own"
+  metadata:
+    created_at: 2026-12-13T15:18:30.484Z
+    updated_at: 2026-12-13T15:18:30.484Z
+    version: 1
+testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-replaces-its-own-key-and-run-keeps-the-builders-keys-3ef36cc0:
+  id: ee194d3b-8d2e-4398-96da-a7d59999ec57
+  path: testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-replaces-its-own-key-and-run-keeps-the-builders-keys-3ef36cc0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the run's record on the registry entry > replaces its own key and run, keeps the builder's keys, adds its verdicts output once and sums the judge cost"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the run's record on the registry entry > replaces its own key and run, keeps the builder's keys, adds its verdicts output once and sums the judge cost"
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-finds-a-changeset-active-on-the-model-only-while-it-is-acab67a0:
+  id: 216c6c87-e800-4c62-bb00-925229cb77a5
+  path: testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-finds-a-changeset-active-on-the-model-only-while-it-is-acab67a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "judge: the run's record on the registry entry > finds a changeset active on the model only while it is staged"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-judge.test.ts
+        symbol: "judge: the run's record on the registry entry > finds a changeset active on the model only while it is staged"
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-keeps-step-as-command-line-when-no-option-is-given:
+  id: fd2836d8-152c-4dca-b4db-0a496e2bfda2
+  path: testing.testcasesketch.claude-code-invoker-keeps-step-as-command-line-when-no-option-is-given
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > keeps step A's command line when no option is given
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > keeps step A's command line when no option is given
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-takes-the-tool-list-the-allowed-tools-and-extra-arguments-and-drops-a-budget-60ab05c2:
+  id: 6c3f9c9d-c52e-4e06-8654-33d8c0429505
+  path: testing.testcasesketch.claude-code-invoker-takes-the-tool-list-the-allowed-tools-and-extra-arguments-and-drops-a-budget-60ab05c2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > takes the tool list, the allowed tools and extra arguments, and drops a budget cap that is not positive
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > takes the tool list, the allowed tools and extra arguments, and drops a budget cap that is not positive
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-keeps-every-assistant-text-the-model-and-auth-source-cache-tokens-and-duration:
+  id: 3f23c689-eb3e-4772-a81d-11c56b646584
+  path: testing.testcasesketch.claude-code-invoker-keeps-every-assistant-text-the-model-and-auth-source-cache-tokens-and-duration
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > keeps every assistant text, the model and auth source, cache tokens and duration
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > keeps every assistant text, the model and auth source, cache tokens and duration
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-reads-a-session-the-invoker-ended-as-a-turn-or-time-stop-never-as-an-error:
+  id: cb9f8ccd-9483-4c09-aa88-aedb2794acbf
+  path: testing.testcasesketch.claude-code-invoker-reads-a-session-the-invoker-ended-as-a-turn-or-time-stop-never-as-an-error
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > reads a session the invoker ended as a turn or time stop, never as an error
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > reads a session the invoker ended as a turn or time stop, never as an error
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-sums-a-cut-off-sessions-usage-from-its-messages-once-per-message-and-reads-its-592d23b9:
+  id: a3736f2e-c34b-4a52-a39a-aa30f535ea82
+  path: testing.testcasesketch.claude-code-invoker-sums-a-cut-off-sessions-usage-from-its-messages-once-per-message-and-reads-its-592d23b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > sums a cut-off session's usage from its messages, once per message, and reads its servers and id at start
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > sums a cut-off session's usage from its messages, once per message, and reads its servers and id at start
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-its-start-check-refuses-as-an-error-6924a8ef:
+  id: 616c7b0d-5ee1-4bee-9879-1b77decf3d98
+  path: testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-its-start-check-refuses-as-an-error-6924a8ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker, run against a stub claude > ends a session its start check refuses, as an error with the reason
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker, run against a stub claude > ends a session its start check refuses, as an error with the reason
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-at-its-wall-clock-cap-as-a-timeout:
+  id: 81d496ff-55ba-4141-b177-6ca3db29a48e
+  path: testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-at-its-wall-clock-cap-as-a-timeout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker, run against a stub claude > ends a session at its wall-clock cap as a timeout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker, run against a stub claude > ends a session at its wall-clock cap as a timeout
+  metadata:
+    created_at: 2026-12-13T15:18:30.485Z
+    updated_at: 2026-12-13T15:18:30.485Z
+    version: 1
 testing.testcasesketch.claude-code-invoker-gives-the-session-only-the-listed-built-ins-and-denies-what-isnt-allowed:
   id: 3b90dbbe-21c2-4c73-9ac8-e35c41b30e43
   path: testing.testcasesketch.claude-code-invoker-gives-the-session-only-the-listed-built-ins-and-denies-what-isnt-allowed

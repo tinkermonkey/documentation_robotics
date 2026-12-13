@@ -16,12 +16,14 @@ import path from "node:path";
 import { loadBank } from "../../../scripts/assess-eval/bank.js";
 import { checkLog, parseLog } from "../../../scripts/assess-eval/log-check.js";
 import {
+  ALLOWED_TOOLS,
   buildClaudeArgs,
   claudeCodeInvoker,
   mcpConfigJson,
   redactedEnv,
   resultFromStream,
-  sessionEnv
+  sessionEnv,
+  stopOf
 } from "../../../scripts/assess-eval/step-a-claude.js";
 import {
   buildMcpServers,
@@ -287,67 +289,29 @@ describe("Claude Code invoker", () => {
     const cfg = JSON.parse(mcpConfigJson(inv().mcpServers));
     expect(cfg.mcpServers.dr.env.DR_MCP_IN_PROCESS).toBe("1");
   });
-  it("gives the session only the listed built-ins and denies what isn't allowed", () => {
-    const a = buildClaudeArgs(
-      {
-        ...inv(),
-        allowedTools: ["mcp__dr", "mcp__codebase-memory-mcp", "Read", "Grep"]
-      },
-      "/tmp/c.json"
-    );
-    expect(a[a.indexOf("--tools") + 1]).toBe("Read,Grep");
-    expect(a[a.indexOf("--permission-mode") + 1]).toBe("dontAsk");
-    const d = buildClaudeArgs(inv(), "/tmp/c.json");
-    expect(d[d.indexOf("--tools") + 1]).toBe("Read,Grep,Glob");
-  });
-  it("takes a caller's tools and setting sources, and passes no budget cap when none is given", () => {
-    const a = buildClaudeArgs(
-      {
-        ...inv(),
-        maxBudgetUsd: undefined,
-        allowedTools: ["mcp__dr", "Read"],
-        settingSources: "project,local"
-      },
-      "/tmp/c.json"
-    );
-    expect(a).not.toContain("--max-budget-usd");
-    expect(
-      a.slice(a.indexOf("--allowedTools") + 1, a.indexOf("--allowedTools") + 3)
-    ).toEqual(["mcp__dr", "Read"]);
-    expect(a[a.indexOf("--setting-sources") + 1]).toBe("project,local");
-    expect(buildClaudeArgs(inv(), "/tmp/c.json")).not.toContain(
-      "--setting-sources"
-    );
-    const none = buildClaudeArgs(
-      { ...inv(), settingSources: "" },
-      "/tmp/c.json"
-    );
-    expect(none[none.indexOf("--setting-sources") + 1]).toBe("");
-  });
-  it("ends a session that is aborted or runs past its time, and says which", async () => {
+  it("ends a session its caller aborts, as an error, and keeps its transcript", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "fake-claude-"));
     const bin = path.join(dir, "claude");
-    writeFileSync(bin, "#!/bin/sh\nexec sleep 30\n");
+    writeFileSync(
+      bin,
+      `#!/bin/sh\necho '{"type":"system","subtype":"init"}'\nexec sleep 30\n`
+    );
     chmodSync(bin, 0o755);
+    const transcriptPath = path.join(dir, "transcript.jsonl");
     try {
-      const invoker = claudeCodeInvoker(bin);
       const stop = new AbortController();
-      const aborted = invoker.invoke({
+      const aborted = claudeCodeInvoker(bin).invoke({
         ...inv(),
         cwd: dir,
+        transcriptPath,
         signal: stop.signal
       });
-      setTimeout(() => stop.abort(), 100);
+      setTimeout(() => stop.abort(), 300);
       expect(await aborted).toMatchObject({
         stop: "error",
         error: "interrupted"
       });
-      const timed = await invoker.invoke({
-        ...inv(),
-        cwd: dir,
-        timeoutMs: 100
-      });
-      expect(timed.stop).toBe("timeout");
+      expect(readFileSync(transcriptPath, "utf8")).toContain('"init"');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -405,5 +369,186 @@ describe("Claude Code invoker", () => {
       ).stop
     ).toBe("budget");
     expect(resultFromStream([], 5).stop).toBe("error");
+  });
+  it("keeps step A's command line when no option is given", () => {
+    const a = buildClaudeArgs(inv(), "/tmp/c.json");
+    expect(a).not.toContain("--tools");
+    expect(a.slice(a.indexOf("--allowedTools") + 1)).toEqual(ALLOWED_TOOLS);
+  });
+  it("takes the tool list, the allowed tools and extra arguments, and drops a budget cap that is not positive", () => {
+    const a = buildClaudeArgs(
+      {
+        ...inv(),
+        maxBudgetUsd: NaN,
+        tools: ["Read", "Grep"],
+        allowedTools: ["mcp__dr__model_show", "Read"],
+        extraArgs: ["--setting-sources", "", "--add-dir", "/m"],
+        model: "opus"
+      },
+      "/tmp/c.json"
+    );
+    expect(a).not.toContain("--max-budget-usd");
+    expect(a[a.indexOf("--tools") + 1]).toBe("Read,Grep");
+    expect(
+      a.slice(a.indexOf("--allowedTools") + 1, a.indexOf("--model"))
+    ).toEqual(["mcp__dr__model_show", "Read"]);
+    expect(a.slice(-4)).toEqual(["--setting-sources", "", "--add-dir", "/m"]);
+  });
+  it("keeps every assistant text, the model and auth source, cache tokens and duration", () => {
+    const text = (t: string) =>
+      JSON.stringify({
+        type: "assistant",
+        message: { content: [{ type: "text", text: t }] }
+      });
+    const r = resultFromStream(
+      [
+        JSON.stringify({
+          type: "system",
+          subtype: "init",
+          model: "claude-opus-5-5",
+          apiKeySource: "none"
+        }),
+        text("one"),
+        JSON.stringify({
+          type: "assistant",
+          message: { content: [{ type: "tool_use", name: "Read" }] }
+        }),
+        text("two"),
+        JSON.stringify({
+          type: "result",
+          subtype: "success",
+          result: "two",
+          num_turns: 2,
+          duration_ms: 1234,
+          usage: {
+            input_tokens: 3,
+            output_tokens: 4,
+            cache_read_input_tokens: 500,
+            cache_creation_input_tokens: 60
+          }
+        })
+      ],
+      50
+    );
+    expect(r).toMatchObject({
+      texts: ["one", "two"],
+      agentModel: "claude-opus-5-5",
+      authSource: "none",
+      cacheReadTokens: 500,
+      cacheCreationTokens: 60,
+      durationMs: 1234
+    });
+  });
+  it("reads a session the invoker ended as a turn or time stop, never as an error", () => {
+    const cut = resultFromStream([], 5);
+    expect(stopOf(cut, "turns").stop).toBe("max-turns");
+    expect(stopOf(cut, "time")).toMatchObject({
+      stop: "timeout",
+      error: undefined
+    });
+    expect(stopOf({ ...cut, stop: "complete" }, "time").stop).toBe("complete");
+    expect(stopOf(cut, null).stop).toBe("error");
+    expect(stopOf(cut, { refused: "no dr" })).toMatchObject({
+      stop: "error",
+      error: "refused at start: no dr"
+    });
+  });
+  it("sums a cut-off session's usage from its messages, once per message, and reads its servers and id at start", () => {
+    const msg = (id: string, block: object, usage: object) =>
+      JSON.stringify({
+        type: "assistant",
+        message: { id, content: [block], usage }
+      });
+    const u1 = {
+      input_tokens: 2,
+      output_tokens: 5,
+      cache_read_input_tokens: 100,
+      cache_creation_input_tokens: 10
+    };
+    const r = resultFromStream(
+      [
+        JSON.stringify({
+          type: "system",
+          subtype: "init",
+          session_id: "s-1",
+          apiKeySource: "none",
+          mcp_servers: [
+            { name: "dr", status: "connected" },
+            { name: "codebase-memory-mcp", status: "failed" }
+          ]
+        }),
+        msg("m1", { type: "text", text: "a" }, u1),
+        msg("m1", { type: "tool_use", name: "Read" }, u1),
+        msg(
+          "m2",
+          { type: "text", text: "b" },
+          { input_tokens: 1, output_tokens: 7, cache_read_input_tokens: 200 }
+        )
+      ],
+      3
+    );
+    expect(r).toMatchObject({
+      stop: "max-turns",
+      sessionId: "s-1",
+      inputTokens: 3,
+      outputTokens: 12,
+      cacheReadTokens: 300,
+      cacheCreationTokens: 10,
+      mcpServers: [
+        { name: "dr", status: "connected" },
+        { name: "codebase-memory-mcp", status: "failed" }
+      ]
+    });
+    expect(r.costUsd).toBeUndefined();
+  });
+});
+
+describe("Claude Code invoker, run against a stub claude", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), "stub-claude-"));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  // A claude that reports its start, then hangs: only the invoker's own checks and caps can end it.
+  const stub = (init: object) => {
+    const bin = path.join(dir, "claude");
+    writeFileSync(
+      bin,
+      `#!/bin/sh\necho '${JSON.stringify({ type: "system", subtype: "init", ...init })}'\nexec sleep 30\n`,
+      { mode: 0o755 }
+    );
+    return bin;
+  };
+  const inv = (extra: object) => ({
+    questionId: "q",
+    prompt: "p",
+    cwd: dir,
+    mcpServers: [],
+    maxTurns: 10,
+    maxBudgetUsd: NaN,
+    ...extra
+  });
+  it("ends a session its start check refuses, as an error with the reason", async () => {
+    const t0 = Date.now();
+    const r = await claudeCodeInvoker(
+      stub({ apiKeySource: "ANTHROPIC_API_KEY" })
+    ).invoke(
+      inv({
+        onInit: (i: { authSource?: string }) =>
+          i.authSource === "none" ? null : `auth ${i.authSource}`
+      })
+    );
+    expect(r).toMatchObject({
+      stop: "error",
+      error: "refused at start: auth ANTHROPIC_API_KEY",
+      authSource: "ANTHROPIC_API_KEY"
+    });
+    expect(Date.now() - t0).toBeLessThan(5000);
+  });
+  it("ends a session at its wall-clock cap as a timeout", async () => {
+    const r = await claudeCodeInvoker(stub({ apiKeySource: "none" })).invoke(
+      inv({ timeoutMs: 300 })
+    );
+    expect(r).toMatchObject({ stop: "timeout", authSource: "none" });
   });
 });

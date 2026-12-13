@@ -22,7 +22,7 @@
   "configKey": "2c8e1177",
   "rerunOf": null,
   "created": "2026-12-13T15:06:16.452Z",
-  "updated": "2026-12-13T15:27:56.834Z",
+  "updated": "2026-12-13T15:38:06.907Z",
   "status": "complete",
   "note": "a test entry (testRun): made by build-model.ts --test, with no per-card run",
   "checkout": {
@@ -60,7 +60,7 @@
         "agentVersion": "2.1.340 (Claude Code)",
         "test": true,
         "status": "complete",
-        "note": null,
+        "note": "ran on ANTHROPIC_API_KEY (from the repository's .env), not the subscription: its cost.notionalUsd was billed to the API. Builds since are held to the subscription.",
         "modelDir": "/Users/austinsand/.dr-eval/builds/test-origin-main-07e884c-2c8e11/miniflux-opus-tier0/repo/documentation-robotics",
         "scratchDir": "/Users/austinsand/.dr-eval/builds/test-origin-main-07e884c-2c8e11/miniflux-opus-tier0/repo",
         "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/07e884cdf3ae-8e9321/cli/dist/cli.js",

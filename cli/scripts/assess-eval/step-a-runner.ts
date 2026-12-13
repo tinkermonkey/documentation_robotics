@@ -38,30 +38,39 @@ export interface AgentInvocation {
   cwd: string;
   mcpServers: McpServerSpec[];
   maxTurns: number;
-  /**
-   * The most one session may spend, in USD (Claude Code's own `--max-budget-usd`). Left out, no
-   * budget cap is passed: a run on the subscription, where the figure is notional, is capped by
-   * turns and time instead.
-   */
-  maxBudgetUsd?: number;
+  /** The most one session may spend, in USD. Not a positive number: no budget cap is passed. */
+  maxBudgetUsd: number;
   model?: string;
-  /** The tools the session may use unattended; default `ALLOWED_TOOLS` (step-a-claude.ts). */
+  /** The MCP tools and built-in tools the session may use unattended; default ALLOWED_TOOLS (step-a-claude.ts). */
   allowedTools?: string[];
-  /** Wall-clock cap: the session is ended after this many milliseconds (stop `timeout`). */
+  /** The built-in tools the session has at all (`--tools`); default Claude Code's own set. */
+  tools?: string[];
+  /** More `claude` arguments, such as `--setting-sources` or `--add-dir`. */
+  extraArgs?: string[];
+  /** The session's whole environment; default this process's. */
+  env?: Record<string, string>;
+  /** End the session after this many milliseconds (a wall-clock cap); none when absent. */
   timeoutMs?: number;
+  /**
+   * Read the session's start (its model, auth source and MCP servers) before it does anything: a reason
+   * returned ends the session at once, recorded as an error with that reason.
+   */
+  onInit?: (init: SessionInit) => string | null;
   /** Where to append the session's stream-json lines as they arrive (its transcript). */
   transcriptPath?: string;
-  /**
-   * Claude Code's `--setting-sources`: the settings it loads. `project,local` leaves out the user's own
-   * settings (their plugins and hooks), so a measured run depends on the repository and the prompt only; `""`
-   * loads none, for a repository that isn't trusted (its committed hooks would run with no trust prompt).
-   */
-  settingSources?: string;
   /** Ends the session early when aborted (stop `error`, "interrupted"); the invoker still cleans up after it. */
   signal?: AbortSignal;
 }
 
 export type Stop = "complete" | "max-turns" | "budget" | "timeout" | "error";
+
+/** What Claude Code reports when a session starts. */
+export interface SessionInit {
+  model?: string;
+  authSource?: string;
+  mcpServers?: { name: string; status: string }[];
+  sessionId?: string;
+}
 
 export interface AgentResult {
   /** The agent's final message: where its verdict lines are read from. */
@@ -70,10 +79,19 @@ export interface AgentResult {
   costUsd?: number;
   inputTokens?: number;
   outputTokens?: number;
+  /** Input read from and written to the prompt cache: most of a long session's input. */
   cacheReadTokens?: number;
   cacheCreationTokens?: number;
-  /** Claude Code's own `duration_ms` for the session. */
+  /** The session's own duration, as Claude Code reports it. */
   durationMs?: number;
+  /** The model the session ran on, as Claude Code reports it at start. */
+  agentModel?: string;
+  /** How Claude Code authenticated, as it reports it at start (`none`: the subscription's login, not an API key). */
+  authSource?: string;
+  /** Every assistant text of the session, in order: a capped session's earlier answers are here. */
+  texts?: string[];
+  /** The MCP servers and their status at start (`connected`, `failed`, ...), as Claude Code reported them. */
+  mcpServers?: { name: string; status: string }[];
   sessionId?: string;
   stop: Stop;
   error?: string;

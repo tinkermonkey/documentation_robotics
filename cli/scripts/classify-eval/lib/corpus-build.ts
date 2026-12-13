@@ -31,7 +31,10 @@ export const CODE_GRAPH_READ_TOOLS = [
   "trace_path",
 ].map((t) => `mcp__codebase-memory-mcp__${t}`);
 
-export const BUILDER_ALLOWED_TOOLS = ["mcp__dr", ...CODE_GRAPH_READ_TOOLS, "Read", "Grep", "Glob"];
+/** The built-in tools a build's agent has at all: reading the scratch copy, nothing that writes files or runs commands. */
+export const BUILDER_BUILTIN_TOOLS = ["Read", "Grep", "Glob"];
+
+export const BUILDER_ALLOWED_TOOLS = ["mcp__dr", ...CODE_GRAPH_READ_TOOLS, ...BUILDER_BUILTIN_TOOLS];
 
 /** Turn cap of a build when `--max-turns` isn't given: room to model a whole repository in batches. */
 export const DEFAULT_MAX_TURNS = 400;

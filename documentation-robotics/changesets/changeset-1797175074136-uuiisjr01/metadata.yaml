@@ -1,0 +1,19 @@
+id: changeset-1797175074136-uuiisjr01
+name: completeness-judge-review-gaps
+description: |-
+  Close the model gaps found reviewing PR #2043 (the completeness judge, #2002), and record the review's fixes.
+
+  **In scope:**
+  - The judge's helpers the review added or found unmodelled, as `application.applicationfunction` elements realizing `application.applicationservice.completeness-judge-run`: `modelSource` (the model and the builder's build it came from), `capProblems`, `subscriptionEnv`, `judgeInitProblem` (ends a session at start on paid auth or a server not connected), `stagedActiveChangeset`, `nextJudgmentRun` and `applyJudgment`, with `judge-corpus` depending on them and on `load-suite` and `suite-fingerprint`.
+  - `data-model.objectschema.verdicts-file`: the per-judgment verdicts file, referenced by `judgment` (in place of `judgment references judge-verdict`) and referencing `judge-verdict`, accessed by `judge-corpus` and `score-judgments`.
+  - Descriptions brought in step with the code: `judge-refusal` (no caps; the --force with --resume and nothing-to-resume refusals), `score-judgments` (one judgment per corpus, latest suite version), `judge-corpus`, `judgment` (buildId) and `claude-code-invoker` (start check, summed usage when cut off, SIGKILL).
+  - Test sketches (`testing.testcasesketch`, automated) for `classify-eval-judge.test.ts` and the invoker tests this PR added to `assess-step-a-runner.test.ts`, each linked to what it tests.
+
+  **Done when:** the brief has no unwired links for these elements, the verify against an extract since origin/main finds them, and the plan lands as the PR's last commit.
+created: 2026-12-13T15:17:54.265Z
+modified: 2026-12-13T15:25:57.493Z
+status: committed
+baseSnapshot: v2:sha256:d65f24edae60b8f1a96b672e37a786a280b348d40ec46c433d5fbbafa6705570
+origin:
+  kind: plan
+purpose: plan

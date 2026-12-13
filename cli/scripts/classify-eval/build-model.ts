@@ -36,6 +36,7 @@ import { resolveSource, repoToplevel } from "./lib/experiment-source.js";
 import { setUpCheckout, type ExperimentCheckout } from "./lib/experiment-checkout.js";
 import {
   BUILDER_ALLOWED_TOOLS,
+  BUILDER_BUILTIN_TOOLS,
   buildPrompt,
   buildRefusal,
   buildsDir,
@@ -61,6 +62,7 @@ import {
 } from "./lib/corpus-build.js";
 import { buildMcpServers } from "../assess-eval/step-a-runner.js";
 import { claudeCodeInvoker } from "../assess-eval/step-a-claude.js";
+import { judgeInitProblem, subscriptionEnv } from "./lib/judge.js";
 
 const say = (line: string) => console.error(line);
 type Flags = Record<string, string | boolean>;
@@ -386,12 +388,19 @@ async function main(): Promise<number> {
       mcpServers,
       maxTurns,
       model: agentModel,
+      maxBudgetUsd: NaN, // none: a build runs on the subscription, capped by turns and time
       allowedTools: BUILDER_ALLOWED_TOOLS,
+      tools: BUILDER_BUILTIN_TOOLS,
+      // No settings at all: not the user's (plugins, hooks), and not the corpus's own `.claude/` settings, whose
+      // hooks would run as shell commands with no trust prompt. The build depends on the prompt and the tools, and
+      // anything not allowed is refused rather than asked about.
+      extraArgs: ["--setting-sources", "", "--permission-mode", "dontAsk"],
+      // On the subscription, never the API key this process loaded from the repository's .env: a session that starts
+      // on another auth source, or without both servers connected, is ended at once (the judge's own guard).
+      env: subscriptionEnv(process.env),
+      onInit: (init) => judgeInitProblem(init, mcpServers.map((s) => s.name)),
       timeoutMs: maxMinutes * 60_000,
       transcriptPath: transcript,
-      // no settings at all: not the user's (plugins, hooks), and not the corpus's own `.claude/` settings, whose
-      // hooks would run as shell commands with no trust prompt. The build depends on the prompt and the tools.
-      settingSources: "",
       signal: stop.signal,
     });
     agentRun = run;
