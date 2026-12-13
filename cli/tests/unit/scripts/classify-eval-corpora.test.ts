@@ -9,6 +9,8 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
+  rmSync,
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,6 +26,7 @@ import {
 } from "../../../scripts/classify-eval/lib/corpora.js";
 import { HELD_OUT_CORPORA } from "../../../scripts/classify-eval/lib/trainset.js";
 import {
+  cloneAt,
   fetchCorpora,
   inspectClone,
   remoteUrl
@@ -142,9 +145,17 @@ function git(args: string[], cwd: string): string {
   return r.stdout.trim();
 }
 
+function writeCorpora(data: string, metas: Record<string, object>): void {
+  for (const [corpus, meta] of Object.entries(metas)) {
+    mkdirSync(path.join(data, corpus), { recursive: true });
+    writeFileSync(path.join(data, corpus, "meta.json"), JSON.stringify(meta));
+  }
+}
+
 describe("fetchCorpora", () => {
   it("clones at the commit, then finds it present, and never touches a folder that differs", () => {
     const tmp = mkdtempSync(path.join(tmpdir(), "classify-eval-corpora-"));
+    try {
     // a source repository with two commits; the corpus is pinned to the first
     const repo = path.join(tmp, "repos", "o", "r");
     mkdirSync(repo, { recursive: true });
@@ -159,14 +170,11 @@ describe("fetchCorpora", () => {
     git(["config", "uploadpack.allowAnySHA1InWant", "true"], repo);
 
     const data = path.join(tmp, "data");
-    for (const [corpus, meta] of Object.entries({
+    writeCorpora(data, {
       pinned: { held_out: true, source_repository: "o/r", source_commit: first },
       kept: { held_out: true, source_repository: "o/r", source_commit: first },
       fitted: { held_out: false, seen: false }
-    })) {
-      mkdirSync(path.join(data, corpus), { recursive: true });
-      writeFileSync(path.join(data, corpus, "meta.json"), JSON.stringify(meta));
-    }
+    });
     const root = path.join(tmp, "clones");
     mkdirSync(path.join(root, "kept"), { recursive: true });
     writeFileSync(path.join(root, "kept", "mine.txt"), "keep me\n");
@@ -190,5 +198,61 @@ describe("fetchCorpora", () => {
     expect(() =>
       fetchCorpora({ corpora: ["nope"], dir: root, dataDir: data, env, log })
     ).toThrow(/no data\/<corpus>\/meta.json for nope/);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("reports a failed fetch and leaves the unfinished clone where it is", () => {
+    const tmp = mkdtempSync(path.join(tmpdir(), "classify-eval-corpora-"));
+    try {
+      const data = path.join(tmp, "data");
+      writeCorpora(data, {
+        gone: {
+          held_out: true,
+          source_repository: "o/missing",
+          source_commit: "c".repeat(40)
+        }
+      });
+      const root = path.join(tmp, "clones");
+      const lines: string[] = [];
+      const env = { DR_EVAL_CLONE_BASE: path.join(tmp, "repos") };
+      expect(
+        fetchCorpora({ dir: root, dataDir: data, env, log: (l) => lines.push(l) })
+      ).toBe(false);
+      expect(readdirSync(path.join(root, "gone"))).toContain(".git");
+      expect(lines.join("\n")).toMatch(/git fetch failed/);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("cloneAt", () => {
+  it("leaves a folder another session made first as it is", () => {
+    const tmp = mkdtempSync(path.join(tmpdir(), "classify-eval-corpora-"));
+    try {
+      const dir = path.join(tmp, "taken");
+      mkdirSync(dir);
+      writeFileSync(path.join(dir, "theirs.txt"), "theirs\n");
+      const r = cloneAt(
+        {
+          corpus: "taken",
+          role: "held-out",
+          action: "clone",
+          dir,
+          repository: "o/r",
+          commit: "d".repeat(40),
+          detail: "missing"
+        },
+        { DR_EVAL_CLONE_BASE: path.join(tmp, "repos") }
+      );
+      expect(r.ok).toBe(true);
+      expect(r.detail).toMatch(/another session/);
+      expect(readdirSync(dir)).toEqual(["theirs.txt"]);
+      expect(readFileSync(path.join(dir, "theirs.txt"), "utf8")).toBe("theirs\n");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
