@@ -10,7 +10,8 @@
  * them in with `updateEntry`. Dependency-free, so the CLI's test suite can exercise it.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import type { ExperimentSource } from "./experiment-source.js";
 import { corpusDir } from "./io.js";
@@ -321,12 +322,135 @@ export function readEntries(dir: string): ExperimentEntry[] {
     .sort((a, b) => a.created.localeCompare(b.created));
 }
 
+/** The registry's lock file. One lock for the folder, not one per entry: a write also regenerates the shared list. */
+export const LOCK_NAME = ".registry.lock";
+
+export interface LockOptions {
+  /** How long to wait for a lock a live process holds before giving up. */
+  waitMs: number;
+  /** A lock older than this is broken even when its holder looks alive: no registry write takes anything like it. */
+  staleMs: number;
+}
+
+export const DEFAULT_LOCK: LockOptions = { waitMs: 30_000, staleMs: 120_000 };
+
+/** What a lock file records, so a waiting writer can tell a crashed holder from a busy one. */
+interface LockHolder {
+  pid: number;
+  host: string;
+  since: string;
+}
+
+function sleepMs(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function readLockText(file: string): string | null {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+function readHolder(file: string): LockHolder | null {
+  try {
+    const h = JSON.parse(readFileSync(file, "utf8")) as Partial<LockHolder>;
+    return typeof h.pid === "number" && typeof h.host === "string" && typeof h.since === "string" ? (h as LockHolder) : null;
+  } catch {
+    return null;
+  }
+}
+
+function processAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    // EPERM: the process exists, owned by someone else
+    return (e as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/**
+ * Why a lock can be broken, or null when its holder may still be writing: the holder is a process on this
+ * machine that is gone, or the lock is older than `staleMs` (by its record, or by its file's age when it was
+ * never fully written: a crash between creating it and recording the holder).
+ */
+function staleReason(file: string, opts: LockOptions): string | null {
+  const holder = readHolder(file);
+  let age: number;
+  if (holder) {
+    if (holder.host === os.hostname() && !processAlive(holder.pid)) return `process ${holder.pid}, which held it, is gone`;
+    age = Date.now() - Date.parse(holder.since);
+  } else {
+    try {
+      age = Date.now() - statSync(file).mtimeMs;
+    } catch {
+      return null; // released while we looked
+    }
+  }
+  return age > opts.staleMs ? `it is ${Math.round(age / 1000)}s old, past the ${Math.round(opts.staleMs / 1000)}s no write takes` : null;
+}
+
+/**
+ * Run a registry write holding the registry's lock, so two writers (the per-card runner, the model builder, the
+ * judge) take turns and none loses another's change. The lock is a file created exclusively in the registry folder.
+ * A lock whose holder died is broken and the write goes ahead; one a live process holds past `waitMs` throws, naming
+ * the file, who holds it and how to clear it. Not re-entrant: `fn` must not call back into a locking function.
+ */
+export function withRegistryLock<T>(dir: string, fn: () => T, opts: LockOptions = DEFAULT_LOCK): T {
+  mkdirSync(dir, { recursive: true });
+  const lock = path.join(dir, LOCK_NAME);
+  const mine: LockHolder = { pid: process.pid, host: os.hostname(), since: new Date().toISOString() };
+  const started = Date.now();
+  for (let pause = 5; ; pause = Math.min(pause * 2, 100)) {
+    try {
+      writeFileSync(lock, JSON.stringify(mine), { flag: "wx" });
+      break;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+    const seen = readLockText(lock);
+    const stale = staleReason(lock, opts);
+    if (stale) {
+      // two waiters can both judge one lock stale: only remove what was judged, never the fresh lock the first took
+      if (readLockText(lock) === seen) {
+        console.error(`warning: breaking the registry lock ${lock}: ${stale}`);
+        rmSync(lock, { force: true });
+      }
+      continue;
+    }
+    if (Date.now() - started > opts.waitMs) {
+      const h = readHolder(lock);
+      throw new Error(
+        `the registry is locked: ${lock} has been held ${Math.round((Date.now() - started) / 1000)}s by ` +
+          `${h ? `process ${h.pid} on ${h.host} since ${h.since}` : "a process that did not record itself"}. ` +
+          `If no run or build of this registry is still going, a crash left it behind: delete that file and run again.`
+      );
+    }
+    sleepMs(pause);
+  }
+  try {
+    return fn();
+  } finally {
+    // only our own lock: a lock another writer broke and re-took while we ran is theirs
+    const h = readHolder(lock);
+    if (h?.pid === mine.pid && h.since === mine.since) rmSync(lock, { force: true });
+  }
+}
+
 /**
  * Write an entry (atomically: a half-written file would hide an experiment from the duplicate check), then
  * regenerate the registry's list of every experiment (`experiments.md`, lib/experiment-list.ts), so the list
  * changes whenever the registry does. A list that fails to regenerate is a warning, never a lost entry.
+ * Takes the registry lock; to change an entry that exists, use `updateEntry`, which holds it across the read.
  */
 export function writeEntry(dir: string, entry: ExperimentEntry): void {
+  withRegistryLock(dir, () => writeEntryLocked(dir, entry));
+}
+
+function writeEntryLocked(dir: string, entry: ExperimentEntry): void {
   mkdirSync(dir, { recursive: true });
   const file = entryPath(dir, entry.id);
   const tmp = `${file}.tmp`;
@@ -341,14 +465,21 @@ export function writeEntry(dir: string, entry: ExperimentEntry): void {
   }
 }
 
-/** Change an entry in place, as a later step does to add its results; throws when the id isn't registered. */
+/**
+ * Change an entry in place, as a later step does to add its results; throws when the id isn't registered. The
+ * read, the change and the write happen under the registry lock, so a change another process records at the same
+ * time is neither missed nor overwritten: `change` sees the entry as the last writer left it, and should alter
+ * only what its caller owns.
+ */
 export function updateEntry(dir: string, id: string, change: (entry: ExperimentEntry) => void): ExperimentEntry {
-  const entry = readEntry(dir, id);
-  if (!entry) throw new Error(`no experiment ${id} in ${dir}`);
-  change(entry);
-  entry.updated = new Date().toISOString();
-  writeEntry(dir, entry);
-  return entry;
+  return withRegistryLock(dir, () => {
+    const entry = readEntry(dir, id);
+    if (!entry) throw new Error(`no experiment ${id} in ${dir}`);
+    change(entry);
+    entry.updated = new Date().toISOString();
+    writeEntryLocked(dir, entry);
+    return entry;
+  });
 }
 
 /** The entries of the same commit and configuration, oldest first. A test entry is none: it never blocks a real run. */
