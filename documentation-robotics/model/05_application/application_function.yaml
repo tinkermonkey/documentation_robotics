@@ -36227,3 +36227,39 @@ application.applicationfunction.write-shown:
     created_at: 2026-12-13T16:10:52.078Z
     updated_at: 2026-12-13T16:10:52.078Z
     version: 1
+application.applicationfunction.with-registry-lock:
+  id: bb0bbf37-e6a7-46df-a9a4-1a3b4d4b5f85
+  path: application.applicationfunction.with-registry-lock
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withRegistryLock
+  description: Runs a registry write while holding one lock file on the registry folder, so two writers (the runner, the builder, the judge) take turns. A lock whose holder died, or that is older than any write takes, is broken; a live one that outlasts the wait throws, naming the lock file, its holder and how to clear it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: withRegistryLock
+  metadata:
+    created_at: 2026-12-13T17:25:37.539Z
+    updated_at: 2026-12-13T17:25:37.539Z
+    version: 1
+application.applicationfunction.apply-runner-fields:
+  id: bcca6a0f-dcf1-4572-b89c-3056e7238ea2
+  path: application.applicationfunction.apply-runner-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyRunnerFields
+  description: "Copies onto a registry entry only what the per-card runner owns: perCard, checkout, the prediction outputs, cost.perCardUsd, and the run's status and note. Used with updateEntry, so a build's or judge's endToEnd and model outputs written meanwhile are kept."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: applyRunnerFields
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: applyRunnerFields
+  metadata:
+    created_at: 2026-12-13T17:25:37.539Z
+    updated_at: 2026-12-13T17:25:37.539Z
+    version: 1

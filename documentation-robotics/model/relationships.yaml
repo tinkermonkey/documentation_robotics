@@ -8757,6 +8757,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.apply-runner-fields
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.archi-mate-exporter-export
   target: data-model.objectschema.types-export-options
   predicate: accesses
@@ -31917,6 +31923,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.apply-runner-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
   target: application.applicationfunction.classify-args-for
   predicate: depends-on
   layer: application
@@ -37945,6 +37956,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.update-entry
+  target: application.applicationfunction.with-registry-lock
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.update-entry
   target: application.applicationfunction.write-entry
   predicate: depends-on
   layer: application
@@ -39651,6 +39667,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.with-registry-lock
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.with-result-checkout
   target: data-model.objectschema.mcp-result-checkout
   predicate: accesses
@@ -39856,6 +39878,11 @@
   category: structural
 - source: application.applicationfunction.write-entry
   target: application.applicationfunction.entry-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-entry
+  target: application.applicationfunction.with-registry-lock
   predicate: depends-on
   layer: application
   category: structural
@@ -69015,6 +69042,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-registry-breaks-a-lock-a-crashed-process-left-behind-and-says-it-did
+  target: application.applicationfunction.with-registry-lock
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-breaks-a-lock-too-old-for-any-write-even-from-a-holder-it-cannot-check-and-one-386868db
+  target: application.applicationfunction.with-registry-lock
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-registry-finds-the-entries-of-the-same-commit-and-configuration
   target: application.applicationfunction.config-key
   predicate: tests
@@ -69035,6 +69074,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-fingerprints-files-by-name-and-content-and-a-missing-file-differs-from-an-empty-c5e7723d
   target: application.applicationfunction.fingerprint-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
+  target: application.applicationfunction.apply-runner-fields
   predicate: tests
   layer: testing
   targetLayer: application
@@ -69141,8 +69186,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58
+  target: application.applicationfunction.write-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-registry-slugs-a-label-into-id-safe-text
   target: application.applicationfunction.slugify
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-stops-waiting-on-a-lock-a-live-process-holds-naming-the-lock-file-and-how-to-16214a5f
+  target: application.applicationfunction.with-registry-lock
   predicate: tests
   layer: testing
   targetLayer: application
@@ -69161,6 +69218,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
   target: application.applicationfunction.is-claude-backend
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
+  target: application.applicationfunction.update-entry
   predicate: tests
   layer: testing
   targetLayer: application
