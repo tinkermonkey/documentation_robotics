@@ -78876,6 +78876,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-keeps-the-older-version-note-2ace0c83
+  target: application.applicationfunction.collect-server
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
   target: application.applicationfunction.get-cli-bundled-spec-version
   predicate: tests
@@ -78924,7 +78930,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-8a02d9ea
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-dca1e7dd
   target: application.applicationfunction.collect-server
   predicate: tests
   layer: testing
@@ -78944,24 +78950,6 @@
   category: structural
 - source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
   target: application.applicationfunction.spec-version-get-cli-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
-  target: application.applicationfunction.collect-server
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
-  target: application.applicationfunction.project-status
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
-  target: application.applicationfunction.read-checkout-code
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79412,6 +79400,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00
   target: application.applicationfunction.project-status-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-returns-an-empty-page-not-an-error-for-an-offset-3289dfda
+  target: application.applicationfunction.registered-checkouts-page
   predicate: tests
   layer: testing
   targetLayer: application
@@ -85303,12 +85297,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.suggest-next-step-waits-for-an-index-run-in-progress-instead-of-starting-another
-  target: application.applicationfunction.suggest-next-step
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c
   target: application.applicationfunction.suggest-next-step
   predicate: tests
   layer: testing

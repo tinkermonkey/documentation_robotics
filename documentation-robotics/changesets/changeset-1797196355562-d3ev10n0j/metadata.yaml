@@ -1,0 +1,14 @@
+id: changeset-1797196355562-d3ev10n0j
+name: extract-344b3ca..025c016
+description: "As-built record of the review fixes for PR #2131 (code 344b3ca..025c016)"
+created: 2026-12-13T21:12:35.627Z
+modified: 2026-12-13T21:14:15.328Z
+status: recorded
+baseSnapshot: v2:sha256:90198a6517ce7b6f3436bbe1dfacf9a200acd452aa8bc9f81eb42666d1add79b
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797196234238-37oo85a7k
+scope:
+  since: 344b3cae
+  codeCommit: 025c016a75de53c4628eb1d2b9af32b5726286d8

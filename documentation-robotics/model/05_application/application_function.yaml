@@ -21441,7 +21441,7 @@ application.applicationfunction.collect-server:
   type: applicationfunction
   layer_id: application
   name: collectServer
-  description: Whether this dr server process is the CLI that is installed (stale when the version on disk differs from the one it was built with, or the installed files changed after it started), and, when the served checkout is the dr repository, whether its cli/ differs from the version answering (behind-checkout when newer or committed after the start, a note when older), with how to run the checkout's build instead. Always states the CLI version that answered (#2099).
+  description: "Whether this dr server process is the CLI that is installed (stale when the version on disk differs from the one it was built with, or the installed files changed after it started), and, when the served checkout is the dr repository, whether its cli/ differs from the version answering: behind-checkout when newer, or committed after the start at the same version, with how to run the checkout's build (which replaces the installed dr for every session); a note only, with no install steps, when the checkout's cli/ is older. Always states the CLI version that answered (#2099)."
   source_reference:
     provenance: extracted
     locations:
@@ -27022,7 +27022,7 @@ application.applicationfunction.mcp-session-checkout-for:
   type: applicationfunction
   layer_id: application
   name: McpSession checkoutFor
-  description: "The checkout a tool call in this session runs in. When it is not the checkout the session's working directory (the bridge's cwd) is in, the answer carries a warning naming both by branch and the rootPath to pass (#1584). A linked worktree of the project whose main checkout is the working directory is not second-guessed (the server starts in the parent repo, #1998), and no advice names a different checkout than the one the session works in."
+  description: "Which checkout a call used, and whether to say so: the one rootPath names (no warning), else the client's roots (a note), else the pinned root or working directory (a warning when it is another checkout than the session's working directory). A linked worktree of the project whose main worktree is the session's working directory is answered with a note naming it, never a warning to use main's path (#1998). Checkouts are named by what they are and their real branch (describeCheckout)."
   source_reference:
     provenance: extracted
     locations:
@@ -30049,7 +30049,7 @@ application.applicationfunction.mcp-session-named-checkout:
   type: applicationfunction
   layer_id: application
   name: McpSession namedCheckout
-  description: "The checkout a call reads: the one rootPath is in, else the session's root, with its branch read now."
+  description: "The checkout a call reads: the one rootPath is in, else the session's root, with its branch read now. When the checkout can't be resolved the branch is left out (unknown), not null (detached)."
   source_reference:
     provenance: extracted
     locations:

@@ -17466,7 +17466,7 @@ data-model.objectschema.checkout-section:
   type: objectschema
   layer_id: data-model
   name: CheckoutSection
-  description: "The project and checkout this call resolves to in the farm, and the project's other checkouts: each with its branch, head, state, active changeset and staged changeset count. The list is whole here; the default answer shortens it (`otherCheckouts`, paged with `list`)."
+  description: 'The project and checkout this call resolves to in the farm, and the project''s other checkouts: each with its branch, head, state, active changeset and staged changeset count. `label` names the checkout by what it is and its real branch ("the main worktree of x, branch y"), because the key `main` is a project''s primary folder, not a branch (#1998). The list is whole here; the default answer shortens it (`otherCheckouts`, paged with `list`).'
   attributes:
     type: object
   source_reference:
