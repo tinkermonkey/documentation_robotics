@@ -40,7 +40,7 @@ import {
   buildRefusal,
   buildsDir,
   buildsOf,
-  withModelOutput,
+  recordBuild,
   buildStatusOf,
   buildStem,
   changesetStatus,
@@ -201,14 +201,7 @@ function providerEnv(provider: string): Record<string, string> {
 }
 
 function writeBuild(registry: string, id: string, build: CorpusBuild): void {
-  updateEntry(registry, id, (e) => {
-    const builds = buildsOf(e).filter((b) => b.id !== build.id);
-    e.endToEnd = { ...(e.endToEnd ?? {}), builds: [...builds, build] };
-    if (build.status !== "running" && build.status !== "failed") {
-      e.outputs = withModelOutput(e.outputs, build.corpus, build.modelDir);
-    }
-    e.cost = { ...e.cost, buildClefUsd: Math.round(buildsOf(e).reduce((s, b) => s + b.cost.clefUsd, 0) * 1e6) / 1e6 };
-  });
+  updateEntry(registry, id, (e) => recordBuild(e, build));
 }
 
 async function main(): Promise<number> {
@@ -326,12 +319,18 @@ async function main(): Promise<number> {
   };
   const ledger = path.join(scratch, ".dr", "analyzers", "cbm", "tier1-spend.jsonl");
   const clefSpent = () => (existsSync(ledger) ? ledgerUsd(readFileSync(ledger, "utf8")) : 0);
-  // an interrupted build is recorded as failed (it can be run again), not left "running", which refuses the next start
-  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  // an interrupted build is recorded as failed (it can be run again), not left "running", which refuses the next
+  // start. The agent's session is ended too (a SIGTERM reaches this process only, not its children), and the
+  // builder waits for it to close, so the invoker removes its MCP config, which may hold credentials.
+  const stop = new AbortController();
+  let agentRun: Promise<unknown> | null = null;
+  for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]] as const) {
     process.once(signal, () => {
       build.cost.clefUsd = clefSpent();
       fail(`interrupted (${signal}); its partial work is in ${scratch}`);
-      process.exit(130);
+      stop.abort();
+      const closed = agentRun ? agentRun.catch(() => undefined) : Promise.resolve();
+      void Promise.race([closed, new Promise((r) => setTimeout(r, 15_000))]).then(() => process.exit(code));
     });
   }
 
@@ -374,7 +373,7 @@ async function main(): Promise<number> {
     const mcpServers = buildMcpServers({ repo: scratch, drCommand: { command: "node", args: [checkout.dr] }, cbmCommand: { command: "codebase-memory-mcp", args: [] } });
     if (plan.ok) mcpServers[0].env = { ...mcpServers[0].env, ...providerEnv(plan.provider) };
     say(`  agent    running (transcript ${transcript})`);
-    const result = await invoker.invoke({
+    const run = invoker.invoke({
       questionId: buildId,
       prompt: buildPrompt({ corpus, sourceRepository: clone.sourceRepository, commit: clone.commit, cbmProject, maxTurns, maxMinutes, tier1 }),
       cwd: scratch,
@@ -384,10 +383,14 @@ async function main(): Promise<number> {
       allowedTools: BUILDER_ALLOWED_TOOLS,
       timeoutMs: maxMinutes * 60_000,
       transcriptPath: transcript,
-      // the user's own settings (plugins, hooks) stay out: the build depends on the repository and the prompt
-      settingSources: "project,local",
+      // no settings at all: not the user's (plugins, hooks), and not the corpus's own `.claude/` settings, whose
+      // hooks would run as shell commands with no trust prompt. The build depends on the prompt and the tools.
+      settingSources: "",
+      signal: stop.signal,
     });
-    build.status = buildStatusOf(result.stop);
+    agentRun = run;
+    const result = await run;
+    if (stop.signal.aborted) return 3; // recorded as interrupted by the signal handler
     build.note = result.error ?? null;
     build.cost = {
       ...build.cost,
@@ -414,6 +417,7 @@ async function main(): Promise<number> {
     }
     const stats = JSON.parse(dr("measuring the model", ["stats", "--format", "json"])) as Parameters<typeof modelSizeOf>[0];
     build.model = modelSizeOf(stats, staged.length);
+    build.status = buildStatusOf(result.stop, build.model);
     if (landFailures.length) build.note = [build.note, `not landed: ${landFailures.join("; ")}`].filter(Boolean).join("; ");
   } catch (e) {
     build.cost.clefUsd = clefSpent();

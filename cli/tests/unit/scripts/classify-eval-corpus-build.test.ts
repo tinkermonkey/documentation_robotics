@@ -18,6 +18,7 @@ import {
   modelSizeOf,
   nextBuildId,
   pricePerAskedCard,
+  recordBuild,
   sameBuilds,
   scratchDirFor,
   withModelOutput,
@@ -119,10 +120,14 @@ describe("corpus build: ids and repeats", () => {
     expect(buildRefusal([build({ status: "failed" })], false)).toBeNull();
     expect(buildRefusal([build({ test: true })], false)).toContain("a test run");
   });
-  it("records a stop as a build status", () => {
-    expect(buildStatusOf("complete")).toBe("complete");
-    expect(buildStatusOf("timeout")).toBe("timeout");
-    expect(buildStatusOf("budget")).toBe("error");
+  it("records a stop as a build status, and an error that built nothing as failed", () => {
+    const some = { elements: 12 };
+    expect(buildStatusOf("complete", some)).toBe("complete");
+    expect(buildStatusOf("timeout", some)).toBe("timeout");
+    expect(buildStatusOf("budget", some)).toBe("error");
+    expect(buildStatusOf("error", some)).toBe("error");
+    expect(buildStatusOf("error", { elements: 0 })).toBe("failed");
+    expect(buildStatusOf("error", null)).toBe("failed");
   });
   it("puts scratch copies outside the repository, one per experiment and build", () => {
     expect(buildsDir(undefined, {}, "/home/u")).toBe(path.resolve("/home/u/.dr-eval/builds"));
@@ -191,6 +196,36 @@ describe("registry: test entries", () => {
     expect(sameExperiment([real, test], "a".repeat(40), "k").map((e) => e.id)).toEqual(["real"]);
     expect(sameExperiment([test], "a".repeat(40), "k")).toEqual([]);
     expect(comparableTo([real, test], cfg()).map((e) => e.id)).toEqual(["real"]);
+  });
+});
+
+describe("recordBuild", () => {
+  const model = { elements: 40, relationships: 30, byLayer: { application: 40 }, unlanded: 0 };
+  const entry = (): ExperimentEntry =>
+    ({
+      id: "x",
+      outputs: [{ kind: "model", corpus: "miniflux", path: "/good/documentation-robotics" }],
+      endToEnd: { judgments: [{ corpus: "miniflux" }] },
+      cost: { perCardUsd: 0.5, judge: { usd: 1 } },
+    }) as unknown as ExperimentEntry;
+  it("keeps the judge's keys and totals the builds' Clef", () => {
+    const e = entry();
+    recordBuild(e, build({ id: "a", model, cost: { ...build().cost, clefUsd: 1.25 } }));
+    recordBuild(e, build({ id: "b", model, cost: { ...build().cost, clefUsd: 0.5 } }));
+    recordBuild(e, build({ id: "b", model, cost: { ...build().cost, clefUsd: 0.75 } }));
+    expect((e.endToEnd as Record<string, unknown>).judgments).toEqual([{ corpus: "miniflux" }]);
+    expect((e.cost as Record<string, unknown>).judge).toEqual({ usd: 1 });
+    expect(e.endToEnd?.builds?.map((b) => b.id)).toEqual(["a", "b"]);
+    expect(e.cost.buildClefUsd).toBe(2);
+  });
+  it("points the judge at a build's model only when the build ended with one", () => {
+    const e = entry();
+    recordBuild(e, build({ id: "r", status: "running", modelDir: "/new/documentation-robotics" }));
+    recordBuild(e, build({ id: "f", status: "failed", modelDir: "/new/documentation-robotics" }));
+    recordBuild(e, build({ id: "z", status: "complete", model: { ...model, elements: 0 }, modelDir: "/new/documentation-robotics" }));
+    expect(e.outputs.find((o) => o.kind === "model")?.path).toBe("/good/documentation-robotics");
+    recordBuild(e, build({ id: "ok", status: "max-turns", model, modelDir: "/new/documentation-robotics" }));
+    expect(e.outputs.find((o) => o.kind === "model")?.path).toBe("/new/documentation-robotics");
   });
 });
 

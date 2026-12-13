@@ -133,9 +133,31 @@ export function buildRefusal(same: CorpusBuild[], force: boolean): string | null
   return `${last.id} is already built (${last.status}${last.test ? ", a test run" : ""}, ${last.modelDir}): building it again is a new agent run. --force builds it again as a new build.`;
 }
 
-/** A finished agent session's stop, as a build status. */
-export function buildStatusOf(stop: "complete" | "max-turns" | "budget" | "timeout" | "error"): BuildStatus {
-  return stop === "budget" ? "error" : stop;
+/**
+ * A finished agent session's stop and the model it left, as a build status. A session that ended in an error
+ * and left no model (a sign-in, model or MCP failure before any work) built nothing: `failed`, so it can be run
+ * again without `--force`.
+ */
+export function buildStatusOf(stop: "complete" | "max-turns" | "budget" | "timeout" | "error", model: Pick<NonNullable<CorpusBuild["model"]>, "elements"> | null): BuildStatus {
+  const status: BuildStatus = stop === "budget" ? "error" : stop;
+  return status === "error" && !(model && model.elements > 0) ? "failed" : status;
+}
+
+/** Whether a build's model is one to judge: the build ended and its model has elements. */
+export function hasJudgedModel(build: CorpusBuild): boolean {
+  return build.status !== "running" && build.status !== "failed" && (build.model?.elements ?? 0) > 0;
+}
+
+/**
+ * Records a build in its entry: replaces the build of the same id in `endToEnd.builds`, points the corpus's
+ * model output at its model when it has one to judge (an earlier good build's output stays otherwise), and
+ * totals `cost.buildClefUsd`. Every other key (the judge's `endToEnd.judgments`, `cost.judge`) is kept.
+ */
+export function recordBuild(e: ExperimentEntry, build: CorpusBuild): void {
+  const builds = buildsOf(e).filter((b) => b.id !== build.id);
+  e.endToEnd = { ...(e.endToEnd ?? {}), builds: [...builds, build] };
+  if (hasJudgedModel(build)) e.outputs = withModelOutput(e.outputs, build.corpus, build.modelDir);
+  e.cost = { ...e.cost, buildClefUsd: Math.round(buildsOf(e).reduce((s, b) => s + b.cost.clefUsd, 0) * 1e6) / 1e6 };
 }
 
 export interface PromptInputs {

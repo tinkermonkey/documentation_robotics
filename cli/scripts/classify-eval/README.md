@@ -487,8 +487,9 @@ Three things keep the agent's run the experiment's and nothing else's. `dr mcp` 
 (`DR_MCP_IN_PROCESS=1`): without it, it bridges to the user's central DR process, and that process's `dr`, not the
 experiment's, would answer. Claude Code starts an MCP server without its own environment, so a Tier-1 build passes the
 provider's credentials (from the repository's `.env`) in the server's config, a private temporary file; without them the
-cards carry no Tier-1 hints. And the session loads only project and local settings (`--setting-sources project,local`),
-so the user's own plugins and hooks don't steer it. The invoker is assess-eval's (`step-a-claude.ts`); the CLI's
+cards carry no Tier-1 hints. And the session loads no settings at all (an empty `--setting-sources`): not the user's
+own plugins and hooks, and not the corpus's committed `.claude/` settings, whose hooks would run as shell commands with
+no trust prompt. The invoker is assess-eval's (`step-a-claude.ts`); the CLI's
 Claude Code client is a chat client and records no turns, tokens or cost.
 
 **Clef.** A Tier-1 build asks Clef about every card Tier 0 leaves undecided or narrowed, across the whole repository.
@@ -501,12 +502,14 @@ and the cap is also Tier 1's monthly cap in the scratch copy, so the fill can't 
 **The record.** The build is appended to the entry's `endToEnd.builds` (written as `running` first, so a second start
 refuses), with `id` (`<corpus>-<agentModel>`, `-tier0` without Tier 1, `-r<n>` when forced), `corpus`, `corpusCommit`,
 `agent`, `agentModel`, `agentVersion`, `test`, `status` (`complete`; `max-turns` or `timeout` when a cap ended it, still
-with the model it built; `error`; `failed` when no model was built or the build was interrupted), `note`, `modelDir` (the judge's input: the scratch
+with the model it built; `error` when the session failed after building some of the model; `failed` when no model was built, the session failed
+before building any, or the build was interrupted, in which case the agent's session is ended too), `note`, `modelDir` (the judge's input: the scratch
 copy's `documentation-robotics/`), `scratchDir` (the code it describes), `dr`, `transcript`, the times, `caps`,
 `extraction` (`tier1` or why it was off, Tier 0's card counts, the Clef estimate), `cost` (turns, input, output and
 cache tokens, `durationMs`, Claude Code's notional dollars, and `clefUsd` from the scratch copy's spend ledger) and
-`model` (elements, relationships, elements per layer, changesets the agent left staged). The entry's `outputs` gets
-`{ kind: "model", corpus, path: modelDir }`, replacing the corpus's earlier one (the judge reads that one), and its
+`model` (elements, relationships, elements per layer, changesets the agent left staged). When the build ended with a
+model, the entry's `outputs` gets `{ kind: "model", corpus, path: modelDir }`, replacing the corpus's earlier one (the
+judge reads that one; a build that failed leaves an earlier good one in place), and its
 `cost` gets `buildClefUsd`. A build of the same experiment, corpus,
 agent model and Tier-1 use is **refused** unless `--force`; a failed one can be run again. The model folder lives
 outside the repository: the registry records where.
