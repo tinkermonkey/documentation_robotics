@@ -23171,6 +23171,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.with-argument-notes
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.meets-target
   target: data-model.objectschema.band-count
   predicate: accesses
@@ -28207,6 +28212,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.read-batch-file
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-batch-file
   target: application.applicationfunction.unknown-arguments-message
   predicate: depends-on
   layer: application
@@ -29023,6 +29033,11 @@
   category: structural
 - source: application.applicationfunction.registered-input-schema
   target: application.applicationfunction.normalize-tool-arguments
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.registered-input-schema
+  target: application.applicationfunction.unknown-arguments-message
   predicate: depends-on
   layer: application
   category: structural
@@ -30051,6 +30066,11 @@
   category: structural
 - source: application.applicationfunction.required-attributes-line
   target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.required-attributes-line
+  target: application.applicationservice.model-update-handler
   predicate: realizes
   layer: application
   category: structural

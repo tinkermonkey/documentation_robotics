@@ -21218,7 +21218,7 @@ application.applicationfunction.read-batch-file:
   type: applicationfunction
   layer_id: application
   name: readBatchFile
-  description: Reads a batch file and returns its lists, validated with the tool's own item schemas
+  description: Reads a batch file and returns its lists, validated with the tool's own item schemas; a null-valued key (of the file's list items) is absent, as it is in a call.
   source_reference:
     provenance: extracted
     locations:
@@ -34964,7 +34964,7 @@ application.applicationfunction.normalize-tool-arguments:
   name: normalizeToolArguments
   description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, and a name the tool does not take but ARGUMENT_SYNONYMS maps to one it does (name for changeset, path for id, changes for updates, ids for elementId, type for otherType) is read as that canonical argument, never when the call also sends the canonical one. Returns the arguments and a note per synonym read, so the result can say which name was meant. Nothing is renamed: the canonical names are the only ones the tools list."
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
       - file: cli/src/mcp/strict-schema.ts
         symbol: normalizeToolArguments
@@ -34981,7 +34981,7 @@ application.applicationfunction.with-argument-notes:
   name: withArgumentNotes
   description: "Adds the notes normalizeToolArguments left (one line each: 'name was read as changeset') to a tool result as argumentNotes, so a caller sees which canonical name the call should use next time."
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
       - file: cli/src/mcp/tool-registry.ts
         symbol: withArgumentNotes
