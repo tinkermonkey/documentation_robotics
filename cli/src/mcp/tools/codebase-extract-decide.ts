@@ -147,11 +147,50 @@ export interface DecideResult extends BatchItemResult {
   tier0Overridden?: number;
   /** A kept none item: recorded rejections it covers, removed from decisions.json because the rule now holds them. */
   retired?: number;
+  /** A where item: how many of the cards it covers your last answer did not list (#1941). */
+  beyondView?: number;
+  /** A held item: the symbols it covers beyond your view, a page of them (file#symbol). */
+  symbols?: string[];
+}
+
+/**
+ * What a where item's `name` is, said when the item staged elements and the name reads as an element's (#1995): the rule's name, not the
+ * element's. Elements are named from their cards; a card item with a name is how one element is given the name it should have. A name
+ * that is a kebab-case rule name and sits on an item that staged several elements is just a rule name: nothing is said.
+ */
+export function ruleNameNote(name: string, stagedIds: readonly string[]): string | null {
+  if (!stagedIds.length) return null;
+  const kebab = /^[a-z0-9][a-z0-9-]*$/.test(name);
+  const namesTheElement = stagedIds.length === 1 && stagedIds[0].split(".").slice(2).join(".") === name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  if (kebab && (stagedIds.length > 1 || namesTheElement)) return null;
+  const one = stagedIds.length === 1;
+  return (
+    `name '${name}' is the name of this rule, not of the element${one ? "" : "s"} it staged: ${one ? `it was named from its card (${stagedIds[0]})` : "they were named from their cards"}. ` +
+    "To give an element the name you mean, decide its card: {card: <cardId or file#symbol>, as, name, reason}."
+  );
+}
+
+/** Whether a decide item that covers `cards` needs a confirm: it covers some the agent was not shown. */
+export function cardsBeyondView(covered: Iterable<string>, shown: ReadonlySet<string>): string[] {
+  return [...covered].filter((id) => !shown.has(id));
+}
+
+/** The answer's words for a call held for confirm (#1941, #1977). */
+export function heldMessage(held: ReadonlyArray<{ index: number; why: "beyond-view" | "shadowed" }>): string {
+  const beyond = held.filter((h) => h.why === "beyond-view").map((h) => h.index);
+  const shadowed = held.filter((h) => h.why === "shadowed").map((h) => h.index);
+  const parts = [
+    ...(beyond.length ? [`item(s) ${beyond.join(", ")} cover cards your last answer did not list`] : []),
+    ...(shadowed.length ? [`item(s) ${shadowed.join(", ")} cover cards that a none item of this call takes first (a none item applies ahead of every typed item, whatever the order)`] : []),
+  ];
+  return (
+    `Nothing was applied: ${parts.join("; ")}. Each held item says how many cards and which symbols (offset and limit page them): read them, narrow the item, or send the same call with confirm: true to apply every item as sent.`
+  );
 }
 
 export interface CompiledDecide {
   /** The where and relationship items as rules, in the order sent, each with its place in the call. */
-  rules: Array<{ index: number; compiled: CompiledRule; keep: boolean }>;
+  rules: Array<{ index: number; compiled: CompiledRule; keep: boolean; /** The name the item gave: a where item's name is its rule's, never the name of an element it stages. */ named?: string }>;
   /** Card decisions, by cardId: planned under a rule name of their own ({@link cardRuleName}). */
   byCard: Map<
     string,
@@ -259,7 +298,7 @@ export function compileDecide(
         ...(item.attributes !== undefined ? { attributes: item.attributes } : {}),
       });
       taken.add(name);
-      out.rules.push({ index, compiled, keep: item.keep === true });
+      out.rules.push({ index, compiled, keep: item.keep === true, ...(item.name ? { named: item.name } : {}) });
     } catch (error) {
       problem("invalid", error instanceof Error ? error.message : String(error));
     }

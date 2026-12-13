@@ -22939,3 +22939,22 @@ data-model.objectschema.comparison-summary:
     created_at: 2026-12-13T16:17:38.024Z
     updated_at: 2026-12-13T16:17:38.024Z
     version: 1
+data-model.objectschema.shown-cards:
+  id: b7804644-79c8-41b8-93c2-5ce432529d29
+  path: data-model.objectschema.shown-cards
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ShownCards
+  description: "The record of the cards the last codebase_extract answer listed (.dr/analyzers/extract/shown.json): the changeset and commit it is for, and the card ids."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: ShownCards
+  metadata:
+    created_at: 2026-12-13T16:10:56.670Z
+    updated_at: 2026-12-13T16:10:56.670Z
+    version: 1

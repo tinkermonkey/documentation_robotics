@@ -10773,6 +10773,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.cards-beyond-view
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.cascade-drops
   target: data-model.objectschema.staged-change
   predicate: accesses
@@ -20964,6 +20969,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.held-message
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.held-out-bands-of
   target: data-model.objectschema.threshold-record
   predicate: accesses
@@ -29338,6 +29348,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.read-shown
+  target: data-model.objectschema.shown-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-shown
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.read-snapshots
   target: data-model.objectschema.suggestion-snapshot
   predicate: accesses
@@ -31655,6 +31676,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.rule-name-note
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.rule-report
   target: data-model.objectschema.element-plan
@@ -39984,6 +40010,22 @@
 - source: application.applicationfunction.write-shared-skills
   target: application.applicationfunction.to-shared-skill-copy
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-shown
+  target: data-model.objectschema.shown-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.write-shown
+  target: application.applicationfunction.read-shown
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-shown
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.write-tier1file
@@ -57755,6 +57797,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-that-names-files-09a1e139
   target: application.applicationfunction.project-rules-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-when-accept-links-min-9a1c24e1
+  target: application.applicationfunction.accepted-links
   predicate: tests
   layer: testing
   targetLayer: application

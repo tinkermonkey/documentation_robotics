@@ -68,7 +68,8 @@ what your own kept rules decided so you re-check them, and says how to start.
 A card is a declaration with its evidence: where it is, what it calls and what calls it, the
 documentation that mentions it, and a suggestion (with the rule, its confidence and where it came
 from) when something has one. For a large codebase the cards come back grouped by folder; read and
-decide by group with `decide`, using `preview: true` first to see what an item would cover. When
+decide by group with `decide`, using `preview: true` first to see what an item would cover; an item that
+covers cards you were not shown is held until you send it again with `confirm: true`. When
 Reconciling, also read what changed under elements the model already has (`candidateDeletes` for
 code that is gone) and update those elements with `model_update`.
 

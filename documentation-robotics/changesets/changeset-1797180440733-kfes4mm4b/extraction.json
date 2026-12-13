@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797180440733-kfes4mm4b",
+  "changesetName": "as-built-held-decide-review-fixes",
+  "gitHead": "17480f3f7b874d4e09048cdfc5f61f6e63427e3b",
+  "since": "69974d41",
+  "layers": null,
+  "writtenAt": "2026-12-13T16:48:00.483Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-an-except-entry-naming-a-staged-406967ec",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > an except entry naming a staged element protects its code from a files reject sent with decide items too (#1994)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > an except entry naming a staged element protects its code from a files reject sent with decide items too (#1994)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-does-not-hold-an-item-for-symbols-59023d61",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > does not hold an item for symbols that are no longer cards, a recorded non-element among them (#2027 review)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > does not hold an item for symbols that are no longer cards, a recorded non-element among them (#2027 review)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-so-when-an-item-with-only-min-2c3c63f7",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > says so when an item with only minConfidence matched nothing for lack of recorded confidence (#1977)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > says so when an item with only minConfidence matched nothing for lack of recorded confidence (#1977)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-what-a-held-call-already-754cde67",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

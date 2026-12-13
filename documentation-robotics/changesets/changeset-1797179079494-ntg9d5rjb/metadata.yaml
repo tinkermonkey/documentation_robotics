@@ -1,0 +1,14 @@
+id: changeset-1797179079494-ntg9d5rjb
+name: as-built-extract-decisions-apply-only-what-the-agent-meant
+description: "As-built record of #2027: codebase_extract decide holds items covering cards the agent was not shown until confirm: true, project rules accept Variable/Channel, files reject except honours any staged element id, where-item name warning."
+created: 2026-12-13T16:24:39.535Z
+modified: 2026-12-13T16:30:08.310Z
+status: recorded
+baseSnapshot: v2:sha256:09b913790856a17225937122d907a2639a0af00c18e043e14536afdff4ef9a94
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797175908144-3b80fz288
+scope:
+  since: 07e884cd
+  codeCommit: 7e0fd16abdf4725307964a6181cdf19741b4d980

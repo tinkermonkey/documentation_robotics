@@ -55,8 +55,12 @@ export function linkFiles(r: PlannedRelationship): string[] {
   return r.evidence?.sourceFiles ?? [];
 }
 
-/** Every condition of an item must hold; an item with none matches nothing (`all: true` is the explicit "every one"). */
-function linkMatches(item: AcceptLinkItem, r: PlannedRelationship): boolean {
+/**
+ * Every condition of an item must hold; an item with none matches nothing (`all: true` is the explicit "every one").
+ * With `ignoreConfidence` the minConfidence condition holds for every link (an item with only that condition matches every link): it is how an item is asked whether the other conditions
+ * hold for a link that has no recorded confidence (#1977).
+ */
+function linkMatches(item: AcceptLinkItem, r: PlannedRelationship, ignoreConfidence = false): boolean {
   if (item.all) return true;
   let conditions = 0;
   const check = (given: boolean, holds: () => boolean): boolean => {
@@ -73,20 +77,25 @@ function linkMatches(item: AcceptLinkItem, r: PlannedRelationship): boolean {
     check(!!files, () => linkFiles(r).some((f) => fileMatches(f, files!))) &&
     check(item.source !== undefined, () => r.source === item.source) &&
     check(item.target !== undefined, () => r.target === item.target) &&
-    check(item.minConfidence !== undefined, () => r.evidence?.confidence !== undefined && r.evidence.confidence >= item.minConfidence!) &&
+    check(item.minConfidence !== undefined, () => ignoreConfidence || (r.evidence?.confidence !== undefined && r.evidence.confidence >= item.minConfidence!)) &&
     check(!!item.keys, () => item.keys!.includes(linkKey(r))) &&
     conditions > 0
   );
 }
 
-/** The suggested links the items accept, and the items that matched none (so the agent hears about a mistyped one). */
+/**
+ * The suggested links the items accept, and the items that matched none (so the agent hears about a mistyped one).
+ * `noConfidence` says, for an item with minConfidence that matched nothing, how many links met its other conditions and have
+ * no recorded confidence (a tests link inferred from a file's name has none): that, and not the threshold, is why it matched nothing (#1977).
+ */
 export function acceptedLinks(
   items: readonly AcceptLinkItem[],
   suggested: readonly PlannedRelationship[]
-): { accepted: PlannedRelationship[]; matched: number[]; unmatched: number[]; empty: number[] } {
+): { accepted: PlannedRelationship[]; matched: number[]; unmatched: number[]; empty: number[]; noConfidence: Array<{ index: number; links: number }> } {
   const accepted = new Map<string, PlannedRelationship>();
   const matched = items.map(() => 0);
   const empty: number[] = [];
+  const noConfidence: Array<{ index: number; links: number }> = [];
   items.forEach((item, i) => {
     if (!item.all && !item.edge && !item.predicate && !item.files && item.source === undefined && item.target === undefined && item.minConfidence === undefined && !item.keys) {
       empty.push(i);
@@ -97,8 +106,18 @@ export function acceptedLinks(
       matched[i]++;
       accepted.set(linkKey(r), r);
     }
+    if (matched[i] === 0 && item.minConfidence !== undefined) {
+      const links = suggested.filter((r) => r.evidence?.confidence === undefined && linkMatches(item, r, true)).length;
+      if (links) noConfidence.push({ index: i, links });
+    }
   });
-  return { accepted: [...accepted.values()], matched, unmatched: matched.flatMap((n, i) => (n === 0 && !empty.includes(i) ? [i] : [])), empty };
+  return {
+    accepted: [...accepted.values()],
+    matched,
+    unmatched: matched.flatMap((n, i) => (n === 0 && !empty.includes(i) ? [i] : [])),
+    empty,
+    noConfidence,
+  };
 }
 
 function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {

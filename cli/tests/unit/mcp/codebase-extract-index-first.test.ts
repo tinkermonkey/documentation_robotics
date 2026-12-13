@@ -314,7 +314,7 @@ describe("codebase_extract calls that don't extract never index first (review)",
   it("decide with view is a run: it indexes first, then answers with the view's page (#1350)", async () => {
     const h = harness();
     const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ rootPath, decide: [{ where: { label: "Method" }, as: "none", reason: "not modelled here" }], view: {} })
+      await createCodebaseExtractHandler(h.deps)({ rootPath, confirm: true, decide: [{ where: { label: "Method" }, as: "none", reason: "not modelled here" }], view: {} })
     );
     expect(h.spawns).toHaveLength(1);
     expect(result.index.indexedFirst).toMatchObject({ why: "the code was not indexed", started: true });

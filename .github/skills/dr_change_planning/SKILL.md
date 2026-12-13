@@ -43,7 +43,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - Decide in bulk where you judge it right. When there are more cards than a page they come grouped
   (`undecided.groups`, `byKind`). Accept the suggestions you agree with as your own decision:
   `decide: [{where: {suggestedBy, suggestedAs or confidence, files...}, as: "suggestion", reason}]`
-  (`preview: true` returns each item's count and a sample first; an acceptance can't be kept). Decide other
+  (`preview: true` returns each item's count and a sample first, and an item that covers cards you were not shown is held until you send it with `confirm: true`; an acceptance can't be kept). Decide other
   groups the same way with `as: "<layer.type>"` or `as: "none"`. `keep: true` records an item in
   `documentation-robotics/extraction-rules.yaml`, commit that file: a kept rule is your recorded
   interpretation, re-applied on later runs and listed in `interpret` so you re-check it. `ruleWarnings`, at
