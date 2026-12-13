@@ -1,0 +1,14 @@
+id: changeset-1797190524775-xcvo0ffag
+name: 2092-stale-plugin-pieces-as-built
+description: "Verification record for #2092: what the cleanup of the stale dr plugin pieces actually built."
+created: 2026-12-13T19:35:24.839Z
+modified: 2026-12-13T19:37:05.476Z
+status: recorded
+baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797189449313-ggpz814f3
+scope:
+  since: origin/main
+  codeCommit: 58e9131196b9033783e365ee51105503e2ff708c

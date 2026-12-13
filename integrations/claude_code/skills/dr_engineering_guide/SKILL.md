@@ -69,7 +69,7 @@ Map the proposed change to the 13-layer model:
 **3. Motivation Alignment Check**
 
 - Does the proposal trace back to an existing motivation element (goal, requirement)?
-- If not: "I don't see a goal or requirement in the model for this. Is this a new business need? Consider adding one with /dr-design."
+- If not: "I don't see a goal or requirement in the model for this. Is this a new business need? Consider adding one in a changeset with /dr-plan."
 
 **4. Missing Concerns**
 Explicitly check for:
@@ -113,8 +113,8 @@ VERDICT
   [Approved / Approved with concerns / Needs revision]
 
 RECOMMENDED NEXT STEP
-  Run: /dr-design "[feature description]"
-  This will generate a complete model design across all affected layers with reasoning.
+  Run: /dr-plan "[feature description]"
+  This plans the change as a staged changeset across all affected layers, to pressure-test before building.
 ```
 
 ---
@@ -255,7 +255,7 @@ Implementation Critique: [Feature/PR Name]
 
 MODEL DRIFT
   ⚠️ Untracked: PaymentProcessorService (src/services/payment-processor.ts)
-     → No model element for this class. Add it with /dr-model or /dr-extract --since <ref>
+     → No model element for this class. Add it in a changeset with /dr-plan, or reconcile with /dr-extract --since <ref>
   ✓ Tracked: OrderService matches application.service.order-service
   ⚠️ Ghost: application.service.legacy-billing still in model (billing.ts was deleted)
      → Remove with: dr delete application.service.legacy-billing --force
@@ -297,4 +297,4 @@ RECOMMENDED NEXT STEP
 
 **Prioritize actionability.** Don't overwhelm with every possible issue. Lead with the highest-impact concerns, then list lower-priority items.
 
-**Close the loop.** Every mode ends with a "RECOMMENDED NEXT STEP" that tells the user exactly what to do next — whether it's `/dr-design`, `/dr-extract --since <ref>`, a specific code fix, or `/dr-changeset commit`.
+**Close the loop.** Every mode ends with a "RECOMMENDED NEXT STEP" that tells the user exactly what to do next — whether it's `/dr-plan`, `/dr-extract --since <ref>`, a specific code fix, or `changeset_commit`.

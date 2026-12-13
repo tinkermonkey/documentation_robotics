@@ -433,7 +433,7 @@ function formatGapsTextSummary(lines: string[], gaps: GapCandidate[]): void {
   if (byPriority.medium > 50) {
     lines.push("");
     lines.push(ansis.yellow(`  ⚠ ${byPriority.medium} medium-priority gaps — model coverage is partially complete`));
-    lines.push(ansis.dim(`    Run /dr-relate to wire up architectural connections`));
+    lines.push(ansis.dim(`    Wire architectural connections in a changeset with /dr-plan`));
   }
 }
 
@@ -533,7 +533,7 @@ function formatGapsMarkdown(lines: string[], gaps: GapCandidate[]): void {
     lines.push("");
 
     if (byPriority.medium.length > 50) {
-      lines.push(`> **Note:** ${byPriority.medium.length} medium-priority gaps — model coverage is partially complete. Run \`/dr-relate\` to wire architectural connections.`);
+      lines.push(`> **Note:** ${byPriority.medium.length} medium-priority gaps — model coverage is partially complete. Wire architectural connections in a changeset with \`/dr-plan\`.`);
       lines.push("");
     }
   }

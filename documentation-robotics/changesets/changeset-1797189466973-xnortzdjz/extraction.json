@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797189466973-xnortzdjz",
+  "changesetName": "extract-3f9ff20..35ebb39",
+  "gitHead": "35ebb3954741c651717148d6901f821a06920ce0",
+  "since": "3f9ff20e6b88ad2f47908cb38ace66b905e855ad",
+  "layers": null,
+  "writtenAt": "2026-12-13T19:19:10.144Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.plan-holding",
+      "file": "cli/src/mcp/tools/model-add.ts",
+      "symbol": "planHolding",
+      "name": "planHolding",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-holds-suggestions",
+      "file": "cli/src/mcp/tools/model-add.ts",
+      "symbol": "planHoldsSuggestions",
+      "name": "planHoldsSuggestions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b",
+      "file": "cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts",
+      "symbol": "changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing",
+      "name": "changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-keeps-the-plain-refusal-for-an-element-e7c2d7ad",
+      "file": "cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts",
+      "symbol": "model_add on an element the active plan already holds (#2076) > keeps the plain refusal for an element the base holds and no plan stages",
+      "name": "model_add on an element the active plan already holds (#2076) > keeps the plain refusal for an element the base holds and no plan stages",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-the-same-for-a-name-that-gives-the-3db761f5",
+      "file": "cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts",
+      "symbol": "model_add on an element the active plan already holds (#2076) > says the same for a name that gives the held element's id, and for a batch",
+      "name": "model_add on an element the active plan already holds (#2076) > says the same for a name that gives the held element's id, and for a batch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-to-model-update-it-or-changeset-945c1c26",
+      "file": "cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts",
+      "symbol": "model_add on an element the active plan already holds (#2076) > says to model_update it or changeset_unstage it first, with the call, and the unstage call then lets model_add through",
+      "name": "model_add on an element the active plan already holds (#2076) > says to model_update it or changeset_unstage it first, with the call, and the unstage call then lets model_add through",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-extraction-can-see-of-a-link-between-two-built-elements-2076-sees-a-call-between-functions-and-941079f3",
+      "file": "cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts",
+      "symbol": "what extraction can see of a link between two built elements (#2076) > sees a call between functions, and a route's handler, but not what a call only suggests",
+      "name": "what extraction can see of a link between two built elements (#2076) > sees a call between functions, and a route's handler, but not what a call only suggests",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

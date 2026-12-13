@@ -265,7 +265,7 @@ The audit command outputs directly to console (text format) or to the specified 
 
 Key files: `cli/src/commands/changeset.ts`, `cli/src/core/staged-changeset-storage.ts`, `cli/src/core/staging-area.ts`
 
-See `docs/STAGING_GUIDE.md` for architecture details. For command reference, see `integrations/claude_code/commands/dr-changeset.md`.
+See `docs/STAGING_GUIDE.md` for architecture details. For the tools, see the dr MCP server's changeset tools (`changeset_create` … `changeset_commit`) and `dr changeset --help`.
 
 ## Store Candidates (files that are not code)
 

@@ -1,0 +1,2 @@
+- {"type":"relationship-add","elementId":"application.applicationfunction.no-usable-analyzers-report::depends-on::application.applicationfunction.analyzer-install-guide","layerName":"application","after":{"source":"application.applicationfunction.no-usable-analyzers-report","target":"application.applicationfunction.analyzer-install-guide","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-13T18:11:23.983Z","sequenceNumber":0}
+#

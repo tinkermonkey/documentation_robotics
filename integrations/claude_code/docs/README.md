@@ -54,12 +54,6 @@ The comprehensive manual walkthrough covering every step from fresh project thro
   - Frame, draft, pressure-test (`changeset_brief`, `changeset_impact`), review, build, verify
   - The human commits the changeset in the PR
 
-- **[dr-analyzer.md](../commands/dr-analyzer.md)** — Discover, install, and manage code analyzers
-  - Dual-root architecture (separate metadata and codebase roots)
-  - Index and query code graphs
-  - Analyzer endpoints, services, datastores
-  - Pre-index configuration for dual-root setups
-
 - **[dr-extract.md](../commands/dr-extract.md)** — Extract the model from your codebase, or reconcile it with code that changed (writes)
   - Extracts when the model is empty; reconciles what changed when it is not
   - Cards with evidence and suggestions; the agent decides every card
@@ -70,14 +64,7 @@ The comprehensive manual walkthrough covering every step from fresh project thro
   - Ignore lists and drift management
   - Works with dual-root analyzer setup
 
-- **[dr-validate.md](../commands/dr-validate.md)** — Validate model integrity
-  - Schema and reference validation
-  - Semantic rules checking
-  - Orphan analysis
-
-- **[dr-model.md](../commands/dr-model.md)** — Manually add and edit elements
-
-- **[dr-init.md](../commands/dr-init.md)** — Initialize new models
+The plugin carries these three commands. Validating, editing and initializing a model are dr MCP tools (`model_validate`, `model_add`, `model_update`, `project_init`) that `/dr-plan` and `/dr-extract` drive; the code graph and the analyzer (dual-root projects included) are in the `dr_codebase_memory` skill.
 
 ### MCP Integration
 
@@ -182,14 +169,7 @@ integrations/claude_code/
 ├── commands/                    ← Command documentation
 │   ├── dr-extract.md           ← Extract the model, or reconcile it with the code
 │   ├── dr-verify.md            ← Check the model against the code (read-only)
-│   ├── dr-validate.md          ← Validate model
-│   ├── dr-model.md             ← Edit elements
-│   ├── dr-init.md              ← Initialize model
-│   ├── dr-design.md            ← Design elements
-│   ├── dr-info.md              ← Get model information
-│   ├── dr-plan.md              ← Plan a change as a changeset
-│   ├── dr-changeset.md         ← Manage changesets
-│   └── dr-relate.md            ← Establish relationships
+│   └── dr-plan.md              ← Plan a change as a changeset
 │
 ├── skills/                      ← Specialized knowledge modules
 │   ├── dr_change_planning/
@@ -238,7 +218,7 @@ After configuration, re-index for changes to take effect:
 dr analyzer index --force
 ```
 
-For details, see [dr-analyzer.md](../commands/dr-analyzer.md).
+For details, see the `dr_codebase_memory` skill ([SKILL.md](../skills/dr_codebase_memory/SKILL.md)).
 
 ### Source Provenance
 

@@ -1138,21 +1138,11 @@ analyzerCommands(program);
               });
             }
 
-            // Print error message for CLIError instances
-            // Skip CommanderError — Commander already printed its own output (e.g. help text, unknown command)
-            const { CLIError } = await import("./utils/errors.js");
-            const { isJson } = await import("./utils/globals.js");
-            if (error instanceof CommanderError) {
-              // Commander handled its own output; nothing to print
-            } else if (error instanceof CLIError) {
-              // In JSON mode, handleError already output structured JSON; skip text formatting
-              if (!isJson()) {
-                console.error(error.format());
-              }
-            } else if (error instanceof Error) {
-              console.error(error.message);
-            } else {
-              console.error(String(error));
+            // Print the error unless Commander already did (help text, unknown command) or
+            // handleError already did (--json mode): reportTopLevelError tells them apart.
+            const { reportTopLevelError } = await import("./utils/errors.js");
+            if (!(error instanceof CommanderError)) {
+              reportTopLevelError(error);
             }
 
             // Extract exit code from CLIError if available
@@ -1178,24 +1168,11 @@ analyzerCommands(program);
       try {
         await program.parseAsync(process.argv);
       } catch (error) {
-        // Extract exit code from CLIError if available
-        // Skip CommanderError — Commander already printed its own output (e.g. help text, unknown command)
-        const { CLIError } = await import("./utils/errors.js");
-        const { isJson } = await import("./utils/globals.js");
-        if (error instanceof CommanderError) {
-          // Commander handled its own output; nothing to print
-        } else if (error instanceof CLIError) {
-          // In JSON mode, handleError already output structured JSON; skip text formatting
-          if (!isJson()) {
-            console.error(error.format());
-          }
-        } else {
-          // Unexpected exceptions need to be printed
-          if (error instanceof Error) {
-            console.error(error.message);
-          } else {
-            console.error(String(error));
-          }
+        // Skip CommanderError: Commander already printed its own output (help text, unknown command).
+        // reportTopLevelError prints what handleError did not, as JSON in --json mode.
+        const { reportTopLevelError } = await import("./utils/errors.js");
+        if (!(error instanceof CommanderError)) {
+          reportTopLevelError(error);
         }
         const exitCodeFromError = await extractExitCode(error);
         process.exit(exitCodeFromError);

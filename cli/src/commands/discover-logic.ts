@@ -8,6 +8,7 @@
 import { AnalyzerRegistry } from "../analyzers/registry.js";
 import { MappingLoader } from "../analyzers/mapping-loader.js";
 import { InitTimeoutConfigError, START_FAILURE_SUGGESTIONS } from "../analyzers/stdio-client.js";
+import { ANALYZER_INSTALL_STEP } from "../analyzers/install-guide.js";
 import type { DiscoveryResult, AvailableAnalyzer } from "../analyzers/types.js";
 
 export interface DiscoverOptions {
@@ -43,7 +44,7 @@ export function noUsableAnalyzersReport(options: DiscoverAnalyzerOption[]): NoUs
     ...(opt.detection?.error ? { error: opt.detection.error as string } : {}),
   }));
   const failed = entries.filter((e) => e.error).length;
-  const installHint = "To install: follow the links above or use your package manager";
+  const installHint = `To install: ${ANALYZER_INSTALL_STEP}`;
 
   if (failed === 0) {
     return { heading: "No analyzers installed. Install one of the following:", entries, hints: [installHint] };
@@ -56,6 +57,29 @@ export function noUsableAnalyzersReport(options: DiscoverAnalyzerOption[]): NoUs
     entries,
     hints: [...START_FAILURE_SUGGESTIONS, ...(failed < entries.length ? [installHint] : [])],
   };
+}
+
+/** What `dr analyzer status --json` answers when no analyzer is selected: the state, and the step that starts it. */
+export interface NoAnalyzerSelectedStatus {
+  selected: null;
+  /** Names of the analyzers found on this machine. */
+  installed: string[];
+  /** Every analyzer DR knows, with whether it was found (and why not, when a binary would not start). */
+  found: AvailableAnalyzer[];
+  nextStep: string;
+}
+
+/** The state `dr analyzer status --json` reports when the project has not selected an analyzer (#2015). */
+export function noAnalyzerSelectedStatus(found: AvailableAnalyzer[]): NoAnalyzerSelectedStatus {
+  const installed = found.filter((f) => f.installed).map((f) => f.name);
+  const failed = found.find((f) => !f.installed && f.error);
+  const nextStep =
+    installed.length > 0
+      ? "Run `dr analyzer discover` to select one"
+      : failed
+        ? `Run \`dr analyzer discover\` after fixing why ${failed.name} could not be started: ${failed.error}`
+        : `Install it with: ${ANALYZER_INSTALL_STEP}, then run \`dr analyzer discover\``;
+  return { selected: null, installed, found, nextStep };
 }
 
 /**

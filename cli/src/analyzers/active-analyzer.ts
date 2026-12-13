@@ -13,6 +13,7 @@ import type { DetectionResult, IndexMeta } from "./types.js";
 import { VERIFIABLE_LAYERS } from "./types.js";
 import { binaryVersion } from "./version.js";
 import { START_FAILURE_SUGGESTIONS } from "./stdio-client.js";
+import { analyzerInstallGuide } from "./install-guide.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
 export const NO_ANALYZER_SELECTED = "No analyzer selected. Run `dr analyzer discover` first.";
@@ -65,7 +66,8 @@ export async function analyzerUnavailableError(name: string, detection: Detectio
     ]);
   }
   return new CLIError(`Analyzer not installed: ${name}`, ErrorCategory.USER, [
-    "Run `dr analyzer discover` to find available analyzers and installation instructions",
+    analyzerInstallGuide(),
+    "Then run `dr analyzer discover` to select it",
     `Visit: ${await analyzerHomepage(name)}`,
   ]);
 }

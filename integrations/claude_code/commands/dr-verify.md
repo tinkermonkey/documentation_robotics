@@ -30,4 +30,3 @@ If the `dr` tools are not available, say so and point the user to
 
 - `/dr-extract` - Extract the model from the code, or reconcile it (writes)
 - `/dr-plan` - Plan a change as a changeset, and verify the build against it
-- `/dr-validate` - Validate the model's schema and references from the CLI

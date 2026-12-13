@@ -198,27 +198,58 @@ export class InvalidJSONError extends CLIError {
   }
 }
 
+/** The errors handleError already printed as JSON, so the top-level report does not print them twice. */
+const printedAsJson = new WeakSet<object>();
+
+/** The JSON object a failed `--json` command prints on stdout. */
+function jsonErrorOutput(error: unknown): Record<string, unknown> {
+  if (error instanceof CLIError) {
+    const output: Record<string, unknown> = {
+      status: "error",
+      code: error.exitCode,
+      message: error.message,
+    };
+    if (error.suggestions && error.suggestions.length > 0) {
+      output.suggestions = error.suggestions;
+    }
+    if (error.context) {
+      if (error.context.operation) output.operation = error.context.operation;
+      if (error.context.relatedElements && error.context.relatedElements.length > 0) {
+        output.relatedElements = error.context.relatedElements;
+      }
+      if (error.context.partialProgress) {
+        output.partialProgress = error.context.partialProgress;
+      }
+    }
+    return output;
+  }
+  if (error instanceof Error) {
+    const output: Record<string, unknown> = {
+      status: "error",
+      code: ErrorCategory.USER,
+      message: error.message,
+    };
+    if (process.env.DEBUG && error.stack) {
+      output.stack = error.stack;
+    }
+    return output;
+  }
+  const output: Record<string, unknown> = {
+    status: "error",
+    code: ErrorCategory.USER,
+    message: "An unexpected error occurred",
+  };
+  if (process.env.DEBUG) {
+    output.details = String(error);
+  }
+  return output;
+}
+
 export function handleError(error: unknown): never {
   if (error instanceof CLIError) {
     if (isJson()) {
-      const output: Record<string, unknown> = {
-        status: "error",
-        code: error.exitCode,
-        message: error.message,
-      };
-      if (error.suggestions && error.suggestions.length > 0) {
-        output.suggestions = error.suggestions;
-      }
-      if (error.context) {
-        if (error.context.operation) output.operation = error.context.operation;
-        if (error.context.relatedElements && error.context.relatedElements.length > 0) {
-          output.relatedElements = error.context.relatedElements;
-        }
-        if (error.context.partialProgress) {
-          output.partialProgress = error.context.partialProgress;
-        }
-      }
-      console.log(JSON.stringify(output));
+      console.log(JSON.stringify(jsonErrorOutput(error)));
+      printedAsJson.add(error);
     } else {
       console.error(error.format());
     }
@@ -226,15 +257,8 @@ export function handleError(error: unknown): never {
     throw error;
   } else if (error instanceof Error) {
     if (isJson()) {
-      const output: Record<string, unknown> = {
-        status: "error",
-        code: ErrorCategory.USER,
-        message: error.message,
-      };
-      if (process.env.DEBUG && error.stack) {
-        output.stack = error.stack;
-      }
-      console.log(JSON.stringify(output));
+      console.log(JSON.stringify(jsonErrorOutput(error)));
+      printedAsJson.add(error);
     } else {
       console.error(ansis.red(`Error: ${error.message}`));
       if (process.env.DEBUG) {
@@ -245,15 +269,7 @@ export function handleError(error: unknown): never {
     throw error;
   } else {
     if (isJson()) {
-      const output: Record<string, unknown> = {
-        status: "error",
-        code: ErrorCategory.USER,
-        message: "An unexpected error occurred",
-      };
-      if (process.env.DEBUG) {
-        output.details = String(error);
-      }
-      console.log(JSON.stringify(output));
+      console.log(JSON.stringify(jsonErrorOutput(error)));
     } else {
       console.error(ansis.red("An unexpected error occurred"));
       if (process.env.DEBUG) {
@@ -261,7 +277,30 @@ export function handleError(error: unknown): never {
       }
     }
     // Create proper error to throw
-    throw new Error(String(error));
+    const thrown = new Error(String(error));
+    printedAsJson.add(thrown);
+    throw thrown;
+  }
+}
+
+/**
+ * The CLI's last-resort report of an error that ended a command. In --json mode it prints one
+ * error object on stdout, so a command that threw without calling handleError (analyzer status,
+ * #2015) is not silent, and prints nothing for an error handleError already printed. In text
+ * mode it prints what handleError does not: a CLIError's formatted text, or an Error's message.
+ */
+export function reportTopLevelError(error: unknown): void {
+  if (isJson()) {
+    if (typeof error === "object" && error !== null && printedAsJson.has(error)) return;
+    console.log(JSON.stringify(jsonErrorOutput(error)));
+    return;
+  }
+  if (error instanceof CLIError) {
+    console.error(error.format());
+  } else if (error instanceof Error) {
+    console.error(error.message);
+  } else {
+    console.error(String(error));
   }
 }
 
