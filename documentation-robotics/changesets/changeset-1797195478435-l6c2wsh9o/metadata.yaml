@@ -1,0 +1,14 @@
+id: changeset-1797195478435-l6c2wsh9o
+name: extract-bcbce93..00661c2
+description: "As-built record for #2033 (answers sized for the agent): verifies the plan answers-sized-for-the-agent against the code."
+created: 2026-12-13T20:57:58.506Z
+modified: 2026-12-13T21:03:25.002Z
+status: recorded
+baseSnapshot: v2:sha256:94a6c739a5b675280bf29cae8048765337af3f64d530336bedc9e8ec834569bb
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797194042552-7xg02nf2u
+scope:
+  since: bcbce9300690e590d01aa17ff8e57f494f4487a7
+  codeCommit: 00661c2d54656711a4525f6221a3f0907298a9f1

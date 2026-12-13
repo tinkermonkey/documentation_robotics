@@ -21441,7 +21441,7 @@ application.applicationfunction.collect-server:
   type: applicationfunction
   layer_id: application
   name: collectServer
-  description: "Whether this dr server process is the CLI that is installed (stale when the version on disk differs from the one it was built with, or the installed files were written after it started) and, in the dr repository, whether it is behind the checkout's own cli/ code: a newer cli/package.json version or a cli/ commit after the server started gives behind-checkout (#1588)."
+  description: Whether this dr server process is the CLI that is installed (stale when the version on disk differs from the one it was built with, or the installed files changed after it started), and, when the served checkout is the dr repository, whether its cli/ differs from the version answering (behind-checkout when newer or committed after the start, a note when older), with how to run the checkout's build instead. Always states the CLI version that answered (#2099).
   source_reference:
     provenance: extracted
     locations:
@@ -21492,7 +21492,7 @@ application.applicationfunction.project-status-list:
   type: applicationfunction
   layer_id: application
   name: projectStatusList
-  description: "One of the status's lists in full, paged: what project_status returns with list. Only the collector that holds the list runs, and limit has no upper bound."
+  description: "One of the status's lists in full, paged: what project_status returns with list. checkouts lists the registered checkouts under a root that holds no model, nearest the session's working directory first."
   source_reference:
     provenance: extracted
     locations:
@@ -27022,7 +27022,7 @@ application.applicationfunction.mcp-session-checkout-for:
   type: applicationfunction
   layer_id: application
   name: McpSession checkoutFor
-  description: The checkout a tool call in this session runs in. When it is not the checkout the session's working directory (the bridge's cwd) is in, the answer carries a warning naming both and the rootPath to pass (#1584).
+  description: "The checkout a tool call in this session runs in. When it is not the checkout the session's working directory (the bridge's cwd) is in, the answer carries a warning naming both by branch and the rootPath to pass (#1584). A linked worktree of the project whose main checkout is the working directory is not second-guessed (the server starts in the parent repo, #1998), and no advice names a different checkout than the one the session works in."
   source_reference:
     provenance: extracted
     locations:
@@ -36483,4 +36483,38 @@ application.applicationfunction.attach-route-edge-types:
   metadata:
     created_at: 2026-12-13T19:51:11.513Z
     updated_at: 2026-12-13T19:51:11.513Z
+    version: 1
+application.applicationfunction.describe-checkout:
+  id: 3a3110e6-1208-4438-b839-2fbd1955e224
+  path: application.applicationfunction.describe-checkout
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeCheckout
+  description: "Names a checkout for an answer by what it is, not by its registry key: 'main' is the farm's key for a project's primary folder, whatever branch it has out, so a checkout is described as the main worktree or a linked worktree of its project with its real branch (or detached)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: describeCheckout
+  metadata:
+    created_at: 2026-12-13T20:34:09.619Z
+    updated_at: 2026-12-13T20:34:09.619Z
+    version: 1
+application.applicationfunction.registered-checkouts-page:
+  id: e5147962-2435-4cbf-a3ec-d50d3a4ea95c
+  path: application.applicationfunction.registered-checkouts-page
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: registeredCheckoutsPage
+  description: "project_status with list: checkouts: the registered checkouts under the root that holds no model (the ones a caller could pass as rootPath), nearest the session's working directory first, paged like the status's other lists."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: registeredCheckoutsPage
+  metadata:
+    created_at: 2026-12-13T20:34:09.619Z
+    updated_at: 2026-12-13T20:34:09.619Z
     version: 1

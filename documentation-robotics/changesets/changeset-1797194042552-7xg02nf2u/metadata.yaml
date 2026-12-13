@@ -1,0 +1,20 @@
+id: changeset-1797194042552-7xg02nf2u
+name: answers-sized-for-the-agent
+description: |-
+  #2033 (CLI 0.20.0): closes #1980, #1996, #1998, #2099.
+
+  Answers say things once and at the size an agent can use. Interpretation stays with the agent: these answers only describe where the session is and which checkouts exist.
+
+  **In scope:**
+  - `project_status` for a root with no model: the checkout list appears once (in `nextStep.summary`, nearest three plus a count), `model.fix` is a short pointer, and `list: "checkouts"` pages every registered checkout under the root, nearest first (`application.applicationfunction.project-status-list`, `data-model.objectschema.project-status-args`).
+  - The rootPath warning (`application.applicationfunction.mcp-session-checkout-for`): a linked worktree of the same project is not warned about when the session's cwd is the project's main checkout, no advice ever names a different checkout's branch, and a checkout is described by its real branch (`application.applicationfunction.describe-checkout`).
+  - `project_status` server section: says the CLI version that answered and, in the DR repository, plainly when the checkout's cli/package.json version differs, with how to run the checkout's build.
+
+  **Done when:** unit tests cover each; CHANGELOG `[Unreleased]` has concise entries; the extract since the base shows these and nothing else.
+created: 2026-12-13T20:34:02.599Z
+modified: 2026-12-13T21:03:23.542Z
+status: committed
+baseSnapshot: v2:sha256:94a6c739a5b675280bf29cae8048765337af3f64d530336bedc9e8ec834569bb
+origin:
+  kind: plan
+purpose: plan

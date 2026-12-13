@@ -67693,7 +67693,6 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-
     created_at: 2026-12-13T19:51:11.513Z
     updated_at: 2026-12-13T19:51:11.513Z
     version: 1
-
 testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183:
   id: a0ed406a-535c-4684-b017-ac31d1204cb7
   path: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183
@@ -67927,4 +67926,148 @@ testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-10
   metadata:
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605:
+  id: c504276d-5c35-4e4f-86ca-884f8361ef32
+  path: testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP on the central process > never advises the main worktree to a session pinned to its linked worktree (#1998)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: MCP on the central process > never advises the main worktree to a session pinned to its linked worktree (#1998)
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.describe-checkout-1998-names-a-linked-worktree-by-its-key-and-branch-and-says-when-detached-or-346a5f90:
+  id: be9a1f96-8e03-4a5c-9e18-843ae27e9a21
+  path: testing.testcasesketch.describe-checkout-1998-names-a-linked-worktree-by-its-key-and-branch-and-says-when-detached-or-346a5f90
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: describeCheckout (#1998) > names a linked worktree by its key and branch, and says when detached or unknown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: describeCheckout (#1998) > names a linked worktree by its key and branch, and says when detached or unknown
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-real-branch-never-as-main:
+  id: c797a914-4d1c-4692-a3da-03fde3ec6139
+  path: testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-real-branch-never-as-main
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: describeCheckout (#1998) > names the main worktree by its real branch, never as 'main'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: describeCheckout (#1998) > names the main worktree by its real branch, never as 'main'
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-names-the-nearest-few-checkouts-once-counts-the-5aebc6fd:
+  id: 78bf155a-d433-4305-a14e-298ecf0771b5
+  path: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-names-the-nearest-few-checkouts-once-counts-the-5aebc6fd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status for a root with no model (#1980, #1996) > names the nearest few checkouts once, counts the rest, and points at list: checkouts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-answer-size.test.ts
+        symbol: "project_status for a root with no model (#1980, #1996) > names the nearest few checkouts once, counts the rest, and points at list: checkouts"
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00:
+  id: 5360e1b7-10dd-4f5f-82a1-13cc95595f7f
+  path: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status for a root with no model (#1980, #1996) > pages every registered checkout with list: checkouts, nearest the working directory first"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-answer-size.test.ts
+        symbol: "project_status for a root with no model (#1980, #1996) > pages every registered checkout with list: checkouts, nearest the working directory first"
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2:
+  id: a8d8cd1a-5fcb-431f-9f91-9d5249636a1c
+  path: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status for a root with no model (#1980, #1996) > says so when no checkout with a model is registered under the root"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-answer-size.test.ts
+        symbol: "project_status for a root with no model (#1980, #1996) > says so when no checkout with a model is registered under the root"
+  metadata:
+    created_at: 2026-12-13T21:01:11.994Z
+    updated_at: 2026-12-13T21:01:11.994Z
+    version: 1
+testing.testcasesketch.project-status-checkout-section-labels-the-main-worktree-by-its-real-branch-not-as-main-1998:
+  id: c56bfe0d-bc0e-43c5-a026-f949f3e0d36b
+  path: testing.testcasesketch.project-status-checkout-section-labels-the-main-worktree-by-its-real-branch-not-as-main-1998
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status checkout section > labels the main worktree by its real branch, not as 'main' (#1998)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-checkout.test.ts
+        symbol: project_status checkout section > labels the main worktree by its real branch, not as 'main' (#1998)
+  metadata:
+    created_at: 2026-12-13T21:01:11.994Z
+    updated_at: 2026-12-13T21:01:11.994Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-8a02d9ea:
+  id: ffe98eca-5687-49e2-8fa6-0afb58284e37
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-8a02d9ea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version
+  metadata:
+    created_at: 2026-12-13T21:01:11.994Z
+    updated_at: 2026-12-13T21:01:11.994Z
     version: 1
