@@ -61,7 +61,7 @@ export interface ChangesetImpactOptions {
 }
 
 /** Where the model is read from: `--model`, else the working directory (the project is found upward from it). */
-function rootPathOf(model: string | undefined): string {
+export function rootPathOf(model: string | undefined): string {
   return path.resolve(model ?? process.cwd());
 }
 
@@ -100,7 +100,7 @@ export async function runChangesetAnalysis(run: () => Promise<CallToolResult>, j
  * before the handler runs, so a value the tool would refuse is refused here with the same limits and
  * the schema stays the one place they are written. A refusal names the option (`--max-hops`).
  */
-async function runChecked<A extends object>(
+export async function runChecked<A extends object>(
   shape: z.ZodRawShape,
   args: A,
   handler: (args: A) => Promise<CallToolResult>
@@ -130,7 +130,7 @@ function collectList(value: string, previous: string[] | undefined): string[] {
   return [...(previous ?? []), ...parseList(value)];
 }
 
-function parseInteger(min: number) {
+export function parseInteger(min: number) {
   return (value: string): number => {
     const n = Number(value);
     if (!Number.isInteger(n) || n < min) {
@@ -205,7 +205,7 @@ export async function changesetImpactCommand(changeset: string | undefined, opti
 }
 
 /** The handlers read an argument that is present, so one left out is not passed as undefined. */
-function withoutUndefined<T extends object>(args: T): T {
+export function withoutUndefined<T extends object>(args: T): T {
   return Object.fromEntries(Object.entries(args).filter(([, value]) => value !== undefined)) as T;
 }
 
