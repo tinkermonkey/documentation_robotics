@@ -25846,11 +25846,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-fetch
-  target: application.applicationfunction.corpus-role
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.plan-fetch
   target: application.applicationservice.eval-corpus-registry
   predicate: realizes
   layer: application
@@ -40816,6 +40811,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
+  target: motivation.principle.agents-interpret-everything
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.an-extraction-run-says-how-many-decisions-it-needs
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
   predicate: realizes
@@ -54127,6 +54127,12 @@
   category: structural
 - source: testing.testcasesketch.cli-error-hints-keep-flags-and-commands-validate-source-reference-options-names-cli-flags-by-default
   target: application.applicationfunction.validate-source-reference-options
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.clone-at-leaves-a-folder-another-session-made-first-as-it-is
+  target: application.applicationfunction.fetch-corpora
   predicate: tests
   layer: testing
   targetLayer: application
@@ -67518,6 +67524,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.fetch-corpora-clones-at-the-commit-then-finds-it-present-and-never-touches-a-folder-that-differs
+  target: application.applicationfunction.fetch-corpora
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.fetch-corpora-reports-a-failed-fetch-and-leaves-the-unfinished-clone-where-it-is
   target: application.applicationfunction.fetch-corpora
   predicate: tests
   layer: testing

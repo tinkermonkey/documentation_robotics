@@ -1,0 +1,17 @@
+id: changeset-1797170705881-2ksfy7kko
+name: pr-2012-review-fixes
+description: |-
+  Review fixes on PR #2012 (measures and corpora for extraction experiments).
+
+  **In scope:**
+  - `held-out.ts` reports seen corpora in rows of their own, never in the pooled rows, the `heldOut` record or a verdict (code only; no element models held-out.ts's role split).
+  - Two new tests of the corpus fetch step: a failed fetch leaves the unfinished clone and reports failure; `cloneAt` leaves a folder another session claimed. Each a `testing.testcasesketch` that tests `application.applicationfunction.fetch-corpora`.
+
+  **Done when:** the sketches are staged with their tests links and source references, verified against the as-built extract since the landing commit, and landed as the PR's last commit.
+created: 2026-12-13T14:05:05.931Z
+modified: 2026-12-13T14:08:15.437Z
+status: committed
+baseSnapshot: v2:sha256:47b2323dca976bcde1dd55f388b686a0ff91ceafcb1bec7062001bc278a596f0
+origin:
+  kind: plan
+purpose: plan

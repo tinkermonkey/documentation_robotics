@@ -2439,6 +2439,10 @@ application.applicationservice.eval-corpus-registry:
     locations:
       - file: cli/scripts/classify-eval/lib/corpora.ts
         symbol: loadCorpora
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: corporaWithRole
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: cloneRoot
   metadata:
     created_at: 2026-12-13T13:47:58.992Z
     updated_at: 2026-12-13T13:47:58.992Z
