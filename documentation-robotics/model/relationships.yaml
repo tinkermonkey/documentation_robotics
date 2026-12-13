@@ -1694,6 +1694,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-tools
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-tools
   target: application.applicationfunction.cbm-tools-search-graph
   predicate: assigned-to
   layer: application
@@ -11873,6 +11878,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-tools-detect-changes
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-detect-changes
   target: application.applicationfunction.normalize-detect-changes
   predicate: depends-on
   layer: application
@@ -11940,9 +11950,20 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-tools-query-graph
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-query-graph
   target: application.applicationfunction.normalize-query-graph
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-read-from-first-page
+  target: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cbm-tools-search-graph
   target: data-model.objectschema.cbm-graph-node
@@ -11968,6 +11989,11 @@
   category: structural
 - source: application.applicationfunction.cbm-tools-trace-path
   target: application.applicationfunction.cbm-tools-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-trace-path
+  target: application.applicationfunction.cbm-tools-read-from-first-page
   predicate: depends-on
   layer: application
   category: structural
@@ -43671,6 +43697,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
+  target: motivation.outcome.every-mvp-project-has-an-as-built-model
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-refused-landing-says-why
   target: motivation.outcome.changesets-land-with-the-code
   predicate: realizes
@@ -44550,6 +44581,12 @@
   category: structural
 - source: product.feature.extraction-to-a-changeset
   target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.extraction-to-a-changeset
+  target: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -49578,6 +49615,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
+  target: application.applicationcomponent.cbm-analyzer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
+  target: application.applicationfunction.cbm-analyzer-query
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-surfaces-a-cypher-error-as-a-query-failure
   target: application.applicationfunction.cbm-analyzer-query
   predicate: tests
@@ -49724,6 +49779,24 @@
   category: structural
 - source: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
   target: application.applicationfunction.extraction-config-from
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319
+  target: application.applicationfunction.cbm-tools-detect-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319
+  target: application.applicationfunction.cbm-tools-read-from-first-page
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84932,6 +85005,54 @@
   category: structural
 - source: testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-does-not-restart-on-any-other-error
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-does-not-restart-on-any-other-error
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-query-graph-read-from-its-first-page-without-the-cursor-and-keeps-no-a31f112a
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-query-graph-read-from-its-first-page-without-the-cursor-and-keeps-no-a31f112a
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-trace-path-and-a-detect-changes-read-the-same-way
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-trace-path-and-a-detect-changes-read-the-same-way
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-says-to-repeat-the-call-when-every-restart-is-answered-stale-cursor
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-says-to-repeat-the-call-when-every-restart-is-answered-stale-cursor
+  target: application.applicationfunction.cbm-tools-read-from-first-page
   predicate: tests
   layer: testing
   targetLayer: application

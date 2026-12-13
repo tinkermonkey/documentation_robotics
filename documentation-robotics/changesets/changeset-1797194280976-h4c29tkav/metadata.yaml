@@ -1,0 +1,15 @@
+id: changeset-1797194280976-h4c29tkav
+name: extract-survives-a-reindex
+description: |-
+  #2124 (CLI 0.20.0): closes #2111. A paged code-graph read (`query_graph`, `trace_path`, `detect_changes`) that CBM answers with `stale_cursor` (its auto-watch reindexed between pages) restarts from the first page, with no cursor and fresh accumulators, so the rows come from one index and none are counted twice. Bounded restarts; when they run out the error says to repeat the call.
+
+  **In scope:** a new restart helper on `CbmTools` (`application.applicationfunction.cbm-tools-read-from-first-page`) that `CbmTools queryGraph`, `tracePath` and `detectChanges` run their page loops through; one requirement for the behaviour; test cases for a stale cursor answered once and one that keeps failing.
+
+  **Done when:** `codebase_extract since` no longer fails to the agent on one reindex; a persistent failure says to repeat the call; unit tests cover both.
+created: 2026-12-13T20:38:01.037Z
+modified: 2026-12-13T20:56:50.055Z
+status: committed
+baseSnapshot: v2:sha256:fd23cddf8174c685307ffcd18aca37f0b4dd63b0d5cf07eb75d6ab953134b2ec
+origin:
+  kind: plan
+purpose: plan

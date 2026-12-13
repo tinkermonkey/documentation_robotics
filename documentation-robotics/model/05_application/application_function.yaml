@@ -36584,4 +36584,20 @@ application.applicationfunction.registered-checkouts-page:
   metadata:
     created_at: 2026-12-13T20:34:09.619Z
     updated_at: 2026-12-13T20:34:09.619Z
+application.applicationfunction.cbm-tools-read-from-first-page:
+  id: baf877bd-6c01-457b-82f5-7fd620729eed
+  path: application.applicationfunction.cbm-tools-read-from-first-page
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CbmTools readFromFirstPage
+  description: Runs one multi-page read (query_graph, trace_path, detect_changes) and, when CBM answers stale_cursor because the project was reindexed between pages, runs the whole read again from its first page with fresh accumulators, so rows of two indexes are never mixed or doubled. At most MAX_STALE_RESTARTS restarts; then a CbmToolError that says the index kept changing and to repeat the call. Any other error passes through.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cbm-responses.ts
+        symbol: CbmTools.readFromFirstPage
+  metadata:
+    created_at: 2026-12-13T20:38:20.889Z
+    updated_at: 2026-12-13T20:38:20.889Z
     version: 1
