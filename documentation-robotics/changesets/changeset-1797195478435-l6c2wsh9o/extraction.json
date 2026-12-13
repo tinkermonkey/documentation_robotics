@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797195478435-l6c2wsh9o",
+  "changesetName": "extract-bcbce93..00661c2",
+  "gitHead": "00661c2d54656711a4525f6221a3f0907298a9f1",
+  "since": "bcbce9300690e590d01aa17ff8e57f494f4487a7",
+  "layers": null,
+  "writtenAt": "2026-12-13T20:59:43.766Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.describe-checkout",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "describeCheckout",
+      "name": "describeCheckout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.registered-checkouts-page",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "registeredCheckoutsPage",
+      "name": "registeredCheckoutsPage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.paged-list",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "PagedList",
+      "name": "PagedList",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605",
+      "file": "cli/tests/integration/central-mcp.test.ts",
+      "symbol": "MCP on the central process > never advises the main worktree to a session pinned to its linked worktree (#1998)",
+      "name": "MCP on the central process > never advises the main worktree to a session pinned to its linked worktree (#1998)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.describe-checkout-1998-names-a-linked-worktree-by-its-key-and-branch-and-says-when-detached-or-346a5f90",
+      "file": "cli/tests/unit/mcp/project-root.test.ts",
+      "symbol": "describeCheckout (#1998) > names a linked worktree by its key and branch, and says when detached or unknown",
+      "name": "describeCheckout (#1998) > names a linked worktree by its key and branch, and says when detached or unknown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-real-branch-never-as-main",
+      "file": "cli/tests/unit/mcp/project-root.test.ts",
+      "symbol": "describeCheckout (#1998) > names the main worktree by its real branch, never as 'main'",
+      "name": "describeCheckout (#1998) > names the main worktree by its real branch, never as 'main'",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-names-the-nearest-few-checkouts-once-counts-the-5aebc6fd",
+      "file": "cli/tests/unit/mcp/project-status-answer-size.test.ts",
+      "symbol": "project_status for a root with no model (#1980, #1996) > names the nearest few checkouts once, counts the rest, and points at list: checkouts",
+      "name": "project_status for a root with no model (#1980, #1996) > names the nearest few checkouts once, counts the rest, and points at list: checkouts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00",
+      "file": "cli/tests/unit/mcp/project-status-answer-size.test.ts",
+      "symbol": "project_status for a root with no model (#1980, #1996) > pages every registered checkout with list: checkouts, nearest the working directory first",
+      "name": "project_status for a root with no model (#1980, #1996) > pages every registered checkout with list: checkouts, nearest the working directory first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2",
+      "file": "cli/tests/unit/mcp/project-status-answer-size.test.ts",
+      "symbol": "project_status for a root with no model (#1980, #1996) > says so when no checkout with a model is registered under the root",
+      "name": "project_status for a root with no model (#1980, #1996) > says so when no checkout with a model is registered under the root",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-checkout-section-labels-the-main-worktree-by-its-real-branch-not-as-main-1998",
+      "file": "cli/tests/unit/mcp/project-status-checkout.test.ts",
+      "symbol": "project_status checkout section > labels the main worktree by its real branch, not as 'main' (#1998)",
+      "name": "project_status checkout section > labels the main worktree by its real branch, not as 'main' (#1998)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-8a02d9ea",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version",
+      "name": "project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588",
+    "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.collect-checkout::accesses::data-model.objectschema.sibling-plan",
+    "application.applicationfunction.collect-checkout::depends-on::application.applicationfunction.describe-checkout",
+    "application.applicationfunction.describe-checkout::accesses::data-model.objectschema.checkout-ref",
+    "application.applicationfunction.mcp-session-checkout-for::depends-on::application.applicationfunction.describe-checkout",
+    "application.applicationfunction.project-status::accesses::data-model.objectschema.status-list-page",
+    "application.applicationfunction.project-status::accesses::data-model.schemadefinition.paged-list",
+    "application.applicationfunction.project-status::depends-on::application.applicationfunction.large-drift-step",
+    "application.applicationfunction.project-status::depends-on::application.applicationfunction.missing-index-step",
+    "application.applicationfunction.project-status::depends-on::application.applicationfunction.project-status-collectors-page-of",
+    "application.applicationfunction.project-status-list::accesses::data-model.schemadefinition.paged-list",
+    "application.applicationfunction.project-status-list::depends-on::application.applicationfunction.registered-checkouts-page",
+    "application.applicationfunction.registered-checkouts-page::accesses::data-model.objectschema.project-status-args",
+    "application.applicationfunction.registered-checkouts-page::accesses::data-model.objectschema.status-context",
+    "application.applicationfunction.registered-checkouts-page::accesses::data-model.objectschema.status-list-page",
+    "application.applicationfunction.registered-checkouts-page::depends-on::application.applicationfunction.current-mcp-session",
+    "application.applicationfunction.registered-checkouts-page::depends-on::application.applicationfunction.mcp-session-root-checkouts-under",
+    "application.applicationfunction.registered-checkouts-page::depends-on::application.applicationfunction.nearest-checkouts",
+    "application.applicationfunction.registered-checkouts-page::depends-on::application.applicationfunction.project-status",
+    "testing.testcasesketch.describe-checkout-1998-names-a-linked-worktree-by-its-key-and-branch-and-says-when-detached-or-346a5f90::tests::application.applicationfunction.describe-checkout",
+    "testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-real-branch-never-as-main::tests::application.applicationfunction.describe-checkout",
+    "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00::tests::application.applicationfunction.project-status-list",
+    "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2::tests::application.applicationfunction.project-status-list"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588",
+    "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c"
+  ]
+}

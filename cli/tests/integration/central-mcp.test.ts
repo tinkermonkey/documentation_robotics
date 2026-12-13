@@ -215,8 +215,8 @@ describe("MCP on the central process", () => {
     const info = await call(roots, "model_info");
     expect([info.project, info.checkout]).toEqual(["alpha", "main"]);
     expect(info.warning).toBeUndefined();
-    expect(info.note).toContain("Used checkout main of project alpha");
-    expect(info.note).toContain(`working directory ${feature} (checkout feature)`);
+    expect(info.note).toContain("Used the main worktree of alpha, branch ");
+    expect(info.note).toContain(`working directory ${feature} (worktree feature of alpha, branch `);
     expect(info.note).not.toContain("\n");
     // A call that names the worktree reads it, with no note.
     const named = await call(roots, "model_info", { rootPath: feature });
@@ -230,7 +230,7 @@ describe("MCP on the central process", () => {
     expect(main.note).toBeUndefined();
     // project_status names its checkout itself; the note is still said.
     const status = await call(roots, "project_status");
-    expect(status.note).toContain("Used checkout main");
+    expect(status.note).toContain("Used the main worktree of alpha");
   }, 30_000);
 
   it("uses the worktree the client's roots are in when the bridge started in the main checkout (#1868)", async () => {
@@ -238,7 +238,20 @@ describe("MCP on the central process", () => {
     const info = await call(roots, "model_info");
     expect([info.project, info.checkout]).toEqual(["alpha", "feature"]);
     expect(info.warning).toBeUndefined();
-    expect(info.note).toContain("Used checkout feature of project alpha");
+    expect(info.note).toContain("Used worktree feature of alpha, branch ");
+    // The server started in the main worktree: that is no reason to send the caller back to it (#1998).
+    expect(info.note).not.toContain("Pass rootPath:");
+    expect(info.note).not.toContain(`rootPath: "${alpha}"`);
+  }, 30_000);
+
+  it("never advises the main worktree to a session pinned to its linked worktree (#1998)", async () => {
+    const pinned = await connect({ bridged: true, cwd: alpha, pin: feature });
+    const info = await call(pinned, "model_info");
+    expect([info.project, info.checkout]).toEqual(["alpha", "feature"]);
+    expect(info.warning).toBeUndefined();
+    expect(info.note).toContain("Used worktree feature of alpha");
+    expect(info.note).toContain("the one this session is pinned to");
+    expect(JSON.stringify(info)).not.toContain(`rootPath: "${alpha}"`);
   }, 30_000);
 
   it("asks for a rootPath when the client's roots are in two checkouts (#1868)", async () => {
@@ -256,7 +269,7 @@ describe("MCP on the central process", () => {
     const pinned = await connect({ bridged: true, cwd: feature, pin: alpha });
     const info = await call(pinned, "model_info");
     expect(info.checkout).toBe("main");
-    expect(info.warning).toContain(`working directory ${feature} is checkout feature`);
+    expect(info.warning).toContain(`working directory ${feature} is in worktree feature of alpha, branch `);
     expect(info.warning).toContain(`rootPath: "${feature}"`);
   }, 30_000);
 

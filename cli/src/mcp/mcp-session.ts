@@ -7,7 +7,8 @@
 import { randomUUID } from "node:crypto";
 import type { McpResultCheckout } from "../server/central-mcp-contract.js";
 import type { SessionEnvValues } from "../core/session-env.js";
-import { McpSessionRoot, type SessionCheckoutResolver } from "./project-root.js";
+import { MAIN_CHECKOUT } from "../core/checkout-types.js";
+import { describeCheckout, McpSessionRoot, type SessionCheckoutResolver } from "./project-root.js";
 
 export interface McpSessionOptions {
   /** Resolves paths to checkouts (the central process's project registry). */
@@ -81,22 +82,32 @@ export class McpSession {
     const here = (await this.resolver.resolve(this.callerCwd, { register: false }).catch(() => null)) ?? null;
     if (!here) return named;
     if (here.ref.project === named.project && here.ref.checkout === named.checkout) return named;
-    const branch = named.branch ? ` (branch ${named.branch})` : "";
+    const namedIs = describeCheckout(named, named.branch);
+    // The server starts in the project's main worktree whatever worktree the session works in, so a
+    // linked worktree of that project is the session's checkout, not a mistake to correct: say
+    // which one answered, and never send the caller to the main worktree's branch (#1998).
+    if (here.ref.project === named.project && here.ref.checkout === MAIN_CHECKOUT && named.checkout !== MAIN_CHECKOUT) {
+      const why = viaRoots ? "the one the client's roots are in" : "the one this session is pinned to";
+      return {
+        ...named,
+        note: `Used ${namedIs}, ${why}; the session's working directory is in the project's main worktree (${here.checkout.path}). Pass rootPath to choose another.`,
+      };
+    }
+    const hereIs = describeCheckout(here.ref, here.checkout.branch);
     // The client's roots say where the user is working: they win, and the answer says which checkout it used (#1868).
     if (viaRoots) {
       return {
         ...named,
         note:
-          `Used checkout ${named.checkout} of project ${named.project}${branch}, the one the client's roots are in, not the session's working directory ${this.callerCwd} (checkout ${here.ref.checkout}). ` +
+          `Used ${namedIs}, the one the client's roots are in, not the session's working directory ${this.callerCwd} (${hereIs}). ` +
           "Pass rootPath to choose another.",
       };
     }
     return {
       ...named,
       warning:
-        `Read checkout ${named.checkout} of project ${named.project}${branch} through this session's project root, ` +
-        `but the session's working directory ${this.callerCwd} is checkout ${here.ref.checkout}` +
-        `${here.checkout.branch ? ` (branch ${here.checkout.branch})` : ""}. ` +
+        `Read ${namedIs} through this session's project root, ` +
+        `but the session's working directory ${this.callerCwd} is in ${hereIs}. ` +
         `Pass rootPath: "${here.checkout.path}" to read and write the checkout you are working in.`,
     };
   }
@@ -110,7 +121,7 @@ export class McpSession {
     const served = this.root.get();
     if (!served.checkout) return null;
     const fresh = (await this.resolver?.resolve(served.root, { register: false }).catch(() => null)) ?? null;
-    // Unresolvable now (removed, not a repository): the branch is unknown, said as null.
-    return { ...served.checkout, branch: fresh ? fresh.checkout.branch : null };
+    // Unresolvable now (removed, not a repository): the branch is unknown, so it is left out (null means detached).
+    return fresh ? { ...served.checkout, branch: fresh.checkout.branch } : { ...served.checkout };
   }
 }

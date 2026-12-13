@@ -1,0 +1,10 @@
+id: changeset-1797196234238-37oo85a7k
+name: review-fixes-answers-sized
+description: "Review fixes for PR #2131: describe the checkout label, the linked-worktree note and the older-checkout server note as built"
+created: 2026-12-13T21:10:34.288Z
+modified: 2026-12-13T21:14:15.275Z
+status: committed
+baseSnapshot: v2:sha256:90198a6517ce7b6f3436bbe1dfacf9a200acd452aa8bc9f81eb42666d1add79b
+origin:
+  kind: plan
+purpose: plan

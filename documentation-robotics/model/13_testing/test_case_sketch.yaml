@@ -37554,24 +37554,6 @@ testing.testcasesketch.suggest-next-step-waits-for-an-index-run-in-progress-inst
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c:
-  id: 318d09ba-4d18-49a1-b3c8-9d27016abe25
-  path: testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: suggestNextStep > with a changeset active (round 2, bug 7) > adds nothing when the index is fresh or absent
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/project-status-tool.test.ts
-        symbol: suggestNextStep > with a changeset active (round 2, bug 7) > adds nothing when the index is fresh or absent
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-keeps-the-changeset-step-and-says-an-index-9c949613:
   id: 6a01aab0-ed1a-4986-a944-e2998ec56f9e
   path: testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-keeps-the-changeset-step-and-says-an-index-9c949613
@@ -52627,25 +52609,6 @@ testing.testcasesketch.central-mcp-a-bridges-working-directory-a-worktree-is-ser
   metadata:
     created_at: 2026-12-03T15:47:59.505Z
     updated_at: 2026-12-03T15:47:59.505Z
-    version: 1
-testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588:
-  id: 6876440d-1d82-467d-baa1-6fe19d982b0b
-  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "project_status: a dr server older than the checkout's own cli/ code says behind-checkout (#1588)"
-  description: A newer cli/package.json version or a cli/ commit after the server started gives server.status behind-checkout; the same version is current with checkoutCode; another project says nothing.
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/project-status-tool.test.ts
-        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588)
-  metadata:
-    created_at: 2026-12-03T15:47:59.506Z
-    updated_at: 2026-12-03T15:47:59.506Z
     version: 1
 testing.testcasesketch.candidate-deletes-for-what-extraction-makes-no-element-from-lists-an-operation-the-description-no-9aa9c6ce:
   id: a239e873-5f43-4c06-8f76-ee6b2f3aca0b
@@ -68161,6 +68124,185 @@ testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-takes-the-revi
     created_at: 2026-12-13T20:30:06.913Z
     updated_at: 2026-12-13T20:30:06.913Z
     version: 1
+testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605:
+  id: c504276d-5c35-4e4f-86ca-884f8361ef32
+  path: testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP on the central process > never advises the main worktree to a session pinned to its linked worktree (#1998)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: MCP on the central process > never advises the main worktree to a session pinned to its linked worktree (#1998)
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.describe-checkout-1998-names-a-linked-worktree-by-its-key-and-branch-and-says-when-detached-or-346a5f90:
+  id: be9a1f96-8e03-4a5c-9e18-843ae27e9a21
+  path: testing.testcasesketch.describe-checkout-1998-names-a-linked-worktree-by-its-key-and-branch-and-says-when-detached-or-346a5f90
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: describeCheckout (#1998) > names a linked worktree by its key and branch, and says when detached or unknown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: describeCheckout (#1998) > names a linked worktree by its key and branch, and says when detached or unknown
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-real-branch-never-as-main:
+  id: c797a914-4d1c-4692-a3da-03fde3ec6139
+  path: testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-real-branch-never-as-main
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: describeCheckout (#1998) > names the main worktree by its real branch, never as 'main'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-root.test.ts
+        symbol: describeCheckout (#1998) > names the main worktree by its real branch, never as 'main'
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-names-the-nearest-few-checkouts-once-counts-the-5aebc6fd:
+  id: 78bf155a-d433-4305-a14e-298ecf0771b5
+  path: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-names-the-nearest-few-checkouts-once-counts-the-5aebc6fd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status for a root with no model (#1980, #1996) > names the nearest few checkouts once, counts the rest, and points at list: checkouts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-answer-size.test.ts
+        symbol: "project_status for a root with no model (#1980, #1996) > names the nearest few checkouts once, counts the rest, and points at list: checkouts"
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00:
+  id: 5360e1b7-10dd-4f5f-82a1-13cc95595f7f
+  path: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status for a root with no model (#1980, #1996) > pages every registered checkout with list: checkouts, nearest the working directory first"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-answer-size.test.ts
+        symbol: "project_status for a root with no model (#1980, #1996) > pages every registered checkout with list: checkouts, nearest the working directory first"
+  metadata:
+    created_at: 2026-12-13T21:01:11.993Z
+    updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2:
+  id: a8d8cd1a-5fcb-431f-9f91-9d5249636a1c
+  path: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status for a root with no model (#1980, #1996) > says so when no checkout with a model is registered under the root"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-answer-size.test.ts
+        symbol: "project_status for a root with no model (#1980, #1996) > says so when no checkout with a model is registered under the root"
+  metadata:
+    created_at: 2026-12-13T21:01:11.994Z
+    updated_at: 2026-12-13T21:01:11.994Z
+    version: 1
+testing.testcasesketch.project-status-checkout-section-labels-the-main-worktree-by-its-real-branch-not-as-main-1998:
+  id: c56bfe0d-bc0e-43c5-a026-f949f3e0d36b
+  path: testing.testcasesketch.project-status-checkout-section-labels-the-main-worktree-by-its-real-branch-not-as-main-1998
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status checkout section > labels the main worktree by its real branch, not as 'main' (#1998)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-checkout.test.ts
+        symbol: project_status checkout section > labels the main worktree by its real branch, not as 'main' (#1998)
+  metadata:
+    created_at: 2026-12-13T21:01:11.994Z
+    updated_at: 2026-12-13T21:01:11.994Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-keeps-the-older-version-note-2ace0c83:
+  id: c4430edb-1473-4337-99bf-4835fd3521a8
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-keeps-the-older-version-note-2ace0c83
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > keeps the older-version note when cli/ was also committed after the server started
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > keeps the older-version note when cli/ was also committed after the server started
+  metadata:
+    created_at: 2026-12-13T21:11:55.608Z
+    updated_at: 2026-12-13T21:11:55.608Z
+    version: 1
+testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-returns-an-empty-page-not-an-error-for-an-offset-3289dfda:
+  id: 5d24a8d9-bb4b-4fa2-aef7-9ddd6d1469b2
+  path: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-returns-an-empty-page-not-an-error-for-an-offset-3289dfda
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status for a root with no model (#1980, #1996) > returns an empty page, not an error, for an offset past the end"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-answer-size.test.ts
+        symbol: "project_status for a root with no model (#1980, #1996) > returns an empty page, not an error, for an offset past the end"
+  metadata:
+    created_at: 2026-12-13T21:11:55.609Z
+    updated_at: 2026-12-13T21:11:55.609Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-dca1e7dd:
+  id: 71d3aebb-21ca-4163-bafd-cc4ad5ce5ef9
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-dca1e7dd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version, and points at no build
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > says the version that answered when the checkout's cli/ is an older version, and points at no build
+  metadata:
+    created_at: 2026-12-13T21:01:11.994Z
+    updated_at: 2026-12-13T21:12:02.884Z
 testing.testcasesketch.stale-cursor-2111-restarts-a-query-graph-read-from-its-first-page-without-the-cursor-and-keeps-no-a31f112a:
   id: 18cc1e12-1e02-440e-8d32-d4885cdf3037
   path: testing.testcasesketch.stale-cursor-2111-restarts-a-query-graph-read-from-its-first-page-without-the-cursor-and-keeps-no-a31f112a

@@ -1,0 +1,2 @@
+- {"sequence":11,"removedAt":12,"change":{"type":"relationship-add","elementId":"application.applicationfunction.describe-checkout::accesses::data-model.objectschema.mcp-result-checkout","layerName":"application","after":{"source":"application.applicationfunction.describe-checkout","target":"data-model.objectschema.mcp-result-checkout","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-13T20:34:23.403Z"}}
+#
