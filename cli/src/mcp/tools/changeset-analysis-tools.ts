@@ -503,7 +503,8 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
   name: "changeset_brief",
   description:
     "Render a changeset as the spec for its change. By default a compact summary: counts by layer and operation; " +
-    "which layers the change reaches and which it does not; gaps, one line each (unconnected additions, missing " +
+    "which layers the change reaches and which it does not; gaps, one line each (unconnected additions, except ones whose every expected connection is an accepted gap, " +
+    "which say they answer it under acceptedGaps; missing " +
     "required relationships, connections its peers have except for external elements and ones the type's own accepted gaps cover, " +
     "and accepted gaps the plan contradicts, each with its gap_reopen call); accepted gaps (connections an element decided against with " +
     "gap_accept, with the reason: not open, and contradicted when the plan wires one anyway); intent, which covers the " +

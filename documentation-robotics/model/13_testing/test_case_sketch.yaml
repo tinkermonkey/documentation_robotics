@@ -67927,6 +67927,240 @@ testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-10
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
     version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-sections-layers-and-ids-narrow-it-as-the-tools-ab86fc39:
+  id: f92dd210-ca29-42e0-8ff1-9f65469de826
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-sections-layers-and-ids-narrow-it-as-the-tools-ab86fc39
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > brief --sections, --layers and --ids narrow it as the tool's arguments do
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > brief --sections, --layers and --ids narrow it as the tool's arguments do
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-read-the-active-changeset-when-none-is-0b008287:
+  id: 93dd197f-e4bf-4aea-863a-d76b2fe534eb
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-read-the-active-changeset-when-none-is-0b008287
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > brief and impact read the active changeset when none is named, and say so when there is none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > brief and impact read the active changeset when none is named, and say so when there is none
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-a-changeset-that-does-not-exist-754a30f9:
+  id: 38acda94-3ccc-49b7-b72d-215a88608cc5
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-a-changeset-that-does-not-exist-754a30f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset brief and dr changeset impact > brief and impact refuse a changeset that does not exist: exit 1, as JSON with --json"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: "dr changeset brief and dr changeset impact > brief and impact refuse a changeset that does not exist: exit 1, as JSON with --json"
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-prints-what-changeset-brief-returns-for-a-eb077642:
+  id: 2897f279-1494-45f4-bfb4-042de995b706
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-prints-what-changeset-brief-returns-for-a-eb077642
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > brief prints what changeset_brief returns, for a changeset named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > brief prints what changeset_brief returns, for a changeset named
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-says-which-sections-exist-when-one-is-not:
+  id: 6713c70a-8a29-4c6c-ac98-9ae6e09f5dae
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-says-which-sections-exist-when-one-is-not
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > brief says which sections exist when one is not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > brief says which sections exist when one is not
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-from-walks-from-the-elements-named:
+  id: 4d723358-34ad-4d8d-8e5e-d97fc1d2b996
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-from-walks-from-the-elements-named
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > impact --from walks from the elements named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > impact --from walks from the elements named
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-prints-what-changeset-impact-returns-and-pages-92697a18:
+  id: 5bcae1fa-1b05-4386-a62e-e87fda5bddfc
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-prints-what-changeset-impact-returns-and-pages-92697a18
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > impact prints what changeset_impact returns, and pages and walks as its arguments do
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > impact prints what changeset_impact returns, and pages and walks as its arguments do
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-lists-both-under-dr-changeset-help:
+  id: ab101427-e3da-4651-a211-0c59c3ad5bea
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-lists-both-under-dr-changeset-help
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > lists both under dr changeset --help
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > lists both under dr changeset --help
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-rejects-an-option-value-the-tool-would-refuse-before-it-57de639c:
+  id: ff85f2f5-94ba-4ae8-97d3-f76fb422cc10
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-rejects-an-option-value-the-tool-would-refuse-before-it-57de639c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > rejects an option value the tool would refuse before it runs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > rejects an option value the tool would refuse before it runs
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f:
+  id: e1647fe3-afb3-4808-85dc-5b7d997464b8
+  path: testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset verify --extracted > says first that a landed plan compared with the base is compared with itself (#2016)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-cli.test.ts
+        symbol: dr changeset verify --extracted > says first that a landed plan compared with the base is compared with itself (#2016)
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.changeset-brief-an-added-element-with-no-relationships-leaves-the-unconnected-gaps-once-its-18d76d96:
+  id: 4214e2e0-82a7-413a-91e8-b6aa95b287ed
+  path: testing.testcasesketch.changeset-brief-an-added-element-with-no-relationships-leaves-the-unconnected-gaps-once-its-18d76d96
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief > an added element with no relationships leaves the unconnected gaps once its expected connections are accepted (#1933)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: changeset_brief > an added element with no relationships leaves the unconnected gaps once its expected connections are accepted (#1933)
+  metadata:
+    created_at: 2026-12-13T20:30:00.898Z
+    updated_at: 2026-12-13T20:30:00.898Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-checks-the-options-against-the-tools-own-input-schema-44174752:
+  id: a1c75bd8-9f2d-43e5-b795-e496c7842f57
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-checks-the-options-against-the-tools-own-input-schema-44174752
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > checks the options against the tool's own input schema, naming the option
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > checks the options against the tool's own input schema, naming the option
+  metadata:
+    created_at: 2026-12-13T20:30:06.913Z
+    updated_at: 2026-12-13T20:30:06.913Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-takes-the-revision-token-of-a-changeset-with-nothing-d58e7fb0:
+  id: 054fa06d-ebe5-46cc-82c3-8b00db4f048b
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-takes-the-revision-token-of-a-changeset-with-nothing-d58e7fb0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > takes the revisionToken of a changeset with nothing staged as --since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > takes the revisionToken of a changeset with nothing staged as --since
+  metadata:
+    created_at: 2026-12-13T20:30:06.913Z
+    updated_at: 2026-12-13T20:30:06.913Z
+    version: 1
 testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605:
   id: c504276d-5c35-4e4f-86ca-884f8361ef32
   path: testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605

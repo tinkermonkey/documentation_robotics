@@ -22996,6 +22996,43 @@ data-model.objectschema.detection-fallback-notice:
     created_at: 2026-12-13T17:51:25.147Z
     updated_at: 2026-12-13T17:51:25.147Z
     version: 1
+data-model.objectschema.changeset-brief-options:
+  id: 34502bed-6718-42d0-8fa8-c1b7e57a8fb7
+  path: data-model.objectschema.changeset-brief-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangesetBriefOptions
+  description: "The options of `dr changeset brief`: the changeset's name, --sections, --layers, --types, --ids and the paging and narrowing options changeset_brief takes, and --json."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/changeset-analysis.ts
+        symbol: ChangesetBriefOptions
+  metadata:
+    created_at: 2026-12-13T19:39:50.441Z
+    updated_at: 2026-12-13T19:39:50.441Z
+    version: 1
+data-model.objectschema.changeset-impact-options:
+  id: 0192d634-0979-4b10-9060-f71584a1896d
+  path: data-model.objectschema.changeset-impact-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangesetImpactOptions
+  description: "The options of `dr changeset impact`: the changeset's name, --depth, --from, --limit, --offset, --detail, --hub-threshold, --expand-hubs and --json."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/changeset-analysis.ts
+        symbol: ChangesetImpactOptions
+  metadata:
+    created_at: 2026-12-13T19:39:50.441Z
+    updated_at: 2026-12-13T19:39:50.441Z
 data-model.objectschema.route-reach:
   id: ab4ff798-7b5f-4246-a773-5edf75499405
   path: data-model.objectschema.route-reach
