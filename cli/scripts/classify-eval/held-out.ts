@@ -1,8 +1,10 @@
 /**
  * The held-out test of TIER1_DESIGN.md section 6: a run's predictions on the held-out corpora
- * (`viewer` by default; `jaeger-ui`, `miniflux`, `eshop`: never read while writing rules, question
- * sets, criteria or thresholds), scored at the model's default thresholds from `bands.ts` and set
- * beside the same run on the in-sample corpora. No model calls.
+ * (by default those `meta.json` marks `held_out`: jaeger-ui, miniflux and umami, never read while
+ * writing rules, question sets, criteria or thresholds), scored at the model's default thresholds from
+ * `bands.ts` and set beside the same run on the in-sample corpora. No model calls. The seen corpora
+ * (viewer, eshop) are scored when named with `--corpus`, and reported apart from a verdict
+ * (docs/analyzers/EXTRACTION_EVALUATION.md).
  *
  *   bun held-out.ts --run clef@cbm012-kind-tier0-qset2-spec012-layercrit --corpus viewer,jaeger-ui,miniflux,eshop \
  *     [--gold relabel-full]          # in-sample rows against relabelled gold
@@ -36,6 +38,7 @@ import {
   type Thresholds,
   type Tier1Targets,
 } from "../../src/analyzers/classifier/bands.js";
+import { corporaWithRole } from "./lib/corpora.js";
 import { acceptPoint, goldOf, CORPORA, loadRun, notElementPoint, rankingPoints, resolveRun, type AskedCard } from "./lib/bands.js";
 import { currentSpec, initSpec } from "./lib/spec.js";
 import { criteriaDigest } from "../../src/analyzers/classifier/criteria.js";
@@ -91,8 +94,9 @@ function parseThresholds(v: string): Thresholds {
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   const run = flagStr(flags, "run");
-  if (!run) throw new Error("Usage: bun held-out.ts --run <backend@tag> [--corpus viewer[,jaeger-ui,...]] [--gold <tag>] [--thresholds l,t,n]");
-  const corpora = (flagStr(flags, "corpus", "viewer") ?? "viewer").split(",").map((c) => c.trim()).filter(Boolean);
+  if (!run) throw new Error("Usage: bun held-out.ts --run <backend@tag> [--corpus jaeger-ui[,miniflux,...]] [--gold <tag>] [--thresholds l,t,n]");
+  // Default: the held-out corpora (meta.json held_out), the ones that decide a verdict.
+  const corpora = (flagStr(flags, "corpus") ?? corporaWithRole("held-out").join(",")).split(",").map((c) => c.trim()).filter(Boolean);
   // --gold <tag>: the in-sample rows score against gold@<tag>.jsonl; the held-out corpora keep gold.jsonl.
   const goldTag = flagStr(flags, "gold");
   const held = resolveRun({ run, corpora: corpora.join(",") });

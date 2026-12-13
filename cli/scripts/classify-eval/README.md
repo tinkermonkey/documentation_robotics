@@ -21,6 +21,26 @@ the question builders (`--qset`, default the CLI's current question set) and two
 bundled spec) and the state (`state.ts`). `lib/spec.ts` and `lib/state.ts` re-export them, and
 `backends/clef.ts` is a thin adapter, so what the harness measures is what the CLI sends.
 
+## Measures and corpora
+
+What "extraction improved" means, and how an extraction experiment is measured against the baseline
+(end to end, per card, and cost), is in
+[docs/analyzers/EXTRACTION_EVALUATION.md](../../../docs/analyzers/EXTRACTION_EVALUATION.md).
+
+Each corpus's role is recorded in its `data/<corpus>/meta.json` and read through `lib/corpora.ts`:
+**held out** (`held_out: true`: jaeger-ui, miniflux, umami) decide a verdict; **seen** (`seen: true`:
+viewer, eshop, read while the declared-shape gold revision was drawn up) are reported beside it and
+never trained on; the rest (dr-cli, fastapi, petclinic) are **in-sample**.
+
+```bash
+bun corpora.ts                     # each corpus, its role, and its whole-repository clone
+bun corpora.ts --fetch             # clone each held-out corpus at source_commit (idempotent, never deletes)
+bun corpora.ts --fetch --corpus viewer,eshop --dir /path   # other corpora, another folder
+```
+
+Clones go to `~/workspace/eval-corpus/<corpus>`, shared by every session and checkout
+(`DR_EVAL_CORPUS_DIR` or `--dir` to change it). A folder already there is left alone.
+
 ## Pipeline
 
 ```
@@ -221,12 +241,13 @@ The band statistics (`wilson`, the band points, `fit`) have unit tests in the CL
 commit in its `meta.json`), the held-out corpus of TIER1_DESIGN.md section 6: labelled with
 `label.ts` like the others, and **not read while writing Tier-0 rules, question sets, criteria or
 thresholds**. Fit on the three in-sample corpora only (`report.ts` and `fit-thresholds.ts` default to
-them); then score the defaults on the viewer:
+them); then score the defaults on the viewer. (Since 2026-12-13 the viewer is a seen corpus and
+`held-out.ts` defaults to jaeger-ui, miniflux and umami: see "Measures and corpora".)
 
 ```bash
 bun classify.ts --corpus viewer --backend cloudflare:clef --kind-narrow --tier0 --qset dr-qset-2 --tag <tag>
-bun held-out.ts --run clef@<tag>                       # -> data/held-out@clef@<tag>.md
-bun held-out.ts --run clef@<tag> --thresholds 0.6,0.4,0.6   # other thresholds, for comparison
+bun held-out.ts --run clef@<tag> --corpus viewer       # -> data/held-out@clef@<tag>.md
+bun held-out.ts --run clef@<tag> --corpus viewer --thresholds 0.6,0.4,0.6   # other thresholds, for comparison
 bun report.ts --bands --run clef@<tag> --corpora viewer     # its curves -> data/bands@clef@<tag>@viewer.md
 bun tier0-report.ts --corpus viewer --out data/tier0-report@viewer.md
 ```
