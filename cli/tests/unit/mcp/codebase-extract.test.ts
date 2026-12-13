@@ -1085,7 +1085,8 @@ describe("codebase_extract review fixes", () => {
     h.changes.value = { base: "abc1234def", changed: new Set([OWNER_FILE]), deleted: new Map() };
     const since = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(since.changeset.name).toBe(`extract-abc1234..${HEAD.slice(0, 7)}`);
-    const whole = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
+    // A plain run (no decide: the accepting agent's would be refused while the since run's extraction is active, #2067).
+    const whole = ok(await createRealCodebaseExtractHandler(h.deps)({ rootPath, intent: "the whole codebase" }));
     expect(whole.changeset.name).toBe(`extract-${HEAD.slice(0, 7)}`);
   });
 
@@ -3412,7 +3413,8 @@ describe("codebase_extract infrastructure (#1081)", () => {
     const decide = [{ name: "overlay-config", where: { files: "k8s/overlays/" }, as: "suggestion", reason: "the overlay declares the same ConfigMap", keep: false }];
     const run = ok(await handler({ rootPath, decide, verbose: true }));
     expect(run.staged).toMatchObject({ adds: 0, updates: 1 });
-    expect(run.suggested?.updates).toBeUndefined();
+    // Taken: nothing is left to suggest, said as an empty list (#1992).
+    expect(run.suggested?.updates).toMatchObject({ total: 0, items: [] });
     // The decide item says what it did: it updated an element, it did not match nothing.
     expect(run.decide.results[0]).toMatchObject({ status: "applied", updated: 1, matched: 1 });
     expect(run.rules.decided.items.find((r: any) => r.rule === "overlay-config")).toMatchObject({ updated: 1 });
@@ -3635,11 +3637,28 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       `detect_changes didn't see 1 changed file(s) (${HELPERS_FILE}), so the index may predate them`,
     ],
   ];
+  it("refuses a decide that names no since and no changeset while a since run's extraction is active, naming what to pass (#2067)", async () => {
+    const h = await setup();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const run = ok(await handler({ since: "main", intent: "verify the build", rootPath }));
+    const refused = await handler({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }], view: {}, rootPath });
+    expect(refused.isError).toBe(true);
+    const text = JSON.parse(refused.content[0].text);
+    expect(text.error).toContain("extraction of a since run");
+    expect(text.suggestions[0]).toContain(`changeset: "${run.changeset.name}"`);
+    // Naming the changeset (or the same since) is the call it asks for.
+    const again = await handler({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }], view: {}, changeset: run.changeset.name, rootPath });
+    expect(again.isError).toBeFalsy();
+  });
+
   for (const [when, detect, fallback] of fallbacks) {
     it(`falls back to the hunk mapping, and says why, when ${when}`, async () => {
       const h = await setup(detect);
       const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
       expect(result.scope.changedSymbols).toEqual({ method: "git-hunks", fallback });
+      // Said first too, with what it costs and what to do (#1991).
+      expect(result.detectChangesFallback).toMatchObject({ method: "git-hunks", why: `detect_changes did not answer: ${fallback}`, next: expect.any(String) });
+      expect(Object.keys(result)[0]).toBe("detectChangesFallback");
       expect(await changedCards(h, result)).toEqual([
         ["Helpers", true],
         ["Helpers.format", false],

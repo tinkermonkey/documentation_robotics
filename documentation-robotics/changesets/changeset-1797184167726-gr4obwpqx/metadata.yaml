@@ -1,0 +1,14 @@
+id: changeset-1797184167726-gr4obwpqx
+name: extract-7a3c817..ccf0882
+description: "As-built record of #2028 (extract answers say what happened): codebase_extract since=origin/main, interpreted from the cards. A verification record, never landed."
+created: 2026-12-13T17:49:27.796Z
+modified: 2026-12-13T17:56:23.783Z
+status: recorded
+baseSnapshot: v2:sha256:0726a90ec4de26a870ca9647edc8e4097eb5c7261bf35a9fa7ff046538785267
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797182617339-93utm3f5a
+scope:
+  since: origin/main
+  codeCommit: ccf0882ba7f546a34470d6b032d3f01558310224

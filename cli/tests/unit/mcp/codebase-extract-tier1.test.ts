@@ -950,6 +950,23 @@ describe("warming: codebase_extract while the codebase_index job fills Tier 1's 
     expect(model.calls).toHaveLength(0);
   });
 
+  it("a kept decide item held for warming says would-save, not this-run (#2028)", async () => {
+    await optIn();
+    const { deps } = setup(new ScriptedModel());
+    await fillRecord(deps);
+    const held = ok(
+      await createCodebaseExtractHandler({ ...deps, warmingCapacity: 0 })({
+        rootPath,
+        confirm: true,
+        decide: [{ where: { files: "src/util/**" }, as: "none", keep: true, reason: "a rule the agent means to keep" }],
+      })
+    );
+    expect(held.warming).toBe(true);
+    // Nothing was written while the run is held: a kept rule says what a call would save, not that it lived this run only.
+    expect(held.rules.decided.items[0]).toMatchObject({ rule: "not-in-src-util", saved: "would-save" });
+    expect(existsSync(join(rootPath, "documentation-robotics", "extraction-rules.yaml"))).toBe(false);
+  });
+
   it("the fill over, the same call runs as usual", async () => {
     await optIn();
     const model = new ScriptedModel();

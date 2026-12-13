@@ -1419,7 +1419,11 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
     expect(await notElements()).toEqual([]);
     expect(existsSync(projectRulesPath(rootPath))).toBe(false);
 
+    // limit pages the held symbols; the answer says the call that reads on, and the report keeps its own page (#2028).
+    expect(held.heldSymbols).toEqual([{ index: 0, total: 30, next: expect.stringContaining("offset: 10 (limit: 10)") }]);
+
     const second = ok(await handler({ decide: [NOT_PRODUCT], limit: 10, offset: 25, rootPath }));
+    expect(second.heldSymbols).toBeUndefined();
     expect(second.decide.attention[0].symbolsPage).toEqual({ total: 30, offset: 25, returned: 5 });
 
     // A preview applies nothing either and counts what is beyond the view.
