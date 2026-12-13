@@ -1,0 +1,13 @@
+id: changeset-1797180384246-sc8861j9d
+name: held-decide-review-fixes
+description: |-
+  Review fixes to #2027 (PR #2066): the held decide reports the reject items it already recorded, counts only cards, honours except-by-element-id beside decide items, and minConfidence-only acceptLinks says why it matched nothing. Adds four unit tests (test case sketches).
+
+  Done when: the new tests are in the model, linked to what they test.
+created: 2026-12-13T16:46:24.326Z
+modified: 2026-12-13T16:57:07.414Z
+status: committed
+baseSnapshot: v2:sha256:9a2cfcf2d2b6cff4ba53605e7d1d4c50747197e51a6dcdb3ed4263752fd15165
+origin:
+  kind: plan
+purpose: plan

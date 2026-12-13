@@ -1,0 +1,14 @@
+id: changeset-1797180440733-kfes4mm4b
+name: as-built-held-decide-review-fixes
+description: "As-built record of the review fixes to #2027 (PR #2066)."
+created: 2026-12-13T16:47:20.806Z
+modified: 2026-12-13T16:57:07.444Z
+status: recorded
+baseSnapshot: v2:sha256:9a2cfcf2d2b6cff4ba53605e7d1d4c50747197e51a6dcdb3ed4263752fd15165
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797180384246-sc8861j9d
+scope:
+  since: 69974d41
+  codeCommit: 17480f3f7b874d4e09048cdfc5f61f6e63427e3b
