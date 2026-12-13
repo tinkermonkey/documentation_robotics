@@ -18368,6 +18368,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.file-holds-no-code
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.file-identifier
   target: application.applicationfunction.cs-identifier
   predicate: depends-on
@@ -18842,6 +18848,11 @@
 - source: application.applicationfunction.find-similar
   target: application.applicationservice.update-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-symbol
+  target: application.applicationfunction.file-holds-no-code
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.find-symbol

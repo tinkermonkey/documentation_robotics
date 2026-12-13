@@ -1,0 +1,13 @@
+id: changeset-1797178500753-qulqj3vmj
+name: review-fixes-verify-descriptions-2059
+description: |-
+  Close the description gaps the review of PR #2059 found: `verify-layer` and `verify-against-code` regain what they still do (suggested_to_check, never-drift for what a tool can't see, test sketches by title), `verify-changeset` and `TakeBuiltCall` say an unplanned delete carries a ready `model_delete` (#1979), and the code-evidence interpret and report name `toRead`, `noSourceFile` and the not-checked reading guidance (#1965).
+
+  **Done when:** each description says what its code does now.
+created: 2026-12-13T16:15:00.838Z
+modified: 2026-12-13T16:17:55.999Z
+status: committed
+baseSnapshot: v2:sha256:dd65cd859b1024bb650f430f8452a898679995167fc303f493c3f35e2e65f28b
+origin:
+  kind: plan
+purpose: plan
