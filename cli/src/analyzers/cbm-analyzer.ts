@@ -33,6 +33,7 @@ import type {
   VerifyReport,
 } from "./types.js";
 import { VALID_HTTP_METHODS } from "./types.js";
+import { analyzerInstallGuide } from "./install-guide.js";
 import { START_FAILURE_SUGGESTIONS, StdioClient, resolveInitTimeoutMs } from "./stdio-client.js";
 import { indexUntrusted, readIndexMeta, removeIndexMeta, writeIndexMeta } from "./session-state.js";
 import type { MappingLoader } from "./mapping-loader.js";
@@ -105,7 +106,7 @@ export function cbmNotInstalledError(detection: DetectionResult): CLIError {
     return new CLIError(message, ErrorCategory.USER, [...START_FAILURE_SUGGESTIONS]);
   }
   return new CLIError(message, ErrorCategory.NOT_FOUND, [
-    "Install codebase-memory-mcp: npm install -g codebase-memory-mcp",
+    analyzerInstallGuide(),
     "Ensure the binary is in your PATH",
   ]);
 }

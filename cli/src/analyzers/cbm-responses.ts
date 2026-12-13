@@ -25,6 +25,7 @@
 
 import * as path from "path";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
+import { ANALYZER_MIN_VERSION } from "./install-guide.js";
 import { TEST_PATH } from "./cards/routes.js";
 import type { ChangedSymbol, DetectedChanges, ImpactedSymbol } from "./types.js";
 
@@ -539,7 +540,7 @@ export interface DetectChangesPage extends DetectedChanges {
 export function normalizeDetectChanges(raw: unknown): DetectChangesPage {
   if (!isObj(raw) || typeof raw.merge_base !== "string" || !Array.isArray(raw.seeds)) {
     throw new CLIError("Invalid response from detect_changes", ErrorCategory.SYSTEM, [
-      "Ensure codebase-memory-mcp 0.13.0 or later is installed",
+      `Ensure codebase-memory-mcp ${ANALYZER_MIN_VERSION} or later is installed`,
     ]);
   }
   const str = (v: unknown): string | undefined => (typeof v === "string" && v ? v : undefined);

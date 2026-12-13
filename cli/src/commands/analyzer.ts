@@ -33,7 +33,7 @@ import {
 } from "../analyzers/session-state.js";
 import { CLIError, ModelNotFoundError, ErrorCategory, categorizeError } from "../utils/errors.js";
 import { findProjectRoot } from "../utils/project-paths.js";
-import { noUsableAnalyzersReport, performDiscover } from "./discover-logic.js";
+import { noAnalyzerSelectedStatus, noUsableAnalyzersReport, performDiscover } from "./discover-logic.js";
 import {
   analyzerUnavailableError,
   getAnalyzerBackend,
@@ -288,10 +288,15 @@ Examples:
         if (!analyzerName) {
           const session = await readSession(projectRoot);
           if (!session) {
-            throw new CLIError(
-              "No analyzer selected. Run `dr analyzer discover` first.",
-              ErrorCategory.USER
-            );
+            // JSON mode answers the state; text mode says what to run (#2015).
+            if (jsonMode) {
+              const registry = AnalyzerRegistry.getInstance();
+              await registry.initialize();
+              const { discoveryResult } = await performDiscover(registry, { json: true, isTTY: false });
+              console.log(JSON.stringify(noAnalyzerSelectedStatus(discoveryResult.found), null, 2));
+              return;
+            }
+            throw new CLIError("No analyzer selected. Run `dr analyzer discover` first.", ErrorCategory.USER);
           }
           analyzerName = session.active_analyzer;
         }

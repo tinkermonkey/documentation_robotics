@@ -322,3 +322,44 @@ echo '{"capabilities": {}}'
     });
   });
 });
+
+describe("analyzer status with no analyzer selected (#2015)", () => {
+  let dir: { path: string; cleanup: () => Promise<void> } = { path: "", cleanup: async () => {} };
+
+  beforeEach(async () => {
+    dir = await createTestWorkdir();
+  });
+
+  afterEach(async () => {
+    await dir.cleanup();
+  });
+
+  it("answers its state as JSON with exit 0", async () => {
+    const result = await runDr(["analyzer", "status", "--json"], { cwd: dir.path, env: { CI: "true" } });
+
+    expect(result.exitCode).toBe(0);
+    const output = JSON.parse(result.stdout);
+    expect(output.selected).toBeNull();
+    expect(Array.isArray(output.installed)).toBe(true);
+    expect(typeof output.nextStep).toBe("string");
+  });
+
+  it("still fails in text mode with the step to run", async () => {
+    const result = await runDr(["analyzer", "status"], { cwd: dir.path, env: { CI: "true" } });
+
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stdout + result.stderr).toContain("dr analyzer discover");
+  });
+
+  it("prints a JSON error object on stdout when a --json command fails without handleError", async () => {
+    const result = await runDr(["analyzer", "status", "--json", "--name", "no-such-analyzer"], {
+      cwd: dir.path,
+      env: { CI: "true" },
+    });
+
+    expect(result.exitCode).not.toBe(0);
+    const output = JSON.parse(result.stdout);
+    expect(output.status).toBe("error");
+    expect(output.message).toContain("no-such-analyzer");
+  });
+});

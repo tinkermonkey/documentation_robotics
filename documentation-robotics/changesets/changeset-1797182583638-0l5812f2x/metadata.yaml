@@ -1,0 +1,15 @@
+id: changeset-1797182583638-0l5812f2x
+name: setup-and-analyzer-say-how-to-start
+description: |-
+  Issue #2037 (CLI 0.20.0; closes #2015, #2014, #1987). Every `--json` command prints an error object on stdout when it fails: a top-level `reportTopLevelError` prints one only if `handleError` has not already (so the change reaches every command that realizes through `handleError`), and `dr analyzer status --json` with no analyzer selected answers its state as JSON (`selected: null`, `installed`, `nextStep`) with exit 0. The analyzer install is one command with DR's minimum version, kept in one place (`analyzers/install-guide.ts`) that `dr analyzer discover`, `analyzer status` and the `codebase_index` error (`installSuggestions`, `notInstalledError`) all read; the error's message carries the command itself. `/dr-plan` and the dr_change_planning skills say plainly when a plan was made without an index. `check-setup.js` names a missing repo-root `npm install`.
+
+  **In scope:** `application.applicationfunction.handle-error` (records what it printed), new `report-top-level-error` and `analyzer-install-guide`, `analyzer-commands` (status), `install-suggestions`, `not-installed-error`.
+
+  **Done when:** `dr analyzer status --json` with no analyzer exits 0 with JSON; a CLIError in `--json` prints exactly one JSON object; discover and codebase_index give the same `npm install -g codebase-memory-mcp` line with 0.13.0; check-setup names the root install; unit tests pass.
+created: 2026-12-13T17:23:03.697Z
+modified: 2026-12-13T18:08:42.671Z
+status: committed
+baseSnapshot: v2:sha256:0726a90ec4de26a870ca9647edc8e4097eb5c7261bf35a9fa7ff046538785267
+origin:
+  kind: plan
+purpose: plan
