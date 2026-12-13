@@ -10169,6 +10169,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.build-brief
+  target: application.applicationfunction.connections-all-accepted
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.build-brief
   target: application.applicationfunction.has-catalog-route-to-intent
   predicate: depends-on
   layer: application
@@ -12092,6 +12097,11 @@
 - source: application.applicationfunction.changeset-arg-fields
   target: application.applicationservice.changeset-show-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-commands
+  target: application.applicationfunction.register-changeset-analysis-commands
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-exporter-export
@@ -22369,6 +22379,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.landed-plan-message
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.landing-file-name
   target: data-model.objectschema.changeset-history-entry
   predicate: accesses
@@ -31834,6 +31849,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.run-command
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -40750,6 +40775,28 @@
   predicate: serves
   layer: application
   category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: data-model.objectschema.changeset-brief-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: application.applicationservice.changeset-brief-handler
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: product.feature.changeset-brief
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: application.applicationfunction.register-changeset-analysis-commands
+  predicate: serves
+  layer: application
+  category: structural
 - source: application.applicationservice.changeset-brief-handler
   target: data-model.objectschema.changeset-brief-args
   predicate: accesses
@@ -40906,6 +40953,28 @@
   category: structural
 - source: application.applicationservice.changeset-export-command
   target: application.applicationfunction.changeset-commands
+  predicate: serves
+  layer: application
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: data-model.objectschema.changeset-impact-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: application.applicationservice.changeset-impact-handler
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: product.feature.changeset-impact
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: application.applicationfunction.register-changeset-analysis-commands
   predicate: serves
   layer: application
   category: structural

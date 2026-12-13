@@ -1,0 +1,17 @@
+id: changeset-1797190727959-4wtjf3597
+name: cli-changeset-brief-and-impact
+description: |-
+  Workstream "The CLI can do the review step" (#2036, 0.20.0): closes #2016 (CLI half) and #1933.
+
+  `dr changeset brief` and `dr changeset impact` become thin CLI faces of the code `changeset_brief` and `changeset_impact` run (the same handlers, over the same `buildBrief` / `computeImpact`), so a session without the dr MCP tools can do `/dr-plan`'s review step. `dr changeset verify --base` on a changeset that has already landed says so instead of comparing the plan with itself. In `changeset_brief`, an added element with no relationships whose missing connections are all accepted gaps leaves the `unconnected` gaps and its accepted gaps say they answer it.
+
+  **In scope:** `application.applicationservice.changeset-brief-command`, `application.applicationservice.changeset-impact-command`, `product.feature.changeset-brief`, `product.feature.changeset-impact` (now reachable from the CLI), and the `unconnected` gap in `buildBrief`.
+
+  **Done when:** both commands print what the MCP tools return, with the main options and `--json`; the landed-changeset case of `verify --base` is a clear message; an accepted gap on an unconnected element clears it from the brief's gaps; changeset docs list the commands.
+created: 2026-12-13T19:38:48.015Z
+modified: 2026-12-13T20:07:55.316Z
+status: committed
+baseSnapshot: v2:sha256:92f26ee7401c501916ad0d882e3ff613cbf61f03d3b8d656cd29c4d6dcfcd0fe
+origin:
+  kind: plan
+purpose: plan

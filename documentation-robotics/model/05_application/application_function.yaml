@@ -36381,3 +36381,71 @@ application.applicationfunction.setup-problem:
     created_at: 2026-12-13T17:39:58.882Z
     updated_at: 2026-12-13T17:39:58.882Z
     version: 1
+application.applicationfunction.run-changeset-analysis:
+  id: b8783f16-1088-41b9-9d05-c84af44bc2da
+  path: application.applicationfunction.run-changeset-analysis
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runChangesetAnalysis
+  description: "Runs the changeset_brief or changeset_impact handler for a CLI command: the model root from --model, the answer printed as the tool returns it, a refusal reported as the CLI's own error (JSON with --json) with exit code 1."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/changeset-analysis.ts
+        symbol: runChangesetAnalysis
+  metadata:
+    created_at: 2026-12-13T19:39:39.622Z
+    updated_at: 2026-12-13T19:39:39.622Z
+    version: 1
+application.applicationfunction.register-changeset-analysis-commands:
+  id: 661d7735-3040-458f-99b9-1003a197cf84
+  path: application.applicationfunction.register-changeset-analysis-commands
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: registerChangesetAnalysisCommands
+  description: Registers `brief` and `impact` under `dr changeset`, with the tools' options.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/changeset-analysis.ts
+        symbol: registerChangesetAnalysisCommands
+  metadata:
+    created_at: 2026-12-13T20:05:03.387Z
+    updated_at: 2026-12-13T20:05:03.387Z
+    version: 1
+application.applicationfunction.landed-plan-message:
+  id: f8b844be-cd2d-404d-9cf1-b1390d28df9d
+  path: application.applicationfunction.landed-plan-message
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landedPlanMessage
+  description: "What `dr changeset verify --base` says when the plan has already landed: the base holds it, so the comparison is the plan with itself."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/changeset-verify.ts
+        symbol: landedPlanMessage
+  metadata:
+    created_at: 2026-12-13T20:05:03.387Z
+    updated_at: 2026-12-13T20:05:03.387Z
+    version: 1
+application.applicationfunction.connections-all-accepted:
+  id: 3dc719d2-cfb7-4d55-a94d-ea21dbff0d68
+  path: application.applicationfunction.connections-all-accepted
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: connectionsAllAccepted
+  description: "Whether an added element with no relationships has every connection it is expected to have accepted as a gap (#1933): then buildBrief does not list it as unconnected."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: connectionsAllAccepted
+  metadata:
+    created_at: 2026-12-13T20:05:03.387Z
+    updated_at: 2026-12-13T20:05:03.387Z
+    version: 1
