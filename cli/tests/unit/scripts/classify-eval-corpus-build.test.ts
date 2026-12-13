@@ -20,6 +20,7 @@ import {
   pricePerAskedCard,
   sameBuilds,
   scratchDirFor,
+  withModelOutput,
   tier1Cards,
   tier1For,
 } from "../../../scripts/classify-eval/lib/corpus-build.js";
@@ -190,5 +191,19 @@ describe("registry: test entries", () => {
     expect(sameExperiment([real, test], "a".repeat(40), "k").map((e) => e.id)).toEqual(["real"]);
     expect(sameExperiment([test], "a".repeat(40), "k")).toEqual([]);
     expect(comparableTo([real, test], cfg()).map((e) => e.id)).toEqual(["real"]);
+  });
+});
+
+describe("withModelOutput", () => {
+  it("replaces the corpus's earlier model and keeps every other output", () => {
+    const outputs = [
+      { kind: "model", corpus: "miniflux", path: "/b/old/documentation-robotics" },
+      { kind: "model", corpus: "umami", path: "/b/umami/documentation-robotics" },
+      { kind: "predictions", corpus: "miniflux", path: "data/miniflux/pred.jsonl" },
+    ];
+    const next = withModelOutput(outputs, "miniflux", "/b/new/documentation-robotics");
+    expect(next.filter((o) => o.kind === "model" && o.corpus === "miniflux")).toEqual([{ kind: "model", corpus: "miniflux", path: "/b/new/documentation-robotics" }]);
+    expect(next).toHaveLength(3);
+    expect(next.find((o) => o.corpus === "umami")?.path).toBe("/b/umami/documentation-robotics");
   });
 });

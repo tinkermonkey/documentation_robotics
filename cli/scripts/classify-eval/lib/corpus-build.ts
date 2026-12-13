@@ -7,7 +7,7 @@
  */
 import os from "node:os";
 import path from "node:path";
-import type { BuildStatus, CorpusBuild, ExperimentConfiguration, ExperimentEntry } from "./experiment-registry.js";
+import type { BuildStatus, CorpusBuild, ExperimentConfiguration, ExperimentEntry, ExperimentOutput } from "./experiment-registry.js";
 
 /** What the builder agent may use unattended: the experiment's dr MCP server, the code graph, and reading the code. No shell, no edits. */
 export const BUILDER_ALLOWED_TOOLS = ["mcp__dr", "mcp__codebase-memory-mcp", "Read", "Grep", "Glob"];
@@ -90,6 +90,14 @@ export function clefEstimate(s: Tier0Summary, usdPerCard: number): number {
 }
 
 /** The builds an entry holds. */
+/**
+ * The entry's outputs with this corpus's model output set to `modelDir`. The judge reads the first `model` output of a
+ * corpus, so a newer build replaces the corpus's earlier one; the earlier build keeps its folder in `endToEnd.builds`.
+ */
+export function withModelOutput(outputs: readonly ExperimentOutput[], corpus: string, modelDir: string): ExperimentOutput[] {
+  return [...outputs.filter((o) => !(o.kind === "model" && o.corpus === corpus)), { kind: "model", corpus, path: modelDir }];
+}
+
 export function buildsOf(entry: Pick<ExperimentEntry, "endToEnd">): CorpusBuild[] {
   return entry.endToEnd?.builds ?? [];
 }

@@ -505,7 +505,8 @@ copy's `documentation-robotics/`), `scratchDir` (the code it describes), `dr`, `
 `extraction` (`tier1` or why it was off, Tier 0's card counts, the Clef estimate), `cost` (turns, input, output and
 cache tokens, `durationMs`, Claude Code's notional dollars, and `clefUsd` from the scratch copy's spend ledger) and
 `model` (elements, relationships, elements per layer, changesets the agent left staged). The entry's `outputs` gets
-`{ kind: "model", corpus, path: modelDir }` and its `cost` gets `buildClefUsd`. A build of the same experiment, corpus,
+`{ kind: "model", corpus, path: modelDir }`, replacing the corpus's earlier one (the judge reads that one), and its
+`cost` gets `buildClefUsd`. A build of the same experiment, corpus,
 agent model and Tier-1 use is **refused** unless `--force`; a failed one can be run again. The model folder lives
 outside the repository: the registry records where.
 

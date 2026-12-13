@@ -40,6 +40,7 @@ import {
   buildRefusal,
   buildsDir,
   buildsOf,
+  withModelOutput,
   buildStatusOf,
   buildStem,
   changesetStatus,
@@ -204,7 +205,7 @@ function writeBuild(registry: string, id: string, build: CorpusBuild): void {
     const builds = buildsOf(e).filter((b) => b.id !== build.id);
     e.endToEnd = { ...(e.endToEnd ?? {}), builds: [...builds, build] };
     if (build.status !== "running" && build.status !== "failed") {
-      e.outputs = [...e.outputs.filter((o) => !(o.kind === "model" && o.path === build.modelDir)), { kind: "model", corpus: build.corpus, path: build.modelDir }];
+      e.outputs = withModelOutput(e.outputs, build.corpus, build.modelDir);
     }
     e.cost = { ...e.cost, buildClefUsd: Math.round(buildsOf(e).reduce((s, b) => s + b.cost.clefUsd, 0) * 1e6) / 1e6 };
   });
