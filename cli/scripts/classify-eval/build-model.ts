@@ -278,11 +278,17 @@ async function main(): Promise<number> {
   }
 
   const buildDir = scratchDirFor(root, entry.id, buildId);
-  if (existsSync(buildDir)) throw new Error(`${buildDir} already exists, from a build that was never recorded: remove it, then build again`);
+  // made without `recursive`, so two starts of the same build can't both claim it: the second fails here
+  mkdirSync(path.dirname(buildDir), { recursive: true });
+  try {
+    mkdirSync(buildDir);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST") throw new Error(`${buildDir} already exists, from another start of this build or one that was never recorded: remove it, then build again`);
+    throw e;
+  }
   const scratch = path.join(buildDir, "repo");
   const log = path.join(buildDir, "build.log");
   const transcript = path.join(buildDir, "transcript.jsonl");
-  mkdirSync(buildDir, { recursive: true });
   writeFileSync(log, `# build ${buildId} of ${corpus} for ${entry.id}\n`);
   const invoker = claudeCodeInvoker();
   const build: CorpusBuild = {

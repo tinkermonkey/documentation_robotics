@@ -10,7 +10,28 @@ import path from "node:path";
 import type { BuildStatus, CorpusBuild, ExperimentConfiguration, ExperimentEntry, ExperimentOutput } from "./experiment-registry.js";
 
 /** What the builder agent may use unattended: the experiment's dr MCP server, the code graph, and reading the code. No shell, no edits. */
-export const BUILDER_ALLOWED_TOOLS = ["mcp__dr", "mcp__codebase-memory-mcp", "Read", "Grep", "Glob"];
+/**
+ * The read tools of the code graph, by name: under `--permission-mode dontAsk` anything not listed is denied, so the
+ * agent can't delete or re-index another project, ingest traces or write ADRs through it. The builder has indexed
+ * the scratch copy already (and dr's own codebase_index re-indexes it, scoped to its root).
+ */
+export const CODE_GRAPH_READ_TOOLS = [
+  "check_index_coverage",
+  "compare_graphs",
+  "detect_changes",
+  "get_architecture",
+  "get_code_snippet",
+  "get_file_outline",
+  "get_graph_schema",
+  "index_status",
+  "list_projects",
+  "query_graph",
+  "search_code",
+  "search_graph",
+  "trace_path",
+].map((t) => `mcp__codebase-memory-mcp__${t}`);
+
+export const BUILDER_ALLOWED_TOOLS = ["mcp__dr", ...CODE_GRAPH_READ_TOOLS, "Read", "Grep", "Glob"];
 
 /** Turn cap of a build when `--max-turns` isn't given: room to model a whole repository in batches. */
 export const DEFAULT_MAX_TURNS = 400;

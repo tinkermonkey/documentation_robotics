@@ -151,7 +151,12 @@ describe("corpus build: the agent", () => {
     expect(prompt).not.toMatch(/completeness|yes_when|suite|question/i);
   });
   it("may read the code and use the two servers, and nothing that changes the code", () => {
-    expect(BUILDER_ALLOWED_TOOLS).toEqual(["mcp__dr", "mcp__codebase-memory-mcp", "Read", "Grep", "Glob"]);
+    expect(BUILDER_ALLOWED_TOOLS.slice(0, 1)).toEqual(["mcp__dr"]);
+    expect(BUILDER_ALLOWED_TOOLS.slice(-3)).toEqual(["Read", "Grep", "Glob"]);
+    expect(BUILDER_ALLOWED_TOOLS).toContain("mcp__codebase-memory-mcp__search_graph");
+    // the code graph's write tools are left out by name; the whole server is never allowed
+    for (const write of ["delete_project", "index_repository", "ingest_traces", "manage_adr"]) expect(BUILDER_ALLOWED_TOOLS).not.toContain(`mcp__codebase-memory-mcp__${write}`);
+    expect(BUILDER_ALLOWED_TOOLS).not.toContain("mcp__codebase-memory-mcp");
   });
 });
 
