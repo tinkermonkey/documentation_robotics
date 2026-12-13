@@ -3,8 +3,8 @@
  * corpora against this repository's cards and gold, and record the experiment so none runs twice.
  *
  *   bun experiment.ts run <path|branch|url> --changes "what it changes" [--ref <ref>] [--name <label>]
- *       [--corpora jaeger-ui,miniflux,umami] [--seen] [--backend cloudflare:clef] [--qset <id>]
- *       [--no-kind-narrow] [--no-tier0] [--limit n] [--max-usd n] [--concurrency n]
+ *       [--corpora jaeger-ui,miniflux,umami] [--seen] [--backend cloudflare:clef|claude-haiku|...]
+ *       [--qset <id>] [--effort low|medium|high] [--agent-model opus] [--no-kind-narrow] [--no-tier0] [--limit n] [--max-usd n] [--concurrency n]
  *       [--experiments-dir <dir>] [--dry-run] [--force | --resume]
  *   bun experiment.ts setup <path|branch|url> [--ref <ref>] [--experiments-dir <dir>]   # the checkout only; prints it as JSON
  *   bun experiment.ts show <id>                                                           # a registry entry
@@ -23,7 +23,7 @@ import { withoutFileCards } from "./lib/bands.js";
 import { corporaWithRole } from "./lib/corpora.js";
 import { harnessDir, loadDotEnv } from "./lib/env.js";
 import { corpusDir, flagNum, flagStr, parseFlags, readJsonl } from "./lib/io.js";
-import { corporaFor, DEFAULT_BACKEND, DEFAULT_MAX_USD, experimentsDir } from "./lib/experiment-config.js";
+import { backendSettings, corporaFor, DEFAULT_AGENT_MODEL, DEFAULT_BACKEND, DEFAULT_MAX_USD, experimentsDir } from "./lib/experiment-config.js";
 import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, remainingUsd, runNameOf } from "./lib/experiment-run.js";
 import {
   configKey,
@@ -75,9 +75,11 @@ function nameOf(flags: Record<string, string | boolean>, source: ExperimentSourc
 
 function configurationOf(flags: Record<string, string | boolean>): ExperimentConfiguration {
   const limit = flagNum(flags, "limit", NaN);
+  const backend = flagStr(flags, "backend", DEFAULT_BACKEND)!;
   return {
-    backend: flagStr(flags, "backend", DEFAULT_BACKEND)!,
-    qset: flagStr(flags, "qset") ?? null,
+    backend,
+    ...backendSettings(backend, { qset: flagStr(flags, "qset"), effort: flagStr(flags, "effort") }),
+    agentModel: flagStr(flags, "agent-model", DEFAULT_AGENT_MODEL)!,
     kindNarrow: !flags["no-kind-narrow"],
     tier0: !flags["no-tier0"],
     corpora: [...corporaFor(flagStr(flags, "corpora"), !!flags.seen, { heldOut: corporaWithRole("held-out"), seen: corporaWithRole("seen") })].sort(),
@@ -105,7 +107,7 @@ function concurrencyOf(flags: Record<string, string | boolean>): number | null {
 
 /** The flags a run passes to the checkout's `classify.ts`. */
 function classifyFlagsUsed(cfg: ExperimentConfiguration, concurrency: boolean): string[] {
-  return ["corpus", "backend", "tag", "limit", "max-usd", ...(cfg.kindNarrow ? ["kind-narrow"] : []), ...(cfg.tier0 ? ["tier0"] : []), ...(cfg.qset ? ["qset"] : []), ...(concurrency ? ["concurrency"] : [])];
+  return ["corpus", "backend", "tag", "limit", "max-usd", ...(cfg.kindNarrow ? ["kind-narrow"] : []), ...(cfg.tier0 ? ["tier0"] : []), ...(cfg.qset ? ["qset"] : []), ...(cfg.effort ? ["effort"] : []), ...(concurrency ? ["concurrency"] : [])];
 }
 
 /** Why `classify.ts` stopped, from what `spawnSync` reports (a program that couldn't start has an error and no status). */
@@ -149,7 +151,8 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
   const expected = new Map(configuration.corpora.map((c) => [c, expectedCards(gold.get(c)!, configuration.limit)] as const));
   say(`Experiment ${id}${resuming ? " (resuming)" : rerunOf ? ` (a re-run of ${rerunOf})` : ""}`);
   say(`  source   ${source.kind} ${source.location}${source.ref ? ` @ ${source.ref}` : ""} -> ${source.commit}`);
-  say(`  per card ${configuration.backend}${configuration.qset ? `, ${configuration.qset}` : ""}, kind-narrow ${configuration.kindNarrow}, tier0 ${configuration.tier0}; cap $${maxUsd}`);
+  say(`  per card ${configuration.backend}${configuration.qset ? `, ${configuration.qset}` : ""}${configuration.effort ? `, effort ${configuration.effort}` : ""}, kind-narrow ${configuration.kindNarrow}, tier0 ${configuration.tier0}; cap $${maxUsd}`);
+  say(`  agent model ${configuration.agentModel} (for the agent steps; the per-card run doesn't use it)`);
   for (const c of configuration.corpora) say(`  ${c.padEnd(10)} ${expected.get(c)} of ${gold.get(c)} gold cards`);
   if (!resuming) {
     // predictions left under this id by an experiment whose entry is gone would be counted as this run's progress

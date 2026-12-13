@@ -34887,3 +34887,71 @@ application.applicationfunction.suite-path:
     created_at: 2026-12-13T14:20:38.632Z
     updated_at: 2026-12-13T14:20:38.632Z
     version: 1
+application.applicationfunction.backend-settings:
+  id: a2876813-f2a8-48cf-adef-8104a88a1fe8
+  path: application.applicationfunction.backend-settings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: backendSettings
+  description: "The backend-dependent part of an experiment's configuration: a Claude backend has an effort and no question set, a decision-model backend a question set and no effort, and a flag the backend would ignore is refused so equal measurements get equal keys."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-config.ts
+        symbol: backendSettings
+  metadata:
+    created_at: 2026-12-13T14:33:29.904Z
+    updated_at: 2026-12-13T14:33:29.904Z
+    version: 1
+application.applicationfunction.is-claude-backend:
+  id: 55da0a87-54b6-44c5-8392-4326fc648c1b
+  path: application.applicationfunction.is-claude-backend
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isClaudeBackend
+  description: Whether a classify.ts backend is a Claude one (claude-haiku, claude-sonnet, claude-opus), which takes --effort and no --qset.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-config.ts
+        symbol: isClaudeBackend
+  metadata:
+    created_at: 2026-12-13T14:33:29.904Z
+    updated_at: 2026-12-13T14:33:29.904Z
+    version: 1
+application.applicationfunction.arm-key:
+  id: da1ca8bc-bf5e-4f9c-ae76-7735b0b2a33f
+  path: application.applicationfunction.arm-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: armKey
+  description: "The key a baseline is looked up by: the configuration without its suggestions (kind-narrow, tier 0), so the with and without arms of one backend, effort, agent model and corpus set share it and a Clef baseline is never read as a Claude one."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: armKey
+  metadata:
+    created_at: 2026-12-13T14:33:29.904Z
+    updated_at: 2026-12-13T14:33:29.904Z
+    version: 1
+application.applicationfunction.comparable-to:
+  id: 685262d4-226b-4fb8-bb00-39aa22e92a54
+  path: application.applicationfunction.comparable-to
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: comparableTo
+  description: "The registered experiments a configuration is compared with: those with the same arm key, whatever their suggestions setting."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: comparableTo
+  metadata:
+    created_at: 2026-12-13T14:33:29.904Z
+    updated_at: 2026-12-13T14:33:29.904Z
+    version: 1
