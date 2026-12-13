@@ -20,6 +20,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { withoutFileCards } from "./lib/bands.js";
+import { corporaWithRole } from "./lib/corpora.js";
 import { harnessDir, loadDotEnv } from "./lib/env.js";
 import { corpusDir, flagNum, flagStr, parseFlags, readJsonl } from "./lib/io.js";
 import { corporaFor, DEFAULT_BACKEND, DEFAULT_MAX_USD, experimentsDir } from "./lib/experiment-config.js";
@@ -79,7 +80,7 @@ function configurationOf(flags: Record<string, string | boolean>): ExperimentCon
     qset: flagStr(flags, "qset") ?? null,
     kindNarrow: !flags["no-kind-narrow"],
     tier0: !flags["no-tier0"],
-    corpora: [...corporaFor(flagStr(flags, "corpora"), !!flags.seen)].sort(),
+    corpora: [...corporaFor(flagStr(flags, "corpora"), !!flags.seen, { heldOut: corporaWithRole("held-out"), seen: corporaWithRole("seen") })].sort(),
     limit: Number.isFinite(limit) && limit > 0 ? limit : null,
   };
 }

@@ -354,8 +354,9 @@ so it reads this repository's committed cards and gold and writes its prediction
 and after the run (and again when every corpus is done) and fails the experiment if they changed: an experiment can't
 change what it is scored against. A resumed experiment is checked against the fingerprint recorded in its entry, so
 predictions scored against two versions of the data are never reported as one run.
-Corpora default to the held-out three (`jaeger-ui`, `miniflux`, `umami`); `--seen` adds `viewer` and `eshop`;
-`--corpora a,b` names them. Defaults live in `lib/experiment-config.ts`. The configuration is the shipped cascade:
+Corpora default to the held-out ones (today `jaeger-ui`, `miniflux`, `umami`); `--seen` adds the seen ones (`viewer`,
+`eshop`); which is which is each corpus's `meta.json` (`lib/corpora.ts`). `--corpora a,b` names them. Other defaults live in
+`lib/experiment-config.ts`. The configuration is the shipped cascade:
 `cloudflare:clef` with `--kind-narrow --tier0` and the checkout's current question set (`--backend`, `--qset`,
 `--no-kind-narrow`, `--no-tier0` change it). Compare a run with another, paired, as usual: `bun compare.ts --corpus jaeger-ui,miniflux,umami --a <backend@tag> --b clef@<id>`
 (`held-out.ts` needs the run on the in-sample corpora too, so it doesn't score a held-out-only run).

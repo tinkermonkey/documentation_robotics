@@ -9,7 +9,7 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSy
 import os from "node:os";
 import path from "node:path";
 import { run } from "../../../scripts/classify-eval/lib/exec.js";
-import { corporaFor, DEFAULT_MAX_USD, experimentsDir, HELD_OUT_CORPORA, SEEN_CORPORA } from "../../../scripts/classify-eval/lib/experiment-config.js";
+import { corporaFor, DEFAULT_MAX_USD, experimentsDir } from "../../../scripts/classify-eval/lib/experiment-config.js";
 import { classifySource, looksLikeUrl, remoteCommit, resolveSource } from "../../../scripts/classify-eval/lib/experiment-source.js";
 import {
   configKey,
@@ -98,15 +98,17 @@ function entry(over: Partial<ExperimentEntry> = {}): ExperimentEntry {
   };
 }
 
+/** What `corporaWithRole` reads from the corpora's meta.json, passed to `corporaFor`. */
+const roles = { heldOut: ["jaeger-ui", "miniflux", "umami"], seen: ["viewer", "eshop"] };
+
 describe("experiment config", () => {
   it("runs on the held-out corpora, adding the seen ones on request", () => {
-    expect(corporaFor(undefined, false)).toEqual([...HELD_OUT_CORPORA]);
-    expect(corporaFor(undefined, true)).toEqual([...HELD_OUT_CORPORA, ...SEEN_CORPORA]);
-    expect(HELD_OUT_CORPORA).toEqual(["jaeger-ui", "miniflux", "umami"]);
+    expect(corporaFor(undefined, false, roles)).toEqual(["jaeger-ui", "miniflux", "umami"]);
+    expect(corporaFor(undefined, true, roles)).toEqual(["jaeger-ui", "miniflux", "umami", "viewer", "eshop"]);
   });
   it("takes named corpora as given, without repeats", () => {
-    expect(corporaFor("umami, umami,viewer", true)).toEqual(["umami", "viewer"]);
-    expect(() => corporaFor(" , ", false)).toThrow();
+    expect(corporaFor("umami, umami,viewer", true, roles)).toEqual(["umami", "viewer"]);
+    expect(() => corporaFor(" , ", false, roles)).toThrow();
   });
   it("puts experiments in the flag's folder, else the environment's, else a folder in the home directory", () => {
     expect(experimentsDir("/x/y", { DR_EVAL_EXPERIMENTS_DIR: "/z" }, "/home/u")).toBe("/x/y");
