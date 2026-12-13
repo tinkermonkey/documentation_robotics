@@ -8807,7 +8807,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: Compares the plan with what was built, reading the model fresh from disk.
+  description: "Compares the plan with what was built, reading the model fresh from disk. With nothing to verify against, the refusal offers an as-built changeset, the base model and against: {code: true} (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -29455,7 +29455,7 @@ application.applicationfunction.verify-against-code:
   type: applicationfunction
   layer_id: application
   name: verifyAgainstCode
-  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path, and reports the evidence with its interpret block. A test sketch is looked up by its test file and title among the test cases read from the file (a test case is not a graph node); what it can't confirm, and any link with a test sketch at an end, is listed as not checked for the agent, never as absent (#1684)."
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path. An element with a source file but no symbol, or a file the graph doesn't read (YAML, workflow files), is listed per file as not checked, with the instruction to read it element by element; that is never drift (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -29591,7 +29591,7 @@ application.applicationfunction.verify-layer:
   type: applicationfunction
   layer_id: application
   name: verifyLayer
-  description: Compares one layer's elements (data-store, technology or testing) with what the analyzer found in the code, into matched, in_graph_only, in_model_only and suggested_to_check lists with a status; what the analyzer cannot see is listed as not checked, never as drift.
+  description: Compares one layer's elements (data-store, technology or testing) with what the analyzer found in the code, into matched, in_graph_only, in_model_only and not_checked. A data-store collection it can't check says why (no CREATE TABLE for it in the .sql files read), names what it reads and what would make it checkable (#2023).
   source_reference:
     provenance: extracted
     locations:
@@ -34954,4 +34954,38 @@ application.applicationfunction.comparable-to:
   metadata:
     created_at: 2026-12-13T14:33:29.904Z
     updated_at: 2026-12-13T14:33:29.904Z
+    version: 1
+application.applicationfunction.model-delete-call-for:
+  id: d88b4aa2-c9d5-43c0-b646-c71900b42bcd
+  path: application.applicationfunction.model-delete-call-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelDeleteCallFor
+  description: "The ready model_delete call codebase_verify offers with each page of a layer's in_model_only list: the full ids of the page's elements, for the agent to send once it has read the code and confirmed each is gone. Nothing is deleted for the agent."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: modelDeleteCallFor
+  metadata:
+    created_at: 2026-12-13T15:33:03.230Z
+    updated_at: 2026-12-13T15:33:03.230Z
+    version: 1
+application.applicationfunction.tables-read-note:
+  id: 1255fd1a-4967-4ead-a8d8-291b10b215ab
+  path: application.applicationfunction.tables-read-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: tablesReadNote
+  description: Says which CREATE TABLE statements in which .sql files a data-store verify run read (or that it read none), so a collection with no match is told apart from one the check could not see. Appended to the data-store not-checked reasons; never counted as drift.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/layer-verify.ts
+        symbol: tablesReadNote
+  metadata:
+    created_at: 2026-12-13T15:55:23.914Z
+    updated_at: 2026-12-13T15:55:23.914Z
     version: 1

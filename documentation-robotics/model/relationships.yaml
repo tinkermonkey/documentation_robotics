@@ -2275,6 +2275,16 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.arm-key
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.backend-settings
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.checkout-dir-for
   predicate: assigned-to
   layer: application
@@ -2296,6 +2306,11 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.classify-source
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.comparable-to
   predicate: assigned-to
   layer: application
   category: structural
@@ -2366,6 +2381,11 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.gold-cards
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.is-claude-backend
   predicate: assigned-to
   layer: application
   category: structural
@@ -9192,6 +9212,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.backend-settings
+  target: application.applicationfunction.is-claude-backend
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.balance-assessor-assess-all
   target: data-model.objectschema.balance-assessment
   predicate: accesses
@@ -12955,6 +12980,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.classify-flags-used
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.classify-report-with-tier1
   target: application.dataobject.changeset
   predicate: accesses
@@ -14553,6 +14584,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.comparable-to
+  target: application.applicationfunction.arm-key
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.compare-cli-versions
   target: application.applicationfunction.ensure-central-server
   predicate: depends-on
@@ -14803,6 +14839,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.configuration-of
+  target: application.applicationfunction.backend-settings
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.configuration-of
   target: application.applicationfunction.corpora-for
@@ -23510,6 +23551,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.model-delete-call-for
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-delete-call-for
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.model-get-base-layer
   target: application.applicationfunction.model-load-layer
   predicate: depends-on
@@ -25571,6 +25623,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.page-layer-report
+  target: application.applicationfunction.model-delete-call-for
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.page-layer-report
   target: application.applicationfunction.paged-lists-list
@@ -35543,6 +35600,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.tables-read-note
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.take-built-for-element
   target: data-model.objectschema.field-difference
   predicate: accesses
@@ -37117,6 +37180,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verify-against-code
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.verify-backup-integrity
   target: application.dataobject.validation-result
   predicate: accesses
@@ -37617,6 +37686,11 @@
   category: structural
 - source: application.applicationfunction.verify-layer
   target: application.applicationfunction.suggestion-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-layer
+  target: application.applicationfunction.tables-read-note
   predicate: depends-on
   layer: application
   category: structural
@@ -39974,6 +40048,11 @@
   predicate: realizes
   layer: application
   targetLayer: product
+  category: structural
+- source: application.applicationservice.eval-corpus-registry
+  target: application.applicationfunction.configuration-of
+  predicate: serves
+  layer: application
   category: structural
 - source: application.applicationservice.exchange-each-spec-mapping-with-context-studio
   target: application.applicationservice.mapping-context-studio-exchange
@@ -67225,6 +67304,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+  target: application.applicationfunction.arm-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+  target: application.applicationfunction.comparable-to
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-what-changes-the-measurement-not-by-the-order-of-its-a6d57ad7
   target: application.applicationfunction.config-key
   predicate: tests
@@ -67317,6 +67414,18 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
   target: application.applicationfunction.spent-usd
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
+  target: application.applicationfunction.backend-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
+  target: application.applicationfunction.is-claude-backend
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90323,82 +90432,6 @@
 - source: testing.testcoveragetarget.suggest-tests
   target: application.applicationfunction.suggest-tests
   predicate: covers
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.arm-key
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.backend-settings
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.comparable-to
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.is-claude-backend
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationfunction.backend-settings
-  target: application.applicationfunction.is-claude-backend
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.classify-flags-used
-  target: data-model.objectschema.experiment-configuration
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.comparable-to
-  target: application.applicationfunction.arm-key
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.configuration-of
-  target: application.applicationfunction.backend-settings
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationservice.eval-corpus-registry
-  target: application.applicationfunction.configuration-of
-  predicate: serves
-  layer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
-  target: application.applicationfunction.arm-key
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
-  target: application.applicationfunction.comparable-to
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
-  target: application.applicationfunction.config-key
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
-  target: application.applicationfunction.backend-settings
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
-  target: application.applicationfunction.is-claude-backend
-  predicate: tests
   layer: testing
   targetLayer: application
   category: structural
