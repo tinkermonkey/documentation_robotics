@@ -282,7 +282,7 @@ against that model and the code.
 
 The low completeness says more about the suite's bar than about empty models. The models are broad.
 miniflux's has all 51 REST routes as operations, all 14 tables and all 31 views. Most "no" answers
-name two or three details the question's `yes_when` asks for and the model lacks: the database's
+name several details the question's `yes_when` asks for and the model lacks: the database's
 enum types, `RUN_MIGRATIONS` at startup, several of the CLI's flags, the library
 dependencies, a flow's ordered steps. The judge held each question to its bar, as it is asked to.
 So the end-to-end measure has room to move in both directions, and it will separate experiments
@@ -306,8 +306,8 @@ An experiment that fixes it should show in the `api` questions.
   - builds: 335 turns, about 432k output tokens and 51M cache-read tokens, 60 minutes of agent time;
   - judging: 121 turns, about 73k output tokens and 14.6M cache-read tokens, 10 minutes.
   - Claude Code's notional list price was about $28 for the builds and $7.80 for the judging.
-- **Wall time:** each build took a few minutes to index, run Tier 0 and fill Tier 1 before the agent
-  started. The longest end to end was umami, at about 45 minutes.
+- **Wall time:** indexing, Tier 0 and the Tier 1 fill took about 6 to 7 minutes before the agent started, and 13
+  for umami, whose fill asked the most cards. umami's build and judging took about 43 minutes in all.
 
 ## Agent runs happen only when required
 
