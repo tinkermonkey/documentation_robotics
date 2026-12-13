@@ -161,7 +161,7 @@ describe("extraction guard: no agent decision, nothing staged, rejected or hidde
   it("every project rule is listed on every run, one that decided nothing too, for the agent to re-check", async () => {
     const h = harness(springProject());
     const handler = createCodebaseExtractHandler(h.deps);
-    const kept = ok(await handler({ rootPath, decide: [{ name: "stale", where: { files: "src/test/" }, as: "none", reason: "test helpers", keep: true }] }));
+    const kept = ok(await handler({ rootPath, confirm: true, decide: [{ name: "stale", where: { files: "src/test/" }, as: "none", reason: "test helpers", keep: true }] }));
     expect(kept.decide.counts).toEqual({ kept: 1 });
     // The code moves on: the folder the rule decided is gone from the index.
     h.project.nodes = h.project.nodes.filter((n) => !n.file_path?.startsWith("src/test/"));

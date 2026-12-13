@@ -11,6 +11,7 @@ export function acceptingAgent<H extends Handler>(handler: H): H {
   return (async (args: Record<string, unknown>, context?: unknown) => {
     const readsOnly = ["page", "list", "view", "decide", "reject", "clearRejected", "file", "preview"].some((k) => args[k] !== undefined);
     if (readsOnly || args.acceptSuggestions === false) return handler(args, context);
-    return handler({ ...args, detail: args.detail ?? "full", decide: [{ name: "suggestion", where: { symbol: "^" }, as: "suggestion", reason: "the test agent accepts every suggestion" }] }, context);
+    // The test agent reads no cards before it accepts, so what it accepts is confirmed (#1941).
+    return handler({ ...args, detail: args.detail ?? "full", confirm: true, decide: [{ name: "suggestion", where: { symbol: "^" }, as: "suggestion", reason: "the test agent accepts every suggestion" }] }, context);
   }) as H;
 }

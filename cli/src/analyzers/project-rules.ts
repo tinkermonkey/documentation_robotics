@@ -183,6 +183,8 @@ export const RULE_LABELS: readonly string[] = [
   "Function",
   "Method",
   "Route",
+  "Variable",
+  "Channel",
   "Type",
   "Enum",
   "Trait",

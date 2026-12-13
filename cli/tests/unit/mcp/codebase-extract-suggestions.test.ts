@@ -173,7 +173,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     const defaulted = (first.undecided.items as any[]).filter((c) => c.suggestion?.source === "label-default");
     expect(defaulted.length).toBeGreaterThan(0);
     const wouldStage = async (where: Record<string, unknown>) => {
-      const r = ok(await handler({ rootPath, preview: true, decide: [{ where, as: "suggestion", reason: "read the code" }] }));
+      const r = ok(await handler({ rootPath, preview: true, confirm: true, decide: [{ where, as: "suggestion", reason: "read the code" }] }));
       return Object.values(r.wouldStage?.byLayer ?? {}).reduce((n: number, l: any) => n + l.adds, 0);
     };
     // Sweeps (by file, every suggestion, a type, other bands) stage no label default: the same as accepting nothing here.
@@ -184,14 +184,14 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     expect(await wouldStage({ suggestedBy: "^label-default:" })).toBe(defaulted.length);
     expect(await wouldStage({ confidence: "low" })).toBe(defaulted.length);
     // Taken: staged as the agent's decision, its origin says which suggestion it took.
-    const taken = ok(await handler({ rootPath, decide: [{ where: { suggestedBy: "^label-default:" }, as: "suggestion", reason: "read the code: these are components" }] }));
+    const taken = ok(await handler({ rootPath, confirm: true, decide: [{ where: { suggestedBy: "^label-default:" }, as: "suggestion", reason: "read the code: these are components" }] }));
     expect(taken.staged.adds).toBe(defaulted.length);
     const staged = await new StagingAreaManager(rootPath, await Model.load(rootPath)).load(taken.changeset.id);
     const adds = staged!.changes.filter((c) => c.type === "add" && !c.elementId.includes("::"));
     for (const a of adds) expect(a.origin).toMatchObject({ by: "agent", suggestedBy: expect.stringMatching(/^label-default:/) });
     // One card, by its id, is the agent's decision too.
     const h2 = harness(springProject());
-    const one = ok(await createCodebaseExtractHandler(h2.deps)({ rootPath, changeset: "one", decide: [{ card: defaulted[0].cardId, as: "suggestion", reason: "read the code: it is" }] }));
+    const one = ok(await createCodebaseExtractHandler(h2.deps)({ rootPath, changeset: "one", confirm: true, decide: [{ card: defaulted[0].cardId, as: "suggestion", reason: "read the code: it is" }] }));
     expect(one.staged.adds).toBe(1);
   }, SLOW);
 
@@ -269,7 +269,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
     const none = (first.undecided.items as any[]).find((c) => c.kind === "narrowed")!;
     const withSuggestion = (first.undecided.items as any[]).find((c) => c.kind === "suggested" && c.suggestion.as !== "none")!;
     const r = ok(
-      await handler({ rootPath, pageSize: 200, detail: "full", decide: [{ card: withSuggestion.cardId, as: "suggestion", reason: "read the code: it is" }, { card: none.cardId, as: "suggestion", reason: "nothing to take" }], verbose: true })
+      await handler({ rootPath, pageSize: 200, detail: "full", confirm: true, decide: [{ card: withSuggestion.cardId, as: "suggestion", reason: "read the code: it is" }, { card: none.cardId, as: "suggestion", reason: "nothing to take" }], verbose: true })
     );
     expect(r.staged.adds).toBe(1);
     expect(r.decide.results.find((x: any) => x.index === 1).status).toBe("no-match");
@@ -278,7 +278,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
 
   it("a suggestion is never kept as a rule: keep with as: suggestion is refused", async () => {
     const h = harness(springProject());
-    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, decide: [{ where: { suggestedBy: "." }, as: "suggestion", reason: "all", keep: true }], verbose: true }));
+    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, confirm: true, decide: [{ where: { suggestedBy: "." }, as: "suggestion", reason: "all", keep: true }], verbose: true }));
     expect(r.staged.adds).toBe(0);
     expect(r.decide.results[0]).toMatchObject({ status: "invalid" });
     expect(existsSync(join(rootPath, "documentation-robotics", "extraction-rules.yaml"))).toBe(false);
@@ -287,7 +287,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
   it("an agent's none rule decides over a suggestion and says how many suggested elements it overrode", async () => {
     const h = harness(springProject());
     const r = ok(
-      await createCodebaseExtractHandler(h.deps)({ rootPath, preview: true, decide: [{ name: "not-tests", where: { files: "src/test/" }, as: "none", reason: "test helpers" }] })
+      await createCodebaseExtractHandler(h.deps)({ rootPath, preview: true, confirm: true, decide: [{ name: "not-tests", where: { files: "src/test/" }, as: "none", reason: "test helpers" }] })
     );
     expect(r.ruleWarnings[0]).toContain("suggested as elements");
   }, SLOW);
@@ -295,7 +295,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
   it("the agent's own kept rules stay, and every run lists what they decided so the agent re-checks them", async () => {
     const h = harness(springProject());
     const handler = createCodebaseExtractHandler(h.deps);
-    const kept = ok(await handler({ rootPath, decide: [{ name: "not-tests", where: { files: "src/test/" }, as: "none", reason: "test helpers", keep: true }] }));
+    const kept = ok(await handler({ rootPath, confirm: true, decide: [{ name: "not-tests", where: { files: "src/test/" }, as: "none", reason: "test helpers", keep: true }] }));
     expect(kept.decide.counts).toEqual({ kept: 1 });
     clearModelCache();
     const later = ok(await handler({ rootPath }));

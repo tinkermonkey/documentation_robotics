@@ -291,7 +291,7 @@ describe("codebase_extract", () => {
     expect(helpers).toBeDefined();
 
     const run = ok(
-      await handler({ rootPath, decide: [{ card: helpers.cardId, as: "business.businesscapability", reason: "test" }] })
+      await handler({ rootPath, confirm: true, decide: [{ card: helpers.cardId, as: "business.businesscapability", reason: "test" }] })
     );
     const item = run.declaredSpec.notStaged.items.find((i: any) => i.kind === "element");
     expect(item).toMatchObject({ kind: "element", type: "business.businesscapability", since: "0.10.0" });
@@ -306,7 +306,7 @@ describe("codebase_extract", () => {
     const first = ok(await handler({ rootPath, pageSize: 10 }));
     const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
     const decideWith = async (attributes: Record<string, unknown>) =>
-      ok(await handler({ rootPath, verbose: true, decide: [{ card: helpers.cardId, as: "application.applicationcomponent", attributes, reason: "test" }] })).decide.results[0];
+      ok(await handler({ rootPath, verbose: true, confirm: true, decide: [{ card: helpers.cardId, as: "application.applicationcomponent", attributes, reason: "test" }] })).decide.results[0];
 
     // An enum value outside the allowed ones
     const enumResult = await decideWith({ type: "component" });
@@ -1001,7 +1001,7 @@ describe("codebase_extract review fixes", () => {
     const first = ok(await handler({ rootPath }));
     const card = first.undecided.items.find((c: any) => c.kind === "ambiguous");
     expect(card.symbol).toBe("PetTests.testShow");
-    const decided = ok(await handler({ decide: [{ card: card.cardId, as: "testing.testcasesketch", attributes: { status: "automated" }, reason: "a separate test" }], verbose: true, rootPath }));
+    const decided = ok(await handler({ confirm: true, decide: [{ card: card.cardId, as: "testing.testcasesketch", attributes: { status: "automated" }, reason: "a separate test" }], verbose: true, rootPath }));
     expect(decided.decide.results[0]).toMatchObject({ status: "applied", staged: 1 });
     const again = ok(await handler({ rootPath }));
     expect(again.undecided.items.filter((c: any) => c.kind === "ambiguous")).toEqual([]);
@@ -2879,7 +2879,7 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
     // A preview counts what the agent's decisions would stage: with none, nothing (Tier 0 only suggests, #1492).
     const bare = ok(await createRealCodebaseExtractHandler(h.deps)({ since: "main", preview: true, rootPath }));
     expect(bare.wouldStage).toMatchObject({ adds: 0, relationships: 0 });
-    const preview = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", preview: true, decide: [{ where: { suggestedBy: "." }, as: "suggestion", reason: "accept" }], rootPath }));
+    const preview = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", preview: true, confirm: true, decide: [{ where: { suggestedBy: "." }, as: "suggestion", reason: "accept" }], rootPath }));
     expect(preview.preview).toBe(true);
     expect(preview.message).toContain("nothing was staged or recorded");
     expect(preview.wouldStage).toMatchObject({ adds: 5, relationships: 3 });

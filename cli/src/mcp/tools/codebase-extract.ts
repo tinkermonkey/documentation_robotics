@@ -217,6 +217,9 @@ import {
   decideItemSchema,
   ruleReport,
   ruleWarnings,
+  ruleNameNote,
+  cardsBeyondView,
+  heldMessage,
   cardRuleName,
   withCardDecisions,
   type CardRef,
@@ -356,7 +359,7 @@ const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
     .describe("A file, a folder or a glob: suggestions whose source element's code (a test's file for a tests link) is in it."),
   source: z.string().min(1).optional().describe("A suggestion's source element id."),
   target: z.string().min(1).optional().describe("A suggestion's target element id."),
-  minConfidence: z.number().min(0).max(1).optional().describe("Only suggestions whose best call has at least this resolution confidence (a suggestion with no recorded confidence is not matched)."),
+  minConfidence: z.number().min(0).max(1).optional().describe("Only suggestions whose best call has at least this resolution confidence (a suggestion with no recorded confidence is not matched, and the answer says when that is why an item matched nothing)."),
   keys: z.array(z.string().min(1)).optional().describe("Specific suggestions, as source::predicate::target."),
   all: z.literal(true).optional().describe("Every suggestion this run lists. A decision to take all of them: read them first."),
 });
@@ -493,6 +496,14 @@ const inputSchema = {
         "since refs, without staging or recording anything. Use it before a since run that may reach far back. It asks Tier 1 nothing, so its suggestion counts are Tier 0's. " +
         "With reject or clearRejected it records, clears and unstages nothing: each reject item says would-record, with its count."
     ),
+  confirm: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Apply decide items that reach beyond the cards you were shown. A where item that covers cards your last answer did not list (a folder, a label, a visibility, a suggestion rule: " +
+        "any sweep) is held: nothing is applied, and the answer gives each item's count and the symbols it covers (limit and offset page them). Check them, narrow the item or send the same call with " +
+        "confirm: true. An item that covers only cards listed in your last answer, and one `card`, applies as sent. A typed item whose cards a none item of the same call takes is held the same way."
+    ),
   clusters: z
     .boolean()
     .optional()
@@ -556,7 +567,8 @@ const inputSchema = {
         "through the rule is still taken by the rule. On a card item, name is the staged element's name (its id is that name kebab-cased); attributes also go with as: suggestion, for each card's suggested type. " +
         "A card item stages an 'ambiguous' card (its name matches an element another symbol took) as its own element. " +
         "With preview: true nothing is written and each item's count " +
-        "and a sample come back, which is the step to review before applying. keep: true also writes the item to " +
+        "and a sample come back, which is the step to review before applying. A where item that covers cards your last answer did not list is held until you send it with confirm: true (it answers with the count and the symbols); " +
+        "on a where item, name is the rule's name, never the name of an element it stages (name an element with a card item). keep: true also writes the item to " +
         `documentation-robotics/${PROJECT_RULES_FILE}, so later runs and other checkouts apply it (and retires the recorded rejections it covers). ` +
         "With view, the answer is that view's first page (page for another) of the cards left once the items apply. The result (decide) gives counts and the items that need attention."
     ),
@@ -835,10 +847,38 @@ function asPreviewReads<T>(preview: boolean, value: T): T {
   return fix(value) as T;
 }
 
+/** How many symbols of a held decide item one answer lists. */
+const DEFAULT_HELD_SYMBOLS = 50;
+
 /** The cards of the last run that staged nothing, so made no changeset ({@link StoredCards.pending}). */
 const PENDING_FILE = "pending.json";
 
-const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, PREVIEW_FILE]);
+/**
+ * The cards the last answer listed one by one: what a decide item may cover without `confirm` (#1941). The answer that groups a
+ * pile, or answers compactly, lists none, so an agent that has only read groups confirms what it sweeps.
+ */
+const SHOWN_FILE = "shown.json";
+
+interface ShownCards {
+  changesetName: string;
+  gitHead: string;
+  cardIds: string[];
+}
+
+async function readShown(projectRoot: string, changesetName: string, gitHead: string): Promise<Set<string>> {
+  const record = await readJson<ShownCards>(path.join(extractDir(projectRoot), SHOWN_FILE));
+  return new Set(record && record.changesetName === changesetName && record.gitHead === gitHead ? record.cardIds : []);
+}
+
+/** Records the cards an answer listed: it replaces the record when `add` is false (a run's answer), else adds to the same run's. */
+async function writeShown(projectRoot: string, changesetName: string, gitHead: string, cardIds: readonly string[], add: boolean): Promise<void> {
+  const before = add ? await readShown(projectRoot, changesetName, gitHead) : new Set<string>();
+  const record: ShownCards = { changesetName, gitHead, cardIds: [...new Set([...before, ...cardIds])] };
+  await mkdir(extractDir(projectRoot), { recursive: true });
+  await writeFile(path.join(extractDir(projectRoot), SHOWN_FILE), JSON.stringify(record), "utf-8");
+}
+
+const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, PREVIEW_FILE, SHOWN_FILE]);
 
 function extractDir(projectRoot: string): string {
   return path.join(projectRoot, ".dr", "analyzers", "extract");
@@ -1785,7 +1825,7 @@ function triageStep(cards: number, anyNoElement: boolean): string {
   return (
     `${cards} cards is more than a page, so decide them by group first (undecided.groups and byKind), not one at a time: call codebase_extract with ` +
     "decide: [{where: {files, label, visibility, nested, name, ownerType}, as: \"none\" or a layer.type, reason}] and preview: true to get each item's count and a sample, " +
-    "then the same without preview to apply it. Add keep: true for a decision that should hold on every later run and checkout (it is written to " +
+    "then the same with confirm: true to apply it (a where item that covers cards you were not shown is held until you confirm). Add keep: true for a decision that should hold on every later run and checkout (it is written to " +
     `documentation-robotics/${PROJECT_RULES_FILE}). ` +
     (anyNoElement ? "A group marked noElement is in a folder no model element names: ask the user whether it is product code, and decide it none by files when it is not. " : "") +
     "Read what is left with view."
@@ -1944,7 +1984,7 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
       : {}),
     start: [
       "Read each card's code and evidence (signature, decorators, callers and callees, docs, cluster), then its suggestion.",
-      "Accept suggestions you agree with in bulk, as your decision: decide: [{where: {suggestedBy: \"<rule>\"} or {suggestedAs: \"<layer.type>\", confidence: \"high\"} or files, as: \"suggestion\", reason}] (preview: true first), or one card: {card, as: \"suggestion\", reason}.",
+      "Accept suggestions you agree with in bulk, as your decision: decide: [{where: {suggestedBy: \"<rule>\"} or {suggestedAs: \"<layer.type>\", confidence: \"high\"} or files, as: \"suggestion\", reason}] (preview: true first, then confirm: true for what you were not shown), or one card: {card, as: \"suggestion\", reason}.",
       "A suggestion from label-default:<Label> (source label-default, confidence low) is only the node mapping's default type for every symbol of that label. A sweep never takes it, not by files, not by suggestedBy \".\", not by a type: take it on a card (card, as: \"suggestion\") or by asking for it (suggestedBy naming label-default, or confidence: low), after reading the code.",
       "Decide the rest yourself: decide with as: <layer.type> or none for a stated rule, model_add for one element, reject for one that is not.",
       "A navigation flow step is drawn in the c4-dynamic diagram only with its links: model the flow composes its step, the step navigates-to its route, and the step uses the application service it relies on or an api.operation serves the step. Not call chains behind it: runtime call chains belong to APM.",
@@ -1987,7 +2027,7 @@ function nextSteps(
     steps.push(
       verify
         ? verifyCardStep(undecidedPages, readOn, grouped)
-        : "Decide the undecided cards (interpret says how to start). Read each card's code and its suggestion, if it has one; accept the suggestions you agree with in bulk, as your decision, with decide: [{where: {suggestedBy, suggestedAs, confidence or files}, as: \"suggestion\", reason}] (preview: true first). For each other card that is a model element, call model_add with a layer and type from its candidates " +
+        : "Decide the undecided cards (interpret says how to start). Read each card's code and its suggestion, if it has one; accept the suggestions you agree with in bulk, as your decision, with decide: [{where: {suggestedBy, suggestedAs, confidence or files}, as: \"suggestion\", reason}] (preview: true first, then confirm: true for what you were not shown). For each other card that is a model element, call model_add with a layer and type from its candidates " +
             `(the undecided.candidateLists entry its candidateList names, or its hint), the attributes that type requires (${requiredWhere(grouped)}), a name (the card's name when it has one), sourceFile = file, sourceSymbol = symbol and sourceProvenance: "extracted". ` +
             readFurther(undecidedPages, readOn, grouped),
       "For cards that are not elements, call codebase_extract with reject: [{card: cardId, reason}] so later runs leave them out.",
@@ -2778,7 +2818,12 @@ function filesReject(
    * Whether a card is a symbol a since run's range did not touch (#1648): the record holds those too,
    * and a files item leaves them alone unless it says `untouched`.
    */
-  untouchedCard: (card: UndecidedCard) => boolean = () => false
+  untouchedCard: (card: UndecidedCard) => boolean = () => false,
+  /**
+   * The code (`file#symbol` keys) of the staged element an `except` entry names by its id, in the extraction changeset or on the active plan, or null
+   * when it names no such element (#1994): the entry is satisfied, and every card of that code is left out.
+   */
+  elementCode: (entry: string) => string[] | null = () => null
 ): { refs: Array<{ card: string; reason: string; index: number }>; problems: RejectProblem[]; skipped: Map<number, FilesSkipped> } {
   const out = new Map<string, { reason: string; index: number }>();
   const problems: RejectProblem[] = [];
@@ -2793,7 +2838,7 @@ function filesReject(
       problems.push({ index: ref.index, item: `files: ${ref.files}`, status: "no-match", message: `no undecided card of '${changesetName}' is in '${ref.files}'` });
       continue;
     }
-    const unmatched = (ref.except ?? []).filter((x) => !cardsNamed(hits, x).length && !namesDecided(x));
+    const unmatched = (ref.except ?? []).filter((x) => !cardsNamed(hits, x).length && !namesDecided(x) && !elementCode(x));
     if (unmatched.length) {
       problems.push({
         index: ref.index,
@@ -2805,7 +2850,11 @@ function filesReject(
       });
       continue;
     }
-    const excepted = new Set((ref.except ?? []).flatMap((x) => cardsNamed(hits, x).map((c) => c.cardId)));
+    const exceptedCode = new Set((ref.except ?? []).flatMap((x) => elementCode(x) ?? []));
+    const excepted = new Set([
+      ...(ref.except ?? []).flatMap((x) => cardsNamed(hits, x).map((c) => c.cardId)),
+      ...hits.filter((c) => exceptedCode.has(decisionKey(normFile(c.file), c.symbol))).map((c) => c.cardId),
+    ]);
     const counts: FilesSkipped = {};
     for (const c of hits) {
       const why: FilesSkip | null = excepted.has(c.cardId)
@@ -3634,6 +3683,21 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // Elements this extraction already staged in those files are decided, not undecided: a files item
           // leaves them alone and counts them (#1861). Unstaging one is a reject of its element id or its card.
           const stagedInFiles = filesNow.length ? stagedExtractedCards(graph, extractionChangeset) : [];
+          // An except entry may name any staged element by its id, on the extraction changeset or the active plan: it protects that element's code (#1994).
+          const exceptGraphs: ChangesetGraph[] = graph ? [graph] : [];
+          if (filesNow.some((f) => f.except?.length)) {
+            const activeId = await manager.getActiveId();
+            const active = activeId && activeId !== changeset?.id ? await manager.load(activeId) : null;
+            if (active?.status === "staged") exceptGraphs.push(await ChangesetGraph.build(model, active));
+          }
+          const elementCodeResolver = (entry: string): string[] | null => {
+            for (const g of exceptGraphs) {
+              const e = g.elements.get(entry);
+              if (!e || e.status === "deleted") continue;
+              return (e.sourceReference?.locations ?? []).filter((l) => l.symbol).map((l) => decisionKey(normFile(l.file), l.symbol!));
+            }
+            return null;
+          };
           const stagedElementCards = new Set(stagedInFiles.map((c) => c.cardId));
           const inFiles = filesReject([...(stored?.cards ?? []), ...stagedInFiles], filesNow, changesetLabel, (c) =>
             stagedElementCards.has(c.cardId)
@@ -3644,7 +3708,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   ? "modelled"
                   : null,
           undefined,
-          (c) => !!stored?.rangeOnly && !c.changedInRange
+          (c) => !!stored?.rangeOnly && !c.changedInRange,
+          elementCodeResolver
           );
           for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
           // A card a decide item of this call names is decide's: the reject item says so and records nothing.
@@ -4129,6 +4194,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const readFolded = foldedForReading(inLayoutOrder(cards, layout), stored.since ?? undefined, graph.elements.values());
           const p = page(readFolded.cards, pageNumber, effectivePageSize);
           const viewArg = viewCallArgs(args);
+          // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941).
+          if (!previewRead) await writeShown(projectRoot, runName, head, p.items.map((c) => c.cardId), true);
           return jsonResult(
             asPreviewReads(previewRead, fitCards(p.items, p, (items, fit) => ({
               ...readHeader,
@@ -4418,6 +4485,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let ruleOverrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
         let ruleShadowed = new Map<string, { by: string; count: number }>();
         let ruleOverrodeNone = new Map<string, { by: string; cards: string[] }>();
+        /** The cards each project rule decided in this plan (a rule's name to card ids). */
+        let ruleCovered = new Map<string, Set<string>>();
         const planFrom = (graph: ExtractionGraph) => {
           const applied = applyProjectRules(withCardDecisions(graph, decided.byCard), rules, {
             decidedCards: new Set(decided.byCard.keys()),
@@ -4430,6 +4499,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ruleOverrode = applied.overrode;
           ruleShadowed = applied.shadowed;
           ruleOverrodeNone = applied.overrodeNone;
+          ruleCovered = new Map();
+          for (const s of applied.extraction.symbols) {
+            const rule = s.tier0?.rule;
+            if (!rule?.startsWith(PROJECT_RULE_PREFIX)) continue;
+            const name = rule.slice(PROJECT_RULE_PREFIX.length);
+            (ruleCovered.get(name) ?? ruleCovered.set(name, new Set()).get(name)!).add(s.card.id);
+          }
           return planWith(applied.extraction);
         };
         const planWith = (graph: ExtractionGraph) =>
@@ -4703,6 +4779,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (keys.length) retiredByRule.set(r.rule.name, keys);
         }
         const decideResults: DecideResult[] = [...decided.problems];
+        // The cards the agent was shown: a where item that covers others is held for confirm (#1941).
+        const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head) : new Set<string>();
+        const symbolOfCard = new Map(extraction.symbols.map((x) => [x.card.id, `${x.card.file_path ?? ""}#${sourceSymbolOf(x)}`] as const));
+        /** The decide items held: what they cover beyond the agent's view, or what a none item of the call takes from them. */
+        const heldItems = new Map<number, { why: "beyond-view" | "shadowed"; symbols: string[] }>();
+        const callRuleNames = new Set(decided.rules.map((r) => r.compiled.rule.name));
         // What a type requires, and the item's attributes: what a needs-attributes card lacks (#1380).
         const NEEDS = (n: number, as: string) =>
           `${n} card(s) it covers need attributes the code can't give for ${as}: they are needs-attributes cards, not staged. ` +
@@ -4725,6 +4807,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             : null;
           // A typed item that names files, or a card item, beat a kept none rule (#1896): list the cards it took from it.
           const overrodeKept = overrodeNoneNote(ruleOverrodeNone.get(r.name));
+          // A typed item whose cards a none item of this call takes is held, though nothing is left for it to decide (#1977).
+          const shadowedBy = shadow && callRuleNames.has(shadow.by) ? shadow : undefined;
+          if (shadowedBy) heldItems.set(d.index, { why: "shadowed", symbols: [] });
           if (!report && !needs && !retired) {
             decideResults.push({
               index: d.index,
@@ -4738,11 +4823,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             });
             continue;
           }
+          // A where item that covers cards the last answer did not list, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
+          const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
+          if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
+          const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
           decideResults.push({
             index: d.index,
             status: preview ? "would-apply" : d.keep ? "kept" : "applied",
             rule: r.name,
             as: r.as,
+            ...(beyond.length ? { beyondView: beyond.length } : {}),
             matched: (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0),
             ...(report?.updated ? { updated: report.updated } : {}),
             staged: report?.staged ?? 0,
@@ -4752,7 +4842,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
             ...(retired ? { retired } : {}),
             sample: report?.sample ?? [],
-            ...(needs || shadowNote || overrodeKept ? { warnings: [...(needs ? [NEEDS(needs, r.as)] : []), ...(shadowNote ? [shadowNote] : []), ...(overrodeKept ? [overrodeKept] : [])] } : {}),
+            ...(needs || shadowNote || overrodeKept || nameNote
+              ? {
+                  warnings: [
+                    ...(needs ? [NEEDS(needs, r.as)] : []),
+                    ...(shadowNote ? [shadowNote] : []),
+                    ...(overrodeKept ? [overrodeKept] : []),
+                    ...(nameNote ? [nameNote] : []),
+                  ],
+                }
+              : {}),
             ...(needs ? required(r.as) : {}),
             ...(d.keep && !preview ? { kept: true } : {}),
           });
@@ -4788,6 +4887,44 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           });
         }
         decideResults.sort((a, b) => a.index - b.index);
+
+        // A decide that covers more than the agent was shown, or a typed item a none item of the call swallows, applies nothing until the agent confirms (#1941, #1977).
+        if (!preview && !args.confirm && heldItems.size) {
+          const offset = args.offset ?? 0;
+          const limit = args.limit ?? DEFAULT_HELD_SYMBOLS;
+          const results = decideResults.map((r) => {
+            const held = heldItems.get(r.index);
+            const written = r.status === "applied" || r.status === "kept";
+            if (!held) return written ? { ...r, status: r.status === "kept" ? "would-keep" : "would-apply" } : r;
+            const { sample: _sample, ...rest } = r;
+            return {
+              ...rest,
+              status: "held",
+              hold: held.why,
+              ...(held.symbols.length
+                ? {
+                    symbols: held.symbols.slice(offset, offset + limit),
+                    symbolsPage: { total: held.symbols.length, offset, returned: Math.min(limit, Math.max(0, held.symbols.length - offset)) },
+                  }
+                : {}),
+            };
+          });
+          const heldList = [...heldItems].map(([index, h]) => ({ index, why: h.why }));
+          return jsonResult(
+            {
+              changeset: changeset ? { id: changeset.id, name: changeset.name } : null,
+              held: {
+                items: heldList.length,
+                message: heldMessage(heldList) + (rejectItems.length ? " Reject items of this call that name a card or a relationship were recorded; a files item waits for the decide." : ""),
+              },
+              decide: batchReport(results as DecideResult[], { verbose: args.verbose, limit: args.limit, written: ["would-apply", "would-keep"] }),
+              next: [
+                "Nothing was staged or recorded. Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items.",
+              ],
+            },
+            { compact: true }
+          );
+        }
 
         // Everything staged in one write: adds, updates (an update of an element this changeset
         // adds rewrites the add in place), relationships.
@@ -5165,8 +5302,22 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               "and open: the cards left for you (needs-attributes cards included). The parts sum to symbols. Cards with a suggestion are in open: nothing is staged for a suggestion until you decide. rulesOverrodeTier0 counts what your rules decided differently from Tier 0's or the node mapping's suggestions (per rule in rules.decided).",
           },
         };
+        // A none item that was not kept is recorded in this checkout's .dr/, never in documentation-robotics/extraction-rules.yaml (#1994).
+        const keptNone = decideResults.filter((r) => r.status === "kept" && r.as === "none").length;
+        const recordedNone = decideResults.filter((r) => r.status === "applied" && r.as === "none" && r.rule).length;
         const decideSection = decideItems.length
-          ? { decide: batchReport(decideResults, { verbose: args.verbose, limit: args.limit, written: ["applied", "kept", "would-apply"] }) }
+          ? {
+              decide: {
+                ...batchReport(decideResults, { verbose: args.verbose, limit: args.limit, written: ["applied", "kept", "would-apply"] }),
+                ...(recordedNone && !preview
+                  ? {
+                      rulesFile:
+                        `${recordedNone} none item(s) were recorded as not elements in this checkout (.dr/, not in git); ${PROJECT_RULES_FILE} was ${keptNone ? "written for the kept ones only" : "not changed"}. ` +
+                        "keep: true on an item writes it to that file for every later run and checkout.",
+                    }
+                  : {}),
+              },
+            }
           : {};
         // What a rule did to Tier 0's suggestions, where the answer starts, never only as a nested count (#1424).
         const warnings = ruleWarnings(ruleReports, preview || heldForWarming);
@@ -5956,6 +6107,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                                     items: args.acceptLinks.map((_, i) => ({ index: i, matched: acceptance.matched[i] ?? 0 })),
                                     ...(acceptance.empty.length ? { problems: acceptance.empty.map((i) => ({ index: i, message: "names no condition: give edge, predicate, files, source, target, minConfidence or keys, or all: true to accept every suggestion" })) } : {}),
                                     ...(acceptance.unmatched.length ? { matchedNothing: acceptance.unmatched, hint: "These items matched no suggested link (suggested.links lists what is left; a link already staged or in the model is not suggested again)." } : {}),
+                                    ...(acceptance.noConfidence.length
+                                      ? {
+                                          noRecordedConfidence: acceptance.noConfidence.map((n) => ({
+                                            index: n.index,
+                                            links: n.links,
+                                            message: `${n.links} suggested link(s) meet this item's other conditions but have no recorded resolution confidence (a tests link inferred from a test file's name has none), so minConfidence matched none of them. Leave minConfidence out and name them by predicate, edge or files, as your own decision once you have read their evidence.`,
+                                          })),
+                                        }
+                                      : {}),
                                   },
                                 }
                               : {}),
@@ -6170,6 +6330,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ], args.detail === "full"),
           };
         };
+        // The cards this answer lists are the ones in the agent's view (#1941): a grouped or compact answer lists none, and leaves what an earlier answer listed.
+        if (!preview && (!compactAnswer || viewAfterRun)) {
+          await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : cards.items.map((c) => c.cardId), false);
+        }
         return jsonResult(
           compactAnswer
             ? compactRun(renderAnswer([], { compact: true }), cards.total, cards.pages)
