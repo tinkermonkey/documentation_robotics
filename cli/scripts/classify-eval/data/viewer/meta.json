@@ -18,6 +18,8 @@
   "generated_at": "2026-11-16T14:21:42.647Z",
   "source_repository": "tinkermonkey/documentation_robotics_viewer",
   "source_commit": "607ca095cd56ce9ef8435f2880bf8e6d3c709fa5",
-  "held_out": true,
+  "held_out": false,
+  "seen": true,
+  "seen_note": "Read while the declared-shape gold revision was drawn up (2026-11-17, TIER1_CALIBRATION.md section 12), so no longer unseen: since 2026-12-13 (#1899) it is reported as seen, beside the held-out verdict and never part of it, and never trained on. The note below is as written when the corpus was built.",
   "note": "B5, the held-out corpus (TIER1_DESIGN.md decision 8): not read while writing Tier-0 rules, question sets, criteria or thresholds. Cards built on codebase-memory-mcp 0.12.1 (2026-11-16) by cards.ts (card version 2) from a temporary clone of the viewer at source_commit, src/** only. Gold labels: label.ts --sync --charter (claude-opus-5-5, effort high, full charter, spec 0.12.0 reference), the same prompt as the other corpora; direct calls instead of the Batch API, see TIER1_CALIBRATION.md section 6. To rebuild cards or facts: git clone the viewer, check out source_commit, index it with codebase-memory-mcp, and set root and project here."
 }

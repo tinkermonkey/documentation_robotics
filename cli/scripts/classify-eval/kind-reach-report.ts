@@ -18,13 +18,14 @@ import path from "node:path";
 import { writeFileSync } from "node:fs";
 import { qsetById } from "../../src/analyzers/classifier/index.js";
 import { withoutFileCards } from "./lib/bands.js";
+import { loadCorpora } from "./lib/corpora.js";
 import { harnessDir } from "./lib/env.js";
 import { corpusDir, flagStr, parseFlags, readJsonl } from "./lib/io.js";
 import { loadFacts, loadTier0Rules, tier0For } from "./lib/tier0.js";
 import type { Card, Gold } from "./lib/types.js";
 
-/** The labelled corpora: the three in-sample ones, then the five held out. */
-const CORPORA = ["dr-cli", "fastapi", "petclinic", "viewer", "jaeger-ui", "miniflux", "eshop", "umami"];
+/** Every labelled corpus, in report order: in-sample, then seen and held out (lib/corpora.ts). */
+const CORPORA = loadCorpora().map((c) => c.corpus);
 
 interface Governed {
   corpus: string;

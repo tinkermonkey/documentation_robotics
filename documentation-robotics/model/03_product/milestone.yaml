@@ -12,3 +12,17 @@ product.milestone.cli-0-8-0:
     created_at: 2026-11-21T17:14:10.885Z
     updated_at: 2026-11-21T17:14:10.885Z
     version: 1
+product.milestone.extraction-evaluation-framework:
+  id: 826f491d-9b52-4b45-aecc-35f0c814179e
+  path: product.milestone.extraction-evaluation-framework
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Extraction evaluation framework
+  attributes:
+    status: active
+    documentation: "Maintainer tooling around classify-eval, never part of the CLI: it sets up, runs and compares extraction experiments, each a worktree or fork of the CLI with a different extraction capability, and keeps a record so no experiment is run twice. Reached when: classify-eval sets up and runs an experiment from a CLI worktree or fork on the held-out corpora; one report compares an experiment with the baseline on quality and cost; an experiment's model of each held-out corpus's whole repository is judged complete by an agent answering that corpus's questions, as well as scored per card; the baseline of today's cascade is recorded; every experiment and its result is listed."
+  metadata:
+    created_at: 2026-12-13T13:47:53.659Z
+    updated_at: 2026-12-13T13:47:53.659Z
+    version: 1

@@ -11,7 +11,11 @@
 import { createHash } from "node:crypto";
 import type { Card } from "./types.js";
 
-/** The corpora held out in classify-eval's measurements (README "The held-out corpus"). Never trained on. */
+/**
+ * The corpora never trained on: the held-out and the seen corpora (meta.json `held_out` and `seen`,
+ * lib/corpora.ts; viewer and eshop are seen since 2026-12-13, #1899). Kept as a list so the leakage
+ * guard can't change with a meta.json edit; classify-eval-corpora.test.ts keeps it in step.
+ */
 export const HELD_OUT_CORPORA = [
   "viewer",
   "jaeger-ui",

@@ -17,5 +17,7 @@
   },
   "generated_at": "2026-10-24T12:07:49.245Z",
   "source_commit": "450e650f",
+  "held_out": false,
+  "seen": false,
   "note": "Rebuilt on codebase-memory-mcp 0.12.1 (2026-11-05) from a temporary checkout of cli/ at 450e650f, the commit the cards were sampled from, so card source matches what the gold labels saw. To rebuild facts, edges or cards: git worktree add <dir> 450e650f, index <dir>/cli with codebase-memory-mcp, and set root to <dir>/cli and project to the CBM project name."
 }

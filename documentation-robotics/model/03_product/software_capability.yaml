@@ -117,3 +117,17 @@ product.softwarecapability.multi-project-dr:
     created_at: 2026-11-21T17:14:10.882Z
     updated_at: 2026-11-21T17:14:10.882Z
     version: 1
+product.softwarecapability.extraction-experiment-measurement:
+  id: 30c86615-300a-4a15-810a-dc1c99b4dbaf
+  path: product.softwarecapability.extraction-experiment-measurement
+  spec_node_id: product.softwarecapability
+  type: softwarecapability
+  layer_id: product
+  name: Extraction experiment measurement
+  attributes:
+    status: developing
+    documentation: "Judge an extraction experiment against the recorded baseline on three measures: per card (accuracy and calibration against card gold), end to end (an agent's model of each held-out corpus's whole repository, judged complete by an agent answering the corpus's completeness questions), and cost (Clef dollars; Claude Code turns, tokens and time). Maintainer tooling in cli/scripts/classify-eval, defined in docs/analyzers/EXTRACTION_EVALUATION.md."
+  metadata:
+    created_at: 2026-12-13T13:47:53.661Z
+    updated_at: 2026-12-13T13:47:53.661Z
+    version: 1

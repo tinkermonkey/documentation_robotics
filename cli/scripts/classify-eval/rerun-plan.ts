@@ -18,9 +18,11 @@ import { currentSpec, initSpec } from "./lib/spec.js";
 import { corpusDir, flagStr, parseFlags, readJsonl } from "./lib/io.js";
 import { loadFacts, loadTier0Rules, tier0For } from "./lib/tier0.js";
 import { goldOf, loadRun, withoutFileCards } from "./lib/bands.js";
+import { loadCorpora } from "./lib/corpora.js";
 import type { Card } from "./lib/types.js";
 
-const ALL = ["dr-cli", "fastapi", "petclinic", "viewer", "jaeger-ui", "miniflux", "eshop", "umami"];
+/** Every labelled corpus, in report order (lib/corpora.ts). */
+const ALL = loadCorpora().map((c) => c.corpus);
 
 type Route = "asked" | "narrowed" | "decided" | "rejected";
 const isAsked = (r: Route) => r === "asked" || r === "narrowed";
