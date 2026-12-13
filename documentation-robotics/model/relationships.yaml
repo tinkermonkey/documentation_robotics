@@ -10175,6 +10175,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.build-brief
+  target: application.applicationfunction.connections-all-accepted
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.build-brief
   target: application.applicationfunction.has-catalog-route-to-intent
   predicate: depends-on
   layer: application
@@ -12124,6 +12129,11 @@
 - source: application.applicationfunction.changeset-arg-fields
   target: application.applicationservice.changeset-show-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-commands
+  target: application.applicationfunction.register-changeset-analysis-commands
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-exporter-export
@@ -22423,6 +22433,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.landed-plan-message
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.landing-file-name
   target: data-model.objectschema.changeset-history-entry
   predicate: accesses
@@ -31964,6 +31979,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.run-command
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -40880,6 +40905,28 @@
   predicate: serves
   layer: application
   category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: data-model.objectschema.changeset-brief-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: application.applicationservice.changeset-brief-handler
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: product.feature.changeset-brief
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.changeset-brief-command
+  target: application.applicationfunction.register-changeset-analysis-commands
+  predicate: serves
+  layer: application
+  category: structural
 - source: application.applicationservice.changeset-brief-handler
   target: data-model.objectschema.changeset-brief-args
   predicate: accesses
@@ -41036,6 +41083,28 @@
   category: structural
 - source: application.applicationservice.changeset-export-command
   target: application.applicationfunction.changeset-commands
+  predicate: serves
+  layer: application
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: data-model.objectschema.changeset-impact-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: application.applicationservice.changeset-impact-handler
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: product.feature.changeset-impact
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.changeset-impact-command
+  target: application.applicationfunction.register-changeset-analysis-commands
   predicate: serves
   layer: application
   category: structural
@@ -49989,6 +50058,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-brief-after-the-base-changes-under-the-plan-dogfood-bug-6-without-a-recorded-base-index-231d3689
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-an-added-element-with-no-relationships-leaves-the-unconnected-gaps-once-its-18d76d96
+  target: application.applicationfunction.build-brief
   predicate: tests
   layer: testing
   targetLayer: application
@@ -66661,6 +66736,96 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-read-the-active-changeset-when-none-is-0b008287
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-read-the-active-changeset-when-none-is-0b008287
+  target: application.applicationservice.changeset-impact-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-a-changeset-that-does-not-exist-754a30f9
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-a-changeset-that-does-not-exist-754a30f9
+  target: application.applicationservice.changeset-impact-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-prints-what-changeset-brief-returns-for-a-eb077642
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-says-which-sections-exist-when-one-is-not
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-sections-layers-and-ids-narrow-it-as-the-tools-ab86fc39
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-checks-the-options-against-the-tools-own-input-schema-44174752
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-from-walks-from-the-elements-named
+  target: application.applicationservice.changeset-impact-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-prints-what-changeset-impact-returns-and-pages-92697a18
+  target: application.applicationservice.changeset-impact-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-lists-both-under-dr-changeset-help
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-lists-both-under-dr-changeset-help
+  target: application.applicationservice.changeset-impact-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-rejects-an-option-value-the-tool-would-refuse-before-it-57de639c
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-rejects-an-option-value-the-tool-would-refuse-before-it-57de639c
+  target: application.applicationservice.changeset-impact-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-takes-the-revision-token-of-a-changeset-with-nothing-d58e7fb0
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-changeset-commit-after-re-baselines-of-a-change-that-records-no-before-review-2-refuses-with-no-f6a57872
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -66981,6 +67146,12 @@
   category: structural
 - source: testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-changeset-adopt-source-references-refuses-when-52a86618
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f
+  target: application.applicationservice.changeset-verify-command
   predicate: tests
   layer: testing
   targetLayer: application

@@ -39,6 +39,18 @@ export interface ChangesetVerifyOptions {
   ids?: string;
 }
 
+/**
+ * What `--base` says when the plan has already landed (#2016): its elements are the base, so the
+ * comparison is the plan with itself and says nothing about the build.
+ */
+export function landedPlanMessage(planName: string): string {
+  return (
+    `Changeset '${planName}' has already landed, so the base model holds it and --base compares the plan with itself: ` +
+    "its matches say nothing about the build. Compare with an as-built changeset instead " +
+    `(dr changeset verify ${planName} --against <as-built>; codebase_extract with since=<the code before the build> makes one), or read the diff.`
+  );
+}
+
 /** The ids of `--ids a,b`: trimmed, empties dropped. */
 export function parseIdList(value: string | undefined): string[] {
   return (value ?? "")
@@ -118,16 +130,24 @@ export async function changesetVerifyCommand(
       return;
     }
 
+    // A plan that has landed, read against the base that holds it: said before anything else.
+    const landed = options.base && plannedChangeset.status === "committed" ? landedPlanMessage(plannedChangeset.name) : undefined;
     if (json) {
       // The MCP tool's full report carries these beside the evidence; so does this one.
       console.log(
         JSON.stringify(
-          { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) },
+          {
+            ...(landed ? { landed } : {}),
+            ...report,
+            confidence: confidenceOf(report),
+            interpret: changesetVerifyInterpret(report),
+          },
           null,
           2
         )
       );
     } else {
+      if (landed) console.log(`${ansis.yellow(`Warning: ${landed}`)}\n`);
       console.log(formatVerifyReport(report));
     }
   } catch (error) {

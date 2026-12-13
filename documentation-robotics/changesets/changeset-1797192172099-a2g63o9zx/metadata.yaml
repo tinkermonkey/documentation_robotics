@@ -1,0 +1,14 @@
+id: changeset-1797192172099-a2g63o9zx
+name: extract-cd0e0b4..65a3cd0
+description: "As-built record of the CLI review step (#2036): what extraction reads from the code that builds the cli-changeset-brief-and-impact plan."
+created: 2026-12-13T20:02:52.146Z
+modified: 2026-12-13T20:07:55.336Z
+status: recorded
+baseSnapshot: v2:sha256:92f26ee7401c501916ad0d882e3ff613cbf61f03d3b8d656cd29c4d6dcfcd0fe
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797190727959-4wtjf3597
+scope:
+  since: cd0e0b40d50f69ff8785e762b2afd70029ae049a
+  codeCommit: 65a3cd0d8162837de071cb4cc3193179dc80fda1

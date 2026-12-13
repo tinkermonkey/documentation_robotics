@@ -520,6 +520,83 @@ describe("changeset_brief", () => {
     expect(reopened.delta.acceptedGaps.reopened).toHaveLength(1);
   }, 120_000);
 
+  it("an added element with no relationships leaves the unconnected gaps once its expected connections are accepted (#1933)", async () => {
+    // An existing function realizes the service, so a function is expected to.
+    await add({ layer: "application", type: "applicationfunction", name: "import-orders" });
+    await relate("application.applicationfunction.import-orders", "realizes", SERVICE);
+    await changesetCreateHandler({ name: "lone-job", description: "A job nothing connects to", rootPath });
+    await add({ layer: "application", type: "applicationfunction", name: "export-orders" });
+    const unconnected = (brief: any) => brief.gaps.filter((g: any) => g.kind === "unconnected" && g.element === FUNCTION);
+    const gapsOf = async () => parse(await changesetBriefHandler({ sections: ["gaps", "acceptedGaps", "unwired"], unwired: "full", detail: "full", rootPath }));
+    const expectedLeft = (brief: any) =>
+      brief.unwired.elements.find((e: any) => e.element === FUNCTION).byLayer.flatMap((l: any) => l.entries).filter((e: any) => e.expected);
+
+    const open = await gapsOf();
+    expect(unconnected(open)).toHaveLength(1);
+    const expected = expectedLeft(open);
+    expect(expected.length).toBeGreaterThan(0);
+
+    // An accepted gap on an optional connection does not answer it while an expected link is open.
+    await accept();
+    const partial = await gapsOf();
+    expect(unconnected(partial)).toHaveLength(1);
+    expect(partial.acceptedGaps[0].answersUnconnected).toBeUndefined();
+
+    // Every expected connection accepted: the element stands alone by decision, with the reasons.
+    for (const entry of expected) {
+      const result = await gapAcceptHandler({
+        element: FUNCTION,
+        direction: entry.direction === "out" ? "outgoing" : "incoming",
+        predicate: entry.predicate,
+        otherType: entry.otherType,
+        reason: `Not applicable: ${entry.predicate}`,
+        rootPath,
+      } as any);
+      expect(result.isError).toBeUndefined();
+    }
+    const decided = await gapsOf();
+    expect(expectedLeft(decided)).toHaveLength(0);
+    expect(unconnected(decided)).toHaveLength(0);
+    expect(decided.acceptedGaps.length).toBe(expected.length + 1);
+    expect(decided.acceptedGaps.every((g: any) => g.answersUnconnected === true)).toBe(true);
+    // The compact brief's gap lines no longer name it either.
+    const compact = parse(await changesetBriefHandler({ sections: ["gaps"], rootPath }));
+    expect(compact.gaps.filter((line: string) => line.includes(FUNCTION) && line.includes("unconnected"))).toEqual([]);
+
+    // One flagged gap among decided ones keeps it listed: a flagged expected link also leaves the
+    // unwired list, so the rest being answered must not hide it.
+    const first = expected[0];
+    const target = {
+      element: FUNCTION,
+      direction: first.direction === "out" ? "outgoing" : "incoming",
+      predicate: first.predicate,
+      otherType: first.otherType,
+      rootPath,
+    } as any;
+    await gapReopenHandler(target);
+    await gapAcceptHandler({ ...target, reason: "Check this one", disposition: "flagged" });
+    const mixed = await gapsOf();
+    expect(unconnected(mixed)).toHaveLength(1);
+    expect(mixed.acceptedGaps.some((g: any) => g.answersUnconnected === true)).toBe(false);
+    await gapReopenHandler(target);
+    await gapAcceptHandler({ ...target, reason: `Not applicable: ${first.predicate}` });
+
+    // A flagged gap is a known open flag: it does not answer the unconnected gap.
+    await gapReopenHandler({ element: FUNCTION, ...NO_OPERATION, rootPath });
+    for (const entry of expected) {
+      await gapReopenHandler({
+        element: FUNCTION,
+        direction: entry.direction === "out" ? "outgoing" : "incoming",
+        predicate: entry.predicate,
+        otherType: entry.otherType,
+        rootPath,
+      } as any);
+    }
+    await accept({ disposition: "flagged" });
+    const flagged = await gapsOf();
+    expect(unconnected(flagged)).toHaveLength(1);
+  }, 120_000);
+
   it("answers a peer-pattern gap with an accepted gap, and marks one the plan wires anyway", async () => {
     // Two existing functions realize the service, each realized by an operation: the convention.
     for (const name of ["import-orders", "list-orders"]) {
