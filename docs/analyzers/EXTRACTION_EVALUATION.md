@@ -40,8 +40,16 @@ that checkout's extraction. Setting one up and running it is the workstream "Run
 experiment from a CLI checkout" ([#1900](https://github.com/tinkermonkey/documentation_robotics/issues/1900));
 comparing it with the baseline and listing every experiment is "Compare an experiment with the
 baseline and list every experiment" ([#1901](https://github.com/tinkermonkey/documentation_robotics/issues/1901)).
-The baseline is today's cascade, Tier 0 and then Clef on Cloudflare Workers AI
-([#1902](https://github.com/tinkermonkey/documentation_robotics/issues/1902)).
+
+**Baselines are keyed by configuration**, the decision backend plus its flags, and an experiment is
+compared with the baseline of its own configuration
+([#1902](https://github.com/tinkermonkey/documentation_robotics/issues/1902); decided 2026-12-13):
+
+- **Tier 0 plus Clef** on Cloudflare Workers AI, today's production cascade. It is recorded now.
+- **Tier 0 plus Claude Haiku**, the Claude arm of
+  [#1593](https://github.com/tinkermonkey/documentation_robotics/issues/1593)
+  (`claude-haiku --effort medium --kind-narrow --tier0`). It is recorded once a valid Anthropic API
+  key is available. #1593's "without suggestions" arm is then an experiment against it.
 
 An experiment is measured three ways: end to end, per card, and by cost.
 
@@ -78,6 +86,11 @@ corpora the cards were built from and is unrelated.
 
 This is the measure the decision put first, because it is the real use: a developer points a coding
 agent at a repository and asks it to model the system.
+
+**The agent model.** Every agent run here, the builder and the judge alike, test runs included,
+uses Opus (decided 2026-12-13). The agent model is part of an experiment's recorded configuration,
+so a result is compared only with a baseline built and judged on the same agent model: a different
+model is a different experiment, not a comparison.
 
 1. **Build.** A Claude Code agent, run headless (`claude -p`) on the subscription, builds a model of
    the corpus's whole repository from the experiment's extraction. It reaches Claude Code through the
@@ -181,8 +194,9 @@ Agent runs cost time, and on the subscription they share capacity with everythin
 
 - A build or judge run happens **on request**, never as a side effect of another step.
 - A run is **never repeated** for an experiment, corpus and suite version already run: results are
-  kept, keyed by experiment, corpus, suite `version` and the suite's fingerprint, and a request that
-  matches one is answered from it. An edited suite has a new fingerprint and needs a new judge run.
+  kept, keyed by experiment (its configuration and agent model), corpus, suite `version` and the
+  suite's fingerprint, and a request that matches one is answered from it. An edited suite has a new
+  fingerprint and needs a new judge run.
 - Per-card runs follow the same rule: `classify.ts` resumes and skips cards it has, and paid runs
   stop at `--max-usd`.
 
