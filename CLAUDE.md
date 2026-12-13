@@ -57,15 +57,16 @@ documentation_robotics/
 │
 └── cli/                         # TYPESCRIPT CLI
     ├── src/
-    │   ├── commands/           # 30 command implementations
+    │   ├── commands/           # Command implementations
     │   ├── core/               # Domain models & registries
     │   ├── validators/         # Validation pipeline (uses spec node schemas)
     │   ├── export/             # Export handlers
     │   └── schemas/bundled/    # Compiled spec dist files (synced from spec/dist/)
     │       ├── manifest.json   #   Index of all layers
     │       ├── base.json       #   All base schemas + predicates
-    │       └── {layer}.json    #   15 total flat JSON files (no subdirectories)
-    └── tests/                  # Unit & integration tests (~114 test files)
+    │       ├── {layer}.json    #   One per layer (13)
+    │       └── analyzers/, mappings/  # Compiled analyzer specs and spec mappings
+    └── tests/                  # Unit & integration tests
 ```
 
 ## Quick Start

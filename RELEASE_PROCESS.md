@@ -1,319 +1,87 @@
 # Release Process for Documentation Robotics
 
-This document describes the correct release workflow for both the Specification and CLI components.
-
-## Critical Rule: Never Manually Edit Bundled Files
-
-**IMPORTANT**: The following files should NEVER be manually edited:
-
-- `cli/src/schemas/bundled/*.json` - Copied from `spec/schemas/`
-- `cli/src/schemas/bundled/common/*.json` - Copied from `spec/schemas/common/`
-
-These files are bundled into the CLI build from the authoritative spec sources. Manual edits will be overwritten and may cause version inconsistencies.
+This document describes how the specification and the CLI are released. The step-by-step procedure,
+which an agent can run up to the release pull request, is the `/dr-release-prep` command in
+[`.claude/commands/dr-release-prep.md`](.claude/commands/dr-release-prep.md). This page is the
+overview.
 
 ## Release Types
 
-There are two independent release types:
+There are two release types, versioned independently with [Semantic Versioning 2.0.0](https://semver.org):
 
-| Release Type  | Tag Format        | Example       | Artifacts                  |
-| ------------- | ----------------- | ------------- | -------------------------- |
-| Specification | `spec-v{version}` | `spec-v0.6.0` | `schemas-{version}.tar.gz` |
-| CLI           | `cli-v{version}`  | `cli-v0.1.0`  | npm package                |
+| Release Type  | Tag Format        | Version lives in   | What the tag publishes                                             |
+| ------------- | ----------------- | ------------------ | ------------------------------------------------------------------ |
+| Specification | `spec-v{version}` | `spec/VERSION`     | A GitHub release with `schemas-{version}.tar.gz` and `.zip`        |
+| CLI           | `cli-v{version}`  | `cli/package.json` | The npm package `@documentation-robotics/cli` and a GitHub release |
 
-## Correct Release Workflow
+The CLI can be ahead of the spec. A CLI release always bundles the spec at its current version; a spec
+release is made only when spec sources (`spec/schemas`, `spec/layers`) changed since the last
+`spec-v*` tag.
 
-### Specification Release
+## Never Edit Generated Files
 
-When making changes to the specification (schemas, layer definitions, etc.):
+These are generated from the hand-maintained spec sources and are overwritten on every build:
 
-```
-1. Edit spec files in spec/ directory
-   └── spec/schemas/*.schema.json
-   └── spec/layers/*.md
-   └── spec/VERSION
+- `spec/dist/**`: compiled by `npm run build:spec` at the repository root
+- `cli/src/schemas/bundled/**`: synced from `spec/dist/` by `npm run build` in `cli/`
 
-2. Update spec/VERSION with new version number
-
-3. Update spec/CHANGELOG.md with release notes
-
-4. Commit changes to main branch
-   git add spec/
-   git commit -m "Spec: [description of changes]"
-
-5. Create and push spec release tag
-   git tag spec-v0.6.0
-   git push origin spec-v0.6.0
-
-6. GitHub Actions creates release with schemas tarball
-   └── Release: spec-v0.6.0
-   └── Asset: schemas-0.6.0.tar.gz
-```
-
-### CLI Release (May Depend on Spec Release)
-
-When releasing a new CLI version:
-
-```
-1. If schema changes are needed:
-   a. Create spec release first (see above)
-   b. Copy updated schemas to cli/src/schemas/bundled/
-
-2. Update cli/package.json version
-   └── "version": "0.1.0"  # Increment for CLI release
-
-3. Update cli/CHANGELOG.md with release notes
-
-4. Test the build locally
-   cd cli
-   npm install
-   npm run build
-   npm run test
-
-5. Commit changes
-   git add cli/
-   git commit -m "CLI release v0.1.0"
-
-6. Create and push CLI release tag
-   git tag cli-v0.1.0
-   git push origin cli-v0.1.0
-
-7. GitHub Actions builds and publishes to npm
-```
-
-## Version Dependencies
-
-```
-CLI Version → Spec Version (bundled schemas)
-    │
-    └── Schemas copied from spec/schemas/ to cli/src/schemas/bundled/
-            │
-            └── spec-v{SPEC_VERSION} release should exist for compatibility
-```
-
-**Rule**: When bundling new schemas, ensure the corresponding spec version has been released on GitHub.
-
-## Common Mistakes to Avoid
-
-### 1. Editing Bundled Schemas Directly
-
-**Wrong**:
+After editing spec sources, run both, and commit the sources and `spec/dist/` together:
 
 ```bash
-# NEVER DO THIS
-vim cli/src/schemas/bundled/09-ux-layer.schema.json
+npm run build:spec       # spec/schemas + spec/layers -> spec/dist/
+cd cli && npm run build  # spec/dist/ -> cli/src/schemas/bundled/
 ```
 
-**Correct**:
+## Where Versions Live
+
+`npx tsx scripts/release-versions.ts` checks every place a version is written and reports what is
+stale; `--set` writes the hand-edited ones (`cli/package.json` and its lockfile, the Claude Code
+plugin's `plugin.json`, the README badges, the versions in `CLAUDE.md`, `spec/VERSION`, and the test
+baseline's `spec_version`). The changelogs and, on a spec bump, the migration entry in
+`cli/src/core/migration-registry.ts` are edited by hand.
+
+## Steps
+
+1. **Branch.** From an up-to-date, clean `main`, create `release/cli-<version>[-spec-<version>]`.
+2. **Decide the versions** from what changed since the last `cli-v*` and `spec-v*` tags, and confirm
+   them with the maintainer. While the CLI is 0.x, any change to a command, MCP tool, file format or
+   default behaviour is at least a minor bump; a fix-only release is a patch.
+3. **Check the tags are free**: `npx tsx scripts/release-versions.ts --cli <v> [--spec <v>] --remote`.
+4. **Write the versions**: the same command with `--set`.
+5. **Spec bump only:** add the migration entry, regenerate the generated tables the command lists,
+   and rebuild (`npm run build:spec`, then `npm run build` in `cli/`).
+6. **Changelogs:** move the `[Unreleased]` entries of `cli/CHANGELOG.md` (and `spec/CHANGELOG.md` on a
+   spec bump) under the new version and date.
+7. **Validate:** the unit, integration and smoke suites in `cli/`, `npm run test:fs-compatibility` at
+   the root, and the full suite on Linux (`npm run test:linux -- test` in `cli/`, which needs Docker).
+8. **Open the release pull request.** Merging it is the maintainer's call.
+9. **Tag the merge commit** once the maintainer confirms. Push the spec tag first:
+
+   ```bash
+   git tag spec-v<spec-version> <merge-commit>   # spec bump only
+   git push origin spec-v<spec-version>
+   git tag cli-v<cli-version> <merge-commit>
+   git push origin cli-v<cli-version>            # runs the test gate, then publishes to npm
+   ```
+
+Pushing a `cli-v*` tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which
+runs the full test suite on Linux and a fresh install of the packed package before it publishes. A
+failure there stops the publish.
+
+## After a Release
 
 ```bash
-# Edit the source schema
-vim spec/schemas/09-ux-layer.schema.json
-
-# Create spec release
-git tag spec-v0.6.1
-git push origin spec-v0.6.1
-
-# Copy to CLI bundled schemas
-cp spec/schemas/09-ux-layer.schema.json cli/src/schemas/bundled/
-
-# Build and test
-cd cli
-npm run build
-npm run test
-```
-
-### 2. Releasing CLI Before Spec (When Schema Changes Exist)
-
-**Wrong**:
-
-```bash
-# Spec changes not released yet
-vim spec/schemas/09-ux-layer.schema.json
-git commit -m "Fix schema"
-
-# CLI release without spec release
-cp spec/schemas/09-ux-layer.schema.json cli/src/schemas/bundled/
-git tag cli-v0.1.1  # Bad: spec not released
-```
-
-**Correct**:
-
-```bash
-# First: Release spec
-vim spec/schemas/09-ux-layer.schema.json
-git commit -m "Spec: Fix schema"
-git tag spec-v0.6.1
-git push origin spec-v0.6.1
-
-# Wait for GitHub Action to complete
-
-# Then: Update CLI with new schemas
-cp spec/schemas/09-ux-layer.schema.json cli/src/schemas/bundled/
-npm run build
-npm run test
-git commit -m "Update bundled schemas to v0.6.1"
-git tag cli-v0.1.1
-git push origin cli-v0.1.1
-```
-
-### 3. Version Mismatches
-
-The CLI can be released independently of spec changes, but when schema changes are bundled, ensure proper version tracking:
-
-```bash
-# Check spec version
-cat spec/VERSION
-
-# Check CLI version
-cat cli/package.json | grep version
-
-# Document which spec version the CLI bundles in CHANGELOG
-```
-
-## Verification Steps
-
-### Before Spec Release
-
-```bash
-# Verify schemas are valid JSON
-for file in spec/schemas/*.json; do
-  echo "Validating $file"
-  node -e "JSON.parse(require('fs').readFileSync('$file', 'utf8'))"
-done
-
-# Run schema validation tests
-cd cli && npm run test
-
-# Check VERSION file
-cat spec/VERSION
-```
-
-### Before CLI Release
-
-```bash
-# Verify spec release exists (if bundling new schemas)
-curl -s https://api.github.com/repos/tinkermonkey/documentation_robotics/releases/tags/spec-v0.6.0 | jq '.tag_name'
-
-# Full build test
-cd cli
-npm install
-npm run build
-npm run test
-
-# Test CLI commands
-node dist/cli.js --version
-node dist/cli.js validate --help
-```
-
-### After Release
-
-```bash
-# Verify npm package (when published)
+npm view @documentation-robotics/cli version   # confirm the publish
 npm install -g @documentation-robotics/cli
 dr --version
-dr validate --help
 ```
 
-## Emergency: Fixing a Bad Release
-
-If bundled schemas were accidentally modified:
-
-```bash
-# 1. Restore bundled schemas from spec source
-cp spec/schemas/*.json cli/src/schemas/bundled/
-cp spec/schemas/common/*.json cli/src/schemas/bundled/common/
-
-# 2. Verify the fix
-cd cli
-npm run build
-npm run test
-
-# 3. Commit the fix
-git add cli/src/schemas/bundled/
-git commit -m "Fix: Restore bundled schemas from spec source"
-```
-
-## File Reference
-
-| File                              | Purpose                          | Edit Directly? |
-| --------------------------------- | -------------------------------- | -------------- |
-| `spec/schemas/*.json`             | Authoritative schema definitions | Yes            |
-| `spec/VERSION`                    | Spec version number              | Yes            |
-| `cli/package.json`                | CLI version and dependencies     | Yes            |
-| `cli/src/schemas/bundled/`        | Bundled schemas for CLI          | **NO**         |
-| `cli/src/schemas/bundled/common/` | Bundled common schemas           | **NO**         |
-
-## Troubleshooting
-
-### "Release not found" Error
-
-The spec release doesn't exist yet:
-
-```bash
-# Check if release exists
-curl -s https://api.github.com/repos/tinkermonkey/documentation_robotics/releases/tags/spec-v0.6.0
-
-# If not, create it first
-git tag spec-v0.6.0
-git push origin spec-v0.6.0
-```
-
-### Bundled Schemas Are Stale
-
-The bundled schemas don't match the spec source:
-
-```bash
-# Re-copy from spec source
-cp spec/schemas/*.json cli/src/schemas/bundled/
-cp spec/schemas/common/*.json cli/src/schemas/bundled/common/
-
-# Rebuild
-cd cli
-npm run build
-npm run test
-```
-
-### Build Failures
-
-If the build fails after updating schemas:
-
-```bash
-# Clean and rebuild
-cd cli
-rm -rf dist node_modules
-npm install
-npm run build
-
-# Check TypeScript errors
-npm run build -- --noEmit
-```
-
-## Using /dr-release-prep Command
-
-The repository includes a `/dr-release-prep` command for Claude Code that automates release preparation:
-
-```bash
-# In Claude Code:
-/dr-release-prep
-
-# This will:
-# 1. Run comprehensive validation checks
-# 2. Update version numbers
-# 3. Generate changelog entries
-# 4. Verify CI/CD compatibility
-# 5. Create a release readiness report
-```
-
-**When to use:**
-
-- Before any version bump (spec or CLI)
-- To verify release readiness
-- To automate changelog generation
-- To ensure all checks pass
+Plugin users update with `claude plugin marketplace update documentation-robotics`, then
+`claude plugin update dr@documentation-robotics`; users who installed the plugin through the CLI run
+`dr claude upgrade`.
 
 ## Related Documentation
 
-- [BUILDING.md](BUILDING.md) - Build process details (deprecated for Python CLI)
 - [CONTRIBUTING.md](CONTRIBUTING.md) - Contribution guidelines
 - [cli/CHANGELOG.md](cli/CHANGELOG.md) - CLI release history
 - [spec/CHANGELOG.md](spec/CHANGELOG.md) - Spec release history

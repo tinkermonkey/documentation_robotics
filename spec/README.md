@@ -2,13 +2,9 @@
 
 > **Part of [Documentation Robotics](../README.md)** - For project overview and tooling, see the [main README](../README.md).
 
-[![Specification](https://img.shields.io/badge/Specification-v0.8.3-blue)](.)
-[![CLI Version](https://img.shields.io/badge/CLI-v0.1.3-green)](../cli/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
 
-**Version:** 0.8.3
-**Status:** Draft
-**Last Updated:** 2026-02-28
+The current version is in [VERSION](VERSION), and what changed in each release in [CHANGELOG.md](CHANGELOG.md).
 
 ## Overview
 
@@ -27,6 +23,7 @@ This directory contains the complete Documentation Robotics Specification, a sta
 spec/
 ├── VERSION                     # Current specification version
 ├── CHANGELOG.md                # Version history and changes
+├── DESIGN_CHARTER.md           # What the spec is for, and how a change to it is judged
 ├── GOVERNANCE.md               # Governance model
 ├── CONTRIBUTING.md             # Contribution guidelines
 ├── README.md                   # This file
@@ -44,9 +41,10 @@ spec/
 │   │   ├── spec-node-relationship.schema.json  # Spec relationship schemas
 │   │   ├── model-node-relationship.schema.json # Model-level relationship validation
 │   │   ├── predicate-catalog.schema.json    # Predicate catalog schema
-│   │   ├── predicates.json                  # Semantic predicate definitions (47 predicates)
+│   │   ├── predicates.json                  # Semantic predicate definitions
 │   │   ├── attribute-spec.schema.json       # AttributeSpec for relationship attributes
 │   │   ├── spec-mapping.schema.json         # Format of a spec mapping (spec/mappings/)
+│   │   ├── analyzer-*.schema.json           # Format of an analyzer spec (spec/analyzers/)
 │   │   └── source-references.schema.json    # Source code location tracking
 │   ├── nodes/                       # Per-type node schemas (.node.schema.json)
 │   │   ├── motivation/                  # Per-layer subdirectories
@@ -59,8 +57,15 @@ spec/
 │       ├── ...                          # 13 layers total
 │       └── testing/
 │
-├── mappings/                   # Mappings that read the spec as another vocabulary (C4 first); see mappings/README.md
-│   └── c4/                          # c4.mapping.json (rules) and c4.bundle.json (target taxonomy)
+├── mappings/                   # Mappings that read the spec as another vocabulary; see mappings/README.md
+│   ├── c4/                          # C4 context, container and component diagrams
+│   ├── c4-deployment/               # C4 deployment diagrams
+│   └── c4-dynamic/                  # C4 dynamic diagrams
+│
+├── analyzers/                  # How a code analyzer's graph maps onto the spec (cbm: codebase-memory-mcp)
+├── scripts/                    # build-spec.ts: compiles the sources into dist/ (npm run build:spec)
+├── tools/                      # Spec tooling; see tools/README.md
+├── neo4j/                      # Explore the spec in Neo4j; see neo4j/README.md
 │
 ├── browser/                    # Generated layer reports (human-readable markdown)
 │   ├── 01-motivation-layer-report.md
@@ -71,19 +76,20 @@ spec/
     ├── manifest.json               # Index of all layers
     ├── base.json                   # All base schemas + predicates consolidated
     ├── {layer}.json                # One per layer: nodeSchemas + relationshipSchemas
+    ├── analyzers/                  # Compiled analyzer specs: manifest.json + {id}.json
     └── mappings/                   # Compiled spec mappings: manifest.json + {id}.json
 ```
 
 ## Schema-Driven Documentation Model
 
-As of v0.8.0, the specification uses a **schema-driven documentation model** where JSON spec instances are the source of truth and markdown is generated for human readability.
+The specification uses a **schema-driven documentation model**: JSON spec instances are the source of truth, and markdown is generated from them for human readability.
 
 ### Schema Architecture
 
 - **Base schema** (`schemas/base/spec-node.schema.json`) - Validates model node instances with common fields (id, spec_node_id, type, name, attributes, metadata)
 - **Per-type schemas** (`nodes/**/*.node.schema.json`) - Extend the base schema via `allOf` to add type-specific attribute constraints
 - **Spec-level schemas** (`schemas/base/`) - Validate specification artifacts (`.layer.json` files, relationships)
-- **Model-level schemas** (`schemas/*.schema.json`) - Validate architecture model instances created by users
+- **Model-level relationship schema** (`schemas/base/model-node-relationship.schema.json`) - Validates a relationship in a user's model against its relationship type
 
 ### Source of Truth
 
@@ -113,9 +119,11 @@ build lists the existing files to rename (`git mv`, content unchanged). The rule
 ### Workflow
 
 1. Edit the JSON source files (`.layer.json`, `.node.schema.json`, or `.relationship.schema.json`)
-2. Run `dr docs generate` to regenerate reports in `spec/browser/`
-3. Run `dr docs validate` to verify sync
-4. Commit both JSON source files and generated reports
+2. Run `npm run build:spec` at the repository root to compile `spec/dist/`, then `npm run build` in
+   `cli/` to sync it into the CLI
+3. Run `npm run generate:layer-reports` at the repository root to regenerate the reports in
+   `spec/browser/`
+4. Commit the JSON source files, `spec/dist/` and the generated reports together
 
 ## The Vision
 
@@ -142,7 +150,7 @@ For the broader motivation, see the [overview](https://tinkermonkey.github.io/do
 2. Browse [layer specifications](layers/) relevant to your work
 3. Use the [CLI tool](../cli/) to validate and work with models
 
-> **Note:** Layer reports in `spec/browser/` are generated from JSON spec instances (`.layer.json` and `.node.schema.json`). To modify layer specifications, edit the JSON source files and run `dr docs generate` to regenerate reports.
+> **Note:** Layer reports in `spec/browser/` are generated from JSON spec instances (`.layer.json` and `.node.schema.json`). To modify layer specifications, edit the JSON source files and follow the workflow above.
 
 ## Specification Highlights
 
@@ -159,7 +167,7 @@ This specification **leverages existing standards** for most of its layers:
 | SQL DDL             | 09                 | Established |
 | **Custom**          | 03, 04, 10, 11, 13 | New         |
 
-**Result:** Maximum tool ecosystem compatibility with only 33% custom invention.
+Five of the thirteen layers are custom; the other eight follow an existing standard.
 
 The standard behind each layer is listed in [The 13 layers](../README.md#the-13-layers) in the main README.
 
@@ -215,124 +223,26 @@ Layers are ordered to match **real-world design workflow**:
 1. **Strategy First** (Layers 01-03) - Why, what, what delivers
 2. **Architecture** (Layers 04-06) - Who can, how, with what (technology as constraint)
 3. **Detailed Design** (Layers 07-11) - Specifications within tech constraints
-4. **Operations** (Layer 12) - Runtime observability
+4. **Operations and verification** (Layers 12-13) - Runtime observability and test coverage
+
+Layer order is presentation order: a relationship's direction comes from its predicate, not from the layers it joins (see [DESIGN_CHARTER.md](DESIGN_CHARTER.md)).
 
 See [CHANGELOG.md](CHANGELOG.md) for layer design rationale.
 
 ## Key Features
 
-✅ **Standards-Based** - Uses ArchiMate, OpenAPI, JSON Schema, OpenTelemetry
-✅ **Tool-Friendly** - Compatible with hundreds of existing tools
-✅ **Federated** - Each layer uses optimal standard, integrated via ArchiMate
-✅ **Validated** - JSON Schemas and conformance test suite included
-✅ **Extensible** - Clear extension points for domain-specific needs
-✅ **Traceable** - Cross-layer references enable requirements traceability
-✅ **Pragmatic** - Layer ordering matches real-world workflows
+- **Standards-Based** - Uses ArchiMate, OpenAPI, JSON Schema, OpenTelemetry
+- **Tool-Friendly** - Compatible with hundreds of existing tools
+- **Federated** - Each layer uses optimal standard, integrated via ArchiMate
+- **Validated** - JSON Schemas and conformance test suite included
+- **Extensible** - Clear extension points for domain-specific needs
+- **Traceable** - Cross-layer references enable requirements traceability
+- **Pragmatic** - Layer ordering matches real-world workflows
 
-## Recent Enhancements
+## Release History
 
-### Schema-Driven Documentation Model (v0.8.0)
-
-The v0.8.0 release introduces a schema-driven documentation model where JSON spec instances are the source of truth:
-
-- **Schema-Driven Architecture** - JSON spec instances (`.layer.json`, `.node.schema.json`) are the authoritative source; markdown is generated
-- **Base Schemas Directory** (`spec/schemas/base/`) - 6 schemas for validating spec-level and model-level artifacts
-- **Per-Type Node Schemas** (`spec/schemas/nodes/**/*.node.schema.json`) - JSON Schemas extending the base schema with type-specific attribute constraints
-- **Layer Metadata Files** (`spec/layers/*.layer.json`) - Layer-level metadata, purpose, entity types, and relationship declarations
-- **Documentation Generation** - `dr docs generate` produces markdown from JSON specs; `dr docs validate` ensures sync
-- **Link Registry Removal** - The deprecated `link-registry.json` (deprecated in v0.7.0) has been removed; the relationship catalog is now computed dynamically at runtime
-
-See [CHANGELOG.md](CHANGELOG.md#080---2026-02-07) for complete details.
-
-### Source Code Reference Infrastructure (v0.7.1)
-
-The v0.7.1 release formalizes the source reference infrastructure for linking architecture elements to source code locations:
-
-- **🔍 Common Schemas Directory** - Canonical location for cross-layer schemas
-  - `source-references.schema.json` - Links architecture elements to code locations
-  - `layer-extensions.schema.json` - Layer metadata and relationship structures
-  - `relationships.schema.json` - Relationship type definitions
-  - `predicates.schema.json` - Predicate semantics
-- **📍 Source Reference Integration** - 10 layers now support source code linking
-  - **ArchiMate Layers** (04, 05, 09, 10, 11, 12): Use `properties.source.reference` nested pattern
-  - **Custom Security Layer** (03): Uses `properties.source.reference` nested pattern
-  - **OpenAPI Layers** (06, 07, 08): Use `x-source-reference` extension pattern
-  - **Layer 03**: 10 entity types (AuthenticationConfig, SecurityPolicy, PolicyRule, PolicyAction, RateLimit, AuditConfig, Condition, ValidationRule, Countermeasure, Threat)
-  - **Layer 05**: 7 entity types (Node, SystemSoftware, TechnologyProcess, CommunicationNetwork, Artifact, TechnologyInterface, TechnologyService)
-- **🏷️ Provenance Tracking** - Four-value enum distinguishing reference origins
-  - `extracted` - Automated tooling ingestion
-  - `manual` - Human entry
-  - `inferred` - Pattern matching analysis
-  - `generated` - Code generated from model
-
-See [CHANGELOG.md](CHANGELOG.md#071---2026-01-07) for complete details.
-
-### Ontology Refinement & Relationship Modeling (v0.6.0)
-
-The v0.6.0 release delivers comprehensive relationship modeling across all 12 layers:
-
-- **📖 Relationship Taxonomy** - Formalized 6 categories with 60+ predicates (ArchiMate 3.2 aligned)
-  - Structural, Behavioral, Dependency, Traceability, Governance, Domain-Specific
-  - Bidirectional navigation with inverse predicates
-  - Formal semantics for transitivity and symmetry
-- **🔗 Enhanced Cross-Layer References** - 60+ documented reference patterns
-  - 4 pattern types: X-Extensions, Dot-Notation, Nested Objects, Direct Fields
-  - Naming conventions and best practices
-- **📐 Common Schema Infrastructure** - 5 new schemas for relationship validation
-  - Predicates, relationships, link registry, relationship catalog
-- **📋 Layer Template** - Standardized template for consistency across all layers
-
-See [CHANGELOG.md](CHANGELOG.md#060---2025-12-14) for complete details.
-
-### UX Layer Three-Tier Architecture (v0.5.0)
-
-The UX Layer has been redesigned with a three-tier component library architecture that optimizes for both reusability and simplicity:
-
-- **📚 Tier 1: UXLibrary** - Reusable design system components, sub-views, and state patterns
-  - Define components once, reuse across applications
-  - Component variants, slots for customization, data contracts
-  - State machine templates (CRUD, Wizard, Search patterns)
-- **🏢 Tier 2: UXApplication** - Application-level organization and shared configuration
-  - Theme/design tokens for consistent styling
-  - Shared layouts (AdminLayout, PublicLayout, etc.)
-  - Global state management and library imports
-- **📄 Tier 3: UXSpec** - Simplified experience-specific configuration
-  - References library components instead of inline definitions
-  - ~73% reduction in YAML (300 → 80 lines typical)
-  - Pattern extension binding for state machines
-
-**Benefits:**
-
-- **Design System Alignment** - Maps naturally to Figma/Storybook workflows
-- **Enterprise Scale** - Multiple apps share design system libraries
-- **DRY Principle** - Single source of truth for component behavior
-- **Backward Compatible** - Existing flat UXSpecs continue to work
-
-**New Entities**: UXLibrary, LibraryComponent, LibrarySubView, StatePattern, ActionPattern, UXApplication
-
-### Testing Coverage Layer (v0.3.0)
-
-The specification now includes a comprehensive Testing Layer for modeling test coverage requirements and traceability:
-
-- **📊 Test Coverage Modeling** - Define what should be tested, not just test instances
-- **🎯 Coverage Targets** - Link tests to workflows, forms, APIs, and data models
-- **🔀 Input Space Partitioning** - Model test input variations systematically
-- **🌐 Context Variations** - Same functionality via different entry points (UI, API, events)
-- **✅ Coverage Requirements** - Pairwise, boundary, exhaustive, risk-based criteria
-- **🔗 Full Traceability** - Link from requirements through coverage to test implementations
-- **📋 Implementation References** - Optional links to Gherkin, Postman, Playwright, etc.
-
-**Integration Points**: Links to Motivation, Business, UX, API, Data Model, Security, and Navigation layers
-
-### Previous Enhancements (v0.2.0)
-
-**Cross-Layer Reference Registry:**
-
-- **📖 Complete Catalog** - 60+ reference patterns across 9 categories
-- **🔧 Machine-Readable** - JSON registry for automated tooling
-- **📋 4 Pattern Types** - X-extensions, dot-notation, nested objects, and direct fields
-
-See [CHANGELOG.md](CHANGELOG.md) for complete version history.
+What each release added, from the source reference infrastructure and the Testing layer to the
+current version, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Getting Started
 
@@ -356,23 +266,15 @@ ls browser/*-layer-report.md
 # Install the CLI tool
 npm install -g @documentation-robotics/cli
 
-# Create and validate a model
+# Create and validate a model, in your project's directory
 dr init my-project
-cd my-project
-dr add motivation goal "Improve customer satisfaction"
+dr add motivation goal "Improve customer satisfaction" --attributes '{"priority":"high"}'
 dr validate
 ```
 
-## Version Information
-
-**Current Version:** 0.8.3
-**Status:** Stable
-
-See [CHANGELOG.md](CHANGELOG.md) for version history.
-
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for:
 
 - How to report issues
 - How to propose changes
@@ -390,8 +292,8 @@ This specification follows a defined governance model. See [GOVERNANCE.md](GOVER
 
 ## Support
 
-- **Questions:** GitHub Discussions
-- **Issues:** GitHub Issues
+- **Questions:** [GitHub Discussions](https://github.com/tinkermonkey/documentation_robotics/discussions)
+- **Issues:** [GitHub Issues](https://github.com/tinkermonkey/documentation_robotics/issues)
 - **Implementation Help:** See [CLI documentation](../cli/)
 
 ## License
@@ -415,7 +317,7 @@ If you use this specification in academic work, please cite:
 ```bibtex
 @techreport{documentation-robotics-spec,
   title = {Documentation Robotics Specification},
-  version = {0.8.3},
+  note = {Cite the version in spec/VERSION},
   year = {2026},
   url = {https://github.com/tinkermonkey/documentation_robotics/tree/main/spec}
 }

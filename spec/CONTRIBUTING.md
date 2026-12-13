@@ -268,15 +268,18 @@ Good examples:
 
 ### Schema Validation
 
-Before submitting schema changes:
+Before submitting schema changes, from the repository root:
 
 ```bash
-# Validate schema syntax
-ajv compile -s spec/schemas/[layer].schema.json
+# Compile spec/dist/ and check the sources (relationship file names, mappings)
+npm run build:spec
 
-# Test with the CLI
-dr validate --all
+# Sync the compiled spec into the CLI and run its tests
+cd cli && npm run build && npm run test
 ```
+
+Commit the edited sources and `spec/dist/` together. Never edit `spec/dist/` or
+`cli/src/schemas/bundled/` by hand.
 
 ## Review Process
 
@@ -301,34 +304,24 @@ dr validate --all
 ### Prerequisites
 
 ```bash
-# Install dependencies
-npm install -g ajv-cli markdown-link-check
+# At the repository root: installs tsx, ajv-cli and markdownlint-cli
+npm ci
 
-# Or use Python
-pip install jsonschema markdown-it-py
+# The CLI, for its tests
+cd cli && npm ci && cd ..
 ```
 
-### Validation
+### Validation and generated files
 
 ```bash
-# Validate all schemas
-./scripts/validate-schemas.sh
+# Compile and check the spec
+npm run build:spec
 
-# Check all links
-./scripts/check-links.sh
+# Test the spec tools
+npm run test:spec-tools
 
-# Run spell check
-./scripts/spell-check.sh
-```
-
-### Generate Documentation
-
-```bash
-# Generate entity index
-./scripts/generate-entity-index.sh
-
-# Generate relationship diagram
-./scripts/generate-relationships.sh
+# Regenerate the layer reports in spec/browser/
+npm run generate:layer-reports
 ```
 
 ## Recognition
@@ -341,15 +334,13 @@ Contributors are recognized:
 
 ## Questions?
 
-- **General Questions:** GitHub Discussions
-- **Specific Issues:** GitHub Issues
-- **Real-time Chat:** [Link to Discord/Slack if available]
-- **Email:** [Maintainer email]
+- **General Questions:** [GitHub Discussions](https://github.com/tinkermonkey/documentation_robotics/discussions)
+- **Specific Issues:** [GitHub Issues](https://github.com/tinkermonkey/documentation_robotics/issues)
 
 ## Code of Conduct
 
-All contributors must adhere to the project's Code of Conduct. We are committed to providing a welcoming and inclusive environment.
+Be respectful and constructive.
 
 ---
 
-Thank you for contributing to making architecture modeling better!
+Thank you for contributing.
