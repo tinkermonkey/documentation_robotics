@@ -1,0 +1,14 @@
+id: changeset-1797189466973-xnortzdjz
+name: extract-3f9ff20..35ebb39
+description: "As-built record for #2076 (plans keep staged elements and links straight): verify the plan against the code at 35ebb39."
+created: 2026-12-13T19:17:47.052Z
+modified: 2026-12-13T19:48:00.837Z
+status: recorded
+baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797189325965-w3jrotuzr
+scope:
+  since: 3f9ff20e6b88ad2f47908cb38ace66b905e855ad
+  codeCommit: 35ebb3954741c651717148d6901f821a06920ce0

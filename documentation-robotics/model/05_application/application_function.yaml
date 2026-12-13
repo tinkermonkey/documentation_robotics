@@ -36381,3 +36381,37 @@ application.applicationfunction.setup-problem:
     created_at: 2026-12-13T17:39:58.882Z
     updated_at: 2026-12-13T17:39:58.882Z
     version: 1
+application.applicationfunction.plan-holding:
+  id: 48f5a90c-b1f7-4d78-bc0d-e4164cece4f9
+  path: application.applicationfunction.plan-holding
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planHolding
+  description: "The name of the active plan when it stages an add or an update of the element a model_add names, else nothing: the refusal then says what to do with the staged element (#2076)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-add.ts
+        symbol: planHolding
+  metadata:
+    created_at: 2026-12-13T19:15:36.020Z
+    updated_at: 2026-12-13T19:15:36.020Z
+    version: 1
+application.applicationfunction.plan-holds-suggestions:
+  id: b13a8f18-88b5-407f-b894-b6b12d4c9f06
+  path: application.applicationfunction.plan-holds-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planHoldsSuggestions
+  description: "The two calls a model_add refusal gives for an element the plan holds: model_update it where it is, or changeset_unstage it and add it again (#2076)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-add.ts
+        symbol: planHoldsSuggestions
+  metadata:
+    created_at: 2026-12-13T19:15:36.020Z
+    updated_at: 2026-12-13T19:15:36.020Z
+    version: 1

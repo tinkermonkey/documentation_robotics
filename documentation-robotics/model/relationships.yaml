@@ -27487,6 +27487,26 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.plan-holding
+  target: application.applicationfunction.changeset-graph-build
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-holding
+  target: application.applicationfunction.staging-area-manager-get-active
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-holding
+  target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-holds-suggestions
+  target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.plan-layer-files
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
   predicate: satisfies
@@ -55702,6 +55722,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-matches-through-a-rename-that-only-changes-case-and-separators
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -75677,6 +75703,24 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.model-add-in-a-long-running-server-still-enforces-a-types-required-attributes-after-the-type-was-17553469
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-keeps-the-plain-refusal-for-an-element-e7c2d7ad
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-the-same-for-a-name-that-gives-the-3db761f5
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-to-model-update-it-or-changeset-945c1c26
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing

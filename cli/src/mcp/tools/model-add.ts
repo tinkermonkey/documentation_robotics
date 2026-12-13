@@ -389,18 +389,28 @@ export async function addOneElement(spec: ElementSpec, rootPath: string | undefi
         name: spec.name,
       };
     }
+    const plan = await planHolding(model, elementPath);
     throw new CLIError(
-      `Element ${elementPath} already exists in ${layer} layer, with another ${differs.join(" and ")}`,
+      `Element ${elementPath} already exists in ${layer} layer, with another ${differs.join(" and ")}${plan ? ` (the active plan '${plan}' holds it)` : ""}`,
       ErrorCategory.USER,
-      [`Use "model_update" to change it`, `Use "model_show" to view the existing element`]
+      plan
+        ? [...planHoldsSuggestions(plan, elementPath), `Use "model_show" to view the existing element`]
+        : [`Use "model_update" to change it`, `Use "model_show" to view the existing element`]
     );
   }
   if (taken) {
-    throw new CLIError(`Element ${elementPath} already exists in ${layer} layer${otherNameNote(taken.name, spec.name)}`, ErrorCategory.USER, [
-      `Use "model_show" to view the existing element`,
-      `Use "model_update" to modify it`,
-      `Use "model_delete" to remove it first if you want to recreate it`,
-    ]);
+    const plan = await planHolding(model, elementPath);
+    throw new CLIError(
+      `Element ${elementPath} already exists in ${layer} layer${otherNameNote(taken.name, spec.name)}${plan ? ` (the active plan '${plan}' holds it)` : ""}`,
+      ErrorCategory.USER,
+      plan
+        ? [...planHoldsSuggestions(plan, elementPath), `Use "model_show" to view the existing element`]
+        : [
+            `Use "model_show" to view the existing element`,
+            `Use "model_update" to modify it`,
+            `Use "model_delete" to remove it first if you want to recreate it`,
+          ]
+    );
   }
 
   const near = existingUnderEarlierId(
@@ -443,6 +453,28 @@ export async function addOneElement(spec: ElementSpec, rootPath: string | undefi
     ...(warnings.length > 0 ? { warnings } : {}),
     ...(prepared.notes.length > 0 ? { notes: prepared.notes } : {}),
   };
+}
+
+/**
+ * The name of the active plan when it holds a change to this element (it stages the add, or an update
+ * of it): the refusal then says what to do with the staged element instead of only that it exists.
+ */
+async function planHolding(model: Model, elementPath: string): Promise<string | undefined> {
+  const active = await new StagingAreaManager(model.rootPath, model).getActive();
+  if (!active || active.status !== "staged") return undefined;
+  const status = (await ChangesetGraph.build(model, active)).getElement(elementPath)?.status;
+  return status === "added" || status === "updated" ? active.name : undefined;
+}
+
+/**
+ * What to do instead when the plan already holds the element a model_add names: change it where it
+ * is, or take it out of the plan and add it again, each with the call to make (#2076).
+ */
+export function planHoldsSuggestions(plan: string, id: string): string[] {
+  return [
+    `The plan '${plan}' already stages ${id}. To change it where it is: model_update {"id": "${id}", ...the fields to change} (attributePatch changes only the attributes it names)`,
+    `Or take it out of the plan and add it again: changeset_unstage {"changeset": "${plan}", "elementId": "${id}"} (it also drops the relationships staged to it; keepRelationships: true keeps them), then this model_add again`,
+  ];
 }
 
 /**
@@ -599,6 +631,7 @@ async function addElementBatch(
       // Sent again as it is there (a retry after a partial failure): a no-op, like a relationship
       // already there (#1296). Sent with other content, it is refused: model_update changes it.
       const differs = existing.name === spec.name ? differencesFrom(existing, spec, item) : undefined;
+      const heldBy = existing.status === "added" || existing.status === "updated" ? active?.name : undefined;
       results.push(
         differs && differs.length === 0
           ? { ...asSent, id: item.id, status: "unchanged" }
@@ -609,7 +642,7 @@ async function addElementBatch(
               reason: differs
                 ? `Element ${item.id} already exists, with another ${differs.join(" and ")}`
                 : `Element ${item.id} already exists${otherNameNote(existing.name, spec.name)}`,
-              suggestions: ['Use "model_update" to change it'],
+              suggestions: heldBy ? planHoldsSuggestions(heldBy, item.id) : ['Use "model_update" to change it'],
             }
       );
       continue;
