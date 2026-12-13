@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **classify-eval runs an extraction experiment from a CLI checkout (#1900):** `bun experiment.ts run <path|branch|url> --changes "..."` in `cli/scripts/classify-eval` sets up a worktree, a branch or a fork at a ref as a checkout outside the repository (installed and built there, the CLI itself untouched), runs that checkout's own `classify.ts` per card on the held-out corpora against this repository's committed cards and gold, with a spend cap, and records the experiment in a committed registry (`experiments/<id>.json`) that refuses a second run of the same commit and configuration unless forced. Maintainer tooling beside the product; it is not part of the CLI. See "Running an extraction experiment" in the classify-eval README.
+
 ## [0.19.0] - 2026-12-13
 
 This release is the dogfood-fixes release: a new worktree indexes its code by itself, `codebase_extract` over a long range is resumable and lists the APIs a codebase calls, `codebase_verify` lists the API clients the model leaves unlinked, `project_status` makes a missing index or large drift the next step, `GET /api/model` carries accepted gaps, the c4-dynamic mapping draws calls to external systems, changeset files survive git merges, and the telemetry config test no longer flakes. It bundles viewer 0.24.0, which flags accepted gaps in the Model inspector.

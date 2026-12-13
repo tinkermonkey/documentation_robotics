@@ -2177,3 +2177,23 @@ application.applicationcomponent.spec-state:
     created_at: 2026-12-12T17:09:03.928Z
     updated_at: 2026-12-12T17:09:03.928Z
     version: 1
+application.applicationcomponent.classify-eval-experiment-runner:
+  id: 35fe27fc-4090-4131-9f56-4eb8540f943f
+  path: application.applicationcomponent.classify-eval-experiment-runner
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval experiment runner
+  description: Maintainer tooling that sets up a CLI worktree or fork as an experiment, runs its own classify.ts per card against the main repo's cards and gold, and records the experiment in a committed registry (experiment.ts).
+  attributes:
+    type: runnable-unit
+    documentation: "cli/scripts/classify-eval/experiment.ts. Beside the product, never in the CLI: an experiment is a checkout of the CLI at a commit, and its own classify-eval runs that checkout's extraction. The main repo's data directory is what it is scored against; predictions are written there under the experiment's tag."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T13:48:59.871Z
+    updated_at: 2026-12-13T13:48:59.871Z
+    version: 1

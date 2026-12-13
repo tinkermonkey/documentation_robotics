@@ -64120,3 +64120,675 @@ testing.testcasesketch.clone-at-leaves-a-folder-another-session-made-first-as-it
     created_at: 2026-12-13T14:05:17.514Z
     updated_at: 2026-12-13T14:05:17.514Z
     version: 1
+testing.testcasesketch.experiment-checkout-lays-a-checkout-out-as-the-cli-does-one-directory-per-commit:
+  id: 5b33a4a4-d613-4aeb-89bc-4041a570963a
+  path: testing.testcasesketch.experiment-checkout-lays-a-checkout-out-as-the-cli-does-one-directory-per-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > lays a checkout out as the CLI does, one directory per commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > lays a checkout out as the CLI does, one directory per commit
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+testing.testcasesketch.experiment-checkout-links-a-checkouts-data-to-the-main-repositorys-and-relinks-idempotently:
+  id: 91a32a6d-4453-427c-b599-3b69bb4de0a8
+  path: testing.testcasesketch.experiment-checkout-links-a-checkouts-data-to-the-main-repositorys-and-relinks-idempotently
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > links a checkout's data to the main repository's, and relinks idempotently
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > links a checkout's data to the main repository's, and relinks idempotently
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+testing.testcasesketch.experiment-checkout-never-relinks-data-outside-the-experiments-folder-a-repositorys-own-data-is-not-c4af3513:
+  id: ab3ea6ef-77a3-47c2-be0c-e280fd13ce3c
+  path: testing.testcasesketch.experiment-checkout-never-relinks-data-outside-the-experiments-folder-a-repositorys-own-data-is-not-c4af3513
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "experiment checkout > never relinks data outside the experiments folder: a repository's own data is not touched"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: "experiment checkout > never relinks data outside the experiments folder: a repository's own data is not touched"
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+testing.testcasesketch.experiment-checkout-refuses-a-commit-with-no-harness-naming-the-log-and-leaves-no-marker:
+  id: 980ca2d2-c3eb-43c9-88e8-09cf5d5faedb
+  path: testing.testcasesketch.experiment-checkout-refuses-a-commit-with-no-harness-naming-the-log-and-leaves-no-marker
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > refuses a commit with no harness, naming the log, and leaves no marker
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > refuses a commit with no harness, naming the log, and leaves no marker
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+testing.testcasesketch.experiment-checkout-reuses-a-checkout-already-set-up-at-the-commit-and-sets-nothing-up-again:
+  id: 59ea87d4-24d5-42fe-8ca3-b22994c11472
+  path: testing.testcasesketch.experiment-checkout-reuses-a-checkout-already-set-up-at-the-commit-and-sets-nothing-up-again
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > reuses a checkout already set up at the commit, and sets nothing up again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > reuses a checkout already set up at the commit, and sets nothing up again
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+testing.testcasesketch.experiment-config-caps-spend-by-default:
+  id: 1205ee78-4a8d-4353-a909-524029bea14b
+  path: testing.testcasesketch.experiment-config-caps-spend-by-default
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment config > caps spend by default
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment config > caps spend by default
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+testing.testcasesketch.experiment-config-puts-experiments-in-the-flags-folder-else-the-environments-else-a-folder-in-the-fd4000ef:
+  id: 69a73c5d-d282-4ff9-9390-df87ccf6074c
+  path: testing.testcasesketch.experiment-config-puts-experiments-in-the-flags-folder-else-the-environments-else-a-folder-in-the-fd4000ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment config > puts experiments in the flag's folder, else the environment's, else a folder in the home directory
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment config > puts experiments in the flag's folder, else the environment's, else a folder in the home directory
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+testing.testcasesketch.experiment-config-runs-on-the-held-out-corpora-adding-the-seen-ones-on-request:
+  id: 39b9f5d8-210e-46d4-8840-5b2bcdc527c7
+  path: testing.testcasesketch.experiment-config-runs-on-the-held-out-corpora-adding-the-seen-ones-on-request
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment config > runs on the held-out corpora, adding the seen ones on request
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment config > runs on the held-out corpora, adding the seen ones on request
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-config-takes-named-corpora-as-given-without-repeats:
+  id: 0768d1a8-5665-485c-ac11-8515aa546a01
+  path: testing.testcasesketch.experiment-config-takes-named-corpora-as-given-without-repeats
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment config > takes named corpora as given, without repeats
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment config > takes named corpora as given, without repeats
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-finds-the-entries-of-the-same-commit-and-configuration:
+  id: eea7948d-fd7b-4ab3-98f9-fc393dfb8aee
+  path: testing.testcasesketch.experiment-registry-finds-the-entries-of-the-same-commit-and-configuration
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > finds the entries of the same commit and configuration
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > finds the entries of the same commit and configuration
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-fingerprints-files-by-name-and-content-and-a-missing-file-differs-from-an-empty-c5e7723d:
+  id: f6c78e44-ec33-4813-a186-6e35af45ea81
+  path: testing.testcasesketch.experiment-registry-fingerprints-files-by-name-and-content-and-a-missing-file-differs-from-an-empty-c5e7723d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > fingerprints files by name and content, and a missing file differs from an empty one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > fingerprints files by name and content, and a missing file differs from an empty one
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-keys-a-configuration-by-what-changes-the-measurement-not-by-the-order-of-its-a6d57ad7:
+  id: 3ddf1746-a1ce-4715-bb56-ec6038cda484
+  path: testing.testcasesketch.experiment-registry-keys-a-configuration-by-what-changes-the-measurement-not-by-the-order-of-its-a6d57ad7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > keys a configuration by what changes the measurement, not by the order of its corpora
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > keys a configuration by what changes the measurement, not by the order of its corpora
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-lets-an-unfinished-experiment-be-resumed-and-says-so-when-it-refuses:
+  id: 2f80e258-fb8d-4780-80e1-a12a5b432c46
+  path: testing.testcasesketch.experiment-registry-lets-an-unfinished-experiment-be-resumed-and-says-so-when-it-refuses
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > lets an unfinished experiment be resumed, and says so when it refuses
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > lets an unfinished experiment be resumed, and says so when it refuses
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-names-an-experiment-by-its-label-commit-and-configuration-and-a-re-run-with-its-75b95e1f:
+  id: a95a21c7-ba07-4ad9-9a42-b363dc118735
+  path: testing.testcasesketch.experiment-registry-names-an-experiment-by-its-label-commit-and-configuration-and-a-re-run-with-its-75b95e1f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > names an experiment by its label, commit and configuration, and a re-run with its number
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > names an experiment by its label, commit and configuration, and a re-run with its number
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-numbers-a-forced-re-run-after-the-ones-registered:
+  id: 2449be8d-e97d-4529-9296-3a456c6b9fc2
+  path: testing.testcasesketch.experiment-registry-numbers-a-forced-re-run-after-the-ones-registered
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > numbers a forced re-run after the ones registered
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > numbers a forced re-run after the ones registered
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-refuses-a-second-run-of-the-same-commit-and-configuration-unless-forced:
+  id: 6f460e2f-27db-44a9-aaf6-9695c3c84543
+  path: testing.testcasesketch.experiment-registry-refuses-a-second-run-of-the-same-commit-and-configuration-unless-forced
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > refuses a second run of the same commit and configuration unless forced
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > refuses a second run of the same commit and configuration unless forced
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-slugs-a-label-into-id-safe-text:
+  id: 30240d5f-01b4-4233-a939-2d8ed7caa94a
+  path: testing.testcasesketch.experiment-registry-slugs-a-label-into-id-safe-text
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > slugs a label into id-safe text
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > slugs a label into id-safe text
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora:
+  id: c04915ff-ec01-4089-bccf-fc3c6324d55b
+  path: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > sums an experiment's per-card spend over its corpora
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > sums an experiment's per-card spend over its corpora
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f:
+  id: 13186cfb-b761-40aa-aebe-f61468b1da61
+  path: testing.testcasesketch.experiment-registry-writes-one-file-per-experiment-reads-them-back-oldest-first-and-updates-one-in-8a8a267f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > writes one file per experiment, reads them back oldest first, and updates one in place
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > writes one file per experiment, reads them back oldest first, and updates one in place
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-source-records-no-ref-for-a-detached-worktree-and-a-named-ref-of-it-when-asked:
+  id: 9eff6bb4-62d4-45c3-9d5b-9bab27b11e90
+  path: testing.testcasesketch.experiment-source-records-no-ref-for-a-detached-worktree-and-a-named-ref-of-it-when-asked
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > records no ref for a detached worktree, and a named ref of it when asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > records no ref for a detached worktree, and a named ref of it when asked
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-source-refuses-a-directory-that-isnt-a-git-checkout:
+  id: 2f0aaa25-65c4-4f0b-9616-6e8dbbaa6665
+  path: testing.testcasesketch.experiment-source-refuses-a-directory-that-isnt-a-git-checkout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > refuses a directory that isn't a git checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > refuses a directory that isn't a git checkout
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-source-refuses-a-worktree-with-uncommitted-changes-to-tracked-files-because-an-130e1e75:
+  id: 12ad33bd-3360-467a-80d2-b33b2675f821
+  path: testing.testcasesketch.experiment-source-refuses-a-worktree-with-uncommitted-changes-to-tracked-files-because-an-130e1e75
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > refuses a worktree with uncommitted changes to tracked files, because an experiment is a commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > refuses a worktree with uncommitted changes to tracked files, because an experiment is a commit
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-source-resolves-a-branch-of-this-repository:
+  id: 9a88dc3e-3434-4b01-97a0-219a682a47f9
+  path: testing.testcasesketch.experiment-source-resolves-a-branch-of-this-repository
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > resolves a branch of this repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > resolves a branch of this repository
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-source-resolves-a-forks-ref-at-its-url-defaulting-to-head-and-takes-a-full-commit-as-it-61b851ef:
+  id: ee8f0935-10c9-41df-9488-3d56584614a7
+  path: testing.testcasesketch.experiment-source-resolves-a-forks-ref-at-its-url-defaulting-to-head-and-takes-a-full-commit-as-it-61b851ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > resolves a fork's ref at its URL, defaulting to HEAD, and takes a full commit as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > resolves a fork's ref at its URL, defaulting to HEAD, and takes a full commit as it is
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-source-resolves-a-worktree-to-its-head-and-branch:
+  id: 186a8e93-6824-488e-b00f-4749b080a558
+  path: testing.testcasesketch.experiment-source-resolves-a-worktree-to-its-head-and-branch
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > resolves a worktree to its HEAD and branch
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > resolves a worktree to its HEAD and branch
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.experiment-source-tells-a-path-a-url-and-a-branch-apart:
+  id: 169090bb-fc11-4d44-aab4-62cae7a0cad1
+  path: testing.testcasesketch.experiment-source-tells-a-path-a-url-and-a-branch-apart
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > tells a path, a URL and a branch apart
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > tells a path, a URL and a branch apart
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.running-per-card-builds-classify-tss-arguments-from-the-configuration-the-tag-and-what-is-left-to-dfec3e07:
+  id: e8ab0acd-4708-44a1-a975-5cb641005dfd
+  path: testing.testcasesketch.running-per-card-builds-classify-tss-arguments-from-the-configuration-the-tag-and-what-is-left-to-dfec3e07
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: running per card > builds classify.ts's arguments from the configuration, the tag and what is left to spend
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: running per card > builds classify.ts's arguments from the configuration, the tag and what is left to spend
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.running-per-card-counts-cards-not-rows-a-card-answered-on-a-retry-isnt-failed-and-a-failed-calls-18572e75:
+  id: 76de84b4-5c74-47aa-8dcb-f5ec3c12ed57
+  path: testing.testcasesketch.running-per-card-counts-cards-not-rows-a-card-answered-on-a-retry-isnt-failed-and-a-failed-calls-18572e75
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "running per card > counts cards, not rows: a card answered on a retry isn't failed, and a failed call's bill still counts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: "running per card > counts cards, not rows: a card answered on a retry isn't failed, and a failed call's bill still counts"
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.running-per-card-finds-the-experiments-prediction-file-by-its-tag-whatever-the-backend-names-it:
+  id: ef7cf134-7234-4fe2-a0a9-d5188c49811d
+  path: testing.testcasesketch.running-per-card-finds-the-experiments-prediction-file-by-its-tag-whatever-the-backend-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: running per card > finds the experiment's prediction file by its tag, whatever the backend names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: running per card > finds the experiment's prediction file by its tag, whatever the backend names it
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.running-per-card-never-sends-dry-run-force-or-a-different-data-directory-the-run-is-the-checkouts-475e9ac9:
+  id: af7a4981-a3ab-4d9d-8025-21edb0c74685
+  path: testing.testcasesketch.running-per-card-never-sends-dry-run-force-or-a-different-data-directory-the-run-is-the-checkouts-475e9ac9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "running per card > never sends --dry-run, --force or a different data directory: the run is the checkout's own, resumable"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: "running per card > never sends --dry-run, --force or a different data directory: the run is the checkout's own, resumable"
+  metadata:
+    created_at: 2026-12-13T14:02:34.390Z
+    updated_at: 2026-12-13T14:02:34.390Z
+    version: 1
+testing.testcasesketch.running-per-card-works-out-what-is-left-of-the-cap-and-how-many-cards-a-corpus-asks:
+  id: e3cc99f1-c727-4a6c-a8d7-839576bfac43
+  path: testing.testcasesketch.running-per-card-works-out-what-is-left-of-the-cap-and-how-many-cards-a-corpus-asks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: running per card > works out what is left of the cap, and how many cards a corpus asks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: running per card > works out what is left of the cap, and how many cards a corpus asks
+  metadata:
+    created_at: 2026-12-13T14:02:34.398Z
+    updated_at: 2026-12-13T14:02:34.398Z
+    version: 1
+testing.testcasesketch.experiment-checkout-finds-the-flags-a-checkouts-classify-ts-doesnt-read-so-a-commit-that-would-c5df9f76:
+  id: c5db4a58-e1e9-4a4e-8927-93eac090cab5
+  path: testing.testcasesketch.experiment-checkout-finds-the-flags-a-checkouts-classify-ts-doesnt-read-so-a-commit-that-would-c5df9f76
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run
+  description: "Unit test: finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-checkout-treats-a-marker-cut-short-by-a-crash-as-no-marker-so-set-up-starts-again:
+  id: b61c78f7-72e9-4605-ab2f-db64bbb2b540
+  path: testing.testcasesketch.experiment-checkout-treats-a-marker-cut-short-by-a-crash-as-no-marker-so-set-up-starts-again
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment checkout > treats a marker cut short by a crash as no marker, so set-up starts again
+  description: "Unit test: treats a marker cut short by a crash as no marker, so set-up starts again"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment checkout > treats a marker cut short by a crash as no marker, so set-up starts again
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b:
+  id: 1dcc4eb1-1c80-48cc-b72f-c8382762e1b5
+  path: testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > names a registry file that isn't JSON, so one corrupt entry can be found and repaired
+  description: "Unit test: names a registry file that isn't JSON, so one corrupt entry can be found and repaired"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > names a registry file that isn't JSON, so one corrupt entry can be found and repaired
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-source-names-a-mistyped-branch-or-path-instead-of-reporting-a-bare-git-exit:
+  id: 88d2cd9a-d018-4ea7-a668-3a80114d7a94
+  path: testing.testcasesketch.experiment-source-names-a-mistyped-branch-or-path-instead-of-reporting-a-bare-git-exit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > names a mistyped branch or path instead of reporting a bare git exit
+  description: "Unit test: names a mistyped branch or path instead of reporting a bare git exit"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > names a mistyped branch or path instead of reporting a bare git exit
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-source-takes-a-ref-by-its-exact-name-a-ref-that-only-ends-in-it-is-another-ref:
+  id: 0769dd12-80b4-4b8b-9ced-7590c5595299
+  path: testing.testcasesketch.experiment-source-takes-a-ref-by-its-exact-name-a-ref-that-only-ends-in-it-is-another-ref
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "experiment source > takes a ref by its exact name: a ref that only ends in it is another ref"
+  description: "Unit test: takes a ref by its exact name: a ref that only ends in it is another ref"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: "experiment source > takes a ref by its exact name: a ref that only ends in it is another ref"
+  metadata:
+    created_at: 2026-12-13T14:13:13.835Z
+    updated_at: 2026-12-13T14:13:13.835Z
+    version: 1
+testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-the-worktree-so-its-top-level-is-what-is-166ffee6:
+  id: 81790d0d-c9ee-4072-b784-125db0c60248
+  path: testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-the-worktree-so-its-top-level-is-what-is-166ffee6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > takes a folder inside a worktree for the worktree, so its top level is what is fetched
+  description: "Unit test: a folder inside a worktree resolves to the worktree's top level and its HEAD."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > takes a folder inside a worktree for the worktree, so its top level is what is fetched
+  metadata:
+    created_at: 2026-12-13T14:15:23.069Z
+    updated_at: 2026-12-13T14:15:23.069Z
+    version: 1

@@ -1785,3 +1785,41 @@ data-model.schemadefinition.path-access:
     created_at: 2026-12-03T19:27:32.861Z
     updated_at: 2026-12-03T19:27:32.861Z
     version: 1
+data-model.schemadefinition.experiment-status:
+  id: e1e1eeaf-0d04-4b8e-80c8-0ee4f92dc098
+  path: data-model.schemadefinition.experiment-status
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: ExperimentStatus
+  attributes:
+    title: ExperimentStatus
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: ExperimentStatus
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+data-model.schemadefinition.source-kind:
+  id: 770e3b1d-a2ad-4dd0-9a78-e96d9024b102
+  path: data-model.schemadefinition.source-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: SourceKind
+  attributes:
+    title: SourceKind
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: SourceKind
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
