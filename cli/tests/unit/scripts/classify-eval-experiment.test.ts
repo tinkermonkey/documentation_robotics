@@ -414,8 +414,8 @@ describe("experiment checkout", () => {
 
   it("finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run", () => {
     const dir = fresh("old-harness");
-    writeFileSync(path.join(dir, "classify.ts"), 'const a = flagStr(flags, "corpus"); const b = flagNum(flags, "limit", 1); const c = flags["kind-narrow"];\n');
-    expect(unsupportedFlags(dir, ["corpus", "limit", "kind-narrow", "tag", "max-usd"])).toEqual(["tag", "max-usd"]);
+    writeFileSync(path.join(dir, "classify.ts"), 'const a = flagStr(flags, "corpus"); const b = flagNum(flags, "limit", 1); const c = flags["kind-narrow"]; const d = !!flags.tier0;\n');
+    expect(unsupportedFlags(dir, ["corpus", "limit", "kind-narrow", "tier0", "tag", "max-usd"])).toEqual(["tag", "max-usd"]);
     expect(unsupportedFlags(dir, ["corpus"])).toEqual([]);
   });
 

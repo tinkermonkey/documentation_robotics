@@ -87,7 +87,8 @@ export function readMarker(dir: string, commit: string): ExperimentCheckout | nu
  */
 export function unsupportedFlags(harnessDir: string, flags: string[]): string[] {
   const source = readFileSync(path.join(harnessDir, "classify.ts"), "utf8");
-  return flags.filter((f) => !source.includes(`"${f}"`));
+  // a flag is read as flagStr(flags, "name"), flags["name"] or flags.name
+  return flags.filter((f) => !source.includes(`"${f}"`) && !(/^[A-Za-z_]\w*$/.test(f) && source.includes(`flags.${f}`)));
 }
 
 export interface SetUpOptions {
