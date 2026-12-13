@@ -22681,3 +22681,261 @@ data-model.objectschema.spend:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
     version: 1
+data-model.objectschema.experiment-comparison:
+  id: 734e9646-3297-48b5-9358-00dc0e53e800
+  path: data-model.objectschema.experiment-comparison
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ExperimentComparison
+  description: "The comparison of an experiment with its baseline, in the registry entry's comparison field: the baseline id and how it was picked, when it was made and digests of both entries it read, the report path, the per-card scopes, the end-to-end pairing per corpus (or why it was refused), the cost and the verdict with its reasons."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: ExperimentComparison
+  metadata:
+    created_at: 2026-12-13T15:57:33.039Z
+    updated_at: 2026-12-13T15:57:33.039Z
+    version: 1
+data-model.objectschema.build-cost:
+  id: e24e8921-3da2-4336-b72f-69f86d037675
+  path: data-model.objectschema.build-cost
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BuildCost
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: BuildCost
+  metadata:
+    created_at: 2026-12-13T16:17:38.023Z
+    updated_at: 2026-12-13T16:17:38.023Z
+    version: 1
+data-model.objectschema.calibration-summary:
+  id: 9b0b655c-28a9-4740-b8fe-85e3f45e9ffd
+  path: data-model.objectschema.calibration-summary
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CalibrationSummary
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: CalibrationSummary
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.cost-comparison:
+  id: e5a9dbc2-3f15-45a3-9225-1e0848589727
+  path: data-model.objectschema.cost-comparison
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CostComparison
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: CostComparison
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.end-to-end-comparison:
+  id: 314214c2-feca-4a93-9d6e-55d1af2ef2c4
+  path: data-model.objectschema.end-to-end-comparison
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: EndToEndComparison
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: EndToEndComparison
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.end-to-end-side:
+  id: 8ba63408-1ceb-4f2b-81d7-489af22553fb
+  path: data-model.objectschema.end-to-end-side
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: EndToEndSide
+  description: "What one side of an end-to-end pair has for a corpus: its judgments and builds, and a way to read verdicts files."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: EndToEndSide
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.paired-corpus:
+  id: da07d92f-b5a4-4185-aabf-8bee60849f35
+  path: data-model.objectschema.paired-corpus
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PairedCorpus
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: PairedCorpus
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.per-card-comparison:
+  id: 18c90154-339f-431f-aab1-50e4c60e6ee1
+  path: data-model.objectschema.per-card-comparison
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PerCardComparison
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: PerCardComparison
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.per-card-scope:
+  id: d9f3ec9d-7ba4-4b39-b91f-378d09e5f47f
+  path: data-model.objectschema.per-card-scope
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PerCardScope
+  description: A scope (the held-out corpora pooled, the seen, the in-sample, or one corpus) of the per-card comparison.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: PerCardScope
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.pool-result:
+  id: 763c824e-0006-488d-ab73-6ffe0b8e337f
+  path: data-model.objectschema.pool-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PoolResult
+  description: "The cards of one pool, paired: accuracy with its McNemar tests."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: PoolResult
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.refused-corpus:
+  id: 846ca48d-7f06-4f87-b424-4e8d73588767
+  path: data-model.objectschema.refused-corpus
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RefusedCorpus
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: RefusedCorpus
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.side-cost:
+  id: b1d84ed0-07e8-4ba1-a6e4-c4e12c908ff9
+  path: data-model.objectschema.side-cost
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SideCost
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/comparison.ts
+        symbol: SideCost
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.unreadable-entry:
+  id: 03d07b47-a86d-4f7b-af27-a259d36333f9
+  path: data-model.objectschema.unreadable-entry
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnreadableEntry
+  description: A registry file the list could not read, shown as a row of its own rather than dropped.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: UnreadableEntry
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+data-model.objectschema.comparison-summary:
+  id: 40136609-55aa-4045-a271-e621220fac38
+  path: data-model.objectschema.comparison-summary
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ComparisonSummary
+  description: What every comparison records, and what the list of experiments reads. The full record (per card, end to end, cost) is `ExperimentComparison` in lib/comparison.ts.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: ComparisonSummary
+  metadata:
+    created_at: 2026-12-13T16:17:38.024Z
+    updated_at: 2026-12-13T16:17:38.024Z
+    version: 1

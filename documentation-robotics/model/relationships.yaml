@@ -2250,6 +2250,81 @@
   predicate: uses
   layer: application
   category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: data-model.objectschema.accuracy
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: data-model.objectschema.arm-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: data-model.objectschema.calibration-of
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: data-model.objectschema.spend
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: data-model.objectschema.split
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.accuracy-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.arms-score-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.calibration-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.mcnemar
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.none-use
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.rule-decided
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.run-calibration
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.spend-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: application.applicationfunction.split-of
+  predicate: assigned-to
+  layer: application
+  category: structural
 - source: application.applicationcomponent.classify-eval-corpus-model-builder
   target: data-model.objectschema.corpus-build
   predicate: accesses
@@ -2335,6 +2410,76 @@
   predicate: uses
   layer: application
   category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: data-model.objectschema.experiment-comparison
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: data-model.objectschema.judge-verdict
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: data-model.objectschema.verdicts-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationfunction.baseline-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationfunction.comparison-refusal
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationfunction.comparison-verdict
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationfunction.cost-comparison
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationfunction.end-to-end-comparison
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationfunction.per-card-comparison
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationservice.experiment-comparison-run
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-comparison
+  target: application.applicationcomponent.classify-eval-experiment-runner
+  predicate: uses
+  layer: application
+  category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: data-model.objectschema.experiment-checkout
   predicate: accesses
@@ -2366,6 +2511,11 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.backend-settings
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.baseline-of
   predicate: assigned-to
   layer: application
   category: structural
@@ -2446,6 +2596,11 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.experiment-id
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.experiment-list
   predicate: assigned-to
   layer: application
   category: structural
@@ -2662,6 +2817,11 @@
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.write-entry
   predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationservice.experiment-list-run
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationcomponent.claude-code-agent
@@ -7174,6 +7334,23 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.accuracy-of
+  target: data-model.objectschema.accuracy
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accuracy-of
+  target: data-model.objectschema.arm-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accuracy-of
+  target: application.applicationfunction.arms-score-of
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.acquire-checkout-context
   target: data-model.objectschema.checkout-ref
   predicate: accesses
@@ -8643,6 +8820,18 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.arm-key
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.arm-text
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.as-built-first-warning
   target: application.applicationfunction.staging-area-manager-list
   predicate: depends-on
@@ -9519,6 +9708,28 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.baseline-of
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.baseline-of
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.baseline-of
+  target: application.applicationfunction.comparable-to
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.baseline-of
+  target: application.applicationfunction.with-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.batch-causes
   target: data-model.objectschema.batch-cause
   predicate: accesses
@@ -10303,6 +10514,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.calibration-of
+  target: data-model.objectschema.calibration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.call-edge-verdict
   target: data-model.objectschema.call-evidence
   predicate: accesses
@@ -10337,6 +10554,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.call-of
+  target: application.applicationfunction.mcnemar
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.cancel-index-job-fill
   target: data-model.objectschema.index-job
@@ -14719,6 +14941,78 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.comparable-to
+  target: application.applicationfunction.covers-corpora
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: data-model.objectschema.experiment-comparison
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compare
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.comparison-verdict
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.corpora-compared
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.cost-comparison
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.end-to-end-comparison
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.entry-digest
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.per-card-comparison
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.predictions-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.run-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.spend-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationfunction.unanswered-notes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
+  target: application.applicationservice.experiment-comparison-run
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.compare-cli-versions
   target: application.applicationfunction.ensure-central-server
   predicate: depends-on
@@ -14741,6 +15035,87 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparison-refusal
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparison-refusal
+  target: application.applicationfunction.arm-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-refusal
+  target: application.applicationfunction.arm-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-refusal
+  target: application.applicationfunction.baseline-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-refusal
+  target: application.applicationfunction.covers-corpora
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-refusal
+  target: application.applicationservice.experiment-comparison-run
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-report
+  target: data-model.objectschema.experiment-comparison
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparison-report
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparison-report
+  target: application.applicationfunction.arm-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-report
+  target: application.applicationservice.experiment-comparison-run
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-verdict
+  target: data-model.objectschema.comparison-summary
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparison-verdict
+  target: data-model.objectschema.end-to-end-comparison
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparison-verdict
+  target: data-model.objectschema.per-card-scope
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparison-verdict
+  target: application.applicationfunction.call-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-verdict
+  target: application.applicationfunction.paired-text
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.compile-rule
   target: data-model.objectschema.compiled-rule
@@ -14979,6 +15354,12 @@
   target: application.applicationfunction.corpora-for
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.configuration-text
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.confirm-recorded-viewer
   target: data-model.objectschema.process-info
@@ -15248,6 +15629,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.corpora-compared
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.corpus-role
   target: application.applicationservice.eval-corpus-registry
   predicate: realizes
@@ -15266,6 +15653,51 @@
   category: structural
 - source: application.applicationfunction.corpus-run
   target: application.applicationfunction.find-prediction-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.corpus-run
+  target: application.applicationfunction.qsets-asked
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cost-comparison
+  target: data-model.objectschema.cost-comparison
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cost-comparison
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cost-comparison
+  target: data-model.objectschema.spend
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cost-comparison
+  target: application.applicationfunction.side-cost
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cost-text
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cost-text
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cost-text
+  target: application.applicationfunction.experiment-list
   predicate: depends-on
   layer: application
   category: structural
@@ -15373,6 +15805,12 @@
   target: application.applicationfunction.create-percentage
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.covers-corpora
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.create-backup-manifest
   target: data-model.objectschema.backup-manifest
@@ -17509,6 +17947,61 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: data-model.objectschema.end-to-end-comparison
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: data-model.objectschema.end-to-end-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: data-model.objectschema.judgment
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: data-model.objectschema.paired-corpus
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: data-model.objectschema.verdicts-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: application.applicationfunction.call-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: application.applicationfunction.mcnemar
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: application.applicationfunction.pair-judgments
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: application.applicationfunction.pair-verdicts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.end-to-end-comparison
+  target: application.applicationfunction.score-judgments
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.ensure-cbm-ignore
   target: data-model.objectschema.cbm-ignore-result
   predicate: accesses
@@ -17722,6 +18215,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.entry-digest
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.error-result
   target: data-model.objectschema.error-context
   predicate: accesses
@@ -17844,6 +18343,54 @@
   category: structural
 - source: application.applicationfunction.experiment-id
   target: application.applicationfunction.slugify
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: data-model.objectschema.unreadable-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: application.applicationfunction.configuration-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: application.applicationfunction.cost-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: application.applicationfunction.outputs-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: application.applicationfunction.result-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: application.applicationfunction.role-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.experiment-list
+  target: application.applicationfunction.source-text
   predicate: depends-on
   layer: application
   category: structural
@@ -25257,6 +25804,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.none-use
+  target: data-model.objectschema.arm-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.normalise-entry
   target: data-model.objectschema.ask-result
   predicate: accesses
@@ -25795,6 +26348,18 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.outputs-text
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.outputs-text
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.outside-changeset-error
   target: data-model.schemadefinition.error-category
   predicate: accesses
@@ -25866,6 +26431,11 @@
   category: structural
 - source: application.applicationfunction.overlap-kinds
   target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.overlap-refusal
+  target: application.applicationservice.experiment-comparison-run
   predicate: realizes
   layer: application
   category: structural
@@ -26011,8 +26581,43 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.pair-judgments
+  target: data-model.objectschema.end-to-end-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.pair-judgments
+  target: data-model.objectschema.judgment
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.pair-of
   target: application.applicationfunction.parts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.pair-verdicts
+  target: data-model.objectschema.paired-corpus
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.pair-verdicts
+  target: data-model.objectschema.verdicts-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.paired-text
+  target: data-model.objectschema.paired
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.paired-text
+  target: application.applicationfunction.call-of
   predicate: depends-on
   layer: application
   category: structural
@@ -26166,6 +26771,61 @@
   category: structural
 - source: application.applicationfunction.pending-catalog-migrations
   target: application.applicationfunction.apply-catalog-migrations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.per-card-comparison
+  target: data-model.objectschema.arm-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.per-card-comparison
+  target: data-model.objectschema.per-card-comparison
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.per-card-comparison
+  target: data-model.objectschema.per-card-scope
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.per-card-comparison
+  target: application.applicationfunction.per-card-scope
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.per-card-scope
+  target: data-model.objectschema.arm-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.per-card-scope
+  target: data-model.objectschema.per-card-scope
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.per-card-scope
+  target: application.applicationfunction.accuracy-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.per-card-scope
+  target: application.applicationfunction.run-calibration
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.per-card-scope
+  target: application.applicationfunction.spend-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.per-card-scope
+  target: application.applicationfunction.split-of
   predicate: depends-on
   layer: application
   category: structural
@@ -27020,6 +27680,12 @@
   category: structural
 - source: application.applicationfunction.predict-orphans
   target: data-model.objectschema.catalog-migration-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.predictions-of
+  target: data-model.objectschema.corpus-run
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -28410,6 +29076,18 @@
   target: application.applicationfunction.start-span
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.read-for-list
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-for-list
+  target: data-model.objectschema.unreadable-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.read-index-freshness
   target: application.applicationfunction.read-index-meta
@@ -30609,6 +31287,22 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.result-of
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.result-of
+  target: application.applicationfunction.role-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.result-of
+  target: application.applicationfunction.staleness
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.retire-legacy-active-marker
   target: application.applicationfunction.legacy-active-marker-path
   predicate: depends-on
@@ -30827,6 +31521,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.role-of
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.role-of
+  target: application.applicationfunction.baseline-of
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.rollback
   target: application.applicationfunction.git
   predicate: depends-on
@@ -30965,6 +31670,27 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.run-calibration
+  target: data-model.objectschema.calibration-of
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-calibration
+  target: application.applicationfunction.arms-score-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-calibration
+  target: application.applicationfunction.calibration-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-calibration
+  target: application.applicationfunction.rule-decided
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.run-command
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -31013,6 +31739,11 @@
   category: structural
 - source: application.applicationfunction.run-command
   target: application.applicationfunction.experiment-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.experiment-registry-dataset-files
   predicate: depends-on
   layer: application
   category: structural
@@ -31143,6 +31874,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.corpus-run
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.experiment-registry-dataset-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
   target: application.applicationfunction.recorded
   predicate: depends-on
   layer: application
@@ -31159,6 +31900,11 @@
   category: structural
 - source: application.applicationfunction.run-corpora
   target: application.applicationfunction.unsupported-flags
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.write-entry
   predicate: depends-on
   layer: application
   category: structural
@@ -32600,6 +33346,30 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.side-cost
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.side-cost
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.side-cost
+  target: data-model.objectschema.side-cost
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.side-cost
+  target: data-model.objectschema.spend
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.skipped-block
   target: data-model.objectschema.tier1block
   predicate: accesses
@@ -32870,6 +33640,12 @@
   target: application.applicationfunction.parse-route-name
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.source-text
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.spawn-serve-entry
   target: data-model.objectschema.spawn-entry-options
@@ -33299,6 +34075,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.spend-of
+  target: data-model.objectschema.spend
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.spend-of
+  target: application.applicationfunction.rule-decided
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.spend-summary
   target: data-model.objectschema.tier1month
   predicate: accesses
@@ -33330,6 +34117,23 @@
   category: structural
 - source: application.applicationfunction.split-by-accepted-gaps
   target: application.applicationfunction.accepted-gap-view
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.split-of
+  target: data-model.objectschema.arm-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.split-of
+  target: data-model.objectschema.split
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.split-of
+  target: application.applicationfunction.rule-decided
   predicate: depends-on
   layer: application
   category: structural
@@ -35009,6 +35813,22 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staleness
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staleness
+  target: application.applicationfunction.baseline-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staleness
+  target: application.applicationfunction.entry-digest
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.stamp-readme-versions
   target: application.applicationservice.project-upgrade-handler
@@ -36728,6 +37548,12 @@
   target: application.applicationservice.model-update-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.unanswered-notes
+  target: data-model.objectschema.arm-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.undecided-section
   target: data-model.objectschema.card-page
@@ -38796,6 +39622,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.with-suggestions
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.with-tier1decided
   target: data-model.objectschema.extraction-graph
   predicate: accesses
@@ -38955,6 +39787,26 @@
 - source: application.applicationfunction.write-entry
   target: application.applicationfunction.entry-path
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-entry
+  target: application.applicationfunction.write-experiment-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-experiment-list
+  target: application.applicationfunction.experiment-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-experiment-list
+  target: application.applicationfunction.read-for-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-experiment-list
+  target: application.applicationservice.experiment-list-run
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.write-extraction-summary
@@ -40450,6 +41302,11 @@
   layer: application
   category: structural
 - source: application.applicationservice.eval-corpus-registry
+  target: application.applicationfunction.compare
+  predicate: serves
+  layer: application
+  category: structural
+- source: application.applicationservice.eval-corpus-registry
   target: application.applicationfunction.configuration-of
   predicate: serves
   layer: application
@@ -40463,6 +41320,18 @@
   target: application.applicationservice.mapping-context-studio-exchange
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationservice.experiment-comparison-run
+  target: product.feature.experiment-comparison-with-the-baseline
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.experiment-list-run
+  target: product.feature.list-of-every-experiment
+  predicate: realizes
+  layer: application
+  targetLayer: product
   category: structural
 - source: application.applicationservice.export-command
   target: data-model.objectschema.export-export-options
@@ -41834,6 +42703,21 @@
   predicate: satisfies
   layer: data-model
   targetLayer: motivation
+- source: data-model.objectschema.accuracy
+  target: data-model.objectschema.paired
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.calibration
+  target: data-model.objectschema.reliability-bin
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.calibration-of
+  target: data-model.objectschema.calibration
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.checkout
   target: motivation.requirement.a-checkout-is-addressed-below-its-project
   predicate: satisfies
@@ -41850,6 +42734,11 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.cost-comparison
+  target: data-model.objectschema.side-cost
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.dr-bot-session-key
   target: data-model.objectschema.checkout-ref
   predicate: references
@@ -41860,6 +42749,41 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.end-to-end-comparison
+  target: data-model.objectschema.paired-corpus
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.end-to-end-comparison
+  target: data-model.objectschema.refused-corpus
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-comparison
+  target: data-model.objectschema.comparison-summary
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-comparison
+  target: data-model.objectschema.cost-comparison
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-comparison
+  target: data-model.objectschema.end-to-end-comparison
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-comparison
+  target: data-model.objectschema.per-card-comparison
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.comparison-summary
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.experiment-entry
   target: data-model.objectschema.corpus-build
   predicate: references
@@ -41867,6 +42791,11 @@
   category: structural
 - source: data-model.objectschema.experiment-entry
   target: data-model.objectschema.corpus-run
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.experiment-comparison
   predicate: references
   layer: data-model
   category: structural
@@ -41970,6 +42899,21 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.per-card-comparison
+  target: data-model.objectschema.per-card-scope
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.per-card-scope
+  target: data-model.objectschema.calibration-summary
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.per-card-scope
+  target: data-model.objectschema.pool-result
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.project-status-project-status
   target: data-model.objectschema.sections
   predicate: specializes
@@ -41986,6 +42930,11 @@
   predicate: maps-to
   layer: data-model
   targetLayer: data-store
+  category: structural
+- source: data-model.objectschema.side-cost
+  target: data-model.objectschema.build-cost
+  predicate: references
+  layer: data-model
   category: structural
 - source: data-model.objectschema.verdicts-file
   target: data-model.objectschema.judge-verdict
@@ -43105,6 +44054,16 @@
   predicate: depends-on
   layer: product
   category: structural
+- source: product.feature.experiment-comparison-with-the-baseline
+  target: product.softwarecapability.extraction-experiment-measurement
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.experiment-comparison-with-the-baseline
+  target: product.milestone.extraction-evaluation-framework
+  predicate: scheduled-for
+  layer: product
+  category: structural
 - source: product.feature.extract-and-reconcile-workflow
   target: product.softwarecapability.model-extraction
   predicate: realizes
@@ -43255,6 +44214,16 @@
 - source: product.feature.farm-v2-migration
   target: product.persona.project-maintainer
   predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.list-of-every-experiment
+  target: product.softwarecapability.extraction-experiment-measurement
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.list-of-every-experiment
+  target: product.milestone.extraction-evaluation-framework
+  predicate: scheduled-for
   layer: product
   category: structural
 - source: product.feature.mcp-server
@@ -45922,6 +46891,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05
+  target: application.applicationfunction.call-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb
   target: application.applicationfunction.confidence-of
   predicate: tests
@@ -45972,6 +46947,18 @@
   category: structural
 - source: testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-is-recognised-only-when-every-change-is-a-description-77acd4cb
   target: application.applicationfunction.check-description-only-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-runs-predictions-on-a-corpus-are-none-for-a-corpus-a-spend-cap-stopped-the-run-before-and-its-8b3822ee
+  target: application.applicationfunction.predictions-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-runs-predictions-on-a-corpus-must-exist-when-the-run-answered-cards-and-a-resumed-runs-later-row-8d853bcf
+  target: application.applicationfunction.predictions-of
   predicate: tests
   layer: testing
   targetLayer: application
@@ -47970,6 +48957,24 @@
   category: structural
 - source: testing.testcasesketch.bundled-dr-plugin-updates-and-removes-only-a-plugin-it-installed
   target: application.applicationfunction.update-bundled-plugin
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.calibration-of-calibrates-the-layer-on-every-model-answer-and-the-type-on-element-answers-only
+  target: application.applicationfunction.run-calibration
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.calibration-of-is-perfect-when-confidence-matches-the-outcome-and-bins-by-confidence
+  target: application.applicationfunction.calibration-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.calibration-of-measures-overconfidence-and-leaves-out-pairs-with-no-confidence
+  target: application.applicationfunction.calibration-of
   predicate: tests
   layer: testing
   targetLayer: application
@@ -66946,6 +67951,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model
+  target: application.applicationfunction.pair-judgments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.end-to-end-pairs-the-verdicts-by-question-per-corpus-and-pooled-with-completeness-and-its-interval
+  target: application.applicationfunction.end-to-end-comparison
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.end-to-end-refuses-a-corpus-not-judged-by-both-judged-on-another-suite-from-a-test-build-from-no-ccebba1d
+  target: application.applicationfunction.pair-judgments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.end-to-end-refuses-a-pair-whose-verdicts-file-is-missing
+  target: application.applicationfunction.end-to-end-comparison
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.end-to-end-staging-workflow-commit-operations-should-apply-changes-atomically-when-committing
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: tests
@@ -67918,19 +68947,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0
   target: application.applicationfunction.arm-key
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0
   target: application.applicationfunction.comparable-to
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0
   target: application.applicationfunction.config-key
   predicate: tests
   layer: testing
@@ -72832,6 +73861,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.mcnemar-is-exact-and-two-sided
+  target: application.applicationfunction.mcnemar
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.mcp-error-hints-model-add-attribute-errors-point-at-spec-type-with-arguments-that-work
   target: application.applicationfunction.model-init
   predicate: tests
@@ -76002,6 +77037,24 @@
   category: structural
 - source: testing.testcasesketch.parse-server-record-accepts-a-whole-record-and-rejects-a-broken-one
   target: application.applicationfunction.parse-server-record
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.per-card-notes-the-cards-a-run-has-no-answer-for
+  target: application.applicationfunction.unanswered-notes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.per-card-pools-the-held-out-seen-and-in-sample-corpora-apart-and-keeps-each-corpus
+  target: application.applicationfunction.per-card-comparison
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.per-card-splits-the-cards-by-whose-rule-decided-them-and-counts-lost-and-gained-from-the-f7fd23db
+  target: application.applicationfunction.per-card-scope
   predicate: tests
   layer: testing
   targetLayer: application
@@ -81616,6 +82669,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.running-per-card-counts-cards-not-rows-a-card-answered-on-a-retry-isnt-failed-and-a-failed-calls-18572e75
+  target: application.applicationfunction.qsets-asked
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.running-per-card-finds-the-experiments-prediction-file-by-its-tag-whatever-the-backend-names-it
   target: application.applicationfunction.find-prediction-file
   predicate: tests
@@ -81855,6 +82914,18 @@
   predicate: tests
   layer: testing
   targetLayer: api
+  category: structural
+- source: testing.testcasesketch.score-of-counts-a-missing-row-or-a-failed-call-as-wrong
+  target: application.applicationfunction.arms-score-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.score-of-scores-layer-and-type-end-to-end-and-none-as-no-type
+  target: application.applicationfunction.arms-score-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.select-viewers-to-stop-refuses-to-guess-outside-a-project
   target: application.applicationfunction.select-viewers-to-stop
@@ -82734,6 +83805,36 @@
   category: structural
 - source: testing.testcasesketch.spec-type-the-catalog-across-types-1216-shows-the-enum-values-of-required-attributes-in-the-layer-2c2620cd
   target: application.applicationservice.spec-type-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.spend-of-and-none-use-counts-how-a-run-uses-none
+  target: application.applicationfunction.none-use
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.spend-of-and-none-use-sums-cost-and-takes-latency-over-model-calls-only
+  target: application.applicationfunction.spend-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.split-of-and-accuracy-of-pairs-the-runs-and-counts-the-discordant-cards-from-bs-side
+  target: application.applicationfunction.accuracy-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.split-of-and-accuracy-of-treats-a-deciding-rule-as-no-model-call-and-a-narrowing-rule-as-a-model-9c3a58c7
+  target: application.applicationfunction.rule-decided
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.split-of-and-accuracy-of-treats-a-deciding-rule-as-no-model-call-and-a-narrowing-rule-as-a-model-9c3a58c7
+  target: application.applicationfunction.split-of
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84196,6 +85297,60 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-compares-on-the-experiments-corpora-names-the-baselines-others-and-refuses-a-aa5ccab4
+  target: application.applicationfunction.corpora-compared
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-compares-on-the-experiments-corpora-names-the-baselines-others-and-refuses-a-aa5ccab4
+  target: application.applicationfunction.overlap-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-digests-an-entry-without-its-comparison-and-update-time
+  target: application.applicationfunction.entry-digest
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-is-found-on-a-run-that-covers-the-experiments-corpora-never-one-that-covers-34940098
+  target: application.applicationfunction.baseline-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-is-found-on-a-run-that-covers-the-experiments-corpora-never-one-that-covers-34940098
+  target: application.applicationfunction.comparison-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-is-the-earliest-complete-run-of-the-arm-with-the-suggestions-on-never-a-test-bdc9160e
+  target: application.applicationfunction.baseline-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-refuses-a-test-run-a-run-still-going-or-failed-and-an-arm-with-no-baseline-a51f25cd
+  target: application.applicationfunction.comparison-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-refuses-to-compare-the-baseline-with-itself
+  target: application.applicationfunction.comparison-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-takes-a-named-baseline-only-from-the-same-arm-complete-not-a-test-run-and-d38987c5
+  target: application.applicationfunction.comparison-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-exactly-the-dr-mcp-tools-dr-bot-uses-kept-in-sync-with-638f0d3a
   target: application.applicationfunction.dr-mcp-allowed-tools
   predicate: tests
@@ -84778,6 +85933,72 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
+  target: application.applicationfunction.experiment-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
+  target: application.applicationfunction.read-for-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-is-regenerated-whenever-the-registry-is-written
+  target: application.applicationfunction.write-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-lists-every-entry-with-its-details-and-a-registry-file-it-cant-read-as-a92a1585
+  target: application.applicationfunction.experiment-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-names-the-ref-only-when-it-isnt-the-commit
+  target: application.applicationfunction.source-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-never-loses-an-entry-to-a-list-that-fails-to-regenerate
+  target: application.applicationfunction.write-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-says-each-entrys-part-and-its-baseline
+  target: application.applicationfunction.result-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-says-each-entrys-part-and-its-baseline
+  target: application.applicationfunction.role-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-shows-a-comparisons-result-and-marks-it-stale-when-either-entry-794f8f60
+  target: application.applicationfunction.entry-digest
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-shows-a-comparisons-result-and-marks-it-stale-when-either-entry-794f8f60
+  target: application.applicationfunction.result-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-shows-a-comparisons-result-and-marks-it-stale-when-either-entry-794f8f60
+  target: application.applicationfunction.staleness
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-lists-of-what-changed-in-the-base-are-a-page-never-a-silent-cut-limit-and-offset-read-every-d44268a6
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -84810,6 +86031,90 @@
   category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
   target: application.applicationfunction.nearest-checkouts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-cant-tell-from-an-end-to-end-gain-on-only-some-of-the-held-out-corpora
+  target: application.applicationfunction.call-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-cant-tell-from-an-end-to-end-gain-on-only-some-of-the-held-out-corpora
+  target: application.applicationfunction.comparison-verdict
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-cant-tell-from-an-end-to-end-gain-on-only-some-of-the-held-out-corpora
+  target: application.applicationfunction.per-card-scope
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-cant-tell-from-per-card-alone-or-from-too-few-discordant-questions-and-says-why
+  target: application.applicationfunction.call-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-cant-tell-from-per-card-alone-or-from-too-few-discordant-questions-and-says-why
+  target: application.applicationfunction.comparison-verdict
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-cant-tell-from-per-card-alone-or-from-too-few-discordant-questions-and-says-why
+  target: application.applicationfunction.per-card-scope
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-is-improved-only-when-more-complete-end-to-end-by-a-test-that-can-tell-with-no-379fdf4d
+  target: application.applicationfunction.call-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-is-improved-only-when-more-complete-end-to-end-by-a-test-that-can-tell-with-no-379fdf4d
+  target: application.applicationfunction.comparison-verdict
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-is-improved-only-when-more-complete-end-to-end-by-a-test-that-can-tell-with-no-379fdf4d
+  target: application.applicationfunction.per-card-scope
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-is-worse-when-end-to-end-or-per-card-is-worse-by-a-test-that-can-tell
+  target: application.applicationfunction.call-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-is-worse-when-end-to-end-or-per-card-is-worse-by-a-test-that-can-tell
+  target: application.applicationfunction.comparison-verdict
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-is-worse-when-end-to-end-or-per-card-is-worse-by-a-test-that-can-tell
+  target: application.applicationfunction.per-card-scope
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-leads-with-the-notes-it-is-given
+  target: application.applicationfunction.comparison-verdict
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-plain-verdict-leads-with-the-notes-it-is-given
+  target: application.applicationfunction.per-card-scope
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84942,6 +86247,30 @@
   category: structural
 - source: testing.testcasesketch.the-relationships-upgrade-action-scans-a-timestamp-line-or-unsorted-rows-and-not-a-file-this-dr-7c3648ed
   target: application.applicationfunction.relationships-need-rewrite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f
+  target: application.applicationfunction.comparison-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f
+  target: application.applicationfunction.cost-comparison
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f
+  target: application.applicationfunction.entry-digest
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f
+  target: application.applicationfunction.per-card-scope
   predicate: tests
   layer: testing
   targetLayer: application
@@ -91250,240 +92579,6 @@
 - source: testing.testcoveragetarget.suggest-tests
   target: application.applicationfunction.suggest-tests
   predicate: covers
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: data-model.objectschema.accuracy
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: data-model.objectschema.arm-card
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: data-model.objectschema.calibration-of
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: data-model.objectschema.spend
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: data-model.objectschema.split
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.accuracy-of
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.arms-score-of
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.calibration-of
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.mcnemar
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.none-use
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.rule-decided
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.run-calibration
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.spend-of
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-arms-report
-  target: application.applicationfunction.split-of
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationfunction.accuracy-of
-  target: data-model.objectschema.accuracy
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.accuracy-of
-  target: data-model.objectschema.arm-card
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.accuracy-of
-  target: application.applicationfunction.arms-score-of
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.calibration-of
-  target: data-model.objectschema.calibration
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.none-use
-  target: data-model.objectschema.arm-card
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.run-calibration
-  target: data-model.objectschema.calibration-of
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.run-calibration
-  target: application.applicationfunction.arms-score-of
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.run-calibration
-  target: application.applicationfunction.calibration-of
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.run-calibration
-  target: application.applicationfunction.rule-decided
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.spend-of
-  target: data-model.objectschema.spend
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.spend-of
-  target: application.applicationfunction.rule-decided
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.split-of
-  target: data-model.objectschema.arm-card
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.split-of
-  target: data-model.objectschema.split
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.split-of
-  target: application.applicationfunction.rule-decided
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: data-model.objectschema.accuracy
-  target: data-model.objectschema.paired
-  predicate: references
-  layer: data-model
-  category: structural
-- source: data-model.objectschema.calibration
-  target: data-model.objectschema.reliability-bin
-  predicate: references
-  layer: data-model
-  category: structural
-- source: data-model.objectschema.calibration-of
-  target: data-model.objectschema.calibration
-  predicate: references
-  layer: data-model
-  category: structural
-- source: testing.testcasesketch.calibration-of-calibrates-the-layer-on-every-model-answer-and-the-type-on-element-answers-only
-  target: application.applicationfunction.run-calibration
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.calibration-of-is-perfect-when-confidence-matches-the-outcome-and-bins-by-confidence
-  target: application.applicationfunction.calibration-of
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.calibration-of-measures-overconfidence-and-leaves-out-pairs-with-no-confidence
-  target: application.applicationfunction.calibration-of
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.mcnemar-is-exact-and-two-sided
-  target: application.applicationfunction.mcnemar
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.score-of-counts-a-missing-row-or-a-failed-call-as-wrong
-  target: application.applicationfunction.arms-score-of
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.score-of-scores-layer-and-type-end-to-end-and-none-as-no-type
-  target: application.applicationfunction.arms-score-of
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.spend-of-and-none-use-counts-how-a-run-uses-none
-  target: application.applicationfunction.none-use
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.spend-of-and-none-use-sums-cost-and-takes-latency-over-model-calls-only
-  target: application.applicationfunction.spend-of
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.split-of-and-accuracy-of-pairs-the-runs-and-counts-the-discordant-cards-from-bs-side
-  target: application.applicationfunction.accuracy-of
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.split-of-and-accuracy-of-treats-a-deciding-rule-as-no-model-call-and-a-narrowing-rule-as-a-model-9c3a58c7
-  target: application.applicationfunction.rule-decided
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.split-of-and-accuracy-of-treats-a-deciding-rule-as-no-model-call-and-a-narrowing-rule-as-a-model-9c3a58c7
-  target: application.applicationfunction.split-of
-  predicate: tests
   layer: testing
   targetLayer: application
   category: structural
