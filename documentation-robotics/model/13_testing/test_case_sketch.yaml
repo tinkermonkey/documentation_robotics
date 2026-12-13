@@ -67423,6 +67423,276 @@ testing.testcasesketch.what-extraction-can-see-of-a-link-between-two-built-eleme
     created_at: 2026-12-13T19:21:05.962Z
     updated_at: 2026-12-13T19:21:05.962Z
     version: 1
+testing.testcasesketch.route-reach-counts-the-edges-by-type-handles-first-and-lists-where-they-come-from:
+  id: 6ec80d0e-3971-4d22-9866-4840beae751f
+  path: testing.testcasesketch.route-reach-counts-the-edges-by-type-handles-first-and-lists-where-they-come-from
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > counts the edges by type, HANDLES first, and lists where they come from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-reach.test.ts
+        symbol: routeReach > counts the edges by type, HANDLES first, and lists where they come from
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones:
+  id: a82403e7-dc9f-4125-be30-43dc8d72e595
+  path: testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > says when every edge is from a test file, and lists only the first ones
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-reach.test.ts
+        symbol: routeReach > says when every edge is from a test file, and lists only the first ones
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.route-reach-describes-a-route-no-edge-reaches-as-a-string-the-graph-holds:
+  id: e8a9031b-54b0-457c-9c98-785bcd12dfca
+  path: testing.testcasesketch.route-reach-describes-a-route-no-edge-reaches-as-a-string-the-graph-holds
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > describes a route no edge reaches as a string the graph holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-reach.test.ts
+        symbol: routeReach > describes a route no edge reaches as a string the graph holds
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.route-reach-keeps-every-file-an-edge-comes-from-and-the-reason-counts-the-ones-it-does-not-name:
+  id: 1ed0f6c2-ce56-4a53-b964-f20839abe3df
+  path: testing.testcasesketch.route-reach-keeps-every-file-an-edge-comes-from-and-the-reason-counts-the-ones-it-does-not-name
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > keeps every file an edge comes from, and the reason counts the ones it does not name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-reach.test.ts
+        symbol: routeReach > keeps every file an edge comes from, and the reason counts the ones it does not name
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.route-cards-and-their-reach-in-extraction-2062-gives-every-route-its-reach-and-suggests-api-a80f4365:
+  id: ccaec40e-e28a-4569-89b6-556ee390a6f7
+  path: testing.testcasesketch.route-cards-and-their-reach-in-extraction-2062-gives-every-route-its-reach-and-suggests-api-a80f4365
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Route cards and their reach in extraction (#2062) > gives every route its reach and suggests api.operation only for one the code serves
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-reach.test.ts
+        symbol: Route cards and their reach in extraction (#2062) > gives every route its reach and suggests api.operation only for one the code serves
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.route-cards-and-their-reach-in-extraction-2062-puts-the-reach-on-the-card-and-the-unhandled-cards-b370ed31:
+  id: ac14eade-8f2e-42e0-8465-a8dc28e75e2f
+  path: testing.testcasesketch.route-cards-and-their-reach-in-extraction-2062-puts-the-reach-on-the-card-and-the-unhandled-cards-b370ed31
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Route cards and their reach in extraction (#2062) > puts the reach on the card, and the unhandled card's reason says which edges reach it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-reach.test.ts
+        symbol: Route cards and their reach in extraction (#2062) > puts the reach on the card, and the unhandled card's reason says which edges reach it
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.find-route-candidates-registrations-the-graph-has-no-served-route-for-2062-reads-method-patterns-afac19e1:
+  id: c5671e30-89a4-4930-a0d0-0bb7a160d6c9
+  path: testing.testcasesketch.find-route-candidates-registrations-the-graph-has-no-served-route-for-2062-reads-method-patterns-afac19e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "findRouteCandidates: registrations the graph has no served route for (#2062) > reads method patterns and Handle/HandleFunc paths, and groups the candidates by file"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-candidates.test.ts
+        symbol: "findRouteCandidates: registrations the graph has no served route for (#2062) > reads method patterns and Handle/HandleFunc paths, and groups the candidates by file"
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.find-route-candidates-registrations-the-graph-has-no-served-route-for-2062-is-hidden-only-by-a-14ad0907:
+  id: 119841f1-16b4-4eac-baa1-2d88053f74f9
+  path: testing.testcasesketch.find-route-candidates-registrations-the-graph-has-no-served-route-for-2062-is-hidden-only-by-a-14ad0907
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "findRouteCandidates: registrations the graph has no served route for (#2062) > is hidden only by a served route's card, so the caller passes served routes alone"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-candidates.test.ts
+        symbol: "findRouteCandidates: registrations the graph has no served route for (#2062) > is hidden only by a served route's card, so the caller passes served routes alone"
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.find-route-candidates-a-line-already-on-a-route-card-2062-leaves-out-a-call-the-graph-reaches-the-66beaa7f:
+  id: d34096bd-7711-45ed-a6ce-a99a328f98d5
+  path: testing.testcasesketch.find-route-candidates-a-line-already-on-a-route-card-2062-leaves-out-a-call-the-graph-reaches-the-66beaa7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "findRouteCandidates: a line already on a route card (#2062) > leaves out a call the graph reaches the route from, in that file"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-candidates.test.ts
+        symbol: "findRouteCandidates: a line already on a route card (#2062) > leaves out a call the graph reaches the route from, in that file"
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.find-route-candidates-a-line-already-on-a-route-card-2062-skips-block-comment-lines-and-lists-a-a80cca95:
+  id: 01ffcb00-0870-4afe-8266-998fd14433dd
+  path: testing.testcasesketch.find-route-candidates-a-line-already-on-a-route-card-2062-skips-block-comment-lines-and-lists-a-a80cca95
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "findRouteCandidates: a line already on a route card (#2062) > skips block-comment lines and lists a route once per line"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/route-candidates.test.ts
+        symbol: "findRouteCandidates: a line already on a route card (#2062) > skips block-comment lines and lists a route once per line"
+  metadata:
+    created_at: 2026-12-13T19:34:36.014Z
+    updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.codebase-extract-hides-a-registration-only-behind-a-served-route-card-or-the-graphs-own-edge-from-8fa250a3:
+  id: dcede9a7-81b3-4d51-bb31-3da5160d1533
+  path: testing.testcasesketch.codebase-extract-hides-a-registration-only-behind-a-served-route-card-or-the-graphs-own-edge-from-8fa250a3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > hides a registration only behind a served Route card or the graph's own edge from that file, and counts candidates by file (#2062)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > hides a registration only behind a served Route card or the graph's own edge from that file, and counts candidates by file (#2062)
+  metadata:
+    created_at: 2026-12-13T19:34:36.015Z
+    updated_at: 2026-12-13T19:34:36.015Z
+    version: 1
+testing.testcasesketch.is-served-route-drops-a-route-only-http-calls-reach-even-with-a-file-of-its-own-as-extraction-does-f2968ac6:
+  id: 2d32f7ef-5df1-4f3f-a913-9861479611b9
+  path: testing.testcasesketch.is-served-route-drops-a-route-only-http-calls-reach-even-with-a-file-of-its-own-as-extraction-does-f2968ac6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: isServedRoute > drops a route only HTTP_CALLS reach, even with a file of its own, as extraction does (#2110)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: isServedRoute > drops a route only HTTP_CALLS reach, even with a file of its own, as extraction does (#2110)
+  metadata:
+    created_at: 2026-12-13T19:51:11.513Z
+    updated_at: 2026-12-13T19:51:11.513Z
+    version: 1
+testing.testcasesketch.route-edge-types-2110-reads-the-distinct-types-of-the-edges-into-each-route-from-a-recorded-0-12-1-61258830:
+  id: 92780a71-58d8-4f58-8de3-07cf0d3bed17
+  path: testing.testcasesketch.route-edge-types-2110-reads-the-distinct-types-of-the-edges-into-each-route-from-a-recorded-0-12-1-61258830
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: route edge types (#2110) > reads the distinct types of the edges into each route from a recorded 0.12.1 reply
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: route edge types (#2110) > reads the distinct types of the edges into each route from a recorded 0.12.1 reply
+  metadata:
+    created_at: 2026-12-13T19:51:11.513Z
+    updated_at: 2026-12-13T19:51:11.513Z
+    version: 1
+testing.testcasesketch.route-edge-types-2110-attaches-them-as-reached-by-and-leaves-a-route-no-edge-reaches-as-it-is:
+  id: 42584341-627a-4b13-850a-9b45460d8d7c
+  path: testing.testcasesketch.route-edge-types-2110-attaches-them-as-reached-by-and-leaves-a-route-no-edge-reaches-as-it-is
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: route edge types (#2110) > attaches them as reached_by, and leaves a route no edge reaches as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: route edge types (#2110) > attaches them as reached_by, and leaves a route no edge reaches as it is
+  metadata:
+    created_at: 2026-12-13T19:51:11.513Z
+    updated_at: 2026-12-13T19:51:11.513Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-endpoints-keeps-a-route-only-822dee44:
+  id: 250e3fe3-60e9-4322-b2a7-5c48f7eb7bb6
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-endpoints-keeps-a-route-only-822dee44
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > endpoints(): keeps a route only HTTP_CALLS reach if the edge query fails, and says so (#2110)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > endpoints(): keeps a route only HTTP_CALLS reach if the edge query fails, and says so (#2110)"
+  metadata:
+    created_at: 2026-12-13T19:51:11.513Z
+    updated_at: 2026-12-13T19:51:11.513Z
+    version: 1
 
 testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183:
   id: a0ed406a-535c-4684-b017-ac31d1204cb7

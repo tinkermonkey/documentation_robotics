@@ -37,7 +37,7 @@ import {
 } from "./cards/extract.js";
 import { INFRA_LABELS } from "./cards/build.js";
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL, TITLE_SEPARATOR } from "./cards/test-cases.js";
-import { TEST_PATH } from "./cards/routes.js";
+import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.js";
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
@@ -242,7 +242,7 @@ export interface Retyped {
 }
 
 /**
- * `unhandled-route`: a route nothing in the code handles (a URL tests or clients call); last in the list.
+ * `unhandled-route`: a route the graph shows nothing serving (no HANDLES edge; no file of its own in product code, or only HTTP_CALLS reach it): code calls it, registers it without a linked handler, or only names it. It carries no suggestion, and its `reach` says which edges reach it; last in the list.
  * `decision-record`: an architecture decision record, for a motivation element (decision-records.ts).
  * `group`: a reading aid in a `since` run, never a card to decide: the helpers and tests of one modelled element folded into one entry (helper-groups.ts); its `members` are their cards.
  * `suggested`: a rule, the node mapping or route recognition suggests a type (or that it is not an element); the card's `suggestion` says which and why. Nothing is staged until the agent decides.
@@ -287,6 +287,12 @@ export interface UndecidedCard {
   nested?: true;
   /** For a member: the element its class is, when it has one. */
   owner?: string;
+  /**
+   * For a route from the code graph: the edges that reach it, counted by type (HANDLES: a handler serves it;
+   * HTTP_CALLS, CALLS: code calls it or registers it without a linked handler; none: only the string), with
+   * where the first ones come from (#2062). Evidence for the agent to read, never a verdict.
+   */
+  reach?: RouteReach;
   /**
    * With a plan active before a since run: the plan's element that names this symbol (its source
    * reference), so the card is that planned element as built (codebase_extract marks it).
@@ -951,11 +957,26 @@ function cardOf(
     ...(s.cluster ? { cluster: s.cluster } : {}),
     ...(s.triage?.visibility ? { visibility: s.triage.visibility } : {}),
     ...(s.triage?.nested ? { nested: true as const } : {}),
+    ...(s.reach ? { reach: s.reach } : {}),
     candidates: [],
     reason,
     ...(s.docs?.length ? { docs: s.docs } : {}),
     ...extra,
   };
+}
+
+/**
+ * Why a route is unhandled (cards/extract.ts `handled`), in the words of its own card: no HANDLES edge
+ * reaches it, and either it has no file of its own in product code, or the one it has is not enough
+ * (CBM's ANY method, as for a URL it saw only as text, or only HTTP_CALLS reaching it).
+ */
+function unhandledRouteCause(s: ExtractedSymbol): string {
+  const file = s.card.file_path;
+  if (!file || TEST_PATH.test(file)) return "No HANDLES edge reaches this route and it has no file of its own in product code";
+  const why = /^__route__ANY__/.test(s.card.qualified_name)
+    ? "the analyzer gives it the method ANY, as for a URL it saw only as text"
+    : "only HTTP_CALLS reach it";
+  return `No HANDLES edge reaches this route; it has a file of its own (${file}), but ${why}`;
 }
 
 /** Plan the element changes. Relationships are planned after the adds are validated ({@link planRelationships}). */
@@ -1255,8 +1276,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         cardFor(
           s,
           "unhandled-route",
-          "Nothing in this code handles this route (no handler, no file of its own): it is most likely a URL that tests or client code call. " +
-            "Model it as an api.operation only if this codebase serves it; otherwise reject it.",
+          `${unhandledRouteCause(s)}, so it carries no suggestion. ` +
+            (s.reach ? `${describeRouteReach(s.reach)} ` : "") +
+            "Read the code behind reach: a route this codebase serves (a registration the analyzer did not link to its handler) is an api.operation; " +
+            "a route it calls on another API is evidence of a dependency on that API (an external application component or interface it consumes), not an operation of its own; " +
+            "a string that only names a path (a test fixture, an analytics event) is not an element.",
           { candidates: ["api.operation"] }
         )
       );
@@ -1532,7 +1556,7 @@ export function isTier1Rule(rule: string | undefined): boolean {
 /**
  * The cards Tier 1 is asked about, from a first planning pass: those Tier 0 narrowed (`narrowed`)
  * or left open (`no-rule`). Not the other kinds: `needs-attributes` (Tier 0 decided the type),
- * `ambiguous` (a matching question), `unhandled-route` (the node mapping fixes the type) and
+ * `ambiguous` (a matching question), `unhandled-route` (the agent reads its reach: an operation, a dependency or nothing) and
  * `decision-record` (documentation, for the agent's upper layers). A symbol with an element never becomes a card, so
  * Tier 1 is never asked about one.
  */

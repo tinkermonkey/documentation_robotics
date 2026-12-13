@@ -11131,7 +11131,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: Read a project for extraction.
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served flag and reaching files (graphRoutes), whatever the run's scope."
   source_reference:
     provenance: extracted
     locations:
@@ -13788,7 +13788,7 @@ application.applicationfunction.is-served-route:
   type: applicationfunction
   layer_id: application
   name: isServedRoute
-  description: Whether a Route node is a route this codebase serves, for verify and endpoint discovery.
+  description: "Whether a Route node is a route this codebase serves, for verify and endpoint discovery: a file or handler, not on another host, not only declared in an OpenAPI file, and not reached only by HTTP_CALLS with no handler (as extraction reads it, #2110)."
   source_reference:
     provenance: extracted
     locations:
@@ -31605,6 +31605,7 @@ application.applicationfunction.find-route-candidates:
   type: applicationfunction
   layer_id: application
   name: findRouteCandidates
+  description: 'Route registrations static analysis did not turn into a served Route card, listed for the agent to check (#1722, #2062): `<x>.<verb>("/path", ...)`, a method-pattern string (`"POST /v1/users"`, Go 1.22 ServeMux) and `Handle`/`HandleFunc("/path", ...)`. Compared only with the Route cards the code serves, so a route the code calls does not hide one it registers; grouped by file. Nothing is staged and nothing counted as missing.'
   source_reference:
     provenance: extracted
     locations:
@@ -36414,4 +36415,72 @@ application.applicationfunction.plan-holds-suggestions:
   metadata:
     created_at: 2026-12-13T19:15:36.020Z
     updated_at: 2026-12-13T19:15:36.020Z
+    version: 1
+application.applicationfunction.route-reach:
+  id: a84a0aee-cfb9-4fcf-8ad0-1fd497c7ccf0
+  path: application.applicationfunction.route-reach
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routeReach
+  description: "How the code graph reaches a Route node: the edges into it by type (HANDLES, HTTP_CALLS, CALLS, other), up to a few of them with the symbol and file each comes from and whether that file is a test. Evidence on every Route card (#2062): the agent reads it to tell a route the code serves from one it calls, registers without a linked handler, or only names in a string; it decides nothing."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/routes.ts
+        symbol: routeReach
+  metadata:
+    created_at: 2026-12-13T19:08:40.632Z
+    updated_at: 2026-12-13T19:08:40.632Z
+    version: 1
+application.applicationfunction.describe-route-reach:
+  id: 561258dd-cce8-471f-84c8-96598bb72b12
+  path: application.applicationfunction.describe-route-reach
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeRouteReach
+  description: One line saying how a route is reached (edge counts by type, the files they come from, and how many files it does not name), for an unhandled route card's reason.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/routes.ts
+        symbol: describeRouteReach
+  metadata:
+    created_at: 2026-12-13T19:34:36.015Z
+    updated_at: 2026-12-13T19:34:36.015Z
+    version: 1
+application.applicationfunction.route-edge-types-from-query:
+  id: 63794da9-1902-41b7-9b34-aca7b8540ee5
+  path: application.applicationfunction.route-edge-types-from-query
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routeEdgeTypesFromQuery
+  description: The distinct types of the edges into each Route node, sorted, by the route's qualified name, from ROUTE_EDGE_TYPES_QUERY.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-responses.ts
+        symbol: routeEdgeTypesFromQuery
+  metadata:
+    created_at: 2026-12-13T19:51:11.512Z
+    updated_at: 2026-12-13T19:51:11.512Z
+    version: 1
+application.applicationfunction.attach-route-edge-types:
+  id: 99153d9f-e1ec-48ba-988a-2055b669c468
+  path: application.applicationfunction.attach-route-edge-types
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: attachRouteEdgeTypes
+  description: Attach to each Route node the types of the edges that reach it (reached_by), for isServedRoute. A route no edge reaches gets none.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-responses.ts
+        symbol: attachRouteEdgeTypes
+  metadata:
+    created_at: 2026-12-13T19:51:11.513Z
+    updated_at: 2026-12-13T19:51:11.513Z
     version: 1

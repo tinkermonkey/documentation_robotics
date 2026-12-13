@@ -19,8 +19,17 @@ export interface EdgeIndex {
   routeHandlers: Map<string, string[]>;
   /** route qualified name -> symbols or modules with any edge into it */
   routeCallers: Map<string, string[]>;
+  /** route qualified name -> every edge into it: its type, the symbol it comes from and that symbol's file (#2062) */
+  routeEdges: Map<string, RouteEdge[]>;
   /** qualified name -> file path, for every Function and route caller seen with a file */
   qnFile: Map<string, string>;
+}
+
+/** An edge into a Route node: `HANDLES`, `HTTP_CALLS`, `CALLS` or another type, from a symbol (or module) in a file. */
+export interface RouteEdge {
+  edge: string;
+  from: string;
+  file: string | null;
 }
 
 function push(m: Map<string, string[]>, k: string, v: string): void {
@@ -42,6 +51,7 @@ export async function buildEdgeIndex(graph: CardGraph): Promise<EdgeIndex> {
     implements: new Map(),
     routeHandlers: new Map(),
     routeCallers: new Map(),
+    routeEdges: new Map(),
     qnFile: new Map(),
   };
   for (const [a, b] of await graph.rows("MATCH (a)-[r:CALLS]->(b) RETURN a.qualified_name, b.qualified_name")) {
@@ -64,10 +74,13 @@ export async function buildEdgeIndex(graph: CardGraph): Promise<EdgeIndex> {
       push(idx.routeCallers, route, a);
     }
   }
-  for (const [a, file, route] of await graph.rows("MATCH (a)-[r]->(x:Route) RETURN a.qualified_name, a.file_path, x.qualified_name")) {
+  for (const [a, file, route, type] of await graph.rows("MATCH (a)-[r]->(x:Route) RETURN a.qualified_name, a.file_path, x.qualified_name, type(r)")) {
     if (typeof a !== "string" || typeof route !== "string") continue;
     push(idx.routeCallers, route, a);
     if (typeof file === "string" && file) idx.qnFile.set(a, file);
+    const edge = typeof type === "string" && type ? type : "UNKNOWN";
+    const into = idx.routeEdges.get(route) ?? idx.routeEdges.set(route, []).get(route)!;
+    if (!into.some((e) => e.edge === edge && e.from === a)) into.push({ edge, from: a, file: typeof file === "string" && file ? file : null });
   }
   for (const [a, file] of await graph.rows("MATCH (a:Function) RETURN a.qualified_name, a.file_path")) {
     if (typeof a === "string" && typeof file === "string" && file) idx.qnFile.set(a, file);

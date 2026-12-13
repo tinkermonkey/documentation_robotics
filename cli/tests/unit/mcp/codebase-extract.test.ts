@@ -479,6 +479,37 @@ describe("codebase_extract", () => {
     expect(result.routeCandidates.note).toContain("never counted as missing");
   });
 
+  it("hides a registration only behind a served Route card or the graph's own edge from that file, and counts candidates by file (#2062)", async () => {
+    await indexed();
+    const h = harness();
+    // The graph has POST /v1/users only as a client's call from src/client.ts: an unhandled card.
+    h.project.nodes.push(
+      { label: "Route", name: "__route__POST__/v1/users", qualified_name: "__route__POST__/v1/users", file_path: "", method: "POST" },
+      { label: "Function", name: "createUser", qualified_name: qnOf("src/client.ts", "createUser"), file_path: "src/client.ts" }
+    );
+    h.project.edges.push({ type: "HTTP_CALLS", from: qnOf("src/client.ts", "createUser"), to: "__route__POST__/v1/users" });
+    const files: Record<string, string> = {
+      "src/client.ts": 'api.post("/v1/users", body);',
+      "src/server.go": 'mux.HandleFunc("POST /v1/users", create)\n/** app.get("/doc", handler) in a doc comment */\nmux.HandleFunc("GET /v1/feeds", feeds)',
+    };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(Object.keys(files)), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    // The client's line is on the card the graph already has; the server's registration of the same route is not.
+    expect(result.routeCandidates.items.map((c: any) => `${c.method} ${c.path} ${c.file}:${c.line}`)).toEqual([
+      "POST /v1/users src/server.go:1",
+      "GET /v1/feeds src/server.go:3",
+    ]);
+    expect(result.routeCandidates.byFile).toEqual([{ file: "src/server.go", candidates: 2 }]);
+    // The route's card is outside this run's range (no file in it), yet its reach still hides the client's line.
+    expect(result.undecided.items.find((c: any) => c.symbol === "POST /v1/users")).toBeUndefined();
+    // Without a range, the card is there with its reach.
+    h.changes.value = null as any;
+    const whole = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, pageSize: 100 }));
+    const card = whole.undecided.items.find((c: any) => c.symbol === "POST /v1/users");
+    expect(card).toMatchObject({ kind: "unhandled-route", reach: { edges: { HTTP_CALLS: 1 }, files: ["src/client.ts"] } });
+  });
+
   it("lists changed non-source files and the folders code names, never as drift or staged (#1196)", async () => {
     await indexed();
     const h = harness();

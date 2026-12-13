@@ -1,0 +1,2 @@
+- {"sequence":1,"removedAt":4,"change":{"type":"relationship-add","elementId":"application.applicationfunction.route-reach::depends-on::application.applicationfunction.build-edge-index","layerName":"application","after":{"source":"application.applicationfunction.route-reach","target":"application.applicationfunction.build-edge-index","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-13T19:08:40.651Z"}}
+#

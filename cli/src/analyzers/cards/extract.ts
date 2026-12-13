@@ -36,7 +36,7 @@ import { buildDocIndex, collectDecisionCandidates, collectDecisionRecords, docsF
 import { buildEdgeIndex } from "./edge-index.js";
 import { buildFactsIndex, factsFor } from "./facts.js";
 import { collectHandRoutes, definitionFor, readRouteDefinitions, type RouteDefinition } from "./hand-routes.js";
-import { TEST_PATH, namedRoutePath, normRoutePath, routesCalledIn } from "./routes.js";
+import { TEST_PATH, namedRoutePath, normRoutePath, routeReach, routesCalledIn, type RouteReach } from "./routes.js";
 import { TEST_CASE_LABEL, collectJsTestCases, type TestCaseStats } from "./test-cases.js";
 import { isDeclaredVariable, declarationShapesOf } from "./shapes.js";
 import { tier0ForCard } from "./tier0.js";
@@ -214,10 +214,14 @@ export interface ExtractedSymbol {
   /** For a route: its path with the parameters named where the code names them (`/owners/{ownerId}`). */
   routePath?: string;
   /**
-   * For a route: nothing in the code handles it (no file of its own, no HANDLES edge). It is a URL
-   * client or test code calls, not one this code serves, so it is never decided.
+   * For a route: no HANDLES edge reaches it, and it has no file of its own in product code (or the
+   * only edges into it are HTTP_CALLS). Code calls it, registers it without a linked handler, or
+   * only names it: {@link ExtractedSymbol.reach} says which edges reach it, for the agent to read.
+   * It carries no suggestion.
    */
   unhandled?: true;
+  /** For a route from the graph: the edges that reach it, by type and from where (#2062). Evidence only. */
+  reach?: RouteReach;
   /**
    * For a route: the qualified name (with the project prefix, as {@link ExtractedSymbol.qualifiedName}) of the
    * function a HANDLES edge says handles it. Evidence only: the plan uses it to see that an operation the model
@@ -289,6 +293,13 @@ export interface ExtractionGraph {
   handRoutesPartial?: string[];
   /** Why the project's files couldn't be listed to look for hand-routed routes, when they couldn't. */
   handRoutesError?: string;
+  /**
+   * Every Route node in the graph, whatever the run's scope: whether the code serves it (as cards are
+   * decided: a HANDLES edge, or a file of its own that HTTP_CALLS alone don't reach) and every file an
+   * edge into it comes from. A `since` run's cards cover only routes in its range; route candidates are
+   * read against all of them (#2062).
+   */
+  graphRoutes?: Array<{ qualifiedName: string; served: boolean; files: string[] }>;
   summary: { cards: number; decided: number; rejected: number; narrowed: number; undecided: number; no_source: number };
   /**
    * JavaScript and TypeScript test files whose suites and cases were read from their text
@@ -533,13 +544,17 @@ export async function collectExtraction(
   }
   const builder = new CardBuilder(graph, edgeIndex, { scope: graph.project, sourceRoot: options.sourceRoot });
 
-  // A route is served here when it has a file of its own or a HANDLES edge.
-  // A file of its own in test code, or an `ANY` method (CBM's name for a URL it saw only as text),
-  // is not enough: a URL string a test or client holds is a call, not a route (#1303, #1321).
+  // A route is served here when it has a HANDLES edge, or a file of its own in product code.
+  // A file of its own in test code, an `ANY` method (CBM's name for a URL it saw only as text), or
+  // only HTTP_CALLS edges into it is not enough: a URL string a test or client holds is a call, not
+  // a route (#1303, #1321, #2062). Only a served route carries the node mapping's suggestion; the
+  // others are cards with their reach, for the agent to read.
   const handled = (n: GraphNode) => {
     const handlers = (edgeIndex.routeHandlers.get(n.qualified_name) ?? []).length > 0;
     if (handlers) return true;
     if (!n.file_path || TEST_PATH.test(n.file_path)) return false;
+    const into = edgeIndex.routeEdges.get(n.qualified_name) ?? [];
+    if (into.length && into.every((e) => e.edge === "HTTP_CALLS")) return false;
     return !/^__route__ANY__/.test(n.qualified_name);
   };
   const served = routeNodes
@@ -579,8 +594,8 @@ export async function collectExtraction(
   const visibilityOf = cardFacts(built.map((b) => b.card), sourceText);
   for (const { node, card, facts } of built) {
     const route = card.label === "Route" ? parseRouteName(card.name) : null;
-    // A route with no file of its own and no HANDLES edge: a URL that test or client code calls,
-    // whoever the callers are.
+    // A route the code does not serve as far as the graph shows (see handled): code calls it,
+    // registers it without a linked handler, or only names it. Its card's reach says which.
     const unhandled = !!route && !handled(node);
     let tier0 = unhandled ? null : tier0ForCard(card, facts, config.rules, tier0Visibility(card, visibilityOf.get(card)?.visibility, sourceText));
     const byLabel = config.labelDecisions[card.label];
@@ -601,6 +616,7 @@ export async function collectExtraction(
       tier0,
       ...(route ? { routePath: namedRoutePath(route.path, routeNames.get(node.qualified_name), card.source) } : {}),
       ...(unhandled ? { unhandled: true as const } : {}),
+      ...(route ? { reach: routeReach(edgeIndex.routeEdges.get(node.qualified_name) ?? [], (qn) => builder.shortQn(qn)) } : {}),
       ...(route && !unhandled && routeHandlerOf(node, edgeIndex) ? { handlerQualifiedName: routeHandlerOf(node, edgeIndex)! } : {}),
       ...(!unhandled && config.labelDefaults[card.label] ? { labelDefault: config.labelDefaults[card.label] } : {}),
       ...(docs.length ? { docs } : {}),
@@ -899,6 +915,15 @@ export async function collectExtraction(
     summary,
     ...(handPartial.length ? { handRoutesPartial: handPartial } : {}),
     ...(handRoutesError ? { handRoutesError } : {}),
+    ...(routeNodes.length
+      ? {
+          graphRoutes: routeNodes.map((n) => ({
+            qualifiedName: n.qualified_name,
+            served: handled(n),
+            files: [...new Set((edgeIndex.routeEdges.get(n.qualified_name) ?? []).map((e) => e.file).filter((f): f is string => !!f))].sort(),
+          })),
+        }
+      : {}),
     ...(testCases ? { testFiles: testCases.filesRead, testCaseTitles: testCases.fileCases, testSuiteTitles: testCases.fileSuites } : {}),
     ...(testCases?.stats.files ? { testCases: testCases.stats } : {}),
     ...(clusters ? { clusters } : {}),

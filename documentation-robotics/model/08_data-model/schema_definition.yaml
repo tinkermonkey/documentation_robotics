@@ -444,7 +444,7 @@ data-model.schemadefinition.undecided-kind:
   type: schemadefinition
   layer_id: data-model
   name: UndecidedKind
-  description: "`unhandled-route`: a route nothing in the code handles (a URL tests or clients call)"
+  description: "Why a card is undecided. `unhandled-route`: a route the graph shows nothing serving (no HANDLES edge; no file of its own in product code, or only HTTP_CALLS reach it): code calls it, registers it without a linked handler, or only names it. It carries no suggestion; its reach says which edges reach it, and the card comes last."
   attributes:
     title: UndecidedKind
     type: string

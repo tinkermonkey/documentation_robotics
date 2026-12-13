@@ -1,0 +1,16 @@
+{
+  "tool": "query_graph",
+  "arguments": {
+    "project": "Users-austinsand-workspace-documentation_robotics-eval-corpus-spring-petclinic",
+    "format": "json",
+    "query": "MATCH (a)-[r]->(x:Route) RETURN x.qualified_name AS route_qualified_name, type(r) AS edge_type"
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"columns\":[\"route_qualified_name\",\"edge_type\"],\"rows\":[[\"__route__GET__/vets.html\",\"HANDLES\"],[\"__route__GET__/vets\",\"HANDLES\"],[\"__route__GET__/oups\",\"CALLS\"],[\"__route__GET__/oups\",\"HANDLES\"],[\"__route__GET__/\",\"HANDLES\"],[\"__route__GET__/owners/new\",\"HANDLES\"],[\"__route__POST__/owners/new\",\"HANDLES\"],[\"__route__GET__/owners/find\",\"HANDLES\"],[\"__route__GET__/owners\",\"HANDLES\"],[\"__route__GET__/owners/{}/edit\",\"HANDLES\"],[\"__route__POST__/owners/{}/edit\",\"CALLS\"],[\"__route__POST__/owners/{}/edit\",\"HANDLES\"],[\"__route__GET__/owners/{}\",\"HANDLES\"],[\"__route__GET__/owners/{}/pets/new\",\"HANDLES\"],[\"__route__POST__/owners/{}/pets/new\",\"HANDLES\"],[\"__route__GET__/owners/{}/pets/{}/edit\",\"HANDLES\"],[\"__route__POST__/owners/{}/pets/{}/edit\",\"HANDLES\"],[\"__route__GET__/owners/{}/pets/{}/visits/new\",\"HANDLES\"],[\"__route__POST__/owners/{}/pets/{}/visits/new\",\"HANDLES\"],[\"__route__GET__/owners/1\",\"CALLS\"],[\"__route__GET__/owners/1\",\"CALLS\"],[\"__route__GET__/owners/1\",\"CALLS\"],[\"__route__GET__/owners?lastName=\",\"CALLS\"],[\"__route__GET__/vets.html?page=1\",\"CALLS\"]],\"returned\":24,\"total\":24,\"total_relation\":\"eq\",\"has_more\":false,\"truncated\":false}"
+      }
+    ]
+  }
+}
