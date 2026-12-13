@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797195278794-t0vx1p2g8",
+  "changesetName": "extract-bcbce93..4c6794d",
+  "gitHead": "4c6794d1e2690a613abe14e80cc5acb230cb577e",
+  "since": "bcbce9300690e590d01aa17ff8e57f494f4487a7",
+  "layers": null,
+  "writtenAt": "2026-12-13T20:56:13.695Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c",
+      "file": "cli/tests/unit/coding-agents/drbot-mcp.test.ts",
+      "symbol": "the bundled dr-architect agent's tools > lists every dr MCP tool DrBot uses, plus the code checks the chat guard keeps DrBot from calling (#1990, #2029)",
+      "name": "the bundled dr-architect agent's tools > lists every dr MCP tool DrBot uses, plus the code checks the chat guard keeps DrBot from calling (#1990, #2029)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-only-tools-the-dr-mcp-server-registers",
+      "file": "cli/tests/unit/coding-agents/drbot-mcp.test.ts",
+      "symbol": "the bundled dr-architect agent's tools > lists only tools the dr MCP server registers",
+      "name": "the bundled dr-architect agent's tools > lists only tools the dr MCP server registers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-commit-token-1936-is-mentioned-in-no-skill-command-agent-or-integration-doc",
+      "file": "cli/tests/unit/integrations/plugin-setup-guidance.test.ts",
+      "symbol": "no commit token (#1936) > is mentioned in no skill, command, agent or integration doc",
+      "name": "no commit token (#1936) > is mentioned in no skill, command, agent or integration doc",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-commit-token-1936-mcp-server-md-says-changeset-commit-is-a-tool",
+      "file": "cli/tests/unit/integrations/plugin-setup-guidance.test.ts",
+      "symbol": "no commit token (#1936) > MCP_SERVER.md says changeset_commit is a tool",
+      "name": "no commit token (#1936) > MCP_SERVER.md says changeset_commit is a tool",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-path-names-the-plugins-tools-tool-search-the-install-74ab28dc",
+      "file": "cli/tests/unit/integrations/plugin-setup-guidance.test.ts",
+      "symbol": "what a session without the dr tools is told > ${path} names the plugin's tools, ToolSearch, the install and a new session",
+      "name": "what a session without the dr tools is told > ${path} names the plugin's tools, ToolSearch, the install and a new session",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-mcp-server-md-says-the-same-in-one-place-and-that-the-faefe833",
+      "file": "cli/tests/unit/integrations/plugin-setup-guidance.test.ts",
+      "symbol": "what a session without the dr tools is told > MCP_SERVER.md says the same in one place, and that the server runs the installed CLI",
+      "name": "what a session without the dr tools is told > MCP_SERVER.md says the same in one place, and that the server runs the installed CLI",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-registers-the-dr-server-as-dr-mcp-which-is-0427f418",
+      "file": "cli/tests/unit/integrations/plugin-setup-guidance.test.ts",
+      "symbol": "what a session without the dr tools is told > the plugin registers the dr server as `dr mcp`, which is what the tool names come from",
+      "name": "what a session without the dr tools is told > the plugin registers the dr server as `dr mcp`, which is what the tool names come from",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-code-checks-in-the-project-copy-and-the-plugins-9cfe2ef0",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "the committed plugin agents > give dr-architect the code checks in the project copy and the plugin's, so a review's fresh subagent can run them (#1990, #2029)",
+      "name": "the committed plugin agents > give dr-architect the code checks in the project copy and the plugin's, so a review's fresh subagent can run them (#1990, #2029)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-servers-names-for-exactly-the-tools-its-e6ad7924",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "the committed plugin agents > give each agent the plugin server's names for exactly the tools its source lists",
+      "name": "the committed plugin agents > give each agent the plugin server's names for exactly the tools its source lists",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-committed-plugin-agents-tell-dr-architect-to-re-index-when-the-index-is-stale-before-it-verifies",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "the committed plugin agents > tell dr-architect to re-index when the index is stale before it verifies",
+      "name": "the committed plugin agents > tell dr-architect to re-index when the index is stale before it verifies",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.to-plugin-agent-keeps-the-sources-tool-list-as-it-is-renamed-and-adds-none-1990-2029",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "toPluginAgent > keeps the source's tool list as it is, renamed, and adds none (#1990, #2029)",
+      "name": "toPluginAgent > keeps the source's tool list as it is, renamed, and adds none (#1990, #2029)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-exactly-the-dr-mcp-tools-dr-bot-uses-kept-in-sync-with-638f0d3a",
+    "testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-plugin-servers-names-for-every-dr-tool-its-source-4264f0e0",
+    "testing.testcasesketch.to-plugin-agent-adds-the-extraction-tools-to-dr-architect-only-once-1462"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.dr-bot-agent-args::depends-on::application.applicationfunction.dr-mcp-tool-rule"
+  ],
+  "suggestedDeletes": []
+}

@@ -9,6 +9,8 @@ Plan `$ARGUMENTS` as a staged DR changeset instead of a prose plan.
 
 ## Instructions for Claude Code
 
+**No dr tools in this session?** Before anything else, look for `mcp__plugin_dr_dr__*` (the `dr` plugin) or `mcp__dr__*` (a server registered by hand) in your tools. They may be deferred: load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are missing. If there are none, the `dr` plugin is not installed for this user, or `dr` is not on `PATH`. Say so first, once, with the fix, and stop: `npm install -g @documentation-robotics/cli codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`), then a new session: plugins load at session start. See `integrations/claude_code/docs/MCP_SERVER.md`. Don't fall back to prose or by-hand model edits.
+
 Follow the `dr_change_planning` skill for this change.
 In short:
 
@@ -92,6 +94,3 @@ A changeset is for a change to the model; a change to behavior only, which leave
    changeset folder among them, with the code. `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs the changeset to preview: pass its id or name; it previews one at a time, with no fallback to the active one).
    A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (`review_open`);
    never point them to the `dr` CLI. Never discard the plan yourself.
-
-If the `dr` MCP tools are not available, say so and point the user to
-`integrations/claude_code/docs/MCP_SERVER.md`.

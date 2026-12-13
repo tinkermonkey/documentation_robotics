@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { Model } from "../../../src/core/model.js";
+import { DRBOT_NO_CODE_CHECKS } from "../../../src/coding-agents/drbot-mcp.js";
 import { VisualizationServer } from "../../../src/server/server.js";
 import { createFakeWs, waitFor } from "./helpers.js";
 import { startTestFarmServer, type TestFarmServer } from "../../helpers/test-farm-server.js";
@@ -135,7 +136,7 @@ describe("launchClaudeCodeChat with the dr MCP server", () => {
     expect(args.slice(0, 3)).toEqual(["claude", "--agent", "dr-architect"]);
     expect(JSON.parse(valueOf(args, "--agents")!)["dr-architect"]).toEqual({
       description: "The project's architect",
-      prompt: "Installed body",
+      prompt: `Installed body\n\n${DRBOT_NO_CODE_CHECKS}`,
       tools: ["Bash", "mcp__dr"],
     });
     expect(args).toContain("--mcp-config");
@@ -257,7 +258,7 @@ describe("launchClaudeCodeChat with the dr MCP server", () => {
     expect(args).toContain("--mcp-config");
     const definition = JSON.parse(valueOf(args, "--agents")!)["dr-architect"];
     // The installed copy's own prompt and tools, plus the mode's dr tools.
-    expect(definition.prompt).toBe("Installed body");
+    expect(definition.prompt).toBe(`Installed body\n\n${DRBOT_NO_CODE_CHECKS}`);
     expect(definition.description).toBe("The project's architect");
     expect(definition.tools.slice(0, 4)).toEqual(["Bash", "Read", "Edit", "Write"]);
     expect(definition.tools).toContain("mcp__dr__model_trace");

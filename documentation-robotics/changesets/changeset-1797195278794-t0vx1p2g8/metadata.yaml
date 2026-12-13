@@ -1,0 +1,14 @@
+id: changeset-1797195278794-t0vx1p2g8
+name: extract-bcbce93..4c6794d
+description: "As-built record for 2038-architect-code-checks: verify the plan against the code."
+created: 2026-12-13T20:54:38.858Z
+modified: 2026-12-13T21:23:12.644Z
+status: recorded
+baseSnapshot: v2:sha256:94a6c739a5b675280bf29cae8048765337af3f64d530336bedc9e8ec834569bb
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797194033164-jm2lbjblb
+scope:
+  since: bcbce9300690e590d01aa17ff8e57f494f4487a7
+  codeCommit: 4c6794d1e2690a613abe14e80cc5acb230cb577e

@@ -17,7 +17,7 @@ accurately what will be built. Git and the pull request are where it is approved
 
 ## Tools
 
-Use the dr MCP tools. Run `dr` through Bash only when the server is not connected, and then say so.
+Use the dr MCP tools (in Claude Code `mcp__plugin_dr_dr__<tool>` from the `dr` plugin; they may be deferred, so load them with ToolSearch before deciding they are missing). Run `dr` through Bash only when the server is not connected, and then say so, with what the user installs to connect it: the `dr` plugin (`claude plugin install dr@documentation-robotics --scope user`, then a new session; see `integrations/claude_code/docs/MCP_SERVER.md`).
 
 - `project_status` (with `task: "review"`): the active changeset and the staged ones, with drift
 - `changeset_list` and `changeset_show`: which changesets there are; one changeset's status,

@@ -1,0 +1,17 @@
+id: changeset-1797194033164-jm2lbjblb
+name: 2038-architect-code-checks
+description: |-
+  Make the dr-architect agent able to run the code checks (`codebase_index`, `codebase_extract`, `codebase_verify`) wherever it runs, and say up front what a session needs for the dr tools (#1990, #2029, #1936, #2016 plugin half).
+
+  **Found while pressure-testing:** the plugin's generated copy already lists the code checks (PLUGIN_EXTRA_TOOLS), but the source, which `dr claude install` copies into a project, does not. A project copy outranks the plugin's, so any repo that ran `dr claude install` gets a dr-architect with no code checks (and `mcp__dr__*` names). The source also serves DrBot (`product.feature.dr-bot`): its allowlist and chat guard, not the agent's `tools:`, bound what DrBot may call, so the source can list the code checks too.
+
+  **In scope:** `product.feature.dr-plugin-for-claude-code` (documentation: the two copies list the same dr tools, a test keeps them in step, setup guidance opens the commands and planning skills); `integrations/claude_code/agents/` and `scripts/plugin-agents.ts` (drop PLUGIN_EXTRA_TOOLS: the plugin copy is only a rename); the agent's code-check guidance (re-index when `codebase_verify` says the index is stale); `/dr-plan`, `/dr-extract`, `/dr-verify` and the dr_* skills (what to install when no dr tools are loaded); `integrations/claude_code/docs/MCP_SERVER.md` (stale text on committing, `confirmToken`).
+
+  **Done when:** project and plugin copies list the same dr tools (only the server prefix differs) and a test fails when they drift; DrBot's tests still hold; no doc or skill mentions `confirmToken`.
+created: 2026-12-13T20:33:53.242Z
+modified: 2026-12-13T21:23:12.620Z
+status: committed
+baseSnapshot: v2:sha256:94a6c739a5b675280bf29cae8048765337af3f64d530336bedc9e8ec834569bb
+origin:
+  kind: plan
+purpose: plan

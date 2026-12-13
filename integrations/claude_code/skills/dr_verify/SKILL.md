@@ -43,10 +43,16 @@ what you established, with the code that shows it, and what you couldn't settle.
 
 ## Before you start
 
-You need the `dr` MCP server (`dr mcp`); its tools are named under the server's name in your client
-(`mcp__plugin_dr_dr__<tool>` from the Claude Code plugin). If they are missing, tell the user to
-install the integration (`dr claude install`, or `dr copilot install` and add the `dr mcp` server) and
-stop.
+You need the `dr` MCP server (`dr mcp`); its tools are named under the server's name in your client.
+In Claude Code they are `mcp__plugin_dr_dr__<tool>` from the `dr` plugin, or `mcp__dr__<tool>` when the
+server is registered by hand as `dr`. They may be deferred: load them with ToolSearch
+(`select:mcp__plugin_dr_dr__project_status`) before deciding they are missing. If there are none, say so
+first, once, and stop. In Claude Code the `dr` plugin is not installed for this user, or `dr` is not on
+`PATH`: `npm install -g @documentation-robotics/cli codebase-memory-mcp`, then
+`claude plugin marketplace add tinkermonkey/documentation_robotics` and
+`claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`),
+then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`).
+In other clients, `dr copilot install` and add the `dr mcp` server.
 
 ## 1. Orient
 

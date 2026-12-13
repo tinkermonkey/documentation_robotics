@@ -77624,6 +77624,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.no-commit-token-1936-mcp-server-md-says-changeset-commit-is-a-tool
+  target: product.feature.dr-plugin-for-claude-code
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
 - source: testing.testcasesketch.no-write-path-generates-the-readme-or-layer-reports-1748-writes-none-for-the-relationship-commands
   target: application.applicationfunction.add-relationship-handler
   predicate: tests
@@ -86516,13 +86522,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-exactly-the-dr-mcp-tools-dr-bot-uses-kept-in-sync-with-638f0d3a
+- source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c
   target: application.applicationfunction.dr-mcp-allowed-tools
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-exactly-the-dr-mcp-tools-dr-bot-uses-kept-in-sync-with-638f0d3a
+- source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c
+  target: application.applicationfunction.parse-agent-frontmatter-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-only-tools-the-dr-mcp-server-registers
   target: application.applicationfunction.parse-agent-frontmatter-tools
   predicate: tests
   layer: testing
@@ -86900,7 +86912,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-plugin-servers-names-for-every-dr-tool-its-source-4264f0e0
+- source: testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-code-checks-in-the-project-copy-and-the-plugins-9cfe2ef0
+  target: application.applicationfunction.parse-agent-frontmatter-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-servers-names-for-exactly-the-tools-its-e6ad7924
   target: application.applicationfunction.parse-agent-frontmatter-tools
   predicate: tests
   layer: testing
@@ -92989,6 +93007,24 @@
   predicate: tests
   layer: testing
   targetLayer: data-model
+  category: structural
+- source: testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-mcp-server-md-says-the-same-in-one-place-and-that-the-faefe833
+  target: product.feature.dr-plugin-for-claude-code
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-path-names-the-plugins-tools-tool-search-the-install-74ab28dc
+  target: product.feature.dr-plugin-for-claude-code
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-registers-the-dr-server-as-dr-mcp-which-is-0427f418
+  target: product.feature.dr-plugin-for-claude-code
+  predicate: tests
+  layer: testing
+  targetLayer: product
   category: structural
 - source: testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-no-overlap-without-a-base-index-the-02d79d7b
   target: application.applicationcomponent.staging-area-manager
