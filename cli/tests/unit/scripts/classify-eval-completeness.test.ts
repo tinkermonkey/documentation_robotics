@@ -133,6 +133,14 @@ describe("validateSuite", () => {
     expect(errors.some((e) => e.includes("evidence[3]: a symbol ref is path#Name"))).toBe(true);
   });
 
+  it("detail is optional, and non-empty when given", () => {
+    const q = suite().questions[0];
+    expect(validateSuite(suite({ questions: [{ ...q, detail: "The router also mounts /healthz." }] }))).toEqual([]);
+    expect(validateSuite(suite({ questions: [{ ...q, detail: " " }] })).some((e) => e.includes("detail, when given"))).toBe(
+      true
+    );
+  });
+
   it("a bank id must exist in the generic bank, and layers must be canonical", () => {
     const q = suite().questions[0];
     const errors = validateSuite(suite({ questions: [{ ...q, bank: "Q99", layers: ["data_model"] }] }), BANK);
@@ -152,6 +160,17 @@ describe("checkEvidencePaths", () => {
       "data-01: migrations is a file, not a dir",
       "data-01: symbol src/store.ts does not exist",
     ]);
+  });
+
+  it("reports a symbol whose name does not appear in its file", () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "completeness-"));
+    mkdirSync(path.join(root, "src"));
+    mkdirSync(path.join(root, "migrations"));
+    writeFileSync(path.join(root, "src", "routes.ts"), "");
+    writeFileSync(path.join(root, "src", "store.ts"), "export class ItemStre {}");
+    expect(checkEvidencePaths(suite(), root)).toEqual(["data-01: ItemStore does not appear in src/store.ts"]);
+    writeFileSync(path.join(root, "src", "store.ts"), "export class ItemStore {}");
+    expect(checkEvidencePaths(suite(), root)).toEqual([]);
   });
 });
 

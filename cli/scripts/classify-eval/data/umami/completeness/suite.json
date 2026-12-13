@@ -1,0 +1,1503 @@
+{
+  "format": "dr-completeness-suite/1",
+  "corpus": "umami",
+  "source_repository": "umami-software/umami",
+  "source_commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
+  "version": 1,
+  "held_out": true,
+  "note": "Held out (#2003): never read while writing extraction rules, question sets, criteria or thresholds, and never shown to the agent that builds the model; only the judge reads it. Drafted 2026-12-13 by a Claude Code subagent from a full read of the repository at source_commit, then reviewed.",
+  "questions": [
+    {
+      "id": "purpose-01",
+      "area": "purpose",
+      "question": "Who is Umami for, and what does each kind of user or caller do with it?",
+      "bank": "Q1",
+      "yes_when": "The model says Umami is a privacy-focused, cookieless web and product analytics platform, self-hosted or run as Umami Cloud, and accounts for each kind of party with what it does: signed-in dashboard users analysing their websites, links and pixels under global and team roles; administrators managing users, teams, websites and security policy; visitors of tracked sites, whose browsers run the tracker and recorder and who never sign in, and people who follow a short link or load a tracking pixel; anonymous viewers of public share links; and programs calling the API with a token or API key, including AI assistants over MCP.",
+      "detail": "Global roles admin, user and view-only; team roles team-owner, team-manager, team-member and team-view-only. The security policy administrators set is the global 2FA requirement. Programs authenticate with a bearer token or a self-hosted API key; AI assistants use the app's /mcp endpoint or the @umami/mcp package.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "README.md",
+          "note": "what Umami is, self-hosted or cloud"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/constants.ts#ROLES",
+          "note": "the seven roles"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(main)/admin",
+          "note": "administrator screens"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/share/[slug]/[[...path]]/page.tsx",
+          "note": "anonymous share viewers"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/mcp/README.md",
+          "note": "AI assistants as callers"
+        }
+      ],
+      "layers": ["motivation", "business", "product"]
+    },
+    {
+      "id": "purpose-02",
+      "area": "purpose",
+      "question": "Which design decisions and constraints shape Umami's architecture, and what does each one constrain?",
+      "bank": "Q3",
+      "yes_when": "The model records each of these decisions, what it constrains, and the parts that follow it: (1) visitors are counted without cookies or stored IP addresses, through a hashed identity with a rotating salt; (2) one codebase supports two analytics storage set-ups, PostgreSQL alone or PostgreSQL plus ClickHouse, so every analytics read and write exists once per back end; (3) every data client (dashboard, generated API client, MCP server) goes through the HTTP API and its permission checks, never storage directly; (4) the API contract is generated from the route handlers into OpenAPI and enforced in CI; (5) a self-hosted install needs only PostgreSQL and an app secret, every other service being optional. Explaining how each mechanism works is not required here.",
+      "detail": "(1) Identity is a hash of source, IP, user agent and a rotating salt, so a visitor cannot be followed across salt periods unless the site identifies them. (4) CI refuses a route without an explicit contract (openapi:check --explicit). (5) The secret is APP_SECRET; the optional services are ClickHouse, Kafka, Redis, a geo database and the cloud app.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/lib/collection-session.ts",
+          "note": "anonymous session and visit ids"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/db.ts#runQuery",
+          "note": "one query, two back ends"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/mcp/route.ts",
+          "note": "MCP goes through the API"
+        },
+        {
+          "kind": "file",
+          "ref": "src/openapi/README.md",
+          "note": "contract generation and checks"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/check-env.js",
+          "note": "the only required settings"
+        }
+      ],
+      "layers": ["motivation"]
+    },
+    {
+      "id": "structure-01",
+      "area": "structure",
+      "question": "What are the main internal building blocks of the Umami codebase, and how do they depend on each other?",
+      "bank": "Q4",
+      "yes_when": "The model names the building blocks and the direction of their dependencies: the API route handlers (collection and dashboard API), which parse and authenticate requests, authorise through the permission checks and call the query layer; the query layer: Prisma queries for accounts, entities and saved definitions, and analytics queries with a relational and a ClickHouse implementation each; the shared library (storage clients, client detection, crypto and tokens, configuration); the dashboard front end, which reaches data only over HTTP; the standalone tracker and recorder scripts; the OpenAPI tooling; and the api-client and mcp packages, built from the OpenAPI document and used by the app's /mcp route.",
+      "detail": "Route handlers under src/app/api and src/app/(collect); request parsing and authentication in src/lib/request.ts and src/lib/auth.ts; permission checks in src/permissions; queries in src/queries/prisma and src/queries/sql, the back end chosen per query by runQuery; src/lib holds the Prisma, ClickHouse, Kafka and Redis clients. Front end: pages under src/app, components and data hooks under src/components, client state in src/store; it shares only types with the query modules. src/tracker and src/recorder import nothing from the app. OpenAPI tooling in src/openapi and scripts; packages/api-client is generated from the OpenAPI document and packages/mcp is built on the API client.",
+      "evidence": [
+        {
+          "kind": "dir",
+          "ref": "src/app/api"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/permissions"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/queries/prisma"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/queries/sql"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/lib"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/db.ts#runQuery"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/components"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/store"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/tracker"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/recorder"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/openapi"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/api-client"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/mcp"
+        }
+      ],
+      "layers": ["application"]
+    },
+    {
+      "id": "features-01",
+      "area": "features",
+      "question": "What analytics can a user see for a website, and how are those views organised?",
+      "yes_when": "The model lists the per-website views in the five navigation groups: Traffic (overview, events, sessions, compare, breakdown, cloud-only Search Console), Behavior (goals, funnels, journeys, retention, session replays, heatmaps), Audience (segments, cohorts), Growth (cloud-only Google Ads, UTM, revenue, attribution) and Monitoring (realtime, performance, error tracking), plus the session and replay detail views and the website settings, and says what question each view answers.",
+      "detail": "Examples of what views answer: funnels, conversion through ordered page or event steps; retention, return visits by cohort; attribution, first- and last-click credit for a conversion; performance, Core Web Vitals (LCP, INP, CLS, FCP and TTFB) against good and poor thresholds. Search Console and Google Ads appear only in Umami Cloud.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/components/hooks/useWebsiteNavItems.tsx",
+          "note": "the five groups and their items"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(main)/websites/[websiteId]",
+          "note": "website views"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(main)/websites/[websiteId]/(reports)",
+          "note": "report views"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/constants.ts#WEB_VITALS_THRESHOLDS"
+        }
+      ],
+      "layers": ["product", "ux"]
+    },
+    {
+      "id": "features-02",
+      "area": "features",
+      "question": "What are short links and tracking pixels in Umami, and how are their hits recorded?",
+      "yes_when": "The model describes short links (a slug that redirects to a destination URL, served at /q/{slug}) and tracking pixels (a 1x1 GIF, served at /p/{slug}); says a hit is recorded through the same handler as tracker collection and stored as a link or pixel event beside website events; and names their management API (/api/links, /api/pixels and the team-scoped equivalents), their pages (/links, /pixels) and their tables (link, pixel).",
+      "detail": "Both look the slug up, cached in Redis when Redis is enabled, and record the hit by calling the POST /api/send handler with the link or pixel id as the source; event types link (3) and pixel (4). Team-scoped API: /api/teams/{teamId}/links and /pixels. Pages include detail and edit pages. LINKS_URL and PIXELS_URL give the base address shown for them.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/app/(collect)/q/[slug]/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(collect)/p/[slug]/route.ts"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/constants.ts#EVENT_TYPE"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(main)/links"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(main)/pixels"
+        },
+        {
+          "kind": "table",
+          "ref": "link"
+        },
+        {
+          "kind": "table",
+          "ref": "pixel"
+        },
+        {
+          "kind": "env",
+          "ref": "LINKS_URL"
+        },
+        {
+          "kind": "env",
+          "ref": "PIXELS_URL"
+        }
+      ],
+      "layers": ["product", "api"]
+    },
+    {
+      "id": "features-03",
+      "area": "features",
+      "question": "What are boards and the personal dashboard, and what can they show?",
+      "yes_when": "The model describes boards as user- or team-owned custom dashboards, stored in the board table, that are created, edited, laid out, cloned and shared, and are composed from a registry of components showing metrics of websites, links and pixels; says the personal dashboard is stored as the user's own board; and names the board and dashboard pages and the board and dashboard API.",
+      "detail": "Board rows carry a type and JSON parameters; layout is edited in a design mode; a compatibility check matches components to entities. Personal dashboard: /dashboard, editable at /dashboard/edit, read and saved through /api/dashboard. Board pages: /boards, /boards/create, /boards/{boardId} with its edit and design pages. Board API: /api/boards, /api/boards/{boardId}, its clone and shares endpoints, /api/teams/{teamId}/boards.",
+      "evidence": [
+        {
+          "kind": "dir",
+          "ref": "src/app/(main)/boards"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/boards/boardComponentRegistry.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/boardComponentCompatibility.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/dashboard/route.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/api/boards"
+        },
+        {
+          "kind": "table",
+          "ref": "board"
+        }
+      ],
+      "layers": ["product", "ux"]
+    },
+    {
+      "id": "features-04",
+      "area": "features",
+      "question": "How can analytics be shared with people who have no account, and what controls what they see?",
+      "yes_when": "The model describes shares: a share record (share table) for a website, link, pixel or board, managed through each entity's shares endpoint; the public share page, which exchanges the share's slug for a signed share token used on later API calls; per-share parameters choosing which sections the viewer may open, re-checked on every request so revoking or narrowing a share applies at once; that a team board share exposes only entities the team owns; and white-label branding of the share page.",
+      "detail": "Share row: entity id, share type, unique slug, JSON parameters. Management endpoints such as /api/websites/{websiteId}/shares and /api/share/id/{shareId}. The page /share/{slug} calls GET /api/share/{slug}. The token travels in the x-umami-share-token and x-umami-share-context headers. Sections are checked per section by canViewWebsiteSection; deleting a share or turning a section off takes effect for tokens already issued. Branding is read from Redis when present.",
+      "evidence": [
+        {
+          "kind": "table",
+          "ref": "share"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/share/[slug]/route.ts"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/auth.ts#parseShareToken"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/share/[slug]/[[...path]]"
+        },
+        {
+          "kind": "file",
+          "ref": "src/permissions/website.ts"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /api/share/{slug}"
+        }
+      ],
+      "layers": ["product", "security", "api"]
+    },
+    {
+      "id": "user-flows-01",
+      "area": "user-flows",
+      "question": "What does a new self-hosting operator do from installation to seeing the first pageview, and what does the system do at each step?",
+      "yes_when": "The model traces the steps in order and what the system does at each: configure the database connection and app secret; build the app or start the container image, during which a start-up check verifies PostgreSQL and applies the migrations, creating the tables and a default admin user; sign in and be made to change the default password before using the dashboard; add a website; copy its tracking code from the website settings; and see pageviews arrive in the overview and realtime views.",
+      "detail": "DATABASE_URL and APP_SECRET; pnpm build or the Docker image; scripts/check-db.js checks the PostgreSQL connection and version and runs prisma migrate deploy; the default admin (admin / umami) comes from the first migration; a website is added with POST /api/websites; the tracking code is a script tag loading /script.js with data-website-id.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "README.md"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/check-db.js"
+        },
+        {
+          "kind": "dir",
+          "ref": "prisma/migrations/01_init",
+          "note": "creates the admin user"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/password.ts#hasDefaultPassword"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/websites/WebsiteAddForm.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/websites/[websiteId]/settings/WebsiteTrackingCode.tsx"
+        }
+      ],
+      "layers": ["product", "navigation", "ux"]
+    },
+    {
+      "id": "user-flows-02",
+      "area": "user-flows",
+      "question": "How does a user sign in, including two-factor authentication and its enrolment, and how does the session end?",
+      "yes_when": "The model traces password sign-in from the login page to the login endpoint; the second step for users with 2FA (self-hosted only), on its own page with a short-lived partial token; enforced enrolment for users required to have 2FA (by their own setting, a team or a global policy) through a restricted session; the token kept in the browser and sent as a bearer token, with a verify call restoring the signed-in user; logout; single sign-on from the cloud app in Umami Cloud; and that the login page can be turned off, as it is in cloud mode.",
+      "detail": "/login posts to POST /api/auth/login (username and bcrypt-checked password). The partial token lasts five minutes; /login/two-factor posts a TOTP or backup code to POST /api/2fa/verify. Enrolment goes through /api/2fa/setup/initiate, /confirm and /cancel. The token is kept in local storage; GET /api/auth/verify restores the user. /logout and POST /api/auth/logout. Cloud: POST /api/auth/sso (needs Redis) issues a token for the cloud app, handed to the /sso page, which stores it and redirects to a local path. DISABLE_LOGIN turns the login page off.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/app/api/auth/login/route.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/api/2fa"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/login/two-factor/page.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/two-factor/policy.ts",
+          "note": "global, user and team requirement"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/sso/page.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/auth/sso/route.ts"
+        },
+        {
+          "kind": "env",
+          "ref": "DISABLE_LOGIN"
+        }
+      ],
+      "layers": ["product", "navigation", "security"]
+    },
+    {
+      "id": "user-flows-03",
+      "area": "user-flows",
+      "question": "How do people work together in teams, and how do websites move between a user and a team?",
+      "yes_when": "The model describes creating a team (the creator becomes its owner and the team gets an access code), joining one with that code, managing members and their roles, leaving and deleting a team, team-owned websites, links, pixels and boards, and transferring a website between a user and a team, which needs a transfer permission. It names the team API, the team and team_user tables, and the team pages.",
+      "detail": "POST /api/teams gives the team a team_-prefixed access code and makes the creator team-owner; POST /api/teams/join adds the caller as team-member; members through /api/teams/{teamId}/users and /users/{userId}; team resources through /api/teams/{teamId}/websites, /links, /pixels, /boards; transfer through /api/websites/{websiteId}/transfer, needing website:transfer-to-team or website:transfer-to-user. Pages under /teams and /settings/teams.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/app/api/teams/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/teams/join/route.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/api/teams/[teamId]"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/websites/[websiteId]/transfer/route.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(main)/teams"
+        },
+        {
+          "kind": "table",
+          "ref": "team"
+        },
+        {
+          "kind": "table",
+          "ref": "team_user"
+        }
+      ],
+      "layers": ["product", "navigation", "security"]
+    },
+    {
+      "id": "ui-01",
+      "area": "ui",
+      "question": "What screens does the web app have, how are they reached, and which redirects and rewrites change navigation?",
+      "bank": "Q12",
+      "yes_when": "The model accounts for the 64 page routes by group: the root and sign-in pages (login, two-factor, logout, SSO); the side-navigation sections (dashboard, boards, websites, links, pixels, teams); the per-website views, including session and replay detail and their modal variants; settings; admin (hidden in Umami Cloud); the public share page; and the test console, shown only when enabled. It also records the redirects and rewrites that change navigation: /settings and /admin to their first page, a team to its websites, and team-scoped paths served by the same pages as the personal ones.",
+      "detail": "Pages under src/app. Sign-in: /login, /login/two-factor, /logout, /sso. Side navigation: /dashboard, /boards, /websites, /links, /pixels, /teams. Per-website views under /websites/{websiteId}. Settings: /settings/preferences, /profile, /security, /api-keys, /teams, /websites. Admin: /admin/users, /teams, /websites, /security. Share: /share/{slug}. Test console /console/{websiteId}, rendered only when ENABLE_TEST_CONSOLE is set. Redirects and rewrites in next.config.ts: /settings to /settings/preferences, /admin to /admin/users, /teams/{teamId} to its websites, /teams/{teamId}/... served by the personal pages. DISABLE_UI turns the interface off.",
+      "evidence": [
+        {
+          "kind": "dir",
+          "ref": "src/app"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/SideNav.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "next.config.ts",
+          "note": "redirects and rewrites"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/layout.tsx",
+          "note": "DISABLE_UI"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/console/[websiteId]/page.tsx"
+        },
+        {
+          "kind": "env",
+          "ref": "ENABLE_TEST_CONSOLE"
+        }
+      ],
+      "layers": ["navigation", "ux"]
+    },
+    {
+      "id": "ui-02",
+      "area": "ui",
+      "question": "How is the dashboard front end put together: UI kit, charts, data fetching, client state and translations?",
+      "yes_when": "The model says the dashboard is a Next.js App Router React application built on the @umami/react-zen component kit and shared components (charts, metric displays, filter and date inputs, modals); that every API read goes through React Query hooks over a shared API helper that adds credentials and resolves the API base URL; that client state lives in zustand stores; that interface text comes from next-intl message files, one per locale; and that part of the component set is also published as the @umami/components library.",
+      "detail": "Charts use Chart.js; metric components such as MetricsBar, MetricsTable, WorldMap, PageviewsChart and RealtimeChart live under src/components. Hooks in src/components/hooks/queries call useApi, which adds the bearer token and share headers and resolves API_URL. Stores: app, dashboard, websites, cache, version, replays (src/store). Messages in public/intl/messages, 54 locales, checked in CI by lint:i18n. @umami/components is built from src/index.ts.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/components/hooks/useApi.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/components/hooks/queries"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/store"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/components/charts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/components/metrics"
+        },
+        {
+          "kind": "dir",
+          "ref": "public/intl/messages"
+        },
+        {
+          "kind": "file",
+          "ref": "src/index.ts",
+          "note": "@umami/components entry"
+        },
+        {
+          "kind": "file",
+          "ref": "package.components.json"
+        }
+      ],
+      "layers": ["ux", "application"]
+    },
+    {
+      "id": "api-01",
+      "area": "api",
+      "question": "Which HTTP API route groups does Umami expose, and who calls each one?",
+      "bank": "Q5",
+      "yes_when": "The model accounts for the 158 route handlers by group and names each group's callers: collection (send, batch, record, and the link and pixel hits), called by the tracker and recorder, link and pixel visitors and server-side senders; authentication and 2FA; the signed-in user; users and admin; teams; websites and their analytics sub-resources; links, pixels and boards; shares; realtime; the personal dashboard; system endpoints (heartbeat, telemetry, feature flags); the legacy report endpoints; and the MCP endpoint. It says the dashboard calls the API through its query hooks, and the api-client and mcp packages and API-key holders call its published part.",
+      "detail": "Route handlers under src/app. Collection: POST /api/send, POST /api/batch, POST /api/record, GET /p/{slug}, GET /q/{slug}. Groups by path: /api/auth/*, /api/2fa/*; /api/me with its password, API keys, teams and websites; /api/users/*, /api/admin/*; /api/teams/*; /api/websites/*; /api/links/*, /api/pixels/*, /api/boards/* with the list chart endpoints; /api/share/*; /api/realtime/{websiteId}; /api/dashboard; /api/heartbeat, /api/scripts/telemetry, /.well-known/vercel/flags; /api/reports/* rewritten to /compat/api/reports/*; /mcp. Packages: @umami/api-client, @umami/mcp.",
+      "evidence": [
+        {
+          "kind": "dir",
+          "ref": "src/app/api"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(collect)"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/(compat)/compat/api/reports"
+        },
+        {
+          "kind": "file",
+          "ref": "next.config.ts",
+          "note": "compat and telemetry rewrites"
+        },
+        {
+          "kind": "route",
+          "ref": "POST /api/send"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/components/hooks/queries",
+          "note": "dashboard callers"
+        }
+      ],
+      "layers": ["api", "application"]
+    },
+    {
+      "id": "api-02",
+      "area": "api",
+      "question": "Which analytics endpoints exist under a website, and which query does each one run?",
+      "yes_when": "The model groups the analytics sub-resources of a website's API and, for each group, names the query code it runs: core metrics (stats, pageviews, metrics, values, date range, active visitors); events and event data; sessions and session data; reports (funnels, goals, journeys, retention, attribution, breakdown, UTM, revenue, performance, heatmaps); replays; errors; and website management (the website itself, reset, transfer, export, shares, annotations, segments, recorder settings). It says the analytics groups run the SQL analytics queries, website management runs the Prisma queries, and saved funnels and goals are stored in the report table.",
+      "detail": "Paths under /api/websites/{websiteId}. Core: stats, pageviews, metrics, metrics/expanded, values, daterange, active, to getWebsiteStats, getPageviewStats and the metrics queries in src/queries/sql. Events: events, events/series, events/stats, event-data/*, event-data-pivot/*, to src/queries/sql/events. Sessions: sessions, sessions/stats, sessions/weekly, sessions/{sessionId} with activity, properties and replays, session-data/*, session-data-pivot, to src/queries/sql/sessions. Reports: funnels, goals, journeys, retention, attribution, breakdown, utm/metrics, revenue/*, performance/*, heatmaps, to the matching folders of src/queries/sql. Replays: replays, replays/{replayId}, replays/saved, to src/queries/sql/replays. Errors: errors, errors/stats, errors/values, errors/{issueId} with its events and values, to src/queries/sql/errors. Management uses src/queries/prisma; export is zipped CSV.",
+      "evidence": [
+        {
+          "kind": "dir",
+          "ref": "src/app/api/websites/[websiteId]"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/queries/sql"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/queries/prisma"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/websites/[websiteId]/funnels/route.ts",
+          "note": "saved as report type funnel"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/websites/[websiteId]/export/route.ts"
+        }
+      ],
+      "layers": ["api", "application"]
+    },
+    {
+      "id": "api-03",
+      "area": "api",
+      "question": "What interfaces does Umami publish for other programs, including AI assistants, and how are they kept in step with the API routes?",
+      "yes_when": "The model describes the OpenAPI document generated from the route handlers' contracts, with each operation's audience and the paths kept unpublished, and the CI checks that keep it current; the @umami/api-client package generated from it; the @umami/mcp package built on that client, with its read-only analytics tools, run over stdio or Streamable HTTP; and the app's own /mcp endpoint, off unless enabled, accepting only a self-hosted API key and calling the API route handlers in process so their permission checks apply.",
+      "detail": "public/openapi.json is generated by scripts/generate-openapi.ts from a colocated contract.ts or contract.generated.ts per route, or by inference from the route source otherwise. Audiences: public, internal or collect. Unpublished paths: UNPUBLISHED_PATHS. CI: openapi:check --explicit, check:api:client. Client code in packages/api-client/src/generated. MCP tools: websites, date range, stats, traffic, metrics, realtime, events, event series, stats and properties, sessions, session stats and detail, annotations, segments, funnels, goals, journeys, retention, attribution, revenue, performance. The umami-mcp command is configured with UMAMI_URL or UMAMI_API_URL and a token or key. /mcp answers only when MCP_ENABLED=1; its auth is src/lib/mcp/auth.ts (so not in Umami Cloud) and its dispatch src/lib/mcp/dispatch.ts.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/openapi/README.md"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/generate-openapi.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/openapi/document.ts",
+          "note": "UNPUBLISHED_PATHS"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/generate-api-client.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/api-client/src/generated"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/mcp/README.md"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/mcp/src/tools"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/mcp/src/stdio.ts",
+          "note": "stdio configuration"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/mcp/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/mcp/auth.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/mcp/dispatch.ts"
+        },
+        {
+          "kind": "env",
+          "ref": "MCP_ENABLED"
+        }
+      ],
+      "layers": ["api", "application"]
+    },
+    {
+      "id": "api-04",
+      "area": "api",
+      "question": "What interface does the tracker script give a website owner to configure and send tracking?",
+      "yes_when": "The model describes the tracker script, built from the tracker source and served at /script.js (its name configurable), and its interface for a site owner: configuration through data attributes on the script tag or a global config object (website id, host, auto-tracking, domain and Do Not Track filters, identity and salt, performance and error capture, a before-send hook); the window.umami JavaScript API (track, identify, getSession, error capture); declarative click events through data attributes; automatic pageviews on client-side navigation; and per-browser opt-out. It also names the recorder script, which takes its settings from the server.",
+      "detail": "Built from src/tracker/index.ts; renamed with TRACKER_SCRIPT_NAME. Settings via data- attributes or window.umamiConfig: website-id, host-url, auto-track, auto-pageview, domains, do-not-track, exclude-search, exclude-hash, tag, distinct-id, salt, salt-rotation, fetch-credentials, performance, errors, release, environment and before-send. window.umami: track, identify, getSession and the error-capture functions. Click events: data-umami-event and data-umami-event-* attributes. Pageviews on history pushState and replaceState. Opt-out: localStorage key umami.disabled. Recorder served at /recorder.js.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/tracker/index.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/tracker/index.d.ts",
+          "note": "published tracker types"
+        },
+        {
+          "kind": "file",
+          "ref": "src/tracker/errors.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "rollup.tracker.config.js"
+        },
+        {
+          "kind": "file",
+          "ref": "src/recorder/index.js"
+        },
+        {
+          "kind": "env",
+          "ref": "TRACKER_SCRIPT_NAME"
+        }
+      ],
+      "layers": ["api", "application"]
+    },
+    {
+      "id": "data-01",
+      "area": "data",
+      "question": "Which data stores does Umami use, how is the store for analytics chosen, and which data lives in each?",
+      "bank": "Q7",
+      "yes_when": "The model names the four stores and their roles: PostgreSQL, always required, through Prisma (with an optional read replica); ClickHouse, optional, for analytics data; Kafka, optional, as the write path into ClickHouse; and Redis, optional, as cache, login-session store and, in Umami Cloud, the source of account, team and billing state. It says each analytics query has a PostgreSQL and a ClickHouse implementation chosen by whether ClickHouse is configured, and which data goes to ClickHouse in that mode (events, visitor attributes, properties, revenue, replays, heatmaps, error events) and which stays in PostgreSQL (accounts, entities, shares, error issues, saved definitions, settings).",
+      "detail": "Settings: DATABASE_URL, DATABASE_REPLICA_URL, DIRECT_DATABASE_URL (migrations), CLICKHOUSE_URL, KAFKA_URL and KAFKA_BROKER, REDIS_URL. Prisma uses the pg adapter. runQuery in src/lib/db.ts picks the ClickHouse implementation when CLICKHOUSE_URL is set; ClickHouse write paths send to Kafka instead of inserting when Kafka is enabled. Redis caches websites, sessions, links and pixels. In ClickHouse mode, ClickHouse holds events, visitor attributes, event and session properties, revenue, replays, heatmap events, session links and error events; PostgreSQL keeps accounts, websites, teams, links, pixels, boards, shares, error issues and rate limits, saved reports, segments and settings. Some features (session deletion) exist only in PostgreSQL-only mode.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "src/lib/db.ts#runQuery"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/prisma.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/clickhouse.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/kafka.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/redis.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/config.ts",
+          "note": "sessionDeletionEnabled"
+        },
+        {
+          "kind": "env",
+          "ref": "DATABASE_URL"
+        },
+        {
+          "kind": "env",
+          "ref": "CLICKHOUSE_URL"
+        },
+        {
+          "kind": "env",
+          "ref": "KAFKA_URL"
+        },
+        {
+          "kind": "env",
+          "ref": "REDIS_URL"
+        }
+      ],
+      "layers": ["data-store", "technology", "application"]
+    },
+    {
+      "id": "data-02",
+      "area": "data",
+      "question": "What does each PostgreSQL table hold, and which parts of the app read and write it?",
+      "bank": "Q7",
+      "yes_when": "The model accounts for the 29 PostgreSQL tables in four groups: accounts and access (users, API keys, teams and memberships, shares, app settings, 2FA state); tracked things (website, link, pixel, board); collected analytics (sessions, events, event and session properties, revenue, heatmaps, replays, errors); and saved definitions and notes (reports, segments, annotations, saved replays). For each group it names the code that reads and writes it (the Prisma queries, the analytics queries, the 2FA module), and says the schema is defined by the Prisma schema and evolves through Prisma migrations.",
+      "detail": "Schema in prisma/schema.prisma. Accounts and access: user, api_key, team, team_user, share, app_setting, two_factor_auth, two_factor_backup_code, two_factor_otp_used, two_factor_rate_limit. Tracked things: website, link, pixel, board. Analytics: session, session_link, website_event, event_data, session_data, revenue, heatmap_event, session_replay, error_issue, error_event, error_rate_limit. Definitions and notes: report (saved funnels, goals and other reports, by its type column), segment (segments and cohorts by type), annotation, session_replay_saved. Code: src/queries/prisma, src/queries/sql, src/lib/two-factor. 27 migrations in prisma/migrations, with occasional hand-run data migrations in db/postgresql/data-migrations. Users, teams, websites, links and pixels are soft-deleted through deleted_at.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "prisma/schema.prisma"
+        },
+        {
+          "kind": "dir",
+          "ref": "prisma/migrations"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/queries/prisma"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/queries/sql"
+        },
+        {
+          "kind": "table",
+          "ref": "website_event"
+        },
+        {
+          "kind": "table",
+          "ref": "report"
+        },
+        {
+          "kind": "table",
+          "ref": "segment"
+        },
+        {
+          "kind": "dir",
+          "ref": "db/postgresql/data-migrations"
+        }
+      ],
+      "layers": ["data-store", "data-model", "application"]
+    },
+    {
+      "id": "data-03",
+      "area": "data",
+      "question": "What is the ClickHouse schema, how is it maintained, and how does it differ from the PostgreSQL one?",
+      "yes_when": "The model names the ClickHouse tables (website_event, event_data, session_data, website_revenue, session_replay, heatmap_event, session_link, error_event) and the pre-aggregated tables filled on insert by materialized views (website_event_stats_hourly, event_data_pivot, session_data_pivot); says there is no session table because visitor attributes are stored on every event row; says stats queries read the hourly aggregate when no event-level filter applies; and says the schema is applied outside the app, unlike the PostgreSQL migrations, which the app runs at start-up.",
+      "detail": "Schema in db/clickhouse/schema.sql plus db/clickhouse/migrations; the API test stack loads it as a container init script. getWebsiteStats reads website_event_stats_hourly without event-level filters and website_event otherwise.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "db/clickhouse/schema.sql"
+        },
+        {
+          "kind": "dir",
+          "ref": "db/clickhouse/migrations"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/getWebsiteStats.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "docker-compose.test.yml",
+          "note": "schema loaded as init script"
+        },
+        {
+          "kind": "table",
+          "ref": "website_event_stats_hourly"
+        }
+      ],
+      "layers": ["data-store", "data-model"]
+    },
+    {
+      "id": "data-04",
+      "area": "data",
+      "question": "What is recorded for each tracked event and visitor, and where do custom properties and revenue go?",
+      "yes_when": "The model describes what an event records (its type: pageview, custom event, link, pixel or performance; the page; the referrer; campaign parameters and ad click ids; tag and event name; Core Web Vitals on performance events; session and visit ids), what a visitor session records (browser, OS, device, screen, language, location, distinct id), that custom event properties are stored per key with a data type in event_data and identify properties in session_data, and that a revenue record is written when an event carries an amount and currency.",
+      "detail": "Event type codes: pageview 1, custom event 2, link 3, pixel 4, performance 5. Page: hostname, URL path and query, title. Referrer: domain, path, query. UTM parameters; ad click ids gclid, fbclid, msclkid, ttclid, li_fat_id, twclid. Web Vitals: lcp, inp, cls, fcp, ttfb. Location: country, region, city. Revenue is written when event data carries a positive revenue and a currency. Fields are truncated to fixed lengths (FIELD_LENGTH) before they are stored.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/events/saveEvent.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/events/saveEventData.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/events/saveRevenue.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/sessions/saveSessionData.ts"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/constants.ts#EVENT_TYPE"
+        },
+        {
+          "kind": "table",
+          "ref": "event_data"
+        },
+        {
+          "kind": "table",
+          "ref": "revenue"
+        }
+      ],
+      "layers": ["data-model", "data-store"]
+    },
+    {
+      "id": "async-01",
+      "area": "async",
+      "question": "What in Umami happens asynchronously or on a timer, and who produces and consumes each message?",
+      "bank": "Q8",
+      "yes_when": "The model names the Kafka topics the app produces to in ClickHouse mode (event, event_data, session_data, session_link, session_replay, heatmap_event) and says their consumer, which loads ClickHouse, is outside this repository; the ClickHouse materialized views that aggregate on insert; the browser-side asynchrony (the tracker's sends and deferred performance report, the recorder's batched replay and heatmap flushes, the realtime view's polling); fire-and-forget writes such as recording API key use; and that the app runs no background workers or scheduled jobs of its own.",
+      "detail": "Topics are produced only when Kafka is enabled; messages above KAFKA_MAX_MESSAGE_BYTES are dropped. Tracker: keepalive POSTs, pageviews on history changes, performance report after 10 seconds or when the page is hidden. Recorder: replay chunks flushed every two seconds or 100 events, heatmap events every five seconds or 20 events. Realtime polls every 10 seconds. The fire-and-forget example is the API key last-used update. The only schedule in the repository is the stale-issues GitHub workflow.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/lib/kafka.ts"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/queries/sql/events/saveEvent.ts#saveEvent",
+          "note": "topic event"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/replays/saveRecording.ts",
+          "note": "topic session_replay"
+        },
+        {
+          "kind": "file",
+          "ref": "db/clickhouse/schema.sql",
+          "note": "materialized views"
+        },
+        {
+          "kind": "file",
+          "ref": "src/components/hooks/queries/useRealtimeQuery.ts"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/stale-issues.yml"
+        },
+        {
+          "kind": "env",
+          "ref": "KAFKA_MAX_MESSAGE_BYTES"
+        }
+      ],
+      "layers": ["application", "technology"]
+    },
+    {
+      "id": "request-path-01",
+      "area": "request-path",
+      "question": "How does a pageview travel from the tracker script on a visitor's page to a stored row?",
+      "bank": "Q6",
+      "yes_when": "The model traces the path: the tracker posts the event to the collection endpoint (/api/send, its public path configurable); the route validates it without authentication; it trusts a signed cache token from an earlier response, or else checks the website exists (cached); it derives client details (device from the user agent, the client IP, location from CDN headers or a geo database); it drops bots and refuses blocked IPs; it derives the session and visit identity; it writes the session (PostgreSQL mode only) and the event with its properties and revenue to PostgreSQL, or to ClickHouse or Kafka in ClickHouse mode; and it returns a new cache token.",
+      "detail": "The body is {type: 'event', payload}; COLLECT_API_ENDPOINT is rewritten to /api/send. The previous token is sent in x-umami-cache. Validation against collectionSchema; website check by fetchWebsite, cached in Redis. getClientInfo resolves the IP (CLIENT_IP_HEADER, TRUSTED_PROXIES) and location (CDN headers or the MaxMind database). Bots are answered without storing; IGNORE_IP refuses. resolveIdentifiedSession derives the session id and the visit id, renewed after 30 minutes. createSession writes the session row; saveEvent through runQuery writes website_event (and event_data and revenue) with Prisma, or inserts into website_event or sends to the Kafka topic event. The response's signed cache token carries the session and visit ids.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/tracker/index.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/send/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/send/request-schema.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/detect.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/ip.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/collection-session.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/sessions/createSession.ts"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/queries/sql/events/saveEvent.ts#saveEvent"
+        },
+        {
+          "kind": "route",
+          "ref": "POST /api/send"
+        }
+      ],
+      "layers": ["application", "api", "data-store"]
+    },
+    {
+      "id": "request-path-02",
+      "area": "request-path",
+      "question": "How does a dashboard metric, such as the overview's visitors and pageviews, get from the page to the database and back?",
+      "bank": "Q6",
+      "yes_when": "The model traces: the website overview page's metrics bar requests stats through its data hook and the shared API helper, calling the website stats endpoint with the date range, filters and comparison choice and the user's credentials; the route authenticates, validates and authorises the viewer for that section; it turns the query into filters, including saved segments and cohorts; the stats query runs over website_event in PostgreSQL, or over the hourly aggregate or website_event in ClickHouse; the route repeats it for the comparison period and returns both; and the front end caches the result.",
+      "detail": "Components: WebsitePage renders WebsiteMetricsBar, which calls useWebsiteStatsQuery through useApi. Request: GET /api/websites/{websiteId}/stats with the bearer token, plus the share headers on a share page. parseRequest authenticates with checkAuth and validates against analyticsQuerySchema; canViewWebsiteSection authorises the overview or compare section; getQueryFilters builds the filters, including the cloud data window; getWebsiteStats runs through runQuery as raw SQL, or over website_event_stats_hourly in ClickHouse. React Query caches the result.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/websites/[websiteId]/WebsitePage.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/websites/[websiteId]/WebsiteMetricsBar.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/components/hooks/queries/useWebsiteStatsQuery.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/websites/[websiteId]/stats/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/request.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/getWebsiteStats.ts"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /api/websites/{websiteId}/stats"
+        }
+      ],
+      "layers": ["ux", "api", "application", "data-store"]
+    },
+    {
+      "id": "request-path-03",
+      "area": "request-path",
+      "question": "How are session replays and heatmaps captured on a visitor's page, stored, and shown in the dashboard?",
+      "yes_when": "The model traces capture: the recorder script (built on rrweb) reads its settings, kept on the website, from an unauthenticated per-website recorder endpoint, reuses the tracker's session token, and posts replay chunks or click and scroll events to the record endpoint, which checks the token and stores compressed replay chunks (session_replay) and heatmap events (heatmap_event) in PostgreSQL, ClickHouse or through Kafka. And playback: the replays view lists, plays and saves replays (session_replay_saved), and the heatmaps view reads heatmap data, both through the website's API. It notes Umami Cloud accepts recordings only on business plans.",
+      "detail": "/recorder.js is built from src/recorder/index.js. Settings: GET /api/websites/{websiteId}/recorder (replay and heatmap switches, sample rates, mask level, block selector), stored in the website's recorder_enabled and replay_config. Posts go to POST /api/record as type record or type heatmap, at most 200 events and 1 MB a request; the route checks the token was minted by /api/send for that website. saveRecording and saveHeatmapEvents store. Playback: /api/websites/{websiteId}/replays, /replays/{replayId} (assembled by getReplayChunks, played with rrweb-player), /replays/saved; heatmaps through /api/websites/{websiteId}/heatmaps and getHeatmap.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/recorder/index.js"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/websites/[websiteId]/recorder/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/record/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/replays/saveRecording.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/heatmap/saveHeatmapEvents.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/replays/getReplayChunks.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/heatmap/getHeatmap.ts"
+        },
+        {
+          "kind": "table",
+          "ref": "session_replay"
+        },
+        {
+          "kind": "table",
+          "ref": "heatmap_event"
+        }
+      ],
+      "layers": ["application", "api", "data-store", "ux"]
+    },
+    {
+      "id": "request-path-04",
+      "area": "request-path",
+      "question": "How does a JavaScript error on a tracked site become an issue in the error-tracking views?",
+      "yes_when": "The model traces: the tracker's error collector, when enabled, captures uncaught errors, unhandled rejections and explicit captures, scrubs them and sends them to the collection endpoint as error events; the collection route applies size, bot and IP checks, resolves the session and enforces a per-website rate quota (error_rate_limit); the error is grouped by fingerprint into an issue (error_issue) and each occurrence stored as an error event (error_event, in ClickHouse when enabled); outcomes are counted; and the errors views read issues and events through the website's errors API.",
+      "detail": "Enabled with data-errors; explicit captures through umami.captureException; posted as type error to /api/send, which hands them to collectError. Body cap 48 KB. Quota ERRORS_PER_MINUTE, default 120. saveError groups and stores. Outcomes: accepted, blocked, invalid, oversized, throttled, failed. Views /websites/{websiteId}/errors and /errors/{issueId}; API /api/websites/{websiteId}/errors and its stats, values, issue and events endpoints.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/tracker/errors.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/tracker/error-utils.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/errors/collect.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/queries/sql/errors/store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/errors/metrics.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/app/api/websites/[websiteId]/errors"
+        },
+        {
+          "kind": "table",
+          "ref": "error_issue"
+        },
+        {
+          "kind": "env",
+          "ref": "ERRORS_PER_MINUTE"
+        }
+      ],
+      "layers": ["application", "api", "data-store"]
+    },
+    {
+      "id": "deployment-01",
+      "area": "deployment",
+      "question": "How is Umami built, and what artifacts does a build produce?",
+      "bank": "Q9",
+      "yes_when": "The model describes the build pipeline and its stages: environment and database checks, Prisma client generation, the tracker and recorder bundles, the geolocation database download, the OpenAPI document and generated API client, the workspace packages, and the Next.js app build; the Docker variant of the build, which skips the checks; and the artifacts: the standalone Next.js server, the two browser scripts, the OpenAPI document, the geo database, and the api-client, mcp and components packages.",
+      "detail": "Scripts in package.json: check:env; build:db (prisma generate and the compiled Prisma client); check:db (connection, version, migrations); build:tracker (type check, Rollup to public/script.js with COLLECT_API_HOST and COLLECT_API_ENDPOINT baked in, and the published type declarations); build:recorder (public/recorder.js); build:geo (GeoLite2-City into geo/); build:openapi (public/openapi.json and the generated client); build:packages (@umami/api-client, @umami/mcp); build:app (next build, standalone output except on Vercel); postbuild telemetry; build:docker (no environment or database check); build:components (@umami/components).",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "package.json",
+          "note": "build scripts"
+        },
+        {
+          "kind": "file",
+          "ref": "rollup.tracker.config.js"
+        },
+        {
+          "kind": "file",
+          "ref": "rollup.recorder.config.js"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/build-geo.js"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/build-prisma-client.js"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/postbuild.js"
+        },
+        {
+          "kind": "file",
+          "ref": "pnpm-workspace.yaml"
+        }
+      ],
+      "layers": ["technology"]
+    },
+    {
+      "id": "deployment-02",
+      "area": "deployment",
+      "question": "Where and how can Umami be deployed and run, and how are its container images published?",
+      "bank": "Q9",
+      "yes_when": "The model describes the ways to run Umami: the Docker image (multi-stage, non-root, running database migrations and the tracker rewrite at start, with a request proxy that applies collection, tracker, login and content-security settings at runtime); Docker Compose with PostgreSQL and a heartbeat health check; Podman with a systemd service; running from source; Vercel, Netlify and Heroku configurations; and image publication by CI workflows to GitHub Container Registry and Docker Hub for amd64 and arm64 on release tags, with separate cloud images.",
+      "detail": "Dockerfile: Node 22 Alpine, deps, builder and runner stages, user nextjs, port 3000; scripts/start-docker.sh runs check-db.js migrations and update-tracker.js before node server.js. docker/proxy.ts is copied in as the Next.js request proxy only in the image, applying COLLECT_API_ENDPOINT, TRACKER_SCRIPT_NAME, TRACKER_SCRIPT_URL, DISABLE_LOGIN and the content security policy. docker-compose.yml uses PostgreSQL 15 and /api/heartbeat. Podman: podman-compose and a systemd user service. Source: pnpm build, then pnpm start or start:env. vercel.json, netlify.toml, app.json. cd.yml publishes to ghcr.io and Docker Hub for linux/amd64 and linux/arm64 on v*.*.* tags (version, major.minor, major, latest and postgresql-latest); cd-cloud.yml pushes cloud images to Docker Hub from the analytics and cloud branches.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "Dockerfile"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/start-docker.sh"
+        },
+        {
+          "kind": "file",
+          "ref": "docker/proxy.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "docker-compose.yml"
+        },
+        {
+          "kind": "dir",
+          "ref": "podman"
+        },
+        {
+          "kind": "file",
+          "ref": "vercel.json"
+        },
+        {
+          "kind": "file",
+          "ref": "netlify.toml"
+        },
+        {
+          "kind": "file",
+          "ref": "app.json"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/cd.yml"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/cd-cloud.yml"
+        }
+      ],
+      "layers": ["technology"]
+    },
+    {
+      "id": "dependencies-01",
+      "area": "dependencies",
+      "question": "Which external services, downloads and runtime versions does Umami depend on, and what happens without each optional one?",
+      "bank": "Q9",
+      "yes_when": "The model names each external dependency: PostgreSQL (required, with a minimum version checked) and the optional ClickHouse, Kafka and Redis; geolocation from the MaxMind GeoLite2 database fetched at build time or from CDN location headers, without which visitors have no location; Umami's own services for the dashboard's update check and for telemetry, each of which can be turned off; the Umami Cloud app behind the cloud-only features and sign-in, with the tracker served from the cloud in cloud mode; and the runtime versions (Node.js 20.19 or later, pnpm, and a ClickHouse version pinned for tests).",
+      "detail": "scripts/check-db.js refuses PostgreSQL older than 9.4. Geo database: downloaded with MAXMIND_LICENSE_KEY, from GEO_DATABASE_URL or a GitHub redistribution mirror; skipped with SKIP_BUILD_GEO and on Vercel unless BUILD_GEO is set. CDN headers: Cloudflare, Vercel, CloudFront, EdgeOne; ignored with SKIP_LOCATION_HEADERS. api.umami.is serves the update check (DISABLE_UPDATES) and build telemetry; i.umami.is the telemetry pixel (DISABLE_TELEMETRY, PRIVATE_MODE). Cloud app at CLOUD_URL behind Google Ads, Search Console, billing and sign-in; cloud.umami.is serves the tracker in cloud mode. Node 22 in the image and CI; pnpm 12.3.4; ClickHouse 25.8 pinned for tests because 26.7 and later reject the schema.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "scripts/check-db.js"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/build-geo.js"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/detect.ts",
+          "note": "CDN headers and MaxMind"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/telemetry.js"
+        },
+        {
+          "kind": "file",
+          "ref": "src/store/version.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/components/hooks/queries/useGoogleAdsQuery.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "docker-compose.test.yml",
+          "note": "ClickHouse 25.8 pin"
+        },
+        {
+          "kind": "env",
+          "ref": "MAXMIND_LICENSE_KEY"
+        },
+        {
+          "kind": "service",
+          "ref": "api.umami.is"
+        }
+      ],
+      "layers": ["technology"]
+    },
+    {
+      "id": "configuration-01",
+      "area": "configuration",
+      "question": "Which settings configure Umami, which are fixed at build time, and how are they validated?",
+      "yes_when": "The model catalogues the settings (environment variables) by purpose: the two required ones (database URL and app secret), storage, collection and tracker, app behaviour and feature switches, security, build, cloud mode, and diagnostics; says which are fixed at build time (the Next.js configuration and the tracker's collection address) and which are read at start-up or per request (the app's runtime config, the Docker request proxy, the tracker rewrite at container start); and says how they are checked (the environment and database check scripts, the app-secret check at start-up, and the 2FA encryption-key check).",
+      "detail": "Required: DATABASE_URL, APP_SECRET. Storage: CLICKHOUSE_URL, KAFKA_URL, KAFKA_BROKER, KAFKA_SASL_MECHANISM, KAFKA_SSL_ALLOW_UNAUTHORIZED, KAFKA_MAX_MESSAGE_BYTES, REDIS_URL, DATABASE_REPLICA_URL, DIRECT_DATABASE_URL, SKIP_DB_CHECK, SKIP_DB_MIGRATION. Collection: COLLECT_API_ENDPOINT, COLLECT_API_HOST, TRACKER_SCRIPT_NAME, TRACKER_SCRIPT_URL, DISABLE_BOT_CHECK, IGNORE_IP, CLIENT_IP_HEADER, TRUSTED_PROXIES, SKIP_LOCATION_HEADERS, GEOLITE_DB_PATH, REMOVE_TRAILING_SLASH, SALT_ROTATION, ENABLE_CLIENT_SALT, ERRORS_PER_MINUTE. App behaviour: BASE_PATH, API_URL, HOSTNAME, PORT, DISABLE_LOGIN, DISABLE_UI, DISABLE_UPDATES, DISABLE_TELEMETRY, PRIVATE_MODE, DEFAULT_LOCALE, DEFAULT_CURRENCY, FAVICON_URL, LINKS_URL, PIXELS_URL, FEATURE_FLAGS, ENABLE_TEST_CONSOLE, MCP_ENABLED, UMAMI_SELF_TRACK, UMAMI_SELF_RECORD, USE_UUIDV7. Security: TWO_FACTOR_ENCRYPTION_KEY, FORCE_SSL, ALLOWED_FRAME_URLS, CORS_MAX_AGE. Build: SKIP_BUILD_GEO, BUILD_GEO, GEO_DATABASE_URL, MAXMIND_LICENSE_KEY. Cloud: CLOUD_MODE, CLOUD_URL. Diagnostics: LOG_QUERY, DEBUG. Build time: the env block, headers and rewrites of next.config.ts; the tracker's collect host and endpoint. Runtime: getConfig, the Docker request proxy, update-tracker.js rewriting the tracker's endpoint at container start. Checks: scripts/check-env.js (DATABASE_URL; CLICKHOUSE_URL and REDIS_URL when CLOUD_URL is set), scripts/check-db.js, getAppSecret refusing an empty or placeholder APP_SECRET at start-up (src/instrumentation.ts), the 2FA routes refusing to work without a valid TWO_FACTOR_ENCRYPTION_KEY.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "next.config.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/config.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/check-env.js"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/app-secret.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/instrumentation.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/update-tracker.js"
+        },
+        {
+          "kind": "file",
+          "ref": "podman/env.sample"
+        },
+        {
+          "kind": "env",
+          "ref": "APP_SECRET"
+        },
+        {
+          "kind": "env",
+          "ref": "DATABASE_URL"
+        }
+      ],
+      "layers": ["technology", "application"]
+    },
+    {
+      "id": "configuration-02",
+      "area": "configuration",
+      "question": "What changes when the app runs as Umami Cloud (CLOUD_MODE) instead of self-hosted?",
+      "yes_when": "The model lists what cloud mode changes: local login and the admin section are off and sign-in comes from the cloud app; 2FA, API keys and the default-password check are off; accounts and teams are read from Redis with their plan and billing state, which limit websites, data history, replays and heatmaps, and block reports and the dashboard when billing is past due; recordings are refused for blocked accounts; Google Ads, Search Console and billing call the cloud app; tracker snippets and share URLs point at the cloud; and the environment check requires ClickHouse and Redis when a cloud URL is set. It says the cloud app, and the gateway that blocks event collection, are outside this repository.",
+      "detail": "Sign-in through /sso. Limits: the number of websites that can be created; accounts without a subscription see only the last six months of data; replays and heatmaps need a business plan; reports and the dashboard are blocked when billing is past due. The cloud app is at CLOUD_URL; /script.js is rewritten to cloud.umami.is. check-env.js requires CLICKHOUSE_URL and REDIS_URL when CLOUD_URL is set.",
+      "evidence": [
+        {
+          "kind": "env",
+          "ref": "CLOUD_MODE"
+        },
+        {
+          "kind": "env",
+          "ref": "CLOUD_URL"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/login/page.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/admin/layout.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/load.ts",
+          "note": "accounts and billing from Redis"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/websites/route.ts",
+          "note": "website limit"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/websites/[websiteId]/google-ads/GoogleAdsPage.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/check-env.js"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/request.ts",
+          "note": "six-month data window"
+        }
+      ],
+      "layers": ["technology", "application", "product"]
+    },
+    {
+      "id": "security-01",
+      "area": "security",
+      "question": "How does the API authenticate each kind of caller, and which endpoints need no authentication?",
+      "bank": "Q10",
+      "yes_when": "The model describes the central authentication check and each credential it accepts: session tokens (encrypted with the app secret and invalidated by a password change, or Redis-backed login sessions); API keys (stored hashed, self-hosted only, refused on account, auth, 2FA, user and admin endpoints); share tokens, accepted only for their own share; and the partial 2FA token, accepted only for 2FA verification. It names the endpoints that need no authentication (collection, recorder settings, login and 2FA verification, heartbeat, share slug exchange), says collection is tied to a session by a signed cache token instead, and that /mcp authenticates separately and accepts only API keys.",
+      "detail": "checkAuth. Session token: a JWT signed and then encrypted with APP_SECRET, holding the user id, role and a hash of the password; with Redis, a token naming an auth key stored in Redis with a sliding expiry. API keys: prefix umami_, hashed in api_key, last use recorded, unavailable in Umami Cloud, refused on /api/me/password, /api/me/api-keys, /api/2fa, /api/auth, /api/users and /api/admin. Share token accepted only with the share-context header and re-checked against its share. Partial 2FA token refused everywhere except /api/2fa/verify. Unauthenticated: /api/send, /api/batch, /api/record, /p/{slug}, /q/{slug}, /api/websites/{websiteId}/recorder, login and 2FA verification, /api/heartbeat, the share slug exchange.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "src/lib/auth.ts#checkAuth"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/api-key.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/jwt.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/request.ts",
+          "note": "parseRequest and skipAuth"
+        },
+        {
+          "kind": "table",
+          "ref": "api_key"
+        },
+        {
+          "kind": "env",
+          "ref": "APP_SECRET"
+        }
+      ],
+      "layers": ["security", "api"]
+    },
+    {
+      "id": "security-02",
+      "area": "security",
+      "question": "How is access to websites, teams and other resources authorised?",
+      "bank": "Q10",
+      "yes_when": "The model describes the global roles (admin, user, view-only) and team roles (owner, manager, member, view-only) and what each may do, and the per-resource permission checks (websites, teams, links, pixels, boards, reports, shares, users): admins reach everything; a resource is reachable by its owning user or, for a team resource, by team members whose role allows the action; share tokens grant read access only to the shared entities and sections; and in Umami Cloud billing state can deny access. It says each route calls these checks itself after parsing the request.",
+      "detail": "ROLE_PERMISSIONS: admin, all; user, website create, update and delete, team create; view-only, none; team-owner, team update and delete, website create, update, delete and transfer to team or user; team-manager, team update, website create, update, delete and transfer to team; team-member, website create, update and delete; team-view-only, none. Checks in src/permissions (website, team, link, pixel, board, report, share, user, entity), called after parseRequest.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "src/lib/constants.ts#ROLE_PERMISSIONS"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/permissions"
+        },
+        {
+          "kind": "file",
+          "ref": "src/permissions/website.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/permissions/team.ts"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/lib/auth.ts#hasPermission"
+        }
+      ],
+      "layers": ["security"]
+    },
+    {
+      "id": "security-03",
+      "area": "security",
+      "question": "What is the system protected against, and which code does each protection?",
+      "bank": "Q10",
+      "yes_when": "The model names the threats and the mechanism countering each: bot traffic and unwanted senders in collection (bot detection, IP and domain filters); spoofed client IPs (trusted proxies); oversized or flooding payloads (size and batch limits, the error quota, the Kafka message cap); one signed token used as another (token type and binding checks); API-key misuse (blocked account and admin paths); 2FA brute force and code reuse; stale sessions after a password change; the default admin password; a weak app secret; open redirects after SSO; clickjacking (content security policy); protocol downgrade (HSTS); and secrets committed to the repository (secret scanning in CI). It also says the API and scripts deliberately allow any origin, relying on bearer tokens rather than cookies.",
+      "detail": "Bot detection with isbot, off with DISABLE_BOT_CHECK; IGNORE_IP and the tracker's domains setting; TRUSTED_PROXIES and CLIENT_IP_HEADER. Limits: batch of at most 500, record requests of at most 200 events and 1 MB, error bodies of at most 48 KB, the per-website error quota, the Kafka message cap. Cache tokens are bound to their website; share tokens are re-checked against their share. 2FA: two_factor_rate_limit and two_factor_otp_used. The token carries a password hash. The dashboard blocks use until the default password is changed. A weak or missing APP_SECRET is refused at start. SSO redirects only to local paths. frame-ancestors in the CSP, widened only by ALLOWED_FRAME_URLS; HSTS with FORCE_SSL; the Gitleaks workflow.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/app/api/send/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/ip.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/two-factor/rate-limit.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/two-factor/replay-prevention.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/csp.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/cors.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "next.config.ts",
+          "note": "headers, HSTS"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/gitleaks.yml"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/sso/SSOPage.tsx",
+          "note": "safe redirect check"
+        }
+      ],
+      "layers": ["security"]
+    },
+    {
+      "id": "security-04",
+      "area": "security",
+      "question": "Which personal or secret data does Umami collect or hold, and how is each kind protected?",
+      "bank": "Q10",
+      "yes_when": "The model classifies the sensitive data and how each kind is protected: visitor IP addresses (used for the hashed session id and the location, never stored); derived visitor attributes and any distinct id a site sends; custom properties sent by sites; session replays (masked by a configurable level and blocked selectors); error reports (scrubbed before sending); user passwords (hashed); API keys (hashed); 2FA secrets (encrypted) and backup codes (hashed); and the app secret, which signs the session, share and cache tokens. It also says visitors can be excluded by Do Not Track or a per-browser opt-out.",
+      "detail": "Visitor attributes: location to city, browser, OS, device. Replays: input and text masking by the mask level, plus a block selector. Error text and tags are scrubbed in the tracker. Passwords use bcrypt; API keys keep a display prefix beside the hash; 2FA secrets are encrypted with TWO_FACTOR_ENCRYPTION_KEY; the secret is APP_SECRET. Do Not Track is honoured when the tracker's do-not-track setting is on.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/lib/collection-session.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/password.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/api-key.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/two-factor/crypto.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/lib/two-factor/backup-codes.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/recorder/index.js",
+          "note": "mask levels"
+        },
+        {
+          "kind": "file",
+          "ref": "src/tracker/error-utils.ts",
+          "note": "scrubbing"
+        },
+        {
+          "kind": "env",
+          "ref": "TWO_FACTOR_ENCRYPTION_KEY"
+        }
+      ],
+      "layers": ["security", "data-model"]
+    },
+    {
+      "id": "observability-01",
+      "area": "observability",
+      "question": "What does Umami record about its own operation, and how would an operator check its health or diagnose a problem?",
+      "bank": "Q11",
+      "yes_when": "The model describes what Umami records and exposes about itself: namespaced debug logging switched on by a setting; optional SQL query logging; error-ingestion outcome counters; console errors on failed writes; the heartbeat endpoint used by the Compose, Podman and test-stack health checks; the start-up database checks; its outbound telemetry and update check, each of which can be turned off; and self-tracking of the dashboard with its own tracker and recorder. It says there are no metrics, tracing or OpenTelemetry exporters.",
+      "detail": "debug-library namespaces umami:auth, umami:clickhouse, umami:errors, umami:kafka, umami:mcp, umami:prisma, umami:redis-client, on with DEBUG. SQL and parameters with LOG_QUERY. Counters are per-process and logged by src/lib/errors/metrics.ts. /api/heartbeat; check-db.js. Telemetry: a build event to api.umami.is (off with DISABLE_TELEMETRY) and the telemetry.js pixel to i.umami.is in production (off with DISABLE_TELEMETRY or PRIVATE_MODE). Self-tracking with UMAMI_SELF_TRACK and UMAMI_SELF_RECORD.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "src/lib/errors/metrics.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/heartbeat/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/api/scripts/telemetry/route.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/telemetry.js"
+        },
+        {
+          "kind": "file",
+          "ref": "src/app/(main)/App.tsx",
+          "note": "self-tracking"
+        },
+        {
+          "kind": "env",
+          "ref": "LOG_QUERY"
+        },
+        {
+          "kind": "route",
+          "ref": "GET /api/heartbeat"
+        }
+      ],
+      "layers": ["apm", "technology"]
+    },
+    {
+      "id": "testing-01",
+      "area": "testing",
+      "question": "What is tested, at which levels, and which of those tests run in CI?",
+      "bank": "Q13",
+      "yes_when": "The model accounts for four test levels: Vitest unit and component tests (182 files under src); the api-client and mcp package tests; the Playwright API integration suite (25 specs, run against a Docker test stack with a PostgreSQL or a ClickHouse profile and seeded data); and the Playwright browser end-to-end suite (8 specs). It says what CI runs (i18n lint, the OpenAPI and API-client checks, the package build, the Vitest and package tests, the app build, and secret scanning) and what it does not: neither Playwright suite, and nothing against a real PostgreSQL, ClickHouse or Kafka.",
+      "detail": "Vitest runs in jsdom; the 182 files are mostly src/lib, the hooks, permissions, queries, two-factor and the tracker, with MSW handlers and shared setup in src/test. API suite in tests/api, run without a browser by scripts/test-api.ts against docker-compose.test.yml, with an API coverage reporter. E2E in tests/e2e, against pnpm dev or the Docker test stack. CI is ci.yml: lint:i18n, openapi:generate, openapi:check --explicit, check:api:client, build:packages, the Vitest tests, the package tests and the build, plus the Gitleaks scan. CI has no database (SKIP_DB_CHECK with a dummy DATABASE_URL).",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "vitest.config.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "src/test"
+        },
+        {
+          "kind": "dir",
+          "ref": "tests/api"
+        },
+        {
+          "kind": "dir",
+          "ref": "tests/e2e"
+        },
+        {
+          "kind": "file",
+          "ref": "playwright.api.config.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "playwright.config.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "scripts/test-api.ts"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/ci.yml"
+        }
+      ],
+      "layers": ["testing"]
+    }
+  ]
+}

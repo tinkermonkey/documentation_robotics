@@ -18,6 +18,7 @@ export const SUITE_CORPORA = ["jaeger-ui", "miniflux", "umami"] as const;
 /** What a question is about. A question's id is `<area>-<NN>`. */
 export const AREAS = [
   "purpose",
+  "structure",
   "features",
   "user-flows",
   "ui",
@@ -34,7 +35,10 @@ export const AREAS = [
 ] as const;
 export type Area = (typeof AREAS)[number];
 
-/** Pointer kinds. `file`, `dir` and the path part of `symbol` (`path#Name`) are checked against the clone. */
+/**
+ * Pointer kinds. `file`, `dir` and `symbol` (`path#Name`) are checked against the clone: the path exists,
+ * and a symbol's name appears in its file. Other kinds are free text the judge reads.
+ */
 export const EVIDENCE_KINDS = ["file", "dir", "symbol", "route", "table", "service", "env", "config"] as const;
 export type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
 const PATH_KINDS: ReadonlySet<string> = new Set(["file", "dir", "symbol"]);
@@ -66,8 +70,16 @@ export interface CompletenessQuestion {
   id: string;
   area: Area;
   question: string;
-  /** What a confident "yes" rests on in this codebase: what a complete answer must account for. */
+  /**
+   * What a confident "yes" rests on in this codebase, at the grain of an architecture model: the parts,
+   * connections and facts a complete answer must hold.
+   */
   yes_when: string;
+  /**
+   * Finer points the code shows, for the judge to check the model's answer is right. A model that misses
+   * one of them can still answer "yes": only `yes_when` decides.
+   */
+  detail?: string;
   evidence: EvidencePointer[];
   /** The generic architecture-review bank question it instantiates (cli/scripts/assess-eval/questions.json). */
   bank?: string;
@@ -96,7 +108,7 @@ const SUITE_KEYS = new Set([
   "note",
   "questions",
 ]);
-const QUESTION_KEYS = new Set(["id", "area", "question", "yes_when", "evidence", "bank", "layers"]);
+const QUESTION_KEYS = new Set(["id", "area", "question", "yes_when", "detail", "evidence", "bank", "layers"]);
 const EVIDENCE_KEYS = new Set(["kind", "ref", "note"]);
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -151,6 +163,7 @@ export function validateSuite(raw: unknown, bankIds?: ReadonlySet<string>): stri
     if (!nonEmpty(q.question) || !q.question.trim().endsWith("?")) errors.push(`${where}: question must be a question ending in "?"`);
     if (!nonEmpty(q.yes_when) || q.yes_when.trim().length < 20)
       errors.push(`${where}: yes_when must say what a confident yes rests on`);
+    if (q.detail !== undefined && !nonEmpty(q.detail)) errors.push(`${where}: detail, when given, is non-empty text`);
     if (q.bank !== undefined) {
       if (!nonEmpty(q.bank) || !/^Q\d+$/.test(q.bank)) errors.push(`${where}: bank must be a bank question id such as "Q5"`);
       else if (bankIds && !bankIds.has(q.bank)) errors.push(`${where}: bank ${q.bank} is not in the generic bank`);
@@ -188,7 +201,8 @@ export function validateSuite(raw: unknown, bankIds?: ReadonlySet<string>): stri
 
 /**
  * Checks that every `file`, `dir` and `symbol` pointer names a path of the right kind in the corpus
- * clone at `root`. Returns the problems (empty when every path exists).
+ * clone at `root`, and that a symbol's name appears in its file (a text match: it catches a misspelled
+ * name, not a name that only appears in a comment). Returns the problems (empty when every pointer holds).
  */
 export function checkEvidencePaths(suite: CompletenessSuite, root: string): string[] {
   const errors: string[] = [];
@@ -204,6 +218,10 @@ export function checkEvidencePaths(suite: CompletenessSuite, root: string): stri
       const isDir = statSync(abs).isDirectory();
       if (e.kind === "dir" && !isDir) errors.push(`${q.id}: ${rel} is a file, not a dir`);
       if (e.kind !== "dir" && isDir) errors.push(`${q.id}: ${rel} is a directory, not a file`);
+      if (e.kind === "symbol" && !isDir) {
+        const name = e.ref.slice(e.ref.indexOf("#") + 1);
+        if (!readFileSync(abs, "utf8").includes(name)) errors.push(`${q.id}: ${name} does not appear in ${rel}`);
+      }
     }
   return errors;
 }
