@@ -36200,7 +36200,7 @@ application.applicationfunction.read-shown:
   type: applicationfunction
   layer_id: application
   name: readShown
-  description: Reads the cards the agent's last codebase_extract answer listed one by one, for the run it is deciding in.
+  description: Reads the cards the agent's last codebase_extract answer listed, for the run it is deciding in. After a later commit it keeps the cards whose files that commit did not change (filesChangedBetween) and returns none when git cannot compare (#2028).
   source_reference:
     provenance: extracted
     locations:
@@ -36217,7 +36217,7 @@ application.applicationfunction.write-shown:
   type: applicationfunction
   layer_id: application
   name: writeShown
-  description: "Records the cards an answer listed (a run's answer replaces the record, a later page adds to it): what a decide item may cover without confirm."
+  description: Records the cards an answer listed, each with its file (a run's answer replaces the record, a later page adds to it), under a FileLock and atomically through a temp file and rename (#2028).
   source_reference:
     provenance: extracted
     locations:
