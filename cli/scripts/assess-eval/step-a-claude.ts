@@ -1,12 +1,13 @@
 /**
- * Claude Code's invoker for the step A runner: one `claude -p` session per question, with only the
- * dr and codebase-memory MCP servers attached (`--strict-mcp-config`). The command line and the
- * stream parser are pure and tested offline; `invoke` is the only part that spends tokens, and
- * step-a.ts reaches it only past the spend guard.
+ * Claude Code's headless invoker: one `claude -p` session, with only the MCP servers it is given
+ * attached (`--strict-mcp-config`). Step A runs one per question with the dr and codebase-memory
+ * servers; classify-eval's completeness judge (judge.ts) shares it for its sessions. The command
+ * line and the stream parser are pure and tested offline; `invoke` is the only part that spends
+ * tokens, and its callers reach it only past their spend guards.
  *
  * The turn cap is enforced here, by counting assistant messages in the stream and ending the
- * process at the cap, so it does not depend on a `claude` flag. The budget cap is `claude`'s own
- * `--max-budget-usd`.
+ * process at the cap, so it does not depend on a `claude` flag; so is the wall-clock cap
+ * (`timeoutMs`). The budget cap is `claude`'s own `--max-budget-usd`.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -19,7 +20,7 @@ import type {
   McpServerSpec
 } from "./step-a-runner.js";
 
-/** What the session may use unattended: the two servers and read-only code tools. */
+/** What a step A session may use unattended: the two servers and read-only code tools. */
 export const ALLOWED_TOOLS = [
   "mcp__dr",
   "mcp__codebase-memory-mcp",
@@ -52,13 +53,14 @@ export function buildClaudeArgs(
     "--verbose",
     "--mcp-config",
     mcpConfigPath,
-    "--strict-mcp-config",
-    "--max-budget-usd",
-    String(inv.maxBudgetUsd),
-    "--allowedTools",
-    ...ALLOWED_TOOLS
+    "--strict-mcp-config"
   ];
+  if (Number.isFinite(inv.maxBudgetUsd) && inv.maxBudgetUsd > 0)
+    args.push("--max-budget-usd", String(inv.maxBudgetUsd));
+  if (inv.tools) args.push("--tools", inv.tools.join(","));
+  args.push("--allowedTools", ...(inv.allowedTools ?? ALLOWED_TOOLS));
   if (inv.model) args.push("--model", inv.model);
+  if (inv.extraArgs) args.push(...inv.extraArgs);
   return args;
 }
 
@@ -66,6 +68,9 @@ interface StreamState {
   turns: number;
   result?: Record<string, unknown>;
   lastText: string;
+  texts: string[];
+  model?: string;
+  authSource?: string;
 }
 
 /** Folds one stream-json line into the state. Unknown lines are ignored. */
@@ -84,8 +89,14 @@ export function foldStreamLine(state: StreamState, raw: string): StreamState {
         .filter((c: { type?: string }) => c?.type === "text")
         .map((c: { text?: string }) => c.text ?? "")
         .join("\n");
-      if (text) state.lastText = text;
+      if (text) {
+        state.lastText = text;
+        state.texts.push(text);
+      }
     }
+  } else if (o.type === "system" && o.subtype === "init") {
+    if (typeof o.model === "string") state.model = o.model;
+    if (typeof o.apiKeySource === "string") state.authSource = o.apiKeySource;
   } else if (o.type === "result") state.result = o;
   return state;
 }
@@ -96,12 +107,16 @@ export function resultFromStream(
 ): AgentResult {
   const state = lines.reduce<StreamState>(foldStreamLine, {
     turns: 0,
-    lastText: ""
+    lastText: "",
+    texts: []
   });
   const r = state.result;
   if (!r)
     return {
       text: state.lastText,
+      texts: state.texts,
+      agentModel: state.model,
+      authSource: state.authSource,
       turns: state.turns,
       stop: state.turns >= maxTurns ? "max-turns" : "error",
       error:
@@ -118,15 +133,33 @@ export function resultFromStream(
         : "complete";
   return {
     text: typeof r.result === "string" ? r.result : state.lastText,
+    texts: state.texts,
+    agentModel: state.model,
+    authSource: state.authSource,
     turns: typeof r.num_turns === "number" ? r.num_turns : state.turns,
     costUsd:
       typeof r.total_cost_usd === "number" ? r.total_cost_usd : undefined,
     inputTokens: usage.input_tokens,
     outputTokens: usage.output_tokens,
+    cacheReadTokens: usage.cache_read_input_tokens,
+    cacheCreationTokens: usage.cache_creation_input_tokens,
+    durationMs: typeof r.duration_ms === "number" ? r.duration_ms : undefined,
     sessionId: typeof r.session_id === "string" ? r.session_id : undefined,
     stop,
     error: stop === "error" ? subtype || "error" : undefined
   };
+}
+
+/** The stop a session ended on, once the invoker's own caps are taken into account. */
+export function stopOf(
+  r: AgentResult,
+  ended: "turns" | "time" | null
+): AgentResult {
+  if (ended === "time" && r.stop !== "complete")
+    return { ...r, stop: "timeout", error: undefined };
+  if (ended === "turns" && r.stop === "error")
+    return { ...r, stop: "max-turns", error: undefined };
+  return r;
 }
 
 export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
@@ -135,7 +168,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
     [bin, ...buildClaudeArgs(inv, "<mcp-config.json>")]
       .map((a) => (/\s/.test(a) ? JSON.stringify(a.slice(0, 60) + "...") : a))
       .join(" ") +
-    `\n  (cwd ${inv.cwd}; the session is ended at ${inv.maxTurns} assistant turns)\n  mcp-config:\n` +
+    `\n  (cwd ${inv.cwd}; the session is ended at ${inv.maxTurns} assistant turns${inv.timeoutMs ? ` or after ${Math.round(inv.timeoutMs / 60000)} minutes` : ""})\n  mcp-config:\n` +
     mcpConfigJson(inv.mcpServers)
       .split("\n")
       .map((l) => "    " + l)
@@ -146,18 +179,26 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
   },
   invoke: (inv) =>
     new Promise<AgentResult>((resolve, reject) => {
-      const dir = mkdtempSync(path.join(tmpdir(), "step-a-"));
+      const dir = mkdtempSync(path.join(tmpdir(), "claude-session-"));
       const cfg = path.join(dir, "mcp.json");
       writeFileSync(cfg, mcpConfigJson(inv.mcpServers), { mode: 0o600 });
       const child = spawn(bin, buildClaudeArgs(inv, cfg), {
         cwd: inv.cwd,
+        env: inv.env ?? process.env,
         stdio: ["ignore", "pipe", "inherit"]
       });
       const lines: string[] = [];
       let buf = "";
       let turns = 0;
-      let capped = false;
+      let ended: "turns" | "time" | null = null;
+      const timer = inv.timeoutMs
+        ? setTimeout(() => {
+            ended ??= "time";
+            child.kill("SIGTERM");
+          }, inv.timeoutMs)
+        : null;
       const done = (fn: () => void) => {
+        if (timer) clearTimeout(timer);
         rmSync(dir, { recursive: true, force: true });
         fn();
       };
@@ -173,7 +214,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
             /"type"\s*:\s*"assistant"/.test(line) &&
             ++turns >= inv.maxTurns
           ) {
-            capped = true;
+            ended ??= "turns";
             child.kill("SIGTERM");
           }
         }
@@ -182,10 +223,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       child.on("close", () =>
         done(() => {
           if (buf.trim()) lines.push(buf);
-          const r = resultFromStream(lines, inv.maxTurns);
-          resolve(
-            capped && r.stop === "error" ? { ...r, stop: "max-turns" } : r
-          );
+          resolve(stopOf(resultFromStream(lines, inv.maxTurns), ended));
         })
       );
     })

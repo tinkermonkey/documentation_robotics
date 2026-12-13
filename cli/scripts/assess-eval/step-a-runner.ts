@@ -38,12 +38,22 @@ export interface AgentInvocation {
   cwd: string;
   mcpServers: McpServerSpec[];
   maxTurns: number;
-  /** The most one session may spend, in USD. */
+  /** The most one session may spend, in USD. Not a positive number: no budget cap is passed. */
   maxBudgetUsd: number;
   model?: string;
+  /** The MCP tools and built-in tools the session may use unattended; default ALLOWED_TOOLS (step-a-claude.ts). */
+  allowedTools?: string[];
+  /** The built-in tools the session has at all (`--tools`); default Claude Code's own set. */
+  tools?: string[];
+  /** More `claude` arguments, such as `--setting-sources` or `--add-dir`. */
+  extraArgs?: string[];
+  /** The session's whole environment; default this process's. */
+  env?: Record<string, string>;
+  /** End the session after this many milliseconds (a wall-clock cap); none when absent. */
+  timeoutMs?: number;
 }
 
-export type Stop = "complete" | "max-turns" | "budget" | "error";
+export type Stop = "complete" | "max-turns" | "budget" | "timeout" | "error";
 
 export interface AgentResult {
   /** The agent's final message: where its verdict lines are read from. */
@@ -52,6 +62,17 @@ export interface AgentResult {
   costUsd?: number;
   inputTokens?: number;
   outputTokens?: number;
+  /** Input read from and written to the prompt cache: most of a long session's input. */
+  cacheReadTokens?: number;
+  cacheCreationTokens?: number;
+  /** The session's own duration, as Claude Code reports it. */
+  durationMs?: number;
+  /** The model the session ran on, as Claude Code reports it at start. */
+  agentModel?: string;
+  /** How Claude Code authenticated, as it reports it at start (`none`: the subscription's login, not an API key). */
+  authSource?: string;
+  /** Every assistant text of the session, in order: a capped session's earlier answers are here. */
+  texts?: string[];
   sessionId?: string;
   stop: Stop;
   error?: string;

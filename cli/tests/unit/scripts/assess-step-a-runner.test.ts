@@ -15,9 +15,11 @@ import path from "node:path";
 import { loadBank } from "../../../scripts/assess-eval/bank.js";
 import { checkLog, parseLog } from "../../../scripts/assess-eval/log-check.js";
 import {
+  ALLOWED_TOOLS,
   buildClaudeArgs,
   mcpConfigJson,
-  resultFromStream
+  resultFromStream,
+  stopOf
 } from "../../../scripts/assess-eval/step-a-claude.js";
 import {
   buildMcpServers,
@@ -293,5 +295,62 @@ describe("Claude Code invoker", () => {
       ).stop
     ).toBe("budget");
     expect(resultFromStream([], 5).stop).toBe("error");
+  });
+  it("keeps step A's command line when no option is given", () => {
+    const a = buildClaudeArgs(inv(), "/tmp/c.json");
+    expect(a).not.toContain("--tools");
+    expect(a.slice(a.indexOf("--allowedTools") + 1)).toEqual(ALLOWED_TOOLS);
+  });
+  it("takes the tool list, the allowed tools and extra arguments, and drops a budget cap that is not positive", () => {
+    const a = buildClaudeArgs(
+      {
+        ...inv(),
+        maxBudgetUsd: NaN,
+        tools: ["Read", "Grep"],
+        allowedTools: ["mcp__dr__model_show", "Read"],
+        extraArgs: ["--setting-sources", "", "--add-dir", "/m"],
+        model: "opus"
+      },
+      "/tmp/c.json"
+    );
+    expect(a).not.toContain("--max-budget-usd");
+    expect(a[a.indexOf("--tools") + 1]).toBe("Read,Grep");
+    expect(a.slice(a.indexOf("--allowedTools") + 1, a.indexOf("--model"))).toEqual(["mcp__dr__model_show", "Read"]);
+    expect(a.slice(-4)).toEqual(["--setting-sources", "", "--add-dir", "/m"]);
+  });
+  it("keeps every assistant text, the model and auth source, cache tokens and duration", () => {
+    const text = (t: string) => JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: t }] } });
+    const r = resultFromStream(
+      [
+        JSON.stringify({ type: "system", subtype: "init", model: "claude-opus-5-5", apiKeySource: "none" }),
+        text("one"),
+        JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "Read" }] } }),
+        text("two"),
+        JSON.stringify({
+          type: "result",
+          subtype: "success",
+          result: "two",
+          num_turns: 2,
+          duration_ms: 1234,
+          usage: { input_tokens: 3, output_tokens: 4, cache_read_input_tokens: 500, cache_creation_input_tokens: 60 }
+        })
+      ],
+      50
+    );
+    expect(r).toMatchObject({
+      texts: ["one", "two"],
+      agentModel: "claude-opus-5-5",
+      authSource: "none",
+      cacheReadTokens: 500,
+      cacheCreationTokens: 60,
+      durationMs: 1234
+    });
+  });
+  it("reads a session the invoker ended as a turn or time stop, never as an error", () => {
+    const cut = resultFromStream([], 5);
+    expect(stopOf(cut, "turns").stop).toBe("max-turns");
+    expect(stopOf(cut, "time")).toMatchObject({ stop: "timeout", error: undefined });
+    expect(stopOf({ ...cut, stop: "complete" }, "time").stop).toBe("complete");
+    expect(stopOf(cut, null).stop).toBe("error");
   });
 });
