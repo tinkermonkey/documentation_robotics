@@ -6,7 +6,7 @@
  *
  * Handles 5 component types:
  * - reference_sheets: Knowledge base files (.md files in knowledge/)
- * - commands: Slash commands (.md files in commands/)
+ * - commands: Slash commands (.md files in commands/): /dr-plan, /dr-extract, /dr-verify
  * - agents: Specialized agents (.md files in agents/)
  * - skills: Auto-activating capabilities (directories with SKILL.md)
  * - templates: Customization templates (mixed file types)
@@ -664,7 +664,7 @@ export class ClaudeIntegrationManager extends BaseIntegrationManager {
   private printNextSteps(): void {
     console.log(ansis.bold("\nNext steps:"));
     console.log("1. Reference sheets available in: .claude/knowledge/");
-    console.log("2. Try slash commands: /dr-init, /dr-model");
+    console.log("2. Try slash commands: /dr-plan, /dr-extract, /dr-verify");
     console.log("3. Run: dr claude status");
     console.log(ansis.dim("\nNote: Restart Claude Code to load new files and the plugin"));
   }

@@ -1,6 +1,6 @@
 ---
 name: dr_codebase_memory
-description: Graph-based code intelligence for using dr analyzer subcommands to understand codebase structure, discover elements, and verify model alignment
+description: Graph-based code intelligence through the dr MCP server (codebase_index, codebase_query, codebase_verify, codebase_extract, codebase_tests) to understand codebase structure, discover elements and check the model against the code; the dr analyzer commands are the same graph for a terminal
 triggers:
   [
     "what endpoints exist",
@@ -17,13 +17,11 @@ triggers:
     "extract workflows",
     "code changes verification"
   ]
-version: 0.1.3
 ---
 
 # Codebase Memory Skill
 
-**Scope:** CLI version 0.1.3
-**Purpose:** Teaches agents when and how to use `dr analyzer` subcommands for graph-based code intelligence rather than running grep+Read loops to understand codebase structure.
+**Purpose:** Teaches agents when and how to ask the code graph, through the dr MCP server, for structural code intelligence rather than running grep+Read loops to understand codebase structure. The `dr analyzer` commands later in this skill are the same graph for a terminal, for when the dr MCP server is not connected.
 
 **What the graph is for:** it is evidence you interpret, never an answer. The analyzer finds what the
 index reports (declarations, calls, routes); you read the code and decide what it means for the model
@@ -72,9 +70,27 @@ This skill activates when:
 
 ---
 
-## Core Commands
+## The MCP tools
 
-The `dr analyzer` surface provides ten subcommands for codebase discovery and verification. Each has a specific purpose and confidence level:
+In an MCP session these are the tools, and the first choice:
+
+| Question | Tool |
+| --- | --- |
+| Is there an index, and is it fresh? | `project_status` (its `codeIndex`), then `codebase_index` with `wait: 30` (and `status: true` until `job.state` is `done`) |
+| What does the code have: routes, callers, imports, ADRs? | `codebase_query` with `view: "schema"` first, then `cypher` |
+| How is the code grouped? | `codebase_query` with `view: "components"` or `"clusters"` |
+| Is the model complete against the code? | `codebase_verify` (read-only; `/dr-verify`) |
+| Model the code, or reconcile it after changes | `codebase_extract` (`/dr-extract`), or with `since` to verify a build (`/dr-plan` step 7) |
+| How do the tests group, and what do they cover? | `codebase_tests` |
+
+Every `codebase_extract`, `codebase_verify` and `changeset_verify` answer carries `interpret`: read
+it first. The graph is reached only through these tools, never through the analyzer's own MCP
+server.
+
+## In a terminal: `dr analyzer`
+
+When the dr MCP server is not connected, the `dr analyzer` commands read the same graph. Each has a
+specific purpose and confidence level:
 
 ### 1. `dr analyzer discover`
 
@@ -405,6 +421,56 @@ dr analyzer verify --json
 
 ---
 
+## Dual-root projects: where the code is
+
+Your Documentation Robotics project has two roots:
+
+- **Model Root** (project root): The directory that **contains** your `documentation-robotics/` folder (manifest, changesets, layers live under `documentation-robotics/model/`)
+- **Codebase Root**: Where your actual source code is located
+
+These can be the **same directory** (typical case) or **different directories** (useful for monorepos, federated architectures, or farms).
+
+### How the codebase root is found
+
+When `codebase_index` or an analyzer command runs, the codebase root is resolved in this order:
+
+1. **`--codebase-path` CLI flag** — Global option that overrides all other resolution methods
+2. **`manifest.codebase_path`** — Path relative to the model root, i.e. the directory that contains `documentation-robotics/`, **not** the `documentation-robotics/model/` folder the manifest sits in (configured in `documentation-robotics/model/manifest.yaml`; an absolute path also works)
+3. **Farm auto-resolution** — If your model is inside a farm, resolved from farm configuration
+4. **Default** — Uses the model root itself
+
+**Example Resolution:**
+
+```
+Model root:    /workspace/my-app-model/           (contains documentation-robotics/model/manifest.yaml)
+Codebase root: /workspace/my-app/                 (source code lives here)
+
+Configure in /workspace/my-app-model/documentation-robotics/model/manifest.yaml:
+  codebase_path: ../my-app
+
+Resolved as /workspace/my-app-model/../my-app = /workspace/my-app
+
+Monorepo variant: model root /workspace/monorepo/, code in /workspace/monorepo/services/api/
+  codebase_path: services/api
+
+Or configure via farm (auto-detected if model is in a farm)
+```
+
+### Re-index after changing it
+
+If you have a pre-existing CBM project entry that was indexed under the old (incorrect) model root, you need to re-index after enabling the dual-root configuration:
+
+```bash
+# After configuring codebase_path in manifest.yaml (in an MCP session: codebase_index with force: true)
+dr analyzer index --force
+```
+
+This ensures the analyzer indexes the correct codebase root.
+
+---
+
+---
+
 ## Files the code writes: caches and file stores
 
 `codebase_extract` lists directories the code writes as `storeCandidates` of kind `written-directory`: where
@@ -544,41 +610,30 @@ The analyzer may not be installed or indexed. Handle with four-tier degradation:
 
 ---
 
-## MCP Escape Hatch
+## Custom graph queries
 
-For use cases not covered by `dr analyzer` subcommands, the codebase-memory MCP provides lower-level graph access:
+For a question no listed tool or command answers, ask the graph directly with `codebase_query`.
 
-### Available MCP Tools
+**Always ask for the schema first** (`view: "schema"`). It lists:
 
-- `mcp__codebase-memory-mcp__get_graph_schema` — Retrieve graph schema (structure, node types, edge types)
-- `mcp__codebase-memory-mcp__query_graph` — Execute custom Cypher query against the codebase graph
-
-### Protocol
-
-**Always run `get_graph_schema` first** before any custom Cypher query. This tells you:
-
-- Available node labels (`Route`, `Function`, `Method`, `Class`, `Interface`, `Module`, `File`, `Table`, `Resource`, etc.)
-- Available edge types, in uppercase (`CALLS`, `CALL_REFERENCE`, `USAGE`, `IMPORTS`, `HANDLES`, `HTTP_CALLS`, `DEPENDS_ON`, etc.)
-- Node and edge properties
+- The node labels (`Route`, `Function`, `Method`, `Class`, `Interface`, `Module`, `File`, `Table`, `Resource`, etc.)
+- The edge types, in uppercase (`CALLS`, `CALL_REFERENCE`, `USAGE`, `IMPORTS`, `HANDLES`, `HTTP_CALLS`, `DEPENDS_ON`, etc.)
+- How many of each the graph holds
 
 **Example:**
 
-```bash
-# 1. Get schema first
-mcp__codebase-memory-mcp__get_graph_schema
-
-# 2. Write custom Cypher query
-mcp__codebase-memory-mcp__query_graph
-MATCH (fn:Function) WHERE fn.name CONTAINS "payment"
-RETURN fn.qualified_name, fn.docstring
+```text
+codebase_query { view: "schema" }
+codebase_query { cypher: "MATCH (fn:Function) WHERE fn.name CONTAINS 'payment' RETURN fn.qualified_name AS qn, fn.file_path AS file" }
 ```
 
-**When to use MCP over `dr analyzer`:**
+Give every returned value an `AS` alias. In a terminal, `dr analyzer query <cypher>` runs the same
+query. Use a custom query for:
 
-- Finding all nodes of a specific type (e.g., all "Payment" related functions)
-- Complex graph traversals (e.g., "functions that call X and are called by Y")
-- Custom filtering based on node properties
-- Exploring graph structure itself
+- Finding all nodes of a kind (e.g., all "Payment" related functions)
+- Graph traversals (e.g., "functions that call X and are called by Y")
+- Filtering on node properties
+- Exploring the graph's structure itself
 
 ---
 
@@ -645,13 +700,13 @@ dr analyzer verify --json
 
 ## Quick Reference
 
-**Activation Triggers:**
+**Activation Triggers** (MCP tool; terminal command):
 
-- "What endpoints exist?" → `dr analyzer endpoints`
-- "Is the model complete?" → `dr analyzer verify`, then read the code behind each item it lists
-- "What services are here?" → `dr analyzer services` (+ user confirmation)
-- "What databases?" → `dr analyzer datastores` (verify manually)
-- "Does this call that?" → `dr analyzer callers|callees <fqn>`
+- "What endpoints exist?" → `codebase_query` (`MATCH (r:Route) ...`); `dr analyzer endpoints`
+- "Is the model complete?" → `codebase_verify`, then read the code behind each item it lists; `dr analyzer verify`
+- "What services are here?" → `codebase_query` with `view: "components"` (+ user confirmation); `dr analyzer services`
+- "What databases?" → `codebase_query` on imports (verify manually); `dr analyzer datastores`
+- "Does this call that?" → `codebase_query` on `CALLS`; `dr analyzer callers|callees <fqn>`
 
 **Confidence Levels:**
 
@@ -661,7 +716,7 @@ dr analyzer verify --json
 
 **Fallback When Analyzer Unavailable:**
 
-- Mention capability once: "See `dr analyzer discover` to install analyzer support"
+- Mention capability once: "`codebase_index` builds the index (in a terminal, `dr analyzer discover` installs analyzer support)"
 - Use Read/Glob/Grep for structural questions
 - Do NOT repeatedly offer analyzer
 

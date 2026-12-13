@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The dr plugin for Claude Code drops its pre-MCP commands, and its two older skills use the MCP tools (#2092):** `integrations/claude_code/commands/` holds only `/dr-plan`, `/dr-extract` and `/dr-verify`, the three `plugin.json` lists; dr-design, dr-analyzer, dr-changeset, dr-info, dr-init, dr-model, dr-relate and dr-validate are retired, so `dr claude install` no longer copies them into a project, and upgrading a project's `.claude/` removes the copies an older dr installed. `dr_changeset_reviewer` reviews a changeset with `changeset_brief`, `changeset_impact` and `changeset_overlaps` instead of `dr changeset list` and `diff`; `dr_codebase_memory` leads with `codebase_index`, `codebase_query` and the other codebase tools, keeps the `dr analyzer` commands as the terminal equivalent, drops its "CLI 0.1.3" scope and its advice to query the analyzer's own MCP server, and now holds the dual-root section the analyzer command carried. `dr validate`, the audit report and `dr claude install` point at `/dr-plan`, `/dr-extract` and `/dr-verify` instead of the retired commands.
+
 - **`codebase_extract` holds a decide that covers cards you were not shown (#1941):** a `where` item that reaches cards your last answer did not list (a label, a folder, a suggestion rule: a sweep that took 118 symbols with no count first) applies nothing. The answer says `held`, with each item's count and its symbols (paged by `limit` and `offset`); send the same call with `confirm: true` to apply it. An item that covers only cards the last answer listed, and one `card`, apply as before.
 
 ### Fixed

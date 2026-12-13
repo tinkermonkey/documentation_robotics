@@ -203,7 +203,7 @@ Ready for extraction with /dr-extract
 
 **Then proceed to Step 3** with the analyzer installed. This enables `/dr-verify` for gap and drift detection.
 
-For complete analyzer documentation including dual-root configuration, see [dr-analyzer.md](../commands/dr-analyzer.md).
+For complete analyzer documentation including dual-root configuration, see the [`dr_codebase_memory` skill](../skills/dr_codebase_memory/SKILL.md).
 
 ---
 
@@ -295,7 +295,7 @@ Map complete (changeset extract-1a2b3c4)
 Decided in bulk: 61 cards (suggestions accepted, with the rules named)
 Placed by the agent: 13 cards; rejected as not elements: 22 (reasons recorded)
 Upper layers inferred: 5 business, 2 security, 1 motivation, each with its evidence
-Relationships: 48 accepted, 6 rejected; orphans left: 3 (see /dr-relate --orphans)
+Relationships: 48 accepted, 6 rejected; orphans left: 3 (wire them in a changeset with /dr-plan)
 
 Could not settle: 2 (asked in one list)
 Tools could not confirm: 9 (checked in the code: 8 confirmed, 1 noted)
@@ -303,7 +303,7 @@ Tools could not confirm: 9 (checked in the code: 8 confirmed, 1 noted)
 Next steps:
   - Review the changeset in the viewer (review_open)
   - Verify against code: /dr-verify
-  - Establish relationships: /dr-relate --orphans
+  - Wire the orphans: /dr-plan (relationship_add in a changeset)
 ```
 
 ### 3f: Source Provenance
@@ -532,16 +532,16 @@ Verifying against base model (no active changeset)
 Next Steps:
 
 1. Review added operations:
-   /dr-validate --strict
+   dr validate --strict
 
 2. View detailed report:
    /dr-verify --output verify.json
 
-3. Full recursive extraction (systematic):
-   /dr-relate --orphans
+3. Wire what is still disconnected:
+   /dr-plan
 
-4. Sync team:
-   /dr-changeset preview
+4. Review the changeset in the viewer:
+   review_open
 ```
 
 ---
@@ -605,11 +605,7 @@ Next Steps:
 
 **If you extracted the model but `/dr-extract` didn't fully wire relationships:**
 
-```bash
-/dr-relate --orphans
-```
-
-This systematically establishes intra-layer and cross-layer relationships for elements that are still disconnected.
+Plan the missing relationships as a changeset with `/dr-plan`: `changeset_brief` with `sections: ["unwired"]` lists the expected links each element lacks, and `relationship_add` with `relationships: [...]` wires several at once.
 
 ### 5d: Final Validation
 
@@ -629,11 +625,11 @@ Validation Results
 
 1. api.operation.create-order
    Warning: No security policy assigned
-   Recommendation: Add authentication via /dr-design
+   Recommendation: Add authentication in a changeset with /dr-plan
 
 2. application.service.payment-service
    Warning: Critical service not monitored
-   Recommendation: Add APM metrics via /dr-model
+   Recommendation: Add APM metrics in a changeset with /dr-plan
 ```
 
 ---
@@ -747,7 +743,7 @@ dr analyzer index         # Reindex if stale
 
 ```bash
 dr validate --strict      # See all errors
-/dr-model                 # Manually fix issues
+/dr-plan                  # Fix them in a changeset
 dr validate --strict      # Revalidate
 ```
 
@@ -755,12 +751,10 @@ dr validate --strict      # Revalidate
 
 ## Related Commands
 
-- **Initialize:** `/dr-init <project-name>` — Create new model
+- **Plan:** `/dr-plan` — Plan a change as a changeset (it creates the model with `project_init` when there is none)
 - **Map:** `/dr-extract [<path>]` — Map the codebase into the model
 - **Verify:** `/dr-verify` — Cross-reference against analyzer
 - **Validate:** `dr validate` — Validate model integrity
-- **Enhance:** `/dr-model` — Manually add/adjust elements
-- **Relate:** `/dr-relate` — Wire relationships
 - **Sync:** `/dr-extract --since <ref>` — Update when code changes
 - **Search:** `dr search` — Query extracted elements
 - **Show:** `dr show <element-id>` — Inspect element details
@@ -772,16 +766,16 @@ dr validate --strict      # Revalidate
 Once your model is extracted and verified:
 
 1. **Document Business Goals**
-   - `/dr-model Add motivation layer goals`
+   - `/dr-plan Add the goals the code serves`
 
 2. **Add Security Policies**
-   - `/dr-model Add authentication to public endpoints`
+   - `/dr-plan Add authentication to public endpoints`
 
 3. **Establish Monitoring**
-   - `/dr-model Add APM metrics to critical services`
+   - `/dr-plan Add APM metrics to critical services`
 
-4. **Create Changesets**
-   - `/dr-changeset Create changeset for new feature`
+4. **Plan the Next Change**
+   - `/dr-plan <the change>` — a staged changeset for the next feature
 
 5. **Export for Stakeholders**
    - `dr export archimate` — Export to ArchiMate format

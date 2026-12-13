@@ -30,5 +30,3 @@ If the `dr` tools are not available, say so and point the user to
 
 - `/dr-verify` - Check the model against the code without writing anything (read-only)
 - `/dr-plan` - Plan a change as a changeset, and verify the build against it
-- `/dr-relate` - Wire relationships between elements (run after an extraction to clear orphans)
-- `/dr-analyzer` - Set up and inspect the code analyzer
