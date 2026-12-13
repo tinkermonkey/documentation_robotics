@@ -27719,6 +27719,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-relationships
+  target: data-model.objectschema.link-evidence
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
   target: data-model.objectschema.plan-relationships-options
   predicate: accesses
   layer: application
@@ -27732,6 +27738,18 @@
   category: structural
 - source: application.applicationfunction.plan-relationships
   target: data-model.objectschema.relationship-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: data-model.objectschema.rolled-up-end
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: data-model.objectschema.unmodelled-call
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -27779,6 +27797,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-relationships
+  target: application.applicationfunction.short-qualified-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationships
   target: application.applicationfunction.tested-stem
   predicate: depends-on
   layer: application
@@ -27787,6 +27810,12 @@
   target: application.applicationfunction.to-kebab-case
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: motivation.requirement.extraction-stages-only-what-an-agent-decided
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.plan-to-proposal-document
   target: application.applicationservice.exchange-reflection-plans-with-context-studio
@@ -43296,6 +43325,11 @@
   predicate: specializes
   layer: data-model
   category: structural
+- source: data-model.objectschema.relationship-plan
+  target: data-model.objectschema.unmodelled-call
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.repository
   target: motivation.requirement.a-checkout-is-addressed-below-its-project
   predicate: satisfies
@@ -47070,6 +47104,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-through-a-constructor-injected-port-1618-is-suggested-as-a-depends-on-link-from-the-service-e6063fa4
   target: application.applicationfunction.extraction-config-from
   predicate: tests
@@ -47078,6 +47118,54 @@
   category: structural
 - source: testing.testcasesketch.a-call-through-a-constructor-injected-port-1618-is-suggested-as-a-depends-on-link-from-the-service-e6063fa4
   target: application.applicationfunction.tier0rules-from
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-does-the-same-when-the-element-sharing-the-file-is-one-59b5057b
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-leaves-out-a-call-within-one-file-a-tests-call-and-a-call-ee39519f
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-suggests-no-link-to-another-function-that-only-shares-the-999f5963
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-does-not-roll-a-top-level-e462b16c
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-links-a-callee-that-is-itself-an-7d0fdd2f
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-callee-up-to-the-element-13e04b57
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-method-up-to-the-class-b858d7be
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application
@@ -47808,6 +47896,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-gives-the-sketch-no-link-from-another-cases-25646b56
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name
   target: application.applicationfunction.find-symbol
   predicate: tests
@@ -47832,6 +47926,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-1162-says-nothing-for-one-or-two
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -47888,6 +47988,24 @@
   category: structural
 - source: testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-1162-warns-when-most-missing-relationships-0da869c3
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-65f3e76c
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-1f107abc
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application
@@ -57692,6 +57810,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-1086-a-call-to-a-function-no-element-names-69902427
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application

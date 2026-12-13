@@ -56974,42 +56974,6 @@ testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-giv
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-1527d684:
-  id: 51ae6cc5-dbf2-47d9-bbfa-3eb9f9d9d95f
-  path: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-1527d684
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a write to a member of a class that has no element, in a file with one element (#1665) > does not link the schema the file's only element stands for from a name-only write to another class's member
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/analyzers/call-collisions.test.ts
-        symbol: a write to a member of a class that has no element, in a file with one element (#1665) > does not link the schema the file's only element stands for from a name-only write to another class's member
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
-testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-cf077c7f:
-  id: 91b81266-99b1-49ad-89e7-564883fade23
-  path: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-cf077c7f
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a write to a member of a class that has no element, in a file with one element (#1665) > links it when the caller's file imports the class's module
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/analyzers/call-collisions.test.ts
-        symbol: a write to a member of a class that has no element, in a file with one element (#1665) > links it when the caller's file imports the class's module
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
 testing.testcasesketch.a-call-through-a-constructor-injected-port-1618-is-suggested-as-a-depends-on-link-from-the-service-e6063fa4:
   id: 716cdbe2-4cda-4b89-81df-590baaad6eec
   path: testing.testcasesketch.a-call-through-a-constructor-injected-port-1618-is-suggested-as-a-depends-on-link-from-the-service-e6063fa4
@@ -67728,4 +67692,239 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-
   metadata:
     created_at: 2026-12-13T19:51:11.513Z
     updated_at: 2026-12-13T19:51:11.513Z
+    version: 1
+
+testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183:
+  id: a0ed406a-535c-4684-b017-ac31d1204cb7
+  path: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write to a member of a class that has no element, in a file with one element (#1665) > does not link the class that only shares the file with the member's class, and says the member is unmodelled (#2019)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-collisions.test.ts
+        symbol: a write to a member of a class that has no element, in a file with one element (#1665) > does not link the class that only shares the file with the member's class, and says the member is unmodelled (#2019)
+  metadata:
+    created_at: 2026-12-13T19:46:04.789Z
+    updated_at: 2026-12-13T19:46:04.789Z
+    version: 1
+testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-65f3e76c:
+  id: 7f9f793a-ac9c-4c58-841f-9f2668d7e683
+  path: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-65f3e76c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write to a member of a class that has no element, in a file with one element (#1665) > does not link the schema the file as a whole stands for from a name-only write to another class's member
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-collisions.test.ts
+        symbol: a write to a member of a class that has no element, in a file with one element (#1665) > does not link the schema the file as a whole stands for from a name-only write to another class's member
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-1f107abc:
+  id: 8709fa25-27a2-40a1-8769-0e5d1eacdafd
+  path: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-1f107abc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write to a member of a class that has no element, in a file with one element (#1665) > links it when the caller's file imports the class's module, and the evidence says the member was rolled up to the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-collisions.test.ts
+        symbol: a write to a member of a class that has no element, in a file with one element (#1665) > links it when the caller's file imports the class's module, and the evidence says the member was rolled up to the file
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them:
+  id: a4b680c9-c76a-42cd-bd0f-a09d22d28308
+  path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol no element names (#2019) > counts the calls and the elements that make them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol no element names (#2019) > counts the calls and the elements that make them
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-does-the-same-when-the-element-sharing-the-file-is-one-59b5057b:
+  id: 81bd7af6-29f0-4418-bc62-c8c71bf3564a
+  path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-does-the-same-when-the-element-sharing-the-file-is-one-59b5057b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol no element names (#2019) > does the same when the element sharing the file is one this run adds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol no element names (#2019) > does the same when the element sharing the file is one this run adds
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-leaves-out-a-call-within-one-file-a-tests-call-and-a-call-ee39519f:
+  id: fcbb5e72-0ded-42cc-a223-4ec9b34ca814
+  path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-leaves-out-a-call-within-one-file-a-tests-call-and-a-call-ee39519f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol no element names (#2019) > leaves out a call within one file, a test's call, and a call from code no element stands for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol no element names (#2019) > leaves out a call within one file, a test's call, and a call from code no element stands for
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-suggests-no-link-to-another-function-that-only-shares-the-999f5963:
+  id: f2563b9d-8db9-40c8-bc02-49f2c851a899
+  path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-suggests-no-link-to-another-function-that-only-shares-the-999f5963
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol no element names (#2019) > suggests no link to another function that only shares the callee's file, and lists the callee as unmodelled
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol no element names (#2019) > suggests no link to another function that only shares the callee's file, and lists the callee as unmodelled
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-does-not-roll-a-top-level-e462b16c:
+  id: 768c569d-47d8-4a7e-87d5-babb1b58c9aa
+  path: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-does-not-roll-a-top-level-e462b16c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol that has an element, or that an element contains > does not roll a top-level function up to a class that only shares its file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol that has an element, or that an element contains > does not roll a top-level function up to a class that only shares its file
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-links-a-callee-that-is-itself-an-7d0fdd2f:
+  id: d5f242f5-6ce2-4180-a6c5-1430390086a0
+  path: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-links-a-callee-that-is-itself-an-7d0fdd2f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol that has an element, or that an element contains > links a callee that is itself an element, with nothing rolled up
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol that has an element, or that an element contains > links a callee that is itself an element, with nothing rolled up
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-callee-up-to-the-element-13e04b57:
+  id: 39f3e112-feda-40a0-8975-6c4e96d1c995
+  path: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-callee-up-to-the-element-13e04b57
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol that has an element, or that an element contains > rolls a callee up to the element that stands for its whole module, and the evidence says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol that has an element, or that an element contains > rolls a callee up to the element that stands for its whole module, and the evidence says so
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-method-up-to-the-class-b858d7be:
+  id: 9095428c-d8dd-4a93-afe1-213ea9be4370
+  path: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-method-up-to-the-class-b858d7be
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call to a symbol that has an element, or that an element contains > rolls a method up to the class that has an element, and the evidence names the class
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a call to a symbol that has an element, or that an element contains > rolls a method up to the class that has an element, and the evidence names the class
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72:
+  id: e282fe51-2754-41b1-86b9-dbef524fe538
+  path: testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test's call into code no element stands for > still counts as a test of the element that owns the file, marked as inferred in the evidence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: a test's call into code no element stands for > still counts as a test of the element that owns the file, marked as inferred in the evidence
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-1086-a-call-to-a-function-no-element-names-69902427:
+  id: 205763d0-54de-4ba2-a6c9-7594c020ac38
+  path: testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-1086-a-call-to-a-function-no-element-names-69902427
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract call-edge evidence and OTEL exporters (#1086) > a call to a function no element names is listed as unmodelled, not linked to another function in its file (#2019)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract call-edge evidence and OTEL exporters (#1086) > a call to a function no element names is listed as unmodelled, not linked to another function in its file (#2019)
+  metadata:
+    created_at: 2026-12-13T19:46:04.790Z
+    updated_at: 2026-12-13T19:46:04.790Z
     version: 1

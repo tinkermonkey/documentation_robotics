@@ -1,0 +1,10 @@
+id: changeset-1797191878604-6pkvv0tib
+name: close-model-gaps-pr-2113
+description: "Close model gaps found reviewing PR #2113: the MCP-level test sketch for #2019 tests plan-relationships, and RelationshipPlan references UnmodelledCall."
+created: 2026-12-13T19:57:58.654Z
+modified: 2026-12-13T19:58:16.195Z
+status: committed
+baseSnapshot: v2:sha256:395a0992e2de8b97f3b35c751ad3002a4435644571b02ab95864e0f3c8acfdf7
+origin:
+  kind: plan
+purpose: plan
