@@ -117,6 +117,22 @@ export class CbmToolError extends CLIError {
   }
 }
 
+/**
+ * A paged read that CBM answered `stale_cursor` on every restart: the project was reindexed
+ * under it again and again (#2111). A system condition, not a mistake in the call: it says to
+ * repeat the call, and is never restarted again or reworded as a user error.
+ */
+export class CbmIndexChangedError extends CbmToolError {
+  constructor(tool: string, restarts: number) {
+    super(
+      tool,
+      `the project was reindexed while this read was paging through its results, ${restarts + 1} times in a row (stale_cursor). Repeat the call`,
+      "codebase-memory-mcp reindexes by itself after a commit or an edit, and a paged read that one lands in the middle of has to start over. It succeeds once the code stops changing."
+    );
+    this.name = "CbmIndexChangedError";
+  }
+}
+
 type Obj = Record<string, unknown>;
 
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -132,6 +148,16 @@ const DETECT_PAGE = 1000;
 const MAX_OUTPUT_TOKENS = 1_000_000;
 /** Guard against a server that keeps reporting has_more without advancing. */
 const MAX_PAGES = 1000;
+/**
+ * How many times one paged read starts over from its first page when CBM answers `stale_cursor`
+ * (the project was reindexed between its pages) before it gives up and says to repeat the call.
+ */
+export const MAX_STALE_RESTARTS = 3;
+
+/** CBM refused a cursor because the project was reindexed after it was issued (#2111). */
+function isStaleCursor(error: unknown): error is CbmToolError {
+  return error instanceof CbmToolError && !(error instanceof CbmIndexChangedError) && /stale_cursor/i.test(error.detail);
+}
 
 /**
  * Throw if a tool result is an error payload. Since we always ask for JSON, a bare string is
@@ -691,25 +717,52 @@ export class CbmTools {
     return nodes;
   }
 
-  /** query_graph across every page (cursor continuation, offset as fallback). */
+  /**
+   * query_graph across every page (cursor continuation, offset as fallback). A reindex between
+   * pages starts the whole read over (see {@link readFromFirstPage}).
+   */
   async queryGraph(query: string, project: string): Promise<QueryGraphResult> {
-    const base = { query, project, max_rows: QUERY_PAGE, max_output_tokens: MAX_OUTPUT_TOKENS };
-    let res = normalizeQueryGraph(await this.call("query_graph", base));
-    const columns = res.columns;
-    const rows = [...res.rows];
-    let offset = 0;
-    for (let page = 1; page < MAX_PAGES && res.hasMore; page++) {
-      if (res.nextCursor) {
-        res = normalizeQueryGraph(await this.call("query_graph", { ...base, cursor: res.nextCursor }));
-      } else if (res.nextOffset !== undefined && res.nextOffset > offset) {
-        offset = res.nextOffset;
-        res = normalizeQueryGraph(await this.call("query_graph", { ...base, offset }));
-      } else {
-        break;
+    return this.readFromFirstPage("query_graph", async () => {
+      const base = { query, project, max_rows: QUERY_PAGE, max_output_tokens: MAX_OUTPUT_TOKENS };
+      let res = normalizeQueryGraph(await this.call("query_graph", base));
+      const columns = res.columns;
+      const rows = [...res.rows];
+      let offset = 0;
+      for (let page = 1; page < MAX_PAGES && res.hasMore; page++) {
+        if (res.nextCursor) {
+          res = normalizeQueryGraph(await this.call("query_graph", { ...base, cursor: res.nextCursor }));
+        } else if (res.nextOffset !== undefined && res.nextOffset > offset) {
+          offset = res.nextOffset;
+          res = normalizeQueryGraph(await this.call("query_graph", { ...base, offset }));
+        } else {
+          break;
+        }
+        rows.push(...res.rows);
       }
-      rows.push(...res.rows);
+      return { columns, rows };
+    });
+  }
+
+  /**
+   * Run one read that pages through a tool (every page after the first carries a cursor) and,
+   * when CBM answers `stale_cursor` because its auto-watch reindexed the project between two
+   * pages, run the whole read again from its first page, without a cursor (#2111). `read` builds
+   * its rows, nodes and cursors itself on every run, so a restart keeps nothing of the pass it
+   * drops: the result comes from one index and no row is counted twice. After
+   * {@link MAX_STALE_RESTARTS} restarts the read fails with an error that says to repeat the call;
+   * any other error passes through as it came.
+   */
+  private async readFromFirstPage<T>(tool: string, read: () => Promise<T>): Promise<T> {
+    for (let restarts = 0; ; restarts++) {
+      try {
+        return await read();
+      } catch (error) {
+        if (!isStaleCursor(error)) throw error;
+        if (restarts >= MAX_STALE_RESTARTS) {
+          throw new CbmIndexChangedError(tool, restarts);
+        }
+      }
     }
-    return { columns, rows };
   }
 
   /**
@@ -722,27 +775,29 @@ export class CbmTools {
     depth: number;
     project: string;
   }): Promise<TraceResult | null> {
-    const base = {
-      ...args,
-      depth: Math.max(1, args.depth),
-      limit: TRACE_PAGE,
-      max_output_tokens: MAX_OUTPUT_TOKENS,
-    };
-    let res = normalizeTracePath(await this.call("trace_path", base), args.direction);
-    if (!res) return null;
-    const { shape } = res;
-    const nodes = [...res.nodes];
-    const edges = [...res.edges];
-    for (let page = 1; page < MAX_PAGES && res.hasMore && res.nextCursor; page++) {
-      res = normalizeTracePath(
-        await this.call("trace_path", { ...base, cursor: res.nextCursor }),
-        args.direction
-      );
-      if (!res) break;
-      nodes.push(...res.nodes);
-      edges.push(...res.edges);
-    }
-    return { nodes, edges, shape };
+    return this.readFromFirstPage("trace_path", async () => {
+      const base = {
+        ...args,
+        depth: Math.max(1, args.depth),
+        limit: TRACE_PAGE,
+        max_output_tokens: MAX_OUTPUT_TOKENS,
+      };
+      let res = normalizeTracePath(await this.call("trace_path", base), args.direction);
+      if (!res) return null;
+      const { shape } = res;
+      const nodes = [...res.nodes];
+      const edges = [...res.edges];
+      for (let page = 1; page < MAX_PAGES && res.hasMore && res.nextCursor; page++) {
+        res = normalizeTracePath(
+          await this.call("trace_path", { ...base, cursor: res.nextCursor }),
+          args.direction
+        );
+        if (!res) break;
+        nodes.push(...res.nodes);
+        edges.push(...res.edges);
+      }
+      return { nodes, edges, shape };
+    });
   }
 
   /**
@@ -786,60 +841,65 @@ export class CbmTools {
    * included) and the callers they reach (`via: true`, CBM's default inbound CALLS walk, two hops),
    * every page of each list. `scope: "tests"` is never asked for: CBM narrows tests only for C/C++.
    *
+   * A reindex between pages starts the whole read over (see {@link readFromFirstPage}).
+   *
    * @throws CbmToolError when CBM answers with an error (a ref git can't resolve, a project not
-   *   indexed), or a list is cut short with no cursor to continue it
+   *   indexed), or a list is cut short with no cursor to continue it, or the project is reindexed
+   *   again and again while the pages are read
    */
   async detectChanges(args: { project: string; since: string }): Promise<DetectedChanges> {
-    const base = {
-      project: args.project,
-      since: args.since,
-      seeds: "list",
-      via: true,
-      seed_limit: DETECT_PAGE,
-      limit: DETECT_PAGE,
-      changed_limit: DETECT_PAGE,
-      max_output_tokens: MAX_OUTPUT_TOKENS,
-    };
-    let res = normalizeDetectChanges(await this.call("detect_changes", base));
-    const out: DetectedChanges = {
-      mergeBase: res.mergeBase,
-      changedFiles: [...res.changedFiles],
-      seeds: [...res.seeds],
-      impacted: [...res.impacted],
-    };
-    let incomplete = !!res.incomplete;
-    // Each list continues on its own cursor; a list already complete starts over on a later page
-    // and is ignored there.
-    let seedsNext = res.seedsNext;
-    let impactedNext = res.impactedNext;
-    let changedNext = res.changedNext;
-    for (let page = 1; page < MAX_PAGES && !incomplete && (seedsNext || impactedNext || changedNext); page++) {
-      res = normalizeDetectChanges(
-        await this.call("detect_changes", {
-          ...base,
-          ...(seedsNext ? { seed_cursor: seedsNext } : {}),
-          ...(impactedNext ? { impact_cursor: impactedNext } : {}),
-          ...(changedNext ? { changed_cursor: changedNext } : {}),
-        })
-      );
-      incomplete = !!res.incomplete;
-      if (seedsNext) {
-        out.seeds.push(...res.seeds);
-        seedsNext = res.seedsNext;
+    return this.readFromFirstPage("detect_changes", async () => {
+      const base = {
+        project: args.project,
+        since: args.since,
+        seeds: "list",
+        via: true,
+        seed_limit: DETECT_PAGE,
+        limit: DETECT_PAGE,
+        changed_limit: DETECT_PAGE,
+        max_output_tokens: MAX_OUTPUT_TOKENS,
+      };
+      let res = normalizeDetectChanges(await this.call("detect_changes", base));
+      const out: DetectedChanges = {
+        mergeBase: res.mergeBase,
+        changedFiles: [...res.changedFiles],
+        seeds: [...res.seeds],
+        impacted: [...res.impacted],
+      };
+      let incomplete = !!res.incomplete;
+      // Each list continues on its own cursor; a list already complete starts over on a later page
+      // and is ignored there.
+      let seedsNext = res.seedsNext;
+      let impactedNext = res.impactedNext;
+      let changedNext = res.changedNext;
+      for (let page = 1; page < MAX_PAGES && !incomplete && (seedsNext || impactedNext || changedNext); page++) {
+        res = normalizeDetectChanges(
+          await this.call("detect_changes", {
+            ...base,
+            ...(seedsNext ? { seed_cursor: seedsNext } : {}),
+            ...(impactedNext ? { impact_cursor: impactedNext } : {}),
+            ...(changedNext ? { changed_cursor: changedNext } : {}),
+          })
+        );
+        incomplete = !!res.incomplete;
+        if (seedsNext) {
+          out.seeds.push(...res.seeds);
+          seedsNext = res.seedsNext;
+        }
+        if (impactedNext) {
+          out.impacted.push(...res.impacted);
+          impactedNext = res.impactedNext;
+        }
+        if (changedNext) {
+          out.changedFiles.push(...res.changedFiles);
+          changedNext = res.changedNext;
+        }
       }
-      if (impactedNext) {
-        out.impacted.push(...res.impacted);
-        impactedNext = res.impactedNext;
+      if (incomplete || seedsNext || impactedNext || changedNext) {
+        throw new CbmToolError("detect_changes", "the result was cut short and can't be continued");
       }
-      if (changedNext) {
-        out.changedFiles.push(...res.changedFiles);
-        changedNext = res.changedNext;
-      }
-    }
-    if (incomplete || seedsNext || impactedNext || changedNext) {
-      throw new CbmToolError("detect_changes", "the result was cut short and can't be continued");
-    }
-    return out;
+      return out;
+    });
   }
 
   /** index_repository; returns the node/edge counts when CBM reports them. */

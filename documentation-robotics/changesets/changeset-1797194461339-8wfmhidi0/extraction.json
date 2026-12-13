@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797194461339-8wfmhidi0",
+  "changesetName": "extract-e5bb218..c8f5602",
+  "gitHead": "c8f560260886ff4a095fd0acf2462ae774af3055",
+  "since": "e5bb218c5cead117f38e5cbcee0ffa7d503cdea1",
+  "layers": null,
+  "writtenAt": "2026-12-13T20:42:09.053Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.cbm-tools-read-from-first-page",
+      "file": "cli/src/analyzers/cbm-responses.ts",
+      "symbol": "CbmTools.readFromFirstPage",
+      "name": "CbmTools.readFromFirstPage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-stale-cursor-2111-does-not-restart-on-any-other-error",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > stale_cursor (#2111) > does not restart on any other error",
+      "name": "cbm-responses > stale_cursor (#2111) > does not restart on any other error",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-a-query-graph-read-from-its-first-page-without-the-cursor-826a7acb",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > stale_cursor (#2111) > restarts a query_graph read from its first page without the cursor and keeps no row of the stale pass",
+      "name": "cbm-responses > stale_cursor (#2111) > restarts a query_graph read from its first page without the cursor and keeps no row of the stale pass",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-a-trace-path-and-a-detect-changes-read-the-same-way",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > stale_cursor (#2111) > restarts a trace_path and a detect_changes read the same way",
+      "name": "cbm-responses > stale_cursor (#2111) > restarts a trace_path and a detect_changes read the same way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-stale-cursor-2111-says-to-repeat-the-call-when-every-restart-is-answered-stale-cursor",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > stale_cursor (#2111) > says to repeat the call when every restart is answered stale_cursor",
+      "name": "cbm-responses > stale_cursor (#2111) > says to repeat the call when every restart is answered stale_cursor",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

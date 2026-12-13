@@ -1,0 +1,10 @@
+id: changeset-1797195709338-pj93esx42
+name: close-model-gaps-pr-2129
+description: "Gaps found reviewing PR #2129: the two test cases the review added (a stale answer on a detect_changes list other than the seeds; CbmAnalyzer.query keeps the repeat-the-call error a system error), linked to what they test."
+created: 2026-12-13T21:01:49.408Z
+modified: 2026-12-13T21:02:36.011Z
+status: committed
+baseSnapshot: v2:sha256:32e53035e18885c258c8e7b2036494a2a7d87a1b85be96100c87dc1e5f31299c
+origin:
+  kind: plan
+purpose: plan

@@ -57,6 +57,7 @@ import { evaluateHeuristic, capConfidence, matchPattern, getKnownHeuristicNames 
 import { toKebabCase } from "../utils/id-generator.js";
 import {
   CbmTools,
+  CbmIndexChangedError,
   CbmToolError,
   ROUTE_EDGE_TYPES_QUERY,
   ROUTE_FIELDS,
@@ -965,6 +966,8 @@ export class CbmAnalyzer implements AnalyzerBackend {
         const result = await tools.queryGraph(rawQuery, projectName);
         return { ...result, total: result.rows.length };
       } catch (error) {
+        // The index changed under the read on every restart: a system condition that says to repeat the call
+        if (error instanceof CbmIndexChangedError) throw error;
         // CBM rejected the query (syntax error, unsupported clause): surface its message
         if (error instanceof CbmToolError) {
           throw new CLIError(`Query failed: ${error.detail}`, ErrorCategory.USER, error.suggestions);
