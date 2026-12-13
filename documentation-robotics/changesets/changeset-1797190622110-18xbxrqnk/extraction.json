@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797190622110-18xbxrqnk",
+  "changesetName": "extract-3f9ff20..6324e14",
+  "gitHead": "c46eaa8396707bdd71a3f14740e002f60afe2ebc",
+  "since": "3f9ff20e6b88ad2f47908cb38ace66b905e855ad",
+  "layers": null,
+  "writtenAt": "2026-12-13T19:45:00.212Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.link-evidence",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "LinkEvidence",
+      "name": "LinkEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.rolled-up-end",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "RolledUpEnd",
+      "name": "RolledUpEnd",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unmodelled-call",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "UnmodelledCall",
+      "name": "UnmodelledCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a write to a member of a class that has no element, in a file with one element (#1665) > does not link the class that only shares the file with the member's class, and says the member is unmodelled (#2019)",
+      "name": "a write to a member of a class that has no element, in a file with one element (#1665) > does not link the class that only shares the file with the member's class, and says the member is unmodelled (#2019)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-65f3e76c",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a write to a member of a class that has no element, in a file with one element (#1665) > does not link the schema the file as a whole stands for from a name-only write to another class's member",
+      "name": "a write to a member of a class that has no element, in a file with one element (#1665) > does not link the schema the file as a whole stands for from a name-only write to another class's member",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol no element names (#2019) > counts the calls and the elements that make them",
+      "name": "a call to a symbol no element names (#2019) > counts the calls and the elements that make them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-does-the-same-when-the-element-sharing-the-file-is-one-59b5057b",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol no element names (#2019) > does the same when the element sharing the file is one this run adds",
+      "name": "a call to a symbol no element names (#2019) > does the same when the element sharing the file is one this run adds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-leaves-out-a-call-within-one-file-a-tests-call-and-a-call-ee39519f",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol no element names (#2019) > leaves out a call within one file, a test's call, and a call from code no element stands for",
+      "name": "a call to a symbol no element names (#2019) > leaves out a call within one file, a test's call, and a call from code no element stands for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-suggests-no-link-to-another-function-that-only-shares-the-999f5963",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol no element names (#2019) > suggests no link to another function that only shares the callee's file, and lists the callee as unmodelled",
+      "name": "a call to a symbol no element names (#2019) > suggests no link to another function that only shares the callee's file, and lists the callee as unmodelled",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-does-not-roll-a-top-level-e462b16c",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol that has an element, or that an element contains > does not roll a top-level function up to a class that only shares its file",
+      "name": "a call to a symbol that has an element, or that an element contains > does not roll a top-level function up to a class that only shares its file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-links-a-callee-that-is-itself-an-7d0fdd2f",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol that has an element, or that an element contains > links a callee that is itself an element, with nothing rolled up",
+      "name": "a call to a symbol that has an element, or that an element contains > links a callee that is itself an element, with nothing rolled up",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-callee-up-to-the-element-13e04b57",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol that has an element, or that an element contains > rolls a callee up to the element that stands for its whole module, and the evidence says so",
+      "name": "a call to a symbol that has an element, or that an element contains > rolls a callee up to the element that stands for its whole module, and the evidence says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-method-up-to-the-class-b858d7be",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol that has an element, or that an element contains > rolls a method up to the class that has an element, and the evidence names the class",
+      "name": "a call to a symbol that has an element, or that an element contains > rolls a method up to the class that has an element, and the evidence names the class",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a test's call into code no element stands for > still counts as a test of the element that owns the file, marked as inferred in the evidence",
+      "name": "a test's call into code no element stands for > still counts as a test of the element that owns the file, marked as inferred in the evidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-1086-a-call-to-a-function-no-element-names-69902427",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract call-edge evidence and OTEL exporters (#1086) > a call to a function no element names is listed as unmodelled, not linked to another function in its file (#2019)",
+      "name": "codebase_extract call-edge evidence and OTEL exporters (#1086) > a call to a function no element names is listed as unmodelled, not linked to another function in its file (#2019)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-1f107abc",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a write to a member of a class that has no element, in a file with one element (#1665) > links it when the caller's file imports the class's module, and the evidence says the member was rolled up to the file",
+      "name": "a write to a member of a class that has no element, in a file with one element (#1665) > links it when the caller's file imports the class's module, and the evidence says the member was rolled up to the file",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-gives-the-sketch-no-link-from-another-cases-25646b56",
+    "testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-1527d684",
+    "testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-cf077c7f",
+    "testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f68eba41"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": [
+    "testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f68eba41"
+  ]
+}
