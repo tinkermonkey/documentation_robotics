@@ -548,15 +548,19 @@ and per corpus: its prediction file, cards expected, answered, failed, cost, and
 against), `outputs` (a list any step appends to: `{ kind, corpus, path }`), `cost` (`perCardUsd`, to which later steps add
 their own keys), and `endToEnd` and `comparison`, both `null` until the steps that fill them in
 (`updateEntry` in `lib/experiment-registry.ts`) — the agent-built model and judge's verdicts, and the comparison with the
-baseline — so results are added, not reshaped. The entry is written as `running` before the checkout is set up, and
+baseline ("Comparing an experiment with its baseline" below) — so results are added, not reshaped. The entry is written as `running` before the checkout is set up, and
 marked `failed` with the reason if anything stops the run. The same commit and configuration (`source.commit` and `configKey`) is
 **refused** a second time unless `--force` (a new entry, id suffix `-r2`, `rerunOf` set) or, while unfinished, `--resume`.
 
 **Baselines are per configuration.** `configKey` covers the backend, flags, effort and agent model. `armKey` (in
-`lib/experiment-registry.ts`) leaves out the suggestions (`kindNarrow`, `tier0`), so the "with" and "without" arms of one
-backend, effort, agent model and corpus set share it and are compared only with each other; `comparableTo` lists the
-registered experiments a configuration is compared with. A Clef baseline and a Claude Haiku baseline are two
-baselines, never one.
+`lib/experiment-registry.ts`) leaves out the suggestions (`kindNarrow`, `tier0`) and the corpora, so the "with" and
+"without" arms of one backend, question set, effort and agent model share it and are compared only with each other;
+`comparableTo` lists the registered experiments a configuration is compared with, those run on every corpus it is run
+on. The corpora decide which cards are compared, not which baseline applies: a baseline recorded on all eight corpora
+serves an experiment run on the three held out. The question set is strict: a run that leaves it to the checkout's
+default (`qset: null`) is another arm than one that names `--qset dr-qset-2`, so run an experiment with no `--qset` to
+compare it with a baseline recorded that way. Each corpus's run records the question sets its predictions asked
+(`qsetAsked`), so a default is never hidden. A Clef baseline and a Claude Haiku baseline are two baselines, never one.
 
 **Seam for a whole-corpus run.** `setUpCheckout` (`lib/experiment-checkout.ts`) returns the checkout of a commit,
 set up and idempotent: `harnessDir` (its classify-eval), `cliDir`, and `dr`, the built entry point to run as
@@ -662,6 +666,71 @@ output (the judge, #2002).
 
 Tests: `cli/tests/unit/scripts/classify-eval-corpus-build.test.ts` (and the invoker's in
 `cli/tests/unit/scripts/assess-step-a-runner.test.ts`).
+
+## Comparing an experiment with its baseline
+
+`compare-experiment.ts` sets an experiment beside the baseline of its arm, in one report, from what is recorded
+(#1901). It calls no model and spends nothing. What "improved" means and how a difference is judged is
+`docs/analyzers/EXTRACTION_EVALUATION.md`; this section says what the tool does.
+
+```bash
+bun compare-experiment.ts <id> --dry-run              # print the report, write nothing
+bun compare-experiment.ts <id>                        # write it: the entry's comparison, experiments/comparisons/<id>.md, the list
+bun compare-experiment.ts <id> --baseline <other-id>  # against another complete run of the same arm
+bun experiment.ts list                                # regenerate the list of every experiment (every registry write does)
+```
+
+**The baseline.** Each arm (same backend, question set, effort and agent model: `armKey`) has one: the earliest complete
+run with the suggestions on that covers the experiment's corpora (`baselineOf` in `lib/experiment-registry.ts`). The
+pair is compared on the experiment's corpora, and the report names the baseline's others; a pair with no held-out
+corpus in common is refused, and so is a corpus the two runs asked with different question sets. Baselines are recorded
+first, so a later experiment of the arm with the suggestions on, a new Tier-0 rule say, never becomes the baseline by
+being newer. `--baseline` names another, of the same arm and complete. Refused, with the reason: a test run (as the
+experiment or the baseline), a run still `running` or `failed`, the arm's baseline compared with itself, an arm with no
+baseline yet, a named baseline of another arm or that doesn't cover the experiment's corpora. A `partial` run is compared: its unanswered cards count as wrong, and
+the verdict says how many.
+
+**Per card.** Each corpus both runs predicted on (and scored against the same data), paired card by card against gold,
+the baseline as A and the experiment as B, so "lost" is what the experiment got wrong that the baseline got right.
+Layer and end-to-end type accuracy with the exact McNemar test, as `compare.ts`, on every gold card and split through
+`lib/arms.ts`: the cards the model answered in both runs, and the cards a Tier 0 rule decided in the baseline and in
+the experiment. Calibration of each run (Brier, expected calibration error) on the cards the model answered in both.
+The held-out corpora pooled decide; seen and in-sample corpora are pooled apart, and each corpus is shown. The
+held-out ranking verdict of each run (Tier 1's bands at their default thresholds, `rankingMeets`, as `held-out.ts`),
+or why it has none: a Claude backend has no bands.
+
+**End to end.** Per held-out corpus, the judge's verdicts of the two models paired by question: completeness with its
+Wilson interval (`scoreJudgments`), lost and gained questions, the McNemar test, and the discordant questions by area;
+then pooled over the corpora that paired. A corpus is paired only when both have a complete judgment on the same suite
+version and fingerprint and agent model (the highest version both have), of builds recorded in `endToEnd.builds` that
+are not test builds and that both used Tier 1 or both did not. Otherwise it is refused, and the report says why.
+
+**Cost.** The per-card run's spend, per card, model calls and latency; each build's turns, tokens, time, notional
+dollars, Clef and model size (test builds left out); the judge's sessions summed. Reported, never netted.
+
+**The verdict.** `improved` when the held-out models, every held-out corpus judged for both and pooled, are more
+complete by a paired test that can tell (six or more discordant questions, p < 0.05) and per card (held out, every
+card, layer or type) is not worse by such a test. `worse` when end to end is worse by one, or per card is worse and
+end to end is not better. More complete end to end but worse per card is a trade for the maintainer to weigh, and
+an end-to-end gain on only some of the held-out corpora is not yet an improvement: both are `can't tell`, as is
+everything else. Per card alone never makes an improvement. Each verdict lists the numbers behind it, and says when
+a corpus's cards or gold changed since the runs (both are then scored against today's) or a partial run left cards
+unanswered (they count as wrong; a corpus a spend cap stopped before has no answers at all).
+
+**What is written.** The entry's `comparison` (`ExperimentComparison` in `lib/comparison.ts`): the baseline and how it
+was picked, when, `entryDigest` of both entries, the report's path, the verdict and its reasons, and the per-card,
+end-to-end and cost records. The report is `experiments/comparisons/<id>.md`. A comparison is not redone on its own:
+when either entry changes (a judgment added, a run resumed) or the arm's baseline moves, the list marks it stale and
+it is run again by hand.
+
+**The list of every experiment.** `experiments/experiments.md`, generated from the registry by `writeEntry` on every
+write (`lib/experiment-list.ts`), and by `bun experiment.ts list`. One row per entry: its id, its part (the arm's
+baseline, an experiment against it, a test run, or no baseline yet), status, source and commit, configuration and
+result against the baseline; then each entry's changes, outputs and cost. A registry file that doesn't parse is
+listed as unreadable. It is excluded from prettier and markdownlint, and a unit test checks it matches the committed
+registry: after editing an entry by hand, regenerate it.
+
+Tests: `cli/tests/unit/scripts/classify-eval-comparison.test.ts`.
 
 ## Training set (#1473 step 1)
 

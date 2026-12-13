@@ -1,0 +1,10 @@
+id: changeset-1797177343635-nvt98sb98
+name: experiment-comparison
+description: "Compare an extraction experiment with its baseline in one report, and list every experiment (#2008, closes #1901). classify-eval maintainer tooling: compare.ts-style paired tests per card (split by rule-decided and model-asked cards through lib/arms.ts), the judge's question-level verdicts paired end to end, cost, and a plain verdict by the measures doc's rule; written into the registry entry's comparison field and a markdown report. A generated, committed list of every experiment."
+created: 2026-12-13T15:55:43.694Z
+modified: 2026-12-13T16:36:50.003Z
+status: committed
+baseSnapshot: v2:sha256:2023f9368d3c590da070d0b17adb5cf143efd280c5770fc8bfb815a0a074ac1f
+origin:
+  kind: plan
+purpose: plan

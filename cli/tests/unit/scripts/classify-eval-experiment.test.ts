@@ -29,7 +29,7 @@ import {
   type ExperimentConfiguration,
   type ExperimentEntry,
 } from "../../../scripts/classify-eval/lib/experiment-registry.js";
-import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, remainingUsd, runNameOf } from "../../../scripts/classify-eval/lib/experiment-run.js";
+import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, qsetsAsked, remainingUsd, runNameOf } from "../../../scripts/classify-eval/lib/experiment-run.js";
 import { checkoutDirFor, layoutOf, linkData, readMarker, setUpCheckout, unsupportedFlags } from "../../../scripts/classify-eval/lib/experiment-checkout.js";
 
 const tmp = realpathSync(mkdtempSync(path.join(os.tmpdir(), "classify-eval-experiment-")));
@@ -223,7 +223,7 @@ describe("experiment registry", () => {
     expect(configKey(cfg())).toMatch(/^[0-9a-f]{8}$/);
   });
 
-  it("keys a configuration by effort and agent model too, and a baseline by everything but the suggestions", () => {
+  it("keys a configuration by effort and agent model too, and a baseline by everything but the suggestions and the corpora", () => {
     const haiku = cfg({ backend: "claude-haiku", qset: null, effort: "medium", tier0: false, kindNarrow: false });
     expect(configKey(haiku)).not.toBe(configKey({ ...haiku, effort: "low" }));
     expect(configKey(haiku)).not.toBe(configKey({ ...haiku, agentModel: "sonnet" }));
@@ -231,6 +231,8 @@ describe("experiment registry", () => {
     expect(armKey({ ...haiku, tier0: true, kindNarrow: true })).toBe(armKey(haiku));
     expect(armKey({ ...haiku, effort: "high" })).not.toBe(armKey(haiku));
     expect(armKey(cfg())).not.toBe(armKey(haiku));
+    expect(armKey({ ...haiku, corpora: ["miniflux"] })).toBe(armKey(haiku));
+    expect(armKey(cfg({ qset: "dr-qset-2" }))).not.toBe(armKey(cfg()));
     const clefWith = entry();
     const haikuWith = entry({ configuration: { ...haiku, tier0: true, kindNarrow: true } });
     expect(comparableTo([clefWith, haikuWith], haiku)).toEqual([haikuWith]);
@@ -379,6 +381,8 @@ describe("running per card", () => {
     ];
     expect(countPredictions(rows)).toEqual({ answered: 2, failed: 1, costUsd: 0.0025 });
     expect(countPredictions([])).toEqual({ answered: 0, failed: 0, costUsd: 0 });
+    expect(qsetsAsked([{ qset: "dr-qset-2" }, {}, { qset: "dr-qset-1+core" }, { qset: "dr-qset-2" }])).toEqual(["dr-qset-1+core", "dr-qset-2"]);
+    expect(qsetsAsked([{}])).toEqual([]);
   });
 });
 

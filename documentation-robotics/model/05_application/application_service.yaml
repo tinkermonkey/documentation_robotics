@@ -2485,3 +2485,41 @@ application.applicationservice.completeness-judge-run:
     created_at: 2026-12-13T14:46:06.592Z
     updated_at: 2026-12-13T14:46:06.592Z
     version: 1
+application.applicationservice.experiment-comparison-run:
+  id: fe520ef1-9969-41e9-a368-bd106e55b3fe
+  path: application.applicationservice.experiment-comparison-run
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Experiment comparison run
+  description: "`bun compare-experiment.ts <id> [--baseline <id>]`: picks the experiment's baseline (or checks the one named), refuses a test run, an experiment that is its own baseline or an arm with no baseline, and otherwise writes the comparison and its report."
+  attributes:
+    serviceType: batch
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/compare-experiment.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T15:57:33.038Z
+    updated_at: 2026-12-13T15:57:33.038Z
+    version: 1
+application.applicationservice.experiment-list-run:
+  id: 07464020-ab95-44fe-97e8-95c921eb9d5e
+  path: application.applicationservice.experiment-list-run
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Experiment list run
+  description: "`bun experiment.ts list`: regenerates the list of every experiment (experiments/experiments.md) from the registry. writeEntry regenerates it on every registry write."
+  attributes:
+    serviceType: batch
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/experiment.ts
+        symbol: listCommand
+  metadata:
+    created_at: 2026-12-13T15:57:33.039Z
+    updated_at: 2026-12-13T15:57:33.039Z
+    version: 1

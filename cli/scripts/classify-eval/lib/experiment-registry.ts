@@ -13,6 +13,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ExperimentSource } from "./experiment-source.js";
+import { corpusDir } from "./io.js";
+// The list of every experiment is regenerated on every registry write. experiment-list.ts reads this module's
+// helpers in its functions only, so the two modules' circular import is safe.
+import { writeExperimentList } from "./experiment-list.js";
 
 export const REGISTRY_SCHEMA = 1;
 
@@ -53,6 +57,12 @@ export interface CorpusRun {
   costUsd: number;
   /** SHA-256 over the corpus's cards, facts and gold when the run finished: what it was scored against. */
   dataSha256: string;
+  /**
+   * The question set ids its predictions record (decision-model runs; none for Claude backends), so a run whose
+   * configuration left the qset to the checkout's default (`qset: null`) still says which one it asked. Absent on
+   * entries registered before it was recorded.
+   */
+  qsetAsked?: string[];
   finishedAt: string | null;
 }
 
@@ -123,6 +133,33 @@ export interface CorpusBuild {
   model: { elements: number; relationships: number; byLayer: Record<string, number>; unlanded: number } | null;
 }
 
+/** The plain verdict of a comparison, by the measures doc's rule (docs/analyzers/EXTRACTION_EVALUATION.md). */
+export type ComparisonResult = "improved" | "worse" | "cant-tell";
+
+/**
+ * What every comparison records, and what the list of experiments reads. The full record (per card, end to end,
+ * cost) is `ExperimentComparison` in lib/comparison.ts.
+ */
+export interface ComparisonSummary {
+  schema: 1;
+  /** The baseline's id. */
+  baseline: string;
+  /** `arm`: the baseline `baselineOf` picks for the experiment's arm; `named`: the one `--baseline` named. */
+  baselinePicked: "arm" | "named";
+  made: string;
+  /** `entryDigest` of the experiment and of the baseline when the comparison was made. */
+  inputs: { experiment: string; baseline: string };
+  /** The markdown report, relative to the registry folder. */
+  report: string;
+  verdict: {
+    result: ComparisonResult;
+    /** Which measure decided it; null when neither could tell. */
+    decidedBy: "end-to-end" | "per-card" | null;
+    /** The numbers behind it, a sentence each. */
+    reasons: string[];
+  };
+}
+
 /** A set-up experiment checkout (the seam a whole-corpus run uses): see lib/experiment-checkout.ts. */
 export interface RecordedCheckout {
   dir: string;
@@ -174,8 +211,8 @@ export interface ExperimentEntry {
    * baseline or a comparison.
    */
   testRun?: boolean;
-  /** The comparison with the baseline; null until it is made. */
-  comparison: Record<string, unknown> | null;
+  /** The comparison with the baseline (compare-experiment.ts, lib/comparison.ts); null until it is made. */
+  comparison: (ComparisonSummary & Record<string, unknown>) | null;
 }
 
 /** Lower-case kebab slug for ids and tags: letters, digits and single hyphens. */
@@ -191,19 +228,60 @@ export function configKey(c: ExperimentConfiguration): string {
 }
 
 /**
- * The key a baseline is looked up by: everything in the configuration but the suggestions (`kindNarrow`, `tier0`).
- * The "with suggestions" arm and the "without" arm of one backend, effort, agent model and corpora share it, so
- * each is compared only with the other, and a Claude Haiku baseline is never read as the Clef one.
+ * The key a baseline is looked up by: the backend and its flags (qset, effort), the agent model and the card
+ * limit, without the suggestions (`kindNarrow`, `tier0`) or the corpora. The "with suggestions" arm and the
+ * "without" arm of one backend share it, so each is compared only with the other, and a Claude Haiku baseline is
+ * never read as the Clef one. The corpora decide which cards are compared, not which baseline applies
+ * (`coversCorpora`): a baseline recorded on all eight corpora serves an experiment run on the three held out.
+ * The qset is strict: a null qset (the checkout's default) is not the same arm as a named one.
  */
 export function armKey(c: ExperimentConfiguration): string {
-  const canonical = JSON.stringify({ backend: c.backend, qset: c.qset, effort: c.effort, agentModel: c.agentModel, corpora: [...c.corpora].sort(), limit: c.limit });
+  const canonical = JSON.stringify({ backend: c.backend, qset: c.qset, effort: c.effort, agentModel: c.agentModel, limit: c.limit });
   return createHash("sha256").update(canonical).digest("hex").slice(0, 8);
 }
 
-/** The registered experiments an experiment with this configuration is compared with: same arm key, any suggestions setting. */
+/** Whether a run on `of`'s corpora has every corpus of `c`: a baseline must cover the experiment's corpora. */
+export function coversCorpora(of: Pick<ExperimentConfiguration, "corpora">, c: Pick<ExperimentConfiguration, "corpora">): boolean {
+  const have = new Set(of.corpora);
+  return c.corpora.every((corpus) => have.has(corpus));
+}
+
+/**
+ * The registered experiments an experiment with this configuration is compared with: the same arm key, any
+ * suggestions setting, run on every corpus it was run on (more is fine: the comparison pairs the overlap), never
+ * a test entry.
+ */
 export function comparableTo(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry[] {
   const key = armKey(c);
-  return entries.filter((e) => !e.testRun && armKey(e.configuration) === key);
+  return entries.filter((e) => !e.testRun && armKey(e.configuration) === key && coversCorpora(e.configuration, c));
+}
+
+/** Whether an entry runs the cascade as shipped: the suggestions on (Tier 0 rules and the kind rule's narrowing). */
+export function withSuggestions(c: Pick<ExperimentConfiguration, "tier0" | "kindNarrow">): boolean {
+  return c.tier0 && c.kindNarrow;
+}
+
+/**
+ * The baseline of a configuration's arm: of the entries `comparableTo` lists (same arm key, its corpora covered,
+ * never a test entry), the earliest complete one with the suggestions on. Baselines are recorded first, so a later experiment of the
+ * same arm with the suggestions on (a new Tier-0 rule, say) never becomes the baseline by being newer. null when
+ * the arm has none yet. The comparison report takes `--baseline <id>` for another.
+ */
+export function baselineOf(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry | null {
+  const candidates = comparableTo(entries, c)
+    .filter((e) => e.status === "complete" && withSuggestions(e.configuration))
+    .sort((a, b) => a.created.localeCompare(b.created));
+  return candidates[0] ?? null;
+}
+
+/**
+ * A digest of what a comparison reads from an entry: everything but its own `comparison` and `updated`. A
+ * comparison records both entries' digests, so the list can say when either changed since (a new judgment,
+ * a resumed run) and the comparison is stale.
+ */
+export function entryDigest(entry: ExperimentEntry): string {
+  const { comparison: _c, updated: _u, ...rest } = entry;
+  return createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 12);
 }
 
 /** `<name>-<commit7>-<key6>`, the registry file name and the prediction tag. A rerun adds `-r<n>`. */
@@ -243,13 +321,24 @@ export function readEntries(dir: string): ExperimentEntry[] {
     .sort((a, b) => a.created.localeCompare(b.created));
 }
 
-/** Write an entry (atomically: a half-written file would hide an experiment from the duplicate check). */
+/**
+ * Write an entry (atomically: a half-written file would hide an experiment from the duplicate check), then
+ * regenerate the registry's list of every experiment (`experiments.md`, lib/experiment-list.ts), so the list
+ * changes whenever the registry does. A list that fails to regenerate is a warning, never a lost entry.
+ */
 export function writeEntry(dir: string, entry: ExperimentEntry): void {
   mkdirSync(dir, { recursive: true });
   const file = entryPath(dir, entry.id);
   const tmp = `${file}.tmp`;
   writeFileSync(tmp, JSON.stringify(entry, null, 2) + "\n");
   renameSync(tmp, file);
+  try {
+    writeExperimentList(dir);
+  } catch (e) {
+    // The list is derived from the entries and a unit test catches a stale one: the entry, just written, must
+    // not be lost to it at the end of a long run.
+    console.error(`warning: ${entry.id} is registered, but experiments.md was not regenerated (${e instanceof Error ? e.message : String(e)}): run \`bun experiment.ts list\``);
+  }
 }
 
 /** Change an entry in place, as a later step does to add its results; throws when the id isn't registered. */
@@ -288,6 +377,12 @@ export function nextRun(existing: ExperimentEntry[]): number {
 /** An experiment's per-card spend so far, over every corpus. */
 export function spentUsd(entry: Pick<ExperimentEntry, "perCard">): number {
   return Object.values(entry.perCard.corpora).reduce((sum, c) => sum + c.costUsd, 0);
+}
+
+/** The files an experiment is scored against: they must be the same after its run as before. */
+export function datasetFiles(corpus: string): string[] {
+  const dir = corpusDir(corpus);
+  return ["cards.jsonl", "facts.jsonl", "gold.jsonl", "meta.json"].map((f) => path.join(dir, f));
 }
 
 /** SHA-256 over the named files' bytes (missing files hash as empty), the fingerprint of what a run is scored against. */

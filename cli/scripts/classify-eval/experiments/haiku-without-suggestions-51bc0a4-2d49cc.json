@@ -31,7 +31,7 @@
   "configKey": "2d49cc64",
   "rerunOf": null,
   "created": "2026-12-13T14:56:36.205Z",
-  "updated": "2026-12-13T15:13:10.160Z",
+  "updated": "2026-12-13T16:26:06.688Z",
   "status": "partial",
   "note": "some cards failed or the spend cap was reached; --resume asks the rest",
   "checkout": {
@@ -166,5 +166,1485 @@
     "perCardUsd": 1.553946
   },
   "endToEnd": null,
-  "comparison": null
+  "comparison": {
+    "schema": 1,
+    "experiment": "haiku-without-suggestions-51bc0a4-2d49cc",
+    "baseline": "haiku-with-suggestions-51bc0a4-2a5bcf",
+    "baselinePicked": "arm",
+    "corpora": {
+      "compared": [
+        "dr-cli",
+        "eshop",
+        "fastapi",
+        "jaeger-ui",
+        "miniflux",
+        "petclinic",
+        "umami",
+        "viewer"
+      ],
+      "baselineOnly": []
+    },
+    "made": "2026-12-13T16:26:06.685Z",
+    "inputs": {
+      "experiment": "dcf359aef382",
+      "baseline": "4172084a81b9"
+    },
+    "report": "comparisons/haiku-without-suggestions-51bc0a4-2d49cc.md",
+    "verdict": {
+      "result": "cant-tell",
+      "decidedBy": null,
+      "reasons": [
+        "The experiment (partial) has no answer for 5 of 1657 gold cards (a failed call or a card not asked); they count as wrong.",
+        "End to end: not compared. jaeger-ui: no complete judgment of either on jaeger-ui on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts); miniflux: no complete judgment of either on miniflux on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts); umami: no complete judgment of either on umami on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts).",
+        "Per card, held out (jaeger-ui, miniflux, umami), type accuracy end to end: 59.7% -> 62.2% over 720 cards; the experiment lost 124 and gained 142 (p 0.297): no difference shown; layer accuracy: 63.2% -> 67.1% over 720 cards; the experiment lost 114 and gained 142 (p 0.091): no difference shown."
+      ]
+    },
+    "perCard": {
+      "scopes": [
+        {
+          "scope": "held-out",
+          "corpora": ["jaeger-ui", "miniflux", "umami"],
+          "pools": {
+            "all": {
+              "cards": 720,
+              "layer": {
+                "cards": 720,
+                "a": 455,
+                "b": 483,
+                "lost": 114,
+                "gained": 142,
+                "p": 0.09131208693228524
+              },
+              "type": {
+                "cards": 720,
+                "a": 430,
+                "b": 448,
+                "lost": 124,
+                "gained": 142,
+                "p": 0.297243151297404
+              }
+            },
+            "modelAnswered": {
+              "cards": 600,
+              "layer": {
+                "cards": 600,
+                "a": 340,
+                "b": 436,
+                "lost": 44,
+                "gained": 140,
+                "p": 7.340253916690743e-13
+              },
+              "type": {
+                "cards": 600,
+                "a": 315,
+                "b": 405,
+                "lost": 52,
+                "gained": 142,
+                "p": 7.591488591636776e-11
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 120,
+              "layer": {
+                "cards": 120,
+                "a": 115,
+                "b": 47,
+                "lost": 70,
+                "gained": 2,
+                "p": 1.1134248091657778e-18
+              },
+              "type": {
+                "cards": 120,
+                "a": 115,
+                "b": 43,
+                "lost": 72,
+                "gained": 0,
+                "p": 4.235164736271502e-22
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 600,
+                "brier": 0.23676166666666607,
+                "ece": 0.17209999999999942
+              },
+              "type": {
+                "n": 510,
+                "brier": 0.2470694117647057,
+                "ece": 0.23313725490196
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 596,
+                "brier": 0.14184412751677838,
+                "ece": 0.09092281879194511
+              },
+              "type": {
+                "n": 414,
+                "brier": 0.1688212560386473,
+                "ece": 0.05743961352656925
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 720,
+              "modelCalls": 600,
+              "failed": 0,
+              "costUsd": 0.5992031000000003,
+              "meanMs": 2846.475,
+              "medianMs": 2755
+            },
+            "experiment": {
+              "rows": 720,
+              "modelCalls": 720,
+              "failed": 4,
+              "costUsd": 0.6677252800000004,
+              "meanMs": 2262.8694444444445,
+              "medianMs": 1898.5
+            }
+          }
+        },
+        {
+          "scope": "seen",
+          "corpora": ["eshop", "viewer"],
+          "pools": {
+            "all": {
+              "cards": 448,
+              "layer": {
+                "cards": 448,
+                "a": 305,
+                "b": 334,
+                "lost": 36,
+                "gained": 65,
+                "p": 0.005077381119448143
+              },
+              "type": {
+                "cards": 448,
+                "a": 291,
+                "b": 321,
+                "lost": 39,
+                "gained": 69,
+                "p": 0.005023518333482727
+              }
+            },
+            "modelAnswered": {
+              "cards": 438,
+              "layer": {
+                "cards": 438,
+                "a": 296,
+                "b": 332,
+                "lost": 28,
+                "gained": 64,
+                "p": 0.00022250112957580376
+              },
+              "type": {
+                "cards": 438,
+                "a": 282,
+                "b": 319,
+                "lost": 31,
+                "gained": 68,
+                "p": 0.0002553460864965815
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 10,
+              "layer": {
+                "cards": 10,
+                "a": 9,
+                "b": 2,
+                "lost": 8,
+                "gained": 1,
+                "p": 0.0390625
+              },
+              "type": {
+                "cards": 10,
+                "a": 9,
+                "b": 2,
+                "lost": 8,
+                "gained": 1,
+                "p": 0.0390625
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 438,
+                "brier": 0.18103652968036532,
+                "ece": 0.09054794520547903
+              },
+              "type": {
+                "n": 364,
+                "brier": 0.19662692307692298,
+                "ece": 0.1709340659340658
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 438,
+                "brier": 0.139767808219178,
+                "ece": 0.08865296803652947
+              },
+              "type": {
+                "n": 323,
+                "brier": 0.1505489164086687,
+                "ece": 0.10758513931888614
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 448,
+              "modelCalls": 438,
+              "failed": 0,
+              "costUsd": 0.43738334000000034,
+              "meanMs": 2860.1529680365297,
+              "medianMs": 2804
+            },
+            "experiment": {
+              "rows": 448,
+              "modelCalls": 448,
+              "failed": 0,
+              "costUsd": 0.42660584,
+              "meanMs": 2509.0022321428573,
+              "medianMs": 2413
+            }
+          }
+        },
+        {
+          "scope": "in-sample",
+          "corpora": ["dr-cli", "fastapi", "petclinic"],
+          "pools": {
+            "all": {
+              "cards": 489,
+              "layer": {
+                "cards": 489,
+                "a": 379,
+                "b": 354,
+                "lost": 82,
+                "gained": 57,
+                "p": 0.04139779465240076
+              },
+              "type": {
+                "cards": 489,
+                "a": 344,
+                "b": 329,
+                "lost": 84,
+                "gained": 69,
+                "p": 0.2576337765467218
+              }
+            },
+            "modelAnswered": {
+              "cards": 404,
+              "layer": {
+                "cards": 404,
+                "a": 296,
+                "b": 306,
+                "lost": 46,
+                "gained": 56,
+                "p": 0.3729436680836297
+              },
+              "type": {
+                "cards": 404,
+                "a": 261,
+                "b": 283,
+                "lost": 46,
+                "gained": 68,
+                "p": 0.048724686398681966
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 85,
+              "layer": {
+                "cards": 85,
+                "a": 83,
+                "b": 48,
+                "lost": 36,
+                "gained": 1,
+                "p": 5.529727786779404e-10
+              },
+              "type": {
+                "cards": 85,
+                "a": 83,
+                "b": 46,
+                "lost": 38,
+                "gained": 1,
+                "p": 1.4551915228366852e-10
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 404,
+                "brier": 0.1671262376237622,
+                "ece": 0.03742574257425719
+              },
+              "type": {
+                "n": 350,
+                "brier": 0.19836342857142825,
+                "ece": 0.1370285714285714
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 403,
+                "brier": 0.12208188585607911,
+                "ece": 0.09275434243176217
+              },
+              "type": {
+                "n": 283,
+                "brier": 0.14086855123674916,
+                "ece": 0.08367491166077758
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 489,
+              "modelCalls": 404,
+              "failed": 0,
+              "costUsd": 0.43312300000000004,
+              "meanMs": 2682.2871287128714,
+              "medianMs": 2612
+            },
+            "experiment": {
+              "rows": 489,
+              "modelCalls": 489,
+              "failed": 1,
+              "costUsd": 0.45961533999999993,
+              "meanMs": 2383.3496932515336,
+              "medianMs": 2175
+            }
+          }
+        }
+      ],
+      "corpora": [
+        {
+          "scope": "corpus",
+          "corpora": ["dr-cli"],
+          "pools": {
+            "all": {
+              "cards": 240,
+              "layer": {
+                "cards": 240,
+                "a": 176,
+                "b": 173,
+                "lost": 44,
+                "gained": 41,
+                "p": 0.8284232741649005
+              },
+              "type": {
+                "cards": 240,
+                "a": 149,
+                "b": 161,
+                "lost": 41,
+                "gained": 53,
+                "p": 0.25644234893296913
+              }
+            },
+            "modelAnswered": {
+              "cards": 240,
+              "layer": {
+                "cards": 240,
+                "a": 176,
+                "b": 173,
+                "lost": 44,
+                "gained": 41,
+                "p": 0.8284232741649005
+              },
+              "type": {
+                "cards": 240,
+                "a": 149,
+                "b": 161,
+                "lost": 41,
+                "gained": 53,
+                "p": 0.25644234893296913
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 240,
+                "brier": 0.1662425,
+                "ece": 0.044916666666665495
+              },
+              "type": {
+                "n": 220,
+                "brier": 0.20233909090909077,
+                "ece": 0.1314545454545456
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 239,
+                "brier": 0.12257615062761486,
+                "ece": 0.1053974895397496
+              },
+              "type": {
+                "n": 169,
+                "brier": 0.13975147928994083,
+                "ece": 0.07171597633136055
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 240,
+              "modelCalls": 240,
+              "failed": 0,
+              "costUsd": 0.27016738000000007,
+              "meanMs": 2556.4666666666667,
+              "medianMs": 2356
+            },
+            "experiment": {
+              "rows": 240,
+              "modelCalls": 240,
+              "failed": 1,
+              "costUsd": 0.2207341699999999,
+              "meanMs": 2118.7791666666667,
+              "medianMs": 1879
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["eshop"],
+          "pools": {
+            "all": {
+              "cards": 233,
+              "layer": {
+                "cards": 233,
+                "a": 154,
+                "b": 174,
+                "lost": 16,
+                "gained": 36,
+                "p": 0.0077874363057435225
+              },
+              "type": {
+                "cards": 233,
+                "a": 152,
+                "b": 172,
+                "lost": 17,
+                "gained": 37,
+                "p": 0.009073340339587177
+              }
+            },
+            "modelAnswered": {
+              "cards": 233,
+              "layer": {
+                "cards": 233,
+                "a": 154,
+                "b": 174,
+                "lost": 16,
+                "gained": 36,
+                "p": 0.0077874363057435225
+              },
+              "type": {
+                "cards": 233,
+                "a": 152,
+                "b": 172,
+                "lost": 17,
+                "gained": 37,
+                "p": 0.009073340339587177
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 233,
+                "brier": 0.19375021459227454,
+                "ece": 0.07776824034334734
+              },
+              "type": {
+                "n": 186,
+                "brier": 0.21089999999999998,
+                "ece": 0.14655913978494642
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 233,
+                "brier": 0.15010386266094414,
+                "ece": 0.06463519313304789
+              },
+              "type": {
+                "n": 169,
+                "brier": 0.16623017751479274,
+                "ece": 0.0817159763313611
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 233,
+              "modelCalls": 233,
+              "failed": 0,
+              "costUsd": 0.23694379000000002,
+              "meanMs": 3052.8884120171674,
+              "medianMs": 2971
+            },
+            "experiment": {
+              "rows": 233,
+              "modelCalls": 233,
+              "failed": 0,
+              "costUsd": 0.22767969000000002,
+              "meanMs": 2842.047210300429,
+              "medianMs": 2893
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["fastapi"],
+          "pools": {
+            "all": {
+              "cards": 143,
+              "layer": {
+                "cards": 143,
+                "a": 124,
+                "b": 101,
+                "lost": 27,
+                "gained": 4,
+                "p": 0.0000339532271027565
+              },
+              "type": {
+                "cards": 143,
+                "a": 117,
+                "b": 91,
+                "lost": 30,
+                "gained": 4,
+                "p": 0.00000616488978266716
+              }
+            },
+            "modelAnswered": {
+              "cards": 91,
+              "layer": {
+                "cards": 91,
+                "a": 72,
+                "b": 74,
+                "lost": 2,
+                "gained": 4,
+                "p": 0.6875
+              },
+              "type": {
+                "cards": 91,
+                "a": 65,
+                "b": 64,
+                "lost": 5,
+                "gained": 4,
+                "p": 1
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 52,
+              "layer": {
+                "cards": 52,
+                "a": 52,
+                "b": 27,
+                "lost": 25,
+                "gained": 0,
+                "p": 5.960464477539063e-8
+              },
+              "type": {
+                "cards": 52,
+                "a": 52,
+                "b": 27,
+                "lost": 25,
+                "gained": 0,
+                "p": 5.960464477539063e-8
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 91,
+                "brier": 0.1549483516483516,
+                "ece": 0.046703296703296704
+              },
+              "type": {
+                "n": 83,
+                "brier": 0.18216746987951804,
+                "ece": 0.06783132530120486
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 91,
+                "brier": 0.14016703296703298,
+                "ece": 0.05956043956043956
+              },
+              "type": {
+                "n": 78,
+                "brier": 0.14899615384615383,
+                "ece": 0.11320512820512824
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 143,
+              "modelCalls": 91,
+              "failed": 0,
+              "costUsd": 0.09300553000000002,
+              "meanMs": 3156.2747252747254,
+              "medianMs": 3149
+            },
+            "experiment": {
+              "rows": 143,
+              "modelCalls": 143,
+              "failed": 0,
+              "costUsd": 0.13626049,
+              "meanMs": 2618.5804195804194,
+              "medianMs": 2742
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["jaeger-ui"],
+          "pools": {
+            "all": {
+              "cards": 223,
+              "layer": {
+                "cards": 223,
+                "a": 121,
+                "b": 163,
+                "lost": 20,
+                "gained": 62,
+                "p": 0.0000037146415938284173
+              },
+              "type": {
+                "cards": 223,
+                "a": 112,
+                "b": 154,
+                "lost": 21,
+                "gained": 63,
+                "p": 0.00000496801514191297
+              }
+            },
+            "modelAnswered": {
+              "cards": 217,
+              "layer": {
+                "cards": 217,
+                "a": 115,
+                "b": 163,
+                "lost": 14,
+                "gained": 62,
+                "p": 2.3236524454068507e-8
+              },
+              "type": {
+                "cards": 217,
+                "a": 106,
+                "b": 154,
+                "lost": 15,
+                "gained": 63,
+                "p": 3.748661169432698e-8
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 6,
+              "layer": {
+                "cards": 6,
+                "a": 6,
+                "b": 0,
+                "lost": 6,
+                "gained": 0,
+                "p": 0.03125
+              },
+              "type": {
+                "cards": 6,
+                "a": 6,
+                "b": 0,
+                "lost": 6,
+                "gained": 0,
+                "p": 0.03125
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 217,
+                "brier": 0.2736456221198156,
+                "ece": 0.22354838709677335
+              },
+              "type": {
+                "n": 182,
+                "brier": 0.27677307692307695,
+                "ece": 0.30192307692307696
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 216,
+                "brier": 0.12494629629629604,
+                "ece": 0.10564814814814925
+              },
+              "type": {
+                "n": 124,
+                "brier": 0.17394758064516125,
+                "ece": 0.058306451612903265
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 223,
+              "modelCalls": 217,
+              "failed": 0,
+              "costUsd": 0.20750241,
+              "meanMs": 2436.1290322580644,
+              "medianMs": 2252
+            },
+            "experiment": {
+              "rows": 223,
+              "modelCalls": 223,
+              "failed": 1,
+              "costUsd": 0.20033646000000005,
+              "meanMs": 1954.6771300448431,
+              "medianMs": 1776
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["miniflux"],
+          "pools": {
+            "all": {
+              "cards": 295,
+              "layer": {
+                "cards": 295,
+                "a": 180,
+                "b": 186,
+                "lost": 55,
+                "gained": 61,
+                "p": 0.6426674253796116
+              },
+              "type": {
+                "cards": 295,
+                "a": 171,
+                "b": 172,
+                "lost": 59,
+                "gained": 60,
+                "p": 1
+              }
+            },
+            "modelAnswered": {
+              "cards": 212,
+              "layer": {
+                "cards": 212,
+                "a": 101,
+                "b": 139,
+                "lost": 21,
+                "gained": 59,
+                "p": 0.000025291102564670596
+              },
+              "type": {
+                "cards": 212,
+                "a": 92,
+                "b": 129,
+                "lost": 23,
+                "gained": 60,
+                "p": 0.00005973595638605143
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 83,
+              "layer": {
+                "cards": 83,
+                "a": 79,
+                "b": 47,
+                "lost": 34,
+                "gained": 2,
+                "p": 1.941225491464138e-8
+              },
+              "type": {
+                "cards": 83,
+                "a": 79,
+                "b": 43,
+                "lost": 36,
+                "gained": 0,
+                "p": 2.9103830456733704e-11
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 212,
+                "brier": 0.25976603773584905,
+                "ece": 0.20707547169811302
+              },
+              "type": {
+                "n": 181,
+                "brier": 0.28394364640883957,
+                "ece": 0.26243093922651967
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 209,
+                "brier": 0.17603684210526288,
+                "ece": 0.05947368421052677
+              },
+              "type": {
+                "n": 144,
+                "brier": 0.20690277777777769,
+                "ece": 0.09597222222222232
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 295,
+              "modelCalls": 212,
+              "failed": 0,
+              "costUsd": 0.22071256000000006,
+              "meanMs": 3260.5377358490564,
+              "medianMs": 3338.5
+            },
+            "experiment": {
+              "rows": 295,
+              "modelCalls": 295,
+              "failed": 3,
+              "costUsd": 0.2800425599999999,
+              "meanMs": 2490.5186440677967,
+              "medianMs": 2207
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["petclinic"],
+          "pools": {
+            "all": {
+              "cards": 106,
+              "layer": {
+                "cards": 106,
+                "a": 79,
+                "b": 80,
+                "lost": 11,
+                "gained": 12,
+                "p": 1
+              },
+              "type": {
+                "cards": 106,
+                "a": 78,
+                "b": 77,
+                "lost": 13,
+                "gained": 12,
+                "p": 1
+              }
+            },
+            "modelAnswered": {
+              "cards": 73,
+              "layer": {
+                "cards": 73,
+                "a": 48,
+                "b": 59,
+                "lost": 0,
+                "gained": 11,
+                "p": 0.0009765625
+              },
+              "type": {
+                "cards": 73,
+                "a": 47,
+                "b": 58,
+                "lost": 0,
+                "gained": 11,
+                "p": 0.0009765625
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 33,
+              "layer": {
+                "cards": 33,
+                "a": 31,
+                "b": 21,
+                "lost": 11,
+                "gained": 1,
+                "p": 0.00634765625
+              },
+              "type": {
+                "cards": 33,
+                "a": 31,
+                "b": 19,
+                "lost": 13,
+                "gained": 1,
+                "p": 0.0018310546875
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 73,
+                "brier": 0.1852123287671232,
+                "ece": 0.128082191780822
+              },
+              "type": {
+                "n": 47,
+                "brier": 0.20835531914893618,
+                "ece": 0.2853191489361701
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 73,
+                "brier": 0.09791917808219176,
+                "ece": 0.09931506849315065
+              },
+              "type": {
+                "n": 36,
+                "brier": 0.12850277777777774,
+                "ece": 0.14750000000000002
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 106,
+              "modelCalls": 73,
+              "failed": 0,
+              "costUsd": 0.06995008999999996,
+              "meanMs": 2505.082191780822,
+              "medianMs": 2406
+            },
+            "experiment": {
+              "rows": 106,
+              "modelCalls": 106,
+              "failed": 0,
+              "costUsd": 0.10262067999999996,
+              "meanMs": 2665.0377358490564,
+              "medianMs": 2521.5
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["umami"],
+          "pools": {
+            "all": {
+              "cards": 202,
+              "layer": {
+                "cards": 202,
+                "a": 154,
+                "b": 134,
+                "lost": 39,
+                "gained": 19,
+                "p": 0.011928139715763175
+              },
+              "type": {
+                "cards": 202,
+                "a": 147,
+                "b": 122,
+                "lost": 44,
+                "gained": 19,
+                "p": 0.0022275315109880345
+              }
+            },
+            "modelAnswered": {
+              "cards": 171,
+              "layer": {
+                "cards": 171,
+                "a": 124,
+                "b": 134,
+                "lost": 9,
+                "gained": 19,
+                "p": 0.08715855330228806
+              },
+              "type": {
+                "cards": 171,
+                "a": 117,
+                "b": 122,
+                "lost": 14,
+                "gained": 19,
+                "p": 0.48685024166479707
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 31,
+              "layer": {
+                "cards": 31,
+                "a": 30,
+                "b": 0,
+                "lost": 30,
+                "gained": 0,
+                "p": 1.862645149230957e-9
+              },
+              "type": {
+                "cards": 31,
+                "a": 30,
+                "b": 0,
+                "lost": 30,
+                "gained": 0,
+                "p": 1.862645149230957e-9
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 171,
+                "brier": 0.1614356725146199,
+                "ece": 0.07432748538011708
+              },
+              "type": {
+                "n": 147,
+                "brier": 0.16489047619047628,
+                "ece": 0.12414965986394608
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 171,
+                "brier": 0.12139766081871337,
+                "ece": 0.11076023391812954
+              },
+              "type": {
+                "n": 146,
+                "brier": 0.1269075342465753,
+                "ece": 0.11143835616438343
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 202,
+              "modelCalls": 171,
+              "failed": 0,
+              "costUsd": 0.17098813000000004,
+              "meanMs": 2853.8654970760235,
+              "medianMs": 2782
+            },
+            "experiment": {
+              "rows": 202,
+              "modelCalls": 202,
+              "failed": 0,
+              "costUsd": 0.18734626,
+              "meanMs": 2270.6435643564355,
+              "medianMs": 1923.5
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["viewer"],
+          "pools": {
+            "all": {
+              "cards": 215,
+              "layer": {
+                "cards": 215,
+                "a": 151,
+                "b": 160,
+                "lost": 20,
+                "gained": 29,
+                "p": 0.2528697301676033
+              },
+              "type": {
+                "cards": 215,
+                "a": 139,
+                "b": 149,
+                "lost": 22,
+                "gained": 32,
+                "p": 0.22032849417661104
+              }
+            },
+            "modelAnswered": {
+              "cards": 205,
+              "layer": {
+                "cards": 205,
+                "a": 142,
+                "b": 158,
+                "lost": 12,
+                "gained": 28,
+                "p": 0.01658900337497471
+              },
+              "type": {
+                "cards": 205,
+                "a": 130,
+                "b": 147,
+                "lost": 14,
+                "gained": 31,
+                "p": 0.016094360031274846
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 10,
+              "layer": {
+                "cards": 10,
+                "a": 9,
+                "b": 2,
+                "lost": 8,
+                "gained": 1,
+                "p": 0.0390625
+              },
+              "type": {
+                "cards": 10,
+                "a": 9,
+                "b": 2,
+                "lost": 8,
+                "gained": 1,
+                "p": 0.0390625
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 0,
+              "layer": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 0,
+                "a": 0,
+                "b": 0,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 205,
+                "brier": 0.16658634146341472,
+                "ece": 0.10926829268292657
+              },
+              "type": {
+                "n": 178,
+                "brier": 0.18171235955056186,
+                "ece": 0.19640449438202293
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 205,
+                "brier": 0.12801999999999986,
+                "ece": 0.11595121951219622
+              },
+              "type": {
+                "n": 154,
+                "brier": 0.13334025974025973,
+                "ece": 0.1359740259740258
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 215,
+              "modelCalls": 205,
+              "failed": 0,
+              "costUsd": 0.20043954999999997,
+              "meanMs": 2641.092682926829,
+              "medianMs": 2612
+            },
+            "experiment": {
+              "rows": 215,
+              "modelCalls": 215,
+              "failed": 0,
+              "costUsd": 0.19892614999999997,
+              "meanMs": 2148.0744186046513,
+              "medianMs": 1874
+            }
+          }
+        }
+      ],
+      "skipped": [],
+      "ranking": {
+        "baseline": {
+          "none": "no Tier 1 thresholds for no question set x claude-haiku: bands are a decision model's"
+        },
+        "experiment": {
+          "none": "no Tier 1 thresholds for no question set x claude-haiku: bands are a decision model's"
+        }
+      }
+    },
+    "endToEnd": {
+      "corpora": [
+        {
+          "corpus": "jaeger-ui",
+          "paired": false,
+          "reason": "no complete judgment of either on jaeger-ui on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts)"
+        },
+        {
+          "corpus": "miniflux",
+          "paired": false,
+          "reason": "no complete judgment of either on miniflux on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts)"
+        },
+        {
+          "corpus": "umami",
+          "paired": false,
+          "reason": "no complete judgment of either on umami on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts)"
+        }
+      ],
+      "pooled": null
+    },
+    "cost": {
+      "baseline": {
+        "perCard": {
+          "usd": 1.4697094400000015,
+          "rows": 1657,
+          "usdPerCard": 0.0008869700905250462,
+          "modelCalls": 1442,
+          "meanMs": 2804.629680998613,
+          "medianMs": 2757.5
+        },
+        "builds": [],
+        "judge": null
+      },
+      "experiment": {
+        "perCard": {
+          "usd": 1.5539464599999975,
+          "rows": 1657,
+          "usdPerCard": 0.0009378071575135772,
+          "modelCalls": 1657,
+          "meanMs": 2364.971031985516,
+          "medianMs": 2090
+        },
+        "builds": [],
+        "judge": null
+      }
+    }
+  }
 }

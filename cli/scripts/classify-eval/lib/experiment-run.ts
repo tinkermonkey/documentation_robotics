@@ -65,6 +65,14 @@ export function runNameOf(predictionFile: string): string {
  * counts a card done on the same rule), failed when every row for it errored; cost is every row's, since a
  * failed call may have been billed.
  */
+/**
+ * The question set ids a run's predictions record, sorted: what a decision-model run asked, the checkout's
+ * default included when its configuration named none. Empty for Claude backends, which record no qset.
+ */
+export function qsetsAsked(preds: { qset?: string }[]): string[] {
+  return [...new Set(preds.map((p) => p.qset).filter((q): q is string => !!q))].sort();
+}
+
 export function countPredictions(preds: { card_id: string; error?: string | null; cost_usd?: number | null }[]): { answered: number; failed: number; costUsd: number } {
   const ok = new Set<string>();
   const bad = new Set<string>();

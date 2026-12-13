@@ -8,6 +8,7 @@
  *       [--experiments-dir <dir>] [--dry-run] [--force | --resume]
  *   bun experiment.ts setup <path|branch|url> [--ref <ref>] [--experiments-dir <dir>]   # the checkout only; prints it as JSON
  *   bun experiment.ts show <id>                                                           # a registry entry
+ *   bun experiment.ts list                                                                # regenerate the list of every experiment
  *
  * An experiment is a commit of the CLI: a worktree (a path, at its HEAD or at --ref), a branch of this
  * repository, or a fork (a git URL at --ref, default its HEAD). It is checked out under the experiments
@@ -24,9 +25,10 @@ import { corporaWithRole } from "./lib/corpora.js";
 import { harnessDir, loadDotEnv } from "./lib/env.js";
 import { corpusDir, flagNum, flagStr, parseFlags, readJsonl } from "./lib/io.js";
 import { backendSettings, corporaFor, DEFAULT_AGENT_MODEL, DEFAULT_BACKEND, DEFAULT_MAX_USD, experimentsDir } from "./lib/experiment-config.js";
-import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, remainingUsd, runNameOf } from "./lib/experiment-run.js";
+import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, qsetsAsked, remainingUsd, runNameOf } from "./lib/experiment-run.js";
 import {
   configKey,
+  datasetFiles,
   experimentId,
   fingerprintFiles,
   nextRun,
@@ -45,15 +47,10 @@ import {
 } from "./lib/experiment-registry.js";
 import { resolveSource, repoToplevel, type ExperimentSource } from "./lib/experiment-source.js";
 import { setUpCheckout, unsupportedFlags, type ExperimentCheckout } from "./lib/experiment-checkout.js";
+import { writeExperimentList } from "./lib/experiment-list.js";
 import type { Gold, Prediction } from "./lib/types.js";
 
 const say = (line: string) => console.error(line);
-
-/** The files an experiment is scored against: they must be the same after its run as before. */
-function datasetFiles(corpus: string): string[] {
-  const dir = corpusDir(corpus);
-  return ["cards.jsonl", "facts.jsonl", "gold.jsonl", "meta.json"].map((f) => path.join(dir, f));
-}
 
 function goldCards(corpus: string): number {
   const dir = corpusDir(corpus);
@@ -90,12 +87,14 @@ function configurationOf(flags: Record<string, string | boolean>): ExperimentCon
 /** One corpus's counts, from its prediction file. */
 function corpusRun(corpus: string, tag: string, expected: number, fingerprint: string): CorpusRun {
   const file = findPredictionFile(corpusDir(corpus), tag);
-  const counts = file ? countPredictions(readJsonl<Prediction>(file)) : { answered: 0, failed: 0, costUsd: 0 };
+  const rows = file ? readJsonl<Prediction>(file) : [];
+  const counts = countPredictions(rows);
   return {
     predictions: file ? path.relative(harnessDir(), file) : `data/${corpus}/pred-*@${tag}.jsonl`,
     expected,
     ...counts,
     dataSha256: fingerprint,
+    qsetAsked: qsetsAsked(rows),
     finishedAt: new Date().toISOString(),
   };
 }
@@ -331,6 +330,13 @@ function showCommand(id: string): number {
   return 0;
 }
 
+/** Regenerate the list of every experiment (`experiments/experiments.md`); every registry write does it too. */
+function listCommand(flags: Record<string, string | boolean>): number {
+  const file = writeExperimentList(path.resolve(flagStr(flags, "registry") ?? registryDir(harnessDir())));
+  say(`wrote ${file}`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const argv = process.argv.slice(2);
   const [command, arg] = argv;
@@ -338,9 +344,11 @@ async function main(): Promise<number> {
   if (command === "run" && arg) return runCommand(arg, flags);
   if (command === "setup" && arg) return setupCommand(arg, flags);
   if (command === "show" && arg) return showCommand(arg);
+  if (command === "list") return listCommand(parseFlags(argv.slice(1)));
   say('Usage: bun experiment.ts run <path|branch|url> --changes "..." [--ref r] [--corpora a,b] [--seen] [--limit n] [--max-usd n] [--dry-run] [--force|--resume]');
   say("       bun experiment.ts setup <path|branch|url> [--ref r]");
   say("       bun experiment.ts show <id>");
+  say("       bun experiment.ts list [--registry <dir>]   # regenerate experiments/experiments.md");
   return 2;
 }
 
