@@ -101,6 +101,7 @@ export const CLI_COMMAND_NOTES: Readonly<Record<string, string>> = {
   project_init: "runs in the working directory (no --model)",
   project_upgrade: "--dry-run previews, as the tool does; apply with dr upgrade --yes once the user approves (without a terminal it refuses to apply without --yes)",
   changeset_discard: "deletes the changeset permanently, as the tool does; it refuses the active changeset (deactivate it first) and asks for confirmation unless -f is passed. dr changeset discard only drops staged changes",
+  changeset_commit: "lands one changeset (the active one, or the one named); the tool can land several in order. With overlaps and no terminal it refuses unless --force is passed",
   changeset_unstage: "takes an element id; the tool also unstages by change sequence and relationships",
   spec_type: "prints one type's attributes; dr schema types <layer> lists a layer's types and dr schema relationship <source_type> [predicate] the relationships",
 };

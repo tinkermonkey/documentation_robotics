@@ -1384,8 +1384,7 @@ Then `/dr-plan <change>` runs the loop:
 2. `model_search` for what exists; `spec_type` for what a new element must carry and may connect to.
 3. Stage elements and relationships across every layer the change reaches.
 4. `changeset_brief`, then `changeset_impact` for anything the brief's reach or gaps question
-   (`dr changeset brief` and `dr changeset impact` on the CLI, when the session has no dr MCP tools; so is
-   `dr project status`, which says for each tool its `nextStep` names what to run instead).
+   (`dr changeset brief` and `dr changeset impact` on the CLI, when the session has no dr MCP tools).
    Revise until the gaps are answered or accepted. Accept a gap with `gap_accept` and the reason;
    it is staged with the plan and read back on every later pass.
 5. `review_open` and hand the human its link, which opens the changeset on the graph in the viewer

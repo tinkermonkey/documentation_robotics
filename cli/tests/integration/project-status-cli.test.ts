@@ -118,6 +118,10 @@ describe("dr project status", () => {
       const path = end === -1 ? words : words.slice(0, end);
       const help = await runDr([...path, "--help"], { cwd: root });
       expect({ command, exitCode: help.exitCode }).toEqual({ command, exitCode: 0 });
+      // The flags the command string carries are options the command has, not only its path.
+      for (const flag of new Set(words.filter((word) => word.startsWith("--")))) {
+        expect({ command, flag, listed: help.stdout.includes(flag) }).toEqual({ command, flag, listed: true });
+      }
     }
   });
 
