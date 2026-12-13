@@ -1,0 +1,15 @@
+id: changeset-1797169714217-7a9rfj2zp
+name: completeness-question-suites
+description: |-
+  #2003: a suite of completeness questions per held-out corpus (jaeger-ui, miniflux, umami) in `cli/scripts/classify-eval`, with a loader and validator, a fingerprint for the run cache, and an evidence-path check against the corpus clones. Maintainer tooling only; no CLI or spec change.
+
+  **In scope:** `cli/scripts/classify-eval/lib/completeness.ts` (types, `validateSuite`, `checkEvidencePaths`, `suiteFingerprint`, `loadSuite`) and its CLI `completeness.ts`.
+
+  **Done when:** the three suites validate, evidence paths exist in the clones, the unit test passes, and the README documents the format.
+created: 2026-12-13T13:48:34.263Z
+modified: 2026-12-13T14:32:23.129Z
+status: committed
+baseSnapshot: v2:sha256:3c42ff21293404853a29aaef696f1ae22f6fc6672c8ce2a4978f3a30fa0b6cbe
+origin:
+  kind: plan
+purpose: plan

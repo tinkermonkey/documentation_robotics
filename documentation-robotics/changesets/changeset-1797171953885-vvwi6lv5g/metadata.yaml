@@ -1,0 +1,18 @@
+id: changeset-1797171953885-vvwi6lv5g
+name: close-completeness-gaps-pr-2018
+description: |-
+  Close the model gaps and apply the fixes found reviewing PR #2018 (completeness question suites, #2003).
+
+  **In scope:**
+  - Link the two orphaned enumerations: `validate-suite` accesses `data-model.schemadefinition.area` and `evidence-kind`.
+  - Tie `product.feature.completeness-question-suites` to the capability it realizes, `product.softwarecapability.extraction-experiment-measurement`.
+  - Correct the descriptions of `check-evidence-paths`, `suite-fingerprint`, `evidence-pointer`, `load-suite` and `completeness-suite-check` to match the code after the review fixes. The check now confirms the clone is at the suite's commit, resolves clones through the corpus registry, and takes its corpora from it.
+
+  **Done when:** the elements say what the code does, no PR element is orphaned, and `codebase_extract since=<base>` leaves no card open.
+created: 2026-12-13T14:25:53.943Z
+modified: 2026-12-13T14:32:39.694Z
+status: committed
+baseSnapshot: v2:sha256:152a867e378d62ce17b79eb8b3f32a3d773dbf4fb04d5e96134a04506fbaaaa2
+origin:
+  kind: plan
+purpose: plan

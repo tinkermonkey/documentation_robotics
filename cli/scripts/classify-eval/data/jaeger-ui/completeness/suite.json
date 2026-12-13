@@ -1,0 +1,1323 @@
+{
+  "format": "dr-completeness-suite/1",
+  "corpus": "jaeger-ui",
+  "source_repository": "jaegertracing/jaeger-ui",
+  "source_commit": "d6bbc16428e0e195f5e1e6bc7a2a400ef48a3c7b",
+  "version": 1,
+  "held_out": true,
+  "note": "Held out (#2003): never read while writing extraction rules, question sets, criteria or thresholds, and never shown to the agent that builds the model; only the judge reads it. Drafted 2026-12-13 by a Claude Code subagent from a full read of the repository at source_commit, then reviewed.",
+  "questions": [
+    {
+      "id": "purpose-01",
+      "area": "purpose",
+      "question": "Who is Jaeger UI for, and what do they use it for?",
+      "bank": "Q1",
+      "yes_when": "The model says Jaeger UI is the browser front end of the Jaeger distributed-tracing system, served by the Jaeger query service, and names its users with what each does: engineers and SREs who search for traces, inspect one trace, compare two traces, explore service dependencies, watch service performance, check trace quality and, where offered, ask an AI assistant about their traces; and operators who deploy and configure it. It also names the repository's second package, plexus, the graph library the UI's graph views are drawn with.",
+      "detail": "Service performance means latency, error and call rates. Operators configure the UI through its UI config file: menus, link patterns, analytics and feature switches. plexus is a directed-graph React library.",
+      "evidence": [
+        { "kind": "file", "ref": "README.md" },
+        {
+          "kind": "file",
+          "ref": "AGENTS.md",
+          "note": "project overview and repository structure"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/README.md",
+          "note": "how the backend serves and configures the UI"
+        },
+        { "kind": "file", "ref": "packages/plexus/README.md" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/constants/default-config.ts",
+          "note": "default About Jaeger menu and Monitor empty-state text"
+        }
+      ],
+      "layers": ["motivation", "business", "product"]
+    },
+    {
+      "id": "purpose-02",
+      "area": "purpose",
+      "question": "Which recorded architecture decisions and standing constraints shape the UI's design?",
+      "bank": "Q3",
+      "yes_when": "The model accounts for the recorded architecture decisions: design-token theming; an OpenTelemetry trace facade over a /api/v3 client whose responses are schema-validated; the span colour palette; Zustand for shared UI state and TanStack Query for server state, replacing Redux; side-panel span details and a tree-only mode; the Vite+ toolchain; exporting the UI's own traces through a same-origin OTLP proxy in the query service; and span search and filter. It also names the standing constraints: the index.html contract with the Jaeger backend, working under any URL prefix, very large traces as a realistic load, and no new state added to Redux.",
+      "detail": "The decisions are in docs/adr: ADR-0001 theming; 0002 the OpenTelemetry facade and the /api/v3 client validated by generated Zod schemas; 0003 the palette; 0004 Zustand and TanStack Query, with today's layering recorded in 0005; 0006 side-panel span details and tree-only mode; 0007 Vite+; 0011 the OTLP proxy; 0012 span search and filter, superseding the service filter of 0009. ADR-0008 and ADR-0010 are pointers to RFCs and need not appear. The index.html contract is a search-and-replace by the backend; the any-prefix constraint is met through base-path detection; traces of up to 80k spans are treated as a realistic load.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "docs/adr/README.md",
+          "note": "index of ADRs with status"
+        },
+        { "kind": "dir", "ref": "docs/adr" },
+        {
+          "kind": "dir",
+          "ref": "docs/rfc",
+          "note": "open proposals, not decisions"
+        },
+        {
+          "kind": "file",
+          "ref": "AGENTS.md",
+          "note": "state-management rule and performance note"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/index.html",
+          "note": "backend search-replace contract and base-path script"
+        }
+      ],
+      "layers": ["motivation"]
+    },
+    {
+      "id": "features-01",
+      "area": "features",
+      "question": "Which features are optional, and which configuration setting or backend capability turns each on or off?",
+      "yes_when": "The model names each switchable feature with what switches it. Backend capabilities: Archive Trace (archive storage, together with a config switch), the Monitor tab and page (metrics storage, otherwise an empty-state page), the Ask Jaeger assistant (AI assistant, plus a configured assistant endpoint) and searching across all services. UI config settings: the System Architecture, Service Dependencies and Trace Quality tabs; critical-path highlighting; trace file upload; the trace JSON links and download; the light/dark theme toggle; the span-detail side panel and span pills; OpenTelemetry versus legacy Jaeger terminology; and tracing of the UI itself. The build: the Plexus demo page, present only in development builds.",
+      "detail": "Keys: archiveEnabled with backendCapabilities.archiveStorage; backendCapabilities.metricsStorage; backendCapabilities.aiAssistant plus a non-empty assistant endpoint (VITE_JAEGER_AG_UI_URL or the default /api/ai/chat); backendCapabilities.searchWithoutServiceName; dependencies.menuEnabled (System Architecture, on by default); deepDependencies.menuEnabled (Service Dependencies, the deep dependency graph, off by default); qualityMetrics.menuEnabled (off by default); criticalPathEnabled; disableFileUploadControl; disableJsonView; themes.enabled; traceTimeline.enableSidePanel and traceTimeline.spanPillsEnabled; useOpenTelemetryTerms; tracing.enabled (off by default).",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/constants/default-config.ts",
+          "note": "defaults for every switch"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/types/config.ts",
+          "note": "documented config schema"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/components/App/TopNav.tsx#NAV_LINKS",
+          "note": "tabs added by config and capabilities"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/hooks/useJaegerAssistant.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/index.tsx",
+          "note": "archive and critical-path switches"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/routes.tsx",
+          "note": "Plexus demo only in DEV"
+        },
+        { "kind": "config", "ref": "backendCapabilities.archiveStorage" },
+        { "kind": "config", "ref": "backendCapabilities.metricsStorage" },
+        { "kind": "config", "ref": "backendCapabilities.aiAssistant" },
+        {
+          "kind": "config",
+          "ref": "backendCapabilities.searchWithoutServiceName"
+        }
+      ],
+      "layers": ["product", "ux", "navigation"]
+    },
+    {
+      "id": "features-02",
+      "area": "features",
+      "question": "What can a user see and do on the page for a single trace?",
+      "yes_when": "The model names the trace page's seven views, switched from its view menu: Trace Timeline, Trace Graph, Trace Statistics, Trace Spans Table, Trace Flamegraph, Trace Logs, and the GenAI View (the default for GenAI traces). It also covers the page header (trace summary, the minimap that sets the visible time range, trace-level external links), the JSON view and download actions, the Archive Trace action, and the span detail with its attributes, resource, events, links, warnings and GenAI messages.",
+      "detail": "Trace Statistics groups and sub-groups spans by service, operation or attribute, with a popup for SQL queries. The GenAI View is the default for traces whose spans carry gen_ai attributes. The header also holds view settings and keyboard-shortcut help; its trace-level external links come from link patterns. The JSON actions are Trace JSON, unadjusted Trace JSON and Download Trace as OTLP JSON. Archive Trace shows a success or failure notice. The span detail's GenAI tab shows LLM messages.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/index.tsx"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/components/TracePage/types.ts#ETraceViewType"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TracePageHeader/AltViewOptions.tsx",
+          "note": "view menu and JSON actions"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TracePageHeader/TracePageHeader.tsx"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TracePageHeader/SpanGraph",
+          "note": "minimap"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceStatistics"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceFlamegraph"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/TracePage/ArchiveNotifier"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/SpanDetail/index.tsx"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/SpanDetail/GenAITab"
+        },
+        { "kind": "route", "ref": "/trace/:id" }
+      ],
+      "layers": ["product", "ux"]
+    },
+    {
+      "id": "features-03",
+      "area": "features",
+      "question": "In the trace timeline, how does a user find, filter and focus on the spans that matter?",
+      "yes_when": "The model covers: the in-trace search that highlights matching spans, with a match count and previous/next navigation; the span filter of keep and hide clauses over span properties, shown as chips, with a tree mode that lifts or removes a hidden span's children, carried in the URL; a default filter saved in the browser, and the GenAI view's own default; deferred filter application on large traces; collapsing and expanding subtrees; the critical path drawn on span bars; span decorations and pills; span detail inline or in a side panel, and a tree-only mode without timeline bars; and keyboard navigation of the timeline.",
+      "detail": "The search is the find verb, in the uiFind URL parameter. The filter opens from the funnel in the page header or in the service column header; its clauses cover service, status, span kind, GenAI span type, duration, token usage and attributes; it is carried in repeated f= URL parameters (tree=remove for remove mode; the legacy svcFilter parameter is read and rewritten). The default is saved with Save as Default. Above traceTimeline.filterApplyThreshold (10,000 spans by default) list, histogram and attribute edits wait for an Apply button. The span-detail layout is in the sidebar URL parameter and tree-only mode in the timeline URL parameter. Keyboard shortcuts cover scrolling, moving between visible spans, panning, zooming, collapsing or expanding levels, and starting or clearing a span search.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/spanFilter.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/url/index.ts",
+          "note": "uiFind, timeline and sidebar URL parameters"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/url/svcFilter.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/useServiceFilter.tsx"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/ServiceFilter"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/CriticalPath/index.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/spanPills.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/keyboard-mappings.ts"
+        },
+        { "kind": "file", "ref": "docs/adr/0012-span-search-and-filter.md" },
+        { "kind": "file", "ref": "docs/adr/0006-side-panel-span-details.md" }
+      ],
+      "layers": ["ux", "navigation", "product"]
+    },
+    {
+      "id": "features-04",
+      "area": "features",
+      "question": "What views of service-to-service dependencies does the UI offer, and where does each get its data?",
+      "yes_when": "The model covers both dependency pages. System Architecture (/dependencies): a whole-system service graph built from the backend's dependency links over a lookback window, laid out hierarchically or, for large graphs, force-directed, with focus on one service to a chosen depth. The deep dependency graph (/deep-dependencies, the Service Dependencies tab): the upstream and downstream paths through one service or operation, loaded from the backend's deep-dependencies data or built from the traces in the current search results, with view controls, node actions and a side panel of decorations fetched from configured decoration services.",
+      "detail": "Dependency links carry parent, child and call count; the lookback defaults to 7 days. Layouts are Graphviz dot, or sfdp once there are more dependency links than dependencies.dagMaxNumServices (500 by default). Development builds add built-in small and large sample graphs. The deep dependency graph loads for a time range; its controls are hop selectors, density layouts and operation visibility; node actions are focus on paths through a node, hide a node, set the operation and view traces; the side panel shows path-agnostic decorations from the URLs configured in pathAgnosticDecorations.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/DependencyGraph/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/hooks/useDependenciesQuery.ts"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/DependencyGraph/sample_data"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/DeepDependencies"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/DeepDependencies/traces.tsx",
+          "note": "graph built from search-result traces"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/hooks/useDeepDependencyGraphQuery.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/hooks/usePathAgnosticDecoration.ts"
+        },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/model/ddg" },
+        { "kind": "route", "ref": "/dependencies" },
+        { "kind": "route", "ref": "/deep-dependencies" },
+        { "kind": "config", "ref": "pathAgnosticDecorations" }
+      ],
+      "layers": ["product", "ux", "data-model"]
+    },
+    {
+      "id": "features-05",
+      "area": "features",
+      "question": "What does the Monitor (Service Performance Monitoring) tab show, and what does it need from the backend?",
+      "yes_when": "The model says the Monitor tab appears and shows data only when the backend advertises metrics storage (a Prometheus-compatible metrics store behind Jaeger), and otherwise shows a configurable empty state. With data it covers: choosing a service, span kind and time frame; service charts of latency percentiles, error rate and request rate; an operations table with per-operation latency, request rate, error rate and impact; and View traces links that open a pre-filled trace search for a service or operation; all read from the backend's metrics endpoints.",
+      "detail": "The capability is backendCapabilities.metricsStorage; the empty state is set by monitor.emptyState and monitor.docsLink. The selections are held in the URL and remembered in the browser. The service charts show p50, p75 and p95 latency from five metrics calls; the operations table comes from three calls grouped by operation and keeps partial results when one call fails.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/Monitor/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/Monitor/ServicesView/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/Monitor/ServicesView/useMetricsQuery.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/Monitor/ServicesView/operationDetailsTable/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/Monitor/EmptyState/index.tsx"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/types/metrics.ts" },
+        { "kind": "route", "ref": "/monitor" }
+      ],
+      "layers": ["product", "ux", "api"]
+    },
+    {
+      "id": "features-06",
+      "area": "features",
+      "question": "What does the Trace Quality page report, and where does its data come from?",
+      "yes_when": "The model says the Trace Quality page (/quality-metrics, an optional tab) reads a quality-metrics report for one service over a lookback from a configurable endpoint, and shows the quality scores, each quality metric with pass, failure and exemption counts and example traces, the client library versions seen against a minimum version, and an optional banner.",
+      "detail": "The tab is labelled by qualityMetrics.menuLabel and off by default. The endpoint is qualityMetrics.apiEndpoint (default /api/quality-metrics) and the lookback is in hours. The page also shows detail tables and documentation links.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/QualityMetrics/index.tsx"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/components/QualityMetrics/types.ts#TQualityMetrics"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/QualityMetrics/useQualityMetricsQuery.ts"
+        },
+        { "kind": "route", "ref": "/quality-metrics" },
+        { "kind": "config", "ref": "qualityMetrics.apiEndpoint" }
+      ],
+      "layers": ["product", "ux", "data-model"]
+    },
+    {
+      "id": "features-07",
+      "area": "features",
+      "question": "How does the Ask Jaeger AI assistant work, and when is it available?",
+      "yes_when": "The model says the assistant is offered only when the backend advertises an AI assistant (a reachable AI sidecar) and an assistant endpoint is set, and never in embedded mode; that the top-bar box then becomes an Ask Jaeger input that still opens a trace when given a trace ID and otherwise opens a docked chat panel; and that the panel speaks the AG-UI protocol over HTTP to that endpoint, streaming replies and showing the model's thinking and its tool calls.",
+      "detail": "The capability is backendCapabilities.aiAssistant; the endpoint is VITE_JAEGER_AG_UI_URL, set at build time, default /api/ai/chat. The chat panel opens seeded with the question; tool calls are shown with their JSON results.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/JaegerAssistantPanel.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/JaegerAskSearchInput.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/JaegerAssistantContext.tsx"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/components/App/jaeger-AG-UI.ts#getJaegerAGUIUrl"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/hooks/useJaegerAssistant.ts"
+        },
+        { "kind": "env", "ref": "VITE_JAEGER_AG_UI_URL" },
+        { "kind": "route", "ref": "POST /api/ai/chat" }
+      ],
+      "layers": ["product", "ux", "application"]
+    },
+    {
+      "id": "features-08",
+      "area": "features",
+      "question": "How can Jaeger UI be embedded in another page, and what changes in embedded mode?",
+      "yes_when": "The model says embedded mode is turned on by a URL parameter, with its options read once per page load, and what changes in it: the top navigation, the search form panel and the logo are hidden; trace comparison, the Archive button and the assistant are not offered; a link opens the standalone UI; the search scatter plot can be hidden; the trace header can start collapsed with its minimap and summary hidden; and the theme can be fixed.",
+      "detail": "The parameter is uiEmbed=v0; the options are uiSearchHideGraph, uiTimelineCollapseTitle, uiTimelineHideMinimap, uiTimelineHideSummary and uiTheme (light or dark). uiTheme fixes the theme and removes the theme toggle.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/embedded-url.ts"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/types/embedded.ts" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/stores/embedded-store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/Page.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/index.tsx"
+        },
+        { "kind": "config", "ref": "uiEmbed=v0 (URL parameter)" }
+      ],
+      "layers": ["product", "ux", "navigation"]
+    },
+    {
+      "id": "features-09",
+      "area": "features",
+      "question": "How can traces be loaded into the UI from files, and how can they be saved out of it?",
+      "yes_when": "The model says the search page accepts uploaded JSON trace files in legacy Jaeger JSON or OTLP JSON (unless upload is switched off), validates them and splits them into one entry per trace, listed with the search results and opened in the trace page from the browser's cache without a backend call. It also names how traces leave the UI: Download Results on the search page, Download Trace on the trace page, and the Trace JSON links that open the backend's JSON in a new tab (which can be switched off).",
+      "detail": "Files are dropped or chosen; upload is switched off by disableFileUploadControl. OTLP JSON is a TracesData document or its {result: ...} envelope; each file may be up to 100 MB. Download Results fetches every listed trace and writes one traces-<timestamp>.json file. Download Trace writes the backend's or the uploaded OTLP document unchanged. disableJsonView hides both the Trace JSON links and the download.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/FileLoader.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/useUploadedTraces.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/otel-upload.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/model/transform-trace-data.ts",
+          "note": "legacy Jaeger JSON"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/DownloadResults.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/download-traces.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TracePageHeader/AltViewOptions.tsx"
+        }
+      ],
+      "layers": ["product", "ux", "data-model"]
+    },
+    {
+      "id": "user-flows-01",
+      "area": "user-flows",
+      "question": "What does a user go through to find traces and open one, starting from the search page?",
+      "yes_when": "The model describes the flow and its screens: the search form (service or all services, operation, attributes, time range, duration bounds, result limit), which remembers the last service and operation; the collapsible, resizable search panel; the results view with a duration scatter plot, list or table layout, sorting, result items with span and error counts and per-service pills, a switch to the deep dependency graph of the results, Download Results and comparison selection; and opening a result at /trace/:id. It also names the other ways in: the top-bar trace ID lookup and search URLs.",
+      "detail": "All services is offered where the backend supports it. The operation (or span name) is chosen from the service's list or typed freely; attributes are in logfmt; the time range is a lookback or a custom start and end, optionally shifted back by search.adjustEndTime; there are minimum and maximum durations; the result limit is capped by search.maxLimit. Sorting is by start time, duration, span count, error count or trace name; comparison selection is by checkboxes. Search URLs can carry traceID or span parameters.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/search-panel-store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/ScatterPlot.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/ResultItem.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/order-by.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/url.ts",
+          "note": "search URL state, traceID and span parameters"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/JaegerAskSearchInput.tsx",
+          "note": "trace ID lookup"
+        },
+        { "kind": "route", "ref": "/search" }
+      ],
+      "layers": ["product", "ux", "navigation"]
+    },
+    {
+      "id": "user-flows-02",
+      "area": "user-flows",
+      "question": "How does a user compare two traces?",
+      "yes_when": "The model describes the comparison flow: traces are added to a comparison set from the search results, and the set is kept while the user moves around the app; the Compare tab opens a comparison URL under /trace that the trace route shows as a comparison instead of one trace; the comparison header lets the user pick traces A and B from the set and jump to either trace's timeline; and both traces are loaded (from the browser cache, else from the trace API) and merged into one graph of operations marking nodes only in A, only in B, unchanged or changed, drawn with plexus.",
+      "detail": "Traces are added with checkboxes. The URL is /trace/<a>...<b>, which the single /trace/:id route recognises by the '...'. The Compare tab or button opens it. Traces A and B can also be typed. Changed nodes show the count difference. A help link comes from traceDiff.helpLink.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/DiffSelection.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/stores/trace-diff-store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/TraceRouter.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TraceDiff/TraceDiff.tsx"
+        },
+        {
+          "kind": "dir",
+          "ref": "packages/jaeger-ui/src/components/TraceDiff/TraceDiffHeader"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TraceDiff/TraceDiffGraph/TraceDiffGraph.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TraceDiff/TraceDiffGraph/renderNode.tsx"
+        },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/model/trace-dag" },
+        {
+          "kind": "route",
+          "ref": "/trace/:id",
+          "note": "comparison when id has the form <a>...<b>"
+        }
+      ],
+      "layers": ["product", "ux", "navigation"]
+    },
+    {
+      "id": "ui-01",
+      "area": "ui",
+      "question": "Which pages and routes does the UI have, and how does a user move between them?",
+      "bank": "Q12",
+      "yes_when": "The model names the routes: /search (the landing page, to which / redirects), /trace/:id (one trace, or a comparison of two), /dependencies, /deep-dependencies, /quality-metrics, /monitor, /plexus-demo (development builds only) and a not-found page, all under a detected base path, with the search and trace pages loaded with the app and the others on first visit. It names the navigation: the top bar with Search, Compare and the optional System Architecture, Service Dependencies, Trace Quality and Monitor tabs; the trace ID lookup (or Ask Jaeger) box; the configurable menu; the theme toggle; and the cross-page links between the pages.",
+      "detail": "The bare site prefix also redirects to /search. The comparison form of the id is a...b. index.html detects the base path, and its list of known sub-paths matches the routes. The menu defaults to About Jaeger, with project links and backend and UI version information. Cross-page links: search result to trace, Monitor to search, comparison header to trace, search results to the deep dependency graph.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/components/App/routes.tsx#ROUTES"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/index.tsx",
+          "note": "redirects and not-found route"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/TopNav.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/NotFound.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/index.html",
+          "note": "knownSubPaths for base-path detection"
+        },
+        { "kind": "route", "ref": "/search" },
+        { "kind": "route", "ref": "/trace/:id" },
+        { "kind": "route", "ref": "/dependencies" },
+        { "kind": "route", "ref": "/deep-dependencies" },
+        { "kind": "route", "ref": "/quality-metrics" },
+        { "kind": "route", "ref": "/monitor" },
+        { "kind": "route", "ref": "/plexus-demo" }
+      ],
+      "layers": ["navigation", "ux"]
+    },
+    {
+      "id": "api-01",
+      "area": "api",
+      "question": "Which backend endpoints does the UI call, and which feature calls each?",
+      "bank": "Q5",
+      "yes_when": "The model names every endpoint the UI calls, relative to the site prefix and served by the Jaeger query service unless configured elsewhere, with its callers: GET /api/v3/services (search form, Monitor, deep dependency graph, Trace Quality), /api/v3/operations (search form, deep dependency graph), /api/v3/trace-summaries (trace search) and /api/v3/traces/{trace_id} (trace page, comparison, downloads, the deep dependency graph of search results, JSON links); GET /api/dependencies (System Architecture), /api/deep-dependencies (deep dependency graph) and /api/metrics/{latencies|calls|errors} (Monitor); POST /api/archive/{traceID} (Archive Trace); the quality-metrics endpoint, default /api/quality-metrics (Trace Quality); the decoration URLs in pathAgnosticDecorations (deep dependency graph); POST to the assistant endpoint, default /api/ai/chat (Ask Jaeger); and POST /api/otlp/v1/traces (the UI's own spans). It distinguishes the /api/v3 routes from the older /api routes kept for archive, dependencies and metrics.",
+      "detail": "Parameters: /api/v3/operations?service= (the deep dependency graph uses it for server operations); /api/v3/trace-summaries with query.* parameters; /api/v3/traces/{trace_id} opened as a link for the JSON views with prettyPrint and rawTraces; /api/dependencies?endTs&lookback; /api/deep-dependencies?service&operation&start&end; the quality-metrics endpoint is qualityMetrics.apiEndpoint, called with service and hours. The trace endpoint serves both trace and results downloads.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/api/v3/client.ts#JaegerClient"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/api/v3/README.md" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/tracing/index.ts",
+          "note": "OTLP export path"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/jaeger-AG-UI.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/hooks/usePathAgnosticDecoration.ts"
+        },
+        { "kind": "route", "ref": "GET /api/v3/services" },
+        { "kind": "route", "ref": "GET /api/v3/operations" },
+        { "kind": "route", "ref": "GET /api/v3/trace-summaries" },
+        { "kind": "route", "ref": "GET /api/v3/traces/{trace_id}" },
+        { "kind": "route", "ref": "GET /api/dependencies" },
+        { "kind": "route", "ref": "GET /api/deep-dependencies" },
+        { "kind": "route", "ref": "GET /api/metrics/{latencies|calls|errors}" },
+        { "kind": "route", "ref": "POST /api/archive/{traceID}" },
+        { "kind": "route", "ref": "GET /api/quality-metrics" },
+        { "kind": "route", "ref": "POST /api/ai/chat" },
+        { "kind": "route", "ref": "POST /api/otlp/v1/traces" }
+      ],
+      "layers": ["api", "application"]
+    },
+    {
+      "id": "api-02",
+      "area": "api",
+      "question": "How does the UI keep its API contract with the Jaeger query service, and how does it report a failed call?",
+      "yes_when": "For the contract, the model says the /api/v3 response schemas are generated from the jaeger-idl OpenAPI document, refined by hand and enforced on every response at the network boundary, and that a real backend response, captured against a pinned Jaeger version, is re-checked in CI by the Verify API v3 Fixtures workflow. For failures, it says requests time out except the long reads, which are cancelled by abort signals instead; that an error carries the HTTP status, URL, query, part of the response body and the server's message in the v3 or the legacy error format; and that pages show it through a shared error message component.",
+      "detail": "Generation: pnpm run generate:api-types into generated-client.ts, post-processed by scripts/postprocess-schemas.cjs; refined in schemas.ts (hex trace and span IDs, decimal-string timestamps, the {result} envelope). The fixture is v3-trace-output.json, captured from v3-trace-input.json by scripts/generate-v3-fixture.ts against the Jaeger version pinned in scripts/v3-fixture/docker-compose.yml. The timeout is 10 seconds; trace, metrics, dependency, deep-dependency and quality-metrics reads have no deadline. Up to 4 KB of body is read within 2 seconds; the server's message comes from {error: {message}} (v3) or {errors: [{msg}]} (legacy).",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/api/v3/generated-client.ts"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/api/v3/schemas.ts" },
+        { "kind": "file", "ref": "scripts/postprocess-schemas.cjs" },
+        { "kind": "file", "ref": "scripts/generate-v3-fixture.ts" },
+        { "kind": "file", "ref": "scripts/v3-fixture/docker-compose.yml" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/api/v3/v3-trace-output.json"
+        },
+        {
+          "kind": "file",
+          "ref": ".github/workflows/verify-api-v3-fixtures.yml"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/api/v3/client.ts#httpError"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/types/api-error.ts" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/common/ErrorMessage.tsx"
+        }
+      ],
+      "layers": ["api", "data-model", "application"]
+    },
+    {
+      "id": "data-01",
+      "area": "data",
+      "question": "What does a trace look like on the wire and inside the UI, and what other data shapes does the UI receive?",
+      "bank": "Q7",
+      "yes_when": "The model describes the trace on the wire as OTLP TracesData in a {result} envelope, validated by the api/v3 schemas; inside the UI as the OpenTelemetry-shaped trace and span built by the v3 parser and its facades; and the legacy Jaeger JSON trace (spans, processes, references, tags, logs) still accepted from uploaded files. It also names the other shapes the UI receives: trace summaries for search, service and operation lists, dependency links, the deep-dependency paths, service and operation metrics series, and the quality-metrics report.",
+      "detail": "OTLP structure: resource spans, scope spans, spans, events, links, resource, instrumentation scope, key-value attributes, any-values, status. The UI types are IOtelTrace and IOtelSpan, with attributes, resource, scope, events, links, status, depth, child spans, inbound links, warnings and GenAI kind. Trace summaries carry root service and operation, times, span, error and orphan counts and per-service counts. Dependency links carry parent, child and call count.",
+      "evidence": [
+        { "kind": "file", "ref": "packages/jaeger-ui/src/api/v3/schemas.ts" },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/api/v3/parser.ts" },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/types/otel.ts" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/model/OtelTraceFacade.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/model/OtelSpanFacade.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/types/trace.ts",
+          "note": "legacy Jaeger JSON shape"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/types/trace-summary.ts"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/types/metrics.ts" },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/model/ddg/types.ts" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/QualityMetrics/types.ts"
+        },
+        { "kind": "file", "ref": "docs/adr/0002-otlp-api-v3-migration.md" }
+      ],
+      "layers": ["data-model", "api"]
+    },
+    {
+      "id": "data-02",
+      "area": "data",
+      "question": "Where does the UI keep its state while it runs, and which part of the code owns each piece?",
+      "yes_when": "The model names the layers of runtime state and their owners: server data in the single TanStack Query cache, with entries for traces, services and operations, trace summaries, dependency and deep dependency graphs, decorations, metrics, quality metrics and uploaded traces; shared UI state in Zustand stores (archive status, the comparison set, the search panel, search-result layout and sorting, deep dependency graph view, timeline state and layout, GenAI message format); the residual Redux store holding only the trace timeline reducer and its middlewares; each page's view state in its URL; and the embedded-mode options read once from the URL.",
+      "detail": "Cache defaults: 5-minute freshness and one retry. Traces never go stale; services and operation names are refreshed after a minute and on window focus. Uploaded traces are kept with their raw documents. Archive status is per trace. The Redux middlewares are analytics and promise.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/query/app-query-client.tsx"
+        },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/hooks" },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/stores" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/DeepDependencies/store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/store.search-results.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/configure-store.ts",
+          "note": "residual Redux store"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/duck.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/adr/0005-current-state-management-architecture.md"
+        }
+      ],
+      "layers": ["application", "data-store"]
+    },
+    {
+      "id": "data-03",
+      "area": "data",
+      "question": "What does the UI save in the browser between visits, and where does it keep each piece?",
+      "yes_when": "The model names what the UI keeps in the browser between visits. In localStorage, through one wrapper that tolerates blocked or full storage: the theme; the search panel width and collapsed state; the search-results layout, sort and start-time display; the last search's service and operation and the end-time adjustment switch; the timeline layout; the default span filter; the deep dependency graph density; the Monitor selections; and the GenAI message format per attribute. In sessionStorage: the session of the UI's own tracing.",
+      "detail": "The wrapper is utils/storage.ts. Keys: jaeger-ui-theme; jaeger.search.panelWidth, jaeger.search.panelCollapsed; jaeger.search-results.mode; lastSearch; jaeger-ui/search-adjust-time-enabled; jaeger.layout (which replaced the older detailPanelMode, timelineVisible, spanNameColumnWidth and sidePanelWidth keys, still read once as a fallback); svcFilter.defaults; ddg.layout.density; lastAtmSearchService, lastAtmSearchSpanKind, lastAtmSearchTimeframe; jaeger.spanDetail.attributeFormat.<attribute>. sessionStorage: jaeger.tracing.sessionId, jaeger.tracing.sessionLastActivity.",
+      "evidence": [
+        { "kind": "file", "ref": "packages/jaeger-ui/src/utils/storage.ts" },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/components/App/ThemeStorage.ts#THEME_STORAGE_KEY"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/search-panel-store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.tsx",
+          "note": "lastSearch"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchResults/store.search-results.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/store.layout.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/url/svcFilter.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/DeepDependencies/Header/LayoutSettings/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/Monitor/ServicesView/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/SpanDetail/GenAITab/message-format-store.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/tracing/page-attribution.ts",
+          "note": "sessionStorage keys"
+        }
+      ],
+      "layers": ["data-store"]
+    },
+    {
+      "id": "async-01",
+      "area": "async",
+      "question": "What work in the UI runs in the background or off the main thread, and how do its parts communicate?",
+      "bank": "Q8",
+      "yes_when": "The model covers graph layout first: plexus's layout manager runs Graphviz in Web Workers, exchanging messages with them and discarding workers whose results are stale, for every graph view. It also names the other asynchronous work: streamed assistant replies; batched export of the UI's own spans; the parallel metrics calls on the Monitor page; pooled trace fetches behind Download Results; and the abort signals that cancel a request when its query is dropped.",
+      "detail": "The LayoutManager hands vertices and edges to a coordinator that runs Graphviz (@viz-js/viz) in the workers phase by phase (positions, then edges, or dot only), exchanging messages with postMessage. Assistant replies stream over the AG-UI HTTP connection. The Monitor calls keep partial results when one fails.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/plexus/src/LayoutManager/LayoutManager.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/plexus/src/LayoutManager/Coordinator.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/plexus/src/LayoutManager/layout.worker.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/plexus/src/LayoutManager/types.ts",
+          "note": "worker phases and messages"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/JaegerAssistantPanel.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/tracing/index.ts",
+          "note": "batch span processor"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/Monitor/ServicesView/useMetricsQuery.ts"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/utils/pooledMap.ts" }
+      ],
+      "layers": ["application", "technology"]
+    },
+    {
+      "id": "request-path-01",
+      "area": "request-path",
+      "question": "When a user opens /trace/:id, what path does the request take from the URL to the rendered timeline?",
+      "bank": "Q6",
+      "yes_when": "The model traces the path end to end through its parts: the /trace/:id route and the trace router, which shows the single-trace page; the page's trace query, served from the query cache when the trace is there (such as an uploaded one) and otherwise by the API client; the client's GET /api/v3/traces/{trace_id} to the query service under the site prefix; validation of the response against the schema; the v3 parser that builds the UI's OpenTelemetry trace; caching of the result; and the page choosing its view and rendering the timeline, or showing the error if any step fails.",
+      "detail": "The router shows the trace page because the id has no '...'. The cache key is trace plus id. The client normalises the id to hex and validates it, and sends the request with no timeout and an abort signal. The schema is {result: TracesData}. The parser turns resource and scope spans into the trace with microsecond times, service names, the parent-child tree with cycles broken, and GenAI classification. The result is re-keyed when the backend returns the id in a different form.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/TraceRouter.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/index.tsx"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/hooks/useTraceLoading.ts#useTrace"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/utils/trace-id.ts" },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/api/v3/client.ts#JaegerClient"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/api/v3/parser.ts#parseOtelTrace"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/useNormalizeTraceId.ts"
+        },
+        { "kind": "route", "ref": "GET /api/v3/traces/{trace_id}" }
+      ],
+      "layers": ["navigation", "ux", "application", "api", "data-model"]
+    },
+    {
+      "id": "request-path-02",
+      "area": "request-path",
+      "question": "When a user submits the search form, what path does the query take to the list of results?",
+      "bank": "Q6",
+      "yes_when": "The model traces it end to end through its parts: submitting the search form builds a search query, records an analytics event and writes the query into the /search URL; the search page reads it back from the URL and runs the trace-summaries query; the API client maps the fields to v3 parameters and sends GET /api/v3/trace-summaries; the response is validated and mapped to trace summaries; and the results are merged with any uploaded traces, sorted, plotted and listed, with the search latency reported to analytics.",
+      "detail": "Parameter mapping: query.serviceName (left out for all services); query.operationName; query.startTimeMin and query.startTimeMax converted from microseconds to ISO-8601; query.searchDepth from the limit; query.durationMin and query.durationMax; query.attributes from the tags. Mapping to summaries converts nanosecond strings to microseconds with BigInt, names the trace from the root service and operation, and counts spans and errors per service.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.tsx#submitForm"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/url.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/index.tsx"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/hooks/useTraceDiscovery.ts#useSearchTraces"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/api/v3/client.ts#JaegerClient"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/types/search.ts" },
+        { "kind": "route", "ref": "GET /api/v3/trace-summaries" }
+      ],
+      "layers": ["ux", "navigation", "application", "api", "data-model"]
+    },
+    {
+      "id": "deployment-01",
+      "area": "deployment",
+      "question": "How is the UI built, released and run in production?",
+      "bank": "Q9",
+      "yes_when": "The model says the app is built with Vite into static files, with build and version information stamped in and the Plexus demo left out; that a release goes through release preparation, a release PR and the Draft release and Publish release workflows, which build the bundle and attach it to the GitHub release; and that the main Jaeger repository takes that bundle and its query service serves it, injecting config, capabilities and version into index.html and serving the API on the same origin. It says the UI has no server or container image of its own, runs under any URL prefix, and that plexus is a private package that is never published and is consumed as source through the workspace.",
+      "detail": "Build: pnpm run build, NODE_ENV=production, REACT_APP_VSN_STATE from scripts/get-build-info.js describing the version and git state, output in packages/jaeger-ui/build with assets under static/ and a relative base. Release: make prepare-release, a release PR, the Draft release workflow, publishing the GitHub release, then the Publish release workflow, which lints, builds and attaches assets.tar.gz. The Dockerfile under .github/workflows only builds the repository on a pinned Node 24 image. The any-prefix support is the base-path script in index.html. plexus is consumed through a workspace alias.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/package.json",
+          "note": "build script"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/vite.config.mts",
+          "note": "build output and aliases"
+        },
+        { "kind": "file", "ref": "scripts/get-build-info.js" },
+        { "kind": "file", "ref": "RELEASE.md" },
+        { "kind": "file", "ref": "Makefile" },
+        { "kind": "file", "ref": "scripts/prepare-release.py" },
+        { "kind": "file", "ref": ".github/workflows/release-draft.yml" },
+        { "kind": "file", "ref": ".github/workflows/release.yml" },
+        { "kind": "file", "ref": ".github/workflows/Dockerfile" },
+        { "kind": "file", "ref": "packages/jaeger-ui/index.html" },
+        { "kind": "file", "ref": "packages/plexus/package.json" },
+        { "kind": "env", "ref": "REACT_APP_VSN_STATE" }
+      ],
+      "layers": ["technology"]
+    },
+    {
+      "id": "deployment-02",
+      "area": "deployment",
+      "question": "How does a developer run the UI locally against a Jaeger backend?",
+      "yes_when": "The model says a developer needs Node 24 or later and the pinned pnpm, installs the workspace with pnpm, and runs the Vite dev server, which proxies the API and related paths to a Jaeger query service on localhost and the assistant path to an AG-UI target; that a dev-server plugin injects a local UI config file and the running backend's capabilities (which the file can override), reloading on change; that the Plexus demo page and sample dependency graphs exist only in development; and that a dev-server start check, also run in CI, checks the server starts without errors.",
+      "detail": "Node version from .nvmrc and engines; pnpm pinned in packageManager and enabled through corepack; pnpm install --frozen-lockfile; pnpm start. The proxy sends /api, /analytics, /serviceedges and /qualitymetrics-v2 to localhost:16686 and /jaeger-ag-ui to JAEGER_AG_UI_PROXY_TARGET (default localhost:8090). The config file is jaeger-ui.config.js or jaeger-ui.config.json (the .js file wins); a backendCapabilities block in it overrides the backend's. start:ga-debug sets REACT_APP_GA_DEBUG. The start check is pnpm run dev:check.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/vite.config.mts",
+          "note": "proxy and jaegerUiConfigPlugin"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/jaeger-ui.config.example.json"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/jaeger-ui.config.console-analytics.js"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/README.md" },
+        { "kind": "file", "ref": "scripts/check-dev-server.sh" },
+        { "kind": "file", "ref": ".nvmrc" },
+        { "kind": "file", "ref": "package.json" },
+        { "kind": "file", "ref": "CONTRIBUTING.md" },
+        { "kind": "env", "ref": "JAEGER_AG_UI_PROXY_TARGET" },
+        { "kind": "env", "ref": "REACT_APP_GA_DEBUG" }
+      ],
+      "layers": ["technology"]
+    },
+    {
+      "id": "structure-01",
+      "area": "structure",
+      "question": "What are the repository's building blocks, and how do they depend on each other?",
+      "bank": "Q4",
+      "yes_when": "The model names the two workspace packages, jaeger-ui (the application) and plexus (the graph library it depends on), and the blocks inside jaeger-ui: the entry with site-prefix handling; the app shell (providers, page frame, top bar, route table); a component tree per page plus shared components; the api/v3 client, schemas and parser; the server-data hooks; the Zustand stores; the residual Redux pieces; the model (trace facade, deep dependency graph, comparison graph, critical path, link patterns, decorations); the utils; and the UI's own tracing setup. It says pages use hooks and stores, hooks call the API client, graph pages draw with plexus and configuration is read through one getter, and names the repository scripts.",
+      "detail": "Entry: index.html, src/index.tsx, the site-prefix module. Page trees: SearchTracePage, TracePage, TraceDiff, DependencyGraph, DeepDependencies, Monitor, QualityMetrics, PlexusDemo. Redux pieces: store setup, middlewares, timeline reducer. The model's trace facade is OpenTelemetry-shaped; the comparison graph is the trace graph. Utils: config, tracking, storage, URL prefixing, embedded mode, GenAI detection. Scripts: build info, schema generation and post-processing, fixture capture, lint checks, release preparation.",
+      "evidence": [
+        { "kind": "file", "ref": "pnpm-workspace.yaml" },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/index.tsx" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/index.tsx"
+        },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/components" },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/api/v3" },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/model" },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/utils" },
+        { "kind": "dir", "ref": "packages/jaeger-ui/src/tracing" },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/utils/config/get-config.ts#getConfig"
+        },
+        { "kind": "dir", "ref": "scripts" },
+        { "kind": "file", "ref": "AGENTS.md", "note": "repository structure" }
+      ],
+      "layers": ["application"]
+    },
+    {
+      "id": "structure-02",
+      "area": "structure",
+      "question": "What does the plexus package provide, and which parts of the UI draw with it?",
+      "yes_when": "The model says plexus provides the Digraph React component, which renders a laid-out graph in SVG and HTML layers with built-in zoom and a minimap, the LayoutManager that lays graphs out with Graphviz, and the cacheAs helper; that it is a private package built by type-checking and tested with its own Vitest suite; and that the UI draws four views with it: the System Architecture graph, the deep dependency graph, the Trace Graph view and the trace comparison graph, with the development-only Plexus demo page as its showcase.",
+      "detail": "Digraph's layers include SVG and HTML layers and layer groups, nodes, measurable nodes and edges, with props factories such as classNameIsSmall and scaleProperty. Digraph, LayoutManager and cacheAs are what src/index.ts exports. plexus is version 0.2.0. The demo page is /plexus-demo.",
+      "evidence": [
+        { "kind": "file", "ref": "packages/plexus/src/index.ts" },
+        { "kind": "dir", "ref": "packages/plexus/src/Digraph" },
+        { "kind": "dir", "ref": "packages/plexus/src/LayoutManager" },
+        { "kind": "dir", "ref": "packages/plexus/src/zoom" },
+        { "kind": "file", "ref": "packages/plexus/README.md" },
+        { "kind": "file", "ref": "packages/plexus/package.json" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/DependencyGraph/DAG.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/DeepDependencies/Graph/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceGraph/TraceGraph.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TraceDiff/TraceDiffGraph/TraceDiffGraph.tsx"
+        },
+        { "kind": "dir", "ref": "packages/plexus/demo" }
+      ],
+      "layers": ["application", "ux"]
+    },
+    {
+      "id": "dependencies-01",
+      "area": "dependencies",
+      "question": "Which outside systems does the UI rely on at runtime, and for what?",
+      "bank": "Q9",
+      "yes_when": "The model names: the Jaeger query service, which serves the static files and index.html with injected config, capabilities and version, and the API endpoints; the storage behind it as its capabilities advertise (archive storage for archiving, a Prometheus-compatible metrics store for Monitor); its OTLP proxy, which forwards the UI's own spans to an OTLP receiver; the AI sidecar reached through the assistant endpoint; Google Analytics when configured, or the operator's own analytics code; the quality-metrics service; the decoration services; and the external sites the UI links to.",
+      "detail": "The query service serves the /api/v3 and older /api endpoints. The OTLP receiver is by default an OpenTelemetry Collector port on the same host. Google Analytics is gtag.js loaded from www.googletagmanager.com when tracking.gaID is set. The quality-metrics service is at qualityMetrics.apiEndpoint; the decoration services are those in pathAgnosticDecorations. External links come from menu items, link patterns and the Jaeger documentation.",
+      "evidence": [
+        { "kind": "file", "ref": "packages/jaeger-ui/index.html" },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/api/v3/client.ts" },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/tracing/index.ts" },
+        { "kind": "file", "ref": "docs/adr/0011-ui-emitted-trace-ingest.md" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/tracking/ga.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/constants/default-config.ts"
+        },
+        { "kind": "service", "ref": "jaeger-query (Jaeger query service)" },
+        {
+          "kind": "service",
+          "ref": "Google Analytics (www.googletagmanager.com/gtag/js)"
+        }
+      ],
+      "layers": ["technology", "api"]
+    },
+    {
+      "id": "dependencies-02",
+      "area": "dependencies",
+      "question": "Which third-party libraries shape the UI's architecture, and what does each do in it?",
+      "yes_when": "The model names the libraries the design rests on and their role: React and react-router (app, routes); Ant Design (components); TanStack Query (server state) and Zustand (UI state), with Redux kept for the residual timeline store; Zod (response validation); Graphviz in WebAssembly through plexus (graph layout); d3-flame-graph and recharts (flame graph, Monitor charts); a list virtualiser; the assistant-ui and AG-UI client libraries (assistant); and the OpenTelemetry JavaScript SDK (the UI's own tracing). It names the toolchain (pnpm workspaces, Vite+ with TypeScript, an API schema generator) and Renovate for updates. Small utility libraries need not be listed.",
+      "detail": "Versions and packages: React 19, react-router-dom 7, Ant Design 6; redux, react-redux and redux-promise-middleware for the timeline store; @viz-js/viz; @tanstack/react-virtual; @assistant-ui/react, @assistant-ui/react-ag-ui, @ag-ui/client and markdown-to-jsx for rendering replies; the OpenTelemetry trace SDK, OTLP HTTP exporter, and document-load and fetch instrumentations. pnpm workspaces use a catalog and overrides; Vite+ is Vite with Rolldown, Vitest, Oxlint and Oxfmt; the schema generator is openapi-zod-client.",
+      "evidence": [
+        { "kind": "file", "ref": "packages/jaeger-ui/package.json" },
+        { "kind": "file", "ref": "packages/plexus/package.json" },
+        { "kind": "file", "ref": "package.json" },
+        {
+          "kind": "file",
+          "ref": "pnpm-workspace.yaml",
+          "note": "catalog and overrides"
+        },
+        { "kind": "file", "ref": "renovate.json" },
+        { "kind": "file", "ref": "docs/adr/0007-vite-plus-migration.md" }
+      ],
+      "layers": ["technology", "application"]
+    },
+    {
+      "id": "configuration-01",
+      "area": "configuration",
+      "question": "How does the UI get its configuration at runtime, and in what order are the sources combined?",
+      "yes_when": "The model says the Jaeger backend rewrites index.html by search-and-replace before serving it, filling in what the UI reads at start-up: the UI config (as JSON or as JavaScript), the backend capabilities and the Jaeger version. It says one config getter merges, in rising priority, the compile-time defaults, the embedded config (some sections merged into the defaults rather than replacing them, deprecated keys mapped to their new names) and the backend capabilities, which always win over the config file; and it names the build-time values (environment, version state, analytics debug, assistant URL).",
+      "detail": "index.html defines getJaegerUiConfig (a JSON config replaces the JAEGER_CONFIG = DEFAULT_CONFIG line, or a JavaScript config replaces the // JAEGER_CONFIG_JS comment and must define UIConfig()), getJaegerBackendCapabilities (JAEGER_BACKEND_CAPABILITIES, composed with the legacy JAEGER_STORAGE_CAPABILITIES) and getJaegerVersion (JAEGER_VERSION). dependencies, monitor, qualityMetrics, search and tracking are merged one level deep into the defaults; dependenciesMenuEnabled maps to dependencies.menuEnabled and gaTrackingID to tracking.gaID. Build-time values: __APP_ENVIRONMENT__ from NODE_ENV, __REACT_APP_VSN_STATE__, __REACT_APP_GA_DEBUG__, VITE_JAEGER_AG_UI_URL.",
+      "evidence": [
+        { "kind": "file", "ref": "packages/jaeger-ui/index.html" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/README.md",
+          "note": "Configuration section"
+        },
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/utils/config/get-config.ts#getConfig"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/constants/default-config.ts",
+          "note": "defaults, mergeFields, deprecations"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/config/process-deprecation.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/constants.ts",
+          "note": "build-time constants"
+        },
+        { "kind": "config", "ref": "JAEGER_CONFIG" },
+        { "kind": "config", "ref": "JAEGER_CONFIG_JS" },
+        { "kind": "config", "ref": "JAEGER_BACKEND_CAPABILITIES" },
+        { "kind": "config", "ref": "JAEGER_STORAGE_CAPABILITIES" },
+        { "kind": "config", "ref": "JAEGER_VERSION" }
+      ],
+      "layers": ["technology", "application"]
+    },
+    {
+      "id": "configuration-02",
+      "area": "configuration",
+      "question": "Which settings in the UI config file tune its behaviour, and what does each control?",
+      "yes_when": "Beyond the feature switches, the model accounts for the config settings that tune behaviour, by what each controls: the top-right menu of links; search lookback, result limit and end-time adjustment; inline scripts added at start-up; trace ID display length; attributes listed first; analytics (Google Analytics ID, error tracking, custom analytics, cookies sent as dimensions); external link patterns; the Monitor empty state; trace graph layout memory; keeping links in the same window; deep dependency graph decorations; the Trace Quality label and endpoint; the comparison help link; the timeline's default detail-panel mode and filter threshold; the System Architecture layout limit; and the UI's own tracing (service name, sampling, session timeout).",
+      "detail": "Keys: menu (replaces the menu of links and groups, with anchorTarget); search.defaultLookback, search.maxLookback, search.maxLimit, search.adjustEndTime; scripts; traceIdDisplayLength; topTagPrefixes; tracking.gaID, tracking.trackErrors, tracking.customWebAnalytics, tracking.cookiesToDimensions; linkPatterns (templated, URL-encoded links of type traces, tags, process or logs, keyed on trace, attribute, resource or event values); monitor.emptyState, monitor.docsLink; traceGraph.layoutManagerMemory; forbidNewPage; pathAgnosticDecorations; qualityMetrics.menuLabel, qualityMetrics.apiEndpoint; traceDiff.helpLink; traceTimeline.defaultDetailPanelMode, traceTimeline.filterApplyThreshold; dependencies.dagMaxNumServices; tracing.serviceName, tracing.sampleRatio, tracing.sessionInactivityMinutes.",
+      "evidence": [
+        {
+          "kind": "symbol",
+          "ref": "packages/jaeger-ui/src/types/config.ts#Config"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/constants/default-config.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/config/process-scripts.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/model/link-patterns.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/config/get-target.ts",
+          "note": "forbidNewPage"
+        },
+        { "kind": "config", "ref": "search.maxLookback" },
+        { "kind": "config", "ref": "linkPatterns" },
+        { "kind": "config", "ref": "tracking.cookiesToDimensions" }
+      ],
+      "layers": ["application", "technology"]
+    },
+    {
+      "id": "security-01",
+      "area": "security",
+      "question": "How is access to the UI and its data protected, and what does the UI defend against in the browser?",
+      "bank": "Q10",
+      "yes_when": "The model says the UI does no authentication or authorisation of its own: it calls the API on its own origin with no credentials or tokens, so access control rests with the Jaeger query service or a proxy in front of it. It names the client-side threats and their countermeasures: a hostile URL prefix (only a same-origin base is kept); untrusted markdown from the assistant and from GenAI spans (no raw HTML, safe links only, images replaced); tabnabbing through external links; values substituted into link-pattern URLs (URL-encoded); and malformed or hostile backend responses and uploads (schema validation, ID checks, size limits). It notes the operator-trusted code run in the page and the data sent to Google Analytics when enabled.",
+      "detail": "The backend's capabilities override the UI config. The base-path script sets the base through the DOM. Markdown: raw HTML parsing disabled, only http, https and mailto links, opened with noopener noreferrer, images replaced by placeholders. Tabnabbing: rel=noopener noreferrer and forbidNewPage. Size limits: a 100 MB upload limit and error bodies capped at 4 KB; IDs are checked as hex. Operator-trusted code: a JavaScript config file, the scripts setting, customWebAnalytics. Data sent to Google Analytics includes any cookie values mapped by tracking.cookiesToDimensions.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/index.html",
+          "note": "same-origin base-path check"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/index.test.ts",
+          "note": "tests of the base-path script"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/markdownOptions.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/SpanDetail/GenAITab/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/common/ExternalLinks.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/config/get-target.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/model/link-patterns.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/config/process-scripts.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/config/get-config.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/tracking/ga.ts",
+          "note": "cookiesToDimensions"
+        },
+        { "kind": "file", "ref": "SECURITY.md" }
+      ],
+      "layers": ["security"]
+    },
+    {
+      "id": "security-02",
+      "area": "security",
+      "question": "How does the repository protect its build and release from tampered code or dependencies?",
+      "bank": "Q10",
+      "yes_when": "The model names the supply-chain controls: third-party GitHub Actions pinned to commit SHAs with runner hardening; CodeQL analysis and the OpenSSF Scorecard; read-only default workflow permissions with write scopes granted per job where needed; installs from the frozen pnpm lockfile with a lockfile sync check and pnpm-only installs; blocked dependency install scripts and pinned overrides for transitive packages, checked for staleness; Renovate with a minimum release age and Dependabot for the digest-pinned Docker base image; DCO sign-off on commits; and license-header and copyright checks in lint.",
+      "detail": "step-security/harden-runner runs in the lint-and-build, draft-release and fixture workflows. Write scopes: drafting and uploading releases, CodeQL and Scorecard results, pull-request housekeeping. A CI step verifies the lockfile is in sync; only-allow pnpm with engine-strict. pnpm allowBuilds blocks the install scripts of cpu-features, protobufjs and ssh2; a lint check verifies no override has gone stale. Renovate's minimum release age is 7 days (immediate for security alerts).",
+      "evidence": [
+        { "kind": "file", "ref": ".github/workflows/codeql.yml" },
+        { "kind": "file", "ref": ".github/workflows/scorecard.yml" },
+        { "kind": "file", "ref": ".github/workflows/lint-build.yml" },
+        { "kind": "file", "ref": ".github/workflows/release.yml" },
+        {
+          "kind": "file",
+          "ref": ".github/actions/setup-node-and-deps/action.yml"
+        },
+        {
+          "kind": "file",
+          "ref": "pnpm-workspace.yaml",
+          "note": "allowBuilds and overrides"
+        },
+        { "kind": "file", "ref": "scripts/check-overrides.sh" },
+        { "kind": "file", "ref": "renovate.json" },
+        { "kind": "file", "ref": ".github/dependabot.yml" },
+        { "kind": "file", "ref": ".github/workflows/Dockerfile" },
+        { "kind": "file", "ref": "DCO" },
+        { "kind": "file", "ref": "scripts/check-license.sh" }
+      ],
+      "layers": ["security", "technology"]
+    },
+    {
+      "id": "observability-01",
+      "area": "observability",
+      "question": "What does the UI record about its own use and behaviour, and where does that go?",
+      "bank": "Q11",
+      "yes_when": "The model covers three channels. Web analytics: one tracker chosen at start-up (custom analytics, else Google Analytics 4 when configured, else none) receiving page views and UI events from per-feature tracking modules, with timeline Redux actions tracked by a middleware. Error capture, part of the Google Analytics tracker and on by default: window errors and unhandled promise rejections, with breadcrumbs, reported as error events. In-browser OpenTelemetry tracing, off unless enabled: document-load and fetch instrumentation that propagates trace context on API calls, spans stamped with the page path and session, and batched OTLP/HTTP export to /api/otlp/v1/traces.",
+      "detail": "The tracker is customWebAnalytics if set, else gtag.js when tracking.gaID is set, else a no-op. Event categories are under jaeger/ux/ for the search form, search results, trace views, timeline, filters, keyboard help, the deep dependency graph and Monitor; app name and version are sent with them. Error capture is off when tracking.trackErrors is false; breadcrumbs cover navigation, fetches, clicks and inputs. Tracing is turned on by tracing.enabled; the tracer provider's service is jaeger-ui (or tracing.serviceName) with its version, sampled by tracing.sampleRatio; propagation is W3C trace context; the span processor sets app.url.path and session.id/session.previous_id.",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/tracking/index.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/tracking/ga.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/tracking/error-capture.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/utils/tracking/README.md"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/middlewares/track.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/Page.tsx",
+          "note": "page-view tracking"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.track.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/duck.track.ts"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/src/tracing/index.ts" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/tracing/page-attribution.ts"
+        },
+        { "kind": "config", "ref": "tracking.gaID" },
+        { "kind": "config", "ref": "tracing.enabled" }
+      ],
+      "layers": ["apm", "application"]
+    },
+    {
+      "id": "testing-01",
+      "area": "testing",
+      "question": "What is tested, at what level, and what is not tested?",
+      "bank": "Q13",
+      "yes_when": "The model says both packages are tested with Vitest in jsdom, with tests beside the code they test and React Testing Library for components, and names the kinds of test beyond ordinary unit and component tests: the analytics tracking tests; the trace contract tests against a captured v3 response; the parser and trace-facade benchmarks; and the index.html tests of base-path detection. It covers how coverage is measured and enforced, and which CI workflows run tests (Unit Tests with coverage upload, Lint and Build with a dev-server start check). It says what is not tested: there are no end-to-end browser tests against a running backend.",
+      "detail": "About 290 test files in jaeger-ui (benchmarks included) and 12 in plexus; snapshots only in older tests. Tracking tests cover the *.track modules; the contract tests run the client, schemas and models against the captured response; the index.html tests also check coverage of every route. Coverage is v8, with demo, types and test utilities excluded; Codecov sets a 95% floor for jaeger-ui, lets plexus grow from its current level, and allows no drop against the base commit.",
+      "evidence": [
+        { "kind": "file", "ref": "packages/jaeger-ui/vitest.config.ts" },
+        { "kind": "file", "ref": "packages/plexus/vitest.config.ts" },
+        { "kind": "dir", "ref": "packages/jaeger-ui/test" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/api/v3/client.trace-contract.test.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/model/test/trace-contract-suite.js"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/api/v3/parser.bench.test.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.track.test.js"
+        },
+        { "kind": "file", "ref": "packages/jaeger-ui/index.test.ts" },
+        { "kind": "file", "ref": ".codecov.yml" },
+        { "kind": "file", "ref": ".github/workflows/unit-tests.yml" },
+        { "kind": "file", "ref": "AGENTS.md", "note": "testing conventions" }
+      ],
+      "layers": ["testing"]
+    },
+    {
+      "id": "testing-02",
+      "area": "testing",
+      "question": "Which quality attributes does the UI commit to, and what checks or mechanisms uphold each?",
+      "bank": "Q14",
+      "yes_when": "The model names the quality attributes the UI commits to and what upholds each: performance on large traces (virtualised timeline and list views, the filter Apply threshold, parser and facade benchmarks); a bundle-size budget (the Bundle Size Check workflow on pull requests, lazily loaded secondary pages, the Plexus demo kept out of production, an optional bundle-stats report); light and dark theming from design tokens; working under any URL prefix (the base-path tests); and code quality gates in lint, run in CI, with fixes applied to staged files by a pre-commit hook.",
+      "detail": "The Bundle Size Check fails a pull request that grows the build by more than 2%; the report is make bundle-stats. The span palette is theme-aware. Lint covers type checking, Oxlint, formatting, license and copyright headers, .tsx naming, stale overrides, Node version and the knip unused-code check; the pre-commit hook applies lint fixes and formatting.",
+      "evidence": [
+        { "kind": "file", "ref": ".github/workflows/check_bundle.yml" },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/ListView/index.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/VirtualizedTraceView.tsx"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/model/OtelFacade.bench.test.ts"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/App/routes.tsx",
+          "note": "lazy-loaded pages"
+        },
+        {
+          "kind": "file",
+          "ref": "packages/jaeger-ui/src/components/common/vars.css",
+          "note": "design tokens"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/adr/0001-design-token-based-theming.md"
+        },
+        { "kind": "file", "ref": "package.json", "note": "lint scripts" },
+        { "kind": "file", "ref": "knip.config.ts" },
+        { "kind": "dir", "ref": ".husky" }
+      ],
+      "layers": ["motivation", "testing", "ux"]
+    }
+  ]
+}

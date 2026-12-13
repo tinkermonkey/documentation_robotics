@@ -1823,3 +1823,43 @@ data-model.schemadefinition.source-kind:
     created_at: 2026-12-13T14:02:34.389Z
     updated_at: 2026-12-13T14:02:34.389Z
     version: 1
+data-model.schemadefinition.area:
+  id: ea832eb1-c90a-4f50-b49c-acfe5a88fb04
+  path: data-model.schemadefinition.area
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: Area
+  description: The question areas a suite groups its questions by (purpose, structure, features, ... testing).
+  attributes:
+    title: Area
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: Area
+  metadata:
+    created_at: 2026-12-13T14:20:38.632Z
+    updated_at: 2026-12-13T14:20:38.632Z
+    version: 1
+data-model.schemadefinition.evidence-kind:
+  id: 9f06d221-76da-4487-9066-4f3da0e98008
+  path: data-model.schemadefinition.evidence-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: EvidenceKind
+  description: "The kinds of evidence pointer: file, dir, symbol, route, table, service, env, config."
+  attributes:
+    title: EvidenceKind
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: EvidenceKind
+  metadata:
+    created_at: 2026-12-13T14:20:38.632Z
+    updated_at: 2026-12-13T14:20:38.632Z
+    version: 1
