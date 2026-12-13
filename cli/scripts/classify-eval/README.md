@@ -328,10 +328,11 @@ and after the run and fails the experiment if they changed: an experiment can't 
 Corpora default to the held-out three (`jaeger-ui`, `miniflux`, `umami`); `--seen` adds `viewer` and `eshop`;
 `--corpora a,b` names them. Defaults live in `lib/experiment-config.ts`. The configuration is the shipped cascade:
 `cloudflare:clef` with `--kind-narrow --tier0` and the checkout's current question set (`--backend`, `--qset`,
-`--no-kind-narrow`, `--no-tier0` change it). Score a run as usual: `bun held-out.ts --run clef@<id> --corpus jaeger-ui,miniflux,umami`.
+`--no-kind-narrow`, `--no-tier0` change it). Compare a run with another, paired, as usual: `bun compare.ts --corpus jaeger-ui,miniflux,umami --a <backend@tag> --b clef@<id>`
+(`held-out.ts` needs the run on the in-sample corpora too, so it doesn't score a held-out-only run).
 
 **Spend.** `--max-usd` (default $1) caps the whole experiment's per-card spend, counted from the predictions' billed
-`cost_usd` across corpora; each corpus's `classify.ts` gets what is left, and a capped run is `partial` (`--resume`
+`cost_usd` across corpora; each corpus's `classify.ts` gets what is left (requests already in flight finish, so a run can pass the cap by up to `--concurrency` cards' cost), and a capped run is `partial` (`--resume`
 with a higher cap asks the rest). `--limit n` asks at most n cards per corpus (a smoke run: it is part of the
 configuration, so it never blocks the full run), and `--dry-run` prints what would be run (the resolved commit, the
 configuration, the cards per corpus) and does nothing else.

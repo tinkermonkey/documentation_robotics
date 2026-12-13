@@ -224,7 +224,7 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
   for (const [c, r] of Object.entries(entry.perCard.corpora)) say(`  ${c.padEnd(10)} ${r.answered}/${r.expected} answered, ${r.failed} failed, $${r.costUsd.toFixed(4)}  ${r.predictions}`);
   say(`  per-card spend $${entry.cost.perCardUsd.toFixed(4)}; entry experiments/${id}.json`);
   const runs = Object.values(entry.perCard.corpora).map((c) => runNameOf(c.predictions));
-  if (runs.length && status === "complete") say(`  score it: bun held-out.ts --run ${runs[0]} --corpus ${configuration.corpora.join(",")}`);
+  if (runs.length && status === "complete") say(`  compare it with another run: bun compare.ts --corpus ${configuration.corpora.join(",")} --a <backend@tag> --b ${runs[0]}`);
   return status === "failed" ? 3 : 0;
 }
 
