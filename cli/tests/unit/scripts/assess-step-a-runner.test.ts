@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import {
+  chmodSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -16,6 +17,7 @@ import { loadBank } from "../../../scripts/assess-eval/bank.js";
 import { checkLog, parseLog } from "../../../scripts/assess-eval/log-check.js";
 import {
   buildClaudeArgs,
+  claudeCodeInvoker,
   mcpConfigJson,
   redactedEnv,
   resultFromStream,
@@ -316,6 +318,39 @@ describe("Claude Code invoker", () => {
     expect(buildClaudeArgs(inv(), "/tmp/c.json")).not.toContain(
       "--setting-sources"
     );
+    const none = buildClaudeArgs(
+      { ...inv(), settingSources: "" },
+      "/tmp/c.json"
+    );
+    expect(none[none.indexOf("--setting-sources") + 1]).toBe("");
+  });
+  it("ends a session that is aborted or runs past its time, and says which", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "fake-claude-"));
+    const bin = path.join(dir, "claude");
+    writeFileSync(bin, "#!/bin/sh\nexec sleep 30\n");
+    chmodSync(bin, 0o755);
+    try {
+      const invoker = claudeCodeInvoker(bin);
+      const stop = new AbortController();
+      const aborted = invoker.invoke({
+        ...inv(),
+        cwd: dir,
+        signal: stop.signal
+      });
+      setTimeout(() => stop.abort(), 100);
+      expect(await aborted).toMatchObject({
+        stop: "error",
+        error: "interrupted"
+      });
+      const timed = await invoker.invoke({
+        ...inv(),
+        cwd: dir,
+        timeoutMs: 100
+      });
+      expect(timed.stop).toBe("timeout");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
   it("hides environment values when printing a command, except dr's own settings", () => {
     const servers = inv().mcpServers.map((s) => ({

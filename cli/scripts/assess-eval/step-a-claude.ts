@@ -78,7 +78,8 @@ export function buildClaudeArgs(
   args.push("--allowedTools", ...allowed);
   args.push("--tools", allowed.filter((t) => !t.startsWith("mcp__")).join(","));
   args.push("--permission-mode", "dontAsk");
-  if (inv.settingSources) args.push("--setting-sources", inv.settingSources);
+  if (inv.settingSources !== undefined)
+    args.push("--setting-sources", inv.settingSources);
   if (inv.model) args.push("--model", inv.model);
   return args;
 }
@@ -203,8 +204,16 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
               child.kill("SIGTERM");
             }, inv.timeoutMs)
           : undefined;
+      let aborted = false;
+      const abort = () => {
+        aborted = true;
+        child.kill("SIGTERM");
+      };
+      if (inv.signal?.aborted) abort();
+      else inv.signal?.addEventListener("abort", abort, { once: true });
       const done = (fn: () => void) => {
         if (timer) clearTimeout(timer);
+        inv.signal?.removeEventListener("abort", abort);
         rmSync(dir, { recursive: true, force: true });
         fn();
       };
@@ -237,7 +246,8 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
           }
           const r = resultFromStream(lines, inv.maxTurns);
           // a session ended by the runner has no result message: say which cap ended it
-          if (r.stop === "error" && timedOut)
+          if (aborted) resolve({ ...r, stop: "error", error: "interrupted" });
+          else if (r.stop === "error" && timedOut)
             resolve({ ...r, stop: "timeout", error: undefined });
           else
             resolve(

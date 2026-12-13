@@ -53,9 +53,12 @@ export interface AgentInvocation {
   transcriptPath?: string;
   /**
    * Claude Code's `--setting-sources`: the settings it loads. `project,local` leaves out the user's own
-   * settings (their plugins and hooks), so a measured run depends on the repository and the prompt only.
+   * settings (their plugins and hooks), so a measured run depends on the repository and the prompt only; `""`
+   * loads none, for a repository that isn't trusted (its committed hooks would run with no trust prompt).
    */
   settingSources?: string;
+  /** Ends the session early when aborted (stop `error`, "interrupted"); the invoker still cleans up after it. */
+  signal?: AbortSignal;
 }
 
 export type Stop = "complete" | "max-turns" | "budget" | "timeout" | "error";
