@@ -301,7 +301,10 @@ export interface BriefGap {
  * expected to have is left unwired (#1933). The accepted gap, with its reason, says why it stands alone.
  */
 function connectionsAllAccepted(element: GraphElement, unwiredOf: () => ElementUnwired[]): boolean {
-  if (!element.acceptedGaps?.some((gap) => !isFlaggedGap(gap))) return false;
+  const gaps = element.acceptedGaps ?? [];
+  // A flagged gap is "check this", so one anywhere on the element keeps it listed: it also moves its
+  // expected link out of the unwired list, which would otherwise read as answered.
+  if (gaps.length === 0 || gaps.some(isFlaggedGap)) return false;
   const entry = unwiredOf().find((u) => u.element === element.id);
   return !entry || entry.byLayer.every((layer) => layer.entries.every((e) => !e.expected));
 }

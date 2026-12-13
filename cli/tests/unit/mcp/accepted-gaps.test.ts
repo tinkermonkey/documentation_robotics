@@ -563,6 +563,24 @@ describe("changeset_brief", () => {
     const compact = parse(await changesetBriefHandler({ sections: ["gaps"], rootPath }));
     expect(compact.gaps.filter((line: string) => line.includes(FUNCTION) && line.includes("unconnected"))).toEqual([]);
 
+    // One flagged gap among decided ones keeps it listed: a flagged expected link also leaves the
+    // unwired list, so the rest being answered must not hide it.
+    const first = expected[0];
+    const target = {
+      element: FUNCTION,
+      direction: first.direction === "out" ? "outgoing" : "incoming",
+      predicate: first.predicate,
+      otherType: first.otherType,
+      rootPath,
+    } as any;
+    await gapReopenHandler(target);
+    await gapAcceptHandler({ ...target, reason: "Check this one", disposition: "flagged" });
+    const mixed = await gapsOf();
+    expect(unconnected(mixed)).toHaveLength(1);
+    expect(mixed.acceptedGaps.some((g: any) => g.answersUnconnected === true)).toBe(false);
+    await gapReopenHandler(target);
+    await gapAcceptHandler({ ...target, reason: `Not applicable: ${first.predicate}` });
+
     // A flagged gap is a known open flag: it does not answer the unconnected gap.
     await gapReopenHandler({ element: FUNCTION, ...NO_OPERATION, rootPath });
     for (const entry of expected) {

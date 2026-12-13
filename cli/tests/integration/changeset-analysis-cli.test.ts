@@ -167,4 +167,23 @@ describe("dr changeset brief and dr changeset impact", () => {
     expect(limit.exitCode).not.toBe(0);
     expect(`${limit.stdout}\n${limit.stderr}`).toContain("at least 1");
   });
+
+  it("checks the options against the tool's own input schema, naming the option", async () => {
+    const hops = await runDr(["changeset", "brief", "ship-exports", "--max-hops", "50"], { cwd: root });
+    expect(hops.exitCode).toBe(1);
+    expect(`${hops.stdout}\n${hops.stderr}`).toContain("--max-hops");
+
+    const hopsJson = await runDr(["changeset", "brief", "ship-exports", "--max-hops", "50", "--json"], { cwd: root });
+    expect(hopsJson.exitCode).toBe(1);
+    expect(JSON.parse(hopsJson.stdout).message).toContain("--max-hops");
+
+    const since = await runDr(["changeset", "brief", "ship-exports", "--since", "-5"], { cwd: root });
+    expect(since.exitCode).toBe(1);
+    expect(`${since.stdout}\n${since.stderr}`).toContain("--since");
+  });
+
+  it("takes the revisionToken of a changeset with nothing staged as --since", async () => {
+    const empty = await runDr(["changeset", "brief", "ship-exports", "--since", "-1:e3b0c44298fc"], { cwd: root });
+    expect(`${empty.stdout}\n${empty.stderr}`).not.toContain("a revision number, or the revisionToken");
+  });
 });

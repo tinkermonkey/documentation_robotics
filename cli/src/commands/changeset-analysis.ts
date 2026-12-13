@@ -9,9 +9,15 @@
 import path from "node:path";
 import { Command, InvalidArgumentError } from "commander";
 import ansis from "ansis";
+import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { BRIEF_SECTIONS } from "../core/changeset-brief-compact.js";
-import { changesetBriefHandler, changesetImpactHandler } from "../mcp/tools/changeset-analysis-tools.js";
+import {
+  changesetBriefHandler,
+  changesetBriefTool,
+  changesetImpactHandler,
+  changesetImpactTool,
+} from "../mcp/tools/changeset-analysis-tools.js";
 import type { ChangesetBriefArgs, ChangesetImpactArgs } from "../mcp/tools/changeset-analysis-tools.js";
 import { isJson } from "../utils/globals.js";
 
@@ -89,6 +95,28 @@ export async function runChangesetAnalysis(run: () => Promise<CallToolResult>, j
   process.exit(1);
 }
 
+/**
+ * Checks the options against the tool's own input schema, the check an MCP client's call goes through
+ * before the handler runs, so a value the tool would refuse is refused here with the same limits and
+ * the schema stays the one place they are written. A refusal names the option (`--max-hops`).
+ */
+async function runChecked<A extends object>(
+  shape: z.ZodRawShape,
+  args: A,
+  handler: (args: A) => Promise<CallToolResult>
+): Promise<CallToolResult> {
+  const parsed = z.object(shape).safeParse(args);
+  if (parsed.success) return handler(parsed.data as A);
+  const error = parsed.error.issues
+    .map((issue) => {
+      const field = String(issue.path[0] ?? "");
+      const option = field ? `--${field.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}` : "options";
+      return `${option}: ${issue.message}`;
+    })
+    .join("; ");
+  return { isError: true, content: [{ type: "text", text: JSON.stringify({ error }) }] };
+}
+
 /** `--sections a,b`, `--layers a,b`: a comma-separated list, trimmed, empties dropped. */
 export function parseList(value: string): string[] {
   return value
@@ -112,10 +140,10 @@ function parseInteger(min: number) {
   };
 }
 
-/** `--since`: a revision number, or the revisionToken an earlier brief returned (`9:0f1593f36845`). */
+/** `--since`: a revision number, or the revisionToken an earlier brief returned (`9:0f1593f36845`, or `-1:…` for a changeset with nothing staged yet). */
 function parseSince(value: string): number | string {
   if (/^-?\d+$/.test(value)) return Number(value);
-  if (/^\d+:[0-9a-f]+$/.test(value)) return value;
+  if (/^(-1|\d+):[0-9a-f]+$/.test(value)) return value;
   throw new InvalidArgumentError("a revision number, or the revisionToken an earlier brief returned");
 }
 
@@ -156,7 +184,7 @@ export async function changesetBriefCommand(changeset: string | undefined, optio
     since: options.since,
     traced: options.traced,
   };
-  await runChangesetAnalysis(() => changesetBriefHandler(withoutUndefined(args)), json);
+  await runChangesetAnalysis(() => runChecked(changesetBriefTool.inputSchema, withoutUndefined(args), changesetBriefHandler), json);
 }
 
 /** `dr changeset impact [changeset]`. */
@@ -173,7 +201,7 @@ export async function changesetImpactCommand(changeset: string | undefined, opti
     hubThreshold: options.hubThreshold,
     expandHubs: options.expandHubs,
   };
-  await runChangesetAnalysis(() => changesetImpactHandler(withoutUndefined(args)), json);
+  await runChangesetAnalysis(() => runChecked(changesetImpactTool.inputSchema, withoutUndefined(args), changesetImpactHandler), json);
 }
 
 /** The handlers read an argument that is present, so one left out is not passed as undefined. */
