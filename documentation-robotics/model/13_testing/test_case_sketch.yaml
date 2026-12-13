@@ -67441,3 +67441,93 @@ testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-c
     created_at: 2026-12-13T18:04:00.798Z
     updated_at: 2026-12-13T18:04:00.798Z
     version: 1
+testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b:
+  id: 5729ed50-94dc-4b96-a538-1a84737b67b6
+  path: testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts
+        symbol: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing
+  metadata:
+    created_at: 2026-12-13T19:21:05.961Z
+    updated_at: 2026-12-13T19:21:05.961Z
+    version: 1
+testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-keeps-the-plain-refusal-for-an-element-e7c2d7ad:
+  id: c3f628a8-69c0-4574-b7bb-0cdc8eda01fa
+  path: testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-keeps-the-plain-refusal-for-an-element-e7c2d7ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_add on an element the active plan already holds (#2076) > keeps the plain refusal for an element the base holds and no plan stages
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts
+        symbol: model_add on an element the active plan already holds (#2076) > keeps the plain refusal for an element the base holds and no plan stages
+  metadata:
+    created_at: 2026-12-13T19:21:05.962Z
+    updated_at: 2026-12-13T19:21:05.962Z
+    version: 1
+testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-the-same-for-a-name-that-gives-the-3db761f5:
+  id: bc69756a-3735-4554-a1d9-133d52479c15
+  path: testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-the-same-for-a-name-that-gives-the-3db761f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_add on an element the active plan already holds (#2076) > says the same for a name that gives the held element's id, and for a batch
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts
+        symbol: model_add on an element the active plan already holds (#2076) > says the same for a name that gives the held element's id, and for a batch
+  metadata:
+    created_at: 2026-12-13T19:21:05.962Z
+    updated_at: 2026-12-13T19:21:05.962Z
+    version: 1
+testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-to-model-update-it-or-changeset-945c1c26:
+  id: c08a569e-0e07-4c80-86a8-888fceb11f08
+  path: testing.testcasesketch.model-add-on-an-element-the-active-plan-already-holds-2076-says-to-model-update-it-or-changeset-945c1c26
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_add on an element the active plan already holds (#2076) > says to model_update it or changeset_unstage it first, with the call, and the unstage call then lets model_add through
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts
+        symbol: model_add on an element the active plan already holds (#2076) > says to model_update it or changeset_unstage it first, with the call, and the unstage call then lets model_add through
+  metadata:
+    created_at: 2026-12-13T19:21:05.962Z
+    updated_at: 2026-12-13T19:21:05.962Z
+    version: 1
+testing.testcasesketch.what-extraction-can-see-of-a-link-between-two-built-elements-2076-sees-a-call-between-functions-and-941079f3:
+  id: 06c30dfc-63b3-4ad5-8277-df6b281e86c7
+  path: testing.testcasesketch.what-extraction-can-see-of-a-link-between-two-built-elements-2076-sees-a-call-between-functions-and-941079f3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what extraction can see of a link between two built elements (#2076) > sees a call between functions, and a route's handler, but not what a call only suggests
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts
+        symbol: what extraction can see of a link between two built elements (#2076) > sees a call between functions, and a route's handler, but not what a call only suggests
+  metadata:
+    created_at: 2026-12-13T19:21:05.962Z
+    updated_at: 2026-12-13T19:21:05.962Z
+    version: 1
