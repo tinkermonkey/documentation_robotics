@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 880" width="1600" height="880" role="img" aria-labelledby="t d">
+<title id="t">Documentation Robotics</title><desc id="d">Code, optionally through the codebase-memory-mcp code graph, goes to an agentic coding assistant, which writes the DR model and feeds the viewer. The model is projected into 13 layers: Motivation, Business, Product, Security, Application, Technology, API, Data Model, Data Store, UX, Navigation, APM and Testing.</desc>
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1B2949" stroke-width="1" opacity=".55"/></pattern>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#FBBF24"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#6E7A87"/></marker>
+</defs>
+<style>text{font-family:Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:#E6EDF3} .m{font-family:'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace} .e{font-family:'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;font-size:12px;letter-spacing:.12em;fill:#FBBF24} .s{font-size:14px;fill:#A6B1BD} .h{font-size:22px;font-weight:700}</style>
+<rect width="1600" height="880" fill="#0F1729"/><rect width="1600" height="880" fill="url(#grid)"/>
+<rect x="0" y="0" width="1600" height="6" fill="#FBBF24"/>
+<text x="60" y="84" font-size="48" font-weight="800">Documentation Robotics</text>
+<text x="60" y="122" font-size="20" fill="#A6B1BD" style="fill:#A6B1BD">A typed graph of your whole system, kept next to the code, in 13 layers</text>
+<clipPath id="c1"><rect x="60" y="230" width="230" height="130" rx="8"/></clipPath>
+<rect x="60" y="230" width="230" height="130" rx="8" fill="#13203A"/>
+<rect x="60" y="230" width="5" height="130" fill="#FBBF24" clip-path="url(#c1)"/>
+<rect x="60" y="230" width="230" height="130" rx="8" fill="none" stroke="#FBBF24" stroke-width="1.5"/>
+<text x="84" y="262" class="e">INPUT</text>
+<text x="84" y="292" class="h">Your code</text>
+<text x="84" y="320" class="s">Any repository</text>
+<clipPath id="c2"><rect x="60" y="470" width="230" height="160" rx="8"/></clipPath>
+<rect x="60" y="470" width="230" height="160" rx="8" fill="#13203A"/>
+<rect x="60" y="470" width="5" height="160" fill="#6E7A87" clip-path="url(#c2)"/>
+<rect x="60" y="470" width="230" height="160" rx="8" fill="none" stroke="#6E7A87" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="84" y="502" class="e">OPTIONAL</text>
+<text x="84" y="532" class="h">Code graph</text>
+<text x="84" y="560" class="s">codebase-memory-mcp</text>
+<text x="84" y="582" class="s">Optional: a head start</text>
+<clipPath id="c3"><rect x="380" y="260" width="310" height="340" rx="8"/></clipPath>
+<rect x="380" y="260" width="310" height="340" rx="8" fill="#1B2949"/>
+<rect x="380" y="260" width="5" height="340" fill="#FBBF24" clip-path="url(#c3)"/>
+<rect x="380" y="260" width="310" height="340" rx="8" fill="none" stroke="#FBBF24" stroke-width="1.5"/>
+<text x="404" y="292" class="e">INTERPRETS</text>
+<text x="404" y="322" class="h">Agentic coding assistant</text>
+<text x="404" y="350" class="s">Claude Code or</text>
+<text x="404" y="372" class="s">GitHub Copilot</text>
+<text x="404" y="394" class="s"></text>
+<text x="404" y="416" class="s">Reads the code, interprets</text>
+<text x="404" y="438" class="s">what it finds, and decides</text>
+<text x="404" y="460" class="s">what goes in the model</text>
+<text x="404" y="482" class="s"></text>
+<text x="404" y="504" class="s">Plans and verifies changes</text>
+<text x="404" y="526" class="s">with the DR tools</text>
+<clipPath id="c4"><rect x="770" y="210" width="270" height="160" rx="8"/></clipPath>
+<rect x="770" y="210" width="270" height="160" rx="8" fill="#13203A"/>
+<rect x="770" y="210" width="5" height="160" fill="#10B981" clip-path="url(#c4)"/>
+<rect x="770" y="210" width="270" height="160" rx="8" fill="none" stroke="#10B981" stroke-width="1.5"/>
+<text x="794" y="242" class="e">SOURCE OF TRUTH</text>
+<text x="794" y="272" class="h">DR model</text>
+<text x="794" y="300" class="s">A typed graph in git,</text>
+<text x="794" y="322" class="s">next to the code</text>
+<clipPath id="c5"><rect x="770" y="510" width="270" height="160" rx="8"/></clipPath>
+<rect x="770" y="510" width="270" height="160" rx="8" fill="#13203A"/>
+<rect x="770" y="510" width="5" height="160" fill="#22D3EE" clip-path="url(#c5)"/>
+<rect x="770" y="510" width="270" height="160" rx="8" fill="none" stroke="#22D3EE" stroke-width="1.5"/>
+<text x="794" y="542" class="e">DR VISUALIZE</text>
+<text x="794" y="572" class="h">Viewer</text>
+<text x="794" y="600" class="s">The graph, changesets</text>
+<text x="794" y="622" class="s">and comment threads</text>
+<path d="M290 295H350V380H378" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M175 360V468" fill="none" stroke="#6E7A87" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arg)"/>
+<path d="M290 550H350V500H378" fill="none" stroke="#6E7A87" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arg)"/>
+<path d="M690 330H730V290H768" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M690 550H730V590H768" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M905 372V508" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#ar)"/>
+<text x="922" y="446" class="s">renders</text>
+<text x="60" y="682" class="s" style="font-size:13px;fill:#6E7A87">Dashed: optional path. The assistant can read the code directly.</text>
+<path d="M1040 290H1075M1040 590H1075M1075 290V590M1075 440H1112" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#ar)"/>
+<text x="1086" y="426" class="e" style="font-size:12px" transform="rotate(0)"></text>
+<text x="1130" y="150" class="e">PROJECTED INTO 13 LAYERS</text>
+<clipPath id="l0"><rect x="1130" y="168" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="168" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="168" width="6" height="40" fill="#8B5CF6" clip-path="url(#l0)"/>
+<rect x="1130" y="168" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="194" class="m" style="font-size:13px;fill:#6E7A87">01</text>
+<text x="1194" y="194" style="font-size:17px;font-weight:600">Motivation</text>
+<clipPath id="l1"><rect x="1130" y="214" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="214" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="214" width="6" height="40" fill="#8B5CF6" clip-path="url(#l1)"/>
+<rect x="1130" y="214" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="240" class="m" style="font-size:13px;fill:#6E7A87">02</text>
+<text x="1194" y="240" style="font-size:17px;font-weight:600">Business</text>
+<clipPath id="l2"><rect x="1130" y="260" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="260" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="260" width="6" height="40" fill="#8B5CF6" clip-path="url(#l2)"/>
+<rect x="1130" y="260" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="286" class="m" style="font-size:13px;fill:#6E7A87">03</text>
+<text x="1194" y="286" style="font-size:17px;font-weight:600">Product</text>
+<clipPath id="l3"><rect x="1130" y="306" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="306" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="306" width="6" height="40" fill="#F43F5E" clip-path="url(#l3)"/>
+<rect x="1130" y="306" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="332" class="m" style="font-size:13px;fill:#6E7A87">04</text>
+<text x="1194" y="332" style="font-size:17px;font-weight:600">Security</text>
+<clipPath id="l4"><rect x="1130" y="352" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="352" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="352" width="6" height="40" fill="#22D3EE" clip-path="url(#l4)"/>
+<rect x="1130" y="352" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="378" class="m" style="font-size:13px;fill:#6E7A87">05</text>
+<text x="1194" y="378" style="font-size:17px;font-weight:600">Application</text>
+<clipPath id="l5"><rect x="1130" y="398" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="398" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="398" width="6" height="40" fill="#22D3EE" clip-path="url(#l5)"/>
+<rect x="1130" y="398" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="424" class="m" style="font-size:13px;fill:#6E7A87">06</text>
+<text x="1194" y="424" style="font-size:17px;font-weight:600">Technology</text>
+<clipPath id="l6"><rect x="1130" y="444" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="444" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="444" width="6" height="40" fill="#F59E0B" clip-path="url(#l6)"/>
+<rect x="1130" y="444" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="470" class="m" style="font-size:13px;fill:#6E7A87">07</text>
+<text x="1194" y="470" style="font-size:17px;font-weight:600">API</text>
+<clipPath id="l7"><rect x="1130" y="490" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="490" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="490" width="6" height="40" fill="#F59E0B" clip-path="url(#l7)"/>
+<rect x="1130" y="490" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="516" class="m" style="font-size:13px;fill:#6E7A87">08</text>
+<text x="1194" y="516" style="font-size:17px;font-weight:600">Data Model</text>
+<clipPath id="l8"><rect x="1130" y="536" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="536" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="536" width="6" height="40" fill="#F59E0B" clip-path="url(#l8)"/>
+<rect x="1130" y="536" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="562" class="m" style="font-size:13px;fill:#6E7A87">09</text>
+<text x="1194" y="562" style="font-size:17px;font-weight:600">Data Store</text>
+<clipPath id="l9"><rect x="1130" y="582" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="582" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="582" width="6" height="40" fill="#10B981" clip-path="url(#l9)"/>
+<rect x="1130" y="582" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="608" class="m" style="font-size:13px;fill:#6E7A87">10</text>
+<text x="1194" y="608" style="font-size:17px;font-weight:600">UX</text>
+<clipPath id="l10"><rect x="1130" y="628" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="628" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="628" width="6" height="40" fill="#10B981" clip-path="url(#l10)"/>
+<rect x="1130" y="628" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="654" class="m" style="font-size:13px;fill:#6E7A87">11</text>
+<text x="1194" y="654" style="font-size:17px;font-weight:600">Navigation</text>
+<clipPath id="l11"><rect x="1130" y="674" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="674" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="674" width="6" height="40" fill="#818CF8" clip-path="url(#l11)"/>
+<rect x="1130" y="674" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="700" class="m" style="font-size:13px;fill:#6E7A87">12</text>
+<text x="1194" y="700" style="font-size:17px;font-weight:600">APM</text>
+<clipPath id="l12"><rect x="1130" y="720" width="410" height="40" rx="6"/></clipPath>
+<rect x="1130" y="720" width="410" height="40" rx="6" fill="#13203A"/>
+<rect x="1130" y="720" width="6" height="40" fill="#818CF8" clip-path="url(#l12)"/>
+<rect x="1130" y="720" width="410" height="40" rx="6" fill="none" stroke="#2A3A5C"/>
+<text x="1156" y="746" class="m" style="font-size:13px;fill:#6E7A87">13</text>
+<text x="1194" y="746" style="font-size:17px;font-weight:600">Testing</text>
+<text x="60" y="850" class="m" style="font-size:13px;fill:#6E7A87">github.com/tinkermonkey/documentation_robotics</text>
+</svg>
