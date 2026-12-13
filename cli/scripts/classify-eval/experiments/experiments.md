@@ -5,7 +5,7 @@ Generated from the registry (`experiments/<id>.json`) whenever it is written, or
 | Experiment | Part | Status | Source | Configuration | Result |
 |---|---|---|---|---|---|
 | `haiku-with-suggestions-51bc0a4-2a5bcf` | baseline | complete | branch `origin/main` at `51bc0a4` | claude-haiku; effort medium; suggestions on; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | the baseline of its arm |
-| `haiku-without-suggestions-51bc0a4-2d49cc` | experiment against `haiku-with-suggestions-51bc0a4-2a5bcf` | partial | branch at `51bc0a4` | claude-haiku; effort medium; suggestions off; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | not compared yet |
+| `haiku-without-suggestions-51bc0a4-2d49cc` | experiment against `haiku-with-suggestions-51bc0a4-2a5bcf` | partial | branch at `51bc0a4` | claude-haiku; effort medium; suggestions off; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | **can't tell** against `haiku-with-suggestions-51bc0a4-2a5bcf` ([report](comparisons/haiku-without-suggestions-51bc0a4-2d49cc.md)) |
 | `test-origin-main-07e884c-2c8e11` | test run | complete | branch `origin/main` at `07e884c` | cloudflare:clef; suggestions on; agent opus; miniflux | never compared (a test run) |
 
 ## haiku-with-suggestions-51bc0a4-2a5bcf
@@ -21,6 +21,10 @@ Generated from the registry (`experiments/<id>.json`) whenever it is written, or
 - **Created:** 2026-12-13T14:56:36.205Z. Note: some cards failed or the spend cap was reached; --resume asks the rest
 - **Outputs:** predictions on 8 corpora
 - **Cost:** per card $1.55
+- **Against the baseline:**
+  - The experiment (partial) has no answer for 5 of 1657 gold cards (a failed call or a card not asked); they count as wrong.
+  - End to end: not compared. jaeger-ui: no complete judgment of either on jaeger-ui on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts); miniflux: no complete judgment of either on miniflux on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts); umami: no complete judgment of either on umami on the arm's agent model (opus): build and judge it first (build-model.ts, judge.ts).
+  - Per card, held out (jaeger-ui, miniflux, umami), type accuracy end to end: 59.7% -> 62.2% over 720 cards; the experiment lost 124 and gained 142 (p 0.297): no difference shown; layer accuracy: 63.2% -> 67.1% over 720 cards; the experiment lost 114 and gained 142 (p 0.091): no difference shown.
 
 ## test-origin-main-07e884c-2c8e11
 
