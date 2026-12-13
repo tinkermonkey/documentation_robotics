@@ -13,6 +13,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ExperimentSource } from "./experiment-source.js";
+// The list of every experiment is regenerated on every registry write. experiment-list.ts reads this module's
+// helpers in its functions only, so the two modules' circular import is safe.
+import { writeExperimentList } from "./experiment-list.js";
 
 export const REGISTRY_SCHEMA = 1;
 
@@ -123,6 +126,33 @@ export interface CorpusBuild {
   model: { elements: number; relationships: number; byLayer: Record<string, number>; unlanded: number } | null;
 }
 
+/** The plain verdict of a comparison, by the measures doc's rule (docs/analyzers/EXTRACTION_EVALUATION.md). */
+export type ComparisonResult = "improved" | "worse" | "cant-tell";
+
+/**
+ * What every comparison records, and what the list of experiments reads. The full record (per card, end to end,
+ * cost) is `ExperimentComparison` in lib/comparison.ts.
+ */
+export interface ComparisonSummary {
+  schema: 1;
+  /** The baseline's id. */
+  baseline: string;
+  /** `arm`: the baseline `baselineOf` picks for the experiment's arm; `named`: the one `--baseline` named. */
+  baselinePicked: "arm" | "named";
+  made: string;
+  /** `entryDigest` of the experiment and of the baseline when the comparison was made. */
+  inputs: { experiment: string; baseline: string };
+  /** The markdown report, relative to the registry folder. */
+  report: string;
+  verdict: {
+    result: ComparisonResult;
+    /** Which measure decided it; null when neither could tell. */
+    decidedBy: "end-to-end" | "per-card" | null;
+    /** The numbers behind it, a sentence each. */
+    reasons: string[];
+  };
+}
+
 /** A set-up experiment checkout (the seam a whole-corpus run uses): see lib/experiment-checkout.ts. */
 export interface RecordedCheckout {
   dir: string;
@@ -174,8 +204,8 @@ export interface ExperimentEntry {
    * baseline or a comparison.
    */
   testRun?: boolean;
-  /** The comparison with the baseline; null until it is made. */
-  comparison: Record<string, unknown> | null;
+  /** The comparison with the baseline (compare-experiment.ts, lib/comparison.ts); null until it is made. */
+  comparison: (ComparisonSummary & Record<string, unknown>) | null;
 }
 
 /** Lower-case kebab slug for ids and tags: letters, digits and single hyphens. */
@@ -204,6 +234,34 @@ export function armKey(c: ExperimentConfiguration): string {
 export function comparableTo(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry[] {
   const key = armKey(c);
   return entries.filter((e) => !e.testRun && armKey(e.configuration) === key);
+}
+
+/** Whether an entry runs the cascade as shipped: the suggestions on (Tier 0 rules and the kind rule's narrowing). */
+export function withSuggestions(c: Pick<ExperimentConfiguration, "tier0" | "kindNarrow">): boolean {
+  return c.tier0 && c.kindNarrow;
+}
+
+/**
+ * The baseline of a configuration's arm: of the entries `comparableTo` lists (same arm key, never a test entry),
+ * the earliest complete one with the suggestions on. Baselines are recorded first, so a later experiment of the
+ * same arm with the suggestions on (a new Tier-0 rule, say) never becomes the baseline by being newer. null when
+ * the arm has none yet. The comparison report takes `--baseline <id>` for another.
+ */
+export function baselineOf(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry | null {
+  const candidates = comparableTo(entries, c)
+    .filter((e) => e.status === "complete" && withSuggestions(e.configuration))
+    .sort((a, b) => a.created.localeCompare(b.created));
+  return candidates[0] ?? null;
+}
+
+/**
+ * A digest of what a comparison reads from an entry: everything but its own `comparison` and `updated`. A
+ * comparison records both entries' digests, so the list can say when either changed since (a new judgment,
+ * a resumed run) and the comparison is stale.
+ */
+export function entryDigest(entry: ExperimentEntry): string {
+  const { comparison: _c, updated: _u, ...rest } = entry;
+  return createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 12);
 }
 
 /** `<name>-<commit7>-<key6>`, the registry file name and the prediction tag. A rerun adds `-r<n>`. */
@@ -243,13 +301,18 @@ export function readEntries(dir: string): ExperimentEntry[] {
     .sort((a, b) => a.created.localeCompare(b.created));
 }
 
-/** Write an entry (atomically: a half-written file would hide an experiment from the duplicate check). */
+/**
+ * Write an entry (atomically: a half-written file would hide an experiment from the duplicate check), then
+ * regenerate the registry's list of every experiment (`experiments.md`, lib/experiment-list.ts), so the list
+ * changes whenever the registry does.
+ */
 export function writeEntry(dir: string, entry: ExperimentEntry): void {
   mkdirSync(dir, { recursive: true });
   const file = entryPath(dir, entry.id);
   const tmp = `${file}.tmp`;
   writeFileSync(tmp, JSON.stringify(entry, null, 2) + "\n");
   renameSync(tmp, file);
+  writeExperimentList(dir);
 }
 
 /** Change an entry in place, as a later step does to add its results; throws when the id isn't registered. */
