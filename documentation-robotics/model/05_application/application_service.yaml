@@ -1559,7 +1559,7 @@ application.applicationservice.model-add-handler:
   type: applicationservice
   layer_id: application
   name: modelAddHandler
-  description: "model_add: adds one element or a list with relationships, answering summary first with failures grouped by cause; re-sent elements that match are unchanged; a workflow step can be placed after or before another"
+  description: "model_add: adds one element or a list with relationships, answering summary first with failures grouped by cause; a refusal for a missing required attribute lists every one of the type's and points at spec_type, and a partly invalid batch says up front which items were refused and why; re-sent elements that match are unchanged; a workflow step can be placed after or before another"
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1741,7 +1741,7 @@ application.applicationservice.model-update-handler:
   type: applicationservice
   layer_id: application
   name: modelUpdateHandler
-  description: "model_update: updates one element or a list; source fields settle against the element's reference, with addSourceLocation and removeSourceLocation for one location"
+  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes."
   attributes:
     serviceType: synchronous
   source_reference:
