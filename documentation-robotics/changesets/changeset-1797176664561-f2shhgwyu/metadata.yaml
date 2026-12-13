@@ -1,0 +1,10 @@
+id: changeset-1797176664561-f2shhgwyu
+name: corpus-model-builder-after-judge-merge
+description: "Close the model gaps the merge of main (the completeness judge, #2043) into PR #2044 (#2010) left. The invoker's tests changed: the replaced test sketches go, and the abort test gets its new sketch. Main's stub-claude tests get their tests links. The invoker's description now says what the merged invoker does. The builder now runs on the subscription with the judge's guard (subscriptionEnv, judgeInitProblem), so it depends on both and their descriptions name it."
+created: 2026-12-13T15:44:24.683Z
+modified: 2026-12-13T15:45:29.564Z
+status: committed
+baseSnapshot: v2:sha256:b51b1d697ad800348b3936fbfd980cc100a8241ee71b13ae15150ed35498417e
+origin:
+  kind: plan
+purpose: plan

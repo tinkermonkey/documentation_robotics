@@ -1,0 +1,19 @@
+id: changeset-1797173306966-3ayvx21i3
+name: corpus-model-builder
+description: |-
+  Build a held-out corpus's model from an experiment's extraction with a headless Claude Code agent (#2010, workstream "Build each held-out corpus's model with an experiment", #2011), maintainer tooling in `cli/scripts/classify-eval`.
+
+  **In scope:**
+  - `build-model.ts`: for a registered experiment (or a test entry of a source), copies the corpus clone to a scratch repository, runs the experiment checkout's own `dr` (init, index, Tier 0 classify for the Clef estimate, Tier 1 opt-in when the configuration's backend maps to the CLI's Tier 1 and the estimate is under the cap), then runs Opus headless through assess-eval's Claude Code invoker with the checkout's dr MCP server and codebase-memory attached, capped on turns and time. It records the build (model folder, agent model, turns, tokens, time, Clef dollars, model size) in the entry's `endToEnd.builds`.
+  - `lib/corpus-build.ts`: the pure parts (build id and refusal, Tier 1 mapping, Clef estimate, prompt, model size).
+  - The registry: `CorpusBuild` under `endToEnd.builds`; test entries (`testRun`) are never the same experiment as a real run nor a baseline.
+  - assess-eval's invoker: allowed tools, a time cap, cache tokens and an unset nested-session marker.
+
+  **Done when:** a build runs only on request, is refused when the experiment, corpus and agent model are built unless forced, and a test build of miniflux on origin/main is recorded as a test run.
+created: 2026-12-13T14:48:27.030Z
+modified: 2026-12-13T15:33:33.061Z
+status: committed
+baseSnapshot: v2:sha256:a4d2d125a5c8071bcb5f808bdb58c59006be0ca9aa3508d014c7707f0dcfbfc6
+origin:
+  kind: plan
+purpose: plan
