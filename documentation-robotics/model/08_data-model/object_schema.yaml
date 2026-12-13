@@ -22996,3 +22996,41 @@ data-model.objectschema.detection-fallback-notice:
     created_at: 2026-12-13T17:51:25.147Z
     updated_at: 2026-12-13T17:51:25.147Z
     version: 1
+data-model.objectschema.route-reach:
+  id: ab4ff798-7b5f-4246-a773-5edf75499405
+  path: data-model.objectschema.route-reach
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RouteReach
+  description: "How the code graph reaches a Route node (#2062): edge counts by type, the first edges with symbol and file, every file an edge comes from, and whether all come from tests. Evidence on a Route card, never a verdict."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/routes.ts
+        symbol: RouteReach
+  metadata:
+    created_at: 2026-12-13T19:34:36.015Z
+    updated_at: 2026-12-13T19:34:36.015Z
+    version: 1
+data-model.objectschema.route-edge:
+  id: 90101822-28c7-4c32-89a4-43beeb4c8c74
+  path: data-model.objectschema.route-edge
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RouteEdge
+  description: "An edge into a Route node: its type (HANDLES, HTTP_CALLS, CALLS or another), the symbol it comes from and that symbol's file."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/edge-index.ts
+        symbol: RouteEdge
+  metadata:
+    created_at: 2026-12-13T19:34:36.015Z
+    updated_at: 2026-12-13T19:34:36.015Z
+    version: 1

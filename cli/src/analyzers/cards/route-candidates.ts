@@ -1,12 +1,14 @@
 /**
- * Route registrations static analysis did not turn into a Route card (#1722).
+ * Route registrations static analysis did not turn into a served Route card (#1722, #2062).
  *
  * The analyzer reads code statically, so a framework whose routes it does not model (a router
- * object built and mounted at run time, a plugin that registers paths) gives no Route card.
- * Nothing here says such a call is a route and no framework is special-cased: a changed line that
- * calls `<something>.<http verb>("/path", ...)` and has no Route card for that verb and path is
- * listed for the agent, with what it needs to check. The agent reads the code and decides what is
- * an API operation; nothing is staged, and nothing is counted as missing or as drift.
+ * object built and mounted at run time, a plugin that registers paths, Go 1.22's `ServeMux` method
+ * patterns) gives no Route card. Nothing here says such a call is a route: a changed line that
+ * calls `<something>.<http verb>("/path", ...)`, passes a method pattern (`"POST /v1/users"`) as a
+ * call's first argument, or calls `<something>.Handle("/path", ...)` / `HandleFunc` / `HandlerFunc`,
+ * and has no served Route card for that verb and path, is listed for the agent, with what it needs
+ * to check. The agent reads the code and decides what is an API operation; nothing is staged, and
+ * nothing is counted as missing or as drift.
  *
  * Pure: it reads the file list and source text it is given. `codebase_extract` supplies them.
  */
@@ -19,6 +21,10 @@ const MAX_SOURCE_BYTES = 512 * 1024;
 const VERBS = "get|post|put|patch|delete|head|options|all";
 /** `x.post("/path"` or `x.post('/path'` or a template literal that starts with a slash. */
 const REGISTRATION = new RegExp(`\\b([A-Za-z_$][\\w$]*)\\s*\\.\\s*(${VERBS})\\s*\\(\\s*(["'\`])(/[^"'\`]*)\\3`, "gi");
+/** `x.HandleFunc("POST /v1/users", ...)`: a call whose first argument is a method pattern (Go 1.22 ServeMux and others). */
+const METHOD_PATTERN = /\b([A-Za-z_$][\w$]*)\s*\.\s*[A-Za-z_$][\w$]*\s*\(\s*(["'`])(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(\/[^"'`\s]*)\2/g;
+/** `x.HandleFunc("/path", ...)`, `x.Handle("/path", ...)`: a registration with no method (any method). */
+const HANDLE_PATH = /\b([A-Za-z_$][\w$]*)\s*\.\s*(?:Handle|HandleFunc|HandlerFunc)\s*\(\s*(["'`])(\/[^"'`\s]*)\2/g;
 
 export interface RouteCandidate {
   file: string;
@@ -35,15 +41,25 @@ export interface RouteCandidate {
 
 export interface RouteCandidateResult {
   candidates: RouteCandidate[];
+  /** The files with candidates, most first: a file that registers routes and gave no served Route card shows here whole. */
+  byFile: Array<{ file: string; candidates: number }>;
   /** Changed source files that were too large or unreadable to scan. */
   notRead: string[];
 }
 
 /**
  * @param changed the files the range changed (all source files without a range)
- * @param routeCards `routeKey`-style keys of the Route cards this run has, e.g. `GET /owners/{}`
+ * @param routeCards `routeKey`-style keys of the served Route cards this run has, e.g. `GET /owners/{}`:
+ *   not the routes code only calls, which would hide a registration of the same verb and path
+ * @param reachedFrom `<routeKey>@<file>` for each Route card the graph reaches from that file (a call
+ *   or a registration it did not link to a handler): that line is already on the card, with its reach
  */
-export function findRouteCandidates(sources: StoreSources, changed: Iterable<string> | undefined, routeCards: ReadonlySet<string>): RouteCandidateResult {
+export function findRouteCandidates(
+  sources: StoreSources,
+  changed: Iterable<string> | undefined,
+  routeCards: ReadonlySet<string>,
+  reachedFrom: ReadonlySet<string> = new Set()
+): RouteCandidateResult {
   const wanted = changed ? new Set(changed) : undefined;
   const candidates: RouteCandidate[] = [];
   const notRead: string[] = [];
@@ -58,22 +74,32 @@ export function findRouteCandidates(sources: StoreSources, changed: Iterable<str
     const lines = text.split("\n");
     lines.forEach((raw, i) => {
       const trimmed = raw.trim();
-      if (trimmed.startsWith("//") || trimmed.startsWith("#") || trimmed.startsWith("*")) return;
-      for (const m of raw.matchAll(REGISTRATION)) {
-        const method = m[2].toUpperCase() === "ALL" ? "ANY" : m[2].toUpperCase();
-        const key = routeKey(`${method} ${m[4]}`);
-        if (key && routeCards.has(key)) continue;
+      if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("#") || trimmed.startsWith("*")) return;
+      const found: Array<{ receiver: string; method: string; path: string }> = [];
+      for (const m of raw.matchAll(REGISTRATION)) found.push({ receiver: m[1], method: m[2].toUpperCase() === "ALL" ? "ANY" : m[2].toUpperCase(), path: m[4] });
+      for (const m of raw.matchAll(METHOD_PATTERN)) found.push({ receiver: m[1], method: m[3], path: m[4] });
+      for (const m of raw.matchAll(HANDLE_PATH)) found.push({ receiver: m[1], method: "ANY", path: m[3] });
+      const onLine = new Set<string>();
+      for (const { receiver, method, path } of found) {
+        const key = routeKey(`${method} ${path}`);
+        // One candidate per route a line registers, however many patterns read it.
+        if (onLine.has(`${method} ${path}`)) continue;
+        onLine.add(`${method} ${path}`);
+        if (key && (routeCards.has(key) || reachedFrom.has(`${key}@${file}`))) continue;
         candidates.push({
           file,
           line: i + 1,
           code: trimmed.length > 160 ? `${trimmed.slice(0, 157)}...` : trimmed,
           method,
-          path: m[4],
-          receiver: m[1],
-          check: `Read how ${m[1]} is created and mounted (a prefix or a base path may change ${m[4]}), and the handler it registers: is this an API operation?`,
+          path,
+          receiver,
+          check: `Read how ${receiver} is created and mounted (a prefix or a base path may change ${path}), and the handler it registers: is this an API operation?`,
         });
       }
     });
   }
-  return { candidates, notRead };
+  const perFile = new Map<string, number>();
+  for (const c of candidates) perFile.set(c.file, (perFile.get(c.file) ?? 0) + 1);
+  const byFile = [...perFile].map(([file, n]) => ({ file, candidates: n })).sort((a, b) => b.candidates - a.candidates || a.file.localeCompare(b.file));
+  return { candidates, byFile, notRead };
 }

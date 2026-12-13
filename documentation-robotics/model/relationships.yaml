@@ -9193,6 +9193,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.attach-route-edge-types
+  target: data-model.objectschema.cbm-graph-node
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.attach-route-handlers
   target: data-model.objectschema.cbm-graph-node
   predicate: accesses
@@ -10280,6 +10286,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.build-edge-index
+  target: data-model.objectschema.route-edge
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.build-facts-index
   target: data-model.objectschema.card-graph
   predicate: accesses
@@ -11201,6 +11213,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.cbm-analyzer-endpoints
+  target: application.applicationfunction.attach-route-edge-types
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-endpoints
   target: application.applicationfunction.cbm-analyzer-status
   predicate: depends-on
   layer: application
@@ -11232,6 +11249,11 @@
   category: structural
 - source: application.applicationfunction.cbm-analyzer-endpoints
   target: application.applicationfunction.nodes-from-query
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-endpoints
+  target: application.applicationfunction.route-edge-types-from-query
   predicate: depends-on
   layer: application
   category: structural
@@ -11668,6 +11690,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-analyzer-verify
+  target: application.applicationfunction.attach-route-edge-types
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-verify
   target: application.applicationfunction.cbm-analyzer-extraction-config
   predicate: depends-on
   layer: application
@@ -11744,6 +11771,11 @@
   category: structural
 - source: application.applicationfunction.cbm-analyzer-verify
   target: application.applicationfunction.rejections-applied
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-verify
+  target: application.applicationfunction.route-edge-types-from-query
   predicate: depends-on
   layer: application
   category: structural
@@ -14236,6 +14268,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.card-builder-short-qn
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.card-facts
   predicate: depends-on
   layer: application
@@ -14312,6 +14349,11 @@
   category: structural
 - source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.read-mentions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.route-reach
   predicate: depends-on
   layer: application
   category: structural
@@ -19337,6 +19379,18 @@
   target: application.applicationfunction.model-get-element-by-id
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.find-route-candidates
+  target: data-model.objectschema.route-candidate
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-route-candidates
+  target: data-model.objectschema.route-candidate-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.find-route-candidates
   target: application.applicationfunction.route-key
@@ -27339,6 +27393,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-elements
+  target: application.applicationfunction.describe-route-reach
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-elements
   target: application.applicationfunction.element-under-earlier-id
   predicate: depends-on
   layer: application
@@ -31695,6 +31754,22 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.route-edge-types-from-query
+  target: data-model.objectschema.query-graph-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.route-edge-types-from-query
+  target: application.applicationfunction.cell-string
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.route-edge-types-from-query
+  target: application.applicationfunction.query-records
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.route-handler-contradictions
   target: application.dataobject.element
   predicate: accesses
@@ -31758,6 +31833,12 @@
   target: application.applicationfunction.parse-route-name
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.route-reach
+  target: data-model.objectschema.route-reach
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.routes-called-in
   target: application.applicationfunction.norm-route-path
@@ -49284,6 +49365,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-endpoints-keeps-a-route-only-822dee44
+  target: application.applicationfunction.cbm-analyzer-endpoints
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-endpoints-keeps-only-routes-4dec1469
   target: application.applicationfunction.cbm-analyzer-endpoints
   predicate: tests
@@ -58855,6 +58942,24 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-folds-a-change-into-an-add-the-extraction-changeset-already-stages
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-hides-a-registration-only-behind-a-served-route-card-or-the-graphs-own-edge-from-8fa250a3
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-hides-a-registration-only-behind-a-served-route-card-or-the-graphs-own-edge-from-8fa250a3
+  target: application.applicationfunction.find-route-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-hides-a-registration-only-behind-a-served-route-card-or-the-graphs-own-edge-from-8fa250a3
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -71112,6 +71217,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.find-route-candidates-a-line-already-on-a-route-card-2062-leaves-out-a-call-the-graph-reaches-the-66beaa7f
+  target: application.applicationfunction.find-route-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.find-route-candidates-a-line-already-on-a-route-card-2062-skips-block-comment-lines-and-lists-a-a80cca95
+  target: application.applicationfunction.find-route-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.find-route-candidates-registrations-the-graph-has-no-served-route-for-2062-is-hidden-only-by-a-14ad0907
+  target: application.applicationfunction.find-route-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.find-route-candidates-registrations-the-graph-has-no-served-route-for-2062-reads-method-patterns-afac19e1
+  target: application.applicationfunction.find-route-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.find-running-server-returns-a-live-processs-record-and-token-and-removes-a-gone-ones
   target: data-store.collection.server-record
   predicate: accesses
@@ -72698,6 +72827,12 @@
   category: structural
 - source: testing.testcasesketch.is-process-alive-is-true-for-a-running-process-and-false-for-one-that-exited-and-was-reaped
   target: application.applicationfunction.is-process-alive
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.is-served-route-drops-a-route-only-http-calls-reach-even-with-a-file-of-its-own-as-extraction-does-f2968ac6
+  target: application.applicationfunction.is-served-route
   predicate: tests
   layer: testing
   targetLayer: application
@@ -82736,6 +82871,72 @@
   category: structural
 - source: testing.testcasesketch.root-uris-to-paths-keeps-file-roots-as-paths-and-skips-other-schemes
   target: application.applicationfunction.root-uris-to-paths
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-cards-and-their-reach-in-extraction-2062-gives-every-route-its-reach-and-suggests-api-a80f4365
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-cards-and-their-reach-in-extraction-2062-puts-the-reach-on-the-card-and-the-unhandled-cards-b370ed31
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-cards-and-their-reach-in-extraction-2062-puts-the-reach-on-the-card-and-the-unhandled-cards-b370ed31
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-edge-types-2110-attaches-them-as-reached-by-and-leaves-a-route-no-edge-reaches-as-it-is
+  target: application.applicationfunction.attach-route-edge-types
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-edge-types-2110-reads-the-distinct-types-of-the-edges-into-each-route-from-a-recorded-0-12-1-61258830
+  target: application.applicationfunction.route-edge-types-from-query
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-reach-counts-the-edges-by-type-handles-first-and-lists-where-they-come-from
+  target: application.applicationfunction.route-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-reach-describes-a-route-no-edge-reaches-as-a-string-the-graph-holds
+  target: application.applicationfunction.describe-route-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-reach-describes-a-route-no-edge-reaches-as-a-string-the-graph-holds
+  target: application.applicationfunction.route-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-reach-keeps-every-file-an-edge-comes-from-and-the-reason-counts-the-ones-it-does-not-name
+  target: application.applicationfunction.describe-route-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-reach-keeps-every-file-an-edge-comes-from-and-the-reason-counts-the-ones-it-does-not-name
+  target: application.applicationfunction.route-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones
+  target: application.applicationfunction.route-reach
   predicate: tests
   layer: testing
   targetLayer: application

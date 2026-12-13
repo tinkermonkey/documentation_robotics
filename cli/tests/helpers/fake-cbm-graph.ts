@@ -122,7 +122,12 @@ export function fakeGraph(project: FakeProject): CardGraph {
       if (stored) return project.nodes.filter((n) => n.label === stored[1]).map((n) => [n.qualified_name, n.cbm_name ?? n.name]);
       if (/CALLS\]->/.test(cypher)) return edgesOf("CALLS").map((e) => [e.from, e.to]);
       if (/HANDLES\]->\(x:Route\)/.test(cypher)) return edgesOf("HANDLES").map((e) => [e.from, e.to]);
-      if (/-\[r\]->\(x:Route\)/.test(cypher)) return edgesOf("HANDLES").map((e) => [e.from, byQn.get(e.from)?.file_path ?? "", e.to]);
+      if (/-\[r\]->\(x:Route\)/.test(cypher)) {
+        // Every edge into a Route node, with its type, as CBM answers it.
+        const routes = new Set(project.nodes.filter((n) => n.label === "Route").map((n) => n.qualified_name));
+        const fileOf = (qn: string) => project.nodes.find((n) => n.qualified_name === qn)?.file_path ?? "";
+        return project.edges.filter((e) => routes.has(e.to)).map((e) => [e.from, fileOf(e.from), e.to, e.type]);
+      }
       if (/MATCH \(a:Function\)/.test(cypher)) return project.nodes.filter((n) => n.label === "Function").map((n) => [n.qualified_name, n.file_path]);
       if (/decorators IS NOT NULL/.test(cypher)) return project.nodes.filter((n) => n.decorators).map((n) => [n.qualified_name, JSON.stringify(n.decorators)]);
       return [];

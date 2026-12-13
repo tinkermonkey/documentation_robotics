@@ -17,7 +17,7 @@ import { Model } from "@/core/model.js";
 import { CbmAnalyzer } from "@/analyzers/cbm-analyzer.js";
 import { MappingLoader } from "@/analyzers/mapping-loader.js";
 import { StdioClient } from "@/analyzers/stdio-client.js";
-import { CbmTools, ROUTE_HANDLERS_QUERY } from "@/analyzers/cbm-responses.js";
+import { CbmTools, ROUTE_EDGE_TYPES_QUERY, ROUTE_HANDLERS_QUERY } from "@/analyzers/cbm-responses.js";
 import { VerifyEngine } from "@/analyzers/verify-engine.js";
 
 const FIXTURES = join(import.meta.dir, "../../fixtures/cbm-0.12.1");
@@ -72,6 +72,9 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
         const query = String(args.query);
         if (query === ROUTE_HANDLERS_QUERY) {
           return lastPage("query_graph.handles.page1", payload("query_graph.handles.page2").rows as unknown[][]);
+        }
+        if (query === ROUTE_EDGE_TYPES_QUERY) {
+          return lastPage("query_graph.route-edge-types");
         }
         if (query.includes("IN [")) {
           return {
@@ -143,6 +146,8 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
         { qn_prefix: "", file: "openapi.yaml", rows: [["__route__GET__/pets", "Route", "", 0, 0, "GET", "openapi", null]] },
         // Another host's route the code calls.
         { qn_prefix: "", file: "", rows: [["__route__GET__/health", "Route", "", 1, 0, "GET", null, "true"]] },
+        // A file of its own, but only HTTP_CALLS reach it: another API's URL the code calls (#2110).
+        { qn_prefix: "", file: "src/main/java/org/springframework/samples/petclinic/vet/VetsClient.java", rows: [["__route__GET__/api/vets", "Route", "", 1, 0, "GET", null, null]] },
       ],
       has_more: false,
     };
@@ -155,6 +160,10 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
           calls.push({ tool, args: (params ?? {}) as Record<string, unknown> });
           return routePage;
         }
+        if (tool === "query_graph" && (params as { query?: string })?.query === ROUTE_EDGE_TYPES_QUERY) {
+          calls.push({ tool, args: (params ?? {}) as Record<string, unknown> });
+          return lastPage("query_graph.route-edge-types", [["__route__GET__/api/vets", "HTTP_CALLS"]]);
+        }
         return replay.call(this, tool, params);
       };
       computeReport = VerifyEngine.prototype.computeReport;
@@ -162,6 +171,23 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
 
     afterEach(() => {
       VerifyEngine.prototype.computeReport = computeReport;
+    });
+
+    it("endpoints(): keeps a route only HTTP_CALLS reach if the edge query fails, and says so (#2110)", async () => {
+      const replay = StdioClient.prototype.invokeTool;
+      StdioClient.prototype.invokeTool = async function (tool: string, params?: unknown) {
+        if (tool === "query_graph" && (params as { query?: string })?.query === ROUTE_EDGE_TYPES_QUERY) {
+          throw new Error("query failed");
+        }
+        return replay.call(this, tool, params);
+      };
+      const warn = spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        const endpoints = await analyzer.endpoints(CODEBASE_ROOT);
+        expect(endpoints.map((e) => `${e.http_method} ${e.http_path}`).sort()).toEqual(["GET /", "GET /api/vets", "GET /oups"]);
+      } finally {
+        warn.mockRestore();
+      }
     });
 
     it("endpoints(): keeps only routes with a file or handler, not external, not OpenAPI-only", async () => {
