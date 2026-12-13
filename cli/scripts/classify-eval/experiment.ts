@@ -25,7 +25,7 @@ import { corporaWithRole } from "./lib/corpora.js";
 import { harnessDir, loadDotEnv } from "./lib/env.js";
 import { corpusDir, flagNum, flagStr, parseFlags, readJsonl } from "./lib/io.js";
 import { backendSettings, corporaFor, DEFAULT_AGENT_MODEL, DEFAULT_BACKEND, DEFAULT_MAX_USD, experimentsDir } from "./lib/experiment-config.js";
-import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, remainingUsd, runNameOf } from "./lib/experiment-run.js";
+import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, qsetsAsked, remainingUsd, runNameOf } from "./lib/experiment-run.js";
 import {
   configKey,
   datasetFiles,
@@ -87,12 +87,14 @@ function configurationOf(flags: Record<string, string | boolean>): ExperimentCon
 /** One corpus's counts, from its prediction file. */
 function corpusRun(corpus: string, tag: string, expected: number, fingerprint: string): CorpusRun {
   const file = findPredictionFile(corpusDir(corpus), tag);
-  const counts = file ? countPredictions(readJsonl<Prediction>(file)) : { answered: 0, failed: 0, costUsd: 0 };
+  const rows = file ? readJsonl<Prediction>(file) : [];
+  const counts = countPredictions(rows);
   return {
     predictions: file ? path.relative(harnessDir(), file) : `data/${corpus}/pred-*@${tag}.jsonl`,
     expected,
     ...counts,
     dataSha256: fingerprint,
+    qsetAsked: qsetsAsked(rows),
     finishedAt: new Date().toISOString(),
   };
 }

@@ -4,9 +4,10 @@
  *
  *   bun compare-experiment.ts <id> [--baseline <id>] [--registry <dir>] [--dry-run]
  *
- * The baseline is the one its arm has (`baselineOf`: the earliest complete run of the same backend, effort,
- * agent model and corpora with the suggestions on), or `--baseline <id>` of the same arm. A test run is never
- * compared, nor a baseline. The report covers per card (paired accuracy split by rule-decided and
+ * The baseline is the one its arm has (`baselineOf`: the earliest complete run of the same backend, qset, effort
+ * and agent model with the suggestions on, run on every corpus the experiment was), or `--baseline <id>` of the
+ * same arm. The pair is compared on the experiment's corpora; the report names the baseline's others, and a pair
+ * with no held-out corpus in common is refused. A test run is never compared, nor a baseline. The report covers per card (paired accuracy split by rule-decided and
  * model-answered cards, calibration, the held-out ranking verdicts), end to end (completeness from the judge's
  * verdicts, paired by question, only on the same suite version, fingerprint and agent model) and cost, and
  * ends in a plain verdict by docs/analyzers/EXTRACTION_EVALUATION.md's rule. It is written into the
@@ -25,8 +26,10 @@ import {
   comparisonRefusal,
   comparisonReport,
   comparisonVerdict,
+  corporaCompared,
   costComparison,
   endToEndComparison,
+  overlapRefusal,
   perCardComparison,
   unansweredNotes,
   type ExperimentComparison,
@@ -81,12 +84,17 @@ function pairedCards(baseline: ExperimentEntry, experiment: ExperimentEntry): { 
   const byCorpus = new Map<string, ArmCard[]>();
   const skipped: PerCardComparison["skipped"] = [];
   const notes: string[] = [];
-  const corpora = [...new Set([...Object.keys(baseline.perCard.corpora), ...Object.keys(experiment.perCard.corpora)])].sort();
-  for (const corpus of corpora) {
+  // The experiment's corpora, all of which its baseline covers; the baseline's others are named in the report's header.
+  for (const corpus of corporaCompared(experiment, baseline).compared) {
     const rb = baseline.perCard.corpora[corpus];
     const re = experiment.perCard.corpora[corpus];
     if (!rb || !re) {
       skipped.push({ corpus, reason: `only the ${rb ? "baseline" : "experiment"} has predictions on it` });
+      continue;
+    }
+    const asked = (r: CorpusRun) => (r.qsetAsked ?? []).join(", ");
+    if (asked(rb) && asked(re) && asked(rb) !== asked(re)) {
+      skipped.push({ corpus, reason: `the two runs asked different question sets (${asked(rb)} against ${asked(re)}): not a pair` });
       continue;
     }
     if (rb.dataSha256 !== re.dataSha256) {
@@ -151,6 +159,7 @@ export function compare(entries: ExperimentEntry[], experiment: ExperimentEntry,
     experiment: experiment.id,
     baseline: baseline.id,
     baselinePicked: picked,
+    corpora: corporaCompared(experiment, baseline),
     made: new Date().toISOString(),
     inputs: { experiment: entryDigest(experiment), baseline: entryDigest(baseline) },
     report: reportPath,
@@ -178,6 +187,12 @@ function main(): number {
   const choice = comparisonRefusal(entries, experiment, flagStr(flags, "baseline"));
   if ("refusal" in choice) {
     say(`Refused: ${choice.refusal}.`);
+    return 1;
+  }
+  const roles = new Map(loadCorpora().map((c) => [c.corpus, c.role] as const));
+  const overlap = overlapRefusal(corporaCompared(experiment, choice.baseline).compared, roles);
+  if (overlap) {
+    say(`Refused: ${experiment.id} against ${choice.baseline.id}: ${overlap}.`);
     return 1;
   }
   const report = path.join("comparisons", `${experiment.id}.md`);

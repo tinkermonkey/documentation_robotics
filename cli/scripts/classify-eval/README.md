@@ -553,10 +553,14 @@ marked `failed` with the reason if anything stops the run. The same commit and c
 **refused** a second time unless `--force` (a new entry, id suffix `-r2`, `rerunOf` set) or, while unfinished, `--resume`.
 
 **Baselines are per configuration.** `configKey` covers the backend, flags, effort and agent model. `armKey` (in
-`lib/experiment-registry.ts`) leaves out the suggestions (`kindNarrow`, `tier0`), so the "with" and "without" arms of one
-backend, effort, agent model and corpus set share it and are compared only with each other; `comparableTo` lists the
-registered experiments a configuration is compared with. A Clef baseline and a Claude Haiku baseline are two
-baselines, never one.
+`lib/experiment-registry.ts`) leaves out the suggestions (`kindNarrow`, `tier0`) and the corpora, so the "with" and
+"without" arms of one backend, question set, effort and agent model share it and are compared only with each other;
+`comparableTo` lists the registered experiments a configuration is compared with, those run on every corpus it is run
+on. The corpora decide which cards are compared, not which baseline applies: a baseline recorded on all eight corpora
+serves an experiment run on the three held out. The question set is strict: a run that leaves it to the checkout's
+default (`qset: null`) is another arm than one that names `--qset dr-qset-2`, so run an experiment with no `--qset` to
+compare it with a baseline recorded that way. Each corpus's run records the question sets its predictions asked
+(`qsetAsked`), so a default is never hidden. A Clef baseline and a Claude Haiku baseline are two baselines, never one.
 
 **Seam for a whole-corpus run.** `setUpCheckout` (`lib/experiment-checkout.ts`) returns the checkout of a commit,
 set up and idempotent: `harnessDir` (its classify-eval), `cliDir`, and `dr`, the built entry point to run as
@@ -676,12 +680,14 @@ bun compare-experiment.ts <id> --baseline <other-id>  # against another complete
 bun experiment.ts list                                # regenerate the list of every experiment (every registry write does)
 ```
 
-**The baseline.** Each arm (same backend, effort, question set, agent model and corpora: `armKey`) has one: the
-earliest complete run with the suggestions on (`baselineOf` in `lib/experiment-registry.ts`). Baselines are recorded
+**The baseline.** Each arm (same backend, question set, effort and agent model: `armKey`) has one: the earliest complete
+run with the suggestions on that covers the experiment's corpora (`baselineOf` in `lib/experiment-registry.ts`). The
+pair is compared on the experiment's corpora, and the report names the baseline's others; a pair with no held-out
+corpus in common is refused, and so is a corpus the two runs asked with different question sets. Baselines are recorded
 first, so a later experiment of the arm with the suggestions on, a new Tier-0 rule say, never becomes the baseline by
 being newer. `--baseline` names another, of the same arm and complete. Refused, with the reason: a test run (as the
 experiment or the baseline), a run still `running` or `failed`, the arm's baseline compared with itself, an arm with no
-baseline yet, a named baseline of another arm. A `partial` run is compared: its unanswered cards count as wrong, and
+baseline yet, a named baseline of another arm or that doesn't cover the experiment's corpora. A `partial` run is compared: its unanswered cards count as wrong, and
 the verdict says how many.
 
 **Per card.** Each corpus both runs predicted on (and scored against the same data), paired card by card against gold,

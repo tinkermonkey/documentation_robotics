@@ -1,10 +1,11 @@
 # haiku-without-suggestions-51bc0a4-2d49cc against haiku-with-suggestions-51bc0a4-2a5bcf
 
-Generated 2026-12-13T16:13:11.301Z by `compare-experiment.ts` from the registry, the prediction files and the judge's verdicts files; no model was called. In every pair the baseline is A and the experiment B: "lost" counts what the experiment got wrong that the baseline got right, "gained" the reverse, and p is the exact two-sided McNemar test on those. Fewer than 6 discordant items are too few to tell. The held-out corpora decide; seen and in-sample corpora are shown apart. How a result is judged: docs/analyzers/EXTRACTION_EVALUATION.md.
+Generated 2026-12-13T16:26:06.685Z by `compare-experiment.ts` from the registry, the prediction files and the judge's verdicts files; no model was called. In every pair the baseline is A and the experiment B: "lost" counts what the experiment got wrong that the baseline got right, "gained" the reverse, and p is the exact two-sided McNemar test on those. Fewer than 6 discordant items are too few to tell. The held-out corpora decide; seen and in-sample corpora are shown apart. How a result is judged: docs/analyzers/EXTRACTION_EVALUATION.md.
 
 - **Experiment:** `haiku-without-suggestions-51bc0a4-2d49cc`: Without suggestions (#1593): claude-haiku at effort medium with Tier 0 and the kind rule's note off, so the model is asked every card with no suggestion, compared with the haiku-with-suggestions baseline (same CLI commit 51bc0a4, same corpora)
 - **Baseline:** `haiku-with-suggestions-51bc0a4-2a5bcf` (the arm's baseline: its earliest complete run with the suggestions on): Claude Haiku baseline for Claude-backend experiments (#1593): claude-haiku at effort medium with the suggestions on (Tier 0 rules decide some cards, the kind rule's application types go to the model as a note), on origin/main at 51bc0a4
-- **Arm:** claude-haiku, effort medium, agent model opus, corpora dr-cli,eshop,fastapi,jaeger-ui,miniflux,petclinic,umami,viewer. Suggestions: baseline Tier 0 on, kind rule on; experiment Tier 0 off, kind rule off.
+- **Arm:** claude-haiku, effort medium, the default qset, agent model opus. Suggestions: baseline Tier 0 on, kind rule on; experiment Tier 0 off, kind rule off.
+- **Corpora compared:** dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer.
 - **Sources:** baseline at `51bc0a4`, experiment at `51bc0a4`.
 
 ## Verdict: Can't tell

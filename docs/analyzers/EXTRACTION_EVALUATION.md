@@ -55,6 +55,12 @@ compared with the baseline of its own configuration
   `haiku-without-suggestions-51bc0a4-2d49cc`, is an experiment against it; its comparison is in
   [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md) section 21.
 
+The corpora decide which cards are compared, not which baseline applies: a baseline run on all eight corpora
+serves an experiment run on the three held out, compared on the corpora both have
+([#1901](https://github.com/tinkermonkey/documentation_robotics/issues/1901); decided 2026-12-13). The question
+set stays part of the configuration: a run on the checkout's default question set and one that names a question
+set are different arms.
+
 An experiment is measured three ways: end to end, per card, and by cost.
 
 ## The corpora

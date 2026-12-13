@@ -57,6 +57,12 @@ export interface CorpusRun {
   costUsd: number;
   /** SHA-256 over the corpus's cards, facts and gold when the run finished: what it was scored against. */
   dataSha256: string;
+  /**
+   * The question set ids its predictions record (decision-model runs; none for Claude backends), so a run whose
+   * configuration left the qset to the checkout's default (`qset: null`) still says which one it asked. Absent on
+   * entries registered before it was recorded.
+   */
+  qsetAsked?: string[];
   finishedAt: string | null;
 }
 
@@ -222,19 +228,32 @@ export function configKey(c: ExperimentConfiguration): string {
 }
 
 /**
- * The key a baseline is looked up by: everything in the configuration but the suggestions (`kindNarrow`, `tier0`).
- * The "with suggestions" arm and the "without" arm of one backend, effort, agent model and corpora share it, so
- * each is compared only with the other, and a Claude Haiku baseline is never read as the Clef one.
+ * The key a baseline is looked up by: the backend and its flags (qset, effort), the agent model and the card
+ * limit, without the suggestions (`kindNarrow`, `tier0`) or the corpora. The "with suggestions" arm and the
+ * "without" arm of one backend share it, so each is compared only with the other, and a Claude Haiku baseline is
+ * never read as the Clef one. The corpora decide which cards are compared, not which baseline applies
+ * (`coversCorpora`): a baseline recorded on all eight corpora serves an experiment run on the three held out.
+ * The qset is strict: a null qset (the checkout's default) is not the same arm as a named one.
  */
 export function armKey(c: ExperimentConfiguration): string {
-  const canonical = JSON.stringify({ backend: c.backend, qset: c.qset, effort: c.effort, agentModel: c.agentModel, corpora: [...c.corpora].sort(), limit: c.limit });
+  const canonical = JSON.stringify({ backend: c.backend, qset: c.qset, effort: c.effort, agentModel: c.agentModel, limit: c.limit });
   return createHash("sha256").update(canonical).digest("hex").slice(0, 8);
 }
 
-/** The registered experiments an experiment with this configuration is compared with: same arm key, any suggestions setting. */
+/** Whether a run on `of`'s corpora has every corpus of `c`: a baseline must cover the experiment's corpora. */
+export function coversCorpora(of: Pick<ExperimentConfiguration, "corpora">, c: Pick<ExperimentConfiguration, "corpora">): boolean {
+  const have = new Set(of.corpora);
+  return c.corpora.every((corpus) => have.has(corpus));
+}
+
+/**
+ * The registered experiments an experiment with this configuration is compared with: the same arm key, any
+ * suggestions setting, run on every corpus it was run on (more is fine: the comparison pairs the overlap), never
+ * a test entry.
+ */
 export function comparableTo(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry[] {
   const key = armKey(c);
-  return entries.filter((e) => !e.testRun && armKey(e.configuration) === key);
+  return entries.filter((e) => !e.testRun && armKey(e.configuration) === key && coversCorpora(e.configuration, c));
 }
 
 /** Whether an entry runs the cascade as shipped: the suggestions on (Tier 0 rules and the kind rule's narrowing). */
@@ -243,8 +262,8 @@ export function withSuggestions(c: Pick<ExperimentConfiguration, "tier0" | "kind
 }
 
 /**
- * The baseline of a configuration's arm: of the entries `comparableTo` lists (same arm key, never a test entry),
- * the earliest complete one with the suggestions on. Baselines are recorded first, so a later experiment of the
+ * The baseline of a configuration's arm: of the entries `comparableTo` lists (same arm key, its corpora covered,
+ * never a test entry), the earliest complete one with the suggestions on. Baselines are recorded first, so a later experiment of the
  * same arm with the suggestions on (a new Tier-0 rule, say) never becomes the baseline by being newer. null when
  * the arm has none yet. The comparison report takes `--baseline <id>` for another.
  */

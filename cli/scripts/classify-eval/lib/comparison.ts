@@ -20,7 +20,7 @@
  */
 import { accuracyOf, mcnemar, runCalibration, spendOf, splitOf, type Accuracy, type ArmCard, type Calibration, type Paired, type Spend } from "./arms.js";
 import type { CorpusRole } from "./corpora.js";
-import { armKey, baselineOf, type ComparisonSummary, type CorpusBuild, type ExperimentEntry } from "./experiment-registry.js";
+import { armKey, baselineOf, coversCorpora, type ComparisonSummary, type CorpusBuild, type ExperimentEntry } from "./experiment-registry.js";
 import { scoreJudgments, type CompletenessScore, type Judgment, type JudgeCost, type VerdictsFile } from "./judge.js";
 
 export const COMPARISON_SCHEMA = 1;
@@ -35,7 +35,23 @@ export const ALPHA = 0.05;
 /** The arm in words, for a refusal: what `armKey` keys on. */
 export function armText(e: Pick<ExperimentEntry, "configuration">): string {
   const c = e.configuration;
-  return [c.backend, ...(c.effort ? [`effort ${c.effort}`] : []), ...(c.qset ? [`qset ${c.qset}`] : []), `agent model ${c.agentModel}`, `corpora ${c.corpora.join(",")}`, ...(c.limit ? [`limit ${c.limit}`] : [])].join(", ");
+  return [c.backend, ...(c.effort ? [`effort ${c.effort}`] : []), c.qset ? `qset ${c.qset}` : "the default qset", `agent model ${c.agentModel}`, ...(c.limit ? [`limit ${c.limit}`] : [])].join(", ");
+}
+
+/** The corpora a comparison pairs (the experiment's, all of which its baseline covers) and the baseline's own left out. */
+export function corporaCompared(experiment: Pick<ExperimentEntry, "configuration">, baseline: Pick<ExperimentEntry, "configuration">): { compared: string[]; baselineOnly: string[] } {
+  const exp = new Set(experiment.configuration.corpora);
+  return {
+    compared: [...experiment.configuration.corpora].filter((c) => baseline.configuration.corpora.includes(c)).sort(),
+    baselineOnly: baseline.configuration.corpora.filter((c) => !exp.has(c)).sort(),
+  };
+}
+
+/** Why a pair can't be judged on its corpora: none of the corpora it compares is held out, and the held-out corpora decide. */
+export function overlapRefusal(compared: string[], roles: Map<string, string>): string | null {
+  return compared.some((c) => roles.get(c) === "held-out")
+    ? null
+    : `the two share no held-out corpus (compared: ${compared.join(", ") || "none"}): the held-out corpora decide, so there is nothing to judge on`;
 }
 
 export type BaselineChoice = { baseline: ExperimentEntry; picked: "arm" | "named" } | { refusal: string };
@@ -56,6 +72,8 @@ export function comparisonRefusal(entries: ExperimentEntry[], experiment: Experi
     if (b.testRun) return { refusal: `${named} is a test run (testRun): a test entry is never a baseline` };
     if (armKey(b.configuration) !== armKey(experiment.configuration))
       return { refusal: `${named} is of another arm (${armText(b)}) than ${experiment.id} (${armText(experiment)}): baselines are keyed by configuration, so a result is compared only with its own arm's` };
+    if (!coversCorpora(b.configuration, experiment.configuration))
+      return { refusal: `${named} was not run on ${experiment.configuration.corpora.filter((c) => !b.configuration.corpora.includes(c)).join(", ")}: a baseline covers every corpus of the experiment it is compared with` };
     if (b.status !== "complete") return { refusal: `${named} is ${b.status}: only a complete run is a baseline` };
     return { baseline: b, picked: "named" };
   }
@@ -503,6 +521,8 @@ export function comparisonVerdict(heldOut: PerCardScope | null, endToEnd: EndToE
 
 export interface ExperimentComparison extends ComparisonSummary {
   experiment: string;
+  /** The corpora paired (the experiment's) and the baseline's own that were left out. */
+  corpora: { compared: string[]; baselineOnly: string[] };
   perCard: PerCardComparison;
   endToEnd: EndToEndComparison;
   cost: CostComparison;
@@ -559,6 +579,7 @@ export function comparisonReport(c: ExperimentComparison, experiment: Experiment
     `- **Experiment:** \`${experiment.id}\`: ${experiment.changes}`,
     `- **Baseline:** \`${baseline.id}\` (${c.baselinePicked === "arm" ? "the arm's baseline: its earliest complete run with the suggestions on" : "named with --baseline"}): ${baseline.changes}`,
     `- **Arm:** ${armText(experiment)}. Suggestions: baseline Tier 0 ${baseline.configuration.tier0 ? "on" : "off"}, kind rule ${baseline.configuration.kindNarrow ? "on" : "off"}; experiment Tier 0 ${experiment.configuration.tier0 ? "on" : "off"}, kind rule ${experiment.configuration.kindNarrow ? "on" : "off"}.`,
+    `- **Corpora compared:** ${c.corpora.compared.join(", ")}${c.corpora.baselineOnly.length ? `; the baseline's ${c.corpora.baselineOnly.join(", ")} left out (the experiment was not run on them)` : ""}.`,
     `- **Sources:** baseline at \`${baseline.source.commit.slice(0, 7)}\`, experiment at \`${experiment.source.commit.slice(0, 7)}\`.`,
     "",
     `## Verdict: ${RESULT[c.verdict.result]}${c.verdict.decidedBy ? ` (by ${c.verdict.decidedBy})` : ""}`,

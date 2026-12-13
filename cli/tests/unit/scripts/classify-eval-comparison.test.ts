@@ -15,8 +15,10 @@ import {
   comparisonRefusal,
   comparisonReport,
   comparisonVerdict,
+  corporaCompared,
   costComparison,
   endToEndComparison,
+  overlapRefusal,
   pairJudgments,
   perCardComparison,
   perCardScope,
@@ -108,6 +110,28 @@ describe("the baseline of an arm", () => {
     expect(comparisonRefusal([base, { ...exp, status: "failed", note: "data changed" }], { ...exp, status: "failed", note: "data changed" })).toEqual({ refusal: expect.stringContaining("data changed") });
     expect(comparisonRefusal([exp], exp)).toEqual({ refusal: expect.stringContaining("no baseline is registered") });
     expect(comparisonRefusal([base, exp], { ...exp, status: "partial" })).toEqual({ baseline: base, picked: "arm" });
+  });
+
+  it("is found on a run that covers the experiment's corpora, never one that covers fewer, and keeps the qset strict", () => {
+    const eight = ["dr-cli", "eshop", "fastapi", "jaeger-ui", "miniflux", "petclinic", "umami", "viewer"];
+    const wide = entry("wide", { created: at(1) }, { corpora: eight });
+    const narrow = entry("narrow", { created: at(2) }, { tier0: false, kindNarrow: false });
+    expect(baselineOf([narrow, wide], narrow.configuration)?.id).toBe("wide");
+    expect(baselineOf([narrow, wide], wide.configuration)?.id).toBe("wide");
+    expect(baselineOf([narrow], { ...narrow.configuration, corpora: eight })).toBeNull();
+    expect(baselineOf([wide], { ...narrow.configuration, qset: "dr-qset-2" })).toBeNull();
+    expect(comparisonRefusal([narrow, wide], narrow)).toEqual({ baseline: wide, picked: "arm" });
+    const wideExp = entry("wide-exp", { created: at(3) }, { corpora: eight, tier0: false });
+    expect(comparisonRefusal([narrow, wideExp, base], wideExp, "base")).toEqual({ refusal: expect.stringContaining("base was not run on dr-cli, eshop, fastapi, petclinic, viewer") });
+  });
+
+  it("compares on the experiment's corpora, names the baseline's others, and refuses a pair with no held-out corpus in common", () => {
+    const wide = entry("wide", {}, { corpora: ["miniflux", "umami", "viewer"] });
+    const narrow = entry("narrow", {}, { corpora: ["umami", "miniflux"] });
+    expect(corporaCompared(narrow, wide)).toEqual({ compared: ["miniflux", "umami"], baselineOnly: ["viewer"] });
+    const roles = new Map([["miniflux", "held-out"], ["viewer", "seen"]]);
+    expect(overlapRefusal(["miniflux", "viewer"], roles)).toBeNull();
+    expect(overlapRefusal(["viewer"], roles)).toContain("share no held-out corpus (compared: viewer)");
   });
 
   it("refuses to compare the baseline with itself", () => {
@@ -392,6 +416,7 @@ describe("the report and its cost", () => {
       experiment: "exp",
       baseline: "base",
       baselinePicked: "arm",
+      corpora: { compared: ["miniflux"], baselineOnly: ["viewer"] },
       made: at(5),
       inputs: { experiment: entryDigest(exp), baseline: entryDigest(base) },
       report: "comparisons/exp.md",
