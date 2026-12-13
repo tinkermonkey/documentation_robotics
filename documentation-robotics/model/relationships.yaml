@@ -8951,6 +8951,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.bank-ids-from
+  target: application.applicationservice.completeness-suite-check
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.base-integration-manager-apply-upgrade
   target: data-model.objectschema.integration-upgrade-plan
   predicate: accesses
@@ -12276,6 +12281,22 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.check-evidence-paths
+  target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.check-evidence-paths
+  target: application.applicationfunction.pointer-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.check-evidence-paths
+  target: application.applicationservice.completeness-suite-check
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.check-installed-agent-mcp-tools
   target: data-model.objectschema.agent-lookup-options
@@ -22040,6 +22061,27 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.load-suite
+  target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.load-suite
+  target: application.applicationfunction.suite-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-suite
+  target: application.applicationfunction.validate-suite
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-suite
+  target: application.applicationservice.completeness-suite-check
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.load-type-script
   target: application.applicationservice.codebase-tests-handler
   predicate: realizes
@@ -26162,6 +26204,12 @@
   target: application.applicationfunction.start-span
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.pointer-path
+  target: data-model.objectschema.evidence-pointer
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.pre-send-notice
   target: data-model.objectschema.ready-tier1
@@ -34295,6 +34343,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.suite-fingerprint
+  target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suite-fingerprint
+  target: application.applicationservice.completeness-suite-check
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.summarize-change
   target: data-model.objectschema.change
   predicate: accesses
@@ -35926,6 +35985,28 @@
   category: structural
 - source: application.applicationfunction.validate-source-reference-options
   target: application.applicationservice.add-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.validate-suite
+  target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.validate-suite
+  target: data-model.objectschema.evidence-pointer
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.validate-suite
+  target: application.applicationfunction.pointer-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.validate-suite
+  target: application.applicationservice.completeness-suite-check
   predicate: realizes
   layer: application
   category: structural
@@ -38728,6 +38809,12 @@
   layer: application
   targetLayer: product
   category: structural
+- source: application.applicationservice.completeness-suite-check
+  target: product.feature.completeness-question-suites
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
 - source: application.applicationservice.conformance-command
   target: application.dataobject.changeset
   predicate: accesses
@@ -40397,6 +40484,16 @@
   layer: data-model
   targetLayer: motivation
   category: structural
+- source: data-model.objectschema.completeness-question
+  target: data-model.objectschema.evidence-pointer
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.completeness-suite
+  target: data-model.objectschema.completeness-question
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.dr-bot-session-key
   target: data-model.objectschema.checkout-ref
   predicate: references
@@ -41444,6 +41541,11 @@
 - source: product.feature.commit-progress
   target: product.persona.reviewer
   predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.completeness-question-suites
+  target: product.milestone.extraction-evaluation-framework
+  predicate: scheduled-for
   layer: product
   category: structural
 - source: product.feature.copilot-mcp-server-guidance
@@ -53923,6 +54025,18 @@
   category: structural
 - source: testing.testcasesketch.check-consumed-apis-says-nothing-when-every-link-is-there-or-there-is-no-candidate
   target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-evidence-paths-reports-a-missing-path-and-a-file-named-as-a-dir-and-passes-what-exists
+  target: application.applicationfunction.check-evidence-paths
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-evidence-paths-reports-a-symbol-whose-name-does-not-appear-in-its-file
+  target: application.applicationfunction.check-evidence-paths
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70415,6 +70529,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.load-suite-throws-with-every-problem-and-checks-the-suite-against-the-corpuss-meta-json
+  target: application.applicationfunction.load-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.locate-json-error-agrees-with-json-parse-on-what-is-valid
   target: application.applicationfunction.locate-json-error
   predicate: tests
@@ -80969,6 +81089,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.suite-fingerprint-changes-with-a-question-not-with-key-order-or-the-note
+  target: application.applicationfunction.suite-fingerprint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.summary-of-1895-keeps-statuses-coverage-summaries-and-every-lists-true-length-and-leaves-out-the-f94eb38a
   target: application.applicationfunction.page-layer-report
   predicate: tests
@@ -82189,6 +82315,12 @@
   category: structural
 - source: testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-plugin-servers-names-for-every-dr-tool-its-source-4264f0e0
   target: application.applicationfunction.parse-agent-frontmatter-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-and-pinned-to-the-corpuss-commit
+  target: application.applicationfunction.load-suite
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84187,6 +84319,54 @@
   category: structural
 - source: testing.testcasesketch.validate-base-model-1880-does-not-ask-a-motivation-element-for-a-source-reference-as-model-validate-6455dbd5
   target: application.applicationfunction.validate-base-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-a-bank-id-must-exist-in-the-generic-bank-and-layers-must-be-canonical
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-a-question-is-a-question-with-a-real-yes-criterion-a-known-area-and-evidence
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-accepts-a-well-formed-suite
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-checks-evidence-kinds-relative-paths-and-symbol-refs
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-detail-is-optional-and-non-empty-when-given
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-ids-are-area-nn-start-with-their-own-area-and-are-unique
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-rejects-unknown-keys-at-every-level-so-a-typo-cant-pass-silently
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-requires-the-held-out-mark-the-format-a-full-commit-and-a-positive-version
+  target: application.applicationfunction.validate-suite
   predicate: tests
   layer: testing
   targetLayer: application

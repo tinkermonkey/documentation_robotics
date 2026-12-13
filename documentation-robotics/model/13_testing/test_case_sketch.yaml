@@ -64120,3 +64120,237 @@ testing.testcasesketch.clone-at-leaves-a-folder-another-session-made-first-as-it
     created_at: 2026-12-13T14:05:17.514Z
     updated_at: 2026-12-13T14:05:17.514Z
     version: 1
+testing.testcasesketch.validate-suite-accepts-a-well-formed-suite:
+  id: 22f26588-b69b-49dc-89a1-2293f6d9005e
+  path: testing.testcasesketch.validate-suite-accepts-a-well-formed-suite
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > accepts a well-formed suite
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > accepts a well-formed suite
+  metadata:
+    created_at: 2026-12-13T14:20:38.632Z
+    updated_at: 2026-12-13T14:20:38.632Z
+    version: 1
+testing.testcasesketch.validate-suite-requires-the-held-out-mark-the-format-a-full-commit-and-a-positive-version:
+  id: 6a13e99a-b53c-4154-868d-89286066712e
+  path: testing.testcasesketch.validate-suite-requires-the-held-out-mark-the-format-a-full-commit-and-a-positive-version
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > requires the held-out mark, the format, a full commit and a positive version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > requires the held-out mark, the format, a full commit and a positive version
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.validate-suite-rejects-unknown-keys-at-every-level-so-a-typo-cant-pass-silently:
+  id: ab32c8c4-9e73-4795-9fe1-fb3f3aedc4f9
+  path: testing.testcasesketch.validate-suite-rejects-unknown-keys-at-every-level-so-a-typo-cant-pass-silently
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > rejects unknown keys at every level, so a typo can't pass silently
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > rejects unknown keys at every level, so a typo can't pass silently
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.validate-suite-ids-are-area-nn-start-with-their-own-area-and-are-unique:
+  id: 96452547-488a-4f8e-aab3-6576333d8bf7
+  path: testing.testcasesketch.validate-suite-ids-are-area-nn-start-with-their-own-area-and-are-unique
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > ids are <area>-<NN>, start with their own area and are unique
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > ids are <area>-<NN>, start with their own area and are unique
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.validate-suite-a-question-is-a-question-with-a-real-yes-criterion-a-known-area-and-evidence:
+  id: 37986f39-fb46-4763-a7fc-4ecd7d5a52cf
+  path: testing.testcasesketch.validate-suite-a-question-is-a-question-with-a-real-yes-criterion-a-known-area-and-evidence
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > a question is a question, with a real yes criterion, a known area and evidence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > a question is a question, with a real yes criterion, a known area and evidence
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.validate-suite-checks-evidence-kinds-relative-paths-and-symbol-refs:
+  id: 96423c15-cc8e-41ca-9d1c-131f8689a632
+  path: testing.testcasesketch.validate-suite-checks-evidence-kinds-relative-paths-and-symbol-refs
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > checks evidence kinds, relative paths and symbol refs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > checks evidence kinds, relative paths and symbol refs
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.validate-suite-detail-is-optional-and-non-empty-when-given:
+  id: b9b2b07b-123d-428b-98c1-c883745cdf79
+  path: testing.testcasesketch.validate-suite-detail-is-optional-and-non-empty-when-given
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > detail is optional, and non-empty when given
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > detail is optional, and non-empty when given
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.validate-suite-a-bank-id-must-exist-in-the-generic-bank-and-layers-must-be-canonical:
+  id: bfa1a677-7360-4976-b7e9-63ee8f0f96fe
+  path: testing.testcasesketch.validate-suite-a-bank-id-must-exist-in-the-generic-bank-and-layers-must-be-canonical
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > a bank id must exist in the generic bank, and layers must be canonical
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > a bank id must exist in the generic bank, and layers must be canonical
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.check-evidence-paths-reports-a-missing-path-and-a-file-named-as-a-dir-and-passes-what-exists:
+  id: 665d4810-d4ce-4bb9-83c2-79b3e26fc2a9
+  path: testing.testcasesketch.check-evidence-paths-reports-a-missing-path-and-a-file-named-as-a-dir-and-passes-what-exists
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkEvidencePaths > reports a missing path and a file named as a dir, and passes what exists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: checkEvidencePaths > reports a missing path and a file named as a dir, and passes what exists
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.check-evidence-paths-reports-a-symbol-whose-name-does-not-appear-in-its-file:
+  id: 799cb698-7b5f-4258-b43b-02f1266716d3
+  path: testing.testcasesketch.check-evidence-paths-reports-a-symbol-whose-name-does-not-appear-in-its-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkEvidencePaths > reports a symbol whose name does not appear in its file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: checkEvidencePaths > reports a symbol whose name does not appear in its file
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.suite-fingerprint-changes-with-a-question-not-with-key-order-or-the-note:
+  id: a1b95af1-b5c2-469f-8f69-0600aafecbca
+  path: testing.testcasesketch.suite-fingerprint-changes-with-a-question-not-with-key-order-or-the-note
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suiteFingerprint > changes with a question, not with key order or the note
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: suiteFingerprint > changes with a question, not with key order or the note
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.load-suite-throws-with-every-problem-and-checks-the-suite-against-the-corpuss-meta-json:
+  id: 2cc6129d-408b-436b-8fb3-46d7ff85872d
+  path: testing.testcasesketch.load-suite-throws-with-every-problem-and-checks-the-suite-against-the-corpuss-meta-json
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: loadSuite > throws with every problem, and checks the suite against the corpus's meta.json
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: loadSuite > throws with every problem, and checks the suite against the corpus's meta.json
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1
+testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-and-pinned-to-the-corpuss-commit:
+  id: 4e0061af-7122-4cc7-a7cb-f85baf0b41a0
+  path: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-and-pinned-to-the-corpuss-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the committed suites of the held-out corpora > ${corpus}: valid, held out and pinned to the corpus's commit"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: "the committed suites of the held-out corpora > ${corpus}: valid, held out and pinned to the corpus's commit"
+  metadata:
+    created_at: 2026-12-13T14:20:38.633Z
+    updated_at: 2026-12-13T14:20:38.633Z
+    version: 1

@@ -22191,3 +22191,60 @@ data-model.objectschema.mapping-model-payload-schema:
     created_at: 2026-12-12T17:11:44.018Z
     updated_at: 2026-12-12T17:11:44.018Z
     version: 1
+data-model.objectschema.completeness-suite:
+  id: 6ccf3d86-4070-469a-a1c0-a6d42ad1214a
+  path: data-model.objectschema.completeness-suite
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CompletenessSuite
+  description: "One corpus's suite: corpus, source commit, suite version, held-out mark and its questions."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: CompletenessSuite
+  metadata:
+    created_at: 2026-12-13T13:48:53.400Z
+    updated_at: 2026-12-13T13:48:53.400Z
+    version: 1
+data-model.objectschema.completeness-question:
+  id: f5c87217-692c-42be-9da2-f67fbca1772d
+  path: data-model.objectschema.completeness-question
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CompletenessQuestion
+  description: "One standalone question: id, area, text, what a confident yes rests on at architecture-model grain (yes_when), optional code-grain particulars for the judge (detail), evidence pointers into the repository, and optional generic-bank id and layer reading hint."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: CompletenessQuestion
+  metadata:
+    created_at: 2026-12-13T13:48:53.400Z
+    updated_at: 2026-12-13T13:48:53.400Z
+    version: 1
+data-model.objectschema.evidence-pointer:
+  id: eb47cb09-c9b9-476a-9169-08f8118c94f7
+  path: data-model.objectschema.evidence-pointer
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: EvidencePointer
+  description: A pointer into the corpus repository (file, directory, route, table, service, symbol or config) with a note on what to check there.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+        symbol: EvidencePointer
+  metadata:
+    created_at: 2026-12-13T13:48:53.400Z
+    updated_at: 2026-12-13T13:48:53.400Z
+    version: 1
