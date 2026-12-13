@@ -2250,6 +2250,81 @@
   predicate: uses
   layer: application
   category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: data-model.objectschema.experiment-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.build-prompt
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.build-refusal
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.clef-estimate
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.has-judged-model
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.model-size
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.record-build
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.tier1-for
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationfunction.with-model-output
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: uses
+  layer: application
+  category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: data-model.objectschema.experiment-checkout
   predicate: accesses
@@ -2275,6 +2350,16 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.arm-key
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.backend-settings
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.checkout-dir-for
   predicate: assigned-to
   layer: application
@@ -2296,6 +2381,11 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.classify-source
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.comparable-to
   predicate: assigned-to
   layer: application
   category: structural
@@ -2366,6 +2456,11 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-experiment-runner
   target: application.applicationfunction.gold-cards
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-experiment-runner
+  target: application.applicationfunction.is-claude-backend
   predicate: assigned-to
   layer: application
   category: structural
@@ -9192,6 +9287,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.backend-settings
+  target: application.applicationfunction.is-claude-backend
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.balance-assessor-assess-all
   target: data-model.objectschema.balance-assessment
   predicate: accesses
@@ -9968,6 +10068,12 @@
   target: application.applicationfunction.report-data-model-get-statistics
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.build-refusal
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.build-source-reference
   target: data-model.objectschema.source-reference
@@ -12955,6 +13061,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.classify-flags-used
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.classify-report-with-tier1
   target: application.dataobject.changeset
   predicate: accesses
@@ -14553,6 +14665,23 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.comparable-to
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparable-to
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.comparable-to
+  target: application.applicationfunction.arm-key
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.compare-cli-versions
   target: application.applicationfunction.ensure-central-server
   predicate: depends-on
@@ -14803,6 +14932,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.configuration-of
+  target: application.applicationfunction.backend-settings
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.configuration-of
   target: application.applicationfunction.corpora-for
@@ -20177,6 +20311,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.has-judged-model
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.has-model
   target: application.applicationfunction.file-exists
   predicate: depends-on
@@ -24191,6 +24331,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.model-size
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.model-spec-standing
   target: application.applicationservice.model-validate-handler
   predicate: realizes
@@ -25704,6 +25850,12 @@
   category: structural
 - source: application.applicationfunction.parse-element-id
   target: data-model.schemadefinition.element-id
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.parse-entry
+  target: data-model.objectschema.experiment-entry
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -28420,6 +28572,28 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.record-build
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.record-build
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.record-build
+  target: application.applicationfunction.has-judged-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-build
+  target: application.applicationfunction.with-model-output
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.record-for
   target: application.applicationfunction.tools-dir
   predicate: depends-on
@@ -30741,6 +30915,12 @@
   target: application.applicationfunction.write-entry
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.run-corpora
   target: application.applicationfunction.classify-args-for
@@ -35681,6 +35861,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.tier1-for
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.tier1askable
   target: data-model.objectschema.undecided-card
   predicate: accesses
@@ -38271,6 +38457,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.with-model-output
+  target: data-model.objectschema.experiment-output
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.with-model-write-lock
   target: application.applicationfunction.acquire-model-write-lock
   predicate: depends-on
@@ -39975,6 +40167,16 @@
   layer: application
   targetLayer: product
   category: structural
+- source: application.applicationservice.eval-corpus-registry
+  target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: serves
+  layer: application
+  category: structural
+- source: application.applicationservice.eval-corpus-registry
+  target: application.applicationfunction.configuration-of
+  predicate: serves
+  layer: application
+  category: structural
 - source: application.applicationservice.exchange-each-spec-mapping-with-context-studio
   target: application.applicationservice.mapping-context-studio-exchange
   predicate: depends-on
@@ -41373,6 +41575,11 @@
   category: structural
 - source: data-model.objectschema.dr-bot-session-key
   target: data-model.objectschema.server-record
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.experiment-entry
+  target: data-model.objectschema.corpus-build
   predicate: references
   layer: data-model
   category: structural
@@ -55135,6 +55342,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.claude-code-invoker-ends-a-session-that-is-aborted-or-runs-past-its-time-and-says-which
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-gives-the-session-only-the-listed-built-ins-and-denies-what-isnt-allowed
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-reads-cache-tokens-and-time-from-the-result
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-serves-the-named-dr-in-process-so-its-own-code-answers-and-not-the-users-a5aa8f4c
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-starts-the-session-without-claude-codes-nested-session-marker
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-takes-a-callers-tools-and-setting-sources-and-passes-no-budget-cap-when-none-is-5ebf2f99
+  target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cli-error-hints-keep-flags-and-commands-schema-lookup-hint-names-a-dr-schema-command-that-exists
   target: application.applicationfunction.schema-lookup-hint
   predicate: tests
@@ -62959,6 +63208,96 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.corpus-build-clef-estimate-counts-the-cards-tier-1-asks-narrowed-and-undecided
+  target: application.applicationfunction.clef-estimate
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-clef-estimate-prices-an-asked-card-from-the-predictions-that-cost-something-and-27a1bbe3
+  target: application.applicationfunction.clef-estimate
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-clef-estimate-sums-a-spend-ledger-skipping-a-line-cut-short
+  target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-finds-the-builds-of-the-same-corpus-agent-model-and-tier-1-use
+  target: data-model.objectschema.corpus-build
+  predicate: tests
+  layer: testing
+  targetLayer: data-model
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-names-a-build-by-corpus-agent-model-and-tier-1-use-and-a-rebuild-with-03797a74
+  target: data-model.objectschema.corpus-build
+  predicate: tests
+  layer: testing
+  targetLayer: data-model
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-puts-scratch-copies-outside-the-repository-one-per-experiment-and-build
+  target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-status-and-an-error-that-built-nothing-as-failed
+  target: data-model.objectschema.corpus-build
+  predicate: tests
+  layer: testing
+  targetLayer: data-model
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-refuses-a-build-already-made-a-capped-one-too-unless-forced-and-lets-a-be85a5c4
+  target: application.applicationfunction.build-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-the-agent-asks-for-a-whole-repository-model-through-the-extract-flow-interpreting-44d2e7dd
+  target: application.applicationfunction.build-prompt
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-the-agent-may-read-the-code-and-use-the-two-servers-and-nothing-that-changes-the-code
+  target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-the-agent-names-no-completeness-question-criterion-or-suite-the-questions-are-held-out-71c10ec5
+  target: application.applicationfunction.build-prompt
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-the-model-reads-a-changesets-status-as-the-cli-does-quoted-or-not
+  target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-the-model-sizes-the-model-from-dr-stats-by-populated-layer
+  target: application.applicationfunction.model-size
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-tier-1-opts-in-to-the-clis-tier-1-for-a-decision-model-backend-at-the-cascades-settings
+  target: application.applicationfunction.tier1-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-tier-1-refuses-what-the-checkouts-dr-cant-reproduce-saying-why
+  target: application.applicationfunction.tier1-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.corpus-role-reads-held-out-and-seen
   target: application.applicationfunction.corpus-role
   predicate: tests
@@ -67225,6 +67564,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+  target: application.applicationfunction.arm-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+  target: application.applicationfunction.comparable-to
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-what-changes-the-measurement-not-by-the-order-of-its-a6d57ad7
   target: application.applicationfunction.config-key
   predicate: tests
@@ -67317,6 +67674,18 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
   target: application.applicationfunction.spent-usd
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
+  target: application.applicationfunction.backend-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
+  target: application.applicationfunction.is-claude-backend
   predicate: tests
   layer: testing
   targetLayer: application
@@ -78799,6 +79168,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.record-build-keeps-the-judges-keys-and-totals-the-builds-clef
+  target: application.applicationfunction.record-build
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-build-points-the-judge-at-a-builds-model-only-when-the-build-ended-with-one
+  target: application.applicationfunction.has-judged-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-build-points-the-judge-at-a-builds-model-only-when-the-build-ended-with-one
+  target: application.applicationfunction.record-build
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.registered-by-name-1226-finds-a-tool-the-code-registers-by-a-name-string-with-no-declaration-of-d5dbdc47
   target: application.applicationfunction.registered-by-name
   predicate: tests
@@ -78897,6 +79284,18 @@
   category: structural
 - source: testing.testcasesketch.registry-checkout-resolver-checkouts-under-1723-lists-the-present-checkouts-at-or-under-a-folder-d8b33afb
   target: application.applicationfunction.registry-checkout-resolver
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.registry-test-entries-never-counts-a-test-entry-as-the-same-experiment-as-a-real-run-nor-as-33442545
+  target: application.applicationfunction.comparable-to
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.registry-test-entries-never-counts-a-test-entry-as-the-same-experiment-as-a-real-run-nor-as-33442545
+  target: application.applicationfunction.same-experiment
   predicate: tests
   layer: testing
   targetLayer: application
@@ -89761,6 +90160,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.with-model-output-replaces-the-corpuss-earlier-model-and-keeps-every-other-output
+  target: application.applicationfunction.with-model-output
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.with-result-checkout-adds-a-text-item-of-their-own-beside-a-result-that-is-not-a-json-object
   target: application.applicationfunction.with-result-checkout
   predicate: tests
@@ -90323,82 +90728,6 @@
 - source: testing.testcoveragetarget.suggest-tests
   target: application.applicationfunction.suggest-tests
   predicate: covers
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.arm-key
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.backend-settings
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.comparable-to
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.classify-eval-experiment-runner
-  target: application.applicationfunction.is-claude-backend
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationfunction.backend-settings
-  target: application.applicationfunction.is-claude-backend
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.classify-flags-used
-  target: data-model.objectschema.experiment-configuration
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.comparable-to
-  target: application.applicationfunction.arm-key
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.configuration-of
-  target: application.applicationfunction.backend-settings
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationservice.eval-corpus-registry
-  target: application.applicationfunction.configuration-of
-  predicate: serves
-  layer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
-  target: application.applicationfunction.arm-key
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
-  target: application.applicationfunction.comparable-to
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
-  target: application.applicationfunction.config-key
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
-  target: application.applicationfunction.backend-settings
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
-  target: application.applicationfunction.is-claude-backend
-  predicate: tests
   layer: testing
   targetLayer: application
   category: structural

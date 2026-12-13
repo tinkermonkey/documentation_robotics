@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** a build runs only on request, is refused when the experiment, corpus and agent model are built unless forced, and a test build of miniflux on origin/main is recorded as a test run.
 created: 2026-12-13T14:48:27.030Z
-status: staged
+modified: 2026-12-13T15:33:33.061Z
+status: committed
 baseSnapshot: v2:sha256:a4d2d125a5c8071bcb5f808bdb58c59006be0ca9aa3508d014c7707f0dcfbfc6
 origin:
   kind: plan

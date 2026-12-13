@@ -65152,3 +65152,473 @@ testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort
     created_at: 2026-12-13T14:33:29.905Z
     updated_at: 2026-12-13T14:33:29.905Z
     version: 1
+testing.testcasesketch.claude-code-invoker-gives-the-session-only-the-listed-built-ins-and-denies-what-isnt-allowed:
+  id: 3b90dbbe-21c2-4c73-9ac8-e35c41b30e43
+  path: testing.testcasesketch.claude-code-invoker-gives-the-session-only-the-listed-built-ins-and-denies-what-isnt-allowed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > gives the session only the listed built-ins and denies what isn't allowed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > gives the session only the listed built-ins and denies what isn't allowed
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings:
+  id: c8b19840-42b9-446e-adf2-c61b6821b1fa
+  path: testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > hides environment values when printing a command, except dr's own settings
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > hides environment values when printing a command, except dr's own settings
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-reads-cache-tokens-and-time-from-the-result:
+  id: bab30d0c-1906-478e-9366-25d499afe2b9
+  path: testing.testcasesketch.claude-code-invoker-reads-cache-tokens-and-time-from-the-result
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > reads cache tokens and time from the result
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > reads cache tokens and time from the result
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-serves-the-named-dr-in-process-so-its-own-code-answers-and-not-the-users-a5aa8f4c:
+  id: bef07b65-a7d8-411f-9265-65009df94d92
+  path: testing.testcasesketch.claude-code-invoker-serves-the-named-dr-in-process-so-its-own-code-answers-and-not-the-users-a5aa8f4c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > serves the named dr in process, so its own code answers and not the user's central DR process
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > serves the named dr in process, so its own code answers and not the user's central DR process
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-starts-the-session-without-claude-codes-nested-session-marker:
+  id: 741d5a04-6b1b-46ad-ad8c-a87231509aef
+  path: testing.testcasesketch.claude-code-invoker-starts-the-session-without-claude-codes-nested-session-marker
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > starts the session without Claude Code's nested-session marker
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > starts the session without Claude Code's nested-session marker
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-takes-a-callers-tools-and-setting-sources-and-passes-no-budget-cap-when-none-is-5ebf2f99:
+  id: 496a99dd-5567-4c33-9c1c-c8a7c85520c1
+  path: testing.testcasesketch.claude-code-invoker-takes-a-callers-tools-and-setting-sources-and-passes-no-budget-cap-when-none-is-5ebf2f99
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > takes a caller's tools and setting sources, and passes no budget cap when none is given
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > takes a caller's tools and setting sources, and passes no budget cap when none is given
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.corpus-build-clef-estimate-counts-the-cards-tier-1-asks-narrowed-and-undecided:
+  id: 86547a7e-3dfe-4145-8a48-f2416dde876d
+  path: testing.testcasesketch.corpus-build-clef-estimate-counts-the-cards-tier-1-asks-narrowed-and-undecided
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: Clef estimate > counts the cards Tier 1 asks: narrowed and undecided"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: Clef estimate > counts the cards Tier 1 asks: narrowed and undecided"
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.corpus-build-clef-estimate-prices-an-asked-card-from-the-predictions-that-cost-something-and-27a1bbe3:
+  id: 4ec75c8f-03cb-41cb-901d-7fa35b1949dc
+  path: testing.testcasesketch.corpus-build-clef-estimate-prices-an-asked-card-from-the-predictions-that-cost-something-and-27a1bbe3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: Clef estimate > prices an asked card from the predictions that cost something, and estimates to the cent"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: Clef estimate > prices an asked card from the predictions that cost something, and estimates to the cent"
+  metadata:
+    created_at: 2026-12-13T15:12:43.669Z
+    updated_at: 2026-12-13T15:12:43.669Z
+    version: 1
+testing.testcasesketch.corpus-build-clef-estimate-sums-a-spend-ledger-skipping-a-line-cut-short:
+  id: d5b613d3-9dcd-42aa-906d-e626b89b7f89
+  path: testing.testcasesketch.corpus-build-clef-estimate-sums-a-spend-ledger-skipping-a-line-cut-short
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: Clef estimate > sums a spend ledger, skipping a line cut short"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: Clef estimate > sums a spend ledger, skipping a line cut short"
+  metadata:
+    created_at: 2026-12-13T15:12:43.670Z
+    updated_at: 2026-12-13T15:12:43.670Z
+    version: 1
+testing.testcasesketch.corpus-build-ids-and-repeats-finds-the-builds-of-the-same-corpus-agent-model-and-tier-1-use:
+  id: 91932196-8ca0-46db-81ac-50a3ffdf8aef
+  path: testing.testcasesketch.corpus-build-ids-and-repeats-finds-the-builds-of-the-same-corpus-agent-model-and-tier-1-use
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: ids and repeats > finds the builds of the same corpus, agent model and Tier-1 use"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: ids and repeats > finds the builds of the same corpus, agent model and Tier-1 use"
+  metadata:
+    created_at: 2026-12-13T15:12:43.707Z
+    updated_at: 2026-12-13T15:12:43.707Z
+    version: 1
+testing.testcasesketch.corpus-build-ids-and-repeats-names-a-build-by-corpus-agent-model-and-tier-1-use-and-a-rebuild-with-03797a74:
+  id: a9406492-f1d7-45f7-8b29-fa6f484df91a
+  path: testing.testcasesketch.corpus-build-ids-and-repeats-names-a-build-by-corpus-agent-model-and-tier-1-use-and-a-rebuild-with-03797a74
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: ids and repeats > names a build by corpus, agent model and Tier-1 use, and a rebuild with its number"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: ids and repeats > names a build by corpus, agent model and Tier-1 use, and a rebuild with its number"
+  metadata:
+    created_at: 2026-12-13T15:12:43.712Z
+    updated_at: 2026-12-13T15:12:43.712Z
+    version: 1
+testing.testcasesketch.corpus-build-ids-and-repeats-puts-scratch-copies-outside-the-repository-one-per-experiment-and-build:
+  id: 5b3b6d1c-b374-425d-8112-9d5d482bf057
+  path: testing.testcasesketch.corpus-build-ids-and-repeats-puts-scratch-copies-outside-the-repository-one-per-experiment-and-build
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: ids and repeats > puts scratch copies outside the repository, one per experiment and build"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: ids and repeats > puts scratch copies outside the repository, one per experiment and build"
+  metadata:
+    created_at: 2026-12-13T15:12:43.718Z
+    updated_at: 2026-12-13T15:12:43.718Z
+    version: 1
+testing.testcasesketch.corpus-build-ids-and-repeats-refuses-a-build-already-made-a-capped-one-too-unless-forced-and-lets-a-be85a5c4:
+  id: ff5df55e-d93c-4a12-ba8d-1bd38d216c35
+  path: testing.testcasesketch.corpus-build-ids-and-repeats-refuses-a-build-already-made-a-capped-one-too-unless-forced-and-lets-a-be85a5c4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: ids and repeats > refuses a build already made (a capped one too) unless forced, and lets a failed one run again"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: ids and repeats > refuses a build already made (a capped one too) unless forced, and lets a failed one run again"
+  metadata:
+    created_at: 2026-12-13T15:12:43.719Z
+    updated_at: 2026-12-13T15:12:43.719Z
+    version: 1
+testing.testcasesketch.corpus-build-the-agent-asks-for-a-whole-repository-model-through-the-extract-flow-interpreting-44d2e7dd:
+  id: aaebd216-b7bf-4f94-a31d-502f63aa9ab2
+  path: testing.testcasesketch.corpus-build-the-agent-asks-for-a-whole-repository-model-through-the-extract-flow-interpreting-44d2e7dd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: the agent > asks for a whole-repository model through the extract flow, interpreting every suggestion, and landing the work"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: the agent > asks for a whole-repository model through the extract flow, interpreting every suggestion, and landing the work"
+  metadata:
+    created_at: 2026-12-13T15:12:43.721Z
+    updated_at: 2026-12-13T15:12:43.721Z
+    version: 1
+testing.testcasesketch.corpus-build-the-agent-may-read-the-code-and-use-the-two-servers-and-nothing-that-changes-the-code:
+  id: d2336358-f3e1-4ff2-bb71-a5fa67ebc8d9
+  path: testing.testcasesketch.corpus-build-the-agent-may-read-the-code-and-use-the-two-servers-and-nothing-that-changes-the-code
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: the agent > may read the code and use the two servers, and nothing that changes the code"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: the agent > may read the code and use the two servers, and nothing that changes the code"
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.corpus-build-the-agent-names-no-completeness-question-criterion-or-suite-the-questions-are-held-out-71c10ec5:
+  id: db8651be-5dfd-4022-88af-7ec694b87805
+  path: testing.testcasesketch.corpus-build-the-agent-names-no-completeness-question-criterion-or-suite-the-questions-are-held-out-71c10ec5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: the agent > names no completeness question, criterion or suite: the questions are held out from the builder"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: the agent > names no completeness question, criterion or suite: the questions are held out from the builder"
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.corpus-build-the-model-reads-a-changesets-status-as-the-cli-does-quoted-or-not:
+  id: 74c474d5-30b1-4230-a37a-a2be278929b0
+  path: testing.testcasesketch.corpus-build-the-model-reads-a-changesets-status-as-the-cli-does-quoted-or-not
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: the model > reads a changeset's status as the CLI does, quoted or not"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: the model > reads a changeset's status as the CLI does, quoted or not"
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.corpus-build-the-model-sizes-the-model-from-dr-stats-by-populated-layer:
+  id: b41a556a-2c50-487c-ae69-3bdd48a0c6f0
+  path: testing.testcasesketch.corpus-build-the-model-sizes-the-model-from-dr-stats-by-populated-layer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: the model > sizes the model from dr stats, by populated layer"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: the model > sizes the model from dr stats, by populated layer"
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.corpus-build-tier-1-opts-in-to-the-clis-tier-1-for-a-decision-model-backend-at-the-cascades-settings:
+  id: 91acf280-b88a-4a95-9e6c-d819d58e74a6
+  path: testing.testcasesketch.corpus-build-tier-1-opts-in-to-the-clis-tier-1-for-a-decision-model-backend-at-the-cascades-settings
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: Tier 1 > opts in to the CLI's Tier 1 for a decision-model backend at the cascade's settings"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: Tier 1 > opts in to the CLI's Tier 1 for a decision-model backend at the cascade's settings"
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.corpus-build-tier-1-refuses-what-the-checkouts-dr-cant-reproduce-saying-why:
+  id: f353aa88-3978-48c7-b0f2-9699ffe368d2
+  path: testing.testcasesketch.corpus-build-tier-1-refuses-what-the-checkouts-dr-cant-reproduce-saying-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: Tier 1 > refuses what the checkout's dr can't reproduce, saying why"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: Tier 1 > refuses what the checkout's dr can't reproduce, saying why"
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.registry-test-entries-never-counts-a-test-entry-as-the-same-experiment-as-a-real-run-nor-as-33442545:
+  id: 3855b633-c8c4-4fdc-90c2-688eadc00f80
+  path: testing.testcasesketch.registry-test-entries-never-counts-a-test-entry-as-the-same-experiment-as-a-real-run-nor-as-33442545
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "registry: test entries > never counts a test entry as the same experiment as a real run, nor as something to compare with"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "registry: test entries > never counts a test entry as the same experiment as a real run, nor as something to compare with"
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.with-model-output-replaces-the-corpuss-earlier-model-and-keeps-every-other-output:
+  id: d4d911e5-3070-4975-98b1-6b5433b91924
+  path: testing.testcasesketch.with-model-output-replaces-the-corpuss-earlier-model-and-keeps-every-other-output
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withModelOutput > replaces the corpus's earlier model and keeps every other output
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: withModelOutput > replaces the corpus's earlier model and keeps every other output
+  metadata:
+    created_at: 2026-12-13T15:12:43.730Z
+    updated_at: 2026-12-13T15:12:43.730Z
+    version: 1
+testing.testcasesketch.record-build-keeps-the-judges-keys-and-totals-the-builds-clef:
+  id: 7fe18cdc-0d49-4216-8374-5fcf96a1189a
+  path: testing.testcasesketch.record-build-keeps-the-judges-keys-and-totals-the-builds-clef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordBuild > keeps the judge's keys and totals the builds' Clef
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: recordBuild > keeps the judge's keys and totals the builds' Clef
+  metadata:
+    created_at: 2026-12-13T15:29:32.214Z
+    updated_at: 2026-12-13T15:29:32.214Z
+    version: 1
+testing.testcasesketch.record-build-points-the-judge-at-a-builds-model-only-when-the-build-ended-with-one:
+  id: 87775268-f91c-41a8-b057-f90e607466cf
+  path: testing.testcasesketch.record-build-points-the-judge-at-a-builds-model-only-when-the-build-ended-with-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordBuild > points the judge at a build's model only when the build ended with one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: recordBuild > points the judge at a build's model only when the build ended with one
+  metadata:
+    created_at: 2026-12-13T15:29:32.214Z
+    updated_at: 2026-12-13T15:29:32.214Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-ends-a-session-that-is-aborted-or-runs-past-its-time-and-says-which:
+  id: a0f169c2-1eb6-4183-b43a-57af819f44e4
+  path: testing.testcasesketch.claude-code-invoker-ends-a-session-that-is-aborted-or-runs-past-its-time-and-says-which
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > ends a session that is aborted or runs past its time, and says which
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > ends a session that is aborted or runs past its time, and says which
+  metadata:
+    created_at: 2026-12-13T15:29:32.214Z
+    updated_at: 2026-12-13T15:29:32.214Z
+    version: 1
+testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-status-and-an-error-that-built-nothing-as-failed:
+  id: 82395aec-be8f-474e-95fd-a893de3f492e
+  path: testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-status-and-an-error-that-built-nothing-as-failed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "corpus build: ids and repeats > records a stop as a build status, and an error that built nothing as failed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: ids and repeats > records a stop as a build status"
+      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
+        symbol: "corpus build: ids and repeats > records a stop as a build status, and an error that built nothing as failed"
+  metadata:
+    created_at: 2026-12-13T15:12:43.719Z
+    updated_at: 2026-12-13T15:29:37.096Z
+    version: 1
