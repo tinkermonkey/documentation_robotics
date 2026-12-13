@@ -110,7 +110,6 @@ export function clefEstimate(s: Tier0Summary, usdPerCard: number): number {
   return Math.round(tier1Cards(s) * usdPerCard * 100) / 100;
 }
 
-/** The builds an entry holds. */
 /**
  * The entry's outputs with this corpus's model output set to `modelDir`. The judge reads the first `model` output of a
  * corpus, so a newer build replaces the corpus's earlier one; the earlier build keeps its folder in `endToEnd.builds`.
@@ -119,6 +118,7 @@ export function withModelOutput(outputs: readonly ExperimentOutput[], corpus: st
   return [...outputs.filter((o) => !(o.kind === "model" && o.corpus === corpus)), { kind: "model", corpus, path: modelDir }];
 }
 
+/** The builds an entry holds. */
 export function buildsOf(entry: Pick<ExperimentEntry, "endToEnd">): CorpusBuild[] {
   return entry.endToEnd?.builds ?? [];
 }
