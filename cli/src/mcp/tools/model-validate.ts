@@ -11,6 +11,11 @@
  * Nothing is cut off: the list a call returns (errors, the warnings asked for, or orphans) is paged
  * with `limit` and `offset` (core/paging.ts). `valid`, the summary and every count are of the
  * whole set, whatever the page.
+ *
+ * `ids` and `changeset` narrow the errors, warnings and orphans to the elements named, or that a
+ * changeset adds or updates, so a review asks "are my elements clean?" in one small call (#2020).
+ * The pipeline still runs over the whole view (a rule about one element reads its neighbours); what
+ * is kept are the issues about the elements asked for, and `valid` and every count are of those.
  */
 
 import { z } from "zod";
@@ -24,6 +29,9 @@ import type { ValidationIssue } from "../../validators/types.js";
 import { getCliBundledSpecVersion, modelSpecStanding } from "../../utils/spec-version.js";
 import { specReferenceNotice, specReferenceStanding } from "../../utils/spec-installer.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { assertChangesetsExist } from "./changeset-shared.js";
+import { ChangesetGraph } from "../../core/changeset-graph.js";
+import { StagingAreaManager } from "../../core/staging-area.js";
 import { countByLayerAndType, modelView, orphanIds, validateView } from "./model-view.js";
 import { nextPageHint, pageOf, pagingFields, wholePage } from "../../core/paging.js";
 import { relationshipEndLayer } from "../../core/relationships.js";
@@ -78,6 +86,22 @@ const inputSchema = {
         `and listed by id, paged with limit and offset (${VALIDATE_LIST_LIMIT} a page by default), without running validation. ` +
         "layers narrows it."
     ),
+  ids: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "Only the errors, warnings and orphans about these elements (ids, layer.type.name): valid, the counts and every " +
+        "list are then of those elements, and the whole model is still what is checked. An id the model (as the view " +
+        "has it) lacks is refused. With changeset, the elements of both."
+    ),
+  changeset: z
+    .string()
+    .optional()
+    .describe(
+      "Only the errors, warnings and orphans about the elements this changeset adds or updates (ID or name), checked " +
+        "in the model as that changeset leaves it, active or not. valid, the counts and every list are then of those " +
+        "elements. With ids, the elements of both."
+    ),
   reports: z
     .literal(true)
     .optional()
@@ -112,12 +136,15 @@ const SUMMARY_MORE =
 export async function modelValidateHandler(args: ModelValidateArgs): Promise<CallToolResult> {
   return runTool(async () => {
     const listed = listedKinds(args.warnings);
+    await assertChangesetsExist(args.rootPath, [args.changeset]);
     const model = await loadModel(args.rootPath);
     // The reports are written from the model on disk (not a changeset's view), as `dr reports regenerate` does (#1658).
     const regenerated = args.reports ? await regenerateLayerReports(model.rootPath, () => undefined) : undefined;
     const reports = regenerated ? { reports: { written: regenerated.written, removed: regenerated.removed } } : {};
-    const { model: whole, view } = await modelView(model);
+    const { model: whole, view } = await modelView(model, args.changeset);
     let modelToValidate = whole;
+    // The elements the call is about, when `ids` or `changeset` narrow it: refused before any checking if one is not in the view.
+    const narrowing = await elementScope(model, whole, args);
 
     // Ends outside a `layers` scope that exist nowhere in the full model (see danglingOutOfScopeEnds).
     let outOfScopeIssues: Array<Omit<ValidationIssue, "severity">> = [];
@@ -162,14 +189,17 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
     const referenceNotice = specReferenceNotice(await specReferenceStanding(model.rootPath), "mcp");
     const specReference = referenceNotice ? { specReference: referenceNotice } : {};
 
+    const narrowedTo = narrowing ? { narrowedTo: narrowing.summary } : {};
+
     if (args.orphans) {
-      const orphans = orphanIds(modelToValidate);
+      const orphans = orphanIds(modelToValidate).filter((id) => !narrowing || narrowing.ids.has(id));
       const { items, page } = full ? wholePage(orphans) : pageOf(orphans, paging, VALIDATE_LIST_LIMIT);
       const next = nextPageHint("model_validate", "orphans", page);
       return jsonResult(
         {
           view,
           ...scope,
+          ...narrowedTo,
           ...specReference,
           ...reports,
           orphanCount: orphans.length,
@@ -190,12 +220,19 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
 
     const result = await validateView(modelToValidate, { strict: args.strict });
     for (const issue of outOfScopeIssues) result.addError(issue);
+    // What `ids` and `changeset` keep: the issues about those elements. The pipeline ran over the whole view.
+    if (narrowing) {
+      result.errors = result.errors.filter((issue) => !!issue.elementId && narrowing.ids.has(issue.elementId));
+      result.warnings = result.warnings.filter((issue) => !!issue.elementId && narrowing.ids.has(issue.elementId));
+    }
 
     // Includes acceptedGaps: informational, reported beside the result, never as errors or warnings.
-    const formatted = ValidationFormatter.toJSON(result, modelToValidate);
+    const formatted = narrowing
+      ? narrowedFormat(ValidationFormatter.toJSON(result, modelToValidate), result, narrowing.ids)
+      : ValidationFormatter.toJSON(result, modelToValidate);
     const valid = result.isValid() && !(args.strict && result.warnings.length > 0);
     const specVersion = specVersionNotice(model.manifest.specVersion);
-    const header = { ...(specVersion ? { specVersion } : {}), ...specReference, ...reports, valid, view, ...scope };
+    const header = { ...(specVersion ? { specVersion } : {}), ...specReference, ...reports, valid, view, ...scope, ...narrowedTo };
 
     // The whole report, as the tool returned it before the summary default.
     if (full && listed.length === 0) return jsonResult({ ...header, ...formatted, valid });
@@ -268,6 +305,73 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
       { compact: true }
     );
   });
+}
+
+/** The elements a call is narrowed to, and what it says of them. */
+interface ElementScope {
+  ids: Set<string>;
+  summary: Record<string, unknown>;
+}
+
+/**
+ * The elements `ids` and `changeset` name: the ids given (each must be in the view) and what the
+ * changeset adds or updates. Undefined when neither is given. An id the view lacks is refused,
+ * because a mistyped id would read as an element with nothing wrong with it.
+ */
+async function elementScope(model: Model, view: Model, args: ModelValidateArgs): Promise<ElementScope | undefined> {
+  const asked = [...new Set((args.ids ?? []).filter((id) => id.length > 0))];
+  if (asked.length === 0 && !args.changeset) return undefined;
+  const ids = new Set<string>();
+
+  const known = new Set<string>();
+  for (const layer of view.layers.values()) {
+    for (const element of layer.listElements()) known.add(element.path || element.id);
+  }
+  const unknown = asked.filter((id) => !known.has(id));
+  if (unknown.length > 0) {
+    const suggestions = unknown.flatMap((id) => {
+      const similar = findSimilar(id, [...known], 3);
+      return similar.length > 0 ? [`Did you mean ${similar.join(" or ")} instead of "${id}"?`] : [];
+    });
+    throw new CLIError(`Not in the model as this call's view has it: ${unknown.join(", ")}`, ErrorCategory.NOT_FOUND, [
+      ...suggestions,
+      'Use "model_search" to find an element by name or id',
+    ]);
+  }
+  for (const id of asked) ids.add(id);
+
+  let changeset: Record<string, unknown> | undefined;
+  if (args.changeset) {
+    const loaded = await new StagingAreaManager(model.rootPath, model).load(args.changeset);
+    if (!loaded) throw new CLIError(`Changeset ${args.changeset} not found`, ErrorCategory.NOT_FOUND, ['Use "changeset_list" to see the staged changesets']);
+    const changed = (await ChangesetGraph.build(model, loaded)).changedElements().filter((e) => e.status === "added" || e.status === "updated");
+    for (const element of changed) ids.add(element.id);
+    changeset = { id: loaded.id, name: loaded.name, added: changed.filter((e) => e.status === "added").length, updated: changed.filter((e) => e.status === "updated").length };
+  }
+
+  const note =
+    "Only the errors, warnings and orphans about these elements are kept; the whole view was checked, and valid and every count are of those elements.";
+  return {
+    ids,
+    summary: { elements: ids.size, ...(asked.length > 0 ? { ids: asked.length } : {}), ...(changeset ? { changeset } : {}), note },
+  };
+}
+
+/** The validation JSON for a call narrowed to some elements: the counts of those elements, not of the model. */
+function narrowedFormat(whole: Record<string, unknown>, result: { errors: unknown[]; warnings: unknown[] }, ids: Set<string>): Record<string, unknown> {
+  const orphans = ((whole.orphanedElements as string[] | undefined) ?? []).filter((id) => ids.has(id));
+  const { layerStats: _layers, relationshipsByPredicate: _predicates, acceptedGaps: _gaps, ...rest } = whole;
+  return {
+    ...rest,
+    summary: {
+      totalElements: ids.size,
+      errorCount: result.errors.length,
+      warningCount: result.warnings.length,
+      orphanedCount: orphans.length,
+      layersValidated: new Set([...ids].map((id) => id.split(".")[0])).size,
+    },
+    orphanedElements: orphans,
+  };
 }
 
 /** The kinds `warnings` names (`all` is every kind), refusing one that is not a kind. */

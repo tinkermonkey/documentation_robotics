@@ -29,23 +29,29 @@ export interface ModelView {
 }
 
 /**
- * The model as the active changeset leaves it, or the base model when none is active.
+ * The model as the active changeset leaves it, or the base model when none is active. With
+ * `changesetId` it is the model as that staged changeset leaves it, active or not (a changeset that
+ * already landed is in the base, so the base model is the view).
  *
  * `Validator` is typed to accept `Model`, but a projected changeset is a `ProjectedModel`
  * (manifest, layers and relationships only). The pipeline reads `rootPath` for telemetry alone, so
  * it is carried over explicitly, as `dr validate` does (commands/validate.ts).
  */
-export async function modelView(model: Model): Promise<ModelView> {
-  const activeId = model.getActiveChangesetId();
-  if (!activeId) return { model, view: { model: "base" } };
-  const projected = await model.getVirtualProjectionEngine().projectModel(model, activeId);
-  const changeset = await new StagingAreaManager(model.rootPath, model).load(activeId);
+export async function modelView(model: Model, changesetId?: string): Promise<ModelView> {
+  const staging = new StagingAreaManager(model.rootPath, model);
+  const named = changesetId ? await staging.load(changesetId) : undefined;
+  if (changesetId && !named) throw new Error(`Changeset ${changesetId} not found`);
+  const target = named ?? undefined;
+  const id = target ? (target.status === "staged" ? target.id : undefined) : model.getActiveChangesetId();
+  if (!id) return { model, view: { model: "base" } };
+  const projected = await model.getVirtualProjectionEngine().projectModel(model, id);
+  const changeset = target ?? (await staging.load(id));
   return {
     model: { ...projected, rootPath: model.rootPath } as unknown as Model,
     view: {
       model: "changeset",
-      changeset: { id: activeId, name: changeset?.name ?? activeId },
-      note: "The base model with the active changeset's staged changes applied.",
+      changeset: { id, name: changeset?.name ?? id },
+      note: `The base model with ${target && id !== model.getActiveChangesetId() ? "the named" : "the active"} changeset's staged changes applied.`,
     },
   };
 }
