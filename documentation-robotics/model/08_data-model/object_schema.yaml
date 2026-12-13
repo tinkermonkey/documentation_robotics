@@ -22191,60 +22191,208 @@ data-model.objectschema.mapping-model-payload-schema:
     created_at: 2026-12-12T17:11:44.018Z
     updated_at: 2026-12-12T17:11:44.018Z
     version: 1
-data-model.objectschema.completeness-suite:
-  id: 6ccf3d86-4070-469a-a1c0-a6d42ad1214a
-  path: data-model.objectschema.completeness-suite
+data-model.objectschema.experiment-entry:
+  id: f420164e-8336-4cda-be95-f21bf1ae73d8
+  path: data-model.objectschema.experiment-entry
   spec_node_id: data-model.objectschema
   type: objectschema
   layer_id: data-model
-  name: CompletenessSuite
-  description: "One corpus's suite: corpus, source commit, suite version, held-out mark and its questions."
+  name: ExperimentEntry
+  description: "A registry entry for an extraction experiment: id, source, what it changed, configuration, per-card outputs and cost, with endToEnd and comparison left for later results."
   attributes:
     type: object
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/scripts/classify-eval/lib/completeness.ts
-        symbol: CompletenessSuite
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: ExperimentEntry
   metadata:
-    created_at: 2026-12-13T13:48:53.400Z
-    updated_at: 2026-12-13T13:48:53.400Z
+    created_at: 2026-12-13T13:49:06.534Z
+    updated_at: 2026-12-13T13:49:06.534Z
     version: 1
-data-model.objectschema.completeness-question:
-  id: f5c87217-692c-42be-9da2-f67fbca1772d
-  path: data-model.objectschema.completeness-question
+data-model.objectschema.experiment-source:
+  id: a11ddbf0-f406-4be4-995a-dcd5da005d5e
+  path: data-model.objectschema.experiment-source
   spec_node_id: data-model.objectschema
   type: objectschema
   layer_id: data-model
-  name: CompletenessQuestion
-  description: "One standalone question: id, area, text, what a confident yes rests on at architecture-model grain (yes_when), optional code-grain particulars for the judge (detail), evidence pointers into the repository, and optional generic-bank id and layer reading hint."
+  name: ExperimentSource
+  description: "Where an experiment came from: a path, branch or URL, the ref asked for and the commit it resolved to."
   attributes:
     type: object
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/scripts/classify-eval/lib/completeness.ts
-        symbol: CompletenessQuestion
+      - file: cli/scripts/classify-eval/lib/experiment-source.ts
+        symbol: ExperimentSource
   metadata:
-    created_at: 2026-12-13T13:48:53.400Z
-    updated_at: 2026-12-13T13:48:53.400Z
+    created_at: 2026-12-13T13:49:06.534Z
+    updated_at: 2026-12-13T13:49:06.534Z
     version: 1
-data-model.objectschema.evidence-pointer:
-  id: eb47cb09-c9b9-476a-9169-08f8118c94f7
-  path: data-model.objectschema.evidence-pointer
+data-model.objectschema.experiment-configuration:
+  id: 6f0b7ee0-fad2-4dd9-b4bd-aa6f208372f2
+  path: data-model.objectschema.experiment-configuration
   spec_node_id: data-model.objectschema
   type: objectschema
   layer_id: data-model
-  name: EvidencePointer
-  description: A pointer into the corpus repository, by kind (file, dir, symbol as path#Name, route, table, service, env or config) and ref, with an optional note on what to check there.
+  name: ExperimentConfiguration
+  description: "How an experiment is run per card: backend, qset, Tier-0 and kind narrowing, corpora and limit."
   attributes:
     type: object
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/scripts/classify-eval/lib/completeness.ts
-        symbol: EvidencePointer
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: ExperimentConfiguration
   metadata:
-    created_at: 2026-12-13T13:48:53.400Z
-    updated_at: 2026-12-13T13:48:53.400Z
+    created_at: 2026-12-13T13:49:06.534Z
+    updated_at: 2026-12-13T13:49:06.534Z
+    version: 1
+data-model.objectschema.experiment-checkout:
+  id: 027ea1ac-6f20-402e-bd09-ef764a80c230
+  path: data-model.objectschema.experiment-checkout
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ExperimentCheckout
+  description: "A set-up experiment checkout: its directory, its CLI and classify-eval directories and the built dr entry point."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: ExperimentCheckout
+  metadata:
+    created_at: 2026-12-13T13:49:06.534Z
+    updated_at: 2026-12-13T13:49:06.534Z
+    version: 1
+data-model.objectschema.command-error:
+  id: 28d61368-d27b-4cd5-a6a2-17f39cc5d14f
+  path: data-model.objectschema.command-error
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CommandError
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/exec.ts
+        symbol: CommandError
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+data-model.objectschema.run-options:
+  id: a446a440-0cf6-41ee-bd95-73ea05939c9f
+  path: data-model.objectschema.run-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RunOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/exec.ts
+        symbol: RunOptions
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+data-model.objectschema.set-up-options:
+  id: 9ba67946-7d3f-45b3-bf32-670114ebf563
+  path: data-model.objectschema.set-up-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SetUpOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-checkout.ts
+        symbol: SetUpOptions
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+data-model.objectschema.corpus-run:
+  id: 5b23818b-d7ef-44d7-a720-a87b7f2708f9
+  path: data-model.objectschema.corpus-run
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CorpusRun
+  description: What one corpus's per-card run produced, counted from its prediction file.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: CorpusRun
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+data-model.objectschema.experiment-output:
+  id: def51d7b-ea08-4b0e-884d-36c30349cfcd
+  path: data-model.objectschema.experiment-output
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ExperimentOutput
+  description: "A thing an experiment produced, for any step to append: `kind` says what (`predictions`, later `model`, `verdicts`, ...)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: ExperimentOutput
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+data-model.objectschema.recorded-checkout:
+  id: 7e08e2b6-55e4-4d75-9b5a-32e24f362130
+  path: data-model.objectschema.recorded-checkout
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedCheckout
+  description: "A set-up experiment checkout (the seam a whole-corpus run uses): see lib/experiment-checkout.ts."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: RecordedCheckout
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+data-model.objectschema.classify-run:
+  id: e7bcdb1c-7857-4769-9fb9-8a84043a1984
+  path: data-model.objectschema.classify-run
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ClassifyRun
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-run.ts
+        symbol: ClassifyRun
+  metadata:
+    created_at: 2026-12-13T14:02:34.389Z
+    updated_at: 2026-12-13T14:02:34.389Z
     version: 1

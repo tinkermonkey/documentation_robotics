@@ -1,0 +1,10 @@
+id: changeset-1797171316115-80vjjfytq
+name: classify-eval-experiment-runner-subfolder-test
+description: Model the unit test the review added for a folder inside a worktree resolving to the worktree (`resolveSource`), so the model matches the merged runner tests.
+created: 2026-12-13T14:15:16.171Z
+modified: 2026-12-13T14:15:55.225Z
+status: committed
+baseSnapshot: v2:sha256:cdd5a7f82dd426a7d5a918095403f23eab7e662b97d67f92df330d7abc58b7f7
+origin:
+  kind: plan
+purpose: plan

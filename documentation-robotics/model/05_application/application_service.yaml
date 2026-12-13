@@ -2447,22 +2447,3 @@ application.applicationservice.eval-corpus-registry:
     created_at: 2026-12-13T13:47:58.992Z
     updated_at: 2026-12-13T13:47:58.992Z
     version: 1
-application.applicationservice.completeness-suite-check:
-  id: 8eaa6fab-1d7b-49dc-abde-ced4e378e30b
-  path: application.applicationservice.completeness-suite-check
-  spec_node_id: application.applicationservice
-  type: applicationservice
-  layer_id: application
-  name: Completeness suite check
-  description: "`bun completeness.ts --check`: for each held-out corpus in the registry (or those named), loads and validates the suite, prints its version, fingerprint and counts by area, confirms the clone (found as corpora.ts finds it) is at the suite's commit, and checks every evidence path. Exits 1 on any problem."
-  attributes:
-    serviceType: batch
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/scripts/classify-eval/completeness.ts
-        symbol: main
-  metadata:
-    created_at: 2026-12-13T13:49:19.635Z
-    updated_at: 2026-12-13T13:49:19.635Z
-    version: 1
