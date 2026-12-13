@@ -75,11 +75,14 @@ const EDGE_LABELS: Record<string, { oneEndOf: string[]; why: string }> = {
 };
 
 /**
- * CBM edges that link only some symbols of their element types, by which end (in CBM's direction)
- * must be what. DEFINES_METHOD runs from a class to its methods: a module-level function, whose
- * symbol names no owner (`computeNodeDegrees`, not `OwnerController.initCreationForm`), has none.
+ * CBM edges that link only some symbols of their element types, by what each end (in CBM's
+ * direction) must be. DEFINES_METHOD runs from a class to its methods: a module-level function,
+ * whose symbol names no owner (`computeNodeDegrees`, not `OwnerController.initCreationForm`), has
+ * none. HANDLES ends at a Route, which is always an api.operation, and INFRA_MAPS links the
+ * technology elements of a Kubernetes Service and the workloads it selects: neither can make a
+ * link between two application elements, whatever the catalog holds between their types (#2076).
  */
-const EDGE_ENDPOINTS: Record<string, { to?: (element: ObservedElement) => boolean; why: string }> = {
+const EDGE_ENDPOINTS: Record<string, { from?: (element: ObservedElement) => boolean; to?: (element: ObservedElement) => boolean; why: string }> = {
   DEFINES_METHOD: {
     to: (element) => {
       const symbols = sourceLocations(element)
@@ -89,7 +92,23 @@ const EDGE_ENDPOINTS: Record<string, { to?: (element: ObservedElement) => boolea
     },
     why: "links a class to its methods only, and this function is not a method",
   },
+  HANDLES: {
+    to: (element) => element.layer === "api" && element.type === "operation",
+    why: "links a handler to the HTTP route it serves (an api.operation), and no end of this link is one",
+  },
+  INFRA_MAPS: {
+    from: (element) => element.layer === "technology",
+    to: (element) => element.layer === "technology",
+    why: "links the technology elements of a Kubernetes Service and the workloads it selects, and this link is not between two of them",
+  },
 };
+
+/**
+ * Predicates extraction gives a CALLS edge only by reading it as what the callee is for (a call out
+ * of a service is the callee `realizes` the service; the callee `serves` its caller): the call is
+ * evidence, the link is a judgement.
+ */
+const CALL_INFERRED_PREDICATES = new Set(["realizes", "serves"]);
 
 /** What an element looks like to the observability check. */
 export interface ObservedElement {
@@ -295,13 +314,24 @@ export class ExtractionCoverage {
       return { observable: false, reason: `the ${this.analyzer} edge mapping turns no code edge into ${sourceType} ${predicate} ${targetType}` };
     }
     const possible = edges.filter(({ edge, inverted }) => {
-      const check = EDGE_ENDPOINTS[edge]?.to;
-      return !check || check(inverted ? source : target);
+      const ends = EDGE_ENDPOINTS[edge];
+      return (!ends?.from || ends.from(inverted ? target : source)) && (!ends?.to || ends.to(inverted ? source : target));
     });
     if (possible.length === 0) {
       return {
         observable: false,
         reason: edges.map(({ edge }) => `${edge} ${EDGE_ENDPOINTS[edge]?.why ?? "does not apply"}`).join("; "),
+      };
+    }
+    // What a call only suggests (a call out of a service is read as the callee realizing it) is a
+    // judgement about what the code is for: a link between two built elements that no such call
+    // backs was never something extraction could have seen, so it is for the agent to check (#2076).
+    if (possible.every(({ edge }) => edge === "CALLS" && CALL_INFERRED_PREDICATES.has(predicate))) {
+      return {
+        observable: false,
+        reason:
+          `extraction reads ${sourceType} ${predicate} ${targetType} only as a guess from a call (what the callee is for), and the build has ` +
+          `no such call between the two: this link is a judgement of what the code is for, not something it could see. Read the code to confirm it, or unstage it`,
       };
     }
     return { observable: true };
