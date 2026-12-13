@@ -21,6 +21,26 @@ the question builders (`--qset`, default the CLI's current question set) and two
 bundled spec) and the state (`state.ts`). `lib/spec.ts` and `lib/state.ts` re-export them, and
 `backends/clef.ts` is a thin adapter, so what the harness measures is what the CLI sends.
 
+## Measures and corpora
+
+What "extraction improved" means, and how an extraction experiment is measured against the baseline
+(end to end, per card, and cost), is in
+[docs/analyzers/EXTRACTION_EVALUATION.md](../../../docs/analyzers/EXTRACTION_EVALUATION.md).
+
+Each corpus's role is recorded in its `data/<corpus>/meta.json` and read through `lib/corpora.ts`:
+**held out** (`held_out: true`: jaeger-ui, miniflux, umami) decide a verdict; **seen** (`seen: true`:
+viewer, eshop, read while the declared-shape gold revision was drawn up) are reported beside it and
+never trained on; the rest (dr-cli, fastapi, petclinic) are **in-sample**.
+
+```bash
+bun corpora.ts                     # each corpus, its role, and its whole-repository clone
+bun corpora.ts --fetch             # clone each held-out corpus at source_commit (idempotent, never deletes)
+bun corpora.ts --fetch --corpus viewer,eshop --dir /path   # other corpora, another folder
+```
+
+Clones go to `~/workspace/eval-corpus/<corpus>`, shared by every session and checkout
+(`DR_EVAL_CORPUS_DIR` or `--dir` to change it). A folder already there is left alone.
+
 ## Pipeline
 
 ```
@@ -221,12 +241,15 @@ The band statistics (`wilson`, the band points, `fit`) have unit tests in the CL
 commit in its `meta.json`), the held-out corpus of TIER1_DESIGN.md section 6: labelled with
 `label.ts` like the others, and **not read while writing Tier-0 rules, question sets, criteria or
 thresholds**. Fit on the three in-sample corpora only (`report.ts` and `fit-thresholds.ts` default to
-them); then score the defaults on the viewer:
+them); then score the defaults on the viewer. (Since 2026-12-13 the viewer is a seen corpus and
+`held-out.ts` defaults to jaeger-ui, miniflux and umami: see "Measures and corpora". A seen corpus
+named with `--corpus` gets rows of its own and never enters the pooled rows, the `heldOut` record or
+a verdict, so `--corpus viewer` alone now reports the viewer's numbers with no verdict.)
 
 ```bash
 bun classify.ts --corpus viewer --backend cloudflare:clef --kind-narrow --tier0 --qset dr-qset-2 --tag <tag>
-bun held-out.ts --run clef@<tag>                       # -> data/held-out@clef@<tag>.md
-bun held-out.ts --run clef@<tag> --thresholds 0.6,0.4,0.6   # other thresholds, for comparison
+bun held-out.ts --run clef@<tag> --corpus viewer       # -> data/held-out@clef@<tag>.md
+bun held-out.ts --run clef@<tag> --corpus viewer --thresholds 0.6,0.4,0.6   # other thresholds, for comparison
 bun report.ts --bands --run clef@<tag> --corpora viewer     # its curves -> data/bands@clef@<tag>@viewer.md
 bun tier0-report.ts --corpus viewer --out data/tier0-report@viewer.md
 ```
@@ -251,7 +274,8 @@ More held-out corpora (TIER1_CALIBRATION.md section 9): `data/jaeger-ui`, `data/
 `data/eshop`, labelled with today's prompt and scored with `bun held-out.ts --run clef@<tag> --corpus <c>`
 (-> `data/held-out@<run>@<corpus>.md`), or together, `--corpus viewer,jaeger-ui,miniflux,eshop`: one
 record over the corpora, verdicts per band under `HELD_OUT_POOLING` (`pooled-with-floor`) and the
-alternatives, and the mode each gives (stage, hide or suggest). `data/umami` was a candidate (cards and facts
+alternatives, and the mode each gives (stage, hide or suggest). (That pooling is how the record was
+made before 2026-12-13; today viewer and eshop are seen and report apart.) `data/umami` was a candidate (cards and facts
 only) until 2026-11-17, when it was labelled and scored after the rules, criteria and thresholds of that day were
 merged (TIER1_CALIBRATION.md section 13); the shipped record is over all five:
 `--corpus viewer,jaeger-ui,miniflux,eshop,umami`. None is read while writing rules, question sets, criteria

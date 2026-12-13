@@ -606,3 +606,18 @@ motivation.requirement.a-long-extraction-resumes-and-loses-no-work:
     created_at: 2026-12-12T19:01:23.778Z
     updated_at: 2026-12-12T19:01:23.778Z
     version: 1
+motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy:
+  id: 08e96998-baea-44fa-a5ce-314290c33698
+  path: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: An extraction experiment is judged on what an agent builds, not only on per-card accuracy
+  description: "Maintainer decision of 2026-12-13 (#1898, #1899): extraction improves when an agent given an experiment's extraction builds a model of each held-out corpus's whole repository that a judge agent finds complete against the corpus's completeness questions; per-card accuracy, calibration and cost are measured beside it. Agent runs happen only when required. Agent runs (the builder and the judge, test runs included) use Opus, and the agent model is part of an experiment's recorded configuration, so a result is compared only with a baseline on the same agent model. Baselines are keyed by configuration (decision backend plus flags): Tier 0 plus Clef, today's production cascade, is recorded now; #1593's Claude Haiku arm (claude-haiku --effort medium --kind-narrow --tier0) once a valid Anthropic API key exists (decisions of 2026-12-13)."
+  attributes:
+    priority: high
+    requirementType: functional
+  metadata:
+    created_at: 2026-12-13T13:48:18.953Z
+    updated_at: 2026-12-13T13:48:18.953Z
+    version: 1

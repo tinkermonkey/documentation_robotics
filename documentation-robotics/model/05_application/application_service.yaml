@@ -2424,3 +2424,26 @@ application.applicationservice.export-model-as-context-studio-dataset:
     created_at: 2026-12-05T13:34:28.152Z
     updated_at: 2026-12-05T13:34:28.152Z
     version: 1
+application.applicationservice.eval-corpus-registry:
+  id: c6199099-a6cc-4cab-b81a-0e569e64cc54
+  path: application.applicationservice.eval-corpus-registry
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: Eval corpus registry
+  description: Which labelled corpora exist and the role each plays in a measurement (held out, seen, in-sample), read from each corpus's meta.json, and where the shared whole-repository clones live. Used by classify-eval's scripts so no script keeps its own list.
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: loadCorpora
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: corporaWithRole
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: cloneRoot
+  metadata:
+    created_at: 2026-12-13T13:47:58.992Z
+    updated_at: 2026-12-13T13:47:58.992Z
+    version: 1
