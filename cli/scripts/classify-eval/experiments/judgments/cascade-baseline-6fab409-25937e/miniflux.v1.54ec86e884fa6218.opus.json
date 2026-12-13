@@ -1,0 +1,889 @@
+{
+  "format": "dr-completeness-verdicts/1",
+  "key": "cascade-baseline-6fab409-25937e/miniflux@v1:54ec86e884fa6218:opus",
+  "experiment": "cascade-baseline-6fab409-25937e",
+  "corpus": "miniflux",
+  "suite": {
+    "version": 1,
+    "fingerprint": "54ec86e884fa6218",
+    "questions": 36
+  },
+  "agentModel": "opus",
+  "run": 1,
+  "model": {
+    "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/miniflux-opus/repo/documentation-robotics",
+    "sha256": "9acef81c60894622"
+  },
+  "status": "complete",
+  "questions": [
+    {
+      "id": "purpose-01",
+      "area": "purpose",
+      "counted": true,
+      "verdict": {
+        "question": "purpose-01",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The model names Miniflux as a minimalist feed reader run by self-hosting readers (goal and stakeholder). It has reader and administrator personas, an actor for third-party reader apps using the REST, Fever and Google Reader APIs, and an API document consumed by the Go client and third-party apps. Goals cover privacy, simplicity and low resource use, and a feature covers saving to third-party services. Reader actions are spread across features (starring, search, sharing, saving).",
+        "elements": [
+          "motivation.goal.minimalist-feed-reading",
+          "motivation.goal.reader-privacy",
+          "motivation.goal.simple-operations",
+          "motivation.stakeholder.self-hosting-reader",
+          "product.persona.feed-reader-user",
+          "product.persona.instance-administrator",
+          "security.actor.third-party-client-app",
+          "api.openapidocument.miniflux-rest-api-v1",
+          "product.feature.save-to-third-party-services",
+          "product.feature.rest-api-and-go-client"
+        ],
+        "code": ["README.md", "client/README.md"],
+        "missing": []
+      }
+    },
+    {
+      "id": "purpose-02",
+      "area": "purpose",
+      "counted": false,
+      "verdict": {
+        "question": "purpose-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has principles for PostgreSQL only, no ORM and minimal dependencies, vanilla JS and twelve-factor, and a single-binary goal. Embedded assets appear in component descriptions. It never records the modern-browsers-only decision, and the principles are not tied to where they show in the code.",
+        "elements": [
+          "motivation.constraint.postgre-sql-only",
+          "motivation.principle.minimal-dependencies",
+          "motivation.principle.twelve-factor-app",
+          "motivation.goal.simple-operations"
+        ],
+        "code": ["README.md", "go.mod"],
+        "missing": [
+          "support for modern browsers only",
+          "each decision tied to where it shows in the code (only the PostgreSQL constraint is linked, via storage)"
+        ]
+      }
+    },
+    {
+      "id": "purpose-03",
+      "area": "purpose",
+      "counted": false,
+      "verdict": {
+        "question": "purpose-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "Most parts trace to features, capabilities or goals: the media proxy to privacy, the sanitizer to the sanitize requirement, the integrations to save and notify features, the APIs to interoperability, health checks to simple operations and metrics to the administrator. The cleanup tasks and the scheduler are not tied to any aim, so nothing says why they exist (bounded storage, unattended polling).",
+        "elements": [
+          "application.applicationservice.media-proxy-service",
+          "application.applicationcomponent.html-sanitizer",
+          "application.applicationservice.third-party-integration-service",
+          "application.applicationservice.health-check-service",
+          "application.applicationprocess.cleanup-tasks",
+          "application.applicationprocess.feed-polling-scheduler"
+        ],
+        "code": ["internal/cli/cleanup_tasks.go", "internal/cli/scheduler.go"],
+        "missing": [
+          "cleanup tied to bounded storage",
+          "scheduler tied to unattended polling"
+        ]
+      }
+    },
+    {
+      "id": "structure-01",
+      "area": "structure",
+      "counted": false,
+      "verdict": {
+        "question": "structure-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the CLI entry point using configuration, the migrator, the HTTP server, storage and the worker pool. It has the four front doors using storage, the feed reader subsystem composed under the feed handler, the integration dispatcher with 30 clients, and support components. It does not say the Go client depends only on the standard library and imports nothing from internal/, which yes_when names.",
+        "elements": [
+          "application.applicationcomponent.cli",
+          "application.applicationcomponent.storage",
+          "application.applicationcomponent.feed-handler",
+          "application.applicationcomponent.integration-dispatcher",
+          "application.applicationcomponent.go-api-client",
+          "application.applicationcomponent.web-ui",
+          "application.applicationcomponent.rest-api-handler"
+        ],
+        "code": ["main.go", "internal/cli/cli.go", "client/client.go"],
+        "missing": [
+          "the Go client as a public package depending only on the standard library"
+        ]
+      }
+    },
+    {
+      "id": "features-01",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model covers formats with detection, the Subscription Finder (link tags, well-known paths, YouTube, RSS-Bridge), categories, OPML import and export, refresh operations and icons. The feeds table lists fetch, rules, proxy and TLS, credential and notification options. It leaves out GitHub discovery, which the finder does (finder.go:91), and the display options (hide globally, no media player).",
+        "elements": [
+          "application.applicationcomponent.subscription-finder",
+          "application.applicationcomponent.feed-parser",
+          "data-store.collection.feeds",
+          "application.applicationservice.category-management-service",
+          "application.applicationcomponent.opml-handler",
+          "api.operation.refresh-category"
+        ],
+        "code": [
+          "internal/reader/subscription/finder.go:91",
+          "internal/model/feed.go"
+        ],
+        "missing": [
+          "GitHub discovery",
+          "per-feed display options (hide globally, no media player)"
+        ]
+      }
+    },
+    {
+      "id": "features-02",
+      "area": "features",
+      "counted": true,
+      "verdict": {
+        "question": "features-02",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The model has views for unread, starred, history, search, feed entries, category entries, tag entries and shared entries. The Entry Reading Service covers list, search, read, star, share and mark read/unread. REST operations cover bulk status changes, marking a feed, category or user as read, bookmark and star, save, fetch content, updating title and content, enclosure progression and flush history. The entries table gives the status as unread/read and enclosures keep media_progression. Unsharing is not named separately; I count it under 'share', since yes_when needs no finer grain.",
+        "elements": [
+          "application.applicationservice.entry-reading-service",
+          "ux.view.unread-entries-page",
+          "ux.view.shared-entries-page",
+          "ux.view.tag-entries-page",
+          "api.operation.update-entries-status",
+          "api.operation.update-entry",
+          "api.operation.update-enclosure",
+          "api.operation.flush-history",
+          "api.operation.save-entry",
+          "api.operation.fetch-entry-content",
+          "data-store.collection.entries",
+          "data-store.collection.enclosures"
+        ],
+        "code": [
+          "internal/ui/ui.go",
+          "internal/storage/entry.go",
+          "internal/model/entry.go"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "features-03",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The Entry Processor lists filters, URL cleaning, rewrite rules, scraping, sanitizing, reading time and video enrichments. It lumps URL and content rewriting together ahead of scraping; in the code, content rewrite comes after scraping (processor.go:94,111,144). It does not say the sanitizer always runs last, that scraping applies to crawler feeds, or that watch time is switched instance-wide.",
+        "elements": [
+          "application.applicationcomponent.entry-processor",
+          "application.applicationcomponent.entry-filter",
+          "application.applicationcomponent.scraper",
+          "application.applicationcomponent.content-rewriter",
+          "application.applicationcomponent.html-sanitizer",
+          "application.applicationfunction.entry-processing"
+        ],
+        "code": ["internal/reader/processor/processor.go:40-167"],
+        "missing": [
+          "the ordered steps with URL rewrite before scraping and content rewrite after it",
+          "scraping only for crawler feeds, with built-in rules else Readability",
+          "sanitizing always last",
+          "where each step is configured (instance-wide watch-time switches)"
+        ]
+      }
+    },
+    {
+      "id": "features-04",
+      "area": "features",
+      "counted": true,
+      "verdict": {
+        "question": "features-04",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The Integration Dispatcher composes all 30 clients. Each client's description says whether it saves entries or pushes new ones (21 save, 10 notify, with the webhook covering both). The feed handler uses the dispatcher to push new entries after refresh. The REST save operation, the Fever and Google Reader handlers use the dispatcher. The RSS-Bridge client serves discovery. The Integrations page and the integrations table hold the settings. The webhook client sends signed webhooks for new and saved entries.",
+        "elements": [
+          "application.applicationcomponent.integration-dispatcher",
+          "application.applicationcomponent.webhook-client",
+          "application.applicationcomponent.rss-bridge-client",
+          "application.applicationservice.third-party-integration-service",
+          "ux.view.integrations-page",
+          "data-store.collection.integrations",
+          "api.operation.save-entry"
+        ],
+        "code": [
+          "internal/integration/integration.go",
+          "internal/integration/webhook/webhook.go"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "user-flows-01",
+      "area": "user-flows",
+      "counted": false,
+      "verdict": {
+        "question": "user-flows-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the Add subscription and Choose subscription pages and routes, the subscription service and the Feed Creation process. No sequence connects them (one feed created at once versus the choose page, landing on the feed's entries). The bookmarklet and share-target entry points are missing. The other ways in (REST create-feed, Google Reader quickadd, OPML import) are only separate elements, not tied to this flow.",
+        "elements": [
+          "ux.view.add-subscription-page",
+          "ux.view.choose-subscription-page",
+          "navigation.route.subscribe-route",
+          "application.applicationprocess.feed-creation",
+          "api.operation.g-reader-quick-add"
+        ],
+        "code": [
+          "internal/ui/subscription_submit.go",
+          "internal/ui/subscription_bookmarklet.go"
+        ],
+        "missing": [
+          "the step-by-step flow (single result creates directly, several lead to choose page, redirect to feed entries)",
+          "bookmarklet and web share target entry"
+        ]
+      }
+    },
+    {
+      "id": "user-flows-02",
+      "area": "user-flows",
+      "counted": false,
+      "verdict": {
+        "question": "user-flows-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has user management pages, REST user operations, -create-admin among the CLI flags and OAuth2 auto-creation (OAUTH2_USER_CREATION). It lacks admin creation from configuration at startup, admin rights mapped from an identity-provider group, and account creation from the auth proxy header.",
+        "elements": [
+          "api.operation.create-user",
+          "api.operation.update-user",
+          "api.operation.delete-user",
+          "ux.view.create-user-page",
+          "security.authenticationconfig.o-auth2-open-id-connect-sso",
+          "application.applicationcomponent.cli"
+        ],
+        "code": [
+          "internal/cli/create_admin.go",
+          "internal/ui/oauth2_callback.go",
+          "internal/ui/auth_proxy_middleware.go"
+        ],
+        "missing": [
+          "CREATE_ADMIN at startup",
+          "OAUTH2_ADMIN_GROUP admin mapping",
+          "AUTH_PROXY_USER_CREATION account creation"
+        ]
+      }
+    },
+    {
+      "id": "ui-01",
+      "area": "ui",
+      "counted": false,
+      "verdict": {
+        "question": "ui-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "All 31 view templates are views with routes, the settings menu is composed into the settings pages, the entry route says it is reached from each list, and the session guard names the public pages. The main menu's entries are not named (only a generic 'header navigation'), and previous/next navigation within a list is absent.",
+        "elements": [
+          "navigation.navigationgraph.web-ui-route-table",
+          "navigation.route.entry-route",
+          "ux.subview.settings-menu",
+          "ux.layoutconfig.base-layout",
+          "navigation.navigationguard.web-session-guard"
+        ],
+        "code": [
+          "internal/template/templates/views",
+          "internal/template/templates/common/layout.html"
+        ],
+        "missing": [
+          "previous/next navigation from the entry page within its list",
+          "the main menu and what it links to"
+        ]
+      }
+    },
+    {
+      "id": "ui-02",
+      "area": "ui",
+      "counted": false,
+      "verdict": {
+        "question": "ui-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The static-assets library names the five scripts. A state pattern covers keyboard shortcuts, gestures and status toggles via fetch. The model does not say what the main script handles (save, fetch content, share, refresh/remove feed, media progress, install prompt), which UI routes it posts to, or the CSRF header. The service worker's offline page is not tied to it.",
+        "elements": [
+          "ux.uxlibrary.miniflux-static-assets",
+          "ux.statepattern.keyboard-and-touch-navigation",
+          "ux.uxapplication.miniflux-web-app"
+        ],
+        "code": [
+          "internal/ui/static/js/app.js",
+          "internal/ui/static/js/service_worker.js"
+        ],
+        "missing": [
+          "main script's actions and the UI routes it posts to with the CSRF token",
+          "passkey script only when passkeys are on",
+          "service worker serving the offline page"
+        ]
+      }
+    },
+    {
+      "id": "ui-03",
+      "area": "ui",
+      "counted": false,
+      "verdict": {
+        "question": "ui-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model covers server-rendered Go templates with a common layout, checksummed asset URLs, light/dark/system with serif and sans-serif themes, localization ('20+ languages') with a per-user language, a per-user timezone and the PWA manifest. Asset minification at startup is not stated anywhere.",
+        "elements": [
+          "application.applicationcomponent.template-engine",
+          "ux.layoutconfig.base-layout",
+          "ux.uxlibrary.miniflux-static-assets",
+          "ux.designtoken.themes",
+          "product.feature.localization",
+          "data-store.collection.users"
+        ],
+        "code": ["internal/ui/static/static.go", "internal/template/engine.go"],
+        "missing": ["assets minified at startup"]
+      }
+    },
+    {
+      "id": "api-01",
+      "area": "api",
+      "counted": false,
+      "verdict": {
+        "question": "api-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "All 51 REST routes are operations, grouped by path, with request/response object schemas, callers (Go client and third-party apps), integration tests through the Go client, and 'when the API is enabled'. The request collections in contrib (Bruno, Thunder Client) are absent.",
+        "elements": [
+          "api.openapidocument.miniflux-rest-api-v1",
+          "api.operation.list-entries",
+          "api.operation.create-feed",
+          "application.applicationcomponent.go-api-client",
+          "testing.testcoveragetarget.rest-api-integration-tests",
+          "application.applicationinterface.rest-api-interface"
+        ],
+        "code": ["internal/api/api.go", "contrib/bruno"],
+        "missing": ["the request collections in contrib as callers"]
+      }
+    },
+    {
+      "id": "api-02",
+      "area": "api",
+      "counted": false,
+      "verdict": {
+        "question": "api-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the Fever single endpoint with its parameters, the Google Reader ClientLogin and routes, and their third-party reader apps. It never says users enable them on the Integrations page with credentials separate from the account. Its local-password element even says ClientLogin uses account login and is disabled by DISABLE_LOCAL_AUTH. In the code, ClientLogin checks the Google Reader credentials stored with the integration (googlereader/handler.go:106,133).",
+        "elements": [
+          "api.openapidocument.fever-api",
+          "api.openapidocument.google-reader-api",
+          "api.operation.g-reader-client-login",
+          "security.authenticationconfig.local-password-authentication"
+        ],
+        "code": [
+          "internal/googlereader/handler.go:106",
+          "internal/googlereader/middleware.go:137"
+        ],
+        "missing": [
+          "enabled per user on the Integrations page with separate credentials"
+        ]
+      }
+    },
+    {
+      "id": "data-01",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "All 14 tables are collections, each with a description of what it holds, and the ownership links between them are 'references' relationships. The enum types (entry_status, sorting enums, webapp_display_mode, linktaco_link_visibility) are not in the model; only 'status (unread/read)' appears.",
+        "elements": [
+          "data-store.collection.entries",
+          "data-store.collection.feeds",
+          "data-store.collection.users",
+          "data-store.collection.entry-tombstones",
+          "data-store.collection.web-sessions"
+        ],
+        "code": ["internal/database/migrations.go"],
+        "missing": ["the enum types"]
+      }
+    },
+    {
+      "id": "data-02",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model says migrations are ordered, applied in transactions and tracked in schema_version, with -migrate among the CLI flags. It has neither RUN_MIGRATIONS at startup nor the startup refusal when the schema is behind.",
+        "elements": [
+          "application.applicationprocess.schema-migration",
+          "application.applicationcomponent.database-migrator",
+          "data-store.collection.schema-version"
+        ],
+        "code": ["internal/database/database.go", "packaging/miniflux.conf"],
+        "missing": [
+          "migrations at startup when configured (RUN_MIGRATIONS)",
+          "startup refuses an outdated schema"
+        ]
+      }
+    },
+    {
+      "id": "data-03",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The retention policies cover read and unread archival (unstarred, unshared, batched, with tombstones) and session expiry. The cleanup covers orphan icons, and the tombstones table prevents re-import. Flush history appears only as an API operation, without saying starred and shared entries are kept. Cascading deletes on user, category or feed removal are not stated.",
+        "elements": [
+          "data-store.retentionpolicy.read-entries-archival",
+          "data-store.retentionpolicy.unread-entries-archival",
+          "data-store.retentionpolicy.web-session-expiry",
+          "application.applicationprocess.cleanup-tasks",
+          "data-store.collection.entry-tombstones",
+          "api.operation.flush-history"
+        ],
+        "code": ["internal/cli/cleanup_tasks.go", "internal/storage/entry.go"],
+        "missing": [
+          "cascading deletes when a user, category or feed is removed",
+          "flush history sparing starred/shared entries"
+        ]
+      }
+    },
+    {
+      "id": "async-01",
+      "area": "async",
+      "counted": false,
+      "verdict": {
+        "question": "async-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the polling scheduler feeding the worker pool, periodic cleanup, the metrics refresh interval and the dispatcher used by refresh and saves. It lacks the process signals (graceful shutdown, certificate reload) and the option to turn the scheduler off in favour of cron with one-shot commands.",
+        "elements": [
+          "application.applicationprocess.feed-polling-scheduler",
+          "application.applicationcomponent.worker-pool",
+          "application.applicationprocess.cleanup-tasks",
+          "apm.exporterconfig.prometheus-metrics-exporter",
+          "application.applicationcomponent.integration-dispatcher"
+        ],
+        "code": ["internal/cli/daemon.go", "internal/cli/scheduler.go"],
+        "missing": [
+          "SIGINT/SIGTERM shutdown and SIGHUP certificate reload",
+          "DISABLE_SCHEDULER_SERVICE with cron replacements"
+        ]
+      }
+    },
+    {
+      "id": "async-02",
+      "area": "async",
+      "counted": false,
+      "verdict": {
+        "question": "async-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "Batch selection (batch size, error limit, per-host limit, next_check_at) and HTTP caching are covered. The round-robin and entry-frequency scheduling policies, pushing the next check out from feed hints and rate limits, and resetting the error counter after success are missing.",
+        "elements": [
+          "application.applicationprocess.feed-polling-scheduler",
+          "motivation.requirement.respect-http-caching",
+          "application.applicationcomponent.fetcher"
+        ],
+        "code": ["internal/storage/batch.go", "internal/model/feed.go"],
+        "missing": [
+          "round_robin and entry_frequency policies with bounds",
+          "next check pushed by TTL/Cache-Control/Retry-After",
+          "error counter reset"
+        ]
+      }
+    },
+    {
+      "id": "request-path-01",
+      "area": "request-path",
+      "counted": false,
+      "verdict": {
+        "question": "request-path-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The Feed Refresh process names conditional fetch, parse, process, store, icon update, scheduling the next check and pushing to integrations, and the feed handler composes the parts. The two early stops are not traced: recording the error (or a duplicate of another feed) on the feed and stopping, and saving an unchanged feed and stopping. Skipping tombstoned entries during the store is not part of the path either.",
+        "elements": [
+          "application.applicationprocess.feed-refresh",
+          "application.applicationcomponent.feed-handler",
+          "application.applicationcomponent.worker-pool",
+          "data-store.collection.entry-tombstones"
+        ],
+        "code": [
+          "internal/reader/handler/handler.go",
+          "internal/storage/entry.go"
+        ],
+        "missing": [
+          "error/duplicate branch recording the error and stopping",
+          "unchanged branch",
+          "skipping tombstoned entries"
+        ]
+      }
+    },
+    {
+      "id": "request-path-02",
+      "area": "request-path",
+      "counted": false,
+      "verdict": {
+        "question": "request-path-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the root router with base-path handling, the REST handler with Basic, API-key and CORS auth, the create-feed operation, the validator and Feed Creation. It lacks the shared middleware details (client IP behind trusted proxies, HSTS, request logging), maintenance mode, the default category and the 201 response with the feed ID.",
+        "elements": [
+          "application.applicationcomponent.http-server",
+          "application.applicationcomponent.rest-api-handler",
+          "api.operation.create-feed",
+          "application.applicationprocess.feed-creation",
+          "application.applicationcomponent.validator"
+        ],
+        "code": [
+          "internal/http/server/middleware.go",
+          "internal/api/feed_handlers.go"
+        ],
+        "missing": [
+          "shared server middleware chain",
+          "maintenance mode",
+          "default category and created response"
+        ]
+      }
+    },
+    {
+      "id": "request-path-03",
+      "area": "request-path",
+      "counted": false,
+      "verdict": {
+        "question": "request-path-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The session guard, CSRF protection, entry route and media proxy (rewrite plus signed /proxy route) are modelled. The handler's loading of previous and next unread entries, marking the entry read per the user's settings (or redirecting to the original article), and the CSRF skip for reads are missing.",
+        "elements": [
+          "navigation.navigationguard.web-session-guard",
+          "security.countermeasure.csrf-protection",
+          "navigation.route.entry-route",
+          "application.applicationcomponent.media-proxy",
+          "security.countermeasure.signed-media-proxy-urls"
+        ],
+        "code": ["internal/ui/entry_unread.go", "internal/ui/proxy.go"],
+        "missing": [
+          "prev/next neighbours and mark-read-on-view behaviour in the handler"
+        ]
+      }
+    },
+    {
+      "id": "deployment-01",
+      "area": "deployment",
+      "counted": false,
+      "verdict": {
+        "question": "deployment-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the binary, the Alpine and distroless images, the Debian and RPM packages and four workflows. It lacks the three registries, the package repository upload, the Procfile, the man page and what triggers each workflow.",
+        "elements": [
+          "technology.artifact.miniflux-binary",
+          "technology.artifact.alpine-container-image",
+          "technology.technologyprocess.docker-image-build",
+          "technology.technologyprocess.binary-build"
+        ],
+        "code": [".github/workflows/docker.yml", "Procfile", "miniflux.1"],
+        "missing": [
+          "registries and package repository",
+          "Procfile",
+          "man page",
+          "workflow triggers"
+        ]
+      }
+    },
+    {
+      "id": "deployment-02",
+      "area": "deployment",
+      "counted": false,
+      "verdict": {
+        "question": "deployment-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the single process, PostgreSQL with a pool, the listener modes, the systemd unit, the containers and the compose examples. It lacks splitting the HTTP and scheduler services, the service user the packages create and the Ansible role.",
+        "elements": [
+          "application.applicationcomponent.miniflux-server",
+          "application.applicationcomponent.http-server",
+          "technology.artifact.miniflux-service",
+          "technology.node.miniflux-container",
+          "technology.node.linux-host"
+        ],
+        "code": ["internal/cli/daemon.go", "contrib/ansible"],
+        "missing": [
+          "splitting HTTP and scheduler (DISABLE_HTTP_SERVICE/DISABLE_SCHEDULER_SERVICE)",
+          "service user",
+          "Ansible role"
+        ]
+      }
+    },
+    {
+      "id": "deployment-03",
+      "area": "deployment",
+      "counted": false,
+      "verdict": {
+        "question": "deployment-03",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The CLI description lists only some flags (-migrate, -create-admin, -reset-password, -refresh-feeds, -run-cleanup-tasks, -export-user-feeds, -healthcheck, -config-dump) and ends with '...'. It leaves out info and version, the config file, debug logging, flushing sessions and resetting feed errors and next-check times.",
+        "elements": [
+          "application.applicationcomponent.cli",
+          "application.applicationinterface.command-line-interface"
+        ],
+        "code": ["internal/cli/cli.go"],
+        "missing": [
+          "-info/-version, -config-file, -debug, -flush-sessions, -reset-feed-errors, -reset-feed-next-check-at"
+        ]
+      }
+    },
+    {
+      "id": "dependencies-01",
+      "area": "dependencies",
+      "counted": false,
+      "verdict": {
+        "question": "dependencies-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "PostgreSQL, the fetched websites (fetcher), proxies (proxy rotator), Google and OIDC providers, Let's Encrypt and the watch-time platforms (YouTube, Bilibili, Nebula, Odysee) are present. The video embed hosts and the optional external media proxy are missing.",
+        "elements": [
+          "technology.systemsoftware.postgre-sql",
+          "application.applicationcomponent.fetcher",
+          "application.applicationcomponent.proxy-rotator",
+          "application.applicationcomponent.o-auth2-manager",
+          "technology.technologyservice.lets-encrypt-acme",
+          "application.applicationcomponent.entry-processor"
+        ],
+        "code": ["internal/reader/rewrite/content_rewrite_functions.go"],
+        "missing": [
+          "video embed hosts",
+          "external media proxy (MEDIA_PROXY_CUSTOM_URL)"
+        ]
+      }
+    },
+    {
+      "id": "dependencies-02",
+      "area": "dependencies",
+      "counted": false,
+      "verdict": {
+        "question": "dependencies-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "Only lib/pq, go-webauthn and bcrypt are named. The model lacks goquery and x/net/html, the oauth2 and go-oidc libraries, the Prometheus client library, the minifier and x/crypto's autocert.",
+        "elements": [
+          "technology.systemsoftware.postgre-sql",
+          "security.authenticationconfig.web-authn-passkeys",
+          "application.applicationcomponent.crypto-utilities"
+        ],
+        "code": ["go.mod"],
+        "missing": [
+          "goquery/x/net/html",
+          "oauth2/go-oidc",
+          "prometheus client_golang",
+          "tdewolff/minify",
+          "x/crypto autocert"
+        ]
+      }
+    },
+    {
+      "id": "configuration-01",
+      "area": "configuration",
+      "counted": false,
+      "verdict": {
+        "question": "configuration-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The Configuration component says configuration comes from environment variables and a config file, with validation. Secrets read from _FILE variants, stopping the process on invalid or conflicting values, and the option groups are missing; only a few options appear scattered across elements.",
+        "elements": [
+          "application.applicationcomponent.configuration",
+          "motivation.principle.twelve-factor-app",
+          "technology.artifact.miniflux-conf"
+        ],
+        "code": ["internal/config/options.go", "internal/config/parser.go"],
+        "missing": [
+          "_FILE secrets",
+          "fail on invalid/conflicting values",
+          "the 91 options by group"
+        ]
+      }
+    },
+    {
+      "id": "configuration-02",
+      "area": "configuration",
+      "counted": false,
+      "verdict": {
+        "question": "configuration-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The users table lists theme, language, timezone, sorting, display mode, keyboard shortcuts, custom CSS/JS and filter rules. The Settings, Integrations and Authentication pages are present. Preferences for reading behaviour (mark read on view or media completion), touch navigation, reading time, media playback, external links and home page are missing.",
+        "elements": [
+          "data-store.collection.users",
+          "ux.view.settings-page",
+          "ux.view.authentication-settings-page",
+          "ux.view.integrations-page",
+          "api.operation.update-user"
+        ],
+        "code": ["internal/model/user.go"],
+        "missing": [
+          "reading behaviour, touch, reading-time, media playback, external-link and home-page preferences"
+        ]
+      }
+    },
+    {
+      "id": "security-01",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "Web sign-in methods, sessions, REST API key and Basic auth, the metrics guard, public routes and admin-only user management are covered. The model says ClientLogin uses account username and password and is subject to DISABLE_LOCAL_AUTH. The code checks the separate Google Reader credentials kept with the integration (googlereader/handler.go:106), so the model gets Fever and Google Reader's own credentials wrong.",
+        "elements": [
+          "security.authenticationconfig.local-password-authentication",
+          "security.authenticationconfig.api-token-authentication",
+          "security.role.administrator",
+          "navigation.navigationguard.web-session-guard",
+          "apm.exporterconfig.prometheus-metrics-exporter"
+        ],
+        "code": [
+          "internal/googlereader/handler.go:106",
+          "internal/fever/middleware.go"
+        ],
+        "missing": [
+          "Fever and Google Reader authenticate with their own per-user credentials, not account login"
+        ]
+      }
+    },
+    {
+      "id": "security-02",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "There are only four threats: XSS, CSRF, open proxy abuse and credential disclosure. SSRF, open redirects, MIME sniffing, referrer leaks, spoofed client IPs, protocol downgrade (HSTS) and search indexing are absent.",
+        "elements": [
+          "security.threat.cross-site-scripting-from-feed-content",
+          "security.threat.cross-site-request-forgery",
+          "security.countermeasure.content-security-policy",
+          "security.countermeasure.password-hashing"
+        ],
+        "code": [
+          "internal/http/response/builder.go",
+          "internal/reader/fetcher/request_builder.go"
+        ],
+        "missing": [
+          "SSRF",
+          "open redirect",
+          "MIME sniffing",
+          "referrer leaks",
+          "spoofed client IPs",
+          "downgrade/HSTS",
+          "search indexing"
+        ]
+      }
+    },
+    {
+      "id": "security-03",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "Hashed passwords, hashed session secrets, API key tokens, passkeys, Google and OIDC ids, integration credentials and per-feed credentials and proxies are in the data-store descriptions. The media proxy signing key and the instance secrets in configuration, shown redacted on the admin About page, are not.",
+        "elements": [
+          "data-store.collection.users",
+          "data-store.collection.web-sessions",
+          "data-store.collection.api-keys",
+          "data-store.collection.integrations",
+          "data-store.collection.feeds",
+          "data-store.collection.webauthn-credentials"
+        ],
+        "code": ["internal/config/parser.go", "internal/model/integration.go"],
+        "missing": [
+          "media proxy signing key",
+          "instance secrets in configuration and their redaction on About page"
+        ]
+      }
+    },
+    {
+      "id": "observability-01",
+      "area": "observability",
+      "counted": false,
+      "verdict": {
+        "question": "observability-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The slog configuration, the Prometheus metrics and their restricted endpoint and the Grafana dashboard are present. What the logs record (per-request lines, fetch problems, auth successes and failures), per-feed errors shown to the user, and the absence of tracing are missing.",
+        "elements": [
+          "apm.logconfiguration.structured-logging",
+          "apm.exporterconfig.prometheus-metrics-exporter",
+          "apm.dashboard.miniflux-grafana-dashboard",
+          "apm.metricinstrument.miniflux-db-connections"
+        ],
+        "code": [
+          "internal/http/server/middleware.go",
+          "internal/metric/metric.go"
+        ],
+        "missing": [
+          "log contents incl. authentication events",
+          "per-feed fetch errors shown to user",
+          "no traces"
+        ]
+      }
+    },
+    {
+      "id": "observability-02",
+      "area": "observability",
+      "counted": false,
+      "verdict": {
+        "question": "observability-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "Liveness and readiness at the root, the healthcheck under the base path, -healthcheck among the CLI flags and systemd readiness and watchdog are present. Maintenance mode is absent, and the watchdog's database ping is not described.",
+        "elements": [
+          "api.operation.liveness-probe",
+          "api.operation.readiness-probe",
+          "api.operation.healthcheck",
+          "application.applicationcomponent.systemd-notifier",
+          "application.applicationcomponent.cli"
+        ],
+        "code": [
+          "internal/http/server/healthcheck.go",
+          "internal/cli/daemon.go"
+        ],
+        "missing": ["maintenance mode", "watchdog pinging the database"]
+      }
+    },
+    {
+      "id": "testing-01",
+      "area": "testing",
+      "counted": false,
+      "verdict": {
+        "question": "testing-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "Unit tests by area, API integration tests through the Go client and CI with linters and CodeQL are present. The model names none of the untested parts (Fever API, CLI, migrations, feed refresh handler, most integration clients).",
+        "elements": [
+          "testing.testcoveragemodel.miniflux-test-suite",
+          "testing.testcoveragetarget.rest-api-integration-tests",
+          "technology.technologyprocess.continuous-integration"
+        ],
+        "code": [
+          ".github/workflows/tests.yml",
+          "internal/api/api_integration_test.go"
+        ],
+        "missing": ["the notable untested parts"]
+      }
+    }
+  ]
+}

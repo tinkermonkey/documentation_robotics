@@ -1,0 +1,730 @@
+{
+  "schema": 1,
+  "id": "cascade-baseline-6fab409-25937e",
+  "name": "cascade-baseline",
+  "changes": "Baseline: today's extraction cascade (Tier 0 rules plus Clef, --kind-narrow --tier0, the current question set) at origin/main on 2026-12-13, recorded as the baseline for its configuration (#1902)",
+  "source": {
+    "kind": "branch",
+    "location": "/Users/austinsand/workspace/documentation_robotics/.claude/worktrees/2003-completeness-questions-5ce00d",
+    "ref": "origin/main",
+    "commit": "6fab409735cf12747977ac85cc73789a1e49b0a6"
+  },
+  "configuration": {
+    "backend": "cloudflare:clef",
+    "qset": null,
+    "effort": null,
+    "agentModel": "opus",
+    "kindNarrow": true,
+    "tier0": true,
+    "corpora": [
+      "dr-cli",
+      "eshop",
+      "fastapi",
+      "jaeger-ui",
+      "miniflux",
+      "petclinic",
+      "umami",
+      "viewer"
+    ],
+    "limit": null
+  },
+  "configKey": "25937e53",
+  "rerunOf": null,
+  "created": "2026-12-13T15:54:04.082Z",
+  "updated": "2026-12-13T17:12:28.153Z",
+  "status": "complete",
+  "note": null,
+  "checkout": {
+    "dir": "/Users/austinsand/.dr-eval/experiments/checkouts/6fab409735cf-93203e",
+    "cliDir": "/Users/austinsand/.dr-eval/experiments/checkouts/6fab409735cf-93203e/cli",
+    "harnessDir": "/Users/austinsand/.dr-eval/experiments/checkouts/6fab409735cf-93203e/cli/scripts/classify-eval",
+    "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/6fab409735cf-93203e/cli/dist/cli.js",
+    "cliVersion": "0.19.0",
+    "builtAt": "2026-12-13T15:54:16.079Z"
+  },
+  "perCard": {
+    "tag": "cascade-baseline-6fab409-25937e",
+    "maxUsd": 2,
+    "corpora": {
+      "dr-cli": {
+        "predictions": "data/dr-cli/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 240,
+        "answered": 240,
+        "failed": 0,
+        "costUsd": 0.274751,
+        "dataSha256": "3963e3e8f16c338775355550706324abf58407de8a33e163cd3507beeff455a8",
+        "finishedAt": "2026-12-13T15:54:55.556Z"
+      },
+      "eshop": {
+        "predictions": "data/eshop/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 233,
+        "answered": 233,
+        "failed": 0,
+        "costUsd": 0.296078,
+        "dataSha256": "93c145337cf9dd2f768cf933e17431ea08b99935b4b124c56de1d016f1a5aae3",
+        "finishedAt": "2026-12-13T15:55:39.067Z"
+      },
+      "fastapi": {
+        "predictions": "data/fastapi/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 143,
+        "answered": 143,
+        "failed": 0,
+        "costUsd": 0.12008,
+        "dataSha256": "52bc6462a4437a069905ff15e8a7431bfa28db589747396dfbd4a3470d415347",
+        "finishedAt": "2026-12-13T15:55:56.731Z"
+      },
+      "jaeger-ui": {
+        "predictions": "data/jaeger-ui/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 223,
+        "answered": 223,
+        "failed": 0,
+        "costUsd": 0.207316,
+        "dataSha256": "edfe3dfbfe44dd7da7dab565521858a1c5d6859938b10032b410750d6a6b1efb",
+        "finishedAt": "2026-12-13T15:56:27.081Z"
+      },
+      "miniflux": {
+        "predictions": "data/miniflux/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 295,
+        "answered": 295,
+        "failed": 0,
+        "costUsd": 0.281993,
+        "dataSha256": "c3d521164cf2250d3869d4bc1bf3b61ddc71af484dd6f391d5a511563ccba5e5",
+        "finishedAt": "2026-12-13T15:57:18.726Z"
+      },
+      "petclinic": {
+        "predictions": "data/petclinic/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 106,
+        "answered": 106,
+        "failed": 0,
+        "costUsd": 0.097832,
+        "dataSha256": "317219d86635e2f065d83a43e85c69f21ceedeeac8d2ffb2d0b12e206d3ce762",
+        "finishedAt": "2026-12-13T15:57:31.649Z"
+      },
+      "umami": {
+        "predictions": "data/umami/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 202,
+        "answered": 202,
+        "failed": 0,
+        "costUsd": 0.178775,
+        "dataSha256": "aaa5d5fa29e71f15c32343d55843df39259f737ce07447ea2da61d6719de78a7",
+        "finishedAt": "2026-12-13T15:58:01.458Z"
+      },
+      "viewer": {
+        "predictions": "data/viewer/pred-clef@cascade-baseline-6fab409-25937e.jsonl",
+        "expected": 215,
+        "answered": 215,
+        "failed": 0,
+        "costUsd": 0.200005,
+        "dataSha256": "33958e9562b46b978ea5e77b21baf2bdb2e22e7a54626ac770594b73177b6ecb",
+        "finishedAt": "2026-12-13T15:58:36.826Z"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "kind": "predictions",
+      "corpus": "dr-cli",
+      "path": "data/dr-cli/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "eshop",
+      "path": "data/eshop/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "fastapi",
+      "path": "data/fastapi/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "jaeger-ui",
+      "path": "data/jaeger-ui/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "miniflux",
+      "path": "data/miniflux/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "petclinic",
+      "path": "data/petclinic/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "umami",
+      "path": "data/umami/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "viewer",
+      "path": "data/viewer/pred-clef@cascade-baseline-6fab409-25937e.jsonl"
+    },
+    {
+      "kind": "model",
+      "corpus": "miniflux",
+      "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/miniflux-opus/repo/documentation-robotics"
+    },
+    {
+      "kind": "verdicts",
+      "corpus": "miniflux",
+      "path": "experiments/judgments/cascade-baseline-6fab409-25937e/miniflux.v1.54ec86e884fa6218.opus.json"
+    },
+    {
+      "kind": "model",
+      "corpus": "jaeger-ui",
+      "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/jaeger-ui-opus/repo/documentation-robotics"
+    },
+    {
+      "kind": "verdicts",
+      "corpus": "jaeger-ui",
+      "path": "experiments/judgments/cascade-baseline-6fab409-25937e/jaeger-ui.v1.3cad2650bc7fc4fb.opus.json"
+    },
+    {
+      "kind": "model",
+      "corpus": "umami",
+      "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/umami-opus/repo/documentation-robotics"
+    },
+    {
+      "kind": "verdicts",
+      "corpus": "umami",
+      "path": "experiments/judgments/cascade-baseline-6fab409-25937e/umami.v1.588eb7c03ea6e6aa.opus.json"
+    }
+  ],
+  "cost": {
+    "perCardUsd": 1.65683,
+    "buildClefUsd": 9.627952,
+    "judge": {
+      "sessions": 3,
+      "turns": 121,
+      "inputTokens": 174,
+      "outputTokens": 72775,
+      "cacheReadTokens": 14564452,
+      "cacheCreationTokens": 426035,
+      "durationMs": 608342,
+      "wallMs": 613825,
+      "notionalUsd": 7.7774
+    }
+  },
+  "endToEnd": {
+    "builds": [
+      {
+        "id": "miniflux-opus",
+        "corpus": "miniflux",
+        "corpusCommit": "fb043227ef6ad98569c848e8cdade0d237dab87e",
+        "agent": "claude-code",
+        "agentModel": "opus",
+        "agentVersion": "2.1.340 (Claude Code)",
+        "test": false,
+        "status": "complete",
+        "note": null,
+        "modelDir": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/miniflux-opus/repo/documentation-robotics",
+        "scratchDir": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/miniflux-opus/repo",
+        "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/6fab409735cf-93203e/cli/dist/cli.js",
+        "transcript": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/miniflux-opus/transcript.jsonl",
+        "startedAt": "2026-12-13T15:55:39.479Z",
+        "finishedAt": "2026-12-13T16:18:53.899Z",
+        "caps": {
+          "maxTurns": 400,
+          "maxMinutes": 150,
+          "clefCapUsd": 2.26
+        },
+        "extraction": {
+          "tier1": "cloudflare-workers-ai:clef",
+          "tier1Off": null,
+          "cards": {
+            "total": 2906,
+            "decided": 1241,
+            "rejected": 63,
+            "narrowed": 4,
+            "undecided": 1598
+          },
+          "clefEstimateUsd": 1.99
+        },
+        "cost": {
+          "turns": 98,
+          "inputTokens": 148,
+          "outputTokens": 125480,
+          "cacheReadTokens": 17393592,
+          "cacheCreationTokens": 284042,
+          "durationMs": 991116,
+          "notionalUsd": 8.261246400000001,
+          "clefUsd": 2.078244
+        },
+        "model": {
+          "elements": 465,
+          "relationships": 928,
+          "byLayer": {
+            "motivation": 9,
+            "product": 23,
+            "security": 24,
+            "application": 95,
+            "technology": 25,
+            "api": 138,
+            "data-model": 25,
+            "data-store": 23,
+            "ux": 42,
+            "navigation": 35,
+            "apm": 14,
+            "testing": 12
+          },
+          "unlanded": 0
+        }
+      },
+      {
+        "id": "jaeger-ui-opus",
+        "corpus": "jaeger-ui",
+        "corpusCommit": "d6bbc16428e0e195f5e1e6bc7a2a400ef48a3c7b",
+        "agent": "claude-code",
+        "agentModel": "opus",
+        "agentVersion": "2.1.340 (Claude Code)",
+        "test": false,
+        "status": "complete",
+        "note": null,
+        "modelDir": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/jaeger-ui-opus/repo/documentation-robotics",
+        "scratchDir": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/jaeger-ui-opus/repo",
+        "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/6fab409735cf-93203e/cli/dist/cli.js",
+        "transcript": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/jaeger-ui-opus/transcript.jsonl",
+        "startedAt": "2026-12-13T16:02:47.222Z",
+        "finishedAt": "2026-12-13T16:26:11.784Z",
+        "caps": {
+          "maxTurns": 400,
+          "maxMinutes": 150,
+          "clefCapUsd": 2.71
+        },
+        "extraction": {
+          "tier1": "cloudflare-workers-ai:clef",
+          "tier1Off": null,
+          "cards": {
+            "total": 8666,
+            "decided": 4474,
+            "rejected": 1852,
+            "narrowed": 561,
+            "undecided": 1779
+          },
+          "clefEstimateUsd": 2.44
+        },
+        "cost": {
+          "turns": 106,
+          "inputTokens": 144,
+          "outputTokens": 119772,
+          "cacheReadTokens": 13865775,
+          "cacheCreationTokens": 343288,
+          "durationMs": 1025825,
+          "notionalUsd": 8.156710400000001,
+          "clefUsd": 2.324389
+        },
+        "model": {
+          "elements": 353,
+          "relationships": 625,
+          "byLayer": {
+            "motivation": 21,
+            "business": 4,
+            "product": 36,
+            "security": 6,
+            "application": 75,
+            "technology": 28,
+            "api": 50,
+            "data-model": 23,
+            "data-store": 8,
+            "ux": 71,
+            "navigation": 14,
+            "apm": 9,
+            "testing": 8
+          },
+          "unlanded": 0
+        }
+      },
+      {
+        "id": "umami-opus",
+        "corpus": "umami",
+        "corpusCommit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
+        "agent": "claude-code",
+        "agentModel": "opus",
+        "agentVersion": "2.1.340 (Claude Code)",
+        "test": false,
+        "status": "complete",
+        "note": null,
+        "modelDir": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/umami-opus/repo/documentation-robotics",
+        "scratchDir": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/umami-opus/repo",
+        "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/6fab409735cf-93203e/cli/dist/cli.js",
+        "transcript": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/umami-opus/transcript.jsonl",
+        "startedAt": "2026-12-13T16:29:32.126Z",
+        "finishedAt": "2026-12-13T17:09:03.449Z",
+        "caps": {
+          "maxTurns": 400,
+          "maxMinutes": 150,
+          "clefCapUsd": 6.5
+        },
+        "extraction": {
+          "tier1": "cloudflare-workers-ai:clef",
+          "tier1Off": null,
+          "cards": {
+            "total": 6740,
+            "decided": 1628,
+            "rejected": 979,
+            "narrowed": 970,
+            "undecided": 3163
+          },
+          "clefEstimateUsd": 5.6
+        },
+        "cost": {
+          "turns": 131,
+          "inputTokens": 206,
+          "outputTokens": 187542,
+          "cacheReadTokens": 19798001,
+          "cacheCreationTokens": 453299,
+          "durationMs": 1584926,
+          "notionalUsd": 11.5762804,
+          "clefUsd": 5.225319
+        },
+        "model": {
+          "elements": 1308,
+          "relationships": 2368,
+          "byLayer": {
+            "security": 56,
+            "application": 317,
+            "technology": 20,
+            "api": 239,
+            "data-model": 29,
+            "data-store": 47,
+            "ux": 506,
+            "navigation": 66,
+            "testing": 28
+          },
+          "unlanded": 0
+        }
+      }
+    ],
+    "judgments": [
+      {
+        "experiment": "cascade-baseline-6fab409-25937e",
+        "corpus": "miniflux",
+        "suiteVersion": 1,
+        "suiteFingerprint": "54ec86e884fa6218",
+        "agentModel": "opus",
+        "key": "cascade-baseline-6fab409-25937e/miniflux@v1:54ec86e884fa6218:opus",
+        "run": 1,
+        "status": "complete",
+        "model": {
+          "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/miniflux-opus/repo/documentation-robotics",
+          "sha256": "9acef81c60894622"
+        },
+        "buildId": "miniflux-opus",
+        "code": {
+          "path": "/Users/austinsand/workspace/eval-corpus/miniflux",
+          "commit": "fb043227ef6ad98569c848e8cdade0d237dab87e"
+        },
+        "verdicts": "experiments/judgments/cascade-baseline-6fab409-25937e/miniflux.v1.54ec86e884fa6218.opus.json",
+        "counts": {
+          "questions": 36,
+          "answered": 36,
+          "yes": 3,
+          "counted": 3,
+          "unanswered": 0
+        },
+        "completeness": 0.08333333333333333,
+        "sessions": [
+          {
+            "sessionId": "3cf13e36-936d-46d6-9ea5-f30c57372fd0",
+            "startedAt": "2026-12-13T16:19:02.664Z",
+            "finishedAt": "2026-12-13T16:23:03.836Z",
+            "stop": "complete",
+            "asked": [
+              "purpose-01",
+              "purpose-02",
+              "purpose-03",
+              "structure-01",
+              "features-01",
+              "features-02",
+              "features-03",
+              "features-04",
+              "user-flows-01",
+              "user-flows-02",
+              "ui-01",
+              "ui-02",
+              "ui-03",
+              "api-01",
+              "api-02",
+              "data-01",
+              "data-02",
+              "data-03",
+              "async-01",
+              "async-02",
+              "request-path-01",
+              "request-path-02",
+              "request-path-03",
+              "deployment-01",
+              "deployment-02",
+              "deployment-03",
+              "dependencies-01",
+              "dependencies-02",
+              "configuration-01",
+              "configuration-02",
+              "security-01",
+              "security-02",
+              "security-03",
+              "observability-01",
+              "observability-02",
+              "testing-01"
+            ],
+            "answered": 36,
+            "unusable": [],
+            "agentModelId": "claude-opus-5-5",
+            "authSource": "none",
+            "mcpServers": [
+              {
+                "name": "dr",
+                "status": "connected"
+              },
+              {
+                "name": "codebase-memory-mcp",
+                "status": "connected"
+              }
+            ],
+            "turns": 52,
+            "inputTokens": 76,
+            "outputTokens": 28325,
+            "cacheReadTokens": 6516146,
+            "cacheCreationTokens": 148297,
+            "durationMs": 240096,
+            "wallMs": 241174,
+            "notionalUsd": 3.0564092
+          }
+        ],
+        "cost": {
+          "sessions": 1,
+          "turns": 52,
+          "inputTokens": 76,
+          "outputTokens": 28325,
+          "cacheReadTokens": 6516146,
+          "cacheCreationTokens": 148297,
+          "durationMs": 240096,
+          "wallMs": 241174,
+          "notionalUsd": 3.0564
+        },
+        "started": "2026-12-13T16:19:02.663Z",
+        "updated": "2026-12-13T16:23:03.838Z"
+      },
+      {
+        "experiment": "cascade-baseline-6fab409-25937e",
+        "corpus": "jaeger-ui",
+        "suiteVersion": 1,
+        "suiteFingerprint": "3cad2650bc7fc4fb",
+        "agentModel": "opus",
+        "key": "cascade-baseline-6fab409-25937e/jaeger-ui@v1:3cad2650bc7fc4fb:opus",
+        "run": 1,
+        "status": "complete",
+        "model": {
+          "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/jaeger-ui-opus/repo/documentation-robotics",
+          "sha256": "b3e24ad7c700f0dd"
+        },
+        "buildId": "jaeger-ui-opus",
+        "code": {
+          "path": "/Users/austinsand/workspace/eval-corpus/jaeger-ui",
+          "commit": "d6bbc16428e0e195f5e1e6bc7a2a400ef48a3c7b"
+        },
+        "verdicts": "experiments/judgments/cascade-baseline-6fab409-25937e/jaeger-ui.v1.3cad2650bc7fc4fb.opus.json",
+        "counts": {
+          "questions": 35,
+          "answered": 35,
+          "yes": 4,
+          "counted": 4,
+          "unanswered": 0
+        },
+        "completeness": 0.11428571428571428,
+        "sessions": [
+          {
+            "sessionId": "ebea7927-4cb7-4611-b739-1864e8f3977c",
+            "startedAt": "2026-12-13T16:26:23.256Z",
+            "finishedAt": "2026-12-13T16:29:19.030Z",
+            "stop": "complete",
+            "asked": [
+              "purpose-01",
+              "purpose-02",
+              "features-01",
+              "features-02",
+              "features-03",
+              "features-04",
+              "features-05",
+              "features-06",
+              "features-07",
+              "features-08",
+              "features-09",
+              "user-flows-01",
+              "user-flows-02",
+              "ui-01",
+              "api-01",
+              "api-02",
+              "data-01",
+              "data-02",
+              "data-03",
+              "async-01",
+              "request-path-01",
+              "request-path-02",
+              "deployment-01",
+              "deployment-02",
+              "structure-01",
+              "structure-02",
+              "dependencies-01",
+              "dependencies-02",
+              "configuration-01",
+              "configuration-02",
+              "security-01",
+              "security-02",
+              "observability-01",
+              "testing-01",
+              "testing-02"
+            ],
+            "answered": 35,
+            "unusable": [],
+            "agentModelId": "claude-opus-5-5",
+            "authSource": "none",
+            "mcpServers": [
+              {
+                "name": "dr",
+                "status": "connected"
+              },
+              {
+                "name": "codebase-memory-mcp",
+                "status": "connected"
+              }
+            ],
+            "turns": 30,
+            "inputTokens": 42,
+            "outputTokens": 21549,
+            "cacheReadTokens": 3318017,
+            "cacheCreationTokens": 136501,
+            "durationMs": 173010,
+            "wallMs": 175774,
+            "notionalUsd": 2.1867593999999997
+          }
+        ],
+        "cost": {
+          "sessions": 1,
+          "turns": 30,
+          "inputTokens": 42,
+          "outputTokens": 21549,
+          "cacheReadTokens": 3318017,
+          "cacheCreationTokens": 136501,
+          "durationMs": 173010,
+          "wallMs": 175774,
+          "notionalUsd": 2.1868
+        },
+        "started": "2026-12-13T16:26:23.255Z",
+        "updated": "2026-12-13T16:29:19.030Z"
+      },
+      {
+        "experiment": "cascade-baseline-6fab409-25937e",
+        "corpus": "umami",
+        "suiteVersion": 1,
+        "suiteFingerprint": "588eb7c03ea6e6aa",
+        "agentModel": "opus",
+        "key": "cascade-baseline-6fab409-25937e/umami@v1:588eb7c03ea6e6aa:opus",
+        "run": 1,
+        "status": "complete",
+        "model": {
+          "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-6fab409-25937e/umami-opus/repo/documentation-robotics",
+          "sha256": "a5735a52885822ff"
+        },
+        "buildId": "umami-opus",
+        "code": {
+          "path": "/Users/austinsand/workspace/eval-corpus/umami",
+          "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad"
+        },
+        "verdicts": "experiments/judgments/cascade-baseline-6fab409-25937e/umami.v1.588eb7c03ea6e6aa.opus.json",
+        "counts": {
+          "questions": 36,
+          "answered": 36,
+          "yes": 4,
+          "counted": 4,
+          "unanswered": 0
+        },
+        "completeness": 0.1111111111111111,
+        "sessions": [
+          {
+            "sessionId": "ddf7635d-06a3-45fc-8f4b-a7e6a778b126",
+            "startedAt": "2026-12-13T17:09:11.274Z",
+            "finishedAt": "2026-12-13T17:12:28.151Z",
+            "stop": "complete",
+            "asked": [
+              "purpose-01",
+              "purpose-02",
+              "structure-01",
+              "features-01",
+              "features-02",
+              "features-03",
+              "features-04",
+              "user-flows-01",
+              "user-flows-02",
+              "user-flows-03",
+              "ui-01",
+              "ui-02",
+              "api-01",
+              "api-02",
+              "api-03",
+              "api-04",
+              "data-01",
+              "data-02",
+              "data-03",
+              "data-04",
+              "async-01",
+              "request-path-01",
+              "request-path-02",
+              "request-path-03",
+              "request-path-04",
+              "deployment-01",
+              "deployment-02",
+              "dependencies-01",
+              "configuration-01",
+              "configuration-02",
+              "security-01",
+              "security-02",
+              "security-03",
+              "security-04",
+              "observability-01",
+              "testing-01"
+            ],
+            "answered": 36,
+            "unusable": [],
+            "agentModelId": "claude-opus-5-5",
+            "authSource": "none",
+            "mcpServers": [
+              {
+                "name": "dr",
+                "status": "connected"
+              },
+              {
+                "name": "codebase-memory-mcp",
+                "status": "connected"
+              }
+            ],
+            "turns": 39,
+            "inputTokens": 56,
+            "outputTokens": 22901,
+            "cacheReadTokens": 4730289,
+            "cacheCreationTokens": 141237,
+            "durationMs": 195236,
+            "wallMs": 196877,
+            "notionalUsd": 2.5341978000000003
+          }
+        ],
+        "cost": {
+          "sessions": 1,
+          "turns": 39,
+          "inputTokens": 56,
+          "outputTokens": 22901,
+          "cacheReadTokens": 4730289,
+          "cacheCreationTokens": 141237,
+          "durationMs": 195236,
+          "wallMs": 196877,
+          "notionalUsd": 2.5342
+        },
+        "started": "2026-12-13T17:09:11.271Z",
+        "updated": "2026-12-13T17:12:28.152Z"
+      }
+    ]
+  },
+  "comparison": null
+}

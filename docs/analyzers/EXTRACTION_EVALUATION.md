@@ -47,7 +47,9 @@ and `experiments/experiments.md` lists every experiment with its result.
 compared with the baseline of its own configuration
 ([#1902](https://github.com/tinkermonkey/documentation_robotics/issues/1902); decided 2026-12-13):
 
-- **Tier 0 plus Clef** on Cloudflare Workers AI, today's production cascade. It is recorded now.
+- **Tier 0 plus Clef** on Cloudflare Workers AI, today's production cascade. It is recorded as the
+  registry entry `cascade-baseline-6fab409-25937e` (2026-12-13), per card on all eight corpora and end
+  to end on the three held-out ones; what it shows is in "The baseline" below.
 - **Tier 0 plus Claude Haiku**, the Claude arm of
   [#1593](https://github.com/tinkermonkey/documentation_robotics/issues/1593)
   (`claude-haiku --effort medium --kind-narrow --tier0`). It is recorded as the registry entry
@@ -179,7 +181,7 @@ Reported, never netted against quality: a cheaper experiment that is worse is st
 maintainer weighs the trade.
 
 - **Clef dollars**: each prediction's `cost_usd` (Workers AI list price), summed per corpus and in
-  all. The milestone's Clef spend is capped at $5, mostly for the baseline. A whole-repository build
+  all. The milestone's Clef spend is capped at $15 (raised from $5 on 2026-12-13), mostly for the baseline. A whole-repository build
   costs far more than the per-card run: Tier 1 is asked about every card Tier 0 leaves, about 1,600
   in miniflux, 2,300 in jaeger-ui and 4,100 in umami, so roughly $2, $2.50 and $5.40 (about $10 an
   experiment) on origin/main of 2026-12-13. A build's Clef spend is capped and recorded with it.
@@ -213,6 +215,99 @@ So an experiment **improves extraction** when, on the held-out corpora, its mode
 than the baseline's by a paired test that can tell, and the per-card measures and the cost show no
 loss the maintainer isn't willing to take. Each measure is reported in full whatever the verdict;
 none is folded into a single score.
+
+## The baseline
+
+Today's extraction cascade, Tier 0 rules plus Clef (`cloudflare:clef --kind-narrow --tier0` with the
+checkout's question set, agent model Opus), was recorded on 2026-12-13 as the baseline of its arm
+([#1902](https://github.com/tinkermonkey/documentation_robotics/issues/1902)). The registry entry is
+`cascade-baseline-6fab409-25937e`, run from `origin/main` at `6fab409`. It was measured per card on
+all eight corpora and end to end on the three held-out ones. The Claude Haiku arm's baseline is
+`haiku-with-suggestions-51bc0a4-2a5bcf` from #1593. It was measured per card only, and it is in
+[TIER1_CALIBRATION.md](TIER1_CALIBRATION.md) section 21. `experiments/experiments.md` lists both
+as "the baseline of its arm".
+
+These are one run per arm. They describe where an experiment starts from, and they don't settle
+anything about the cascade.
+
+### Per card
+
+1,657 gold cards: every card on all eight corpora answered, none failed, $1.66 of Clef. Accuracy is
+agreement with the Opus-labelled gold (Wilson 95% intervals; report
+`data/held-out@clef@cascade-baseline-6fab409-25937e@jaeger-ui+miniflux+umami+viewer+eshop.md`).
+
+| Scope                                          | Cards | Layer accuracy    | Type accuracy, end to end |
+| ---------------------------------------------- | ----- | ----------------- | ------------------------- |
+| jaeger-ui (held out)                           | 223   | 82.5% (77.0–86.9) | 79.4% (73.6–84.2)         |
+| miniflux (held out)                            | 295   | 83.4% (78.7–87.2) | 81.7% (76.9–85.7)         |
+| umami (held out)                               | 202   | 84.2% (78.5–88.5) | 81.2% (75.2–86.0)         |
+| **held out, pooled**                           | 720   | 83.3% (80.4–85.9) | 80.8% (77.8–83.5)         |
+| viewer (seen)                                  | 215   | 82.8% (77.2–87.2) | 79.1% (73.1–84.0)         |
+| eshop (seen)                                   | 233   | 83.3% (77.9–87.5) | 76.0% (70.1–81.0)         |
+| in-sample, pooled (dr-cli, fastapi, petclinic) | 489   | 89.2% (86.1–91.6) | 83.4% (79.9–86.5)         |
+
+A Tier 0 rule decided 120 of the 720 held-out cards. Clef answered the other 600.
+
+**Ranking and calibration.** The suggestions are judged by how they rank, not by whether they could
+act alone (the ranking target above). Held out, pooled:
+
+- The not-element band (137 cards, 94.2% right) ranks 23.5 points above the escalate band (406
+  cards, 70.7%). It meets the target.
+- The accept band (57 cards, 89.5%) ranks 18.8 points above the escalate band, but its interval's
+  lower bound (78.9%) is not 10 points clear. It misses the target, and in jaeger-ui and miniflux
+  it has 9 and 2 cards.
+- The AUC is 0.75.
+
+Clef's probabilities rank its answers better than they state their odds. On the 600 held-out cards
+it was asked, its mean probability for the layer it chose is 0.54, and 80.8% of those layers are
+right (Brier 0.205, ECE 0.278 over ten bins). It is under-confident by about 27 points; the seen
+and in-sample corpora show the same. The prediction's `confidence` field is lower still (mean
+0.29), so read it as a ranking score, not a probability.
+
+For scale only, since the two are different arms and never compared: #1593's Claude Haiku
+"with suggestions" arm got 59.7% type accuracy on the same 720 held-out cards.
+
+### End to end
+
+An Opus builder agent, with Tier 1 Clef on, built each held-out repository's model from the
+cascade's cards. Then an Opus judge answered the corpus's completeness questions (suite version 1)
+against that model and the code.
+
+| Corpus     | Cards to Tier 1 (of all) | Clef  | Model built                         | Build: turns, time | Completeness (Wilson 95%)     | Judge: turns, time |
+| ---------- | ------------------------ | ----- | ----------------------------------- | ------------------ | ----------------------------- | ------------------ |
+| jaeger-ui  | 2,340 (of 8,666)         | $2.32 | 353 elements, 625 relationships     | 106, 17 min        | 4/35 = 11.4% (4.5–26.0)       | 30, 3 min          |
+| miniflux   | 1,602 (of 2,906)         | $2.08 | 465 elements, 928 relationships     | 98, 17 min         | 3/36 = 8.3% (2.9–21.8)        | 52, 4 min          |
+| umami      | 4,133 (of 6,740)         | $5.23 | 1,308 elements, 2,368 relationships | 131, 26 min        | 4/36 = 11.1% (4.4–25.3)       | 39, 3 min          |
+| **pooled** |                          | $9.63 |                                     | 335, 60 min        | **11/107 = 10.3% (5.8–17.5)** | 121, 10 min        |
+
+The low completeness says more about the suite's bar than about empty models. The models are broad.
+miniflux's has all 51 REST routes as operations, all 14 tables and all 31 views. Most "no" answers
+name two or three details the question's `yes_when` asks for and the model lacks: the database's
+enum types, `RUN_MIGRATIONS` at startup, several of the CLI's flags, the library
+dependencies, a flow's ordered steps. The judge held each question to its bar, as it is asked to.
+So the end-to-end measure has room to move in both directions, and it will separate experiments
+only by the paired test on discordant questions. With 107 questions and a baseline near 10%, an
+experiment needs at least six questions moved one way before the report can tell.
+
+**The builders rejected every Route card in jaeger-ui and miniflux, and modelled the API by hand.**
+In miniflux the Route cards are mostly outbound URLs. Integration clients and the Go client package
+reach them through `HTTP_CALLS` and `CALLS` edges, while the server's own Go 1.22 `ServeMux` routes
+(about 150 in `internal/api` and `internal/ui`) have no Route node. In jaeger-ui the agent read them as
+test-fixture URLs and analytics categories. The test build of miniflux showed the same. It is an
+extraction defect, recorded in [#2062](https://github.com/tinkermonkey/documentation_robotics/issues/2062).
+An experiment that fixes it should show in the `api` questions.
+
+### Cost and time
+
+- **Clef:** $1.66 per card plus $9.63 for the three builds' Tier 1 fills, $11.29 in all, within the
+  milestone's $15. The fills came within 7% of the builder's estimates: miniflux $2.08 against
+  $1.99, jaeger-ui $2.32 against $2.44, umami $5.23 against $5.60.
+- **Claude Code**, on the subscription, nothing billed:
+  - builds: 335 turns, about 432k output tokens and 51M cache-read tokens, 60 minutes of agent time;
+  - judging: 121 turns, about 73k output tokens and 14.6M cache-read tokens, 10 minutes.
+  - Claude Code's notional list price was about $28 for the builds and $7.80 for the judging.
+- **Wall time:** each build took a few minutes to index, run Tier 0 and fill Tier 1 before the agent
+  started. The longest end to end was umami, at about 45 minutes.
 
 ## Agent runs happen only when required
 
