@@ -99,7 +99,10 @@ model is a different experiment, not a comparison.
    their suggestions are a head start, and the agent reads the code and decides. A suggestion is never
    accepted as is just because it was made, so what is measured is how much the extraction helps an
    agent, not how many of its suggestions survive. Building is the workstream "Build each held-out
-   corpus's model with an experiment" ([#2010](https://github.com/tinkermonkey/documentation_robotics/issues/2010)).
+   corpus's model with an experiment" ([#2010](https://github.com/tinkermonkey/documentation_robotics/issues/2010)):
+   `build-model.ts` runs the experiment checkout's own `dr` on a scratch copy of the repository and the agent
+   with that `dr`'s MCP server, and records the model folder with the experiment (the classify-eval README's
+   "Building a corpus's model").
 2. **Judge.** A second agent, the judge, answers the corpus's completeness questions from the model,
    checking the model's answer against the code and the question's evidence pointers. An answer found
    only in the code is not a "yes". Judging is the workstream "Judge an extraction's model complete
@@ -161,7 +164,10 @@ Reported, never netted against quality: a cheaper experiment that is worse is st
 maintainer weighs the trade.
 
 - **Clef dollars**: each prediction's `cost_usd` (Workers AI list price), summed per corpus and in
-  all. The milestone's Clef spend is capped at $5, mostly for the baseline.
+  all. The milestone's Clef spend is capped at $5, mostly for the baseline. A whole-repository build
+  costs far more than the per-card run: Tier 1 is asked about every card Tier 0 leaves, about 1,600
+  in miniflux, 2,300 in jaeger-ui and 4,100 in umami, so roughly $2, $2.50 and $5.40 (about $10 an
+  experiment) on origin/main of 2026-12-13. A build's Clef spend is capped and recorded with it.
 - **Claude Code**: for each agent run (build and judge apart), turns, input and output tokens, and
   wall-clock time, from the run's result record (`num_turns`, `usage`, `duration_ms`). Runs are on
   the subscription; the dollar figure Claude Code reports is notional and is recorded but not
@@ -224,6 +230,7 @@ Agent runs cost time, and on the subscription they share capacity with everythin
 | Whole-repository clones          | `bun corpora.ts --fetch`, `~/workspace/eval-corpus/<corpus>`                                                  |
 | Question suites and their format | `data/<corpus>/completeness/suite.json`, the README's "Completeness questions"; `bun completeness.ts --check` |
 | Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                                      |
+| Building a corpus's model        | `build-model.ts`, `lib/corpus-build.ts`; the README's "Building a corpus's model"                             |
 | The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                                  |
 | The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                                            |
 

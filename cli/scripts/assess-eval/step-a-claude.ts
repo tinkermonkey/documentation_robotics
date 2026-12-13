@@ -5,11 +5,14 @@
  * step-a.ts reaches it only past the spend guard.
  *
  * The turn cap is enforced here, by counting assistant messages in the stream and ending the
- * process at the cap, so it does not depend on a `claude` flag. The budget cap is `claude`'s own
- * `--max-budget-usd`.
+ * process at the cap, so it does not depend on a `claude` flag. So is the time cap, when the
+ * invocation sets one. The budget cap is `claude`'s own `--max-budget-usd`.
+ *
+ * classify-eval's corpus model builder (build-model.ts) uses the same invoker with its own tool
+ * list and no budget cap: a build runs on the subscription and is capped by turns and time.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
@@ -40,6 +43,19 @@ export function mcpConfigJson(servers: McpServerSpec[]): string {
   return JSON.stringify({ mcpServers }, null, 2);
 }
 
+/** The servers with their environment values hidden, for printing: an env may carry a key. */
+export function redactedEnv(servers: McpServerSpec[]): McpServerSpec[] {
+  return servers.map((s) => ({
+    ...s,
+    env: Object.fromEntries(
+      Object.entries(s.env).map(([k, v]) => [
+        k,
+        k.startsWith("DR_MCP_") ? v : "<set>"
+      ])
+    )
+  }));
+}
+
 export function buildClaudeArgs(
   inv: AgentInvocation,
   mcpConfigPath: string
@@ -52,14 +68,27 @@ export function buildClaudeArgs(
     "--verbose",
     "--mcp-config",
     mcpConfigPath,
-    "--strict-mcp-config",
-    "--max-budget-usd",
-    String(inv.maxBudgetUsd),
-    "--allowedTools",
-    ...ALLOWED_TOOLS
+    "--strict-mcp-config"
   ];
+  if (inv.maxBudgetUsd !== undefined)
+    args.push("--max-budget-usd", String(inv.maxBudgetUsd));
+  args.push("--allowedTools", ...(inv.allowedTools ?? ALLOWED_TOOLS));
+  if (inv.settingSources) args.push("--setting-sources", inv.settingSources);
   if (inv.model) args.push("--model", inv.model);
   return args;
+}
+
+/**
+ * The session's environment: the caller's, without `CLAUDECODE`. Claude Code sets it in the
+ * processes it starts and refuses to run nested under it, so a runner started from a Claude Code
+ * session would otherwise fail at once (the CLI's own client strips it the same way).
+ */
+export function sessionEnv(
+  env: NodeJS.ProcessEnv = process.env
+): NodeJS.ProcessEnv {
+  const out = { ...env };
+  delete out.CLAUDECODE;
+  return out;
 }
 
 interface StreamState {
@@ -123,6 +152,9 @@ export function resultFromStream(
       typeof r.total_cost_usd === "number" ? r.total_cost_usd : undefined,
     inputTokens: usage.input_tokens,
     outputTokens: usage.output_tokens,
+    cacheReadTokens: usage.cache_read_input_tokens,
+    cacheCreationTokens: usage.cache_creation_input_tokens,
+    durationMs: typeof r.duration_ms === "number" ? r.duration_ms : undefined,
     sessionId: typeof r.session_id === "string" ? r.session_id : undefined,
     stop,
     error: stop === "error" ? subtype || "error" : undefined
@@ -136,7 +168,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       .map((a) => (/\s/.test(a) ? JSON.stringify(a.slice(0, 60) + "...") : a))
       .join(" ") +
     `\n  (cwd ${inv.cwd}; the session is ended at ${inv.maxTurns} assistant turns)\n  mcp-config:\n` +
-    mcpConfigJson(inv.mcpServers)
+    mcpConfigJson(redactedEnv(inv.mcpServers))
       .split("\n")
       .map((l) => "    " + l)
       .join("\n"),
@@ -151,13 +183,23 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       writeFileSync(cfg, mcpConfigJson(inv.mcpServers), { mode: 0o600 });
       const child = spawn(bin, buildClaudeArgs(inv, cfg), {
         cwd: inv.cwd,
+        env: sessionEnv(),
         stdio: ["ignore", "pipe", "inherit"]
       });
       const lines: string[] = [];
       let buf = "";
       let turns = 0;
       let capped = false;
+      let timedOut = false;
+      const timer =
+        inv.timeoutMs !== undefined
+          ? setTimeout(() => {
+              timedOut = true;
+              child.kill("SIGTERM");
+            }, inv.timeoutMs)
+          : undefined;
       const done = (fn: () => void) => {
+        if (timer) clearTimeout(timer);
         rmSync(dir, { recursive: true, force: true });
         fn();
       };
@@ -169,6 +211,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
           buf = buf.slice(i + 1);
           if (!line.trim()) continue;
           lines.push(line);
+          if (inv.transcriptPath) appendFileSync(inv.transcriptPath, line + "\n");
           if (
             /"type"\s*:\s*"assistant"/.test(line) &&
             ++turns >= inv.maxTurns
@@ -181,11 +224,20 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
       child.on("error", (e) => done(() => reject(e)));
       child.on("close", () =>
         done(() => {
-          if (buf.trim()) lines.push(buf);
+          if (buf.trim()) {
+            lines.push(buf);
+            if (inv.transcriptPath) appendFileSync(inv.transcriptPath, buf + "\n");
+          }
           const r = resultFromStream(lines, inv.maxTurns);
-          resolve(
-            capped && r.stop === "error" ? { ...r, stop: "max-turns" } : r
-          );
+          // a session ended by the runner has no result message: say which cap ended it
+          if (r.stop === "error" && timedOut)
+            resolve({ ...r, stop: "timeout", error: undefined });
+          else
+            resolve(
+              capped && r.stop === "error"
+                ? { ...r, stop: "max-turns", error: undefined }
+                : r
+            );
         })
       );
     })

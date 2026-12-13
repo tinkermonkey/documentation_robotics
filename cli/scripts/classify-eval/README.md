@@ -452,6 +452,70 @@ the same as JSON, and a run records it in the entry's `checkout`. Nothing in the
 
 Tests: `cli/tests/unit/scripts/classify-eval-experiment.test.ts`.
 
+## Building a corpus's model
+
+The end-to-end measure (`docs/analyzers/EXTRACTION_EVALUATION.md`) reads the model a Claude Code agent builds of a
+held-out corpus's **whole repository** from an experiment's extraction. `build-model.ts` builds it, for one experiment
+and corpus at a time, only when asked (#2010). The judge (#2002) then reads the model.
+
+```bash
+bun corpora.ts --fetch                                                   # the whole-repository clones, once
+bun build-model.ts <experiment-id> --corpus miniflux --dry-run           # free: the scratch copy, Tier 0 and the Clef estimate
+bun build-model.ts <experiment-id> --corpus miniflux --clef-cap-usd 2.50 # Tier 0 plus Tier 1, refused if the estimate is over the cap
+bun build-model.ts <experiment-id> --corpus miniflux --tier0-only        # no Tier 1: recorded as a Tier-0 build, a different build
+bun build-model.ts --test origin/main --corpus miniflux --tier0-only     # a test build of a source with no per-card run
+bun build-model.ts <experiment-id> --corpus miniflux --force             # build it again, as a new build (-r2)
+```
+
+**What a build does.** It copies the corpus's clone (`~/workspace/eval-corpus/<corpus>`, at its `source_commit`; the
+clone is never changed) to `<builds folder>/<experiment id>/<build id>/repo` (`--builds-dir`, else
+`$DR_EVAL_BUILDS_DIR`, else `~/.dr-eval/builds`). There it runs the experiment checkout's own `dr` (set up by
+`setUpCheckout`, or the entry's `checkout`): `init`, `analyzer index`, and `analyzer classify --tier0-only`, which spends
+nothing and counts the cards Tier 0 leaves for Tier 1. When the configuration's backend is one the CLI's Tier 1 serves
+(`cloudflare:clef` is), it opts the scratch copy in to Tier 1 (`dr analyzer tier1 enable`, the monthly cap set to
+`--clef-cap-usd`) and fills Tier 1's cache (`dr analyzer classify`). Then a Claude Code agent runs headless in the scratch
+copy, on the configuration's agent model (`--agent-model` to differ, recorded), with the checkout's `dr mcp` and
+codebase-memory attached and only `Read`, `Grep` and `Glob` besides; at most `--max-turns` (400) turns and
+`--max-minutes` (150) minutes. Its prompt asks for a model of the whole repository through the dr extract flow,
+interpreting every card as DR's founding rule asks (suggestions are a head start, never accepted as is), adding what no
+card shows, and landing its changesets. It never names a completeness question: the suites are held out from the
+builder. A changeset the agent leaves staged is landed after it, so the model folder holds all its work. The build's
+folder keeps `build.log` (the `dr` commands), `transcript.jsonl` (the agent's stream) and `summary.md` (its last message).
+
+Three things keep the agent's run the experiment's and nothing else's. `dr mcp` runs **in process**
+(`DR_MCP_IN_PROCESS=1`): without it, it bridges to the user's central DR process, and that process's `dr`, not the
+experiment's, would answer. Claude Code starts an MCP server without its own environment, so a Tier-1 build passes the
+provider's credentials (from the repository's `.env`) in the server's config, a private temporary file; without them the
+cards carry no Tier-1 hints. And the session loads only project and local settings (`--setting-sources project,local`),
+so the user's own plugins and hooks don't steer it. The invoker is assess-eval's (`step-a-claude.ts`); the CLI's
+Claude Code client is a chat client and records no turns, tokens or cost.
+
+**Clef.** A Tier-1 build asks Clef about every card Tier 0 leaves undecided or narrowed, across the whole repository.
+On origin/main (2026-12-13) that is 1,602 of miniflux's 2,906 cards (about $2.05 at its measured $0.00128 a card),
+2,340 of jaeger-ui's 8,666 (about $2.46) and 4,133 of umami's 6,740 (about $5.37): about $10 per experiment that uses
+Clef. The price per card is the mean of the corpus's committed `pred-<model>@*.jsonl` predictions that cost something.
+`--clef-cap-usd` is required for a Tier-1 build; a build whose estimate is over it is refused before anything is sent,
+and the cap is also Tier 1's monthly cap in the scratch copy, so the fill can't spend past it.
+
+**The record.** The build is appended to the entry's `endToEnd.builds` (written as `running` first, so a second start
+refuses), with `id` (`<corpus>-<agentModel>`, `-tier0` without Tier 1, `-r<n>` when forced), `corpus`, `corpusCommit`,
+`agent`, `agentModel`, `agentVersion`, `test`, `status` (`complete`; `max-turns` or `timeout` when a cap ended it, still
+with the model it built; `error`; `failed` when no model was built), `note`, `modelDir` (the judge's input: the scratch
+copy's `documentation-robotics/`), `scratchDir` (the code it describes), `dr`, `transcript`, the times, `caps`,
+`extraction` (`tier1` or why it was off, Tier 0's card counts, the Clef estimate), `cost` (turns, input, output and
+cache tokens, `durationMs`, Claude Code's notional dollars, and `clefUsd` from the scratch copy's spend ledger) and
+`model` (elements, relationships, elements per layer, changesets the agent left staged). The entry's `outputs` gets
+`{ kind: "model", corpus, path: modelDir }` and its `cost` gets `buildClefUsd`. A build of the same experiment, corpus,
+agent model and Tier-1 use is **refused** unless `--force`; a failed one can be run again. The model folder lives
+outside the repository: the registry records where.
+
+**Test builds.** `--test <source>` builds from a source with no per-card run, in a test entry (`testRun: true`, id
+`test-<name>-<commit7>-<config6>`). A test entry is never the same experiment as a real run of that commit and
+configuration (`sameExperiment` skips it) nor a baseline (`comparableTo` skips it), and its builds carry `test: true`.
+
+Tests: `cli/tests/unit/scripts/classify-eval-corpus-build.test.ts` (and the invoker's in
+`cli/tests/unit/scripts/assess-step-a-runner.test.ts`).
+
 ## Training set (#1473 step 1)
 
 `bun trainset.ts --repos-root /path --repos documentation_robotics,documentation_robotics_viewer,heimdall` builds

@@ -17,7 +17,9 @@ import { checkLog, parseLog } from "../../../scripts/assess-eval/log-check.js";
 import {
   buildClaudeArgs,
   mcpConfigJson,
-  resultFromStream
+  redactedEnv,
+  resultFromStream,
+  sessionEnv
 } from "../../../scripts/assess-eval/step-a-claude.js";
 import {
   buildMcpServers,
@@ -278,6 +280,57 @@ describe("Claude Code invoker", () => {
       stop: "complete",
       inputTokens: 10
     });
+  });
+  it("serves the named dr in process, so its own code answers and not the user's central DR process", () => {
+    const cfg = JSON.parse(mcpConfigJson(inv().mcpServers));
+    expect(cfg.mcpServers.dr.env.DR_MCP_IN_PROCESS).toBe("1");
+  });
+  it("takes a caller's tools and setting sources, and passes no budget cap when none is given", () => {
+    const a = buildClaudeArgs(
+      {
+        ...inv(),
+        maxBudgetUsd: undefined,
+        allowedTools: ["mcp__dr", "Read"],
+        settingSources: "project,local"
+      },
+      "/tmp/c.json"
+    );
+    expect(a).not.toContain("--max-budget-usd");
+    expect(a.slice(a.indexOf("--allowedTools") + 1, a.indexOf("--allowedTools") + 3)).toEqual(["mcp__dr", "Read"]);
+    expect(a[a.indexOf("--setting-sources") + 1]).toBe("project,local");
+    expect(buildClaudeArgs(inv(), "/tmp/c.json")).not.toContain("--setting-sources");
+  });
+  it("hides environment values when printing a command, except dr's own settings", () => {
+    const servers = inv().mcpServers.map((s) => ({ ...s, env: { ...s.env, CLOUDFLARE_API_TOKEN: "secret" } }));
+    const printed = mcpConfigJson(redactedEnv(servers));
+    expect(printed).not.toContain("secret");
+    expect(printed).toContain("/repo");
+  });
+  it("starts the session without Claude Code's nested-session marker", () => {
+    const env = sessionEnv({ CLAUDECODE: "1", PATH: "/bin" });
+    expect(env.CLAUDECODE).toBeUndefined();
+    expect(env.PATH).toBe("/bin");
+  });
+  it("reads cache tokens and time from the result", () => {
+    const r = resultFromStream(
+      [
+        JSON.stringify({
+          type: "result",
+          subtype: "success",
+          result: "x",
+          num_turns: 2,
+          duration_ms: 1234,
+          usage: {
+            input_tokens: 1,
+            output_tokens: 2,
+            cache_read_input_tokens: 3,
+            cache_creation_input_tokens: 4
+          }
+        })
+      ],
+      5
+    );
+    expect(r).toMatchObject({ cacheReadTokens: 3, cacheCreationTokens: 4, durationMs: 1234 });
   });
   it("reads a budget stop, and a stream with no result", () => {
     expect(

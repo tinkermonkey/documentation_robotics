@@ -38,12 +38,27 @@ export interface AgentInvocation {
   cwd: string;
   mcpServers: McpServerSpec[];
   maxTurns: number;
-  /** The most one session may spend, in USD. */
-  maxBudgetUsd: number;
+  /**
+   * The most one session may spend, in USD (Claude Code's own `--max-budget-usd`). Left out, no
+   * budget cap is passed: a run on the subscription, where the figure is notional, is capped by
+   * turns and time instead.
+   */
+  maxBudgetUsd?: number;
   model?: string;
+  /** The tools the session may use unattended; default `ALLOWED_TOOLS` (step-a-claude.ts). */
+  allowedTools?: string[];
+  /** Wall-clock cap: the session is ended after this many milliseconds (stop `timeout`). */
+  timeoutMs?: number;
+  /** Where to append the session's stream-json lines as they arrive (its transcript). */
+  transcriptPath?: string;
+  /**
+   * Claude Code's `--setting-sources`: the settings it loads. `project,local` leaves out the user's own
+   * settings (their plugins and hooks), so a measured run depends on the repository and the prompt only.
+   */
+  settingSources?: string;
 }
 
-export type Stop = "complete" | "max-turns" | "budget" | "error";
+export type Stop = "complete" | "max-turns" | "budget" | "timeout" | "error";
 
 export interface AgentResult {
   /** The agent's final message: where its verdict lines are read from. */
@@ -52,6 +67,10 @@ export interface AgentResult {
   costUsd?: number;
   inputTokens?: number;
   outputTokens?: number;
+  cacheReadTokens?: number;
+  cacheCreationTokens?: number;
+  /** Claude Code's own `duration_ms` for the session. */
+  durationMs?: number;
   sessionId?: string;
   stop: Stop;
   error?: string;
@@ -198,7 +217,10 @@ export function buildMcpServers(
       name: "dr",
       command: o.drCommand.command,
       args: [...o.drCommand.args, "mcp"],
-      env: { DR_MCP_ROOT_PATH: o.repo }
+      // In process: the named dr serves the tools itself. Without it `dr mcp` bridges to the user's
+      // central DR process, whatever dr that runs, and a --dr-command (or an experiment's dr) is not
+      // what answers.
+      env: { DR_MCP_ROOT_PATH: o.repo, DR_MCP_IN_PROCESS: "1" }
     },
     {
       name: "codebase-memory-mcp",
