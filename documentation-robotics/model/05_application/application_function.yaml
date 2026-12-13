@@ -33763,3 +33763,54 @@ application.applicationfunction.large-drift-step:
     created_at: 2026-12-12T19:01:03.171Z
     updated_at: 2026-12-12T19:01:03.171Z
     version: 1
+application.applicationfunction.corpus-role:
+  id: 1f7dc56e-2f0d-48bc-9dfe-708a686e5501
+  path: application.applicationfunction.corpus-role
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: corpusRole
+  description: "The role of a corpus in a measurement: held-out, seen or in-sample, from its meta.json held_out and seen fields."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: corpusRole
+  metadata:
+    created_at: 2026-12-13T13:47:53.664Z
+    updated_at: 2026-12-13T13:47:53.664Z
+    version: 1
+application.applicationfunction.plan-fetch:
+  id: a6ef9427-c5a7-4638-af4a-6b6a35f0ae02
+  path: application.applicationfunction.plan-fetch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planFetch
+  description: "For each requested corpus, what fetching its whole repository at source_commit would do: clone, already present at the commit, or present at another state (left alone)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: planFetch
+  metadata:
+    created_at: 2026-12-13T13:47:53.664Z
+    updated_at: 2026-12-13T13:47:53.664Z
+    version: 1
+application.applicationfunction.fetch-corpora:
+  id: 0345e033-f8ca-44bd-9ab5-219427ad721a
+  path: application.applicationfunction.fetch-corpora
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fetchCorpora
+  description: Clone each held-out corpus's whole repository at its source_commit into the shared eval-corpus folder. Idempotent; never deletes or modifies an existing clone.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/corpora.ts
+        symbol: fetchCorpora
+  metadata:
+    created_at: 2026-12-13T13:47:53.664Z
+    updated_at: 2026-12-13T13:47:53.664Z
+    version: 1

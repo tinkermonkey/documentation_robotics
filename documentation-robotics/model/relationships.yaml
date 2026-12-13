@@ -14702,6 +14702,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.corpus-role
+  target: application.applicationservice.eval-corpus-registry
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.count-by-layer-and-type
   target: data-model.objectschema.layer-type-counts
   predicate: accesses
@@ -17754,6 +17759,16 @@
 - source: application.applicationfunction.fetch-central-health
   target: application.applicationfunction.viewer-setting
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fetch-corpora
+  target: application.applicationfunction.plan-fetch
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fetch-corpora
+  target: application.applicationservice.eval-corpus-registry
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.fetch-otlpexporter-export
@@ -25828,6 +25843,16 @@
 - source: application.applicationfunction.plan-elements
   target: application.applicationfunction.symbol-spellings
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-fetch
+  target: application.applicationfunction.corpus-role
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-fetch
+  target: application.applicationservice.eval-corpus-registry
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.plan-fills
@@ -38990,6 +39015,12 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationservice.eval-corpus-registry
+  target: product.softwarecapability.extraction-experiment-measurement
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
 - source: application.applicationservice.exchange-each-spec-mapping-with-context-studio
   target: application.applicationservice.mapping-context-studio-exchange
   predicate: depends-on
@@ -42307,6 +42338,17 @@
   predicate: supports
   layer: product
   targetLayer: motivation
+  category: structural
+- source: product.softwarecapability.extraction-experiment-measurement
+  target: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.softwarecapability.extraction-experiment-measurement
+  target: product.milestone.extraction-evaluation-framework
+  predicate: scheduled-for
+  layer: product
   category: structural
 - source: product.softwarecapability.model-exploration
   target: motivation.goal.dr-is-the-spec-for-software-changes
@@ -54089,6 +54131,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.clone-root-takes-the-flag-then-dr-eval-corpus-dir-then-workspace-eval-corpus
+  target: application.applicationservice.eval-corpus-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.code-drift-is-reconciled-only-by-an-as-built-landing-1094-a-plans-verification-record-is-refused-at-7880d0d8
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -61883,6 +61931,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.corpus-role-reads-held-out-and-seen
+  target: application.applicationfunction.corpus-role
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-role-refuses-a-corpus-that-is-both
+  target: application.applicationfunction.corpus-role
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.create-commit-progress-reporter-always-ends-a-success-with-applied-total-and-phase-done-even-when-bf8cfc47
   target: application.applicationfunction.create-commit-progress-reporter
   predicate: tests
@@ -67453,6 +67513,12 @@
   category: structural
 - source: testing.testcasesketch.farm-validation-with-cross-model-references-should-validate-farm-models-with-cross-model-references
   target: application.applicationfunction.write-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.fetch-corpora-clones-at-the-commit-then-finds-it-present-and-never-touches-a-folder-that-differs
+  target: application.applicationfunction.fetch-corpora
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73919,6 +73985,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.plan-fetch-clones-only-what-is-missing-and-leaves-everything-else-alone
+  target: application.applicationfunction.plan-fetch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.plan-from-changeset-nets-out-add-then-delete-folds-add-then-update-into-the-add-and-drops-a-ce9be534
   target: application.applicationfunction.plan-from-changeset
   predicate: tests
@@ -78137,6 +78209,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise
+  target: application.applicationfunction.fetch-corpora
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.remove-server-record-removes-the-record-and-its-token
   target: data-store.collection.server-record
   predicate: accesses
@@ -82075,6 +82153,24 @@
   category: structural
 - source: testing.testcasesketch.the-commit-progress-channel-matches-root-paths-by-their-resolved-form
   target: application.applicationfunction.same-root-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-corpora-agree-with-the-lists-other-scripts-keep
+  target: application.applicationservice.eval-corpus-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-corpora-give-every-held-out-corpus-a-repository-and-a-full-commit-to-clone
+  target: application.applicationservice.eval-corpus-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-corpora-hold-the-roles-decided-on-2026-12-13-1899
+  target: application.applicationfunction.corpus-role
   predicate: tests
   layer: testing
   targetLayer: application

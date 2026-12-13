@@ -63922,3 +63922,165 @@ testing.testcasesketch.identifiers-strips-the-layers-and-hashes-a-form-over-64-c
     created_at: 2026-12-12T17:09:03.928Z
     updated_at: 2026-12-12T17:09:03.928Z
     version: 1
+testing.testcasesketch.clone-root-takes-the-flag-then-dr-eval-corpus-dir-then-workspace-eval-corpus:
+  id: 94ef8316-67d9-41ef-ac18-f7e3dbbd8df2
+  path: testing.testcasesketch.clone-root-takes-the-flag-then-dr-eval-corpus-dir-then-workspace-eval-corpus
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cloneRoot > takes the flag, then DR_EVAL_CORPUS_DIR, then ~/workspace/eval-corpus
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: cloneRoot > takes the flag, then DR_EVAL_CORPUS_DIR, then ~/workspace/eval-corpus
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.corpus-role-reads-held-out-and-seen:
+  id: b3182743-45a2-476e-90cc-4ff8cdf7b659
+  path: testing.testcasesketch.corpus-role-reads-held-out-and-seen
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: corpusRole > reads held_out and seen
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: corpusRole > reads held_out and seen
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.corpus-role-refuses-a-corpus-that-is-both:
+  id: 17ffe5a1-eecb-4ee8-acf2-ddabaedbda18
+  path: testing.testcasesketch.corpus-role-refuses-a-corpus-that-is-both
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: corpusRole > refuses a corpus that is both
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: corpusRole > refuses a corpus that is both
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.fetch-corpora-clones-at-the-commit-then-finds-it-present-and-never-touches-a-folder-that-differs:
+  id: 51c2eff3-23a8-49f4-8af3-8d2dbd519c5d
+  path: testing.testcasesketch.fetch-corpora-clones-at-the-commit-then-finds-it-present-and-never-touches-a-folder-that-differs
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fetchCorpora > clones at the commit, then finds it present, and never touches a folder that differs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: fetchCorpora > clones at the commit, then finds it present, and never touches a folder that differs
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.plan-fetch-clones-only-what-is-missing-and-leaves-everything-else-alone:
+  id: 10302e3d-c85e-49fe-9a22-3cb8c61f19e3
+  path: testing.testcasesketch.plan-fetch-clones-only-what-is-missing-and-leaves-everything-else-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: planFetch > clones only what is missing and leaves everything else alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: planFetch > clones only what is missing and leaves everything else alone
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise:
+  id: 74995e61-8e51-4c29-b423-fe3a0f770332
+  path: testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: remoteUrl > clones from GitHub unless DR_EVAL_CLONE_BASE says otherwise
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: remoteUrl > clones from GitHub unless DR_EVAL_CLONE_BASE says otherwise
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.the-committed-corpora-agree-with-the-lists-other-scripts-keep:
+  id: 76dd9f5c-f333-45a5-b016-15831debebe4
+  path: testing.testcasesketch.the-committed-corpora-agree-with-the-lists-other-scripts-keep
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed corpora > agree with the lists other scripts keep
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: the committed corpora > agree with the lists other scripts keep
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.the-committed-corpora-give-every-held-out-corpus-a-repository-and-a-full-commit-to-clone:
+  id: 1307335f-98c0-42dc-a150-921e8d2f84c5
+  path: testing.testcasesketch.the-committed-corpora-give-every-held-out-corpus-a-repository-and-a-full-commit-to-clone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed corpora > give every held-out corpus a repository and a full commit to clone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: the committed corpora > give every held-out corpus a repository and a full commit to clone
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
+testing.testcasesketch.the-committed-corpora-hold-the-roles-decided-on-2026-12-13-1899:
+  id: 61914af1-c862-42e5-b52c-3b67d13da8c2
+  path: testing.testcasesketch.the-committed-corpora-hold-the-roles-decided-on-2026-12-13-1899
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed corpora > hold the roles decided on 2026-12-13 (#1899)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-corpora.test.ts
+        symbol: the committed corpora > hold the roles decided on 2026-12-13 (#1899)
+  metadata:
+    created_at: 2026-12-13T13:57:52.073Z
+    updated_at: 2026-12-13T13:57:52.073Z
+    version: 1
