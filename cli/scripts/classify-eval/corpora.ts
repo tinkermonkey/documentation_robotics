@@ -71,10 +71,15 @@ export function cloneAt(
   mkdirSync(path.dirname(step.dir), { recursive: true });
   try {
     mkdirSync(step.dir);
-  } catch {
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST")
+      return {
+        ok: true,
+        detail: "the folder appeared meanwhile (another session): left alone"
+      };
     return {
-      ok: true,
-      detail: "the folder appeared meanwhile (another session): left alone"
+      ok: false,
+      detail: `can't create ${step.dir}: ${(e as Error).message}`
     };
   }
   const steps: string[][] = [
