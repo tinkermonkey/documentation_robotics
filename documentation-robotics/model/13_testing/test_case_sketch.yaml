@@ -64792,3 +64792,39 @@ testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-th
     created_at: 2026-12-13T14:15:23.069Z
     updated_at: 2026-12-13T14:15:23.069Z
     version: 1
+testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf:
+  id: 6636cead-0e78-4a75-b4f9-9581e7e48f49
+  path: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-6a5feeaf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > keys a configuration by effort and agent model too, and a baseline by everything but the suggestions
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > keys a configuration by effort and agent model too, and a baseline by everything but the suggestions
+  metadata:
+    created_at: 2026-12-13T14:33:29.904Z
+    updated_at: 2026-12-13T14:33:29.904Z
+    version: 1
+testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d:
+  id: 18aadf9e-90bd-4fbe-8a45-c60b2c95579c
+  path: testing.testcasesketch.experiment-registry-takes-a-claude-backend-with-an-effort-and-no-question-set-a-decision-model-with-cc491f9d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > takes a Claude backend with an effort and no question set, a decision model with a question set and no effort
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > takes a Claude backend with an effort and no question set, a decision model with a question set and no effort
+  metadata:
+    created_at: 2026-12-13T14:33:29.905Z
+    updated_at: 2026-12-13T14:33:29.905Z
+    version: 1

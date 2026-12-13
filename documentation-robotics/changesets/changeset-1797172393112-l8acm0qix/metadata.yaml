@@ -1,0 +1,10 @@
+id: changeset-1797172393112-l8acm0qix
+name: classify-eval-experiment-backends-and-arms
+description: The classify-eval experiment runner takes any classify.ts backend (Claude ones with an effort), records the agent model in an experiment's configuration, and looks baselines up by configuration arm (#1593).
+created: 2026-12-13T14:33:13.160Z
+modified: 2026-12-13T14:35:48.470Z
+status: committed
+baseSnapshot: v2:sha256:e7eec70670b0135340457b9431053245ba0a70054d65e6a2278e6fac9233f2af
+origin:
+  kind: plan
+purpose: plan

@@ -22236,7 +22236,7 @@ data-model.objectschema.experiment-configuration:
   type: objectschema
   layer_id: data-model
   name: ExperimentConfiguration
-  description: "How an experiment is run per card: backend, qset, Tier-0 and kind narrowing, corpora and limit."
+  description: "How an experiment is run per card: backend (any classify.ts backend, Claude ones included), qset or effort, Tier-0 and kind narrowing, the agent model of the later agent steps, corpora and limit."
   attributes:
     type: object
   source_reference:
