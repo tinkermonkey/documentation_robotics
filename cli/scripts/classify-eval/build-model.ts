@@ -325,6 +325,14 @@ async function main(): Promise<number> {
   };
   const ledger = path.join(scratch, ".dr", "analyzers", "cbm", "tier1-spend.jsonl");
   const clefSpent = () => (existsSync(ledger) ? ledgerUsd(readFileSync(ledger, "utf8")) : 0);
+  // an interrupted build is recorded as failed (it can be run again), not left "running", which refuses the next start
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => {
+      build.cost.clefUsd = clefSpent();
+      fail(`interrupted (${signal}); its partial work is in ${scratch}`);
+      process.exit(130);
+    });
+  }
 
   try {
     const checkout = checkoutFor(entry, flags);

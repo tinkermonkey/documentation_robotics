@@ -501,7 +501,7 @@ and the cap is also Tier 1's monthly cap in the scratch copy, so the fill can't 
 **The record.** The build is appended to the entry's `endToEnd.builds` (written as `running` first, so a second start
 refuses), with `id` (`<corpus>-<agentModel>`, `-tier0` without Tier 1, `-r<n>` when forced), `corpus`, `corpusCommit`,
 `agent`, `agentModel`, `agentVersion`, `test`, `status` (`complete`; `max-turns` or `timeout` when a cap ended it, still
-with the model it built; `error`; `failed` when no model was built), `note`, `modelDir` (the judge's input: the scratch
+with the model it built; `error`; `failed` when no model was built or the build was interrupted), `note`, `modelDir` (the judge's input: the scratch
 copy's `documentation-robotics/`), `scratchDir` (the code it describes), `dr`, `transcript`, the times, `caps`,
 `extraction` (`tier1` or why it was off, Tier 0's card counts, the Clef estimate), `cost` (turns, input, output and
 cache tokens, `durationMs`, Claude Code's notional dollars, and `clefUsd` from the scratch copy's spend ledger) and
