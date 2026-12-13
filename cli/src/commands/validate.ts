@@ -293,7 +293,7 @@ async function validateOrphansOnly(model: Model, outputPath?: string): Promise<v
   if (noSchemaCount > 0) parts.push(`${noSchemaCount} no-schema`);
   console.log(ansis.dim(`Summary: ${parts.length > 0 ? parts.join(", ") : "0 actionable"}`));
   if (connectableCount > 0) {
-    console.log(ansis.dim("Run /dr-relate --orphans to wire connectable elements"));
+    console.log(ansis.dim("Wire connectable elements in a changeset with /dr-plan (relationship_add through the dr MCP server)"));
   }
 }
 

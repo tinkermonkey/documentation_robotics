@@ -1,0 +1,19 @@
+id: changeset-1797189449313-ggpz814f3
+name: 2092-stale-plugin-pieces
+description: |-
+  Clean up the stale pieces of the dr plugin for Claude Code (#2092): the plugin and `dr claude install` carry only the MCP-era commands and skills.
+
+  **In scope:**
+  - `product.feature.dr-plugin-for-claude-code`: commands are `/dr-plan`, `/dr-extract`, `/dr-verify`; the eight older commands (dr-design, dr-analyzer, dr-changeset, dr-info, dr-init, dr-model, dr-relate, dr-validate) are retired; `dr_changeset_reviewer` reviews through the MCP changeset tools; `dr_codebase_memory` teaches the MCP codebase tools first.
+  - `product.feature.agent-driven-extraction`: it is `/dr-extract` now, not the removed `/dr-map`.
+  - CLI hints that named the retired commands (`dr validate`, the audit report, `dr claude install`) point at `/dr-plan`, `/dr-extract`, `/dr-verify`.
+  - `agents/` stays: it is the source `scripts/build-plugin-agents.ts` generates `plugin-agents/` from.
+
+  **Done when:** `integrations/claude_code/commands/` holds only the three commands `plugin.json` lists, both skills name MCP tools, no CLI output names a retired command, and the tests pass.
+created: 2026-12-13T19:17:29.388Z
+modified: 2026-12-13T19:37:01.235Z
+status: committed
+baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
+origin:
+  kind: plan
+purpose: plan

@@ -214,7 +214,7 @@ dr analyzer index --force
 
 **Don't have separate directories?** No action needed — DR defaults to the model directory.
 
-For complete details, see [dr-analyzer.md dual-root documentation](../commands/dr-analyzer.md).
+For complete details, see the dual-root section of the [`dr_codebase_memory` skill](../skills/dr_codebase_memory/SKILL.md).
 
 ---
 
@@ -252,7 +252,7 @@ Next Steps: dr validate --strict
 ```
 ✓ Schema validation passed
 ✓ Reference validation passed
-⚠ 2 semantic warnings (see /dr-model)
+⚠ 2 semantic warnings (fix them in a changeset with /dr-plan)
 
 Ready for export/sharing
 ```
@@ -268,7 +268,7 @@ Ready for export/sharing
 | "Index stale"       | `dr analyzer index` to refresh                                         |
 | "Many gaps"         | `/dr-extract ./src --layers api` to re-extract                         |
 | "Wrong codebase"    | Set `codebase_path` in manifest.yaml, then `dr analyzer index --force` |
-| "Validation errors" | `dr validate --strict` to see details, then `/dr-model` to fix         |
+| "Validation errors" | `dr validate --strict` to see details, then `/dr-plan` to fix          |
 | "Lost in process"   | Read `END_TO_END_WALKTHROUGH.md` for detailed guide                    |
 
 ---
@@ -293,10 +293,10 @@ Ready for export/sharing
 
 - `/dr-extract` — See `commands/dr-extract.md`
 - `/dr-verify` — See `commands/dr-verify.md`
-- `dr validate` — See `commands/dr-validate.md`
+- `dr validate` — See `dr validate --help` (in an MCP session, `model_validate`)
 
 **Want to explore your model?**
 
-- `/dr-model` — Manually add/edit elements
+- `/dr-plan` — Add or edit elements in a changeset
 - `dr search` — Query elements
 - `dr show <element-id>` — Inspect details

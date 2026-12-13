@@ -774,7 +774,7 @@ describe("project_upgrade and per-project integration files (#1252)", () => {
   async function withOlderClaudeFiles(): Promise<void> {
     await currentModel(dir);
     await withClaudeFiles("0.6.0");
-    await rm(command("dr-model.md"));
+    await rm(command("dr-verify.md"));
   }
 
   it("says what the upgrade would change and which installed files the dr plugin carries, and writes nothing", async () => {
@@ -786,27 +786,27 @@ describe("project_upgrade and per-project integration files (#1252)", () => {
     const claude = body.integrations.claude;
     expect(claude).toMatchObject({ folder: ".claude", installedVersion: "0.6.0", state: "upgrade-available" });
     expect(claude.files.add).toBe(1);
-    expect(claude.paths).toContain("add .claude/commands/dr-model.md");
-    // The plugin carries its skills, /dr-plan and two agents; the other commands are only here
+    expect(claude.paths).toContain("add .claude/commands/dr-verify.md");
+    // The plugin carries everything dr claude install puts here: its skills, the three commands and two agents (#2092)
     expect(claude.plugin.inPlugin).toContain(".claude/commands/dr-plan.md");
     expect(claude.plugin.inPlugin).toContain(".claude/agents/dr-architect.md");
     expect(claude.plugin.inPlugin.some((path: string) => path.startsWith(".claude/skills/"))).toBe(true);
-    expect(claude.plugin.notInPlugin).toContain(".claude/commands/dr-changeset.md");
-    // The lists carry the true counts; the retired agent and commands are not among them
-    expect(claude.plugin.notInPluginCount).toBe(claude.plugin.notInPlugin.length);
+    expect(claude.plugin.notInPlugin).toEqual([]);
+    expect(claude.plugin.notInPluginCount).toBe(0);
+    // The retired agent and commands are not among them
     const full = parse(await projectUpgradeHandler({ rootPath: dir, detail: "full" })).integrations.claude;
-    expect(full.plugin.notInPlugin).toHaveLength(claude.plugin.notInPluginCount);
-    expect(full.plugin.notInPlugin).not.toContain(".claude/agents/dr-extractor.md");
-    expect(full.plugin.notInPlugin).not.toContain(".claude/commands/dr-sync.md");
-    // The note names what each side carries from the lists themselves
+    expect(full.plugin.inPlugin).toHaveLength(claude.plugin.inPluginCount);
+    expect(full.plugin.inPlugin).not.toContain(".claude/agents/dr-extractor.md");
+    expect(full.plugin.inPlugin).not.toContain(".claude/commands/dr-sync.md");
+    // The note names what the plugin carries from the list itself
     expect(body.integrations.note).toContain("commands /dr-extract, /dr-plan");
     expect(body.integrations.note).toContain("agents dr-advisor, dr-architect");
-    expect(body.integrations.note).toContain("so removing .claude/ would drop them");
+    expect(body.integrations.note).toContain("it carries everything they hold, so the user can remove them");
     expect(body.integrations.note).toContain("upgradeIntegrations: true");
     expect(body.integrations.note).not.toContain("there is no tool for it");
     // A preview writes nothing
     expect(yaml.parse(await readFile(versionFile(), "utf8")).version).toBe("0.6.0");
-    expect(await fileExists(command("dr-model.md"))).toBe(false);
+    expect(await fileExists(command("dr-verify.md"))).toBe(false);
   });
 
   it("upgrades them with upgradeIntegrations and apply, even when the model is current", async () => {
@@ -817,7 +817,7 @@ describe("project_upgrade and per-project integration files (#1252)", () => {
     expect(body.status).toBe("up-to-date");
     expect(body.integrations.claude.state).toBe("upgraded");
     expect(body.integrations.note).toContain("Upgraded .claude");
-    expect(await fileExists(command("dr-model.md"))).toBe(true);
+    expect(await fileExists(command("dr-verify.md"))).toBe(true);
     expect(yaml.parse(await readFile(versionFile(), "utf8")).version).not.toBe("0.6.0");
 
     const again = parse(await projectUpgradeHandler({ rootPath: dir }));
@@ -829,44 +829,44 @@ describe("project_upgrade and per-project integration files (#1252)", () => {
   it("leaves files at this dr's version alone, edits and all, and lists the edited ones as kept", async () => {
     await currentModel(dir);
     await withClaudeFiles();
-    await writeFile(command("dr-changeset.md"), "Our own notes on changesets\n");
-    await rm(command("dr-model.md"));
+    await writeFile(command("dr-plan.md"), "Our own notes on changesets\n");
+    await rm(command("dr-verify.md"));
 
     const preview = parse(await projectUpgradeHandler({ rootPath: dir }));
     expect(preview.integrations.claude.state).toBe("up-to-date");
-    expect(preview.integrations.claude.kept).toEqual([".claude/commands/dr-changeset.md"]);
+    expect(preview.integrations.claude.kept).toEqual([".claude/commands/dr-plan.md"]);
     expect(preview.integrations.claude.files).toBeUndefined();
     expect(preview.integrations.note).toContain("stay as they are: no upgrade is pending");
     expect(preview.integrations.note).not.toContain("from an older dr");
 
     const applied = parse(await projectUpgradeHandler({ rootPath: dir, apply: true, upgradeIntegrations: true }));
     expect(applied.integrations.claude.state).toBe("up-to-date");
-    expect(await readFile(command("dr-changeset.md"), "utf8")).toBe("Our own notes on changesets\n");
-    expect(await fileExists(command("dr-model.md"))).toBe(false);
+    expect(await readFile(command("dr-plan.md"), "utf8")).toBe("Our own notes on changesets\n");
+    expect(await fileExists(command("dr-verify.md"))).toBe(false);
   });
 
   it("names the files edited here that an upgrade from an older dr would replace", async () => {
     await withOlderClaudeFiles();
-    await writeFile(command("dr-changeset.md"), "Our own notes on changesets\n");
+    await writeFile(command("dr-plan.md"), "Our own notes on changesets\n");
 
     const body = parse(await projectUpgradeHandler({ rootPath: dir }));
 
-    expect(body.integrations.claude.wouldReplace).toEqual([".claude/commands/dr-changeset.md"]);
-    expect(body.integrations.claude.paths).toContain("overwrite .claude/commands/dr-changeset.md");
-    expect(body.integrations.note).toContain("1 file edited here would be replaced in .claude: .claude/commands/dr-changeset.md.");
+    expect(body.integrations.claude.wouldReplace).toEqual([".claude/commands/dr-plan.md"]);
+    expect(body.integrations.claude.paths).toContain("overwrite .claude/commands/dr-plan.md");
+    expect(body.integrations.note).toContain("1 file edited here would be replaced in .claude: .claude/commands/dr-plan.md.");
   });
 
   it("upgrades them on the path where a model migration runs, too", async () => {
     await currentModel(dir);
     await setSpecVersion(dir, "0.14.0");
     await withClaudeFiles("0.6.0");
-    await rm(command("dr-model.md"));
+    await rm(command("dr-verify.md"));
 
     const body = parse(await projectUpgradeHandler({ rootPath: dir, apply: true, upgradeIntegrations: true }));
 
     expect(body.status).toBe("applied");
     expect(body.integrations.claude.state).toBe("upgraded");
-    expect(await fileExists(command("dr-model.md"))).toBe(true);
+    expect(await fileExists(command("dr-verify.md"))).toBe(true);
     // A real migration: slower than the others
   }, 120_000);
 

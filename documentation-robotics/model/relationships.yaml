@@ -66766,6 +66766,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-extract-command-has-no-escalation-band-tier-2-or-analyzer-pre-briefs-left
+  target: product.feature.agent-driven-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.dr-extract-command-is-not-described-as-consuming-pre-briefs-anywhere-in-the-shipped-guides
+  target: product.feature.agent-driven-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.dr-extract-command-makes-the-agent-the-interpreter-of-every-card
+  target: product.feature.agent-driven-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.dr-extract-command-runs-the-cascade-through-the-mcp-tools-in-order
+  target: product.feature.agent-driven-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
 - source: testing.testcasesketch.dr-farm-add-dr-farm-v2-adds-a-repository-to-the-user-farm-when-no-folder-farm-is-found-naming-it-545553fb
   target: application.applicationfunction.farm-manifest-load
   predicate: tests
@@ -66927,30 +66951,6 @@
   predicate: tests
   layer: testing
   targetLayer: application
-  category: structural
-- source: testing.testcasesketch.dr-map-command-has-no-escalation-band-tier-2-or-analyzer-pre-briefs-left
-  target: product.feature.agent-driven-extraction
-  predicate: tests
-  layer: testing
-  targetLayer: product
-  category: structural
-- source: testing.testcasesketch.dr-map-command-is-not-described-as-consuming-pre-briefs-anywhere-in-the-shipped-guides
-  target: product.feature.agent-driven-extraction
-  predicate: tests
-  layer: testing
-  targetLayer: product
-  category: structural
-- source: testing.testcasesketch.dr-map-command-makes-the-agent-the-interpreter-of-every-card
-  target: product.feature.agent-driven-extraction
-  predicate: tests
-  layer: testing
-  targetLayer: product
-  category: structural
-- source: testing.testcasesketch.dr-map-command-runs-the-cascade-through-the-mcp-tools-in-order
-  target: product.feature.agent-driven-extraction
-  predicate: tests
-  layer: testing
-  targetLayer: product
   category: structural
 - source: testing.testcasesketch.dr-mcp-changeset-tools-changeset-list-returns-the-created-changeset-with-rest-equivalent-metadata
   target: application.applicationservice.changeset-list-handler

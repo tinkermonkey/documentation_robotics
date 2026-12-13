@@ -65,7 +65,6 @@ describe("/dr-extract command", () => {
 
   it("is not described as consuming pre-briefs anywhere in the shipped guides", () => {
     for (const rel of [
-      "integrations/claude_code/commands/dr-analyzer.md",
       "integrations/claude_code/docs/README.md",
       "integrations/claude_code/docs/QUICK_START.md",
       "integrations/claude_code/docs/END_TO_END_WALKTHROUGH.md",

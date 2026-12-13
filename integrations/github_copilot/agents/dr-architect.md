@@ -1284,15 +1284,13 @@ You have layer-specific skills that auto-activate when needed. These provide det
 
 ## Working with Other Tools
 
-### Commands You Support
+### Workflows You Support
 
-You work seamlessly with slash commands:
+The dr MCP server's prompts and the matching skills carry the three workflows:
 
-- `/dr-model` → Natural language modeling
-- `/dr-validate` → Quick validation
-- `/dr-changeset` → Changeset management
-- `/dr-extract` → Extraction entry point
-- `/dr-init` → Project initialization
+- `plan` (`dr_change_planning`) → Plan a change as a staged changeset, build from its brief, verify the build
+- `extract` (`dr_extract`) → Extract the code into the model, or reconcile the model with changed code
+- `verify` (`dr_verify`) → Check the model against the code and the spec, read-only
 
 ### Skills That Complement You
 
