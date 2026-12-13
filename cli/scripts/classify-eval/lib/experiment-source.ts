@@ -79,9 +79,10 @@ export function resolveSource(spec: string, options: { ref?: string; repo: strin
     const ref = options.ref ?? spec;
     return { kind, location: options.repo, ref, commit: revParseCommit(options.repo, ref) };
   }
-  const dir = path.resolve(spec);
+  // a folder inside a checkout names the checkout: its top level is what is fetched
+  let dir = path.resolve(spec);
   try {
-    run("git", ["rev-parse", "--git-dir"], { cwd: dir });
+    dir = run("git", ["rev-parse", "--show-toplevel"], { cwd: dir });
   } catch {
     throw new Error(`${dir} is not a git checkout`);
   }

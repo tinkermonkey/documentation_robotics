@@ -5,7 +5,7 @@
  * no network, no model calls, no installs.
  */
 import { afterAll, describe, expect, it } from "bun:test";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { run } from "../../../scripts/classify-eval/lib/exec.js";
@@ -30,7 +30,7 @@ import {
 import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, remainingUsd, runNameOf } from "../../../scripts/classify-eval/lib/experiment-run.js";
 import { checkoutDirFor, layoutOf, linkData, readMarker, setUpCheckout, unsupportedFlags } from "../../../scripts/classify-eval/lib/experiment-checkout.js";
 
-const tmp = mkdtempSync(path.join(os.tmpdir(), "classify-eval-experiment-"));
+const tmp = realpathSync(mkdtempSync(path.join(os.tmpdir(), "classify-eval-experiment-")));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 let n = 0;
 const fresh = (name: string) => {
@@ -141,6 +141,14 @@ describe("experiment source", () => {
     git(r.dir, "checkout", "--quiet", "--detach", r.first);
     expect(resolveSource(r.dir, { repo: "/unused" })).toEqual({ kind: "path", location: r.dir, ref: null, commit: r.first });
     expect(resolveSource(r.dir, { ref: "exp", repo: "/unused" }).commit).toBe(r.third);
+  });
+
+  it("takes a folder inside a worktree for the worktree, so its top level is what is fetched", () => {
+    const r = repo();
+    mkdirSync(path.join(r.dir, "sub", "dir"), { recursive: true });
+    const s = resolveSource(path.join(r.dir, "sub", "dir"), { repo: r.dir });
+    expect(s.location).toBe(run("git", ["rev-parse", "--show-toplevel"], { cwd: r.dir }));
+    expect(s.commit).toBe(run("git", ["rev-parse", "HEAD"], { cwd: r.dir }));
   });
 
   it("refuses a worktree with uncommitted changes to tracked files, because an experiment is a commit", () => {
