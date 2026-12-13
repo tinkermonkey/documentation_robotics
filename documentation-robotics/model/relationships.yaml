@@ -75947,6 +75947,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-finds-project-status-elements-96080995
+  target: application.applicationservice.model-search-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-ranks-an-ids-name-part-that-3c8004b9
+  target: application.applicationservice.model-search-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-still-ranks-an-exact-name-33fb9e89
+  target: application.applicationservice.model-search-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-dr-search-source-file-reads-a-folder-the-8a6a6203
+  target: application.applicationservice.search-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-matches-the-file-everything-under-a-1771ee77
+  target: application.applicationservice.model-search-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-stats-and-model-validate-over-the-same-view-1214-agree-that-a-changesets-relationships-e0810e81
   target: application.applicationfunction.model-init
   predicate: tests
@@ -76519,6 +76549,42 @@
   category: structural
 - source: testing.testcasesketch.model-update-with-a-list-writes-the-model-when-no-changeset-is-active
   target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b
+  target: application.applicationservice.model-validate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-combines-ids-and-a-changeset-24dbf81d
+  target: application.applicationservice.model-validate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-ids-keeps-the-issues-about-d2700bf3
+  target: application.applicationservice.model-validate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-keeps-an-issue-about-the-run-ce32309a
+  target: application.applicationservice.model-validate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-narrows-the-orphans-and-the-c98474d3
+  target: application.applicationservice.model-validate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-refuses-an-id-the-model-lacks-aa7901cf
+  target: application.applicationservice.model-validate-handler
   predicate: tests
   layer: testing
   targetLayer: application

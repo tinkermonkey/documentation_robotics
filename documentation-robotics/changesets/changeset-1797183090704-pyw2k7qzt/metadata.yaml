@@ -1,0 +1,14 @@
+id: changeset-1797183090704-pyw2k7qzt
+name: extract-7a3c817..72f03c2
+description: "As-built record for #2034 (model_search sourceFile/ranking, model_validate ids and changeset): verifies the plan search-validate-narrow-to-what-you-check against the code."
+created: 2026-12-13T17:31:30.757Z
+modified: 2026-12-13T17:59:01.806Z
+status: recorded
+baseSnapshot: v2:sha256:0726a90ec4de26a870ca9647edc8e4097eb5c7261bf35a9fa7ff046538785267
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797182545223-82cjuxssr
+scope:
+  since: origin/main
+  codeCommit: 72f03c22e5b776605e660a95c58dcf5242dabd89

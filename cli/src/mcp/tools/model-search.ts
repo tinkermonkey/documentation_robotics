@@ -10,8 +10,11 @@
  * What it matches: `fields` (id and name by default; description and attributes on request), and
  * `match`: the query as one phrase (default), every word of it, or any word. Results rank the
  * closest first: an exact id or name, then more words matched, then a name or id hit before one in
- * the description, then one in the attributes; ties keep layer order. `excludeLayers` and
- * `excludeTypes` leave layers and types out (#1283). Results are compact entries a page at a time
+ * the description, then one in the attributes; ties keep layer order. `_`, `-` and spaces are one
+ * separator (`project_status` finds `project-status`), and an id or name that starts with the query
+ * ranks above one that only contains it, test sketches after the elements they test (#1988).
+ * `sourceFile` names a file, a folder or a glob, as `changeset_show` and `codebase_extract` do
+ * (#2017). `excludeLayers` and `excludeTypes` leave layers and types out (#1283). Results are compact entries a page at a time
  * (`limit`, `offset`), with the true count and counts by layer and type of everything matched.
  */
 
@@ -22,6 +25,7 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { elementFilter } from "../../core/element-filter.js";
 import { nextPageHint, pageOf, pagingFields } from "../../core/paging.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import { fileMatches } from "../../analyzers/suggestions.js";
 import { activeStagedChangeset, milestoneArgs, milestoneField } from "./changeset-shared.js";
 import { milestoneScope, scopeViewOfGraph, scopeViewOfModel } from "../../core/milestone-scope.js";
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
@@ -73,7 +77,13 @@ const inputSchema = {
     .optional()
     .describe('Leave out elements of these types, as "testcasesketch" or "testing.testcasesketch".'),
   milestone: milestoneField,
-  sourceFile: z.string().optional().describe("Find elements whose source_reference points at this file path."),
+  sourceFile: z
+    .string()
+    .optional()
+    .describe(
+      "Find elements whose source_reference points at this file, at a file under this folder (cli/src/mcp), or at a " +
+        "file this glob matches (cli/src/**/*.ts), as changeset_show's sourceFile and codebase_extract's files read it."
+    ),
   detail: z
     .enum(["compact", "full"])
     .optional()
@@ -87,16 +97,15 @@ const inputSchema = {
 
 export type ModelSearchArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
-function normalizePath(filePath: string): string {
-  return filePath.replace(/^\.\//, "").replace(/\\/g, "/");
+/** Whether any of the element's source locations is the file, a file under the folder, or a file the glob matches. */
+function matchesSourceFile(element: Element, sourceFilePath: string): boolean {
+  const locations = element.getSourceReference()?.locations ?? [];
+  return locations.some((loc) => fileMatches(loc.file, [sourceFilePath]));
 }
 
-function matchesSourceFile(element: Element, sourceFilePath: string): boolean {
-  const sourceRef = element.getSourceReference();
-  if (!sourceRef) return false;
-
-  const normalizedQuery = normalizePath(sourceFilePath);
-  return (sourceRef.locations ?? []).some((loc) => normalizePath(loc.file) === normalizedQuery);
+/** Lower-cases and reads a run of `_`, `-` and spaces as one separator, so `project_status` is `project-status`. */
+function fold(text: string): string {
+  return text.trim().toLowerCase().replace(/[_\-\s]+/g, "-");
 }
 
 /** Refuses a layer name that is not one, with the names that are. */
@@ -129,16 +138,16 @@ function checkType(type: string, layer?: string): void {
   );
 }
 
-/** The searchable text of each field, lower-cased. */
+/** The searchable text of each field, folded (see {@link fold}). */
 function fieldTexts(element: Element): Record<SearchField, string> {
   const attributes = Object.values(element.attributes ?? {})
     .map((value) => (typeof value === "string" ? value : JSON.stringify(value)))
     .join(" ");
   return {
-    id: (element.path || element.id).toLowerCase(),
-    name: element.name.toLowerCase(),
-    description: (element.description ?? "").toLowerCase(),
-    attributes: attributes.toLowerCase(),
+    id: fold(element.path || element.id),
+    name: fold(element.name),
+    description: fold(element.description ?? ""),
+    attributes: fold(attributes),
   };
 }
 
@@ -147,16 +156,20 @@ interface Hit {
   words: number;
   /** The best field a hit was in (FIELD_RANK). */
   rank: number;
-  /** An exact id or name match. */
+  /** An exact match: the id, its name part or the name equals the query. */
   exact: boolean;
+  /** The length of the id's name part: of two that lead, the shorter is the closer. */
+  size: number;
+  /** The element's name, or the name part of its id, starts with the query (an exact match does too). */
+  leads: boolean;
   /** The fields with a hit. */
   matchedIn: SearchField[];
 }
 
 /** How an element matches the query in these fields, or undefined when it does not. */
 function hitOf(texts: Record<SearchField, string>, fields: readonly SearchField[], query: string, match: string): Hit | undefined {
-  const phrase = query.toLowerCase();
-  const words = match === "phrase" ? [phrase] : [...new Set(phrase.split(/\s+/).filter(Boolean))];
+  const phrase = fold(query);
+  const words = match === "phrase" ? [phrase] : [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean).map(fold))];
   if (words.length === 0) words.push("");
   const matchedIn = new Set<SearchField>();
   let matchedWords = 0;
@@ -171,9 +184,16 @@ function hitOf(texts: Record<SearchField, string>, fields: readonly SearchField[
   return {
     words: matchedWords,
     rank: found.length > 0 ? FIELD_RANK[found[0]] : 0,
-    exact: phrase.length > 0 && (texts.id === phrase || texts.name === phrase),
+    exact: phrase.length > 0 && (texts.id === phrase || texts.name === phrase || localName(texts.id) === phrase),
+    size: localName(texts.id).length,
+    leads: phrase.length > 0 && (texts.name.startsWith(phrase) || localName(texts.id).startsWith(phrase)),
     matchedIn: found,
   };
+}
+
+/** The name part of a folded id (`layer.type.name`), which may itself hold dots. */
+function localName(id: string): string {
+  return id.split(".").slice(2).join(".");
 }
 
 interface SearchResult {
@@ -279,11 +299,21 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
       }
     }
 
-    // The closest first: an exact id or name, more words, the better field; then layer order.
+    // The closest first: an exact id, name or id name part, then one that starts with the query, the shorter
+    // first (a test sketch's name often does too, so it counts as leading only when it is not one), more
+    // words, the better field, a test sketch after the rest; then layer order.
+    const isTest = (f: { result: SearchResult }) => f.result.layer === "testing";
+    const leads = (f: { hit?: Hit; result: SearchResult }) => Boolean(f.hit?.leads) && !isTest(f);
     found.sort((a, b) => {
       if (!a.hit || !b.hit) return a.order - b.order;
       return (
-        Number(b.hit.exact) - Number(a.hit.exact) || b.hit.words - a.hit.words || a.hit.rank - b.hit.rank || a.order - b.order
+        Number(b.hit.exact) - Number(a.hit.exact) ||
+        Number(leads(b)) - Number(leads(a)) ||
+        (leads(a) ? a.hit.size - b.hit.size : 0) ||
+        b.hit.words - a.hit.words ||
+        a.hit.rank - b.hit.rank ||
+        Number(isTest(a)) - Number(isTest(b)) ||
+        a.order - b.order
       );
     });
     const all = found.map((f) => f.result);
@@ -348,8 +378,10 @@ export const modelSearchTool: McpToolDefinition<typeof inputSchema> = {
   description:
     "Search for elements across the model (inside an active changeset, the model as it leaves it, staged elements " +
     "included) by name/ID substring, by words in descriptions and attributes (fields), or by source file reference. " +
-    'match: "all" or "any" matches the query\'s words apart. The closest come first: an exact id or name, more ' +
-    "words, then name and id hits before description hits. layer and type narrow; excludeLayers and excludeTypes " +
+    'match: "all" or "any" matches the query\'s words apart. The closest come first: an exact id or name, then ' +
+    "one that starts with the query, then more words, then name and id hits before description hits, test sketches " +
+    "after the elements they test. _, - and spaces match one another (project_status finds project-status). layer and " +
+    "type narrow; excludeLayers and excludeTypes " +
     `leave layers and types out. Compact entries, ${SEARCH_LIMITS.compact} a page (limit, offset): count is the true ` +
     "total, milestone (one or several) lists the elements scheduled for it and what realizes, serves or composes them (scopeVia says why each is in), byLayer counts every match by layer and type when there is more than one page, and more names the next call.",
   inputSchema,

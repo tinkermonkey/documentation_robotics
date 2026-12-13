@@ -67243,3 +67243,201 @@ testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-up
     created_at: 2026-12-13T17:31:15.922Z
     updated_at: 2026-12-13T17:31:15.922Z
     version: 1
+testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-finds-project-status-elements-96080995:
+  id: 0d64c764-f00d-4372-a932-962fdd8ec760
+  path: testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-finds-project-status-elements-96080995
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search: separators fold and what the query starts is first (#1988) > finds project-status elements with project_status, and ranks them above test sketches"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_search: separators fold and what the query starts is first (#1988) > finds project-status elements with project_status, and ranks them above test sketches"
+  metadata:
+    created_at: 2026-12-13T17:33:44.118Z
+    updated_at: 2026-12-13T17:33:44.118Z
+    version: 1
+testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-ranks-an-ids-name-part-that-3c8004b9:
+  id: a1c39b41-dd9a-4e89-9fd8-91137c5fe96b
+  path: testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-ranks-an-ids-name-part-that-3c8004b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search: separators fold and what the query starts is first (#1988) > ranks an id's name part that equals the query first, then the shorter of the ones that start with it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_search: separators fold and what the query starts is first (#1988) > ranks an id's name part that equals the query first, then the shorter of the ones that start with it"
+  metadata:
+    created_at: 2026-12-13T17:33:44.119Z
+    updated_at: 2026-12-13T17:33:44.119Z
+    version: 1
+testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-still-ranks-an-exact-name-33fb9e89:
+  id: a8db7b9f-9bfd-402f-8224-44db7e385013
+  path: testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-still-ranks-an-exact-name-33fb9e89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search: separators fold and what the query starts is first (#1988) > still ranks an exact name first and keeps the words of match: any apart"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_search: separators fold and what the query starts is first (#1988) > still ranks an exact name first and keeps the words of match: any apart"
+  metadata:
+    created_at: 2026-12-13T17:33:44.119Z
+    updated_at: 2026-12-13T17:33:44.119Z
+    version: 1
+testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-dr-search-source-file-reads-a-folder-the-8a6a6203:
+  id: ab72323e-f1d3-4789-ab6e-a26d58b34d7d
+  path: testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-dr-search-source-file-reads-a-folder-the-8a6a6203
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search: sourceFile is a file, a folder or a glob (#2017) > dr search --source-file reads a folder the same way"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_search: sourceFile is a file, a folder or a glob (#2017) > dr search --source-file reads a folder the same way"
+  metadata:
+    created_at: 2026-12-13T17:33:44.119Z
+    updated_at: 2026-12-13T17:33:44.119Z
+    version: 1
+testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-matches-the-file-everything-under-a-1771ee77:
+  id: 52e3c3d9-cbd0-49b7-9cbe-655661c3bbe2
+  path: testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-2017-matches-the-file-everything-under-a-1771ee77
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search: sourceFile is a file, a folder or a glob (#2017) > matches the file, everything under a folder, and a glob; not a name prefix"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_search: sourceFile is a file, a folder or a glob (#2017) > matches the file, everything under a folder, and a glob; not a name prefix"
+  metadata:
+    created_at: 2026-12-13T17:33:44.120Z
+    updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b:
+  id: 18873c28-3021-4acf-bd51-1009db5fd57b
+  path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: ids and changeset narrow to the elements checked (#2020) > changeset keeps the elements it adds or updates, whether or not it is active, and leaves the rest out"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_validate: ids and changeset narrow to the elements checked (#2020) > changeset keeps the elements it adds or updates, whether or not it is active, and leaves the rest out"
+  metadata:
+    created_at: 2026-12-13T17:33:44.120Z
+    updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-combines-ids-and-a-changeset-24dbf81d:
+  id: f3ba63b1-55ac-4037-8b77-f8c79d5d43cb
+  path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-combines-ids-and-a-changeset-24dbf81d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: ids and changeset narrow to the elements checked (#2020) > combines ids and a changeset, and says so when the changeset changes nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_validate: ids and changeset narrow to the elements checked (#2020) > combines ids and a changeset, and says so when the changeset changes nothing"
+  metadata:
+    created_at: 2026-12-13T17:33:44.120Z
+    updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-ids-keeps-the-issues-about-d2700bf3:
+  id: ccf513a1-326c-4148-98cd-358de6571f77
+  path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-ids-keeps-the-issues-about-d2700bf3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: ids and changeset narrow to the elements checked (#2020) > ids keeps the issues about those elements and counts only them"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_validate: ids and changeset narrow to the elements checked (#2020) > ids keeps the issues about those elements and counts only them"
+  metadata:
+    created_at: 2026-12-13T17:33:44.120Z
+    updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-narrows-the-orphans-and-the-c98474d3:
+  id: 236b1dbb-5444-415c-a724-6c53953f2127
+  path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-narrows-the-orphans-and-the-c98474d3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: ids and changeset narrow to the elements checked (#2020) > narrows the orphans and the default summary too"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_validate: ids and changeset narrow to the elements checked (#2020) > narrows the orphans and the default summary too"
+  metadata:
+    created_at: 2026-12-13T17:33:44.120Z
+    updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-refuses-an-id-the-model-lacks-aa7901cf:
+  id: bcb4e498-cc56-41a1-b7c9-f7a6d9a7c727
+  path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-refuses-an-id-the-model-lacks-aa7901cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: ids and changeset narrow to the elements checked (#2020) > refuses an id the model lacks, naming a close one, rather than answering clean"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_validate: ids and changeset narrow to the elements checked (#2020) > refuses an id the model lacks, naming a close one, rather than answering clean"
+  metadata:
+    created_at: 2026-12-13T17:33:44.120Z
+    updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-keeps-an-issue-about-the-run-ce32309a:
+  id: 1324b195-72c2-405a-aa2b-5a1ac34b23d0
+  path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-keeps-an-issue-about-the-run-ce32309a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: ids and changeset narrow to the elements checked (#2020) > keeps an issue about the run itself when narrowing, so a stage that could not run never reads as valid"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/narrow-search-validate.test.ts
+        symbol: "model_validate: ids and changeset narrow to the elements checked (#2020) > keeps an issue about the run itself when narrowing, so a stage that could not run never reads as valid"
+  metadata:
+    created_at: 2026-12-13T18:04:00.798Z
+    updated_at: 2026-12-13T18:04:00.798Z
+    version: 1
