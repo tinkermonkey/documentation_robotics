@@ -1,0 +1,10 @@
+id: changeset-1797183384716-10cnjq1mb
+name: close-model-gaps-pr-2082
+description: "Close the model gaps found reviewing PR #2082: apply-runner-fields has a source reference to experiment.ts it isn't in; the runner's write path (recordRunner) has no element and run-corpora still depends on write-entry; update-entry and write-entry descriptions predate the lock; two test sketches link too little; with-registry-lock's access to the entry was wrong."
+created: 2026-12-13T17:36:24.859Z
+modified: 2026-12-13T17:37:06.419Z
+status: committed
+baseSnapshot: v2:sha256:4684e0dd56f10ee655a0862039ce2d3e17b285fc2e42bf37c4b2f1f217321f0b
+origin:
+  kind: plan
+purpose: plan

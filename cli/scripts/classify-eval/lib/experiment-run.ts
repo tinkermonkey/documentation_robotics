@@ -5,7 +5,7 @@
  */
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import type { ExperimentConfiguration } from "./experiment-registry.js";
+import type { ExperimentConfiguration, ExperimentEntry } from "./experiment-registry.js";
 
 export interface ClassifyRun {
   /** Cards still to ask on this corpus (the expected count less the answered): becomes `--limit`. */
@@ -83,4 +83,20 @@ export function countPredictions(preds: { card_id: string; error?: string | null
   }
   for (const id of ok) bad.delete(id);
   return { answered: ok.size, failed: bad.size, costUsd: Math.round(costUsd * 1e6) / 1e6 };
+}
+
+/**
+ * Copy onto `target` (an entry read just now, under the registry lock) only what the per-card runner owns: the
+ * run's `status` and `note`, `perCard`, `checkout`, its prediction outputs and `cost.perCardUsd`. Everything else
+ * stays as the last writer left it, so a build's or judge's `endToEnd`, `{kind: "model"}` outputs and other
+ * `cost` keys, recorded while the runner was between two corpora, are kept. The runner keeps its own copy of the
+ * entry in memory and applies that to the file with `updateEntry`; it never writes the copy whole.
+ */
+export function applyRunnerFields(target: ExperimentEntry, mine: ExperimentEntry): void {
+  target.status = mine.status;
+  target.note = mine.note;
+  target.perCard = mine.perCard;
+  target.checkout = mine.checkout;
+  target.outputs = [...target.outputs.filter((o) => o.kind !== "predictions"), ...mine.outputs.filter((o) => o.kind === "predictions")];
+  target.cost = { ...target.cost, perCardUsd: mine.cost.perCardUsd };
 }

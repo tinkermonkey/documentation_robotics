@@ -67135,3 +67135,111 @@ testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant
     created_at: 2026-12-13T16:46:42.683Z
     updated_at: 2026-12-13T16:46:42.683Z
     version: 1
+testing.testcasesketch.experiment-registry-breaks-a-lock-a-crashed-process-left-behind-and-says-it-did:
+  id: bb43d5b6-0394-43d5-b91a-f2135e36eafd
+  path: testing.testcasesketch.experiment-registry-breaks-a-lock-a-crashed-process-left-behind-and-says-it-did
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > breaks a lock a crashed process left behind, and says it did
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > breaks a lock a crashed process left behind, and says it did
+  metadata:
+    created_at: 2026-12-13T17:31:15.921Z
+    updated_at: 2026-12-13T17:31:15.921Z
+    version: 1
+testing.testcasesketch.experiment-registry-breaks-a-lock-too-old-for-any-write-even-from-a-holder-it-cannot-check-and-one-386868db:
+  id: c2208047-4a25-43e4-8947-5dd1489dbe0c
+  path: testing.testcasesketch.experiment-registry-breaks-a-lock-too-old-for-any-write-even-from-a-holder-it-cannot-check-and-one-386868db
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > breaks a lock too old for any write, even from a holder it cannot check, and one that was never fully written
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > breaks a lock too old for any write, even from a holder it cannot check, and one that was never fully written
+  metadata:
+    created_at: 2026-12-13T17:31:15.921Z
+    updated_at: 2026-12-13T17:31:15.921Z
+    version: 1
+testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7:
+  id: cbb706b5-c387-4e27-8c45-0671851fcfa7
+  path: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > keeps a build's and a judgment's record when the runner writes its own fields between them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > keeps a build's and a judgment's record when the runner writes its own fields between them
+  metadata:
+    created_at: 2026-12-13T17:31:15.921Z
+    updated_at: 2026-12-13T17:31:15.921Z
+    version: 1
+testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58:
+  id: dfe16e92-8729-4e09-85fe-a37edf5e721d
+  path: testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > regenerates the list of experiments on each write and leaves no lock behind, even when the change throws
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > regenerates the list of experiments on each write and leaves no lock behind, even when the change throws
+  metadata:
+    created_at: 2026-12-13T17:31:15.921Z
+    updated_at: 2026-12-13T17:31:15.921Z
+    version: 1
+testing.testcasesketch.experiment-registry-stops-waiting-on-a-lock-a-live-process-holds-naming-the-lock-file-and-how-to-16214a5f:
+  id: ca69b487-f560-4590-8855-f40c26286576
+  path: testing.testcasesketch.experiment-registry-stops-waiting-on-a-lock-a-live-process-holds-naming-the-lock-file-and-how-to-16214a5f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > stops waiting on a lock a live process holds, naming the lock file and how to clear it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > stops waiting on a lock a live process holds, naming the lock file and how to clear it
+  metadata:
+    created_at: 2026-12-13T17:31:15.921Z
+    updated_at: 2026-12-13T17:31:15.921Z
+    version: 1
+testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827:
+  id: c59b72df-aeb0-479e-ad49-c83715868c8f
+  path: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment registry > takes turns between processes that update the same entry at once, so no change is lost
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment registry > takes turns between processes that update the same entry at once, so no change is lost
+  metadata:
+    created_at: 2026-12-13T17:31:15.922Z
+    updated_at: 2026-12-13T17:31:15.922Z
+    version: 1

@@ -7,6 +7,7 @@ Generated from the registry (`experiments/<id>.json`) whenever it is written, or
 | `haiku-with-suggestions-51bc0a4-2a5bcf` | baseline | complete | branch `origin/main` at `51bc0a4` | claude-haiku; effort medium; suggestions on; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | the baseline of its arm |
 | `haiku-without-suggestions-51bc0a4-2d49cc` | experiment against `haiku-with-suggestions-51bc0a4-2a5bcf` | partial | branch at `51bc0a4` | claude-haiku; effort medium; suggestions off; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | **can't tell** against `haiku-with-suggestions-51bc0a4-2a5bcf` ([report](comparisons/haiku-without-suggestions-51bc0a4-2d49cc.md)) |
 | `test-origin-main-07e884c-2c8e11` | test run | complete | branch `origin/main` at `07e884c` | cloudflare:clef; suggestions on; agent opus; miniflux | never compared (a test run) |
+| `cascade-baseline-6fab409-25937e` | baseline | complete | branch `origin/main` at `6fab409` | cloudflare:clef; suggestions on; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | the baseline of its arm |
 
 ## haiku-with-suggestions-51bc0a4-2a5bcf
 
@@ -32,3 +33,10 @@ Generated from the registry (`experiments/<id>.json`) whenever it is written, or
 - **Created:** 2026-12-13T15:06:16.452Z. Note: a test entry (testRun): made by build-model.ts --test, with no per-card run
 - **Outputs:** 1 model; 1 build (miniflux complete, test)
 - **Cost:** per card $0.00; builds: Clef $0.00, 112 turns, 21 min
+
+## cascade-baseline-6fab409-25937e
+
+- **Changes:** Baseline: today's extraction cascade (Tier 0 rules plus Clef, --kind-narrow --tier0, the current question set) at origin/main on 2026-12-13, recorded as the baseline for its configuration (#1902)
+- **Created:** 2026-12-13T15:54:04.082Z
+- **Outputs:** predictions on 8 corpora; 3 model; 3 verdicts; 3 builds (miniflux complete; jaeger-ui complete; umami complete); 3 judgments
+- **Cost:** per card $1.66; builds: Clef $9.63, 335 turns, 60 min; judge: 121 turns, 10 min
