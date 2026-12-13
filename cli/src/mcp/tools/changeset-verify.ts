@@ -176,7 +176,11 @@ export type ChangesetVerifyArgs = z.infer<z.ZodObject<typeof inputSchema>>;
  */
 export async function runVerify(
   args: VerifyComparisonArgs,
-  extra: { callPaths?: CallPathFinder } = {}
+  extra: {
+    callPaths?: CallPathFinder;
+    /** The caller is changeset_verify, which can read the plan against the code, so its refusal offers that (#1965). */
+    offerCode?: boolean;
+  } = {}
 ): Promise<{
   model: Model;
   manager: StagingAreaManager;
@@ -207,6 +211,14 @@ export async function runVerify(
     throw new CLIError("Nothing to verify against", ErrorCategory.USER, [
       'Pass "against": {"changeset": "<as-built changeset>"} to compare with another changeset',
       'Pass "against": {"base": true} to compare with the base model',
+      ...(extra.offerCode
+        ? [
+            'Pass "against": {"code": true} to read the plan against the code graph, with no as-built changeset: the way to verify a change whose code ' +
+              "codebase_extract can't read (Ansible, workflow or other configuration files). Items it can't look up come back not checked, with the files to read by hand; that is never drift",
+          ]
+        : [
+            'Or, for references you confirmed by reading the code, pass "references" ({id, sourceFile, sourceSymbol}) with no ids and no against to set them on the plan',
+          ]),
     ]);
   }
   // A name that matches no changeset is refused before the model is read (#1743).
@@ -333,7 +345,7 @@ async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseT
 export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
   return runTool(async () => {
     if (normalizeAgainst(args.against)?.code) return jsonResult(await verifyAgainstCodeGraph(args), { compact: true });
-    const { report, model, planned } = await runVerify(args, { callPaths: await codeGraphCallPaths(args.rootPath) });
+    const { report, model, planned } = await runVerify(args, { callPaths: await codeGraphCallPaths(args.rootPath), offerCode: true });
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
       detail: args.detail,
@@ -387,6 +399,9 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "its symbol is in the code (in its file, or elsewhere: it may have moved), per link whether the code calls from one end to the other " +
     "(directly, or through other symbols, with the path); you read it and decide. A test sketch is looked up by its test file and title among the test cases read " +
     "from the file (found, or listed as not checked: a title it can't match is for you to check, never absent), and a link with a test sketch at an end is not checked. " +
+    "The way to verify a change whose code codebase_extract can't read (Ansible, GitHub workflow files, other configuration): extraction stages no cards, so there is no as-built changeset; " +
+    "pass against: {code: true} alone. Every item such a file holds comes back not checked, with toRead (the files to read, each with its elements) and noSourceFile: that is what the graph can't see, never drift or missing, " +
+    "and the check is your reading of each file, element by element. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,

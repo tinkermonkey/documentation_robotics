@@ -168,6 +168,9 @@ describe("changeset_verify", () => {
     const none = await changesetVerifyHandler({ detail: "full", changeset: "plan", against: {}, rootPath });
     expect(none.isError).toBe(true);
     expect(parse(none).suggestions.length).toBeGreaterThan(0);
+    // The refusal offers the path for a change the extractor can't read, by name (#1965).
+    expect(parse(none).suggestions.join(" ")).toContain('"against": {"code": true}');
+    expect(parse(none).suggestions.join(" ")).toContain("Ansible, workflow or other configuration files");
 
     const both = await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { changeset: "plan", base: true }, rootPath });
     expect(both.isError).toBe(true);

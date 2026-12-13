@@ -299,6 +299,18 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `changeset_activate` the plan again afterwards (the extract result's `previousActive`; not needed when
    you passed `plan`).
 
+   _Code the extractor can't read._ A change to Ansible, GitHub workflow files or other configuration
+   gives `codebase_extract` no cards, so there is no as-built changeset to verify against or to adopt from.
+   That is not a failed verify: verify by reading. `changeset_verify` with `against: {"code": true}` (the
+   code indexed; it takes the plan alone, with no as-built changeset) reads the plan against the code
+   graph. For files the graph holds no symbols for, every element comes back not checked, with `toRead`
+   naming the files and `noSourceFile` the elements that name none; that is what the tool can't see, not
+   drift and not missing. Read each file in `toRead` for its elements, one at a time (does the file say what the
+   element says; is each link true in it), and report what you checked per element. Then set the source references you
+   confirmed: `changeset_adopt_source_references` with `references: [{id, sourceFile, sourceSymbol}]` and
+   no `against` (`sourceFile` alone is fine for a file with no symbol). Don't stage an as-built changeset by hand to
+   get a comparison.
+
    _Report._ Tell the human what you checked against the diff (the files and changes you read, and how),
    what you added or corrected in the as-built record or the plan, and what you couldn't settle. After
    verify, the plan is what lands (step 8), not the as-built changeset: it is the plan's verification
