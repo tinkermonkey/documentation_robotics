@@ -47,14 +47,21 @@ describe("argument errors name the argument and its shapes (#1928)", () => {
     }
   });
 
-  it("changeset_adopt_source_references names against for from", () => {
-    expect(refusal(changesetAdoptSourceReferencesTool, { from: "built" })).toContain("did you mean 'against' for 'from'");
-    expect(refusal(changesetVerifyTool, { changeset: "plan", from: "built" })).toContain("did you mean 'against' for 'from'");
+  it("a call that sends from, purpose or changes is read as against, intent or updates (#1973)", () => {
+    // Not refused: the tool takes the name it knows and says so in the result (argument-synonyms.test.ts).
+    for (const [tool, args] of [
+      [changesetAdoptSourceReferencesTool, { from: "built" }],
+      [changesetVerifyTool, { changeset: "plan", from: "built" }],
+      [changesetCreateTool, { name: "x", purpose: "y" }],
+      [modelUpdateTool, { changes: [] }],
+    ] as const) {
+      expect(registeredInputSchema(tool.name, tool.inputSchema).safeParse(args).success).toBe(true);
+    }
   });
 
-  it("changeset_create names intent for purpose, model_update names updates for changes", () => {
-    expect(refusal(changesetCreateTool, { name: "x", purpose: "y" })).toContain("did you mean 'intent' for 'purpose'");
-    expect(refusal(modelUpdateTool, { changes: [] })).toContain("did you mean 'updates' for 'changes'");
+  it("names the synonym's canonical argument when the call also sends the canonical one", () => {
+    expect(refusal(changesetVerifyTool, { changeset: "plan", from: "built", against: "other" })).toContain("did you mean 'against' for 'from'");
+    expect(refusal(changesetCreateTool, { name: "x", intent: "a", purpose: "b" })).toContain("did you mean 'intent' for 'purpose'");
   });
 });
 
@@ -114,5 +121,18 @@ describe("a missing changeset is refused before the model is read (#1743)", () =
     const { result, loads } = await countingModelLoads(() => changesetShowHandler({ changeset: "real", rootPath }));
     expect(result.isError).toBeFalsy();
     expect(loads).toBeGreaterThan(0);
+  });
+});
+
+describe("a form of against sent at the top level names against (#1965)", () => {
+  it("changeset_verify's code, base and extracted say where they go", () => {
+    expect(refusal(changesetVerifyTool, { changeset: "plan", code: true })).toContain('against: {"code": true}');
+    expect(refusal(changesetVerifyTool, { changeset: "plan", base: true })).toContain('against: {"base": true}');
+    expect(refusal(changesetVerifyTool, { changeset: "plan", extracted: true })).toContain('"extracted": true');
+  });
+
+  it("changeset_adopt_source_references says it for base, and takes no code form", () => {
+    expect(refusal(changesetAdoptSourceReferencesTool, { base: true })).toContain('against: {"base": true}');
+    expect(refusal(changesetAdoptSourceReferencesTool, { code: true })).not.toContain('{"code": true}');
   });
 });

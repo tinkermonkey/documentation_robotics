@@ -42,7 +42,7 @@ import { z, type ZodRawShape } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { isTelemetryEnabled, startActiveSpan } from "../telemetry/index.js";
-import { unknownArgumentsMessage } from "./strict-schema.js";
+import { ARGUMENT_NOTES, ARGUMENT_NOTES_KEY, normalizeToolArguments, unknownArgumentsMessage } from "./strict-schema.js";
 import {
   annotationCreateTool,
   annotationDeleteTool,
@@ -170,14 +170,69 @@ export { unknownArgumentsMessage };
  * The schema a tool is registered with: its arguments plus the optional rootPath every tool takes,
  * strict, so tools/list says no other argument is accepted and a call with one is refused with
  * unknownArgumentsMessage.
+ *
+ * Its parse first reads the call through normalizeToolArguments: a null argument is absent, and a
+ * name the tool doesn't take but knows a synonym for is read as the canonical one, with a note the
+ * registry puts on the result (withArgumentNotes). The schema itself, and so tools/list, is the
+ * strict object of the canonical names: nothing is renamed.
  */
 export function registeredInputSchema(toolName: string, shape: ZodRawShape) {
   const full: ZodRawShape = "rootPath" in shape ? shape : { ...shape, rootPath: rootPathSchema };
   const accepted = Object.keys(full);
-  return z.strictObject(full, {
+  const schema = z.strictObject(full, {
     error: (issue) =>
       issue.code === "unrecognized_keys" ? unknownArgumentsMessage(toolName, accepted, issue.keys) : undefined,
   });
+  const run = schema._zod.run;
+  schema._zod.run = (payload, ctx) => {
+    const { args, notes } = normalizeToolArguments(toolName, payload.value, accepted);
+    payload.value = args;
+    const noted = (result: typeof payload) => {
+      if (notes.length > 0 && result.value !== null && typeof result.value === "object") {
+        Object.defineProperty(result.value, ARGUMENT_NOTES, { value: notes, enumerable: false });
+      }
+      return result;
+    };
+    const result = run(payload, ctx);
+    return result instanceof Promise ? result.then(noted) : noted(result);
+  };
+  return schema;
+}
+
+/** The notes a parse left on the arguments it returned (none when it read no synonym). */
+export function argumentNotesOf(args: unknown): string[] {
+  const notes = args !== null && typeof args === "object" ? (args as Record<symbol, unknown>)[ARGUMENT_NOTES] : undefined;
+  return Array.isArray(notes) ? (notes as string[]) : [];
+}
+
+/**
+ * A tool result that also says which synonyms the call used: `argumentNotes`, first in a JSON object
+ * result, else a text line of their own (an error's text is not JSON).
+ */
+export function withArgumentNotes(result: CallToolResult, notes: string[]): CallToolResult {
+  if (notes.length === 0) return result;
+  const content = [...(result.content ?? [])];
+  const first = content[0];
+  if (first?.type === "text" && first.text.startsWith("{")) {
+    try {
+      const parsed: unknown = JSON.parse(first.text);
+      if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) && !(ARGUMENT_NOTES_KEY in parsed)) {
+        const rest = first.text.slice(1);
+        const empty = Object.keys(parsed).length === 0;
+        content[0] = {
+          ...first,
+          text: first.text.startsWith("{\n")
+            ? `{\n  "${ARGUMENT_NOTES_KEY}": ${JSON.stringify(notes)},${rest}`
+            : `{"${ARGUMENT_NOTES_KEY}":${JSON.stringify(notes)}${empty ? "" : ","}${rest}`,
+        };
+        return { ...result, content };
+      }
+    } catch {
+      // Not JSON after all: the notes go in a text line.
+    }
+  }
+  content.push({ type: "text", text: notes.join("\n") });
+  return { ...result, content };
 }
 
 /** The `_meta` key a tool result carries its checkout under, beside the `project` and `checkout` fields. */
@@ -308,7 +363,8 @@ export class McpToolRegistry {
               const handled = refusal
                 ? errorResult(refusal)
                 : await tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal });
-              const result = session ? withResultCheckout(handled, await session.checkoutFor(rootPath)) : handled;
+              const noted = withArgumentNotes(handled, argumentNotesOf(args));
+              const result = session ? withResultCheckout(noted, await session.checkoutFor(rootPath)) : noted;
               if (isTelemetryEnabled && result?.isError) {
                 const firstContent = result.content?.[0];
                 const message =

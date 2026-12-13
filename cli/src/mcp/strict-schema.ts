@@ -49,24 +49,148 @@ function meantName(key: string, accepted: string[]): string | undefined {
 }
 
 /**
- * Names callers reach for that no edit distance finds (#1928): the argument another tool, an older
- * release or a neighbouring tool takes for the same thing. Keyed by tool; checked against what the
- * tool accepts, so a stale entry names nothing.
+ * Names callers reach for that no edit distance finds (#1928, #1973): the argument another tool, an
+ * older release or a neighbouring tool takes for the same thing. Keyed by tool; checked against what
+ * the tool accepts, so a stale entry names nothing. The tool reads the name as its canonical one
+ * (normalizeToolArguments) and says so in the result's argumentNotes; nothing is renamed, so a call
+ * with the canonical name is unchanged.
+ *
+ * A value is the canonical argument, or `{ to, convert }` when the value's shape differs too.
  */
-const ARGUMENT_SYNONYMS: Record<string, Record<string, string>> = {
-  changeset_create: { purpose: "intent" },
-  model_update: { changes: "updates" },
-  changeset_verify: { from: "against" },
-  changeset_adopt_source_references: { from: "against" },
+type Synonym = string | { to: string; convert: (value: unknown, sent: Record<string, unknown>) => { to: string; value: unknown } | undefined };
+
+/** The changeset a tool acts on is `changeset`; `name` is what changeset_create was given, `changesetId` what changeset_brief takes. */
+const CHANGESET_TARGET: Record<string, Synonym> = { name: "changeset", changesetId: "changeset" };
+
+/** What a call that sent several `ids` to a tool that takes one `elementId` or a `changes` list meant. */
+const IDS_AS_ELEMENT_ID: Synonym = {
+  to: "elementId",
+  convert: (value, sent) => {
+    const ids = typeof value === "string" ? [value] : Array.isArray(value) && value.every((v) => typeof v === "string") ? (value as string[]) : undefined;
+    if (!ids || ids.length === 0) return undefined;
+    if (ids.length === 1) return { to: "elementId", value: ids[0] };
+    return "changes" in sent ? undefined : { to: "changes", value: ids.map((elementId) => ({ elementId })) };
+  },
 };
 
-/** " (did you mean 'x' for 'y'?)", or "" when no key has a likely match. */
+/** A single update sent as the `changes` object (or a list of them): the batch form is a list. */
+const CHANGES_AS_UPDATES: Synonym = {
+  to: "updates",
+  convert: (value) => ({ to: "updates", value: Array.isArray(value) ? value : value !== null && typeof value === "object" ? [value] : value }),
+};
+
+const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym>> = {
+  changeset_create: { purpose: "intent" },
+  changeset_commit: CHANGESET_TARGET,
+  changeset_commit_preview: CHANGESET_TARGET,
+  changeset_show: { ...CHANGESET_TARGET, id: "changeset" },
+  changeset_activate: { name: "changeset" },
+  changeset_discard: { name: "changeset" },
+  changeset_brief: { name: "changeset" },
+  changeset_impact: { name: "changeset" },
+  review_open: CHANGESET_TARGET,
+  changeset_unstage: { ids: IDS_AS_ELEMENT_ID, name: "changeset" },
+  changeset_verify: { from: "against", name: "changeset" },
+  changeset_adopt_source_references: { from: "against", name: "changeset" },
+  model_update: { changes: CHANGES_AS_UPDATES, path: "id" },
+  model_show: { path: "id" },
+  model_trace: { path: "id" },
+  model_delete: { path: "id" },
+  gap_accept: { type: "otherType" },
+  gap_reopen: { type: "otherType" },
+};
+
+/**
+ * An argument that is a form of another one, said where the call sent it at the top level (#1965):
+ * `code: true` on changeset_verify is `against: {"code": true}`, and the refusal says so.
+ */
+const VERIFY_AGAINST_HINTS: Record<string, string> = {
+  base: 'it is a form of against: pass against: {"base": true} to compare with the base model (with "extracted": true after an extraction landed)',
+  extracted: 'it goes inside against: {"base": true, "extracted": true}',
+};
+const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
+  changeset_verify: {
+    ...VERIFY_AGAINST_HINTS,
+    code: 'it is a form of against: pass against: {"code": true} to read the plan against the code graph, with no as-built changeset',
+  },
+  changeset_adopt_source_references: VERIFY_AGAINST_HINTS,
+};
+
+/** The result key that says which synonyms a call used, and what it should send next time. */
+export const ARGUMENT_NOTES_KEY = "argumentNotes";
+
+/** Where the parse leaves the notes on the arguments it returns, for the registry to put on the result. */
+export const ARGUMENT_NOTES = Symbol.for("dr.mcp.argumentNotes");
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * Without the keys whose value is null. A tool has no argument that means something by null (a
+ * `null` inside `attributes` or `attributePatch` does, and is left alone: only the keys of the call
+ * and of the items of its lists are read), so an agent that sends `attributePatch: null` for "none" is
+ * not refused for a value the field never took.
+ */
+export function withoutNulls(args: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(args)) {
+    if (value === null) continue;
+    out[key] = Array.isArray(value) ? value.map((item) => (isPlainObject(item) ? withoutNulls(item) : item)) : value;
+  }
+  return out;
+}
+
+/** The arguments with nulls removed and synonyms read as the tool's own names, and a note for each synonym read. */
+export function normalizeToolArguments(
+  toolName: string,
+  args: unknown,
+  accepted: string[]
+): { args: unknown; notes: string[] } {
+  if (!isPlainObject(args)) return { args, notes: [] };
+  const out = withoutNulls(args);
+  const notes: string[] = [];
+  const synonyms = ARGUMENT_SYNONYMS[toolName] ?? {};
+  for (const key of Object.keys(out)) {
+    const synonym = synonyms[key];
+    if (!synonym || accepted.includes(key)) continue;
+    const read =
+      typeof synonym === "string"
+        ? { to: synonym, value: out[key] }
+        : synonym.convert(out[key], out);
+    // Never over the canonical argument the call also sent: the strict refusal names the synonym.
+    if (!read || !accepted.includes(read.to) || read.to in out) continue;
+    delete out[key];
+    out[read.to] = read.value;
+    notes.push(`'${key}' was read as '${read.to}': ${toolName} takes '${read.to}'`);
+  }
+  return { args: out, notes };
+}
+
+/** Names an agent wraps an element's fields in, for a tool that takes them flat (#1942). */
+const WRAPPER_NAMES = new Set(["properties", "props", "fields", "values", "data"]);
+
+/**
+ * " (did you mean 'x' for 'y'?)", or "" when no key has a likely match. A key that wraps the fields
+ * of an element (`properties: {description}`) says they are top-level instead.
+ */
 function hintFor(accepted: string[], unknown: string[], toolName?: string): string {
   const synonyms = (toolName && ARGUMENT_SYNONYMS[toolName]) || {};
+  const wrapper = unknown.find((key) => WRAPPER_NAMES.has(key) && accepted.includes("description") && accepted.includes("attributes"));
+  if (wrapper) {
+    return (
+      ` ('${wrapper}' is not a field: name, description, type and the source fields (sourceFile, sourceSymbol, ...) ` +
+      "are top-level arguments, and the element's attributes go in 'attributes' (all of them) or 'attributePatch' (some))"
+    );
+  }
+  const formOf = toolName ? ARGUMENT_HINTS[toolName] : undefined;
+  const form = unknown.find((key) => formOf?.[key]);
+  if (form) return ` ('${form}' is not an argument of its own: ${formOf![form]})`;
   const hints = unknown
     .map((key) => {
       const synonym = synonyms[key];
-      const meant = synonym && accepted.includes(synonym) ? synonym : meantName(key, accepted);
+      const to = typeof synonym === "string" ? synonym : synonym?.to;
+      const meant = to && accepted.includes(to) ? to : meantName(key, accepted);
       return meant ? `'${meant}' for '${key}'` : undefined;
     })
     .filter((hint): hint is string => hint !== undefined);

@@ -1,0 +1,15 @@
+id: changeset-1797176029845-z9rvlnawo
+name: one-argument-vocabulary
+description: |-
+  One argument vocabulary (#2032, CLI 0.20.0; closes #1939 #1968 #1942 #1935, part of #1973). The dr MCP tools accept the common alternative names for the same argument as synonyms and say which canonical name they read (`argumentNotes`), rename nothing; a top-level `null` argument is absent; `model_update` accepts `addSourceLocation` with `sourceFile`/`sourceSymbol`; `model_update` and `model_add` refusals name where a field belongs and which required attributes a type has, and say an element was never staged because its add was refused.
+
+  **In scope:** `cli/src/mcp/strict-schema.ts` (synonym table, null-as-absent, argument notes), `cli/src/mcp/tool-registry.ts`, `cli/src/mcp/tools/model-update.ts`, `cli/src/mcp/tools/model-add.ts`.
+
+  **Done when:** each synonym in #1973 is accepted with a note; `attributePatch: null` is absent; the two source forms combine; a `model_add` refusal lists every required attribute and points at spec_type; a `model_update` of a refused add says so.
+created: 2026-12-13T15:33:49.895Z
+modified: 2026-12-13T15:54:28.720Z
+status: committed
+baseSnapshot: v2:sha256:09b913790856a17225937122d907a2639a0af00c18e043e14536afdff4ef9a94
+origin:
+  kind: plan
+purpose: plan

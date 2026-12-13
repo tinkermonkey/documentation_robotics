@@ -777,7 +777,7 @@ describe("required attributes of a refused type (#1153)", () => {
   });
 
   it("tells the agent where required attributes are, before it sends anything", () => {
-    expect(modelAddTool.description).toContain("Most types have required attributes: spec_type lists them");
+    expect(modelAddTool.description).toContain("Most types have required attributes: call spec_type for the type first");
     expect(modelAddTool.description).toContain("requiredAttributes");
   });
 });
