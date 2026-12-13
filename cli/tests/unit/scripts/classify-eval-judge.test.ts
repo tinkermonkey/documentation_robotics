@@ -26,7 +26,7 @@ import {
   subscriptionEnv,
   applyJudgment,
   judgeInitProblem,
-  nextRun,
+  nextJudgmentRun,
   stagedActiveChangeset,
   type Judgment,
   totalCost,
@@ -367,9 +367,9 @@ describe("judge: the run's record on the registry entry", () => {
     ...o,
   });
   it("numbers a run: the first is 1, a forced one the next, a resumed one its own", () => {
-    expect(nextRun([], false)).toBe(1);
-    expect(nextRun([judgment(1), judgment(2)], false)).toBe(3);
-    expect(nextRun([judgment(1), judgment(2)], true)).toBe(2);
+    expect(nextJudgmentRun([], false)).toBe(1);
+    expect(nextJudgmentRun([judgment(1), judgment(2)], false)).toBe(3);
+    expect(nextJudgmentRun([judgment(1), judgment(2)], true)).toBe(2);
   });
   it("replaces its own key and run, keeps the builder's keys, adds its verdicts output once and sums the judge cost", () => {
     const entry = { endToEnd: { builds: [{ id: "b" }] } as Record<string, unknown> | null, outputs: [{ kind: "model", corpus: "demo", path: "/m" }], cost: { perCardUsd: 2 } as Record<string, unknown> };

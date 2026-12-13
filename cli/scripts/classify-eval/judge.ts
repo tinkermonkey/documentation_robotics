@@ -50,7 +50,7 @@ import {
   JUDGE_CBM_TOOLS,
   JUDGE_DR_TOOLS,
   modelFingerprint,
-  nextRun,
+  nextJudgmentRun,
   applyJudgment,
   judgeInitProblem,
   stagedActiveChangeset,
@@ -163,7 +163,7 @@ async function run(flags: Flags): Promise<number> {
     return 1;
   }
   const last = held[held.length - 1];
-  const runNo = nextRun(held, resume);
+  const runNo = nextJudgmentRun(held, resume);
   const verdictsAbs = path.join(registry, verdictsPath(parts, runNo));
   const prior: Map<string, JudgeVerdict> =
     resume && existsSync(verdictsAbs) ? verdictsOf(JSON.parse(readFileSync(verdictsAbs, "utf8")) as VerdictsFile) : new Map();

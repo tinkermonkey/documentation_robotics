@@ -639,7 +639,7 @@ export function stagedActiveChangeset(projectRoot: string): string | null {
 }
 
 /** The run number a judge run writes: the held judgment's own when resuming, else one past the last. */
-export function nextRun(held: Pick<Judgment, "run">[], resume: boolean): number {
+export function nextJudgmentRun(held: Pick<Judgment, "run">[], resume: boolean): number {
   const last = held[held.length - 1];
   return resume && last ? last.run : (last?.run ?? 0) + 1;
 }
