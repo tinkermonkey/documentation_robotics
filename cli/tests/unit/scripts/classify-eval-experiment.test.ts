@@ -5,7 +5,8 @@
  * no network, no model calls, no installs.
  */
 import { afterAll, describe, expect, it } from "bun:test";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { run } from "../../../scripts/classify-eval/lib/exec.js";
@@ -25,11 +26,13 @@ import {
   slugify,
   spentUsd,
   updateEntry,
+  withRegistryLock,
   writeEntry,
+  LOCK_NAME,
   type ExperimentConfiguration,
   type ExperimentEntry,
 } from "../../../scripts/classify-eval/lib/experiment-registry.js";
-import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, qsetsAsked, remainingUsd, runNameOf } from "../../../scripts/classify-eval/lib/experiment-run.js";
+import { applyRunnerFields, classifyArgsFor, countPredictions, expectedCards, findPredictionFile, qsetsAsked, remainingUsd, runNameOf } from "../../../scripts/classify-eval/lib/experiment-run.js";
 import { checkoutDirFor, layoutOf, linkData, readMarker, setUpCheckout, unsupportedFlags } from "../../../scripts/classify-eval/lib/experiment-checkout.js";
 
 const tmp = realpathSync(mkdtempSync(path.join(os.tmpdir(), "classify-eval-experiment-")));
@@ -274,6 +277,152 @@ describe("experiment registry", () => {
     expect(readEntry(dir, "a-1")?.comparison).toBeNull();
     expect(() => updateEntry(dir, "missing", () => {})).toThrow(/no experiment/);
     expect(readEntries(path.join(dir, "none"))).toEqual([]);
+  });
+
+  it("keeps a build's and a judgment's record when the runner writes its own fields between them", () => {
+    const dir = fresh("registry-concurrent-runner");
+    const id = "run-1";
+    writeEntry(dir, entry({ id, status: "running" }));
+    // the runner's in-memory copy, as it holds it from the start of its run
+    const mine = readEntry(dir, id)!;
+    const predictions = (corpus: string) => ({ kind: "predictions", corpus, path: `data/${corpus}/pred.jsonl` });
+    const corpusRun = (answered: number) => ({ predictions: "p", expected: 5, answered, failed: 0, costUsd: 0.1, dataSha256: "h", finishedAt: null });
+    mine.perCard.corpora.umami = corpusRun(5);
+    mine.outputs.push(predictions("umami"));
+    mine.cost.perCardUsd = 0.1;
+    updateEntry(dir, id, (e) => applyRunnerFields(e, mine));
+
+    // a build records its running record, then a result, and the judge its verdicts: all between two of the runner's corpus writes
+    updateEntry(dir, id, (e) => {
+      e.endToEnd = { builds: [{ id: "umami-opus", status: "running" }] as never };
+      e.outputs.push({ kind: "model", corpus: "umami", path: "/scratch/umami/documentation-robotics" });
+    });
+    updateEntry(dir, id, (e) => {
+      e.endToEnd = { ...e.endToEnd, builds: [{ id: "umami-opus", status: "complete" }] as never, judgments: [{ corpus: "umami", completeness: 0.5 }] };
+      e.cost.buildTurns = 12;
+    });
+
+    // the runner's next corpus
+    mine.perCard.corpora.miniflux = corpusRun(3);
+    mine.outputs.push(predictions("miniflux"));
+    mine.cost.perCardUsd = 0.2;
+    mine.status = "partial";
+    mine.note = "the cap was reached";
+    updateEntry(dir, id, (e) => applyRunnerFields(e, mine));
+
+    const after = readEntry(dir, id)!;
+    // what the runner owns is the runner's ...
+    expect(after.status).toBe("partial");
+    expect(after.note).toBe("the cap was reached");
+    expect(Object.keys(after.perCard.corpora)).toEqual(["umami", "miniflux"]);
+    expect(after.outputs.filter((o) => o.kind === "predictions").map((o) => o.corpus)).toEqual(["umami", "miniflux"]);
+    expect(after.cost).toEqual({ perCardUsd: 0.2, buildTurns: 12 });
+    // ... and what the build and the judge recorded is still there, including the build's end state
+    expect(after.outputs.filter((o) => o.kind === "model")).toEqual([{ kind: "model", corpus: "umami", path: "/scratch/umami/documentation-robotics" }]);
+    expect(after.endToEnd).toEqual({ builds: [{ id: "umami-opus", status: "complete" }], judgments: [{ corpus: "umami", completeness: 0.5 }] });
+  });
+
+  it("takes turns between processes that update the same entry at once, so no change is lost", async () => {
+    const dir = fresh("registry-two-writers");
+    writeEntry(dir, entry({ id: "shared", cost: { perCardUsd: 0 } }));
+    const script = path.join(fresh("writer-script"), "writer.ts");
+    const registry = path.resolve(import.meta.dir, "../../../scripts/classify-eval/lib/experiment-registry.ts");
+    writeFileSync(
+      script,
+      `import { updateEntry } from ${JSON.stringify(registry)};
+const [dir, key, times] = process.argv.slice(2);
+for (let i = 0; i < Number(times); i++) updateEntry(dir, "shared", (e) => { e.cost[key] = ((e.cost[key] as number) ?? 0) + 1; });
+`
+    );
+    const child = (key: string) =>
+      new Promise<number>((resolve, reject) => {
+        const p = spawn(process.execPath, [script, dir, key, "25"], { stdio: ["ignore", "ignore", "inherit"] });
+        p.on("error", reject);
+        p.on("exit", (code) => resolve(code ?? 1));
+      });
+    // each writer counts its own key, so a lost update shows as a count short of 25
+    expect(await Promise.all([child("a"), child("b")])).toEqual([0, 0]);
+    expect(readEntry(dir, "shared")!.cost).toEqual({ perCardUsd: 0, a: 25, b: 25 });
+    expect(existsSync(path.join(dir, LOCK_NAME))).toBe(false);
+  });
+
+  it("regenerates the list of experiments on each write and leaves no lock behind, even when the change throws", () => {
+    const dir = fresh("registry-list-lock");
+    writeEntry(dir, entry({ id: "a-1" }));
+    const list = path.join(dir, "experiments.md");
+    expect(readFileSync(list, "utf8")).toContain("a-1");
+    writeEntry(dir, entry({ id: "b-1" }));
+    expect(readFileSync(list, "utf8")).toContain("b-1");
+    updateEntry(dir, "a-1", (e) => {
+      e.note = "changed";
+    });
+    expect(existsSync(path.join(dir, LOCK_NAME))).toBe(false);
+    expect(() => updateEntry(dir, "a-1", () => { throw new Error("boom"); })).toThrow("boom");
+    expect(existsSync(path.join(dir, LOCK_NAME))).toBe(false);
+    // the failed change wrote nothing, and a later write still goes ahead
+    expect(readEntry(dir, "a-1")!.note).toBe("changed");
+    updateEntry(dir, "a-1", (e) => {
+      e.note = "again";
+    });
+    expect(readEntry(dir, "a-1")!.note).toBe("again");
+  });
+
+  it("breaks a lock a crashed process left behind, and says it did", () => {
+    const dir = fresh("registry-dead-lock");
+    // a process that has exited: its pid is no longer alive
+    const dead = spawnSync(process.execPath, ["-e", "0"]);
+    writeFileSync(path.join(dir, LOCK_NAME), JSON.stringify({ pid: dead.pid, host: os.hostname(), since: new Date().toISOString() }));
+    const said: string[] = [];
+    const warn = console.error;
+    console.error = (m: string) => said.push(String(m));
+    try {
+      expect(withRegistryLock(dir, () => "ran")).toBe("ran");
+    } finally {
+      console.error = warn;
+    }
+    expect(said.join("\n")).toMatch(/breaking the registry lock .*\.registry\.lock.*is gone/);
+    expect(existsSync(path.join(dir, LOCK_NAME))).toBe(false);
+  });
+
+  it("breaks a lock too old for any write, even from a holder it cannot check, and one that was never fully written", () => {
+    const dir = fresh("registry-old-lock");
+    const lock = path.join(dir, LOCK_NAME);
+    const opts = { waitMs: 1_000, staleMs: 50 };
+    const quiet = <T>(fn: () => T): T => {
+      const warn = console.error;
+      console.error = () => {};
+      try {
+        return fn();
+      } finally {
+        console.error = warn;
+      }
+    };
+    // another machine's lock (a shared folder): the pid says nothing there, only its age does
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, host: "another-machine", since: new Date(Date.now() - 60_000).toISOString() }));
+    expect(quiet(() => withRegistryLock(dir, () => 1, opts))).toBe(1);
+    // a lock file that was created and never written to
+    writeFileSync(lock, "");
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(lock, old, old);
+    expect(quiet(() => withRegistryLock(dir, () => 2, opts))).toBe(2);
+  });
+
+  it("stops waiting on a lock a live process holds, naming the lock file and how to clear it", () => {
+    const dir = fresh("registry-live-lock");
+    const lock = path.join(dir, LOCK_NAME);
+    // held by this very process, so it is alive, and young enough that nothing breaks it
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, host: os.hostname(), since: new Date().toISOString() }));
+    let message = "";
+    try {
+      withRegistryLock(dir, () => {}, { waitMs: 150, staleMs: 60_000 });
+    } catch (e) {
+      message = e instanceof Error ? e.message : String(e);
+    }
+    expect(message).toContain(lock);
+    expect(message).toContain(`process ${process.pid}`);
+    expect(message).toMatch(/delete that file/);
+    // a lock that is not ours is never removed
+    expect(existsSync(lock)).toBe(true);
   });
 
   it("finds the entries of the same commit and configuration", () => {

@@ -1,3 +1,4 @@
 node_modules/
 data/smoke/
 !lib/
+experiments/.registry.lock
