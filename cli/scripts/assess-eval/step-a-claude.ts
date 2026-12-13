@@ -72,7 +72,12 @@ export function buildClaudeArgs(
   ];
   if (inv.maxBudgetUsd !== undefined)
     args.push("--max-budget-usd", String(inv.maxBudgetUsd));
-  args.push("--allowedTools", ...(inv.allowedTools ?? ALLOWED_TOOLS));
+  // --allowedTools only pre-approves; the built-ins the session has at all are --tools, and dontAsk denies anything
+  // else instead of falling back to the session's permission mode (which let Bash and Agent through).
+  const allowed = inv.allowedTools ?? ALLOWED_TOOLS;
+  args.push("--allowedTools", ...allowed);
+  args.push("--tools", allowed.filter((t) => !t.startsWith("mcp__")).join(","));
+  args.push("--permission-mode", "dontAsk");
   if (inv.settingSources) args.push("--setting-sources", inv.settingSources);
   if (inv.model) args.push("--model", inv.model);
   return args;
@@ -211,7 +216,8 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
           buf = buf.slice(i + 1);
           if (!line.trim()) continue;
           lines.push(line);
-          if (inv.transcriptPath) appendFileSync(inv.transcriptPath, line + "\n");
+          if (inv.transcriptPath)
+            appendFileSync(inv.transcriptPath, line + "\n");
           if (
             /"type"\s*:\s*"assistant"/.test(line) &&
             ++turns >= inv.maxTurns
@@ -226,7 +232,8 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
         done(() => {
           if (buf.trim()) {
             lines.push(buf);
-            if (inv.transcriptPath) appendFileSync(inv.transcriptPath, buf + "\n");
+            if (inv.transcriptPath)
+              appendFileSync(inv.transcriptPath, buf + "\n");
           }
           const r = resultFromStream(lines, inv.maxTurns);
           // a session ended by the runner has no result message: say which cap ended it

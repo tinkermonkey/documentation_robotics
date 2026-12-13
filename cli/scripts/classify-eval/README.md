@@ -475,7 +475,8 @@ nothing and counts the cards Tier 0 leaves for Tier 1. When the configuration's 
 (`cloudflare:clef` is), it opts the scratch copy in to Tier 1 (`dr analyzer tier1 enable`, the monthly cap set to
 `--clef-cap-usd`) and fills Tier 1's cache (`dr analyzer classify`). Then a Claude Code agent runs headless in the scratch
 copy, on the configuration's agent model (`--agent-model` to differ, recorded), with the checkout's `dr mcp` and
-codebase-memory attached and only `Read`, `Grep` and `Glob` besides; at most `--max-turns` (400) turns and
+codebase-memory attached and only `Read`, `Grep` and `Glob` besides (`--tools`, with anything else denied: no `Bash`,
+which would reach the installed `dr`, and no subagents, which would step around the turn cap); at most `--max-turns` (400) turns and
 `--max-minutes` (150) minutes. Its prompt asks for a model of the whole repository through the dr extract flow,
 interpreting every card as DR's founding rule asks (suggestions are a head start, never accepted as is), adding what no
 card shows, and landing its changesets. It never names a completeness question: the suites are held out from the
