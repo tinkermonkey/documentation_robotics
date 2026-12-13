@@ -36142,3 +36142,88 @@ application.applicationfunction.qsets-asked:
     created_at: 2026-12-13T16:33:40.846Z
     updated_at: 2026-12-13T16:33:40.846Z
     version: 1
+application.applicationfunction.cards-beyond-view:
+  id: 484bf45c-bca0-4fb0-94cd-062da6a3f32b
+  path: application.applicationfunction.cards-beyond-view
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardsBeyondView
+  description: "The cards a decide item covers that the agent's last answer did not list (#1941): the ones that hold the item until confirm: true."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide.ts
+        symbol: cardsBeyondView
+  metadata:
+    created_at: 2026-12-13T16:10:52.078Z
+    updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.held-message:
+  id: 2ae5a796-3a59-4270-b762-9218720f1300
+  path: application.applicationfunction.held-message
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: heldMessage
+  description: "The answer's words for a decide call held for confirm: which items cover cards beyond the agent's view or cards a none item of the call takes (#1941, #1977)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide.ts
+        symbol: heldMessage
+  metadata:
+    created_at: 2026-12-13T16:10:52.078Z
+    updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.rule-name-note:
+  id: 8796c106-8cd1-49c5-bda2-6a805208853e
+  path: application.applicationfunction.rule-name-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ruleNameNote
+  description: Says a where item's name is its rule's, not the name of the element it staged, and how to name an element (a card item with name) (#1995).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide.ts
+        symbol: ruleNameNote
+  metadata:
+    created_at: 2026-12-13T16:10:52.078Z
+    updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.read-shown:
+  id: 6b89905c-0866-48cf-8052-849ddcd7e905
+  path: application.applicationfunction.read-shown
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readShown
+  description: Reads the cards the agent's last codebase_extract answer listed one by one, for the run it is deciding in.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: readShown
+  metadata:
+    created_at: 2026-12-13T16:10:52.078Z
+    updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.write-shown:
+  id: b44cf3c9-19b7-4893-8d37-917779c7008b
+  path: application.applicationfunction.write-shown
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeShown
+  description: "Records the cards an answer listed (a run's answer replaces the record, a later page adds to it): what a decide item may cover without confirm."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: writeShown
+  metadata:
+    created_at: 2026-12-13T16:10:52.078Z
+    updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
