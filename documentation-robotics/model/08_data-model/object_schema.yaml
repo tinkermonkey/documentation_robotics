@@ -6410,7 +6410,7 @@ data-model.objectschema.codebase-extract-args:
   type: objectschema
   layer_id: data-model
   name: CodebaseExtractArgs
-  description: "codebase_extract's arguments. A re-run into an extraction changeset may narrow inside the run's range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run's since and layers."
+  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028).'
   attributes:
     type: object
   source_reference:
@@ -17392,7 +17392,7 @@ data-model.objectschema.decide-result:
   type: objectschema
   layer_id: data-model
   name: DecideResult
-  description: How one decide item fared (the batch result shape of batch-result.ts).
+  description: "How one decide item fared (the batch result shape of batch-result.ts). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
   attributes:
     type: object
   source_reference:
@@ -17411,7 +17411,7 @@ data-model.objectschema.rule-report:
   type: objectschema
   layer_id: data-model
   name: RuleReport
-  description: What a rule decided in a plan, as the response reports it.
+  description: "What a rule decided in a plan, as the response reports it, and where the rule lives: saved says whether it is in the project's rules file (rules-file) or applied only to this run (this-run), or would be written by the call that previews it (would-save) (#1940)."
   attributes:
     type: object
   source_reference:
@@ -22946,7 +22946,7 @@ data-model.objectschema.shown-cards:
   type: objectschema
   layer_id: data-model
   name: ShownCards
-  description: "The record of the cards the last codebase_extract answer listed (.dr/analyzers/extract/shown.json): the changeset and commit it is for, and the card ids."
+  description: "The record of the cards the last codebase_extract answer listed (.dr/analyzers/extract/shown.json): the changeset and commit it is for, the card ids, and files, the file of each card, so a later commit keeps the cards of files it did not change (#2028)."
   attributes:
     type: object
   source_reference:
@@ -22976,4 +22976,23 @@ data-model.objectschema.no-analyzer-selected-status:
   metadata:
     created_at: 2026-12-13T17:39:58.882Z
     updated_at: 2026-12-13T17:39:58.882Z
+    version: 1
+data-model.objectschema.detection-fallback-notice:
+  id: bcd32811-9c78-4c66-86b7-449dbb96e431
+  path: data-model.objectschema.detection-fallback-notice
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DetectionFallbackNotice
+  description: "What a since run puts first in its answer (detectChangesFallback) when detect_changes did not answer and git's changed lines stood in: the method used, why, what that costs (the impacted list) and the next step for the reason (#1991)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: DetectionFallbackNotice
+  metadata:
+    created_at: 2026-12-13T17:51:25.147Z
+    updated_at: 2026-12-13T17:51:25.147Z
     version: 1

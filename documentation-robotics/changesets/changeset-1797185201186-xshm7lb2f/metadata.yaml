@@ -1,0 +1,16 @@
+id: changeset-1797185201186-xshm7lb2f
+name: house-milestones-2026-12-13
+description: |-
+  Record that the House milestone **Extraction evaluation framework** was reached on 2026-12-13, closing GitHub milestone "Extraction evaluation framework" with 26 issues.
+
+  **In scope:**
+  - `product.milestone.extraction-evaluation-framework`: status active → completed, with the reached date added to its documentation.
+
+  **Done when:** the element reads `completed`, and its documentation says it was reached on 2026-12-13.
+created: 2026-12-13T18:06:41.236Z
+modified: 2026-12-13T18:07:06.691Z
+status: committed
+baseSnapshot: v2:sha256:22fd3b3e87bdd221d946281a68383d4f50b7389239d064d9837d45503944e152
+origin:
+  kind: plan
+purpose: plan

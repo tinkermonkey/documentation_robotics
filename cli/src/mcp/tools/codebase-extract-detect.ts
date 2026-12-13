@@ -207,3 +207,40 @@ export function resetDetectJobs(): void {
   live.clear();
   latest.clear();
 }
+
+/** What a since run says at the top of its answer when detect_changes did not answer and git's changed lines stood in (#1991). */
+export interface DetectionFallbackNotice {
+  method: "git-hunks";
+  /** Why detect_changes was not used, as the run found it. */
+  why: string;
+  /** What the cards and hints are without it. */
+  effect: string;
+  /** What to do about it, from the reason. */
+  next: string;
+}
+
+/**
+ * The notice for a run that fell back to git's changed lines, or undefined when detect_changes answered. The cards are right
+ * (git says which lines changed); what is lost is `impacted`, the existing elements whose code calls changed code. The next step
+ * follows from the reason: a result cut short is a range too large or full of artifacts, a stale index is a re-index.
+ */
+export function detectionFallbackNotice(fallback: string | undefined): DetectionFallbackNotice | undefined {
+  if (!fallback) return undefined;
+  const effect =
+    "The cards are the symbols git's changed lines fall in, which is right for edited code; impacted (existing elements whose code calls changed code) is empty, so review the callers of what changed yourself.";
+  let next: string;
+  if (/cut short|can't be continued|timed out|timeout/i.test(fallback)) {
+    next =
+      "The range is too large for the analyzer to answer (often run artifacts, images or data files in the diff). Nothing needs doing to go on. For the callers of changed code, " +
+      "keep such files out of the index (a .cbmignore line, then codebase_index with force: true) or use a nearer since ref, and run again.";
+  } else if (/uncommitted edits|predate|index may|didn't see/i.test(fallback)) {
+    next = "Run codebase_index (wait: 30, then status: true) so the index has the current code, then run again; nothing needs doing to go on.";
+  } else if (/no detect_changes/i.test(fallback)) {
+    next = "This analyzer cannot list changed symbols; nothing needs doing.";
+  } else if (/diffed from/i.test(fallback)) {
+    next = "Run codebase_index with force: true so the analyzer diffs from this range's merge base, then run again; nothing needs doing to go on.";
+  } else {
+    next = "Nothing needs doing to go on. Run codebase_index with force: true and run again if you need the callers of changed code.";
+  }
+  return { method: "git-hunks", why: `detect_changes did not answer: ${fallback}`, effect, next };
+}

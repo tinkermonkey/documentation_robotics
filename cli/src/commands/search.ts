@@ -5,6 +5,7 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import type { Element } from "../core/element.js";
+import { fileMatches } from "../analyzers/suggestions.js";
 import { getActiveSpan } from "../telemetry/index.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { TABLE_COLUMN_WIDTHS, TABLE_SEPARATOR } from "../utils/table-formatting.js";
@@ -19,30 +20,12 @@ export interface SearchOptions {
 }
 
 /**
- * Normalize a file path for comparison
- * - Removes leading ./
- * - Converts backslashes to forward slashes
- */
-function normalizePath(path: string): string {
-  return path.replace(/^\.\//, "").replace(/\\/g, "/");
-}
-
-/**
- * Check if an element matches the source file query
+ * Check if an element matches the source file query: a file, a folder (every file under it) or a glob,
+ * as the MCP tools read it.
  */
 function matchesSourceFile(element: Element, sourceFilePath: string): boolean {
-  const sourceRef = element.getSourceReference();
-  if (!sourceRef) {
-    return false;
-  }
-
-  const normalizedQuery = normalizePath(sourceFilePath);
-
-  // Check if any location matches the queried file
-  return (sourceRef.locations ?? []).some((loc) => {
-    const normalizedLoc = normalizePath(loc.file);
-    return normalizedLoc === normalizedQuery;
-  });
+  const locations = element.getSourceReference()?.locations ?? [];
+  return locations.some((loc) => fileMatches(loc.file, [sourceFilePath]));
 }
 
 export async function searchCommand(query: string, options: SearchOptions): Promise<void> {

@@ -1,0 +1,10 @@
+id: changeset-1797184792171-9mc8rmflr
+name: close-model-gaps-pr-2085
+description: "Close model gaps found reviewing PR #2085: descriptions of read-shown, write-shown, shown-cards, codebase-extract-args and decide-result say what the code now does (#2028)."
+created: 2026-12-13T17:59:52.223Z
+modified: 2026-12-13T18:08:23.633Z
+status: committed
+baseSnapshot: v2:sha256:e51ab4a69f6791abc895a22f6c820ce8f40ad43573af22dc52110aa58d49cad6
+origin:
+  kind: plan
+purpose: plan
