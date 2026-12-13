@@ -67227,6 +67227,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-the-worktree-so-its-top-level-is-what-is-166ffee6
+  target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.experiment-source-takes-a-ref-by-its-exact-name-a-ref-that-only-ends-in-it-is-another-ref
   target: application.applicationfunction.remote-commit
   predicate: tests

@@ -64575,3 +64575,22 @@ testing.testcasesketch.experiment-source-takes-a-ref-by-its-exact-name-a-ref-tha
     created_at: 2026-12-13T14:13:13.835Z
     updated_at: 2026-12-13T14:13:13.835Z
     version: 1
+testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-the-worktree-so-its-top-level-is-what-is-166ffee6:
+  id: 81790d0d-c9ee-4072-b784-125db0c60248
+  path: testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-the-worktree-so-its-top-level-is-what-is-166ffee6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: experiment source > takes a folder inside a worktree for the worktree, so its top level is what is fetched
+  description: "Unit test: a folder inside a worktree resolves to the worktree's top level and its HEAD."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-experiment.test.ts
+        symbol: experiment source > takes a folder inside a worktree for the worktree, so its top level is what is fetched
+  metadata:
+    created_at: 2026-12-13T14:15:23.069Z
+    updated_at: 2026-12-13T14:15:23.069Z
+    version: 1
