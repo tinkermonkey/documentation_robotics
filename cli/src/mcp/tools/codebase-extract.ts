@@ -3640,6 +3640,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           return ruled;
         };
         const NO_CODE_CARD = "its pattern covers no code card for a rule to hold";
+        /** What code an element id in a files item's except names (#1994); set once the reject items are read, and used by the deferred files items too. */
+        let elementCodeResolver: (entry: string) => string[] | null = () => null;
         if (rejects) {
           const changesetLabel = changeset?.name ?? stored?.changesetName ?? name;
           const changesetRef = { name: changesetLabel, id: changeset?.id ?? null };
@@ -3685,12 +3687,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const stagedInFiles = filesNow.length ? stagedExtractedCards(graph, extractionChangeset) : [];
           // An except entry may name any staged element by its id, on the extraction changeset or the active plan: it protects that element's code (#1994).
           const exceptGraphs: ChangesetGraph[] = graph ? [graph] : [];
-          if (filesNow.some((f) => f.except?.length)) {
+          if (rejects.files.some((f) => f.except?.length)) {
             const activeId = await manager.getActiveId();
             const active = activeId && activeId !== changeset?.id ? await manager.load(activeId) : null;
             if (active?.status === "staged") exceptGraphs.push(await ChangesetGraph.build(model, active));
           }
-          const elementCodeResolver = (entry: string): string[] | null => {
+          elementCodeResolver = (entry: string): string[] | null => {
             for (const g of exceptGraphs) {
               const e = g.elements.get(entry);
               if (!e || e.status === "deleted") continue;
@@ -4500,9 +4502,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ruleShadowed = applied.shadowed;
           ruleOverrodeNone = applied.overrodeNone;
           ruleCovered = new Map();
+          // Only a symbol that is a card of this run counts: one already recorded as not an element, or one an element names (staged or in the model), is never listed in an answer.
+          const named = modelledKeys(before);
           for (const s of applied.extraction.symbols) {
             const rule = s.tier0?.rule;
             if (!rule?.startsWith(PROJECT_RULE_PREFIX)) continue;
+            const key = decisionKey(s.card.file_path ?? null, sourceSymbolOf(s));
+            if (notElementKeys.has(key) || named.has(key)) continue;
             const name = rule.slice(PROJECT_RULE_PREFIX.length);
             (ruleCovered.get(name) ?? ruleCovered.set(name, new Set()).get(name)!).add(s.card.id);
           }
@@ -4650,7 +4656,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             const inFiles = filesReject(undecided, deferredFiles, changeset?.name ?? name, (c) =>
               decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : c.planned ? "planned" : null,
               (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry)),
-              (c) => !!rangeChanged && !c.changedInRange
+              (c) => !!rangeChanged && !c.changedInRange,
+              elementCodeResolver
             );
             for (const p of inFiles.problems) problemAt.set(p.index, { ...p, message: `${p.message} once this call's decide items applied` });
             for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
@@ -4910,16 +4917,28 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             };
           });
           const heldList = [...heldItems].map(([index, h]) => ({ index, why: h.why }));
+          // Reject items of the call that name a card, a relationship or an element were recorded before the decide could be held; a files item waits for the decide.
+          const waiting = new Set(deferredFiles.map((f) => f.index));
+          const recordedNow = rejectItems.flatMap((_, i) => (waiting.has(i) || problemAt.has(i) ? [] : [i]));
+          const rejectNote =
+            rejectItems.length && (recordedNow.length || waiting.size || rejectProblems.length)
+              ? {
+                  recorded: recordedNow,
+                  ...(waiting.size ? { waiting: [...waiting], waitingNote: "a files item covers only the cards the decide items leave, so it waits for them: send it again with the decide" } : {}),
+                  ...(rejectProblems.length ? { problems: rejectProblems.map((p) => ({ index: p.index, item: p.item, reason: p.message })) } : {}),
+                }
+              : null;
           return jsonResult(
             {
               changeset: changeset ? { id: changeset.id, name: changeset.name } : null,
               held: {
                 items: heldList.length,
-                message: heldMessage(heldList) + (rejectItems.length ? " Reject items of this call that name a card or a relationship were recorded; a files item waits for the decide." : ""),
+                message: heldMessage(heldList),
               },
               decide: batchReport(results as DecideResult[], { verbose: args.verbose, limit: args.limit, written: ["would-apply", "would-keep"] }),
+              ...(rejectNote ? { reject: rejectNote } : {}),
               next: [
-                "Nothing was staged or recorded. Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items.",
+                `${rejectNote ? "No decide item was applied. " : "Nothing was staged or recorded. "}Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items${rejectNote ? ", and leave out the reject items recorded above (they would find nothing a second time)" : ""}.`,
               ],
             },
             { compact: true }

@@ -1511,6 +1511,59 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
     expect(recorded.length).toBeGreaterThan(0);
   }, SLOW);
 
+  it("says so when an item with only minConfidence matched nothing for lack of recorded confidence (#1977)", () => {
+    const link = (id: string) => ({ source: `a.${id}`, predicate: "tests", target: `b.${id}`, edge: "TEST_FILE_NAME" }) as any;
+    expect(acceptedLinks([{ minConfidence: 0.5 }], [link("x"), link("y")]).noConfidence).toEqual([{ index: 0, links: 2 }]);
+  });
+
+  it("an except entry naming a staged element protects its code from a files reject sent with decide items too (#1994)", async () => {
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"]]) };
+    ok(await changesetCreateHandler({ name: "plan-step", description: "A step.", rootPath }));
+    ok(await modelAddHandler({ elements: [{ layer: "application", type: "applicationfunction", name: "buildPlan", sourceFile: "src/app/plan.ts", sourceSymbol: "buildPlan" }], rootPath } as any));
+    clearModelCache();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    ok(await handler({ since: "main", changeset: "plan-step-as-built", rootPath }));
+    const rejected = ok(
+      await handler({
+        decide: [{ where: { files: "src/app/report.ts", label: "Function" }, as: "none", reason: "helpers" }],
+        reject: [{ files: "src/app/plan.ts", except: ["application.applicationfunction.build-plan"], reason: "helpers" }],
+        confirm: true,
+        verbose: true,
+        rootPath,
+      })
+    );
+    expect(rejected.reject.results[0]).toMatchObject({ status: "recorded" });
+    expect(await notElements()).not.toContain("src/app/plan.ts#buildPlan");
+  }, SLOW);
+
+  it("does not hold an item for symbols that are no longer cards, a recorded non-element among them (#2027 review)", async () => {
+    const handler = createRealCodebaseExtractHandler(harness().deps);
+    ok(await handler({ rootPath }));
+    // report.ts is recorded as not elements, unseen; the agent then reads plan.ts's cards only.
+    ok(await handler({ reject: [{ files: "src/app/report.ts", reason: "not product" }], rootPath }));
+    ok(await handler({ view: { files: "src/app/plan.ts" }, rootPath }));
+    const run = ok(await handler({ decide: [{ where: { files: "src/app/", label: "Function" }, as: "none", reason: "helpers" }], verbose: true, rootPath }));
+    expect(run.held).toBeUndefined();
+    expect(run.decide.results[0]).toMatchObject({ status: "applied" });
+  }, SLOW);
+
+  it("says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)", async () => {
+    const handler = createRealCodebaseExtractHandler(harness().deps);
+    ok(await handler({ rootPath }));
+    const view = ok(await handler({ view: { files: "src/app/report.ts" }, rootPath }));
+    const rowCard = view.undecided.items.find((c: any) => c.symbol === "ReportRow").cardId;
+    const held = ok(await handler({ decide: [NOT_PRODUCT], reject: [{ card: rowCard, reason: "a row" }], rootPath }));
+    expect(held.held.items).toBe(1);
+    expect(held.reject.recorded).toEqual([0]);
+    expect(held.next[0]).toContain("No decide item was applied");
+    expect(held.next[0]).toContain("leave out the reject items");
+    expect(await notElements()).toContain("src/app/report.ts#ReportRow");
+    // The same decide with confirm: true, without the reject item, applies.
+    const applied = ok(await handler({ decide: [NOT_PRODUCT], confirm: true, verbose: true, rootPath }));
+    expect(applied.decide.results[0]).toMatchObject({ status: "applied" });
+  }, SLOW);
+
   it("says a where item's name is its rule's, not the element's, and uses the name a card item gives (#1995)", async () => {
     const handler = createRealCodebaseExtractHandler(harness().deps);
     ok(await handler({ rootPath }));
