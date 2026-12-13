@@ -442,7 +442,6 @@ export function attachRouteHandlers(nodes: CbmGraphNode[], handlers: RouteHandle
   });
 }
 
-/** Cypher returning every Route handler as {@link RouteHandler} columns. */
 /** The Route properties route discovery reads besides the method: where the route came from. */
 export const ROUTE_FIELDS: readonly string[] = Object.freeze(["method", "source", "external"]);
 
@@ -455,6 +454,9 @@ export const ROUTE_FIELDS: readonly string[] = Object.freeze(["method", "source"
  *   service's health check), which the code calls but does not serve.
  * - It is not `source: "openapi"`: since CBM 0.12.0 every route an OpenAPI file declares is a
  *   Route node, so a route that exists only in the spec would look implemented.
+ * - It is not reached only by `HTTP_CALLS` edges with no handler (`reached_by`, attached by
+ *   attachRouteEdgeTypes): a URL the code calls on another API, even with a file of its own,
+ *   as extraction reads it (#2062, #2110).
  */
 export function isServedRoute(node: CbmGraphNode): boolean {
   const props = node.properties ?? {};
@@ -466,9 +468,41 @@ export function isServedRoute(node: CbmGraphNode): boolean {
   // saw as text) with no handler, is a call or text, not a route this code serves (#1303, #1321).
   const method = String(prop("method") ?? /^__route__([A-Z]+)__/.exec(String(node.qualified_name ?? ""))?.[1] ?? "");
   if (!props.handler_name && (method.toUpperCase() === "ANY" || (!!node.file_path && TEST_PATH.test(node.file_path)))) return false;
+  const reachedBy = props.reached_by;
+  if (!props.handler_name && Array.isArray(reachedBy) && reachedBy.length > 0 && reachedBy.every((t) => t === "HTTP_CALLS")) {
+    return false;
+  }
   return !!node.file_path || !!props.handler_name;
 }
 
+/** Cypher returning the type of every edge into a Route node, one row per edge. */
+export const ROUTE_EDGE_TYPES_QUERY =
+  "MATCH (a)-[r]->(x:Route) RETURN x.qualified_name AS route_qualified_name, type(r) AS edge_type";
+
+/** The distinct types of the edges into each Route node, sorted, by the route's qualified name. */
+export function routeEdgeTypesFromQuery(result: QueryGraphResult): Map<string, string[]> {
+  const byRoute = new Map<string, Set<string>>();
+  for (const r of queryRecords(result)) {
+    const route = cellString(r.route_qualified_name);
+    const type = cellString(r.edge_type);
+    if (!route || !type) continue;
+    (byRoute.get(route) ?? byRoute.set(route, new Set()).get(route)!).add(type);
+  }
+  return new Map([...byRoute].map(([route, types]) => [route, [...types].sort()]));
+}
+
+/**
+ * Attach to each Route node the types of the edges that reach it (`reached_by`), for
+ * isServedRoute. A route no edge reaches gets none: nothing says it is only called.
+ */
+export function attachRouteEdgeTypes(nodes: CbmGraphNode[], types: Map<string, string[]>): CbmGraphNode[] {
+  return nodes.map((node) => {
+    const reachedBy = types.get(String(node.qualified_name ?? ""));
+    return reachedBy ? { ...node, properties: { ...(node.properties ?? {}), reached_by: reachedBy } } : node;
+  });
+}
+
+/** Cypher returning every Route handler as {@link RouteHandler} columns. */
 export const ROUTE_HANDLERS_QUERY =
   "MATCH (f)-[:HANDLES]->(r:Route) RETURN r.qualified_name AS route_qualified_name, " +
   "f.qualified_name AS qualified_name, f.name AS name, f.file_path AS file_path, " +

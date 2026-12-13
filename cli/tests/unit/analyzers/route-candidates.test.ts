@@ -42,3 +42,53 @@ describe("findRouteCandidates (#1722)", () => {
     expect(result.notRead).toEqual(["src/a.ts"]);
   });
 });
+
+describe("findRouteCandidates: registrations the graph has no served route for (#2062)", () => {
+  const go: Record<string, string> = {
+    "internal/api/api.go": [
+      "func Serve(mux *http.ServeMux, h *handler) {",
+      '\tmux.HandleFunc("POST /v1/users", h.createUserHandler)',
+      '\tmux.HandleFunc("GET /v1/users/{userID}", h.userByIDHandler)',
+      '\tmux.Handle("/v1/", apiHandler)',
+      "}",
+    ].join("\n"),
+    "internal/fever/handler.go": 'mux.HandleFunc("/fever/", h.serve)',
+    "client/client.go": 'resp, err := c.request.Post("/v1/users", body)',
+  };
+  const goSources = { files: Object.keys(go), read: (f: string) => go[f] };
+
+  it("reads method patterns and Handle/HandleFunc paths, and groups the candidates by file", () => {
+    const { candidates, byFile } = findRouteCandidates(goSources, undefined, new Set(["ANY /fever"]));
+    expect(candidates.filter((c) => c.file === "internal/api/api.go").map((c) => `${c.method} ${c.path} ${c.receiver}`)).toEqual([
+      "POST /v1/users mux",
+      "GET /v1/users/{userID} mux",
+      "ANY /v1/ mux",
+    ]);
+    expect(byFile[0]).toEqual({ file: "internal/api/api.go", candidates: 3 });
+    // A served Route card covers the fever registration.
+    expect(candidates.map((c) => c.file)).not.toContain("internal/fever/handler.go");
+  });
+
+  it("is hidden only by a served route's card, so the caller passes served routes alone", () => {
+    const served = new Set(["POST /v1/users"]);
+    expect(findRouteCandidates(goSources, ["internal/api/api.go"], served).candidates.map((c) => c.path)).not.toContain("/v1/users");
+    expect(findRouteCandidates(goSources, ["internal/api/api.go"], new Set()).candidates.map((c) => c.path)).toContain("/v1/users");
+  });
+});
+
+describe("findRouteCandidates: a line already on a route card (#2062)", () => {
+  it("leaves out a call the graph reaches the route from, in that file", () => {
+    const files: Record<string, string> = { "client/client.go": 'c.request.Post("/v1/users", body)', "internal/api/api.go": 'mux.HandleFunc("POST /v1/users", h)' };
+    const sources = { files: Object.keys(files), read: (f: string) => files[f] };
+    const { candidates } = findRouteCandidates(sources, undefined, new Set(), new Set(["POST /v1/users@client/client.go"]));
+    expect(candidates.map((c) => c.file)).toEqual(["internal/api/api.go"]);
+  });
+
+  it("skips block-comment lines and lists a route once per line", () => {
+    const files: Record<string, string> = {
+      "src/routes.ts": '/** e.g. app.get("/doc", handler) */\nmux.Handle("/v1/", a); mux.Handle("/v1/", a)',
+    };
+    const sources = { files: Object.keys(files), read: (f: string) => files[f] };
+    expect(findRouteCandidates(sources, undefined, new Set()).candidates.map((c) => `${c.method} ${c.path} :${c.line}`)).toEqual(["ANY /v1/ :2"]);
+  });
+});

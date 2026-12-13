@@ -1,0 +1,17 @@
+id: changeset-1797189325965-w3jrotuzr
+name: plans-keep-staged-elements-and-links-straight
+description: |-
+  Fix #2076 (workstream #2077). `model_add` on an element the active plan holds says what to do: `model_update` it, or `changeset_unstage` it first, with the call. `changeset_verify` lists a planned `realizes`/`serves` between built elements that no call backs as unverifiable (a judgement), not missing; and the extraction coverage no longer counts HANDLES/INFRA_MAPS as able to make a link between unrelated types.
+
+  **In scope:** `cli/src/mcp/tools/model-add.ts` (planHolding, planHoldsSuggestions), `cli/src/core/extraction-observability.ts` (EDGE_ENDPOINTS, CALL_INFERRED_PREDICATES), their tests.
+
+  **Done when:** a refusal names the staged element's plan with both calls; a judgement link is unverifiable and a call link is still missing.
+
+  *Note: planned after the build started (the build was committed first in 35ebb395); the plan is the record of what changed.*
+created: 2026-12-13T19:15:26.215Z
+modified: 2026-12-13T19:48:00.784Z
+status: committed
+baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
+origin:
+  kind: plan
+purpose: plan

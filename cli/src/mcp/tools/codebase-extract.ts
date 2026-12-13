@@ -1014,9 +1014,15 @@ const CONTENT_CHANGES_NOTE =
 
 /** What a run says about route registrations static analysis has no card for (#1722, #1492). */
 const ROUTE_CANDIDATES_NOTE =
-  "Lines the range changed that call <object>.<http verb>(\"/path\", ...) and have no Route card for that verb and path: static analysis does not see every framework's routes, so these are listed for you to check, " +
+  "Lines the range changed that call <object>.<http verb>(\"/path\", ...), pass a method pattern (\"POST /v1/users\", as Go 1.22's ServeMux takes) as a call's first argument, or call <object>.Handle or HandleFunc(\"/path\", ...), " +
+  "and have no served Route card (one a handler serves) for that verb and path: static analysis does not see every framework's routes, so these are listed for you to check, byFile counting them per file, " +
   "never counted as missing or as drift, and nothing is staged for them. For each, read the code behind it (how the receiver is created and mounted: a prefix may change the path; the handler it registers), " +
   "then model_add the api.operation (sourceFile, sourceSymbol, sourceProvenance: \"extracted\") and link it to what serves it, or leave it out if it is not an API operation.";
+
+/** Files that route by hand where some routes could not be read (cards/hand-routes.ts). */
+const HAND_ROUTED_PARTLY_NOTE =
+  "These files route by hand (a server comparing method and path, a route table), and some of their routes could not be read (a path built at run time, a regex that is more than literal segments): " +
+  "the Route cards read from them may not be all of them. Read each file for the routes it serves; what you find there is never counted as missing or as drift.";
 
 /** What a run says about API clients: evidence and a suggestion, the agent decides (#1945, #1944). */
 const API_CLIENT_CANDIDATES_NOTE =
@@ -5459,6 +5465,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let storeNotReached = 0;
         let contentFolders: ContentFolderCandidate[] = [];
         let routeCandidates: RouteCandidate[] = [];
+        let routeCandidatesByFile: Array<{ file: string; candidates: number }> = [];
         let routesNotRead = 0;
         let apiClientCandidates: ApiClientCandidate[] = [];
         let apiClientsNotRead = 0;
@@ -5476,11 +5483,25 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             storeNotReached = Math.max(found.notReached, written.notReached);
           }
           if (!layers || layers.includes("api")) {
-            const routeCards = new Set(
-              extraction.symbols.filter((s) => s.card.label === "Route").flatMap((s) => routeKey(s.card.qualified_name) ?? []),
+            // Only the routes the code serves: a route it calls (unhandled) must not hide a registration of the same verb and path (#2062).
+            // Read from every route in the graph, not only this run's cards: a since run's cards cover only routes in its range.
+            const graphRoutes = extraction.graphRoutes ?? [];
+            const routeCards = new Set([
+              ...extraction.symbols.filter((s) => s.card.label === "Route" && !s.unhandled).flatMap((s) => routeKey(s.card.qualified_name) ?? []),
+              ...graphRoutes.filter((r) => r.served).flatMap((r) => routeKey(r.qualifiedName) ?? []),
+            ]);
+            // A line the graph already has as a call into (or an unlinked registration of) a route, from that file, is on that route's card.
+            const reachedFrom = new Set(
+              graphRoutes
+                .filter((r) => !r.served)
+                .flatMap((r) => {
+                  const key = routeKey(r.qualifiedName);
+                  return key ? r.files.map((f) => `${key}@${f}`) : [];
+                }),
             );
-            const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards);
+            const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards, reachedFrom);
             routeCandidates = found.candidates;
+            routeCandidatesByFile = found.byFile;
             routesNotRead = found.notRead.length;
           }
           if (!layers || layers.includes("api") || layers.includes("application")) {
@@ -6092,11 +6113,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   },
                 }
               : {}),
-            ...(routeCandidates.length
+            ...(routeCandidates.length || extraction.handRoutesPartial?.length || extraction.handRoutesError
               ? {
                   routeCandidates: {
                     ...capped(routeCandidates, bulk, "routeCandidates"),
+                    // Every file, one short line each: the candidates themselves are the paged list (no silent limits).
+                    ...(routeCandidatesByFile.length ? { byFile: routeCandidatesByFile } : {}),
                     ...(routesNotRead ? { sourceFilesNotRead: routesNotRead } : {}),
+                    ...(extraction.handRoutesPartial?.length
+                      ? { handRoutedPartly: { files: extraction.handRoutesPartial, note: HAND_ROUTED_PARTLY_NOTE } }
+                      : {}),
+                    ...(extraction.handRoutesError ? { handRoutesError: `The project's files could not be listed (${extraction.handRoutesError}), so no hand-written routes were read.` } : {}),
                     note: ROUTE_CANDIDATES_NOTE,
                   },
                 }

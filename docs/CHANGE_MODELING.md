@@ -564,8 +564,12 @@ and suggests `codebase_index`; its `index.state` is then `fresh-with-uncommitted
 
 1. **Tier 0.** Every candidate symbol gets a card and the first matching rule (the same as
    `dr analyzer classify --tier0-only`). A route no rule covers is an `api.operation` by the node
-   mapping, if the code serves it: a route with no file of its own and no `HANDLES` edge is a URL
-   that tests or clients call (`/owners/1` from a test), and is never decided. It comes back as an `unhandled-route` card, last. A decided symbol becomes an element: its
+   mapping, if the code serves it: a route with no `HANDLES` edge and either no file of its own or
+   only `HTTP_CALLS` into it is a URL that tests or clients call (`/owners/1` from a test), and is
+   never decided. It comes back as an `unhandled-route` card, last. Every Route card carries `reach`:
+   the edges into it by type (`HANDLES`, `CALLS`, `HTTP_CALLS`) and the files they come from, so the
+   agent can tell a route the code serves from one it calls on another API or only names in a string
+   (#2062). A decided symbol becomes an element: its
    name from the symbol (`OwnerController.showOwner`, `GET /owners/{ownerId}`), its description from
    the docstring, the attributes the code gives (an operation's method and path) and defaults for the
    type's other required attributes (an operation's summary, a test sketch's `automated` status), and

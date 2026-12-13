@@ -117,8 +117,8 @@ Tier 1 goes between extraction and the final plan:
 2. A first `planElements` pass. It is pure and fast, and it tells which symbols would become cards
    of kind `narrowed` or `no-rule` (`UndecidedKind` in `extraction-plan.ts`). Only those are Tier 1's
    to ask. The other kinds are not: `needs-attributes` (Tier 0 already decided the type),
-   `ambiguous` (a matching question, not a classification), `unhandled-route` (the node mapping fixes
-   the type) and `decision-record` (documentation for the upper layers, the agent's job). Symbols matched
+   `ambiguous` (a matching question, not a classification), `unhandled-route` (the agent reads its
+   reach: a served operation, a dependency on another API, or only a string) and `decision-record` (documentation for the upper layers, the agent's job). Symbols matched
    to an existing element (`modelled`) are not asked either: someone already decided them, and a
    disagreeing answer would only add `retyped` noise and cost.
 3. `classifyTier1` (section 3) answers those symbols from the cache, then from the decision model

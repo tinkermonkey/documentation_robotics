@@ -1,0 +1,15 @@
+id: changeset-1797190800940-i4r62s4hs
+name: 2092-drop-dr-map-test-sketches
+description: |-
+  Remove four test sketches that still describe the removed `/dr-map` command (found in the #2092 review). Their test file `cli/tests/unit/integrations/dr-map-command.test.ts` was renamed to `dr-extract-command.test.ts`, which the model already holds as `testing.testcasesketch.dr-extract-command-*` sketches.
+
+  **In scope:** delete `testing.testcasesketch.dr-map-command-*` (four); make sure the matching `dr-extract-command-*` sketches test `product.feature.agent-driven-extraction`.
+
+  **Done when:** no element names `dr-map-command.test.ts`, and the four behaviours are still tested in the model through the dr-extract sketches.
+created: 2026-12-13T19:40:01.021Z
+modified: 2026-12-13T19:43:39.876Z
+status: committed
+baseSnapshot: v2:sha256:c314194d3323a6d35dad6e53d2a98cc4ad0dede3204c464e4c4b08e4d0327582
+origin:
+  kind: plan
+purpose: plan

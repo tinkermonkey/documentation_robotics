@@ -58,13 +58,16 @@ import { toKebabCase } from "../utils/id-generator.js";
 import {
   CbmTools,
   CbmToolError,
+  ROUTE_EDGE_TYPES_QUERY,
   ROUTE_FIELDS,
   ROUTE_HANDLERS_QUERY,
+  attachRouteEdgeTypes,
   attachRouteHandlers,
   isServedRoute,
   nodeColumns,
   nodesFromQuery,
   relativeToRoot,
+  routeEdgeTypesFromQuery,
   routeHandlersFromQuery,
 } from "./cbm-responses.js";
 import type { CbmGraphNode } from "./cbm-responses.js";
@@ -706,26 +709,37 @@ export class CbmAnalyzer implements AnalyzerBackend {
   }
 
   /**
-   * Fetch Route nodes with their HANDLES-edge handlers attached.
+   * Fetch Route nodes with their HANDLES-edge handlers and the types of the edges that reach them
+   * attached.
    *
    * CBM Route nodes carry only `{ method, source }` and often no file (every fastapi route,
-   * for example); the handler function, its symbol, lines and file come from HANDLES edges.
-   * If the handler query fails the routes are returned as they are.
+   * for example); the handler function, its symbol, lines and file come from HANDLES edges. The
+   * edge types tell isServedRoute a route the code only calls (`HTTP_CALLS`). If either query
+   * fails, the routes are returned without what it would have added, with a warning.
    *
    * @private
    */
   private async fetchRoutes(tools: CbmTools, projectName: string, label: string): Promise<CbmGraphNode[]> {
-    const routes = await tools.searchGraph({ label, project: projectName, fields: [...ROUTE_FIELDS] });
+    let routes = await tools.searchGraph({ label, project: projectName, fields: [...ROUTE_FIELDS] });
     try {
       const handlers = routeHandlersFromQuery(await tools.queryGraph(ROUTE_HANDLERS_QUERY, projectName));
-      return attachRouteHandlers(routes, handlers);
+      routes = attachRouteHandlers(routes, handlers);
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : String(error);
       handleWarning("Could not read route handlers (HANDLES edges); routes lack handler details", [
         `Error: ${errorMsg}`,
       ]);
-      return routes;
     }
+    try {
+      routes = attachRouteEdgeTypes(routes, routeEdgeTypesFromQuery(await tools.queryGraph(ROUTE_EDGE_TYPES_QUERY, projectName)));
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      handleWarning(
+        "Could not read the edges into routes; a route the code only calls (HTTP_CALLS) with a file of its own counts as served",
+        [`Error: ${errorMsg}`]
+      );
+    }
+    return routes;
   }
 
   /**

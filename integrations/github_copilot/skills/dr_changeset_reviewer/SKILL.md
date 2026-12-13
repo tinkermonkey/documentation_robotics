@@ -1,190 +1,106 @@
+---
+name: dr_changeset_reviewer
+description: Review a DR changeset's staged changes for naming consistency, reference validity and layer-appropriate properties, and suggest improvements before it lands. Use when the user works with changesets or asks for a review of one.
+---
+
+<!-- Generated from integrations/shared/skills/dr_changeset_reviewer/SKILL.md by scripts/build-shared-skills.ts. Edit the source, then run npm run build:shared-skills. -->
+
 # Changeset Reviewer Skill
 
-When the user works with changesets or asks for review:
-
-1. List current changeset with `dr changeset list`
-2. Show changes with `dr changeset diff`
-3. Review additions/removals for naming consistency, reference validity, and layer-appropriate properties
-4. Suggest improvements before applying
+Review a staged changeset through the dr MCP server before it lands, and say what to fix. A
+changeset is how a change to the model is communicated, not a gate: the review helps the plan say
+accurately what will be built. Git and the pull request are where it is approved.
 
 ## When to Activate
 
-This skill should activate when:
+- The user asks for a review of a changeset, or "what changed", "what did I add"
+- A plan is about to be built from, or landed (`changeset_commit`)
+- After a run of changes in one changeset
 
-- User mentions "changeset", "review changes", or "diff"
-- User is about to apply a changeset
-- User asks "what changed" or "what did I add"
-- User requests review before applying changes
-- After making multiple changes in a changeset
+## Tools
 
-## Tools Available
+Use the dr MCP tools. Run `dr` through Bash only when the server is not connected, and then say so.
 
-- Bash (for `dr changeset *` commands: list, diff, apply, discard)
-- Read (to examine changeset files and understand context)
-- Grep (to check naming patterns and find similar elements)
+- `project_status` (with `task: "review"`): the active changeset and the staged ones, with drift
+- `changeset_list` and `changeset_show`: which changesets there are; one changeset's status,
+  purpose and changes
+- `changeset_brief`: the review's main read. Compact by default: counts by layer, the layers it
+  reaches, gaps, intent trace, unwired connections, drift and each changed element with its
+  connections. `sections: ["changes"]` gives each element's attributes and changed fields;
+  `sections: ["unwired"]` with `unwiredLayers` lists the expected links that are missing
+- `changeset_impact`: the existing elements the change reaches (what it can break or must update)
+- `changeset_overlaps`: other staged changesets that touch the same elements
+- `model_show`, `model_search`, `model_trace`: the elements a change names, as the plan leaves them
+- `spec_type`: the attributes and connections the spec models for a type
+- `annotation_list`: comments a reviewer left in the viewer (`review_open` gives the link)
 
 ## Workflow
 
-1. **Show current changeset:**
+1. **Find the changeset.** `project_status` with `task: "review"`, or `changeset_list`. On a pull
+   request's branch the plan is staged, not active: name it with `changeset`.
+2. **Read the brief.** `changeset_brief` with the changeset. Note its intent (the description),
+   the layers it reaches and does not, and its gaps.
+3. **Review each change** (`changeset_brief` with `sections: ["changes"]`):
+   - **Additions:** a name that follows the layer's existing names, required attributes present
+     (check with `spec_type`), a description that says what it is, a source reference when there
+     is code (none for a planned element with no code yet)
+   - **Updates:** the changed fields make sense and the description still says what it does
+   - **Deletes:** nothing still depends on the element (`changeset_impact` with `from`)
+4. **Check the connections.** Every gap the brief lists is either staged or accepted with a reason
+   (`gap_accept`). `unwired` lists the links an element of that type is expected to have: each one
+   is wired, or the reviewer says why not. Every element outside motivation, business and product
+   traces to a goal, requirement or feature (`intent.untraced` is empty or explained).
+5. **Check what it touches.** `changeset_impact` for what the change reaches; `changeset_overlaps`
+   for another plan changing the same elements; the brief's drift for base changes under it.
+6. **Report.** What is good, what to fix (with the call that fixes it: `model_update`,
+   `relationship_add`, `gap_accept`, `changeset_unstage`), and what is a question for the author.
+   Suggest; don't rewrite the plan unless asked.
 
-   ```bash
-   dr changeset list
-   ```
+## Example
 
-2. **Display diff:**
+**User:** "Can you review the caching plan before we build it?"
 
-   ```bash
-   dr changeset diff
-   ```
+**Assistant:** `changeset_brief` on `explore-caching`:
 
-3. **Review each change:**
-   - **Additions:** Check naming, required properties, valid references
-   - **Modifications:** Ensure changes make sense, don't break links
-   - **Deletions:** Verify no dangling references remain
-
-4. **Check for issues:**
-   - Naming consistency (follows existing patterns?)
-   - Reference validity (all referenced elements exist?)
-   - Layer-appropriate properties (right properties for the layer?)
-   - Relationship validation (cross-layer references valid in layer schemas?)
-
-5. **Suggest improvements:**
-   - Better naming conventions
-   - Missing properties that should be added
-   - Potential relationships that should be validated
-   - Elements that might need to be added to support the change
-
-6. **Recommend action:**
-   - Apply if everything looks good
-   - Fix issues first if problems found
-   - Discard if changes are no longer needed
-
-## Example Interaction
-
-**User:** "Can you review my changeset before I apply it?"
-
-**Assistant:** [Skill activates] Let me check what's in your current changeset...
-
-```bash
-dr changeset list
-dr changeset diff
-```
-
-**Changeset:** explore-caching (active)
-
-**Changes:**
-
-**Additions (3):**
-
-1. ✅ `application/cache-service`
-   - Type: service
-   - Description: "Caching layer for API responses"
-   - Status: proposed
-   - **Good:** Clear description, appropriate status
-
-2. ⚠️ `technology/redis`
-   - Type: technology
-   - Description: "Redis cache"
-   - **Issue:** Missing version property (recommended for technology layer)
-   - **Suggestion:** Add `"version": "7.0"` or latest
-
-3. ❌ `api/cache-endpoint`
-   - References: `application/cache-service`, `data/cache-store`
-   - **Issue:** References `data/cache-store` but this element doesn't exist
-   - **Fix:** Either create `data/cache-store` or remove the reference
-
-**Modifications (1):**
-
-1. ✅ `api/user-profile-endpoint`
-   - Added reference to `application/cache-service`
-   - **Good:** Makes sense to integrate caching
-
-**Deletions (0):**
-None
-
-**Missing Elements:**
-
-- `data/cache-store` - Referenced by api/cache-endpoint but not created
-
-**Cross-Layer Relationships:**
-
-- ⚠️ New cross-layer relationships need validation:
-  - application/cache-service → technology/redis
-  - api/cache-endpoint → application/cache-service
-
-**Recommendations:**
-
-1. Add version to technology/redis
-2. Create data/cache-store element
-3. Validate cross-layer relationships
-4. Consider adding motivation/improve-performance to justify caching
-
-Would you like me to:
-
-- Help you fix these issues before applying?
-- Apply anyway (some issues are warnings, not blockers)?
-- Show you how to add the missing elements?
+- ✅ `application.applicationservice.cache-service`: clear description, serves
+  `api.operation.get-user-profile`
+- ⚠️ `technology.systemsoftware.redis`: no version attribute; `spec_type` lists one
+- ❌ `api.operation.invalidate-cache`: unwired: no application service realizes it. Stage
+  `relationship_add` from `cache-service`, or say why not
+- Intent: `cache-service` traces to nothing. Link it to `motivation.goal.fast-profile-pages`, or
+  stage the goal it serves
+- Impact: reaches `application.applicationservice.user-profile` (unchanged): check its description
+- Overlaps: none
 
 ## Review Checklist
 
-For each addition, check:
+For each addition:
 
-- [ ] Naming follows conventions (kebab-case, descriptive)
-- [ ] Required properties present (id, type, description, status)
-- [ ] Layer-appropriate properties used
-- [ ] References point to existing elements
-- [ ] Status is valid for the element type
-- [ ] Connections the spec models for its type (`dr schema relationship <layer>.<type>`) are present
-      where the change needs them; within reason every modeled connection is expected, though not
-      every one will exist
+- [ ] Its name and id follow the layer's existing names (kebab-case ids, `layer.type.name`)
+- [ ] Required attributes for its type are present (`spec_type`)
+- [ ] Its source reference names a file (and symbol) when the code exists
+- [ ] The connections the spec models for its type are present where the change needs them; within
+      reason every modeled connection is expected, though not every one will exist
 
-For each modification, check:
+For each update:
 
-- [ ] Changes make logical sense
-- [ ] Don't break existing links
-- [ ] Updated properties are valid
-- [ ] Description updated if behavior changed
+- [ ] The changed fields make sense, and its description still says what it does
 
-For each deletion, check:
+For each delete:
 
-- [ ] No elements reference this one
-- [ ] Links are updated/removed
-- [ ] Deletion is intentional (not accidental)
+- [ ] No element still depends on it
 
-For the changeset overall:
+For the changeset as a whole:
 
-- [ ] Changes are cohesive (related to single feature/idea)
-- [ ] Naming is consistent across new elements
-- [ ] Cross-layer links are registered
-- [ ] No orphaned references
-
-## Common Issues
-
-**Issue 1: Broken references**
-
-- New element references non-existent element
-- **Fix:** Create the referenced element or remove reference
-
-**Issue 2: Missing link registration**
-
-- Cross-layer references not in link registry
-- **Fix:** Register links with `dr update ...`
-
-**Issue 3: Inconsistent naming**
-
-- New elements don't follow existing patterns
-- **Fix:** Rename to match conventions
-
-**Issue 4: Incomplete feature**
-
-- Elements added across some layers but not others
-- **Fix:** Complete the traceability chain (e.g., add business justification)
+- [ ] Its intent says what it is for, what is in scope and what done looks like
+- [ ] The changes are one cohesive change
+- [ ] Gaps are staged or accepted with a reason; unwired links are wired or explained
+- [ ] It traces to a goal, requirement or feature
+- [ ] Its drift and overlaps are understood
 
 ## Best Practices
 
-- Review changesets before applying, not after
-- Check that the changeset is focused (single feature/experiment)
-- Verify all cross-layer references are valid
-- Suggest improvements, but don't be overly strict
-- Explain WHY something might be an issue
-- After applying, always validate the full model
+- Review a plan before it is built, and again after the build is verified, before it lands
+- Explain why something might be an issue, and name the call that fixes it
+- Suggest improvements without being overly strict
+- Give a `viewer_link` or the `review_open` url when pointing at an element or the plan

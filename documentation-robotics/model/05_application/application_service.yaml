@@ -1559,7 +1559,7 @@ application.applicationservice.model-add-handler:
   type: applicationservice
   layer_id: application
   name: modelAddHandler
-  description: "model_add: adds one element or a list with relationships, answering summary first with failures grouped by cause; a refusal for a missing required attribute lists every one of the type's and points at spec_type, and a partly invalid batch says up front which items were refused and why; re-sent elements that match are unchanged; a workflow step can be placed after or before another"
+  description: "model_add: adds one element or a list with relationships, answering summary first with failures grouped by cause; a refusal for a missing required attribute names what the type requires and the values it takes; a refusal for an element the active plan already holds says so and gives the two calls, model_update it or changeset_unstage it and add it again (#2076)."
   attributes:
     serviceType: synchronous
   source_reference:

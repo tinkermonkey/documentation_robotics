@@ -369,15 +369,15 @@ product.feature.agent-driven-extraction:
   type: feature
   layer_id: product
   name: Agent-driven extraction
-  description: "/dr-map: maps a codebase into the model by driving the extraction cascade (codebase_index, codebase_extract) through the dr MCP server. The cascade suggests; the calling agent interprets every card, names the elements, infers the upper layers and lists what the tools could not confirm. Stages an as-built changeset, never the base model."
+  description: "/dr-extract: maps a codebase into the model, or reconciles it with code that changed, by driving the extraction cascade (codebase_index, codebase_extract) through the dr MCP server. The cascade suggests; the calling agent interprets every card, names the elements, infers the upper layers and lists what the tools could not confirm. Stages an as-built changeset, never the base model."
   attributes:
     priority: medium
     status: delivered
-    documentation: "The /dr-map command drives the cascade: cards with evidence and suggestions, decided by the agent (founding rule, #1492), staged in a changeset for review."
+    documentation: "The /dr-extract command (a thin entry point to the dr_extract skill; it replaced /dr-map) drives the cascade: cards with evidence and suggestions, decided by the agent (founding rule, #1492), staged in a changeset for review."
   source_reference:
     provenance: manual
     locations:
-      - file: integrations/claude_code/commands/dr-map.md
+      - file: integrations/claude_code/commands/dr-extract.md
   metadata:
     created_at: 2026-11-09T21:54:58.196Z
     updated_at: 2026-11-09T21:54:58.196Z
@@ -513,7 +513,7 @@ product.feature.dr-plugin-for-claude-code:
   attributes:
     priority: high
     status: delivered
-    documentation: "A Claude Code plugin bundling the dr MCP server, the layer and planning skills and the agents, installed once at user scope. Replaces per-project dr claude install and .mcp.json edits. The dr binary still comes from npm. Its skills tell the agent what extraction by rule cannot see and where to look for it: entry points made of top-level statements, file-based routes, top-level constants such as stores and schemas, and buildable projects. They never tell the agent to model a file as an element; an element names its file and, where there is one, its symbol."
+    documentation: "A Claude Code plugin bundling the dr MCP server, the layer and planning skills and the agents, installed once at user scope. Replaces per-project dr claude install and .mcp.json edits. The dr binary still comes from npm. Its commands are /dr-plan, /dr-extract and /dr-verify, the three plugin.json lists; dr claude install copies the same three into a project. The older commands written for the dr CLI before the MCP server (dr-design, dr-analyzer, dr-changeset, dr-info, dr-init, dr-model, dr-relate, dr-validate) are retired (#2092). Its skills work through the MCP tools: dr_changeset_reviewer reads a changeset with changeset_show, changeset_brief, changeset_impact and changeset_overlaps, and dr_codebase_memory asks the code graph with codebase_index and codebase_query. The agents are authored once in agents/ and generated into plugin-agents/ with the plugin's tool names. Its skills tell the agent what extraction by rule cannot see and where to look for it: entry points made of top-level statements, file-based routes, top-level constants such as stores and schemas, and buildable projects. They never tell the agent to model a file as an element; an element names its file and, where there is one, its symbol."
   source_reference:
     provenance: manual
     locations:
