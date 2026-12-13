@@ -116,6 +116,15 @@ const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
   changeset_adopt_source_references: VERIFY_AGAINST_HINTS,
 };
 
+/**
+ * A key inside an object argument that is a top-level argument of the tool (#1973): `view` filters cards, and an agent that looks there for
+ * the page size sends `view: {limit}`. Read as the top-level argument, with a note; kept in the object, and refused as before, when the
+ * call also sent the top-level one.
+ */
+const HOISTED_FROM_OBJECT: Record<string, Record<string, Record<string, string>>> = {
+  codebase_extract: { view: { limit: "pageSize", pageSize: "pageSize", page: "page" } },
+};
+
 /** The result key that says which synonyms a call used, and what it should send next time. */
 export const ARGUMENT_NOTES_KEY = "argumentNotes";
 
@@ -163,6 +172,19 @@ export function normalizeToolArguments(
     delete out[key];
     out[read.to] = read.value;
     notes.push(`'${key}' was read as '${read.to}': ${toolName} takes '${read.to}'`);
+  }
+  for (const [container, hoist] of Object.entries(HOISTED_FROM_OBJECT[toolName] ?? {})) {
+    const inner = out[container];
+    if (!accepted.includes(container) || !isPlainObject(inner)) continue;
+    let rest = inner;
+    for (const [key, to] of Object.entries(hoist)) {
+      if (!(key in rest) || to in out || !accepted.includes(to)) continue;
+      const { [key]: value, ...others } = rest;
+      rest = others;
+      out[to] = value;
+      notes.push(`'${container}.${key}' was read as '${to}': ${toolName} takes '${to}' as its own argument, not inside ${container}`);
+    }
+    if (rest !== inner) out[container] = rest;
   }
   return { args: out, notes };
 }
