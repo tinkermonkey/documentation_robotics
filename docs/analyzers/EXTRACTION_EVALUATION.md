@@ -103,8 +103,13 @@ model is a different experiment, not a comparison.
 2. **Judge.** A second agent, the judge, answers the corpus's completeness questions from the model,
    checking the model's answer against the code and the question's evidence pointers. An answer found
    only in the code is not a "yes". Judging is the workstream "Judge an extraction's model complete
-   with an agent" ([#2002](https://github.com/tinkermonkey/documentation_robotics/issues/2002)), which
-   defines the judge's verdicts.
+   with an agent" ([#2002](https://github.com/tinkermonkey/documentation_robotics/issues/2002)):
+   `bun judge.ts` runs one sealed Claude Code session per corpus, on the subscription, with read-only
+   tools. Per question it answers yes or no with a confidence (high, medium or low), the model
+   elements and code it rests on, and, for a no, what the model lacks. A question counts when it is
+   answered yes at high or medium confidence. A count in `yes_when` is the population at the commit,
+   accounted for by name or by a named group. The classify-eval README's "Judging completeness" has
+   the verdict format and what is recorded.
 3. **Score.** **Completeness is the share of questions answered "yes" with confidence**: the model
    accounts for everything the question's `yes_when` names. Anything less (partial, no, unsure)
    counts as not yes. It is reported per corpus, pooled over the held-out corpora, and per question
@@ -163,7 +168,8 @@ maintainer weighs the trade.
 - **Clef dollars**: each prediction's `cost_usd` (Workers AI list price), summed per corpus and in
   all. The milestone's Clef spend is capped at $5, mostly for the baseline.
 - **Claude Code**: for each agent run (build and judge apart), turns, input and output tokens, and
-  wall-clock time, from the run's result record (`num_turns`, `usage`, `duration_ms`). Runs are on
+  wall-clock time, from the run's result record (`num_turns`, `usage` with its cache reads and
+  writes, `duration_ms`). Runs are on
   the subscription; the dollar figure Claude Code reports is notional and is recorded but not
   compared.
 
@@ -223,6 +229,7 @@ Agent runs cost time, and on the subscription they share capacity with everythin
 | Corpus roles                     | `data/<corpus>/meta.json` (`held_out`, `seen`), `lib/corpora.ts`                                              |
 | Whole-repository clones          | `bun corpora.ts --fetch`, `~/workspace/eval-corpus/<corpus>`                                                  |
 | Question suites and their format | `data/<corpus>/completeness/suite.json`, the README's "Completeness questions"; `bun completeness.ts --check` |
+| The judge and its verdicts       | `judge.ts`, `lib/judge.ts`, the README's "Judging completeness"; `experiments/judgments/`                     |
 | Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                                      |
 | The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                                  |
 | The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                                            |
