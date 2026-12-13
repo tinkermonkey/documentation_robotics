@@ -14,6 +14,8 @@ import {
   CbmToolError,
   ROUTE_HANDLERS_QUERY,
   assertToolResult,
+  ROUTE_EDGE_TYPES_QUERY,
+  attachRouteEdgeTypes,
   attachRouteHandlers,
   isServedRoute,
   cellLabel,
@@ -26,6 +28,7 @@ import {
   normalizeSearchGraph,
   normalizeTracePath,
   relativeToRoot,
+  routeEdgeTypesFromQuery,
   routeHandlersFromQuery,
 } from "@/analyzers/cbm-responses.js";
 import type { CbmToolInvoker } from "@/analyzers/cbm-responses.js";
@@ -442,6 +445,36 @@ describe("isServedRoute", () => {
 
   it("drops a route only an OpenAPI file declares", () => {
     expect(isServedRoute(route("openapi.yaml", { source: "openapi" }))).toBe(false);
+  });
+
+  it("drops a route only HTTP_CALLS reach, even with a file of its own, as extraction does (#2110)", () => {
+    expect(isServedRoute(route("internal/integration/shiori.go", { reached_by: ["HTTP_CALLS"] }))).toBe(false);
+    // A handler, or any other edge into it, still says the code may serve it.
+    expect(isServedRoute(route(undefined, { handler_name: "app.pets.list_pets", reached_by: ["HTTP_CALLS"] }))).toBe(true);
+    expect(isServedRoute(route("src/pets.py", { reached_by: ["CALLS", "HTTP_CALLS"] }))).toBe(true);
+    // No edge types read: the file alone decides, as before.
+    expect(isServedRoute(route("src/pets.py", { reached_by: [] }))).toBe(true);
+  });
+});
+
+describe("route edge types (#2110)", () => {
+  it("reads the distinct types of the edges into each route from a recorded 0.12.1 reply", () => {
+    expect(fixture("query_graph.route-edge-types").arguments.query).toBe(ROUTE_EDGE_TYPES_QUERY);
+    const petclinic = routeEdgeTypesFromQuery(normalizeQueryGraph(payload("query_graph.route-edge-types")));
+    expect(petclinic.get("__route__GET__/oups")).toEqual(["CALLS", "HANDLES"]);
+    expect(petclinic.get("__route__GET__/owners/1")).toEqual(["CALLS"]);
+    // miniflux's integration clients and Go client: URLs the code calls on other APIs.
+    const miniflux = routeEdgeTypesFromQuery(normalizeQueryGraph(payload("query_graph.route-edge-types.miniflux")));
+    expect(miniflux.get("__route__ANY__/v1/import")).toEqual(["HTTP_CALLS"]);
+    expect([...miniflux.values()].filter((t) => t.length === 1 && t[0] === "HTTP_CALLS").length).toBe(35);
+  });
+
+  it("attaches them as reached_by, and leaves a route no edge reaches as it is", () => {
+    const reached = { label: "Route", qualified_name: "__route__POST__/v1/users", file_path: "client.go", properties: { method: "POST" } };
+    const alone = { label: "Route", qualified_name: "__route__GET__/x", file_path: "x.go" };
+    const [a, b] = attachRouteEdgeTypes([reached, alone], new Map([["__route__POST__/v1/users", ["HTTP_CALLS"]]]));
+    expect(a.properties).toEqual({ method: "POST", reached_by: ["HTTP_CALLS"] });
+    expect(b).toBe(alone);
   });
 });
 
