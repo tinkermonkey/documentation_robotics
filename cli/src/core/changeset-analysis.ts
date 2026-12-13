@@ -272,7 +272,8 @@ export interface BriefElementChange {
 
 export interface BriefGap {
   /**
-   * - `unconnected`: an added element with no relationships.
+   * - `unconnected`: an added element with no relationships, unless every connection it is expected to
+   *   have is an accepted gap (then its accepted gap says `answersUnconnected`).
    * - `missing-required`: the catalog marks a relationship from the element's type required.
    * - `peer-pattern`: most existing elements of the same type, wired to the same neighbours,
    *   have a connection this one lacks. The model's own convention, not a spec rule.
@@ -292,6 +293,20 @@ export interface BriefGap {
    * side. Gaps on elements of one type that lack the same connection can share a line.
    */
   connection?: { direction: "out" | "in"; predicate: string; otherType: string };
+}
+
+/**
+ * An added element with no relationships is not "unconnected" when its missing connections are
+ * decided: it has an accepted gap (not a flagged one, which stays a red flag) and no link it is
+ * expected to have is left unwired (#1933). The accepted gap, with its reason, says why it stands alone.
+ */
+function connectionsAllAccepted(element: GraphElement, unwiredOf: () => ElementUnwired[]): boolean {
+  const gaps = element.acceptedGaps ?? [];
+  // A flagged gap is "check this", so one anywhere on the element keeps it listed: it also moves its
+  // expected link out of the unwired list, which would otherwise read as answered.
+  if (gaps.length === 0 || gaps.some(isFlaggedGap)) return false;
+  const entry = unwiredOf().find((u) => u.element === element.id);
+  return !entry || entry.byLayer.every((layer) => layer.entries.every((e) => !e.expected));
 }
 
 /** A connection the catalog defines for an element's type that the element does not have. */
@@ -353,6 +368,11 @@ export interface BriefAcceptedGap extends AcceptedGapView {
   stagedHere?: true;
   /** The peer-pattern gap it answers, which is therefore not listed under `gaps`. */
   answersPeerPattern?: string;
+  /**
+   * The element has no relationships and every connection it is expected to have is an accepted gap
+   * (#1933): the `unconnected` gap this answers is therefore not listed under `gaps`.
+   */
+  answersUnconnected?: true;
   /** A live relationship with this triple: the plan wires what the gap says is absent. */
   contradictedBy?: { source: string; predicate: string; target: string };
 }
@@ -610,9 +630,15 @@ export function buildBrief({
   // Peer-pattern gaps an accepted gap answers, by `element|direction|predicate|otherType`.
   const answeredPeerPatterns = new Map<string, string>();
   const acceptedByType = acceptedGapCountsByType(graph);
+  // Added elements with no relationships whose connections are all decided against (#1933).
+  const answeredUnconnected = new Set<string>();
+  let unwiredOnce: ElementUnwired[] | undefined;
+  const unwiredOf = () => (unwiredOnce ??= computeUnwired(graph));
   for (const element of changed.filter((e) => e.status === "added")) {
     const live = graph.neighbors(element.id);
-    if (live.length === 0) {
+    if (live.length === 0 && connectionsAllAccepted(element, unwiredOf)) {
+      answeredUnconnected.add(element.id);
+    } else if (live.length === 0) {
       gaps.push({
         kind: "unconnected",
         element: element.id,
@@ -684,6 +710,7 @@ export function buildBrief({
         ...acceptedGapView(gap),
         ...(gap.changeset === changeset.id ? { stagedHere: true as const } : {}),
         ...(answered ? { answersPeerPattern: answered } : {}),
+        ...(answeredUnconnected.has(element.id) && !isFlaggedGap(gap) ? { answersUnconnected: true as const } : {}),
         ...(wired
           ? {
               contradictedBy: {
@@ -700,7 +727,7 @@ export function buildBrief({
   const unwired =
     unwiredMode === "none"
       ? undefined
-      : presentUnwired(computeUnwired(graph), unwiredMode, new Set(reach.touched), unwiredLayers);
+      : presentUnwired(unwiredOf(), unwiredMode, new Set(reach.touched), unwiredLayers);
   // Intent: changed elements outside the intent layers should reach one within a few hops.
   const traced: IntentTrace[] = [];
   const untraced: string[] = [];

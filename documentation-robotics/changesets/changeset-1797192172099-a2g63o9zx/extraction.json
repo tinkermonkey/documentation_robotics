@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797192172099-a2g63o9zx",
+  "changesetName": "extract-cd0e0b4..65a3cd0",
+  "gitHead": "65a3cd0d8162837de071cb4cc3193179dc80fda1",
+  "since": "cd0e0b40d50f69ff8785e762b2afd70029ae049a",
+  "layers": null,
+  "writtenAt": "2026-12-13T20:04:26.062Z",
+  "staged": [
+    {
+      "id": "application.applicationservice.changeset-brief-command",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "changesetBriefCommand",
+      "name": "changesetBriefCommand",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationservice.changeset-impact-command",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "changesetImpactCommand",
+      "name": "changesetImpactCommand",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.parse-list",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "parseList",
+      "name": "parseList",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.register-changeset-analysis-commands",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "registerChangesetAnalysisCommands",
+      "name": "registerChangesetAnalysisCommands",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.run-changeset-analysis",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "runChangesetAnalysis",
+      "name": "runChangesetAnalysis",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landed-plan-message",
+      "file": "cli/src/commands/changeset-verify.ts",
+      "symbol": "landedPlanMessage",
+      "name": "landedPlanMessage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.connections-all-accepted",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "connectionsAllAccepted",
+      "name": "connectionsAllAccepted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.changeset-brief-options",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "ChangesetBriefOptions",
+      "name": "ChangesetBriefOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.changeset-impact-options",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "ChangesetImpactOptions",
+      "name": "ChangesetImpactOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-sections-layers-and-ids-narrow-it-as-the-tools-ab86fc39",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > brief --sections, --layers and --ids narrow it as the tool's arguments do",
+      "name": "dr changeset brief and dr changeset impact > brief --sections, --layers and --ids narrow it as the tool's arguments do",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-read-the-active-changeset-when-none-is-0b008287",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > brief and impact read the active changeset when none is named, and say so when there is none",
+      "name": "dr changeset brief and dr changeset impact > brief and impact read the active changeset when none is named, and say so when there is none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-a-changeset-that-does-not-exist-754a30f9",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > brief and impact refuse a changeset that does not exist: exit 1, as JSON with --json",
+      "name": "dr changeset brief and dr changeset impact > brief and impact refuse a changeset that does not exist: exit 1, as JSON with --json",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-prints-what-changeset-brief-returns-for-a-eb077642",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > brief prints what changeset_brief returns, for a changeset named",
+      "name": "dr changeset brief and dr changeset impact > brief prints what changeset_brief returns, for a changeset named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-says-which-sections-exist-when-one-is-not",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > brief says which sections exist when one is not",
+      "name": "dr changeset brief and dr changeset impact > brief says which sections exist when one is not",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-from-walks-from-the-elements-named",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > impact --from walks from the elements named",
+      "name": "dr changeset brief and dr changeset impact > impact --from walks from the elements named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-impact-prints-what-changeset-impact-returns-and-pages-92697a18",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > impact prints what changeset_impact returns, and pages and walks as its arguments do",
+      "name": "dr changeset brief and dr changeset impact > impact prints what changeset_impact returns, and pages and walks as its arguments do",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-lists-both-under-dr-changeset-help",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > lists both under dr changeset --help",
+      "name": "dr changeset brief and dr changeset impact > lists both under dr changeset --help",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-rejects-an-option-value-the-tool-would-refuse-before-it-57de639c",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > rejects an option value the tool would refuse before it runs",
+      "name": "dr changeset brief and dr changeset impact > rejects an option value the tool would refuse before it runs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f",
+      "file": "cli/tests/integration/changeset-verify-cli.test.ts",
+      "symbol": "dr changeset verify --extracted > says first that a landed plan compared with the base is compared with itself (#2016)",
+      "name": "dr changeset verify --extracted > says first that a landed plan compared with the base is compared with itself (#2016)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-an-added-element-with-no-relationships-leaves-the-unconnected-gaps-once-its-18d76d96",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "changeset_brief > an added element with no relationships leaves the unconnected gaps once its expected connections are accepted (#1933)",
+      "name": "changeset_brief > an added element with no relationships leaves the unconnected gaps once its expected connections are accepted (#1933)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

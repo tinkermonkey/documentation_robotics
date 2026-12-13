@@ -1,0 +1,15 @@
+id: changeset-1797193797988-lt3lm64gj
+name: close-model-gaps-pr-2122
+description: |-
+  Close the model gaps found reviewing PR #2122: the 11 test cases the PR adds (CLI `dr changeset brief`/`impact`, the `verify --base` landed-plan warning, and the #1933 unconnected-gap case) were in the as-built record but not in the model.
+
+  **In scope:** `testing.testcasesketch` elements for `cli/tests/integration/changeset-analysis-cli.test.ts`, `cli/tests/integration/changeset-verify-cli.test.ts` and `cli/tests/unit/mcp/accepted-gaps.test.ts`, each linked with `tests` to what it tests.
+
+  **Done when:** `codebase_extract since=<base>` shows no test-case card for those files.
+created: 2026-12-13T20:29:58.043Z
+modified: 2026-12-13T20:30:33.521Z
+status: committed
+baseSnapshot: v2:sha256:79ac25639f1994a10ec9fe24dc1899e7660f56038e5692f942c6f5b0a71ebccc
+origin:
+  kind: plan
+purpose: plan
