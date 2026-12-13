@@ -1,0 +1,14 @@
+id: changeset-1797183664342-o1bbu86ch
+name: setup-and-analyzer-as-built
+description: "As-built record for #2037 (setup and analyzer say how to start): verifies the plan setup-and-analyzer-say-how-to-start against the code."
+created: 2026-12-13T17:41:04.680Z
+modified: 2026-12-13T18:08:42.691Z
+status: recorded
+baseSnapshot: v2:sha256:0726a90ec4de26a870ca9647edc8e4097eb5c7261bf35a9fa7ff046538785267
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797182583638-0l5812f2x
+scope:
+  since: origin/main
+  codeCommit: 0d6af69ce959deb1ede34ead6324ac266c54c82e

@@ -15253,6 +15253,7 @@ application.applicationfunction.handle-error:
   type: applicationfunction
   layer_id: application
   name: handleError
+  description: Prints a CLIError or other error (a JSON object on stdout in --json mode, text on stderr otherwise) and rethrows it; it records that it printed the error so reportTopLevelError does not print it twice.
   source_reference:
     provenance: extracted
     locations:
@@ -36277,4 +36278,72 @@ application.applicationfunction.record-runner:
   metadata:
     created_at: 2026-12-13T17:36:35.818Z
     updated_at: 2026-12-13T17:36:35.818Z
+    version: 1
+application.applicationfunction.report-top-level-error:
+  id: 1421e3f3-bc46-4781-bde2-8aa160d03571
+  path: application.applicationfunction.report-top-level-error
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reportTopLevelError
+  description: "The CLI's last-resort error report: in --json mode prints one error object on stdout unless handleError already printed that error, otherwise prints the text form on stderr."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/errors.ts
+        symbol: reportTopLevelError
+  metadata:
+    created_at: 2026-12-13T17:23:14.340Z
+    updated_at: 2026-12-13T17:23:14.340Z
+    version: 1
+application.applicationfunction.analyzer-install-guide:
+  id: f11459c4-28f7-46a6-8cab-325b93d42e79
+  path: application.applicationfunction.analyzer-install-guide
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: analyzerInstallGuide
+  description: The one install command for the code analyzer (npm install -g codebase-memory-mcp) with DR's minimum version, read by analyzer discover, analyzer status and the codebase_index error so they agree.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/install-guide.ts
+        symbol: analyzerInstallGuide
+  metadata:
+    created_at: 2026-12-13T17:23:14.341Z
+    updated_at: 2026-12-13T17:23:14.341Z
+    version: 1
+application.applicationfunction.no-analyzer-selected-status:
+  id: 58ea4ed2-c7df-4734-8af2-76f127a036cc
+  path: application.applicationfunction.no-analyzer-selected-status
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: noAnalyzerSelectedStatus
+  description: "The state dr analyzer status --json answers when no analyzer is selected: selected null, the analyzers found, and the next step (install it, or run discover)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/discover-logic.ts
+        symbol: noAnalyzerSelectedStatus
+  metadata:
+    created_at: 2026-12-13T17:39:58.882Z
+    updated_at: 2026-12-13T17:39:58.882Z
+    version: 1
+application.applicationfunction.setup-problem:
+  id: 44c32cb1-866e-4032-acaf-ca7a926004d2
+  path: application.applicationfunction.setup-problem
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setupProblem
+  description: "check-setup's preflight: what to run to finish setting up a worktree (the cli install, the repo-root install, the build), or null."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/check-setup.js
+        symbol: setupProblem
+  metadata:
+    created_at: 2026-12-13T17:39:58.882Z
+    updated_at: 2026-12-13T17:39:58.882Z
     version: 1

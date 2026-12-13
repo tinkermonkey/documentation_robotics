@@ -8065,6 +8065,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.analyzer-commands
+  target: application.applicationfunction.no-analyzer-selected-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.analyzer-commands
   target: application.applicationfunction.no-usable-analyzers-report
   predicate: depends-on
   layer: application
@@ -8199,6 +8204,11 @@
   category: structural
 - source: application.applicationfunction.analyzer-unavailable-error
   target: application.applicationfunction.analyzer-homepage
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.analyzer-unavailable-error
+  target: application.applicationfunction.analyzer-install-guide
   predicate: depends-on
   layer: application
   category: structural
@@ -11788,6 +11798,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-not-installed-error
+  target: application.applicationfunction.analyzer-install-guide
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.cbm-not-installed-error
   target: application.applicationfunction.cbm-not-installed-message
@@ -25591,6 +25606,23 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.no-analyzer-selected-status
+  target: data-model.objectschema.available-analyzer
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.no-analyzer-selected-status
+  target: data-model.objectschema.no-analyzer-selected-status
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.no-analyzer-selected-status
+  target: application.applicationfunction.analyzer-install-guide
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.no-model-at-root-message
   target: application.applicationfunction.nearest-checkouts
   predicate: depends-on
@@ -26049,6 +26081,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.not-installed-error
+  target: application.applicationfunction.analyzer-install-guide
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.not-installed-error
   target: application.applicationfunction.install-suggestions
@@ -30730,6 +30767,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.report-top-level-error
+  target: application.applicationfunction.is-json
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.requested-names
   target: application.applicationservice.changeset-commit-handler

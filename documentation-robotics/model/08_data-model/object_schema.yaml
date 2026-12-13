@@ -22958,3 +22958,22 @@ data-model.objectschema.shown-cards:
     created_at: 2026-12-13T16:10:56.670Z
     updated_at: 2026-12-13T16:10:56.670Z
     version: 1
+data-model.objectschema.no-analyzer-selected-status:
+  id: fe6c3d12-272c-40bf-bef3-cc2d10f28627
+  path: data-model.objectschema.no-analyzer-selected-status
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NoAnalyzerSelectedStatus
+  description: The JSON answer of dr analyzer status --json with no analyzer selected.
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/discover-logic.ts
+        symbol: NoAnalyzerSelectedStatus
+  metadata:
+    created_at: 2026-12-13T17:39:58.882Z
+    updated_at: 2026-12-13T17:39:58.882Z
+    version: 1
