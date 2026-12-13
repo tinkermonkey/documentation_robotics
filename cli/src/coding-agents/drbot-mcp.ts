@@ -96,6 +96,18 @@ export const DR_MCP_CHANGESET_TOOLS: readonly string[] = Object.freeze([
   "changeset_adopt_source_references",
 ]);
 
+/**
+ * The code checks the dr-architect agent lists besides what DrBot uses (#1990, #2029): a review's
+ * fresh subagent runs them, DrBot leaves them to the user's own session (see above). The bundled
+ * agent lists them, so DrBot's launch takes them off the tool list it passes with --agents.
+ */
+export const DR_MCP_CODE_CHECK_TOOLS: readonly string[] = Object.freeze([
+  "codebase_index",
+  "codebase_extract",
+  "codebase_verify",
+  "codebase_tests",
+]);
+
 export type DrBotMode = "read-safe" | "changesets" | "danger";
 
 /** Claude Code permission rule for one dr MCP tool. */
@@ -471,7 +483,7 @@ export function agentDefinitionFromMarkdown(markdown: string): AgentDefinition {
 /**
  * Extra `claude` arguments that make `--agent dr-architect` run `agent`. `--agents` outranks every
  * installed agent, the plugin's included (checked against claude 2.1.328 for a project copy).
- * - The bundled copy is passed as it is.
+ * - The bundled copy is passed with the code checks (DR_MCP_CODE_CHECK_TOOLS) left off its tools.
  * - An installed copy runs from its own file, unless `addTools` names dr MCP tools its `tools:`
  *   field leaves out: then it is passed too, with its own prompt and those tools added, so a copy
  *   installed before DrBot used MCP still reaches the server (#1240).
@@ -489,6 +501,10 @@ export async function drBotAgentArgs(
   if (!agent) return [];
   if (agent.source !== "bundled" && addTools.length === 0 && !always) return [];
   const definition = agentDefinitionFromMarkdown(await readFile(agent.path, "utf8"));
+  if (agent.source === "bundled" && definition.tools) {
+    const codeChecks = new Set(DR_MCP_CODE_CHECK_TOOLS.map(drMcpToolRule));
+    definition.tools = definition.tools.filter((tool) => !codeChecks.has(tool));
+  }
   if (agent.source !== "bundled" && definition.tools) {
     const listed = new Set(definition.tools);
     definition.tools = [...definition.tools, ...addTools.filter((tool) => !listed.has(tool))];

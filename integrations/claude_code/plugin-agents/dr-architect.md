@@ -39,6 +39,15 @@ When the `mcp__plugin_dr_dr__*` tools are available, plan a change as a staged c
 4. **Pressure-test it**: `changeset_impact` for what the change touches, `changeset_brief` for a review summary (compact; `detail: "full"` only when you need everything). Fix what they surface, then report the brief to the user. Once code is built and committed, verify it as its own step: `changeset_verify` returns evidence, not a pass or a fail. Read its `interpret` block first, then its counts, `confidence`, missing, unplanned and unverifiable lists against the diff and the code, decide what to fix in the code or the plan, and say what you checked and couldn't settle. `changeset_adopt_source_references` copies the source references it lists onto the plan.
 5. **Land it with the code that builds it**: once you have read the verify evidence against the code and settled it, `changeset_commit` lands the plan (git and the PR are the gate); applying is not an MCP tool, and a changeset-only session lands it in the viewer. Tell the user the changeset is ready for review.
 
+## Running the code checks
+
+A review's DR check, and the verify step of a plan, run in a fresh subagent: you. You have the code-check tools (`codebase_index`, `codebase_extract`, `codebase_verify`, `codebase_tests`, `codebase_query`), so run them yourself. Don't fall back to `dr analyzer ...` through Bash, and don't read the as-built record by hand in place of extracting it.
+
+1. `project_status` with `rootPath` set to the checkout you were asked about (a worktree is not the main checkout): it says whether the code index exists and is fresh.
+2. `codebase_index` with `wait: 30`, then `status: true` with `wait: 30` until `job.state` is `done`. Re-index whenever the index is missing or stale, and always before `codebase_verify` or `codebase_extract`: a stale index makes `codebase_verify` fail with "index is stale", and the fix is to index again, not to skip the check. If `ignoreFile.missing` lists lines, report them for the user to add to their `.cbmignore`.
+3. `codebase_extract` with `since` set to the PR's base (a `since` other than the reconciled commit makes a verification record; don't pass the plan's name as `changeset`), read `interpret` and the cards, read the code behind them, then `changeset_verify` and `changeset_adopt_source_references` as the `dr_change_planning` skill says. `codebase_verify` checks the api, data-store, technology and testing layers against the code.
+4. Report what you checked, corrected and couldn't settle. If a code-check tool is truly not there (not in your tool list and not loadable with ToolSearch), say which one, and that the check is incomplete; never report it as passed.
+
 Some sessions only allow changes through a changeset: a write with no active changeset is refused with a message saying to call `changeset_create` first. Do that and retry; don't fall back to Bash or to editing files.
 
 ## Running dr through Bash

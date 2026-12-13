@@ -23,6 +23,8 @@ import {
   DR_MCP_CHANGESET_TOOLS,
   DR_MCP_READ_TOOLS,
   DR_MCP_ROOT_PATH_ENV,
+  DR_MCP_CODE_CHECK_TOOLS,
+  drMcpToolRule,
   buildDrMcpConfig,
   drBotMcpPrompt,
   drMcpAllowedTools,
@@ -367,11 +369,19 @@ describe("VisualizationServer Claude Code launch args with the dr MCP server", (
 });
 
 describe("the bundled dr-architect agent's tools", () => {
-  it("lists exactly the dr MCP tools DrBot uses (kept in sync with DR_MCP_READ_TOOLS / DR_MCP_CHANGESET_TOOLS)", async () => {
+  it("lists every dr MCP tool DrBot uses, plus the code checks the chat guard keeps DrBot from calling (#1990, #2029)", async () => {
     const tools = parseAgentFrontmatterTools(await readFile(BUNDLED_AGENT, "utf8"));
     expect(tools).not.toBeNull();
     const listed = tools!.filter((tool) => tool.startsWith("mcp__dr__")).sort();
-    expect(listed).toEqual([...drMcpAllowedTools("changesets")].sort());
+    expect(listed).toEqual([...drMcpAllowedTools("changesets"), ...DR_MCP_CODE_CHECK_TOOLS.map(drMcpToolRule)].sort());
+  });
+
+  it("lists only tools the dr MCP server registers", async () => {
+    const registered = new Set(registeredToolNames());
+    const tools = parseAgentFrontmatterTools(await readFile(BUNDLED_AGENT, "utf8"))!;
+    for (const tool of tools.filter((t) => t.startsWith("mcp__dr__"))) {
+      expect(registered.has(tool.replace(/^mcp__dr__/, ""))).toBe(true);
+    }
   });
 
   it("satisfies the installed-agent check in every mode", async () => {
@@ -512,7 +522,10 @@ describe("which dr-architect DrBot runs", () => {
     const definition = agents["dr-architect"];
     expect(definition.description).toContain("Documentation Robotics");
     expect(definition.prompt.startsWith("# Documentation Robotics Architect Agent")).toBe(true);
-    expect(definition.tools).toEqual(parseAgentFrontmatterTools(await readFile(BUNDLED_AGENT, "utf8")));
+    // The agent file lists the code checks for a review's subagent; DrBot's copy of it leaves them off.
+    const fileTools = parseAgentFrontmatterTools(await readFile(BUNDLED_AGENT, "utf8"))!;
+    expect(definition.tools).toEqual(fileTools.filter((tool) => !DR_MCP_CODE_CHECK_TOOLS.map(drMcpToolRule).includes(tool)));
+    expect(definition.tools).not.toContain("mcp__dr__codebase_extract");
     expect(definition.tools.filter((tool: string) => tool.startsWith("mcp__dr__")).sort()).toEqual(
       [...drMcpAllowedTools("changesets")].sort()
     );
