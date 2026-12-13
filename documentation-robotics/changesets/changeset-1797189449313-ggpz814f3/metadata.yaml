@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** `integrations/claude_code/commands/` holds only the three commands `plugin.json` lists, both skills name MCP tools, no CLI output names a retired command, and the tests pass.
 created: 2026-12-13T19:17:29.388Z
-status: staged
+modified: 2026-12-13T19:37:01.235Z
+status: committed
 baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
 origin:
   kind: plan

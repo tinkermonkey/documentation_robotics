@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797190524775-xcvo0ffag",
+  "changesetName": "2092-stale-plugin-pieces-as-built",
+  "gitHead": "58e9131196b9033783e365ee51105503e2ff708c",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-13T19:35:28.245Z",
+  "staged": [],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
