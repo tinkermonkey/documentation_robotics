@@ -899,8 +899,8 @@ export async function readShown(projectRoot: string, changesetName: string, gitH
   if (!codebaseRoot || !record.files) return new Set();
   const changed = filesChangedBetween(codebaseRoot, record.gitHead, gitHead);
   if (!changed) return new Set();
-  const moved = new Set(changed);
-  return new Set(record.cardIds.filter((id) => record.files![id] !== undefined && !moved.has(record.files![id])));
+  const moved = new Set(changed.map(normFile));
+  return new Set(record.cardIds.filter((id) => record.files![id] !== undefined && !moved.has(normFile(record.files![id]))));
 }
 
 /**
@@ -1953,10 +1953,10 @@ function helpersStep(h: SharedHelpers): string {
 }
 
 /** How to read the cards after this page: the cut's paging call when the page was cut. */
-/** The files that differ between two commits of `dir`, or undefined when git can't say. */
+/** The files that differ between two commits of `dir`, as paths from `dir` (it may be a folder of the repository), or undefined when git can't say. */
 export function filesChangedBetween(dir: string, from: string, to: string): string[] | undefined {
   try {
-    const r = spawnSync("git", ["diff", "--name-only", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    const r = spawnSync("git", ["diff", "--name-only", "--relative", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
     return r.status === 0 ? r.stdout.split("\n").map((l) => l.trim()).filter(Boolean) : undefined;
   } catch {
     return undefined;
@@ -4961,12 +4961,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         decideResults.sort((a, b) => a.index - b.index);
 
         // Where every rule lives (#1940): in the rules file, or applied to this run only. A kept item is written below
-        // (once a call is not a preview and not held for warming), and one that matched nothing is not kept.
+        // (once a call is not a preview and not held for warming; those say would-save), and one that matched nothing is not kept.
+        // Rules the file already held under another name: saved, but not by this call.
+        const heldAlready = new Set<string>();
         const savedByRule = new Map<string, RuleSaved>(fileRules.map((f) => [f.rule.name, "rules-file" as const]));
         for (const d of decided.rules) {
           const result = decideResults.find((x) => x.index === d.index && x.rule === d.compiled.rule.name);
-          const writes = d.keep && result !== undefined && result.status !== "no-match" && !heldForWarming;
-          const saved: RuleSaved = writes ? (preview ? "would-save" : "rules-file") : savedByRule.get(d.compiled.rule.name) ?? "this-run";
+          const keeps = d.keep && result !== undefined && result.status !== "no-match";
+          const saved: RuleSaved = keeps ? (preview || heldForWarming ? "would-save" : "rules-file") : savedByRule.get(d.compiled.rule.name) ?? "this-run";
           savedByRule.set(d.compiled.rule.name, saved);
           if (result && result.status !== "invalid") result.saved = saved;
         }
@@ -5254,6 +5256,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } });
               if (saved.duplicateOf) {
+                heldAlready.add(r.name);
                 const result = decideResults.find((x) => x.index === d.index);
                 if (result) result.notes = [...(result.notes ?? []), `The rules file already holds this rule as '${saved.duplicateOf}': not written again.`];
               }
@@ -5355,7 +5358,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           },
           byKind,
         });
-        const savedByThisCall = ruleReports.filter((r) => r.saved === "rules-file" && !fileRules.some((f) => f.rule.name === r.rule)).map((r) => r.rule);
+        const savedByThisCall = ruleReports.filter((r) => r.saved === "rules-file" && !heldAlready.has(r.rule) && !fileRules.some((f) => f.rule.name === r.rule)).map((r) => r.rule);
         const rulesSection = (listLimit?: number) =>
           fileRules.length || ruleReports.length
             ? {

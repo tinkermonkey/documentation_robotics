@@ -250,6 +250,25 @@ describe("the cards the agent was shown outlive a commit that leaves their files
     expect((await readShown(rootPath, "run", second)).size).toBe(0);
   });
 
+  it("reads a changed file by its path from a codebase folder inside the repository", async () => {
+    git(rootPath, "init", "-q");
+    git(rootPath, "config", "user.email", "t@example.test");
+    git(rootPath, "config", "user.name", "t");
+    const sub = join(rootPath, "services", "api");
+    await mkdir(join(sub, "src"), { recursive: true });
+    await writeFile(join(sub, "src", "a.ts"), "export const a = 1;\n");
+    await writeFile(join(sub, "src", "b.ts"), "export const b = 1;\n");
+    git(rootPath, "add", ".");
+    git(rootPath, "commit", "-qm", "one");
+    const first = git(rootPath, "rev-parse", "HEAD");
+    await writeShown(rootPath, "run", first, [{ cardId: "card-a", file: "src/a.ts" }, { cardId: "card-b", file: "src/b.ts" }], false, sub);
+    await writeFile(join(sub, "src", "a.ts"), "export const a = 2;\n");
+    git(rootPath, "commit", "-qam", "two");
+    const second = git(rootPath, "rev-parse", "HEAD");
+    // The card paths are from the codebase folder, so a commit that changed src/a.ts there drops card-a and keeps card-b.
+    expect([...(await readShown(rootPath, "run", second, sub))]).toEqual(["card-b"]);
+  });
+
   it("concurrent writes add to one record without losing each other's cards", async () => {
     await writeShown(rootPath, "run", "head", [], false);
     await Promise.all(Array.from({ length: 12 }, (_, i) => writeShown(rootPath, "run", "head", [{ cardId: `c${i}`, file: `f${i}.ts` }], true)));
