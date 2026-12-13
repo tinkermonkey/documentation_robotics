@@ -1694,6 +1694,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-tools
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-tools
   target: application.applicationfunction.cbm-tools-search-graph
   predicate: assigned-to
   layer: application
@@ -4181,6 +4186,11 @@
 - source: application.applicationcomponent.mcp-session
   target: application.applicationcomponent.mcp-session-root
   predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mcp-session-root
+  target: application.applicationfunction.describe-checkout
+  predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.mcp-session-root
@@ -11868,6 +11878,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-tools-detect-changes
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-detect-changes
   target: application.applicationfunction.normalize-detect-changes
   predicate: depends-on
   layer: application
@@ -11935,9 +11950,20 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-tools-query-graph
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-query-graph
   target: application.applicationfunction.normalize-query-graph
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-read-from-first-page
+  target: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cbm-tools-search-graph
   target: data-model.objectschema.cbm-graph-node
@@ -11963,6 +11989,11 @@
   category: structural
 - source: application.applicationfunction.cbm-tools-trace-path
   target: application.applicationfunction.cbm-tools-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-tools-trace-path
+  target: application.applicationfunction.cbm-tools-read-from-first-page
   predicate: depends-on
   layer: application
   category: structural
@@ -23765,6 +23796,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.mcp-session-checkout-for
+  target: application.applicationfunction.describe-checkout
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-checkout-for
   target: application.applicationfunction.mcp-session-named-checkout
   predicate: depends-on
   layer: application
@@ -28781,6 +28817,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.project-status-list
+  target: data-model.schemadefinition.paged-list
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.project-status-list
   target: data-model.schemadefinition.status-list
   predicate: accesses
   layer: application
@@ -28798,6 +28840,11 @@
   category: structural
 - source: application.applicationfunction.project-status-list
   target: application.applicationfunction.project-status-collectors-page-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status-list
+  target: application.applicationfunction.registered-checkouts-page
   predicate: depends-on
   layer: application
   category: structural
@@ -29964,6 +30011,17 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.registered-checkouts-page
+  target: data-model.objectschema.status-list-page
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.registered-checkouts-page
+  target: application.applicationfunction.mcp-session-root-checkouts-under
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.registered-input-schema
   target: application.applicationfunction.normalize-tool-arguments
@@ -43639,6 +43697,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
+  target: motivation.outcome.every-mvp-project-has-an-as-built-model
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-refused-landing-says-why
   target: motivation.outcome.changesets-land-with-the-code
   predicate: realizes
@@ -44518,6 +44581,12 @@
   category: structural
 - source: product.feature.extraction-to-a-changeset
   target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.extraction-to-a-changeset
+  target: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -49546,6 +49615,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
+  target: application.applicationcomponent.cbm-analyzer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
+  target: application.applicationfunction.cbm-analyzer-query
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-surfaces-a-cypher-error-as-a-query-failure
   target: application.applicationfunction.cbm-analyzer-query
   predicate: tests
@@ -49692,6 +49779,24 @@
   category: structural
 - source: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
   target: application.applicationfunction.extraction-config-from
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319
+  target: application.applicationfunction.cbm-tools-detect-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319
+  target: application.applicationfunction.cbm-tools-read-from-first-page
   predicate: tests
   layer: testing
   targetLayer: application
@@ -66214,6 +66319,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.describe-checkout-1998-names-a-linked-worktree-by-its-key-and-branch-and-says-when-detached-or-346a5f90
+  target: application.applicationfunction.describe-checkout
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-real-branch-never-as-main
+  target: application.applicationfunction.describe-checkout
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.docs-api-spec-yaml-generated-npm-run-generateopenapi-documents-get-api-tier1-and-origin-on-change-b72f59f9
   target: api.operation.get-api-projects-project-checkouts-checkout-tier1
   predicate: tests
@@ -75754,6 +75871,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605
+  target: application.applicationfunction.mcp-session-checkout-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.mcp-on-the-central-process-pins-a-session-to-dr-mcp-root-path-ahead-of-its-clients-roots
   target: application.applicationfunction.bridge-headers
   predicate: tests
@@ -78832,86 +78955,80 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
-  target: application.applicationfunction.get-cli-bundled-spec-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
-  target: application.applicationfunction.project-status
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
-  target: application.applicationfunction.spec-version-get-cli-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7
-  target: application.applicationfunction.get-cli-bundled-spec-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7
-  target: application.applicationfunction.project-status
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7
-  target: application.applicationfunction.spec-version-get-cli-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-nothing-about-a-project-4e1c7b2d
-  target: application.applicationfunction.get-cli-bundled-spec-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-nothing-about-a-project-4e1c7b2d
-  target: application.applicationfunction.project-status
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
-  target: application.applicationfunction.get-cli-bundled-spec-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
-  target: application.applicationfunction.project-status
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
-  target: application.applicationfunction.spec-version-get-cli-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-keeps-the-older-version-note-2ace0c83
   target: application.applicationfunction.collect-server
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
+  target: application.applicationfunction.get-cli-bundled-spec-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
   target: application.applicationfunction.project-status
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-says-behind-checkout-1588
-  target: application.applicationfunction.read-checkout-code
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-cli-5f5926d5
+  target: application.applicationfunction.spec-version-get-cli-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7
+  target: application.applicationfunction.get-cli-bundled-spec-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-behind-checkout-when-the-63f178e7
+  target: application.applicationfunction.spec-version-get-cli-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-nothing-about-a-project-4e1c7b2d
+  target: application.applicationfunction.get-cli-bundled-spec-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-nothing-about-a-project-4e1c7b2d
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-says-the-version-that-dca1e7dd
+  target: application.applicationfunction.collect-server
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
+  target: application.applicationfunction.get-cli-bundled-spec-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
+  target: application.applicationfunction.spec-version-get-cli-version
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79204,6 +79321,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-checkout-section-labels-the-main-worktree-by-its-real-branch-not-as-main-1998
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-checkout-section-names-the-project-and-checkout-and-lists-the-projects-other-f78ddf6a
   target: application.applicationfunction.project-status
   predicate: tests
@@ -79344,6 +79467,30 @@
   category: structural
 - source: testing.testcasesketch.project-status-doesnt-flag-a-changeset-whose-base-only-gained-elements-since-it-opened-1169
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-names-the-nearest-few-checkouts-once-counts-the-5aebc6fd
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-every-registered-checkout-with-list-70678a00
+  target: application.applicationfunction.project-status-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-returns-an-empty-page-not-an-error-for-an-offset-3289dfda
+  target: application.applicationfunction.registered-checkouts-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2
+  target: application.applicationfunction.project-status-list
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84868,6 +85015,54 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.stale-cursor-2111-does-not-restart-on-any-other-error
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-does-not-restart-on-any-other-error
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-query-graph-read-from-its-first-page-without-the-cursor-and-keeps-no-a31f112a
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-query-graph-read-from-its-first-page-without-the-cursor-and-keeps-no-a31f112a
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-trace-path-and-a-detect-changes-read-the-same-way
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-restarts-a-trace-path-and-a-detect-changes-read-the-same-way
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-says-to-repeat-the-call-when-every-restart-is-answered-stale-cursor
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stale-cursor-2111-says-to-repeat-the-call-when-every-restart-is-answered-stale-cursor
+  target: application.applicationfunction.cbm-tools-read-from-first-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.state-dir-prefers-dr-state-dir-then-xdg-state-home-dr-then-local-state-dr
   target: application.applicationfunction.state-dir
   predicate: tests
@@ -85229,12 +85424,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.suggest-next-step-waits-for-an-index-run-in-progress-instead-of-starting-another
-  target: application.applicationfunction.suggest-next-step
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh-or-e0bb706c
   target: application.applicationfunction.suggest-next-step
   predicate: tests
   layer: testing

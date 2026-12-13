@@ -36,12 +36,28 @@ export function nearestCheckouts(checkouts: readonly string[], cwd: string | und
  */
 export function noModelAtRootMessage(root: string, from: string, checkouts: readonly string[], cwd?: string): string {
   const shown = nearestCheckouts(checkouts, cwd);
-  const more = checkouts.length > shown.length ? ` (${checkouts.length - shown.length} more are registered under it)` : "";
+  const more =
+    checkouts.length > shown.length
+      ? ` (${checkouts.length - shown.length} more are registered under it: project_status with list: "checkouts" pages them)`
+      : "";
   const known = shown.length > 0 ? ` Nearest checkouts with a model: ${shown.join(", ")}${more}.` : "";
   return (
     `Pass rootPath with the checkout you are working in. ` +
     `No DR model at ${root} (from ${from}): no documentation-robotics/model/manifest.yaml in it or above it.${known}`
   );
+}
+
+/**
+ * A checkout as an answer should name it: by what it is and the branch it has out, not by its
+ * registry key. `main` is the farm's key for a project's primary folder whatever branch that
+ * folder is on (a nested clone on `550-port-rule` is still `main`), so naming only the key reads as
+ * "the main branch" and sends an agent to the wrong place (#1998).
+ */
+export function describeCheckout(ref: CheckoutRef, branch: string | null | undefined): string {
+  const on = branch === undefined ? "" : branch === null ? ", detached" : `, branch ${branch}`;
+  return ref.checkout === MAIN_CHECKOUT
+    ? `the main worktree of ${ref.project}${on}`
+    : `worktree ${ref.checkout} of ${ref.project}${on}`;
 }
 
 /**
@@ -67,7 +83,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CheckoutRef, ProjectListEntry, ResolvedCheckout } from "../core/checkout-types.js";
+import { MAIN_CHECKOUT, type CheckoutRef, type ProjectListEntry, type ResolvedCheckout } from "../core/checkout-types.js";
 import { findProjectRoot } from "../utils/project-paths.js";
 import { getErrorMessage } from "../utils/errors.js";
 

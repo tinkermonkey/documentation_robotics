@@ -1,0 +1,2 @@
+- {"sequence":17,"removedAt":18,"change":{"type":"relationship-add","elementId":"application.applicationfunction.cbm-tools-read-from-first-page::depends-on::application.applicationfunction.cbm-tools-call","layerName":"application","after":{"source":"application.applicationfunction.cbm-tools-read-from-first-page","target":"application.applicationfunction.cbm-tools-call","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-13T20:38:27.474Z"}}
+#

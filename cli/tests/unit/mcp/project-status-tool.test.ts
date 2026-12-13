@@ -274,7 +274,38 @@ describe("project_status", () => {
       expect(data.server.status).toBe("behind-checkout");
       expect((data.server as any).checkoutCode).toMatchObject({ version: "99.0.0" });
       expect((data.server as any).note).toContain(`this checkout's cli/ is 99.0.0, this server ${getCliVersion()}`);
-      expect(data.nextStep.summary).toContain("Also: This dr server runs the CLI installed at");
+      expect(data.nextStep.summary).toContain("Also: This dr server answers from CLI");
+      // Plainly the version that answered, and how to run the checkout's build instead (#2099).
+      expect((data.server as any).note).toContain(`answers from CLI ${getCliVersion()}`);
+      expect((data.server as any).note).toContain("To run this checkout's build instead: npm run build, then npm install -g . in");
+      expect((data.server as any).note).toContain("dr serve --stop");
+    });
+
+    it("says the version that answered when the checkout's cli/ is an older version, and points at no build", async () => {
+      await initModel(rootPath);
+      await writeCli("0.0.1");
+
+      const data = await projectStatus({ rootPath });
+
+      expect(data.server).toMatchObject({ status: "current", version: getCliVersion(), checkoutCode: { version: "0.0.1" } });
+      expect((data.server as any).note).toContain(`answers from CLI ${getCliVersion()}, newer than this checkout's code (0.0.1)`);
+      // Installing the older checkout's build would replace the newer installed dr for every session.
+      expect((data.server as any).note).not.toContain("npm install -g");
+      expect(data.nextStep.summary).not.toContain("answers from CLI");
+    });
+
+    it("keeps the older-version note when cli/ was also committed after the server started", async () => {
+      await initModel(rootPath);
+      await writeCli("0.0.1");
+      spawnSync("git", ["init", "-q"], { cwd: rootPath });
+      spawnSync("git", ["add", "-A"], { cwd: rootPath });
+      spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "cli change"], { cwd: rootPath });
+
+      const data = await projectStatus({ rootPath });
+
+      expect(data.server.status).toBe("current");
+      expect((data.server as any).note).toContain("newer than this checkout's code (0.0.1)");
+      expect((data.server as any).note).not.toContain("it is behind it");
     });
 
     it("says behind-checkout when cli/ was committed after the server started, at the same version", async () => {
@@ -298,6 +329,7 @@ describe("project_status", () => {
       const data = await projectStatus({ rootPath });
 
       expect(data.server).toMatchObject({ status: "current", checkoutCode: { version: getCliVersion(), lastChange: null } });
+      expect(data.server).not.toHaveProperty("note");
     });
 
     it("says nothing about a project that is not the dr repository", async () => {

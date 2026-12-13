@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import type { ResolvedCheckout } from "../../../src/core/checkout-types.js";
 import {
   currentProjectRoot,
+  describeCheckout,
   followClientRoots,
   markEnvProjectRoot,
   McpSessionRoot,
@@ -304,7 +305,10 @@ describe("the no-model refusal (#1925)", () => {
     expect(message.startsWith("Pass rootPath with the checkout you are working in.")).toBe(true);
     expect(message).toContain("/ws/repo7,");
     expect(message).toContain("247 more are registered under it");
-    expect(message.length).toBeLessThan(500);
+    expect(message.length).toBeLessThan(600);
+    // The rest is one call away, not listed (#1980, #1996).
+    expect(message).toContain('project_status with list: "checkouts"');
+    expect(message.match(/\/ws\/repo/g)?.length).toBe(3);
   });
 
   it("ranks checkouts containing the working directory first", () => {
@@ -347,5 +351,17 @@ describe("a client root with no model resolves to the checkout the session works
     } finally {
       rmSync(ws, { recursive: true, force: true });
     }
+  });
+});
+
+describe("describeCheckout (#1998)", () => {
+  it("names the main worktree by its real branch, never as 'main'", () => {
+    expect(describeCheckout({ project: "heimdall", checkout: "main" }, "550-port-rule")).toBe("the main worktree of heimdall, branch 550-port-rule");
+  });
+
+  it("names a linked worktree by its key and branch, and says when detached or unknown", () => {
+    expect(describeCheckout({ project: "dr", checkout: "feat-x" }, "claude/feat-x")).toBe("worktree feat-x of dr, branch claude/feat-x");
+    expect(describeCheckout({ project: "dr", checkout: "feat-x" }, null)).toBe("worktree feat-x of dr, detached");
+    expect(describeCheckout({ project: "dr", checkout: "feat-x" }, undefined)).toBe("worktree feat-x of dr");
   });
 });

@@ -44,6 +44,13 @@ function over(running: RunningServer | null = null, cliVersion = "999.0.0") {
 }
 
 describe("project_status checkout section", () => {
+  it("labels the main worktree by its real branch, not as 'main' (#1998)", async () => {
+    await farm.register();
+    git(farm.project, "checkout", "-q", "-b", "550-port-rule");
+    const s: any = await projectStatus({ rootPath: farm.project }, over().options);
+    expect(s.checkout).toMatchObject({ checkout: "main", branch: "550-port-rule", label: "the main worktree of project, branch 550-port-rule" });
+  });
+
   it("says a folder no project owns is not in the farm, and registers nothing", async () => {
     const s: any = await projectStatus({ rootPath: farm.project }, over().options);
     expect(s.checkout).toMatchObject({ status: "unregistered", farm: { root: farm.farmRoot, source: "folder" } });
@@ -68,6 +75,8 @@ describe("project_status checkout section", () => {
       checkout: "main",
       path: farm.project,
       branch: "main",
+      // Named by what it is and its branch: the key `main` is the primary folder, not a branch (#1998).
+      label: "the main worktree of project, branch main",
       farm: { root: farm.farmRoot, source: "folder" },
     });
     expect(s.checkout.head).toBe(git(farm.project, "rev-parse", "HEAD").trim());
