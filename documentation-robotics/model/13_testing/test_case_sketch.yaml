@@ -16098,24 +16098,6 @@ testing.testcasesketch.resolve-dr-command-uses-the-bundled-cli-js-next-to-this-m
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-exactly-the-dr-mcp-tools-dr-bot-uses-kept-in-sync-with-638f0d3a:
-  id: 1cce473a-b73b-4ff6-94cf-ae1cd2ef8c0f
-  path: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-exactly-the-dr-mcp-tools-dr-bot-uses-kept-in-sync-with-638f0d3a
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: the bundled dr-architect agent's tools > lists exactly the dr MCP tools DrBot uses (kept in sync with DR_MCP_READ_TOOLS / DR_MCP_CHANGESET_TOOLS)
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/coding-agents/drbot-mcp.test.ts
-        symbol: the bundled dr-architect agent's tools > lists exactly the dr MCP tools DrBot uses (kept in sync with DR_MCP_READ_TOOLS / DR_MCP_CHANGESET_TOOLS)
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.the-bundled-dr-architect-agents-tools-satisfies-the-installed-agent-check-in-every-mode:
   id: f83460ee-b659-40b8-8f5a-77a35216570f
   path: testing.testcasesketch.the-bundled-dr-architect-agents-tools-satisfies-the-installed-agent-check-in-every-mode
@@ -62229,42 +62211,6 @@ testing.testcasesketch.the-committed-plugin-agents-are-the-agents-plugin-json-li
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-plugin-servers-names-for-every-dr-tool-its-source-4264f0e0:
-  id: 4a8649f2-4162-4d1e-a582-3985082a5a2c
-  path: testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-plugin-servers-names-for-every-dr-tool-its-source-4264f0e0
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: the committed plugin agents > give dr-architect the plugin server's names for every dr tool its source lists
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
-        symbol: the committed plugin agents > give dr-architect the plugin server's names for every dr tool its source lists
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
-testing.testcasesketch.to-plugin-agent-adds-the-extraction-tools-to-dr-architect-only-once-1462:
-  id: 24370c0f-39cf-400e-ac85-5e782393827d
-  path: testing.testcasesketch.to-plugin-agent-adds-the-extraction-tools-to-dr-architect-only-once-1462
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: toPluginAgent > adds the extraction tools to dr-architect only, once (#1462)
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
-        symbol: toPluginAgent > adds the extraction tools to dr-architect only, once (#1462)
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
 testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc:
   id: 6bcdab84-d416-4ac6-aa49-f2b9bade4478
   path: testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc
@@ -68418,4 +68364,203 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-
   metadata:
     created_at: 2026-12-13T21:01:56.229Z
     updated_at: 2026-12-13T21:01:56.229Z
+    version: 1
+
+testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c:
+  id: 354990ae-d597-487b-8790-319d99b0bf80
+  path: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the bundled dr-architect agent's tools > lists every dr MCP tool DrBot uses, plus the code checks the chat guard keeps DrBot from calling (#1990, #2029)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/coding-agents/drbot-mcp.test.ts
+        symbol: "the bundled dr-architect agent's tools > lists every dr MCP tool DrBot uses, plus the code checks the chat guard keeps DrBot from calling (#1990, #2029)"
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-only-tools-the-dr-mcp-server-registers:
+  id: de0172e5-36bc-42ae-ae36-ae5adb121582
+  path: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-only-tools-the-dr-mcp-server-registers
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the bundled dr-architect agent's tools > lists only tools the dr MCP server registers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/coding-agents/drbot-mcp.test.ts
+        symbol: the bundled dr-architect agent's tools > lists only tools the dr MCP server registers
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.no-commit-token-1936-is-mentioned-in-no-skill-command-agent-or-integration-doc:
+  id: 5a126927-f215-4709-89fd-c29f887aa3ee
+  path: testing.testcasesketch.no-commit-token-1936-is-mentioned-in-no-skill-command-agent-or-integration-doc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no commit token (#1936) > is mentioned in no skill, command, agent or integration doc
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/plugin-setup-guidance.test.ts
+        symbol: no commit token (#1936) > is mentioned in no skill, command, agent or integration doc
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.no-commit-token-1936-mcp-server-md-says-changeset-commit-is-a-tool:
+  id: 4dea96ed-d311-40b7-b900-cfe888bf3513
+  path: testing.testcasesketch.no-commit-token-1936-mcp-server-md-says-changeset-commit-is-a-tool
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no commit token (#1936) > MCP_SERVER.md says changeset_commit is a tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/plugin-setup-guidance.test.ts
+        symbol: no commit token (#1936) > MCP_SERVER.md says changeset_commit is a tool
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-path-names-the-plugins-tools-tool-search-the-install-74ab28dc:
+  id: 25d36357-d96f-4d05-b0c3-c879a47c935d
+  path: testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-path-names-the-plugins-tools-tool-search-the-install-74ab28dc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a session without the dr tools is told > ${path} names the plugin's tools, ToolSearch, the install and a new session
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/plugin-setup-guidance.test.ts
+        symbol: what a session without the dr tools is told > ${path} names the plugin's tools, ToolSearch, the install and a new session
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-mcp-server-md-says-the-same-in-one-place-and-that-the-faefe833:
+  id: f0d54ab6-9fa8-47db-a638-e4e908b734c7
+  path: testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-mcp-server-md-says-the-same-in-one-place-and-that-the-faefe833
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a session without the dr tools is told > MCP_SERVER.md says the same in one place, and that the server runs the installed CLI
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/plugin-setup-guidance.test.ts
+        symbol: what a session without the dr tools is told > MCP_SERVER.md says the same in one place, and that the server runs the installed CLI
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-registers-the-dr-server-as-dr-mcp-which-is-0427f418:
+  id: eb917b4b-8da8-47f6-aa73-d97719c71a9d
+  path: testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-registers-the-dr-server-as-dr-mcp-which-is-0427f418
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a session without the dr tools is told > the plugin registers the dr server as `dr mcp`, which is what the tool names come from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/integrations/plugin-setup-guidance.test.ts
+        symbol: what a session without the dr tools is told > the plugin registers the dr server as `dr mcp`, which is what the tool names come from
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-code-checks-in-the-project-copy-and-the-plugins-9cfe2ef0:
+  id: 546e269b-97cc-48b1-a946-9679efad9ce6
+  path: testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-code-checks-in-the-project-copy-and-the-plugins-9cfe2ef0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the committed plugin agents > give dr-architect the code checks in the project copy and the plugin's, so a review's fresh subagent can run them (#1990, #2029)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: "the committed plugin agents > give dr-architect the code checks in the project copy and the plugin's, so a review's fresh subagent can run them (#1990, #2029)"
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-servers-names-for-exactly-the-tools-its-e6ad7924:
+  id: 6c36e739-b430-45be-b5d7-1b621bfe2947
+  path: testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-servers-names-for-exactly-the-tools-its-e6ad7924
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed plugin agents > give each agent the plugin server's names for exactly the tools its source lists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: the committed plugin agents > give each agent the plugin server's names for exactly the tools its source lists
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.the-committed-plugin-agents-tell-dr-architect-to-re-index-when-the-index-is-stale-before-it-verifies:
+  id: 6e32f73b-c19a-440b-80c6-9803fb923e4f
+  path: testing.testcasesketch.the-committed-plugin-agents-tell-dr-architect-to-re-index-when-the-index-is-stale-before-it-verifies
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed plugin agents > tell dr-architect to re-index when the index is stale before it verifies
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: the committed plugin agents > tell dr-architect to re-index when the index is stale before it verifies
+  metadata:
+    created_at: 2026-12-13T20:57:21.820Z
+    updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.to-plugin-agent-keeps-the-sources-tool-list-as-it-is-renamed-and-adds-none-1990-2029:
+  id: 989d503e-c4e2-44ef-ba17-2f63695f5af5
+  path: testing.testcasesketch.to-plugin-agent-keeps-the-sources-tool-list-as-it-is-renamed-and-adds-none-1990-2029
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "toPluginAgent > keeps the source's tool list as it is, renamed, and adds none (#1990, #2029)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: "toPluginAgent > keeps the source's tool list as it is, renamed, and adds none (#1990, #2029)"
+  metadata:
+    created_at: 2026-12-13T20:57:21.821Z
+    updated_at: 2026-12-13T20:57:21.821Z
     version: 1

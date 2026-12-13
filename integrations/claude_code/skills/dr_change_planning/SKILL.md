@@ -23,10 +23,8 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
 ## Before you start
 
-- You need the `dr` MCP server. Its tools show up as `mcp__plugin_dr_dr__<tool>` from the `dr`
-  plugin, or `mcp__dr__<tool>` when the server is registered by hand as `dr`. If they are missing,
-  tell the user to install the `dr` plugin (see `integrations/claude_code/docs/MCP_SERVER.md`)
-  and stop. Don't fall back to prose.
+- You need the `dr` MCP server. Check for its tools first, before planning: they are named
+  (`mcp__plugin_dr_dr__<tool>` from the `dr` plugin, `mcp__dr__<tool>` when the server is registered by hand as `dr`). They may be deferred: load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are missing. If there are none, the `dr` plugin is not installed for this user, or `dr` is not on `PATH`: say so first, once, and stop. The fix is `npm install -g @documentation-robotics/cli codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`), then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`). Don't fall back to prose.
 - Staging writes files under `documentation-robotics/changesets/`. If the session is in plan mode,
   say that the plan will be a changeset and leave plan mode before staging.
 - If the project has no model yet, propose a name and confirm it with the human before

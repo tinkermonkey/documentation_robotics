@@ -27,11 +27,16 @@ counted as missing or as drift, and never accepted away.
 
 ## Before you start
 
-- You need the `dr` MCP server (`dr mcp`). Its tools show up as `mcp__plugin_dr_dr__<tool>` from the
-  Claude Code plugin, `mcp__dr__<tool>` when registered by hand as `dr`, or under the server's name
-  in other clients such as GitHub Copilot. If they are missing, tell the user to install the
-  integration (`dr claude install` or `dr copilot install`; see
-  `integrations/claude_code/docs/MCP_SERVER.md`) and stop. Don't fall back to `dr add` or prose.
+- You need the `dr` MCP server (`dr mcp`). Check for its tools first. They show up as
+  `mcp__plugin_dr_dr__<tool>` from the Claude Code plugin, `mcp__dr__<tool>` when registered by hand
+  as `dr`, or under the server's name in other clients such as GitHub Copilot. They may be deferred:
+  load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are
+  missing. If there are none, say so first, once, and stop. In Claude Code the `dr` plugin is not
+  installed for this user, or `dr` is not on `PATH`: `npm install -g @documentation-robotics/cli
+  codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and
+  `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`),
+  then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`).
+  In other clients, `dr copilot install`. Don't fall back to `dr add` or prose.
 - Every step stages into a changeset and never writes the base model. Staging writes files under
   `documentation-robotics/changesets/`.
 

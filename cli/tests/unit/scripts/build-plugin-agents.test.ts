@@ -89,20 +89,14 @@ describe("toPluginAgent", () => {
     expect(frontmatter).toContain("tools: Read");
   });
 
-  it("adds the extraction tools to dr-architect only, once (#1462)", () => {
+  it("keeps the source's tool list as it is, renamed, and adds none (#1990, #2029)", () => {
     const source = "---\nname: dr-architect\ndescription: d\ntools: Bash, mcp__dr__model_list, mcp__dr__codebase_verify\n---\nbody\n";
     const out = toPluginAgent(source, "agents/dr-architect.md");
-    const tools = /^tools: (.*)$/m.exec(out)![1].split(", ");
-    expect(tools).toEqual([
+    expect(parseAgentFrontmatterTools(out)).toEqual([
       "Bash",
       "mcp__plugin_dr_dr__model_list",
       "mcp__plugin_dr_dr__codebase_verify",
-      "mcp__plugin_dr_dr__codebase_index",
-      "mcp__plugin_dr_dr__codebase_extract",
-      "mcp__plugin_dr_dr__codebase_tests",
     ]);
-    const other = toPluginAgent(source.replace("dr-architect", "dr-advisor"), "agents/dr-advisor.md");
-    expect(other).not.toContain("codebase_index");
   });
 
   it("refuses a source without a tools list (the plugin agent would get every tool)", () => {
@@ -182,15 +176,27 @@ describe("the committed plugin agents", () => {
     expect(manifest.agents).toEqual(manifestAgentPaths(REPO_ROOT));
   });
 
-  it("give dr-architect the plugin server's names for every dr tool its source lists", () => {
-    const sourceTools = parseAgentFrontmatterTools(readFileSync(join(PLUGIN_DIR, "agents", "dr-architect.md"), "utf8"))!;
-    const pluginTools = parseAgentFrontmatterTools(
-      readFileSync(join(PLUGIN_DIR, "plugin-agents", "dr-architect.md"), "utf8")
-    )!;
-    // Plus the extraction tools only the plugin copy has (#1462; PLUGIN_EXTRA_TOOLS).
-    const extra = ["codebase_index", "codebase_extract", "codebase_verify", "codebase_tests"].map((t) => `mcp__plugin_dr_dr__${t}`);
-    expect(pluginTools).toEqual([...sourceTools.map((tool) => tool.replace(/^mcp__dr__/, "mcp__plugin_dr_dr__")), ...extra]);
-    expect(pluginTools.filter((tool) => tool.startsWith("mcp__plugin_dr_dr__")).length).toBeGreaterThan(0);
+  it("give each agent the plugin server's names for exactly the tools its source lists", () => {
+    for (const name of PLUGIN_AGENTS) {
+      const sourceTools = parseAgentFrontmatterTools(readFileSync(join(PLUGIN_DIR, "agents", `${name}.md`), "utf8"))!;
+      const pluginTools = parseAgentFrontmatterTools(readFileSync(join(PLUGIN_DIR, "plugin-agents", `${name}.md`), "utf8"))!;
+      expect(pluginTools).toEqual(sourceTools.map((tool) => tool.replace(/^mcp__dr__/, "mcp__plugin_dr_dr__")));
+    }
+  });
+
+  it("give dr-architect the code checks in the project copy and the plugin's, so a review's fresh subagent can run them (#1990, #2029)", () => {
+    const codeChecks = ["codebase_index", "codebase_extract", "codebase_verify", "codebase_tests", "codebase_query"];
+    const project = parseAgentFrontmatterTools(readFileSync(join(PLUGIN_DIR, "agents", "dr-architect.md"), "utf8"))!;
+    const plugin = parseAgentFrontmatterTools(readFileSync(join(PLUGIN_DIR, "plugin-agents", "dr-architect.md"), "utf8"))!;
+    for (const tool of codeChecks) {
+      expect(project).toContain(`mcp__dr__${tool}`);
+      expect(plugin).toContain(`mcp__plugin_dr_dr__${tool}`);
+    }
+  });
+
+  it("tell dr-architect to re-index when the index is stale before it verifies", () => {
+    const body = readFileSync(join(PLUGIN_DIR, "agents", "dr-architect.md"), "utf8");
+    expect(body).toMatch(/Re-index whenever the index is missing or stale, and always before `codebase_verify`/);
   });
 
   it("keep dr-advisor read-only", () => {
