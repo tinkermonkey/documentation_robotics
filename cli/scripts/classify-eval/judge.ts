@@ -116,7 +116,8 @@ async function run(flags: Flags): Promise<number> {
   if (!corporaWithRole("held-out", dataDir).includes(corpus)) say(`Note: ${corpus} is not a held-out corpus; its completeness decides no verdict.`);
   const suite: CompletenessSuite = loadSuite(dataDir, corpus);
   const fingerprint = suiteFingerprint(suite);
-  const configured = (entry.configuration as { agentModel?: string }).agentModel;
+  // Entries made before the agent model was configured (#1593) have none.
+  const configured: string | undefined = entry.configuration.agentModel;
   const agentModel = flagStr(flags, "agent-model") ?? configured ?? DEFAULT_AGENT_MODEL;
   if (configured && agentModel !== configured) say(`Note: ${entry.id} is configured for agent model ${configured}; judging on ${agentModel} gives a result compared only with others on ${agentModel}.`);
 
@@ -264,7 +265,8 @@ async function run(flags: Flags): Promise<number> {
 
 function score(flags: Flags): number {
   const { entry } = entryFor(flags);
-  const configured = (entry.configuration as { agentModel?: string }).agentModel;
+  // Entries made before the agent model was configured (#1593) have none.
+  const configured: string | undefined = entry.configuration.agentModel;
   const agentModel = flagStr(flags, "agent-model") ?? configured ?? DEFAULT_AGENT_MODEL;
   const files = judgmentsOf(entry)
     .map((j) => path.resolve(harnessDir(), j.verdicts))

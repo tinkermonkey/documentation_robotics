@@ -384,6 +384,7 @@ bun judge.ts run --experiment <id> --corpus miniflux                  # judge th
 bun judge.ts run --experiment <id> --corpus miniflux --model <dir>    # a model folder the entry doesn't name yet
 bun judge.ts run --experiment <id> --corpus miniflux --resume         # ask only what a capped session left unanswered
 bun judge.ts run --experiment <id> --corpus miniflux --force          # judge anew (a new run number)
+bun judge.ts run --experiment <id> --corpus miniflux --force --only data-01,api-01  # a new run asking only these (incomplete)
 bun judge.ts score --experiment <id>                                  # completeness per corpus and pooled
 ```
 
@@ -433,7 +434,7 @@ against the code), `medium` (it checked most of it) or `low` (it couldn't settle
 it is answered yes at high or medium confidence.** A low-confidence yes, a no and an unanswered question count
 as not yes. The last line for a question wins. A line that breaks the contract is reported and not kept, and its
 question stays unanswered. That covers an id it wasn't asked, another answer or confidence, no basis, and a yes
-that cites no model element.
+that cites no model element. A placeholder in a list ("none", "n/a", "-") is dropped, so it never counts as a citation.
 
 **What is recorded.** The verdicts file is
 `experiments/judgments/<experiment>/<corpus>.v<version>.<fingerprint>.<agent model>[.r<n>].json` (format
@@ -459,6 +460,13 @@ changed model needs `--force`.
 **Scoring.** `score` reads the latest run of each key on one agent model. It reports completeness per corpus, with
 per-area counts in the verdicts file, and pooled over the complete judgments, each with a Wilson 95% interval.
 Incomplete judgments are listed but never pooled.
+
+**What it cost on a test run.** On a hand-built 21-element model of miniflux (a scratch copy, not an experiment's
+model), Opus answered all 36 questions in one session: 5 turns, 54 s, about 451k cache-read and 119k
+cache-written input tokens and 6.7k output tokens (list price $1.17, not billed on the subscription). Every answer
+was no, each citing the nearest elements and the code it checked. With the CLI's flags added to the model, a
+re-judge of `deployment-03` answered yes (high), checked flag by flag against `internal/cli/cli.go`. A larger model
+will take more turns: the cost grows with what there is to read.
 
 Tests: `cli/tests/unit/scripts/classify-eval-judge.test.ts`; the shared invoker's in `assess-step-a-runner.test.ts`.
 
