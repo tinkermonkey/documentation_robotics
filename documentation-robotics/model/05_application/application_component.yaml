@@ -2223,7 +2223,7 @@ application.applicationcomponent.assess-eval-claude-code-invoker:
   type: applicationcomponent
   layer_id: application
   name: Assess-eval Claude Code invoker
-  description: "Runs a headless Claude Code session for assess-eval's step A and the corpus model builder: the dr and codebase-memory MCP servers only, the listed tools with everything else denied, the setting sources the caller names (none at all for an untrusted repository), caps on turns and time, an abort signal that ends the session (stop error, interrupted), a transcript, and turns, tokens and notional cost read from the stream."
+  description: "Runs a headless Claude Code session for assess-eval's step A, the completeness judge and the corpus model builder: only the MCP servers it is given (the named dr in process), the built-in tools, allowed tools, extra arguments and environment the caller names (without Claude Code's nested-session marker), caps on turns and time, a start check that can end the session, an abort signal that ends it (stop error, interrupted), a transcript, and turns, tokens, time and list price read from the stream; server credentials are hidden when it prints a command."
   attributes:
     type: internal
   source_reference:

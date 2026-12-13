@@ -35098,7 +35098,7 @@ application.applicationfunction.subscription-env:
   type: applicationfunction
   layer_id: application
   name: subscriptionEnv
-  description: "The judge session's environment: this process's without what sends Claude Code to paid access (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK, _VERTEX, _FOUNDRY), so it runs on the subscription."
+  description: "The environment of a judge session or a corpus build's agent: this process's without what sends Claude Code to paid access (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK, _VERTEX, _FOUNDRY), so it runs on the subscription."
   source_reference:
     provenance: extracted
     locations:
@@ -35115,7 +35115,7 @@ application.applicationfunction.judge-init-problem:
   type: applicationfunction
   layer_id: application
   name: judgeInitProblem
-  description: "Why a judge session must end at its start, before it spends anything: an auth source other than the subscription's login (none), or a dr or codebase-memory MCP server not connected."
+  description: "Why a judge session or a corpus build's agent must end at its start, before it spends anything: an auth source other than the subscription's login (none), or a dr or codebase-memory MCP server not connected."
   source_reference:
     provenance: extracted
     locations:

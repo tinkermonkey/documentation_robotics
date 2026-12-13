@@ -65782,24 +65782,6 @@ testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-sess
     created_at: 2026-12-13T15:18:30.485Z
     updated_at: 2026-12-13T15:18:30.485Z
     version: 1
-testing.testcasesketch.claude-code-invoker-gives-the-session-only-the-listed-built-ins-and-denies-what-isnt-allowed:
-  id: 3b90dbbe-21c2-4c73-9ac8-e35c41b30e43
-  path: testing.testcasesketch.claude-code-invoker-gives-the-session-only-the-listed-built-ins-and-denies-what-isnt-allowed
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: Claude Code invoker > gives the session only the listed built-ins and denies what isn't allowed
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
-        symbol: Claude Code invoker > gives the session only the listed built-ins and denies what isn't allowed
-  metadata:
-    created_at: 2026-12-13T15:12:43.669Z
-    updated_at: 2026-12-13T15:12:43.669Z
-    version: 1
 testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings:
   id: c8b19840-42b9-446e-adf2-c61b6821b1fa
   path: testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings
@@ -65868,24 +65850,6 @@ testing.testcasesketch.claude-code-invoker-starts-the-session-without-claude-cod
     locations:
       - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
         symbol: Claude Code invoker > starts the session without Claude Code's nested-session marker
-  metadata:
-    created_at: 2026-12-13T15:12:43.669Z
-    updated_at: 2026-12-13T15:12:43.669Z
-    version: 1
-testing.testcasesketch.claude-code-invoker-takes-a-callers-tools-and-setting-sources-and-passes-no-budget-cap-when-none-is-5ebf2f99:
-  id: 496a99dd-5567-4c33-9c1c-c8a7c85520c1
-  path: testing.testcasesketch.claude-code-invoker-takes-a-callers-tools-and-setting-sources-and-passes-no-budget-cap-when-none-is-5ebf2f99
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: Claude Code invoker > takes a caller's tools and setting sources, and passes no budget cap when none is given
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
-        symbol: Claude Code invoker > takes a caller's tools and setting sources, and passes no budget cap when none is given
   metadata:
     created_at: 2026-12-13T15:12:43.669Z
     updated_at: 2026-12-13T15:12:43.669Z
@@ -66214,24 +66178,6 @@ testing.testcasesketch.record-build-points-the-judge-at-a-builds-model-only-when
     created_at: 2026-12-13T15:29:32.214Z
     updated_at: 2026-12-13T15:29:32.214Z
     version: 1
-testing.testcasesketch.claude-code-invoker-ends-a-session-that-is-aborted-or-runs-past-its-time-and-says-which:
-  id: a0f169c2-1eb6-4183-b43a-57af819f44e4
-  path: testing.testcasesketch.claude-code-invoker-ends-a-session-that-is-aborted-or-runs-past-its-time-and-says-which
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: Claude Code invoker > ends a session that is aborted or runs past its time, and says which
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
-        symbol: Claude Code invoker > ends a session that is aborted or runs past its time, and says which
-  metadata:
-    created_at: 2026-12-13T15:29:32.214Z
-    updated_at: 2026-12-13T15:29:32.214Z
-    version: 1
 testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-status-and-an-error-that-built-nothing-as-failed:
   id: 82395aec-be8f-474e-95fd-a893de3f492e
   path: testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-status-and-an-error-that-built-nothing-as-failed
@@ -66251,4 +66197,23 @@ testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-st
   metadata:
     created_at: 2026-12-13T15:12:43.719Z
     updated_at: 2026-12-13T15:29:37.096Z
+    version: 1
+testing.testcasesketch.claude-code-invoker-ends-a-session-its-caller-aborts-as-an-error-and-keeps-its-transcript:
+  id: 342ac2f4-c0d4-433a-9e1a-f7a7c2ce5e45
+  path: testing.testcasesketch.claude-code-invoker-ends-a-session-its-caller-aborts-as-an-error-and-keeps-its-transcript
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Claude Code invoker > ends a session its caller aborts, as an error, and keeps its transcript
+  description: 'A stub claude that reports its start and hangs is ended when the caller''s abort signal fires: stop error, "interrupted", and the transcript file holds the init line.'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/assess-step-a-runner.test.ts
+        symbol: Claude Code invoker > ends a session its caller aborts, as an error, and keeps its transcript
+  metadata:
+    created_at: 2026-12-13T15:44:38.360Z
+    updated_at: 2026-12-13T15:44:38.360Z
     version: 1
