@@ -82,7 +82,10 @@ export function sessionInit(o: Record<string, unknown>): SessionInit {
   const servers = Array.isArray(o.mcp_servers)
     ? (o.mcp_servers as { name?: unknown; status?: unknown }[])
         .filter((m) => m && typeof m.name === "string")
-        .map((m) => ({ name: String(m.name), status: String(m.status ?? "unknown") }))
+        .map((m) => ({
+          name: String(m.name),
+          status: String(m.status ?? "unknown")
+        }))
     : undefined;
   return {
     model: typeof o.model === "string" ? o.model : undefined,
@@ -102,9 +105,14 @@ export function foldStreamLine(state: StreamState, raw: string): StreamState {
   }
   if (o.type === "assistant") {
     state.turns += 1;
-    const msg = o.message as { id?: unknown; usage?: unknown; content?: unknown } | undefined;
+    const msg = o.message as
+      | { id?: unknown; usage?: unknown; content?: unknown }
+      | undefined;
     if (msg && typeof msg.usage === "object" && msg.usage)
-      state.usage.set(typeof msg.id === "string" ? msg.id : `#${state.turns}`, msg.usage as Record<string, number>);
+      state.usage.set(
+        typeof msg.id === "string" ? msg.id : `#${state.turns}`,
+        msg.usage as Record<string, number>
+      );
     const content = msg?.content;
     if (Array.isArray(content)) {
       const text = content
@@ -274,10 +282,7 @@ export const claudeCodeInvoker = (bin = "claude"): AgentInvoker => ({
               if (reason) end({ refused: reason });
             }
           }
-          if (
-            /"type"\s*:\s*"assistant"/.test(line) &&
-            ++turns >= inv.maxTurns
-          )
+          if (/"type"\s*:\s*"assistant"/.test(line) && ++turns >= inv.maxTurns)
             end("turns");
         }
       });

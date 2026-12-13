@@ -316,16 +316,30 @@ describe("Claude Code invoker", () => {
     );
     expect(a).not.toContain("--max-budget-usd");
     expect(a[a.indexOf("--tools") + 1]).toBe("Read,Grep");
-    expect(a.slice(a.indexOf("--allowedTools") + 1, a.indexOf("--model"))).toEqual(["mcp__dr__model_show", "Read"]);
+    expect(
+      a.slice(a.indexOf("--allowedTools") + 1, a.indexOf("--model"))
+    ).toEqual(["mcp__dr__model_show", "Read"]);
     expect(a.slice(-4)).toEqual(["--setting-sources", "", "--add-dir", "/m"]);
   });
   it("keeps every assistant text, the model and auth source, cache tokens and duration", () => {
-    const text = (t: string) => JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: t }] } });
+    const text = (t: string) =>
+      JSON.stringify({
+        type: "assistant",
+        message: { content: [{ type: "text", text: t }] }
+      });
     const r = resultFromStream(
       [
-        JSON.stringify({ type: "system", subtype: "init", model: "claude-opus-5-5", apiKeySource: "none" }),
+        JSON.stringify({
+          type: "system",
+          subtype: "init",
+          model: "claude-opus-5-5",
+          apiKeySource: "none"
+        }),
         text("one"),
-        JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "Read" }] } }),
+        JSON.stringify({
+          type: "assistant",
+          message: { content: [{ type: "tool_use", name: "Read" }] }
+        }),
         text("two"),
         JSON.stringify({
           type: "result",
@@ -333,7 +347,12 @@ describe("Claude Code invoker", () => {
           result: "two",
           num_turns: 2,
           duration_ms: 1234,
-          usage: { input_tokens: 3, output_tokens: 4, cache_read_input_tokens: 500, cache_creation_input_tokens: 60 }
+          usage: {
+            input_tokens: 3,
+            output_tokens: 4,
+            cache_read_input_tokens: 500,
+            cache_creation_input_tokens: 60
+          }
         })
       ],
       50
@@ -350,15 +369,29 @@ describe("Claude Code invoker", () => {
   it("reads a session the invoker ended as a turn or time stop, never as an error", () => {
     const cut = resultFromStream([], 5);
     expect(stopOf(cut, "turns").stop).toBe("max-turns");
-    expect(stopOf(cut, "time")).toMatchObject({ stop: "timeout", error: undefined });
+    expect(stopOf(cut, "time")).toMatchObject({
+      stop: "timeout",
+      error: undefined
+    });
     expect(stopOf({ ...cut, stop: "complete" }, "time").stop).toBe("complete");
     expect(stopOf(cut, null).stop).toBe("error");
-    expect(stopOf(cut, { refused: "no dr" })).toMatchObject({ stop: "error", error: "refused at start: no dr" });
+    expect(stopOf(cut, { refused: "no dr" })).toMatchObject({
+      stop: "error",
+      error: "refused at start: no dr"
+    });
   });
   it("sums a cut-off session's usage from its messages, once per message, and reads its servers and id at start", () => {
     const msg = (id: string, block: object, usage: object) =>
-      JSON.stringify({ type: "assistant", message: { id, content: [block], usage } });
-    const u1 = { input_tokens: 2, output_tokens: 5, cache_read_input_tokens: 100, cache_creation_input_tokens: 10 };
+      JSON.stringify({
+        type: "assistant",
+        message: { id, content: [block], usage }
+      });
+    const u1 = {
+      input_tokens: 2,
+      output_tokens: 5,
+      cache_read_input_tokens: 100,
+      cache_creation_input_tokens: 10
+    };
     const r = resultFromStream(
       [
         JSON.stringify({
@@ -366,11 +399,18 @@ describe("Claude Code invoker", () => {
           subtype: "init",
           session_id: "s-1",
           apiKeySource: "none",
-          mcp_servers: [{ name: "dr", status: "connected" }, { name: "codebase-memory-mcp", status: "failed" }]
+          mcp_servers: [
+            { name: "dr", status: "connected" },
+            { name: "codebase-memory-mcp", status: "failed" }
+          ]
         }),
         msg("m1", { type: "text", text: "a" }, u1),
         msg("m1", { type: "tool_use", name: "Read" }, u1),
-        msg("m2", { type: "text", text: "b" }, { input_tokens: 1, output_tokens: 7, cache_read_input_tokens: 200 })
+        msg(
+          "m2",
+          { type: "text", text: "b" },
+          { input_tokens: 1, output_tokens: 7, cache_read_input_tokens: 200 }
+        )
       ],
       3
     );
@@ -381,7 +421,10 @@ describe("Claude Code invoker", () => {
       outputTokens: 12,
       cacheReadTokens: 300,
       cacheCreationTokens: 10,
-      mcpServers: [{ name: "dr", status: "connected" }, { name: "codebase-memory-mcp", status: "failed" }]
+      mcpServers: [
+        { name: "dr", status: "connected" },
+        { name: "codebase-memory-mcp", status: "failed" }
+      ]
     });
     expect(r.costUsd).toBeUndefined();
   });
@@ -396,7 +439,11 @@ describe("Claude Code invoker, run against a stub claude", () => {
   // A claude that reports its start, then hangs: only the invoker's own checks and caps can end it.
   const stub = (init: object) => {
     const bin = path.join(dir, "claude");
-    writeFileSync(bin, `#!/bin/sh\necho '${JSON.stringify({ type: "system", subtype: "init", ...init })}'\nexec sleep 30\n`, { mode: 0o755 });
+    writeFileSync(
+      bin,
+      `#!/bin/sh\necho '${JSON.stringify({ type: "system", subtype: "init", ...init })}'\nexec sleep 30\n`,
+      { mode: 0o755 }
+    );
     return bin;
   };
   const inv = (extra: object) => ({
@@ -410,14 +457,25 @@ describe("Claude Code invoker, run against a stub claude", () => {
   });
   it("ends a session its start check refuses, as an error with the reason", async () => {
     const t0 = Date.now();
-    const r = await claudeCodeInvoker(stub({ apiKeySource: "ANTHROPIC_API_KEY" })).invoke(
-      inv({ onInit: (i: { authSource?: string }) => (i.authSource === "none" ? null : `auth ${i.authSource}`) })
+    const r = await claudeCodeInvoker(
+      stub({ apiKeySource: "ANTHROPIC_API_KEY" })
+    ).invoke(
+      inv({
+        onInit: (i: { authSource?: string }) =>
+          i.authSource === "none" ? null : `auth ${i.authSource}`
+      })
     );
-    expect(r).toMatchObject({ stop: "error", error: "refused at start: auth ANTHROPIC_API_KEY", authSource: "ANTHROPIC_API_KEY" });
+    expect(r).toMatchObject({
+      stop: "error",
+      error: "refused at start: auth ANTHROPIC_API_KEY",
+      authSource: "ANTHROPIC_API_KEY"
+    });
     expect(Date.now() - t0).toBeLessThan(5000);
   });
   it("ends a session at its wall-clock cap as a timeout", async () => {
-    const r = await claudeCodeInvoker(stub({ apiKeySource: "none" })).invoke(inv({ timeoutMs: 300 }));
+    const r = await claudeCodeInvoker(stub({ apiKeySource: "none" })).invoke(
+      inv({ timeoutMs: 300 })
+    );
     expect(r).toMatchObject({ stop: "timeout", authSource: "none" });
   });
 });
