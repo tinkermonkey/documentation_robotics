@@ -33,10 +33,10 @@ import {
 import { defaultLabels } from "./classify.js";
 import { CbmToolError, cellNumber } from "../cbm-responses.js";
 import { buildDocIndex, collectDecisionCandidates, collectDecisionRecords, docsFor, readMentions, type DecisionCandidate, type DecisionRecord, type DocEvidence, type DocIndex } from "./docs.js";
-import { buildEdgeIndex } from "./edge-index.js";
+import { buildEdgeIndex, type RouteEdge } from "./edge-index.js";
 import { buildFactsIndex, factsFor } from "./facts.js";
 import { collectHandRoutes, definitionFor, readRouteDefinitions, type RouteDefinition } from "./hand-routes.js";
-import { TEST_PATH, namedRoutePath, normRoutePath, routesCalledIn } from "./routes.js";
+import { TEST_PATH, namedRoutePath, normRoutePath, routeReach, routesCalledIn, type RouteReach } from "./routes.js";
 import { TEST_CASE_LABEL, collectJsTestCases, type TestCaseStats } from "./test-cases.js";
 import { isDeclaredVariable, declarationShapesOf } from "./shapes.js";
 import { tier0ForCard } from "./tier0.js";
@@ -214,10 +214,16 @@ export interface ExtractedSymbol {
   /** For a route: its path with the parameters named where the code names them (`/owners/{ownerId}`). */
   routePath?: string;
   /**
-   * For a route: nothing in the code handles it (no file of its own, no HANDLES edge). It is a URL
-   * client or test code calls, not one this code serves, so it is never decided.
+   * For a route: no HANDLES edge reaches it, and it has no file of its own in product code (or the
+   * only edges into it are HTTP_CALLS). Code calls it, registers it without a linked handler, or
+   * only names it: {@link ExtractedSymbol.reach} says which edges reach it, for the agent to read.
+   * It carries no suggestion.
    */
   unhandled?: true;
+  /** For a route from the graph: the edges that reach it, by type and from where (#2062). Evidence only. */
+  reach?: RouteReach;
+  /** For a route from the graph: every file an edge into it comes from (the card's reach lists only the first). */
+  reachFiles?: string[];
   /**
    * For a route: the qualified name (with the project prefix, as {@link ExtractedSymbol.qualifiedName}) of the
    * function a HANDLES edge says handles it. Evidence only: the plan uses it to see that an operation the model
@@ -429,6 +435,12 @@ async function attachClusters(
   };
 }
 
+/** A route's reach for its card, and every file an edge into it comes from. */
+function routeReachOf(edges: RouteEdge[], short: (qn: string) => string): Pick<ExtractedSymbol, "reach" | "reachFiles"> {
+  const files = [...new Set(edges.map((e) => e.file).filter((f): f is string => !!f))].sort();
+  return { reach: routeReach(edges, short), ...(files.length ? { reachFiles: files } : {}) };
+}
+
 /** A file's text, read from under the root only; null when it is outside it or unreadable. */
 function readUnder(root: string, file: string): string | null {
   const abs = path.resolve(root, file);
@@ -533,13 +545,17 @@ export async function collectExtraction(
   }
   const builder = new CardBuilder(graph, edgeIndex, { scope: graph.project, sourceRoot: options.sourceRoot });
 
-  // A route is served here when it has a file of its own or a HANDLES edge.
-  // A file of its own in test code, or an `ANY` method (CBM's name for a URL it saw only as text),
-  // is not enough: a URL string a test or client holds is a call, not a route (#1303, #1321).
+  // A route is served here when it has a HANDLES edge, or a file of its own in product code.
+  // A file of its own in test code, an `ANY` method (CBM's name for a URL it saw only as text), or
+  // only HTTP_CALLS edges into it is not enough: a URL string a test or client holds is a call, not
+  // a route (#1303, #1321, #2062). Only a served route carries the node mapping's suggestion; the
+  // others are cards with their reach, for the agent to read.
   const handled = (n: GraphNode) => {
     const handlers = (edgeIndex.routeHandlers.get(n.qualified_name) ?? []).length > 0;
     if (handlers) return true;
     if (!n.file_path || TEST_PATH.test(n.file_path)) return false;
+    const into = edgeIndex.routeEdges.get(n.qualified_name) ?? [];
+    if (into.length && into.every((e) => e.edge === "HTTP_CALLS")) return false;
     return !/^__route__ANY__/.test(n.qualified_name);
   };
   const served = routeNodes
@@ -601,6 +617,7 @@ export async function collectExtraction(
       tier0,
       ...(route ? { routePath: namedRoutePath(route.path, routeNames.get(node.qualified_name), card.source) } : {}),
       ...(unhandled ? { unhandled: true as const } : {}),
+      ...(route ? routeReachOf(edgeIndex.routeEdges.get(node.qualified_name) ?? [], (qn) => builder.shortQn(qn)) : {}),
       ...(route && !unhandled && routeHandlerOf(node, edgeIndex) ? { handlerQualifiedName: routeHandlerOf(node, edgeIndex)! } : {}),
       ...(!unhandled && config.labelDefaults[card.label] ? { labelDefault: config.labelDefaults[card.label] } : {}),
       ...(docs.length ? { docs } : {}),

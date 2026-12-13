@@ -1,0 +1,20 @@
+id: changeset-1797188913946-jgbvjs99h
+name: route-cards-carry-reach
+description: |-
+  Route cards say how the code graph reaches each Route, and served routes the graph misses are listed for the agent (#2062).
+
+  On miniflux most Route nodes are URLs the code calls (integration clients, the Go client, redirect URLs) and the served Go 1.22 `ServeMux` routes are missing; on jaeger-ui they are GA categories and test fixtures. The card gave the agent nothing to tell them apart.
+
+  **In scope:**
+  - `application.applicationfunction.route-reach` (new): the edges into a Route node (HANDLES, HTTP_CALLS, CALLS, other), each with the symbol and file it comes from and whether that file is a test, read from `buildEdgeIndex`. Every Route card carries it as `reach`; a route reached by no edge says the graph has only the string.
+  - `collectExtraction`: the node-mapping `api.operation` suggestion stays only on a route with a HANDLES edge (or a file of its own in product code, not reached only by HTTP_CALLS). An unhandled-route card's reason states the edges it has instead of guessing.
+  - `findRouteCandidates`: also reads method-pattern registrations (`mux.HandleFunc("POST /v1/users", ...)`, Go 1.22) and `Handle`/`HandleFunc("/path", ...)`; compares only with served Route cards (an outbound card of the same verb and path no longer hides a served registration); groups the candidates by file.
+  - `codebase_extract`: lists the files that hand-route only in part (`handRoutesPartial`, computed but never shown).
+
+  **Done when:** a Route card on miniflux and jaeger-ui says which edges reach it; miniflux's `internal/api/api.go`, `internal/ui/ui.go` and `internal/googlereader/handler.go` registrations are listed as route candidates; the classify-eval experiment's verdict against `cascade-baseline-6fab409-25937e` is recorded.
+created: 2026-12-13T19:08:34.010Z
+status: staged
+baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
+origin:
+  kind: plan
+purpose: plan

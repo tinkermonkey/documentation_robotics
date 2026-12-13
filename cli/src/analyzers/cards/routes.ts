@@ -179,3 +179,54 @@ export function urlMatchesRoute(url: string, routePath: string): boolean {
   if (rsegs.length > 1 && rsegs.slice(1).every((s) => s === "{}")) return false;
   return rsegs.every((s, i) => (s === "{}" ? segs[i] !== "" : s === segs[i]));
 }
+
+/** How many of a route's edges a card lists; `edges` counts them all. */
+export const ROUTE_REACH_LISTED = 6;
+
+/**
+ * How the code graph reaches a Route node (#2062): evidence on its card, never a verdict.
+ *
+ * A Route node is a path the analyzer found. A `HANDLES` edge says a handler serves it; `HTTP_CALLS`
+ * or `CALLS` say code calls it (a client, an integration, a redirect URL built by a handler) or
+ * registers it without a linked handler (a router's `mux.Handle("/v1/", ...)`); a route with no edge
+ * is a string the graph holds and nothing more (a test fixture, an analytics category, a sample
+ * name). Which it is, the agent reads in the code: this only says what reaches it, from where.
+ */
+export interface RouteReach {
+  /** Every edge into the route, counted by type (`HANDLES`, `HTTP_CALLS`, `CALLS`, ...). Empty: no edge reaches it. */
+  edges: Record<string, number>;
+  /** The first {@link ROUTE_REACH_LISTED} edges, `HANDLES` first: the type, the symbol it comes from, its file, and whether that file is a test. */
+  from: Array<{ edge: string; symbol: string; file: string | null; test?: true }>;
+  /** Every edge comes from a test file. */
+  testOnly?: true;
+}
+
+const EDGE_ORDER = ["HANDLES", "CALLS", "HTTP_CALLS", "ASYNC_CALLS"];
+
+/** A route's reach from the edges into it (`EdgeIndex.routeEdges`). `short` shortens a symbol's qualified name. */
+export function routeReach(edges: ReadonlyArray<{ edge: string; from: string; file: string | null }>, short: (qn: string) => string = (qn) => qn): RouteReach {
+  const counts: Record<string, number> = {};
+  for (const e of edges) counts[e.edge] = (counts[e.edge] ?? 0) + 1;
+  const rank = (edge: string) => {
+    const i = EDGE_ORDER.indexOf(edge);
+    return i < 0 ? EDGE_ORDER.length : i;
+  };
+  const isTest = (file: string | null) => !!file && TEST_PATH.test(file);
+  const sorted = [...edges].sort(
+    (a, b) => rank(a.edge) - rank(b.edge) || Number(isTest(a.file)) - Number(isTest(b.file)) || (a.file ?? "").localeCompare(b.file ?? "") || a.from.localeCompare(b.from)
+  );
+  return {
+    edges: Object.fromEntries(Object.entries(counts).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))),
+    from: sorted.slice(0, ROUTE_REACH_LISTED).map((e) => ({ edge: e.edge, symbol: short(e.from), file: e.file, ...(isTest(e.file) ? { test: true as const } : {}) })),
+    ...(edges.length && edges.every((e) => isTest(e.file)) ? { testOnly: true as const } : {}),
+  };
+}
+
+/** One line saying how a route is reached, for an unhandled route's reason. */
+export function describeRouteReach(reach: RouteReach): string {
+  const types = Object.entries(reach.edges);
+  if (!types.length) return "No edge reaches this route in the code graph: it holds only the path as a string (a test fixture, an analytics event or a sample name, or a registration the analyzer did not link).";
+  const counted = types.map(([t, n]) => `${t} ${n}`).join(", ");
+  const files = [...new Set(reach.from.map((f) => f.file).filter((f): f is string => !!f))];
+  return `Reached by ${counted}${files.length ? `, from ${files.slice(0, 3).join(", ")}${files.length > 3 ? " and more" : ""}` : ""}${reach.testOnly ? " (test files only)" : ""}.`;
+}

@@ -37,7 +37,7 @@ import {
 } from "./cards/extract.js";
 import { INFRA_LABELS } from "./cards/build.js";
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL, TITLE_SEPARATOR } from "./cards/test-cases.js";
-import { TEST_PATH } from "./cards/routes.js";
+import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.js";
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
@@ -265,6 +265,12 @@ export interface UndecidedCard {
   nested?: true;
   /** For a member: the element its class is, when it has one. */
   owner?: string;
+  /**
+   * For a route from the code graph: the edges that reach it, counted by type (HANDLES: a handler serves it;
+   * HTTP_CALLS, CALLS: code calls it or registers it without a linked handler; none: only the string), with
+   * where the first ones come from (#2062). Evidence for the agent to read, never a verdict.
+   */
+  reach?: RouteReach;
   /**
    * With a plan active before a since run: the plan's element that names this symbol (its source
    * reference), so the card is that planned element as built (codebase_extract marks it).
@@ -929,6 +935,7 @@ function cardOf(
     ...(s.cluster ? { cluster: s.cluster } : {}),
     ...(s.triage?.visibility ? { visibility: s.triage.visibility } : {}),
     ...(s.triage?.nested ? { nested: true as const } : {}),
+    ...(s.reach ? { reach: s.reach } : {}),
     candidates: [],
     reason,
     ...(s.docs?.length ? { docs: s.docs } : {}),
@@ -1233,8 +1240,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         cardFor(
           s,
           "unhandled-route",
-          "Nothing in this code handles this route (no handler, no file of its own): it is most likely a URL that tests or client code call. " +
-            "Model it as an api.operation only if this codebase serves it; otherwise reject it.",
+          "No HANDLES edge reaches this route and it has no file of its own in product code, so it carries no suggestion. " +
+            (s.reach ? `${describeRouteReach(s.reach)} ` : "") +
+            "Read the code behind reach: a route this codebase serves (a registration the analyzer did not link to its handler) is an api.operation; " +
+            "a route it calls on another API is evidence of a dependency on that API (an external application component or interface it consumes), not an operation of its own; " +
+            "a string that only names a path (a test fixture, an analytics event) is not an element.",
           { candidates: ["api.operation"] }
         )
       );

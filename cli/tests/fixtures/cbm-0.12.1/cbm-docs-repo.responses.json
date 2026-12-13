@@ -793,7 +793,7 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r]->(x:Route) RETURN a.qualified_name, a.file_path, x.qualified_name",
+        "query": "MATCH (a)-[r]->(x:Route) RETURN a.qualified_name, a.file_path, x.qualified_name, type(r)",
         "project": "docs-repo",
         "max_rows": 5000,
         "max_output_tokens": 1000000,
