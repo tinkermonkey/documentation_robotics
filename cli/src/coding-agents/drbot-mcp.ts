@@ -99,7 +99,8 @@ export const DR_MCP_CHANGESET_TOOLS: readonly string[] = Object.freeze([
 /**
  * The code checks the dr-architect agent lists besides what DrBot uses (#1990, #2029): a review's
  * fresh subagent runs them, DrBot leaves them to the user's own session (see above). The bundled
- * agent lists them, so DrBot's launch takes them off the tool list it passes with --agents.
+ * agent lists them, so DrBot's launch takes them off the tool list of every copy it passes with --agents.
+ * A copy Claude Code loads from its own file is not passed (no --restricted); the chat guard refuses the calls.
  */
 export const DR_MCP_CODE_CHECK_TOOLS: readonly string[] = Object.freeze([
   "codebase_index",
@@ -107,6 +108,15 @@ export const DR_MCP_CODE_CHECK_TOOLS: readonly string[] = Object.freeze([
   "codebase_verify",
   "codebase_tests",
 ]);
+
+/**
+ * Said to DrBot where the agent's own text says it has the code checks: it doesn't (the chat guard
+ * refuses them), so it leaves them to a session that has them instead of calling tools it is refused.
+ */
+export const DRBOT_NO_CODE_CHECKS =
+  "In this chat (DrBot) you do not have the code-check tools (codebase_index, codebase_extract, codebase_verify, " +
+  "codebase_tests): they are refused here, so ignore \"Running the code checks\" above. If a check needs them, say " +
+  "that it needs a session that has them, and don't call them.";
 
 export type DrBotMode = "read-safe" | "changesets" | "danger";
 
@@ -483,7 +493,9 @@ export function agentDefinitionFromMarkdown(markdown: string): AgentDefinition {
 /**
  * Extra `claude` arguments that make `--agent dr-architect` run `agent`. `--agents` outranks every
  * installed agent, the plugin's included (checked against claude 2.1.328 for a project copy).
- * - The bundled copy is passed with the code checks (DR_MCP_CODE_CHECK_TOOLS) left off its tools.
+ * - Every copy that is passed has the code checks (DR_MCP_CODE_CHECK_TOOLS) left off its tools and a note
+ *   that DrBot has none (DRBOT_NO_CODE_CHECKS) added to its prompt.
+ * - The bundled copy is passed as it is, apart from that.
  * - An installed copy runs from its own file, unless `addTools` names dr MCP tools its `tools:`
  *   field leaves out: then it is passed too, with its own prompt and those tools added, so a copy
  *   installed before DrBot used MCP still reaches the server (#1240).
@@ -501,14 +513,16 @@ export async function drBotAgentArgs(
   if (!agent) return [];
   if (agent.source !== "bundled" && addTools.length === 0 && !always) return [];
   const definition = agentDefinitionFromMarkdown(await readFile(agent.path, "utf8"));
-  if (agent.source === "bundled" && definition.tools) {
-    const codeChecks = new Set(DR_MCP_CODE_CHECK_TOOLS.map(drMcpToolRule));
-    definition.tools = definition.tools.filter((tool) => !codeChecks.has(tool));
-  }
   if (agent.source !== "bundled" && definition.tools) {
     const listed = new Set(definition.tools);
     definition.tools = [...definition.tools, ...addTools.filter((tool) => !listed.has(tool))];
   }
+  // The agent file lists the code checks for a review's subagent (#1990, #2029); DrBot never has them.
+  if (definition.tools) {
+    const codeChecks = new Set(DR_MCP_CODE_CHECK_TOOLS.map(drMcpToolRule));
+    definition.tools = definition.tools.filter((tool) => !codeChecks.has(tool));
+  }
+  definition.prompt = `${definition.prompt}\n\n${DRBOT_NO_CODE_CHECKS}`;
   return ["--agents", JSON.stringify({ [DR_ARCHITECT_AGENT]: definition })];
 }
 
