@@ -1526,9 +1526,8 @@ rule or model labels on its own: an agent reads the card and decides (the foundi
 - The pooled verdict table in the report is the old thresholds machinery (suggest/hide/stage modes
   predate the founding rule) and is kept only for comparison with sections 12 to 15.
 
-**Not done.** The suggestion quality as "agent with suggestions against agent without" (#1499) needs
-an agent run on both arms over the same cards, a paid Claude run that was not part of the approved
-Clef spend. It is planned with Haiku (about $3 for both arms) in #1593, for CLI 0.12.0.
+**Not done here.** The suggestion quality as "agent with suggestions against agent without" (#1499)
+needs a paid Claude run on both arms over the same cards. Section 21 is that run, with Haiku (#1593).
 
 ## 20. The targets judge ranking, not staging (2026-12-03, #1602)
 
@@ -1571,9 +1570,165 @@ suggestions on React and hook-heavy code with less trust in the order. The AUC i
 0.688 in-sample; fastapi's is 0.484 (its escalate band holds many right "none" suggestions), the one
 place where confidence alone does not order the cards.
 
-**Still not measured:** whether the agent does better with the suggestions than without
-(#1593, a paid agent run, moved to CLI 0.13.0), and the order inside a band, which is by card as the
-agent reads them, not by the figures above.
+**Still not measured:** whether an agent does better with the suggestions than without, beyond the
+one-call Haiku run of section 21, and the order inside a band, which is by card as the agent reads
+them, not by the figures above.
+
+## 21. Haiku with the suggestions and without them (2026-12-13, #1593)
+
+**Question.** Does a model that is given DR's suggestions label cards better than the same model given
+none? This is the paid run section 19 left open, made through the extraction experiment runner
+(`experiment.ts`, #1900), so each arm is a committed registry entry keyed by its configuration. It is a
+small, one-call-per-card stand-in for the real question (an agent that reads the card and the code and
+decides), and it should be read as that.
+
+**What was run.** Claude Haiku 5.5, `--backend claude-haiku --effort medium`, one structured-output call
+per card (layer, type, significance, concerns, self-reported confidences) against the bundled spec
+reference, on the CLI at `origin/main` as of `51bc0a4` for both arms, over all eight corpora's gold cards
+(1,657: dr-cli 240, eshop 233, fastapi 143, jaeger-ui 223, miniflux 295, petclinic 106, umami 202,
+viewer 215; file cards excluded, as in every report since section 15). Held-out: jaeger-ui, miniflux,
+umami (720 cards); the other five are seen or in-sample (`meta.json`).
+
+- **With** (`haiku-with-suggestions-51bc0a4-2a5bcf`): `--kind-narrow --tier0`. A Tier 0 rule that decides
+  or rejects a card answers it with no model call (215 cards; 120 held-out). For the other 1,442 the
+  model gets the kind rule's application types and any narrowing rule's candidates as a note after the
+  card. This is the configuration section 11 used for Haiku, and the Claude-backend baseline for
+  later experiments.
+- **Without** (`haiku-without-suggestions-51bc0a4-2d49cc`): `--no-kind-narrow --no-tier0`. The model
+  answers every card with no note and no rule.
+
+Both arms ran once (one take each). Gold is the charter-labelled set (Opus 5.5), not ground truth.
+Accuracy counts a failed call as wrong. Differences are paired exact McNemar tests on the cards one run
+gets right and the other wrong, as `compare.ts` reports them.
+
+```bash
+bun experiment.ts run origin/main --name haiku-with-suggestions --backend claude-haiku --effort medium \
+  --corpora dr-cli,eshop,fastapi,jaeger-ui,miniflux,petclinic,umami,viewer --max-usd 1.60 --changes "..."
+bun experiment.ts run 51bc0a4cf32b17806127a3a70846c27e098d5543 --name haiku-without-suggestions \
+  --backend claude-haiku --effort medium --no-kind-narrow --no-tier0 \
+  --corpora dr-cli,eshop,fastapi,jaeger-ui,miniflux,petclinic,umami,viewer --max-usd 1.60 --changes "..."
+A=claude-haiku@haiku-with-suggestions-51bc0a4-2a5bcf; B=claude-haiku@haiku-without-suggestions-51bc0a4-2d49cc
+bun compare.ts --corpus jaeger-ui,miniflux,umami --a $A --b $B           # held out
+bun compare.ts --corpus dr-cli,eshop,fastapi,jaeger-ui,miniflux,petclinic,umami,viewer --a $A --b $B
+bun arms-report.ts --a $A --b $B       # the split below, calibration, cost and time; every corpus alone
+```
+
+`arms-report.ts` (`lib/arms.ts`) reads the committed predictions and adds what `compare.ts` doesn't: it
+**splits the cards the model answered from the cards a Tier 0 rule decided with no model call**, and
+reports calibration, cost and time. The full report, every corpus alone, is
+[`data/arms@haiku-without-suggestions-51bc0a4-2d49cc-vs-haiku-with-suggestions-51bc0a4-2a5bcf.md`](../../cli/scripts/classify-eval/data/arms@haiku-without-suggestions-51bc0a4-2d49cc-vs-haiku-with-suggestions-51bc0a4-2a5bcf.md).
+
+### Accuracy
+
+| Pool (cards)                                     | Run             | Layer | Type, end to end | Without against with (type): lost / gained | p       |
+| ------------------------------------------------ | --------------- | ----- | ---------------- | ------------------------------------------ | ------- |
+| **Held-out, all cards** (720)                    | with            | 63.2% | 59.7%            |                                            |         |
+|                                                  | without         | 67.1% | 62.2%            | 124 / 142                                  | 0.297   |
+| **All eight corpora, all cards** (1,657)         | with            | 68.7% | 64.3%            |                                            |         |
+|                                                  | without         | 70.7% | 66.3%            | 247 / 280                                  | 0.163   |
+| Held-out, the model answered (600)               | with            | 56.7% | 52.5%            |                                            |         |
+|                                                  | without         | 72.7% | 67.5%            | 52 / 142                                   | < 0.001 |
+| All corpora, the model answered (1,442)          | with            | 64.6% | 59.5%            |                                            |         |
+|                                                  | without         | 74.5% | 69.8%            | 129 / 278                                  | < 0.001 |
+| Held-out, no narrowing rule (445)                | with            | 47.4% | 42.7%            |                                            |         |
+|                                                  | without         | 69.0% | 63.4%            | 43 / 135                                   | < 0.001 |
+| Held-out, a narrowing rule's candidates (155)    | with            | 83.2% | 80.6%            |                                            |         |
+|                                                  | without         | 83.2% | 79.4%            | 9 / 7                                      | 0.804   |
+| Held-out, a Tier 0 rule decided (120)            | with (rule)     | 95.8% | 95.8%            |                                            |         |
+|                                                  | without (model) | 39.2% | 35.8%            | 72 / 0                                     | < 0.001 |
+| All corpora, no narrowing rule (1,062)           | with            | 56.8% | 50.7%            |                                            |         |
+|                                                  | without         | 71.2% | 66.2%            | 101 / 266                                  | < 0.001 |
+| All corpora, a narrowing rule's candidates (380) | with            | 86.6% | 84.2%            |                                            |         |
+|                                                  | without         | 83.7% | 80.0%            | 28 / 12                                    | 0.017   |
+| All corpora, a Tier 0 rule decided (215)         | with (rule)     | 96.3% | 96.3%            |                                            |         |
+|                                                  | without (model) | 45.1% | 42.3%            | 118 / 2                                    | < 0.001 |
+
+On every card the two arms are statistically level (type p = 0.30 held out, 0.16 on all eight corpora).
+That sum hides two effects that run in opposite directions:
+
+- **Where a Tier 0 rule decided, the rule is right and the model alone mostly is not.** Of the 215
+  rule-decided cards, 90 are `none` answers (component props 60, generated code 21, accessors 5, test
+  files 4; 85 right) and 125 are elements (test-case names 79, route handlers 15, entities and schemas
+  and repositories). The rule is right on 96.3% of them, Haiku without it on 42.3%, and it places 67 of
+  the 86 gold-`none` cards among them as elements. These are the cards where the suggestion is worth
+  most. They are also the cards the rules were written to catch, so this is the rule's precision where
+  it fires, not a sample of cards.
+- **Where the model answered, the notes helped on some cards and hurt on most.** On the same 1,442 cards
+  the model without any note is 10 points better end to end (69.8% against 59.5%, p < 0.001; 67.5%
+  against 52.5% held out). Splitting them by what the with arm sent:
+  - **A narrowing rule's candidates (380 cards)** helped a little: 84.2% against 80.0% type end to end
+    (p = 0.017; layer 86.6% against 83.7%, p = 0.07); held out (155 cards) there is no difference.
+  - **No narrowing rule (1,062 cards)**, where at most the kind rule's note goes with the card ("the symbol
+    is a Function. If it belongs to the application layer, its element type is one of ..."), cost 15
+    points: 50.7% against 66.2% (p < 0.001; 42.7% against 63.4% held out).
+
+  The note's effect shows in how the model uses `none`: with the suggestions Haiku places 408 of 618
+  gold-`none` cards as elements, without them 224, and answers `none` 218 times (210 right) against 417
+  times (394 right). A reading, not something this run tested: a note that names application types for
+  a symbol invites a model to place the symbol there, and 37% of the cards are `none`. Section 11's
+  control (taking the kind note off on the viewer) found no change in Haiku's accuracy, which this
+  doesn't match; the two runs differ in spec, question set and corpus.
+
+- **By corpus** (all cards, type): the suggestions win where rules decide many cards, fastapi 81.8% against
+  63.6% (p < 0.001) and umami 72.8% against 60.4% (p = 0.002); they lose on jaeger-ui, 50.2% against
+  69.1% (p < 0.001) and eshop, 65.2% against 73.8% (p = 0.009, no rule decided an eshop card). dr-cli,
+  petclinic, miniflux and viewer are level.
+
+### Calibration
+
+Self-reported confidence against being right, on the 1,442 cards the model answered in both arms (a
+failed call has none; the type figures cover the cards answered as an element). Lower is better.
+
+| Confidence of    | Run     | Cards | Brier | Expected calibration error |
+| ---------------- | ------- | ----- | ----- | -------------------------- |
+| layer            | with    | 1,442 | 0.200 | 0.108                      |
+|                  | without | 1,437 | 0.136 | 0.083                      |
+| type, end to end | with    | 1,224 | 0.218 | 0.187                      |
+|                  | without | 1,020 | 0.155 | 0.077                      |
+
+With the note the model says 79% and is right 61% of the time at its 0.7-0.9 confidence, and says 57%
+and is right 29% at 0.5-0.7; without it, 79% and 83%, and 57% and 48%. At 0.9 and above both are right
+about 97% to 98%. The without arm's confidence is the one worth reading as a probability; the with arm's
+is high where it is wrong. (The type rows count different cards because the without arm answers `none`
+more, and a `none` has no type confidence.)
+
+### Cost and time
+
+| Run     | Model calls | Failed | Spend   | Mean / median latency |
+| ------- | ----------- | ------ | ------- | --------------------- |
+| with    | 1,442       | 0      | $1.4697 | 2.80 s / 2.76 s       |
+| without | 1,657       | 5      | $1.5539 | 2.36 s / 2.09 s       |
+
+The with arm is cheaper in total only because 215 cards need no call. Per call it costs more ($0.00102
+against $0.00094: the note is extra prompt), and on the same 1,442 cards the without arm cost $1.3487.
+The arms ran one after the other, so the latency gap (the with arm slower) may include differences in API
+load. Five of the without arm's calls failed to parse because Haiku answered a layer outside the 13 layers
+and `none`; they count as wrong and were not retried, which is why its registry entry is `partial` (the
+spend cap was not reached).
+
+### What this shows, and what it doesn't
+
+- **It shows**, for one small model asked once per card, that the rules' answers are far better than the
+  model's on the cards they decide; that a narrowing rule's candidates helped slightly; and that the kind
+  note lowered accuracy where it alone went with the card, and calibration over the cards the model answered. Overall the two arms are
+  not distinguishable.
+- **It doesn't show how an agent does.** An agent reading the card and the code, able to weigh a suggestion
+  and overrule it, is not one structured call by Haiku. A model that follows the note too readily is a
+  finding about Haiku and the note's wording; the founding rule says suggestions are for an agent to
+  interpret, and this run did not test that. Nor does it show that the rules are right to decide
+  without an agent: it shows their answers match gold on 96% of the cards they fire on.
+- **One take per arm.** Section 11 found 13% to 15% of a Haiku run's answers change between takes, so
+  differences of a few points on a corpus are inside that noise; the McNemar test pairs the cards but
+  doesn't account for run-to-run variation. The 10-point gap on the model-answered cards is far larger.
+- **The suggestions are bundled.** The rule decisions, the kind note and the narrowing candidates are
+  switched together; on the model-answered cards only the notes differ, on the rule-decided cards the
+  rule against the model. The split above by narrowing rule points at the kind note, but the arms don't
+  separate it from Tier 0; the runner can (`--no-kind-narrow` or `--no-tier0` alone), and that was not run.
+- **Gold is Opus's, and 37% of the cards are `none`** (618 of 1,657), so how a run uses `none` weighs heavily.
+  Two of the eight corpora (viewer, eshop) were read while the rules and rulings were drawn up.
+- **Not the shipped cascade.** Clef, not Haiku, is the decision model in production; the baseline of
+  Tier 0 plus Clef is #1902's, not this section's. This section's with arm is the baseline for
+  Claude-backend experiments.
 
 ## Limits
 
@@ -1644,3 +1799,8 @@ Section 17: no model calls (the held-out replay, the Tier-0 report and `rerun-pl
 predictions). The paid re-run is estimated at $1.7 to $2.2 and is not made.
 
 Section 19 (approved, about $2): the Clef re-run on the settled catalog, **$1.64** (1,442 asked cards).
+
+Section 21 (approved, about $3): Haiku 5.5 at effort medium on the eight corpora's 1,657 cards, **$3.02** at the
+harness's prices: with the suggestions $1.4697 (1,442 model calls; dr-cli $0.27, eshop $0.24, fastapi $0.09,
+jaeger-ui $0.21, miniflux $0.22, petclinic $0.07, umami $0.17, viewer $0.20) and without $1.5539 (1,657 calls).
+The one-call key check before the run is not in that figure. The report and the comparisons made no model calls.
