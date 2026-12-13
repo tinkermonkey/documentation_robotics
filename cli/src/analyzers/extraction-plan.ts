@@ -167,10 +167,32 @@ export interface LinkEvidence {
   strategy?: string;
   /** The files of the relationship's source element's code at those sites (the callee's, for an inverted predicate). */
   sourceFiles?: string[];
-  /** The ends were rolled up to the class or file-owning element their symbols are in. */
+  /** An end was rolled up: its symbol has no element, and counts as the element of what contains it ({@link rolledUpEnds} says which). */
   rolledUp?: boolean;
+  /**
+   * The ends that were rolled up (up to {@link MAX_LINK_SITES}), each with what it was rolled up to and why: a symbol
+   * with no element counts as the element of its class or module (`container`), or of an element sourced to its whole
+   * file (`file`), never as another symbol that happens to share the file.
+   */
+  rolledUpEnds?: RolledUpEnd[];
   /** For a tests link inferred from a name: what it was inferred from. */
   inferredFrom?: string;
+}
+
+/** A symbol with no element of its own, counted as the element that contains it, for a suggested link. */
+export interface RolledUpEnd {
+  /** The symbol, without the project prefix. */
+  symbol: string;
+  /** The element it counts as. */
+  element: string;
+  /**
+   * What contains the symbol: its class or module (`container`, the symbol's parent) or the file an element is sourced at as
+   * a whole (`file`). A test's call into code no element stands for counts as a test of the element that owns the file
+   * (`file-owner`, which may be one function or class of it): an inference the link is marked with.
+   */
+  as: "container" | "file" | "file-owner";
+  /** The class or module's name, or the file's path. */
+  in: string;
 }
 
 /** Call sites kept per suggested link. */
@@ -1895,7 +1917,29 @@ export interface RelationshipPlan {
   weakCalls: number;
   /** Those weak pairs (all of them, so `weakCalls` is their count): hints for the agent to check, not staged. */
   weakCallPairs: WeakCallPair[];
+  /**
+   * Calls from an element's code to code no element names and no element contains (not its class or
+   * module, nor an element sourced at its whole file). No link is suggested for them: they are listed
+   * so the agent decides what to model. Most calls first.
+   */
+  unmodelledCalls: UnmodelledCall[];
 }
+
+/** A callee no element names, with the elements whose code calls it. */
+export interface UnmodelledCall {
+  /** The callee, without the project prefix. */
+  callee: string;
+  file: string;
+  /** How many calls the index has to it. */
+  calls: number;
+  /** The elements that call it (up to {@link MAX_UNMODELLED_CALLERS}). */
+  callers: string[];
+  /** How many elements call it. */
+  callerCount: number;
+}
+
+/** Callers listed per {@link UnmodelledCall}. */
+export const MAX_UNMODELLED_CALLERS = 5;
 
 /**
  * Why a call-graph link is a hint and not staged: `name-matched` is a call the index resolved by
@@ -2076,6 +2120,11 @@ export function planRelationships(
     if (!file) return undefined;
     if (ownerCache.has(file)) return ownerCache.get(file);
     const here = [...new Set([...(declaredIn.get(file) ?? []), ...(sourcedIn.get(file) ?? [])])].filter((id) => elements.has(id));
+    const owner = pickOwner(file, here);
+    ownerCache.set(file, owner);
+    return owner;
+  };
+  const pickOwner = (file: string, here: string[]): string | undefined => {
     const implementing = here.filter((id) => elements.get(id)!.layer === "application");
     const stem = toKebabCase(path.posix.basename(file).replace(/\.[^.]+$/, ""));
     const named = (ids: string[]) => ids.filter((id) => id.split(".").slice(2).join(".") === stem);
@@ -2089,8 +2138,16 @@ export function planRelationships(
             : !implementing.length && named(here).length === 1
               ? named(here)[0]
               : undefined;
-    ownerCache.set(file, owner);
     return owner;
+  };
+  // The element that stands for a whole file, the module: one sourced at the file with no symbol. A
+  // symbol with no element of its own counts as this element and as no other element of its file: a
+  // function or class that shares the file contains nothing of it (#2019).
+  const wholeFile = new Map<string, Set<string>>();
+  for (const e of index.live) for (const loc of codeLocations(e)) if (!loc.symbol) add(wholeFile, loc.file, e.id);
+  const moduleOwner = (file: string | null): string | undefined => {
+    const here = file ? [...(wholeFile.get(file) ?? [])].filter((id) => elements.has(id)) : [];
+    return file && here.length ? pickOwner(file, here) : undefined;
   };
   const layerSet = layers?.length ? new Set(layers) : null;
   const mappings = new Map(extraction.config.edgeMappings.map((m) => [m.cbm_edge, m]));
@@ -2144,11 +2201,9 @@ export function planRelationships(
     return ![...symbols].some((s) => spellings.has(s));
   };
   // An edge end: its own element; for a file-joined edge, the one element its file declares; else,
-  // for a member with no element of its own (a method), the class it is in.
-  // An edge end: its own element; for a file-joined edge, the one element its file declares; else,
-  // for a member with no element of its own (a method), the class it is in; else the element that
-  // owns its file (a module's helper counts as the module's element).
-  const resolve = (end: EdgeEnd, fileJoined: boolean): { id: string; rolledUp?: string; viaFile?: true } | undefined => {
+  // for a symbol with no element of its own, the class or module it is in; else the element sourced
+  // at its whole file. A symbol nothing contains has no element here (an unmodelled call, when it is called).
+  const resolve = (end: EdgeEnd, fileJoined: boolean, testCaller = false): { id: string; rolledUp?: string; viaFile?: "module" | "owner" } | undefined => {
     const own = direct(end.qualifiedName, end.name, end.file);
     if (own) return { id: own };
     if (fileJoined) {
@@ -2162,14 +2217,20 @@ export function planRelationships(
       const id = direct(parent, parent.slice(parent.lastIndexOf(".") + 1), end.file);
       if (id) return { id, rolledUp: parent };
     }
-    const owner = fileOwner(end.file);
+    // Else the element that stands for its whole file. Another symbol's element that shares the file
+    // is not it: a call to a helper no element names is not a call to the function next to it (#2019).
+    const module = moduleOwner(end.file);
+    if (module) return standsForOther(module, end) ? undefined : { id: module, viaFile: "module" };
+    // A test's call into code no element stands for counts as a test of the element that owns the file
+    // (#1162): a deliberate inference, marked as inferred on the link, that only a test's call makes.
+    const owner = testCaller ? fileOwner(end.file) : undefined;
     if (owner && standsForOther(owner, end)) return undefined;
-    return owner ? { id: owner, viaFile: true } : undefined;
+    return owner ? { id: owner, viaFile: "owner" } : undefined;
   };
   /** Layers whose elements cite code they are about rather than implement: a test of that code tests its implementation. */
   const CROSS_CUTTING: ReadonlySet<string> = new Set(["security", "technology", "apm"]);
 
-  type Found = { sourceId: string; destinationId: string; relationship: EdgeRelationship; edge: string; reason?: WeakCallReason; via?: ExtractedEdge; rolledUp?: boolean; inferredFrom?: string; site?: LinkSite };
+  type Found = { sourceId: string; destinationId: string; relationship: EdgeRelationship; edge: string; reason?: WeakCallReason; via?: ExtractedEdge; rolledUp?: boolean; rolledEnds?: RolledUpEnd[]; inferredFrom?: string; site?: LinkSite };
   const found: Found[] = [];
   const weakPairs = new Map<string, Found>();
   // What a symbol calls, for the test calls that reach a symbol no element stands for (#1443).
@@ -2196,6 +2257,14 @@ export function planRelationships(
     return /^[A-Z]/.test(parent.slice(parent.lastIndexOf(".") + 1)) ? parent : undefined;
   };
   type Resolved = NonNullable<ReturnType<typeof resolve>>;
+  // What a rolled-up end counts as, for the link's evidence.
+  const rolledEndOf = (end: EdgeEnd, r: Resolved, file: string | null): RolledUpEnd | undefined => {
+    if (r.rolledUp) return { symbol: shortQualifiedName(end.qualifiedName, project), element: r.id, as: "container", in: shortQualifiedName(r.rolledUp, project) };
+    if (r.viaFile) return { symbol: shortQualifiedName(end.qualifiedName, project), element: r.id, as: r.viaFile === "module" ? "file" : "file-owner", in: file ?? "" };
+    return undefined;
+  };
+  // Calls to code no element names and none contains: listed, never linked.
+  const unmodelled = new Map<string, { file: string; calls: number; callers: Set<string> }>();
   const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
     // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
     // a Python fixture): no call crosses languages, so it is no evidence (#1642).
@@ -2251,7 +2320,21 @@ export function planRelationships(
       }
       return;
     }
-    found.push({ sourceId, destinationId, relationship: rel, edge: label, via: edge, ...(ra.rolledUp || rb.rolledUp || ra.viaFile || rb.viaFile ? { rolledUp: true } : {}) });
+    const rolledEnds = [rolledEndOf(edge.from, ra, edge.from.file), rolledEndOf(edge.to, rb, edge.to.file)].filter((x): x is RolledUpEnd => !!x);
+    found.push({ sourceId, destinationId, relationship: rel, edge: label, via: edge, ...(rolledEnds.length ? { rolledUp: true, rolledEnds } : {}) });
+  };
+  const noteUnmodelled = (edge: ExtractedEdge, ra: Resolved, fileJoined: boolean) => {
+    const caller = elements.get(ra.id);
+    const file = edge.to.file;
+    if (fileJoined || !caller || !file || !CALL_LIKE_EDGES.has(edge.type) || parseRouteName(edge.to.name)) return;
+    // A call within one file is the file's own code, and a test's call is the test's business; a call
+    // the index matched by name, or across languages, is not evidence of a call at all.
+    if (file === edge.from.file || caller.layer === "testing" || weak(edge)) return;
+    if (languageFamily(edge.from.file) && languageFamily(file) && languageFamily(edge.from.file) !== languageFamily(file)) return;
+    if (layerSet && !layerSet.has(caller.layer)) return;
+    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
+    seen.calls++;
+    seen.callers.add(ra.id);
   };
   for (const edge of extraction.edges) {
     const m = mappings.get(edge.type);
@@ -2259,18 +2342,19 @@ export function planRelationships(
     const fileJoined = FILE_JOINED_EDGES.has(edge.type);
     const ra = resolve(edge.from, fileJoined);
     if (!ra) continue;
-    const rb = resolve(edge.to, fileJoined);
+    const rb = resolve(edge.to, fileJoined, elements.get(ra.id)?.layer === "testing");
     if (rb) {
       consider(edge, m, ra, rb, false);
       continue;
     }
+    noteUnmodelled(edge, ra, fileJoined);
     // A test whose call reaches a symbol no element stands for, in a file with no owner: follow
     // the symbol's own calls to the elements they reach (one hop), when they are few (#1443).
     const from = elements.get(ra.id);
     if (from?.layer !== "testing" || fileJoined || weak(edge)) continue;
     const reached = new Map<string, { edge: ExtractedEdge; rb: Resolved }>();
     for (const onward of callsFrom.get(edge.to.qualifiedName) ?? []) {
-      const next = resolve(onward.to, FILE_JOINED_EDGES.has(onward.type));
+      const next = resolve(onward.to, FILE_JOINED_EDGES.has(onward.type), true);
       if (next && next.id !== ra.id && !weak(onward) && elements.get(next.id)?.layer !== "testing") reached.set(next.id, { edge: onward, rb: next });
     }
     if (reached.size > MAX_FOLLOWED_SUBJECTS) {
@@ -2408,6 +2492,10 @@ export function planRelationships(
     if (!ev) evidenceOf.set(key, (ev = { kind: `edge:${r.edge}`, edges: 0, sites: [] }));
     ev.edges++;
     if (r.rolledUp) ev.rolledUp = true;
+    for (const end of r.rolledEnds ?? []) {
+      const ends = (ev.rolledUpEnds ??= []);
+      if (ends.length < MAX_LINK_SITES && !ends.some((x) => x.symbol === end.symbol && x.element === end.element)) ends.push(end);
+    }
     if (r.inferredFrom && !ev.inferredFrom) ev.inferredFrom = r.inferredFrom;
     if (r.site && ev.sites.length < MAX_LINK_SITES) ev.sites.push(r.site);
     if (r.site?.fromFile) (ev.sourceFiles ??= []).includes(r.site.fromFile) || ev.sourceFiles.push(r.site.fromFile);
@@ -2480,7 +2568,16 @@ export function planRelationships(
     relationships.push(planned);
   }
   relationships.sort((x, y) => x.source.localeCompare(y.source) || x.predicate.localeCompare(y.predicate) || x.target.localeCompare(y.target));
-  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
+  const unmodelledCalls: UnmodelledCall[] = [...unmodelled]
+    .map(([callee, u]) => ({
+      callee: shortQualifiedName(callee, project),
+      file: u.file,
+      calls: u.calls,
+      callers: [...u.callers].sort().slice(0, MAX_UNMODELLED_CALLERS),
+      callerCount: u.callers.size,
+    }))
+    .sort((x, y) => y.calls - x.calls || x.callee.localeCompare(y.callee));
+  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 
 // ---------------------------------------------------------------------------
