@@ -242,7 +242,9 @@ commit in its `meta.json`), the held-out corpus of TIER1_DESIGN.md section 6: la
 `label.ts` like the others, and **not read while writing Tier-0 rules, question sets, criteria or
 thresholds**. Fit on the three in-sample corpora only (`report.ts` and `fit-thresholds.ts` default to
 them); then score the defaults on the viewer. (Since 2026-12-13 the viewer is a seen corpus and
-`held-out.ts` defaults to jaeger-ui, miniflux and umami: see "Measures and corpora".)
+`held-out.ts` defaults to jaeger-ui, miniflux and umami: see "Measures and corpora". A seen corpus
+named with `--corpus` gets rows of its own and never enters the pooled rows, the `heldOut` record or
+a verdict, so `--corpus viewer` alone now reports the viewer's numbers with no verdict.)
 
 ```bash
 bun classify.ts --corpus viewer --backend cloudflare:clef --kind-narrow --tier0 --qset dr-qset-2 --tag <tag>
@@ -272,7 +274,8 @@ More held-out corpora (TIER1_CALIBRATION.md section 9): `data/jaeger-ui`, `data/
 `data/eshop`, labelled with today's prompt and scored with `bun held-out.ts --run clef@<tag> --corpus <c>`
 (-> `data/held-out@<run>@<corpus>.md`), or together, `--corpus viewer,jaeger-ui,miniflux,eshop`: one
 record over the corpora, verdicts per band under `HELD_OUT_POOLING` (`pooled-with-floor`) and the
-alternatives, and the mode each gives (stage, hide or suggest). `data/umami` was a candidate (cards and facts
+alternatives, and the mode each gives (stage, hide or suggest). (That pooling is how the record was
+made before 2026-12-13; today viewer and eshop are seen and report apart.) `data/umami` was a candidate (cards and facts
 only) until 2026-11-17, when it was labelled and scored after the rules, criteria and thresholds of that day were
 merged (TIER1_CALIBRATION.md section 13); the shipped record is over all five:
 `--corpus viewer,jaeger-ui,miniflux,eshop,umami`. None is read while writing rules, question sets, criteria

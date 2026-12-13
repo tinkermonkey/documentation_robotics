@@ -3,10 +3,11 @@
  * (by default those `meta.json` marks `held_out`: jaeger-ui, miniflux and umami, never read while
  * writing rules, question sets, criteria or thresholds), scored at the model's default thresholds from
  * `bands.ts` and set beside the same run on the in-sample corpora. No model calls. The seen corpora
- * (viewer, eshop) are scored when named with `--corpus`, and reported apart from a verdict
- * (docs/analyzers/EXTRACTION_EVALUATION.md).
+ * (`meta.json` `seen`: viewer, eshop) are scored when named with `--corpus`, in rows of their own:
+ * they never enter the pooled rows, the `heldOut` record or a verdict
+ * (docs/analyzers/EXTRACTION_EVALUATION.md). An in-sample corpus can't be named: its rows come with every run.
  *
- *   bun held-out.ts --run clef@cbm012-kind-tier0-qset2-spec012-layercrit --corpus viewer,jaeger-ui,miniflux,eshop \
+ *   bun held-out.ts --run clef@cbm012-kind-tier0-qset2-spec012-layercrit --corpus jaeger-ui,miniflux,umami,viewer,eshop \
  *     [--gold relabel-full]          # in-sample rows against relabelled gold
  *     [--thresholds 0.6,0.4,0.6]     # score other thresholds instead of the defaults
  *
@@ -99,26 +100,35 @@ async function main() {
   const corpora = (flagStr(flags, "corpus") ?? corporaWithRole("held-out").join(",")).split(",").map((c) => c.trim()).filter(Boolean);
   // --gold <tag>: the in-sample rows score against gold@<tag>.jsonl; the held-out corpora keep gold.jsonl.
   const goldTag = flagStr(flags, "gold");
-  const held = resolveRun({ run, corpora: corpora.join(",") });
-  const missing = corpora.filter((c) => !held.corpora.some((h) => h.corpus === c));
+  // Only held-out corpora decide the verdict; seen ones are reported apart (meta.json held_out and seen).
+  const heldOutSet = new Set(corporaWithRole("held-out"));
+  const seenSet = new Set(corporaWithRole("seen"));
+  const neither = corpora.filter((c) => !heldOutSet.has(c) && !seenSet.has(c));
+  if (neither.length) throw new Error(`${neither.join(", ")}: not a held-out or seen corpus in meta.json (in-sample rows come with every run)`);
+  const all = resolveRun({ run, corpora: corpora.join(",") });
+  const missing = corpora.filter((c) => !all.corpora.some((h) => h.corpus === c));
   if (missing.length) throw new Error(`no pred-${run}.jsonl in ${missing.join(", ")}`);
+  const heldRuns = all.corpora.filter((c) => heldOutSet.has(c.corpus));
+  const seenRuns = all.corpora.filter((c) => seenSet.has(c.corpus));
+  const heldCorpora = heldRuns.map((c) => c.corpus);
   const inSample = resolveRun({ run, corpora: CORPORA.join(","), ...(goldTag ? { gold: goldTag } : {}) });
-  if (!held.qset || !held.canonicalModel) throw new Error(`pred-${run}.jsonl doesn't record its question set or model`);
-  if (held.variant) throw new Error(`pred-${run}.jsonl is a harness variant (${held.qsetVariants.join(", ")}): production never sends it`);
+  if (!all.qset || !all.canonicalModel) throw new Error(`pred-${run}.jsonl doesn't record its question set or model`);
+  if (all.variant) throw new Error(`pred-${run}.jsonl is a harness variant (${all.qsetVariants.join(", ")}): production never sends it`);
   const given = flagStr(flags, "thresholds");
-  const t = given ? parseThresholds(given) : thresholdsFor(held.qset, held.canonicalModel);
-  if (!t) throw new Error(`no default thresholds for ${held.qset} x ${held.canonicalModel}: pass --thresholds`);
+  const t = given ? parseThresholds(given) : thresholdsFor(all.qset, all.canonicalModel);
+  if (!t) throw new Error(`no default thresholds for ${all.qset} x ${all.canonicalModel}: pass --thresholds`);
   const commitOf = (c: string) => readJson<{ source_commit?: string }>(path.join(corpusDir(c), "meta.json"), {}).source_commit ?? "";
-  const specVersion = [...new Set([...held.specVersions, ...inSample.specVersions])];
+  const specVersion = [...new Set([...all.specVersions, ...inSample.specVersions])];
   if (specVersion.length !== 1) throw new Error(`the runs record spec versions ${specVersion.join(", ") || "none"}: score one spec at a time`);
 
-  const heldBands = held.corpora.map((c) => ({ corpus: c.corpus, b: bands(c.cards, t) }));
-  const heldCards = held.corpora.flatMap((c) => c.cards);
+  const heldBands = heldRuns.map((c) => ({ corpus: c.corpus, b: bands(c.cards, t) }));
+  const heldCards = heldRuns.flatMap((c) => c.cards);
   const pooledCards = inSample.corpora.flatMap((c) => c.cards);
-  const heldName = corpora.length > 1 ? `held out, pooled (${corpora.join(", ")})` : `${corpora[0]} (held out)`;
+  const heldName = heldCorpora.length > 1 ? `held out, pooled (${heldCorpora.join(", ")})` : `${heldCorpora[0]} (held out)`;
   const scopes = [
-    ...(corpora.length > 1 ? held.corpora.map((c) => ({ name: `${c.corpus} (held out)`, acc: accuracy(c.corpus, run), b: bands(c.cards, t) })) : []),
-    { name: heldName, acc: sumAcc(corpora.map((c) => accuracy(c, run))), b: bands(heldCards, t) },
+    ...(heldCorpora.length > 1 ? heldRuns.map((c) => ({ name: `${c.corpus} (held out)`, acc: accuracy(c.corpus, run), b: bands(c.cards, t) })) : []),
+    ...(heldCorpora.length ? [{ name: heldName, acc: sumAcc(heldCorpora.map((c) => accuracy(c, run))), b: bands(heldCards, t) }] : []),
+    ...seenRuns.map((c) => ({ name: `${c.corpus} (seen)`, acc: accuracy(c.corpus, run), b: bands(c.cards, t) })),
     { name: `in-sample, pooled (${inSample.corpora.map((c) => c.corpus).join(", ")})`, acc: sumAcc(inSample.corpora.map((c) => accuracy(c.corpus, run, goldTag))), b: bands(pooledCards, t) },
     ...inSample.corpora.map((c) => ({ name: c.corpus, acc: accuracy(c.corpus, run, goldTag), b: bands(c.cards, t) })),
   ];
@@ -126,8 +136,9 @@ async function main() {
   const md: string[] = [];
   md.push(`# Held-out test: ${run} on ${corpora.join(", ")}`, "");
   md.push(
-    `Generated ${new Date().toISOString()} by \`held-out.ts\`. Question set ${held.qset}, model ${held.canonicalModel}, served by ${held.servingLabel}, spec ${specVersion[0]}. ` +
-      `Held-out ${corpora.length > 1 ? "corpora" : "corpus"} ${corpora.map((c) => `\`${c}\` at ${commitOf(c) || "(no source_commit in meta.json)"}`).join(", ")}. ` +
+    `Generated ${new Date().toISOString()} by \`held-out.ts\`. Question set ${all.qset}, model ${all.canonicalModel}, served by ${all.servingLabel}, spec ${specVersion[0]}. Corpora: ` +
+      corpora.map((c) => `${heldOutSet.has(c) ? "held out" : "seen"} \`${c}\` at ${commitOf(c) || "(no source_commit in meta.json)"}`).join(", ") +
+      ". Seen corpora are reported in rows of their own and never pooled into the held-out rows, the record or a verdict. " +
       `Thresholds T_layer ${t.layer}, T_type ${t.type}, T_none ${t.none} (${given ? "--thresholds" : `the defaults in \`bands.ts\``}). Intervals are Wilson 95%.` +
       (goldTag ? ` In-sample rows score against \`gold@${goldTag}.jsonl\`.` : ""),
     ""
@@ -154,7 +165,7 @@ async function main() {
     cards: h.asked,
     specVersion: specVersion[0],
     date: new Date().toISOString().slice(0, 10),
-    serving: { provider: held.serving.provider ?? "unknown", upstream: held.serving.upstream },
+    serving: { provider: all.serving.provider ?? "unknown", upstream: all.serving.upstream },
     criteriaDigest: criteria,
     accept: h.accept,
     notElement: h.notElement,
@@ -163,10 +174,11 @@ async function main() {
   // Ranking quality (#1602): the measure that judges suggestions. The legacy table below predates the founding rule.
   const rk = (cards: AskedCard[]) => rankingPoints(cards, t);
   const heldRank = rk(heldCards);
-  const heldRankPerCorpus = held.corpora.map((c) => ({ corpus: c.corpus, r: rk(c.cards) }));
+  const heldRankPerCorpus = heldRuns.map((c) => ({ corpus: c.corpus, r: rk(c.cards) }));
   const rankRows = [
-    ...(corpora.length > 1 ? heldRankPerCorpus.map((c) => ({ name: `${c.corpus} (held out)`, r: c.r })) : []),
-    { name: heldName, r: heldRank },
+    ...(heldCorpora.length > 1 ? heldRankPerCorpus.map((c) => ({ name: `${c.corpus} (held out)`, r: c.r })) : []),
+    ...(heldCorpora.length ? [{ name: heldName, r: heldRank }] : []),
+    ...seenRuns.map((c) => ({ name: `${c.corpus} (seen)`, r: rk(c.cards) })),
     { name: `in-sample, pooled`, r: rk(pooledCards) },
     ...inSample.corpora.map((c) => ({ name: c.corpus, r: rk(c.cards) })),
   ];
@@ -190,6 +202,10 @@ async function main() {
       `| ${row.name} | ${side(a.correct, a.cards)} | ${side(a.restCorrect, a.restCards)} | ${lift(a.correct, a.cards, a.restCorrect, a.restCards)} | ${side(n.correct, n.cards)} | ${side(n.restCorrect, n.restCards)} | ${lift(n.correct, n.cards, n.restCorrect, n.restCards)} | ${row.r.auc === null ? "n/a" : row.r.auc.toFixed(3)} |`
     );
   }
+  if (!heldCorpora.length) {
+    md.push("", "No held-out corpus was named: no verdict and no `heldOut` record. Seen corpora are reported apart and never decide one (docs/analyzers/EXTRACTION_EVALUATION.md).");
+    return writeReport(md, run, corpora, given ? t : undefined, goldTag);
+  }
   const rankAccept = rankingMeets(heldRank.accept, heldRankPerCorpus.map((c) => c.r.accept));
   const rankNone = rankingMeets(heldRank.notElement, heldRankPerCorpus.map((c) => c.r.notElement));
   md.push(
@@ -207,7 +223,7 @@ async function main() {
   );
   md.push("| targets (type / none) | rule | pooling | accept | not-element | mode |", "|---|---|---|---|---|---|");
   const rules: HeldOutRule[] = ["lower-bound", "within-interval"];
-  const poolings: HeldOutPooling[] = corpora.length > 1 ? ["pooled-with-floor", "pooled", "each-corpus"] : [HELD_OUT_POOLING];
+  const poolings: HeldOutPooling[] = heldCorpora.length > 1 ? ["pooled-with-floor", "pooled", "each-corpus"] : [HELD_OUT_POOLING];
   const targets = [...ALTERNATIVE_TARGETS];
   if (!targets.some((x) => x.typePrecision === TIER1_TARGETS.typePrecision && x.nonePrecision === TIER1_TARGETS.nonePrecision)) targets.unshift({ ...TIER1_TARGETS });
   const modeName = (v: { accept: boolean; notElement: boolean }) => (v.accept && v.notElement ? "**stage**" : v.notElement ? "**hide**" : "suggest");
@@ -236,16 +252,21 @@ async function main() {
           ? `**${bandsVerified.join(" and ")} verified**: \`heldOutBands: ${JSON.stringify(bandsVerified)}\`${verdict.notElement ? " (hide mode)" : ""}.`
           : "**neither band verified**: `in-sample` (suggest mode)."),
     "",
-    `The \`heldOut\` record for \`DEFAULT_THRESHOLDS["${held.qset}"]["${held.canonicalModel}"]\`:`,
+    `The \`heldOut\` record for \`DEFAULT_THRESHOLDS["${all.qset}"]["${all.canonicalModel}"]\`:`,
     "",
     "```json",
     JSON.stringify(record, null, 2),
     "```"
   );
+  writeReport(md, run, corpora, given ? t : undefined, goldTag);
+}
+
+/** Writes data/held-out@<run>[@<corpora>][@<thresholds>][@gold-<tag>].md and prints it. */
+function writeReport(md: string[], run: string, corpora: string[], given: Thresholds | undefined, goldTag: string | undefined) {
   const out = md.join("\n");
-  // The viewer alone keeps the original name; other held-out corpora, or relabelled in-sample gold, get their own file.
+  // The viewer alone keeps the original name; other corpora, or relabelled in-sample gold, get their own file.
   const only = corpora.length === 1 && corpora[0] === "viewer" ? "" : `@${corpora.join("+")}`;
-  const suffix = `${only}${given ? `@${t.layer}-${t.type}-${t.none}` : ""}${goldTag ? `@gold-${goldTag}` : ""}`;
+  const suffix = `${only}${given ? `@${given.layer}-${given.type}-${given.none}` : ""}${goldTag ? `@gold-${goldTag}` : ""}`;
   const file = path.join(harnessDir(), "data", `held-out@${run}${suffix}.md`);
   writeFileSync(file, out + "\n");
   console.log(out);
