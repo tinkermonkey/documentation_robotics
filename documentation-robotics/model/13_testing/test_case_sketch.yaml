@@ -64336,21 +64336,111 @@ testing.testcasesketch.load-suite-throws-with-every-problem-and-checks-the-suite
     created_at: 2026-12-13T14:20:38.633Z
     updated_at: 2026-12-13T14:20:38.633Z
     version: 1
-testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-and-pinned-to-the-corpuss-commit:
-  id: 4e0061af-7122-4cc7-a7cb-f85baf0b41a0
-  path: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-and-pinned-to-the-corpuss-commit
+testing.testcasesketch.check-evidence-paths-reports-a-path-that-a-link-leads-outside-the-clone:
+  id: 309259f5-f336-4ffd-b374-0f56cd868a25
+  path: testing.testcasesketch.check-evidence-paths-reports-a-path-that-a-link-leads-outside-the-clone
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "the committed suites of the held-out corpora > ${corpus}: valid, held out and pinned to the corpus's commit"
+  name: checkEvidencePaths > reports a path that a link leads outside the clone
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
-        symbol: "the committed suites of the held-out corpora > ${corpus}: valid, held out and pinned to the corpus's commit"
+        symbol: checkEvidencePaths > reports a path that a link leads outside the clone
   metadata:
-    created_at: 2026-12-13T14:20:38.633Z
-    updated_at: 2026-12-13T14:20:38.633Z
+    created_at: 2026-12-13T14:30:28.402Z
+    updated_at: 2026-12-13T14:30:28.402Z
+    version: 1
+testing.testcasesketch.load-suite-checks-the-corpus-and-repository-too-and-requires-a-meta-json-that-names-the-commit:
+  id: 6f9e940d-d1aa-4e53-9567-a3398f412364
+  path: testing.testcasesketch.load-suite-checks-the-corpus-and-repository-too-and-requires-a-meta-json-that-names-the-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: loadSuite > checks the corpus and repository too, and requires a meta.json that names the commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: loadSuite > checks the corpus and repository too, and requires a meta.json that names the commit
+  metadata:
+    created_at: 2026-12-13T14:30:28.402Z
+    updated_at: 2026-12-13T14:30:28.402Z
+    version: 1
+testing.testcasesketch.load-suite-names-the-file-when-it-is-not-valid-json:
+  id: 32665f61-cfcd-4328-9e74-b3b62fc1762e
+  path: testing.testcasesketch.load-suite-names-the-file-when-it-is-not-valid-json
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: loadSuite > names the file when it is not valid JSON
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: loadSuite > names the file when it is not valid JSON
+  metadata:
+    created_at: 2026-12-13T14:30:28.402Z
+    updated_at: 2026-12-13T14:30:28.402Z
+    version: 1
+testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-pinned-to-the-corpuss-commit-and-6c11c98c:
+  id: 32db1dee-24e0-48eb-b0a1-d27fd1097d80
+  path: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-pinned-to-the-corpuss-commit-and-6c11c98c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the committed suites of the held-out corpora > ${corpus}: valid, held out, pinned to the corpus's commit, and versioned with its fingerprint"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: "the committed suites of the held-out corpora > ${corpus}: valid, held out, pinned to the corpus's commit, and versioned with its fingerprint"
+  metadata:
+    created_at: 2026-12-13T14:30:28.402Z
+    updated_at: 2026-12-13T14:30:28.402Z
+    version: 1
+testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-every-held-out-corpus-has-a-suite-and-no-other-corpus-246c7819:
+  id: e20fda57-2a5f-4e9c-bd2e-00ceb7a2d258
+  path: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-every-held-out-corpus-has-a-suite-and-no-other-corpus-246c7819
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed suites of the held-out corpora > every held-out corpus has a suite, and no other corpus does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: the committed suites of the held-out corpora > every held-out corpus has a suite, and no other corpus does
+  metadata:
+    created_at: 2026-12-13T14:30:28.402Z
+    updated_at: 2026-12-13T14:30:28.402Z
+    version: 1
+testing.testcasesketch.validate-suite-an-id-is-its-own-area-and-a-number-not-a-longer-name-that-starts-with-it:
+  id: e59c91a4-5609-4ba9-af28-26a3dc34ed46
+  path: testing.testcasesketch.validate-suite-an-id-is-its-own-area-and-a-number-not-a-longer-name-that-starts-with-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: validateSuite > an id is its own area and a number, not a longer name that starts with it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-completeness.test.ts
+        symbol: validateSuite > an id is its own area and a number, not a longer name that starts with it
+  metadata:
+    created_at: 2026-12-13T14:30:28.403Z
+    updated_at: 2026-12-13T14:30:28.403Z
     version: 1

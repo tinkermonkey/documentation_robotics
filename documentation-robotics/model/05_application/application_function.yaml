@@ -33838,7 +33838,7 @@ application.applicationfunction.check-evidence-paths:
   type: applicationfunction
   layer_id: application
   name: checkEvidencePaths
-  description: Checks that every file and directory evidence pointer exists in the corpus clone at the suite's source commit.
+  description: Checks that each file, dir and symbol pointer names a path of the right kind in the corpus clone, stays inside the clone once links are followed, and that a symbol's name appears in its file as a whole identifier. The caller checks the clone's commit.
   source_reference:
     provenance: extracted
     locations:
@@ -33855,7 +33855,7 @@ application.applicationfunction.suite-fingerprint:
   type: applicationfunction
   layer_id: application
   name: suiteFingerprint
-  description: A hash of a suite's questions, so a judge run is cached per experiment, corpus and question version.
+  description: "A 16-hex hash of the canonical JSON of the suite's corpus, source commit and questions (not its note): the judge's run-cache key with the suite version."
   source_reference:
     provenance: extracted
     locations:
@@ -33872,7 +33872,7 @@ application.applicationfunction.load-suite:
   type: applicationfunction
   layer_id: application
   name: loadSuite
-  description: Reads and validates data/<corpus>/completeness/suite.json.
+  description: Reads data/<corpus>/completeness/suite.json, validates it, and checks its corpus, repository and commit against the corpus's meta.json, which must name the commit. Throws with every problem, naming the file on a JSON syntax error.
   source_reference:
     provenance: extracted
     locations:

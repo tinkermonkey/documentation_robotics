@@ -22236,7 +22236,7 @@ data-model.objectschema.evidence-pointer:
   type: objectschema
   layer_id: data-model
   name: EvidencePointer
-  description: A pointer into the corpus repository (file, directory, route, table, service, symbol or config) with a note on what to check there.
+  description: A pointer into the corpus repository, by kind (file, dir, symbol as path#Name, route, table, service, env or config) and ref, with an optional note on what to check there.
   attributes:
     type: object
   source_reference:

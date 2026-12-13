@@ -36001,6 +36001,18 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.validate-suite
+  target: data-model.schemadefinition.area
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.validate-suite
+  target: data-model.schemadefinition.evidence-kind
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.validate-suite
   target: application.applicationfunction.pointer-path
   predicate: depends-on
   layer: application
@@ -38810,6 +38822,11 @@
   targetLayer: product
   category: structural
 - source: application.applicationservice.completeness-suite-check
+  target: application.applicationservice.eval-corpus-registry
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationservice.completeness-suite-check
   target: product.feature.completeness-question-suites
   predicate: realizes
   layer: application
@@ -41541,6 +41558,11 @@
 - source: product.feature.commit-progress
   target: product.persona.reviewer
   predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.completeness-question-suites
+  target: product.softwarecapability.extraction-experiment-measurement
+  predicate: realizes
   layer: product
   category: structural
 - source: product.feature.completeness-question-suites
@@ -54030,6 +54052,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.check-evidence-paths-reports-a-missing-path-and-a-file-named-as-a-dir-and-passes-what-exists
+  target: application.applicationfunction.check-evidence-paths
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-evidence-paths-reports-a-path-that-a-link-leads-outside-the-clone
   target: application.applicationfunction.check-evidence-paths
   predicate: tests
   layer: testing
@@ -70529,6 +70557,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.load-suite-checks-the-corpus-and-repository-too-and-requires-a-meta-json-that-names-the-commit
+  target: application.applicationfunction.load-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.load-suite-names-the-file-when-it-is-not-valid-json
+  target: application.applicationfunction.load-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.load-suite-throws-with-every-problem-and-checks-the-suite-against-the-corpuss-meta-json
   target: application.applicationfunction.load-suite
   predicate: tests
@@ -82319,8 +82359,14 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-and-pinned-to-the-corpuss-commit
+- source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-pinned-to-the-corpuss-commit-and-6c11c98c
   target: application.applicationfunction.load-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-every-held-out-corpus-has-a-suite-and-no-other-corpus-246c7819
+  target: application.applicationservice.completeness-suite-check
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84336,6 +84382,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.validate-suite-accepts-a-well-formed-suite
+  target: application.applicationfunction.validate-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.validate-suite-an-id-is-its-own-area-and-a-number-not-a-longer-name-that-starts-with-it
   target: application.applicationfunction.validate-suite
   predicate: tests
   layer: testing
