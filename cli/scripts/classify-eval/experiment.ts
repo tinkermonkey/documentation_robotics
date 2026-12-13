@@ -25,7 +25,7 @@ import { corporaWithRole } from "./lib/corpora.js";
 import { harnessDir, loadDotEnv } from "./lib/env.js";
 import { corpusDir, flagNum, flagStr, parseFlags, readJsonl } from "./lib/io.js";
 import { backendSettings, corporaFor, DEFAULT_AGENT_MODEL, DEFAULT_BACKEND, DEFAULT_MAX_USD, experimentsDir } from "./lib/experiment-config.js";
-import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, qsetsAsked, remainingUsd, runNameOf } from "./lib/experiment-run.js";
+import { applyRunnerFields, classifyArgsFor, countPredictions, expectedCards, findPredictionFile, qsetsAsked, remainingUsd, runNameOf } from "./lib/experiment-run.js";
 import {
   configKey,
   datasetFiles,
@@ -193,7 +193,9 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
   entry.status = "running";
   entry.note = null;
   entry.perCard.maxUsd = maxUsd;
-  writeEntry(registry, entry);
+  // a new entry is created whole; a resumed one already exists and may have builds recorded on it, so only the runner's fields are written
+  if (resuming) recordRunner(registry, entry);
+  else writeEntry(registry, entry);
 
   try {
     return await runCorpora({ entry, id, configuration, expected, before, registry, experimentsRoot, source, maxUsd, concurrency: concurrencyOf(flags) });
@@ -223,7 +225,7 @@ async function runCorpora(r: {
   const { entry, id, configuration, expected, registry, maxUsd } = r;
   const checkout = setUpCheckout(r.source, { experimentsRoot: r.experimentsRoot, mainData: path.join(harnessDir(), "data"), env: process.env, log: say });
   entry.checkout = recorded(checkout);
-  writeEntry(registry, entry);
+  recordRunner(registry, entry);
 
   // what an earlier part of this experiment was scored against stays its baseline: a resume that finds the data changed stops
   const baseline = new Map(configuration.corpora.map((c) => [c, entry.perCard.corpora[c]?.dataSha256 ?? r.before.get(c)!] as const));
@@ -272,7 +274,7 @@ async function runCorpora(r: {
     if (findPredictionFile(corpusDir(corpus), id)) entry.outputs.push({ kind: "predictions", corpus, path: done.predictions });
     entry.cost.perCardUsd = Math.round(spentUsd(entry) * 1e6) / 1e6;
     entry.status = "running";
-    writeEntry(registry, entry);
+    recordRunner(registry, entry);
     if (stoppedBy) break;
   }
 
@@ -290,14 +292,9 @@ async function runCorpora(r: {
         ? "some cards failed or the spend cap was reached; --resume asks the rest"
         : `the $${maxUsd} spend cap was reached; --resume with a higher --max-usd asks the rest`
       : null);
-  updateEntry(registry, id, (e) => {
-    e.status = status;
-    e.note = note;
-    e.perCard = entry.perCard;
-    e.checkout = entry.checkout;
-    e.outputs = [...e.outputs.filter((o) => o.kind !== "predictions"), ...entry.outputs.filter((o) => o.kind === "predictions")];
-    e.cost = { ...e.cost, perCardUsd: entry.cost.perCardUsd };
-  });
+  entry.status = status;
+  entry.note = note;
+  recordRunner(registry, entry);
 
   say(`\nExperiment ${id}: ${status}${note ? ` (${note})` : ""}`);
   for (const [c, run] of Object.entries(entry.perCard.corpora)) say(`  ${c.padEnd(10)} ${run.answered}/${run.expected} answered, ${run.failed} failed, $${run.costUsd.toFixed(4)}  ${run.predictions}`);
@@ -305,6 +302,14 @@ async function runCorpora(r: {
   const runs = Object.values(entry.perCard.corpora).map((c) => runNameOf(c.predictions));
   if (runs.length && status === "complete") say(`  compare it with another run: bun compare.ts --corpus ${configuration.corpora.join(",")} --a <backend@tag> --b ${runs[0]}`);
   return status === "failed" ? 3 : status === "partial" ? 4 : 0;
+}
+
+/**
+ * Write the runner's part of its in-memory entry to the registry. The file is read, changed and written under the
+ * registry lock (`updateEntry`), so a build or judgment recorded on the same entry meanwhile is kept.
+ */
+function recordRunner(registry: string, entry: ExperimentEntry): void {
+  updateEntry(registry, entry.id, (e) => applyRunnerFields(e, entry));
 }
 
 function recorded(c: ExperimentCheckout): NonNullable<ExperimentEntry["checkout"]> {
