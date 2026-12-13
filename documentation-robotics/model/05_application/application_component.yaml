@@ -2197,3 +2197,23 @@ application.applicationcomponent.classify-eval-experiment-runner:
     created_at: 2026-12-13T13:48:59.871Z
     updated_at: 2026-12-13T13:48:59.871Z
     version: 1
+application.applicationcomponent.classify-eval-arms-report:
+  id: 42d46f11-adaa-4b71-8b71-fd83e489be10
+  path: application.applicationcomponent.classify-eval-arms-report
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval arms report
+  description: "Maintainer tooling that compares two runs of one backend, with and without the suggestions, on the committed predictions (arms-report.ts): splits the cards the model answered from the cards a Tier 0 rule decided, and reports paired accuracy, none use, calibration, cost and time. Beside compare.ts; no model calls."
+  attributes:
+    type: runnable-unit
+    documentation: cli/scripts/classify-eval/arms-report.ts; the measures are in lib/arms.ts. Its first use is TIER1_CALIBRATION.md section 21 (#1593).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/arms-report.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1

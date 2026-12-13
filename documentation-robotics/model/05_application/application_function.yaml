@@ -34955,3 +34955,156 @@ application.applicationfunction.comparable-to:
     created_at: 2026-12-13T14:33:29.904Z
     updated_at: 2026-12-13T14:33:29.904Z
     version: 1
+application.applicationfunction.rule-decided:
+  id: 8b3f3b55-9087-4dc1-8f2b-69c8933cf3ea
+  path: application.applicationfunction.rule-decided
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ruleDecided
+  description: Whether a Tier 0 rule answered the card without the model (it decided or rejected it).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: ruleDecided
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.arms-score-of:
+  id: 81f75a12-307b-4114-bd44-00a317ad56a4
+  path: application.applicationfunction.arms-score-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: arms scoreOf
+  description: An answer's correctness against gold; a missing row or a failed call is wrong.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: scoreOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.mcnemar:
+  id: fa870525-22a7-4b17-b7a6-438c769c4144
+  path: application.applicationfunction.mcnemar
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mcnemar
+  description: Exact two-sided sign-test p-value for lost against gained discordant pairs (as compare.ts).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: mcnemar
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.accuracy-of:
+  id: e3c17923-baec-4a30-aa48-94c29ccbdff9
+  path: application.applicationfunction.accuracy-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: accuracyOf
+  description: "Layer and end-to-end type accuracy of the two runs on a pool of cards, paired: cards each gets right, those B loses and gains against A, and the McNemar p."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: accuracyOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.split-of:
+  id: 5762bbfc-d4f8-43f0-b5f8-ac44f0d6e131
+  path: application.applicationfunction.split-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: splitOf
+  description: "Splits cards by run A's Tier 0 rule: the cards the model answered (and of those, where a narrowing rule sent candidates) and the cards a rule decided with no model call."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: splitOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.calibration-of:
+  id: bd5bc683-5e93-450b-a76c-cbc470ce7ff4
+  path: application.applicationfunction.calibration-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: calibrationOf
+  description: "Calibration of (confidence, outcome) pairs: Brier score, expected calibration error and reliability bins; pairs with no confidence are left out."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: calibrationOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.run-calibration:
+  id: c0f92b0b-16d4-4ded-8269-8d3f45ff2b4d
+  path: application.applicationfunction.run-calibration
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runCalibration
+  description: "Calibration of one run over the cards it answered with the model: the layer on every answer, the type on element answers."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: runCalibration
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.spend-of:
+  id: 07c2c2ca-f790-466c-b902-a053345b1a00
+  path: application.applicationfunction.spend-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: spendOf
+  description: A run's model calls, failures, cost, and mean and median latency over the model calls only.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: spendOf
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+application.applicationfunction.none-use:
+  id: cffbddae-0157-4c04-be37-1425841c0a20
+  path: application.applicationfunction.none-use
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: noneUse
+  description: "How a run uses none on a pool: the gold-none cards it places as an element and the cards it answers none, with how many of those are right."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/arms.ts
+        symbol: noneUse
+  metadata:
+    created_at: 2026-12-13T15:25:08.022Z
+    updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
