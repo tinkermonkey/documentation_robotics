@@ -129,9 +129,18 @@ export function entryPath(dir: string, id: string): string {
   return path.join(dir, `${id}.json`);
 }
 
+/** Parse a registry file, naming it when it isn't JSON: one corrupt entry would otherwise stop every run with no hint of which. */
+function parseEntry(file: string): ExperimentEntry {
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as ExperimentEntry;
+  } catch (e) {
+    throw new Error(`the registry entry ${file} is not valid JSON (${e instanceof Error ? e.message : String(e)}): repair it from git or remove it`);
+  }
+}
+
 export function readEntry(dir: string, id: string): ExperimentEntry | null {
   const file = entryPath(dir, id);
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as ExperimentEntry) : null;
+  return existsSync(file) ? parseEntry(file) : null;
 }
 
 /** Every entry, oldest first. */
@@ -139,7 +148,7 @@ export function readEntries(dir: string): ExperimentEntry[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
-    .map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as ExperimentEntry)
+    .map((f) => parseEntry(path.join(dir, f)))
     .sort((a, b) => a.created.localeCompare(b.created));
 }
 
@@ -169,7 +178,7 @@ export function sameExperiment(entries: ExperimentEntry[], commit: string, key: 
 
 /** What stops a run from starting: the same commit and configuration already registered. null when it may go ahead. */
 export function refusal(existing: ExperimentEntry[], options: { force: boolean; resume: boolean }): string | null {
-  if (!existing.length) return null;
+  if (!existing.length) return options.resume ? "nothing to resume for this commit and configuration (a different --limit, --corpora, --seen, --backend or --qset is a different configuration); drop --resume to start it" : null;
   const last = existing[existing.length - 1];
   if (options.force) return null;
   if (options.resume) {
@@ -179,9 +188,10 @@ export function refusal(existing: ExperimentEntry[], options: { force: boolean; 
   return `${last.id} is ${said}: this commit and configuration are registered${last.status === "complete" ? "" : "; --resume continues it"}. --force runs it again as a new experiment.`;
 }
 
-/** The next run number for an id's key: 1 for the first, one more than the highest registered after that. */
+/** The next run number for an id's key: 1 for the first, one more than the highest `-r<n>` registered after that (an entry removed from the middle never makes a number come round again). */
 export function nextRun(existing: ExperimentEntry[]): number {
-  return existing.length + 1;
+  const highest = existing.reduce((n, e) => Math.max(n, Number(/-r(\d+)$/.exec(e.id)?.[1] ?? 1)), existing.length ? 1 : 0);
+  return highest + 1;
 }
 
 /** An experiment's per-card spend so far, over every corpus. */

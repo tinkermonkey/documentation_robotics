@@ -28,7 +28,7 @@ import {
   type ExperimentEntry,
 } from "../../../scripts/classify-eval/lib/experiment-registry.js";
 import { classifyArgsFor, countPredictions, expectedCards, findPredictionFile, remainingUsd, runNameOf } from "../../../scripts/classify-eval/lib/experiment-run.js";
-import { checkoutDirFor, layoutOf, linkData, readMarker, setUpCheckout } from "../../../scripts/classify-eval/lib/experiment-checkout.js";
+import { checkoutDirFor, layoutOf, linkData, readMarker, setUpCheckout, unsupportedFlags } from "../../../scripts/classify-eval/lib/experiment-checkout.js";
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), "classify-eval-experiment-"));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -176,6 +176,21 @@ describe("experiment source", () => {
     expect(remoteCommit(url, r.first)).toBe(r.first);
     expect(() => remoteCommit(url, "no-such-ref")).toThrow(/no ref/);
   });
+
+  it("takes a ref by its exact name: a ref that only ends in it is another ref", () => {
+    const r = repo();
+    git(r.dir, "branch", "team/feat", r.first);
+    const url = `file://${r.dir}`;
+    expect(() => remoteCommit(url, "feat")).toThrow(/no ref feat/);
+    expect(remoteCommit(url, "team/feat")).toBe(r.first);
+    git(r.dir, "branch", "feat", r.second);
+    expect(remoteCommit(url, "feat")).toBe(r.second);
+  });
+
+  it("names a mistyped branch or path instead of reporting a bare git exit", () => {
+    const r = repo();
+    expect(() => resolveSource("no-such-branch", { repo: r.dir })).toThrow(/not a directory, nor a branch, tag or commit/);
+  });
 });
 
 describe("experiment registry", () => {
@@ -234,6 +249,8 @@ describe("experiment registry", () => {
     expect(refusal([done], none)).toMatch(/already run/);
     expect(refusal([done], { force: true, resume: false })).toBeNull();
     expect(refusal([done], { force: false, resume: true })).toMatch(/nothing to resume/);
+    // --resume with nothing registered is not a first run in disguise (a changed --limit is another configuration)
+    expect(refusal([], { force: false, resume: true })).toMatch(/nothing to resume/);
   });
 
   it("lets an unfinished experiment be resumed, and says so when it refuses", () => {
@@ -246,7 +263,17 @@ describe("experiment registry", () => {
 
   it("numbers a forced re-run after the ones registered", () => {
     expect(nextRun([])).toBe(1);
-    expect(nextRun([entry(), entry({ id: "x" })])).toBe(3);
+    expect(nextRun([entry()])).toBe(2);
+    expect(nextRun([entry(), entry({ id: "x-r2" })])).toBe(3);
+    // an entry removed from the middle never makes a number come round again
+    expect(nextRun([entry({ id: "x-r3" })])).toBe(4);
+  });
+
+  it("names a registry file that isn't JSON, so one corrupt entry can be found and repaired", () => {
+    const dir = fresh("registry-corrupt");
+    writeFileSync(path.join(dir, "broken.json"), "{ not json");
+    expect(() => readEntries(dir)).toThrow(/broken\.json is not valid JSON/);
+    expect(() => readEntry(dir, "broken")).toThrow(/broken\.json is not valid JSON/);
   });
 
   it("sums an experiment's per-card spend over its corpora", () => {
@@ -318,7 +345,7 @@ describe("experiment checkout", () => {
   it("links a checkout's data to the main repository's, and relinks idempotently", () => {
     const root = fresh("experiments");
     const main = fresh("main-data");
-    const dir = checkoutDirFor(root, "c".repeat(40));
+    const dir = checkoutDirFor(root, "c".repeat(40), main);
     const { harnessDir } = layoutOf(dir);
     mkdirSync(path.join(harnessDir, "data", "umami"), { recursive: true });
     writeFileSync(path.join(harnessDir, "data", "umami", "cards.jsonl"), "its own copy\n");
@@ -345,14 +372,16 @@ describe("experiment checkout", () => {
   it("lays a checkout out as the CLI does, one directory per commit", () => {
     const l = layoutOf("/e/checkouts/abc");
     expect(l).toEqual({ cliDir: "/e/checkouts/abc/cli", harnessDir: "/e/checkouts/abc/cli/scripts/classify-eval", dr: "/e/checkouts/abc/cli/dist/cli.js" });
-    expect(checkoutDirFor("/e", "abcdef0123456789abcdef")).toBe("/e/checkouts/abcdef012345");
+    expect(checkoutDirFor("/e", "abcdef0123456789abcdef", "/main/data")).toMatch(/^\/e\/checkouts\/abcdef012345-[0-9a-f]{6}$/);
+    // another worktree's data is another checkout, so two worktrees never share a data link
+    expect(checkoutDirFor("/e", "abcdef0123456789abcdef", "/other/data")).not.toBe(checkoutDirFor("/e", "abcdef0123456789abcdef", "/main/data"));
   });
 
   it("reuses a checkout already set up at the commit, and sets nothing up again", () => {
     const root = fresh("experiments");
     const main = fresh("main-data");
     const commit = "d".repeat(40);
-    const dir = checkoutDirFor(root, commit);
+    const dir = checkoutDirFor(root, commit, main);
     const l = layoutOf(dir);
     mkdirSync(path.dirname(l.dr), { recursive: true });
     mkdirSync(path.join(l.harnessDir, "data"), { recursive: true });
@@ -369,11 +398,27 @@ describe("experiment checkout", () => {
     expect(existsSync(l.dr)).toBe(true);
   });
 
+  it("treats a marker cut short by a crash as no marker, so set-up starts again", () => {
+    const dir = fresh("half-marker");
+    writeFileSync(path.join(dir, ".dr-experiment.json"), '{"commit": "abc');
+    expect(readMarker(dir, "a".repeat(40))).toBeNull();
+  });
+
+  it("finds the flags a checkout's classify.ts doesn't read, so a commit that would ignore the cap or the tag isn't run", () => {
+    const dir = fresh("old-harness");
+    writeFileSync(path.join(dir, "classify.ts"), 'const a = flagStr(flags, "corpus"); const b = flagNum(flags, "limit", 1); const c = flags["kind-narrow"];\n');
+    expect(unsupportedFlags(dir, ["corpus", "limit", "kind-narrow", "tag", "max-usd"])).toEqual(["tag", "max-usd"]);
+    expect(unsupportedFlags(dir, ["corpus"])).toEqual([]);
+  });
+
   it("refuses a commit with no harness, naming the log, and leaves no marker", () => {
     const r = repo();
     const root = fresh("experiments");
     const source = resolveSource("exp", { repo: r.dir });
-    expect(() => setUpCheckout(source, { experimentsRoot: root, mainData: fresh("main-data") })).toThrow(/predates the harness/);
-    expect(readMarker(checkoutDirFor(root, source.commit), source.commit)).toBeNull();
+    const main = fresh("main-data");
+    expect(() => setUpCheckout(source, { experimentsRoot: root, mainData: main })).toThrow(/predates the harness/);
+    expect(readMarker(checkoutDirFor(root, source.commit, main), source.commit)).toBeNull();
+    // the set-up lock is gone after a failure, so the next try is not refused
+    expect(existsSync(`${checkoutDirFor(root, source.commit, main)}.lock`)).toBe(false);
   });
 });

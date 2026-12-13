@@ -13,6 +13,7 @@
  * Nothing here changes the CLI itself.
  */
 import { appendFileSync, existsSync, lstatSync, mkdirSync, openSync, closeSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { run, CommandError } from "./exec.js";
 import type { RecordedCheckout } from "./experiment-registry.js";
@@ -22,13 +23,22 @@ export type ExperimentCheckout = RecordedCheckout & { commit: string };
 
 const MARKER = ".dr-experiment.json";
 
-/** The checkout's directory: one per commit, shared by every configuration of it. */
-export function checkoutDirFor(experimentsRoot: string, commit: string): string {
-  return path.join(experimentsRoot, "checkouts", commit.slice(0, 12));
+/**
+ * What names a checkout: its commit and the data directory it is linked to. Two worktrees of this repository
+ * have different data directories, and a checkout's `data` link can point at one only, so each gets its own
+ * (a shared one would send one worktree's predictions into the other's data).
+ */
+function checkoutName(commit: string, mainData: string): string {
+  return `${commit.slice(0, 12)}-${createHash("sha256").update(path.resolve(mainData)).digest("hex").slice(0, 6)}`;
 }
 
-export function setupLogPath(experimentsRoot: string, commit: string): string {
-  return path.join(experimentsRoot, "logs", `${commit.slice(0, 12)}.setup.log`);
+/** The checkout's directory: one per commit and data directory, shared by every configuration of them. */
+export function checkoutDirFor(experimentsRoot: string, commit: string, mainData: string): string {
+  return path.join(experimentsRoot, "checkouts", checkoutName(commit, mainData));
+}
+
+export function setupLogPath(experimentsRoot: string, commit: string, mainData: string): string {
+  return path.join(experimentsRoot, "logs", `${checkoutName(commit, mainData)}.setup.log`);
 }
 
 /** The pieces of a checkout dir, as the CLI lays them out. */
@@ -61,8 +71,23 @@ function isSymlink(p: string): boolean {
 export function readMarker(dir: string, commit: string): ExperimentCheckout | null {
   const file = path.join(dir, MARKER);
   if (!existsSync(file)) return null;
-  const m = JSON.parse(readFileSync(file, "utf8")) as ExperimentCheckout;
+  let m: ExperimentCheckout;
+  try {
+    m = JSON.parse(readFileSync(file, "utf8")) as ExperimentCheckout;
+  } catch {
+    return null; // a marker cut short by a crash: the checkout is half set up, and set-up starts it again
+  }
   return m.commit === commit && existsSync(m.dr) ? m : null;
+}
+
+/**
+ * The flags a run passes to a checkout's `classify.ts` that it doesn't read. `parseFlags` ignores a flag a
+ * script doesn't know, so a commit from before `--tag` or `--max-usd` would run uncapped and untagged, its
+ * spend unrecorded: the runner refuses it instead.
+ */
+export function unsupportedFlags(harnessDir: string, flags: string[]): string[] {
+  const source = readFileSync(path.join(harnessDir, "classify.ts"), "utf8");
+  return flags.filter((f) => !source.includes(`"${f}"`));
 }
 
 export interface SetUpOptions {
@@ -82,17 +107,34 @@ export interface SetUpOptions {
 export function setUpCheckout(source: ExperimentSource, options: SetUpOptions): ExperimentCheckout {
   const log = options.log ?? (() => {});
   const root = path.resolve(options.experimentsRoot);
-  const dir = checkoutDirFor(root, source.commit);
+  const dir = checkoutDirFor(root, source.commit, options.mainData);
   const reuse = readMarker(dir, source.commit);
   if (reuse) {
     log(`checkout ${dir} is already set up at ${source.commit.slice(0, 7)}`);
     linkData(dir, options.mainData, root);
     return reuse;
   }
+  // one set-up of a checkout at a time: a second one would discard the first's half-built checkout under it
+  const lock = `${dir}.lock`;
+  mkdirSync(path.dirname(lock), { recursive: true });
+  try {
+    mkdirSync(lock);
+  } catch {
+    throw new Error(`another set-up of ${source.commit.slice(0, 7)} is running (or died): ${lock} exists; remove it if no set-up is running`);
+  }
+  try {
+    return setUp(source, options, root, dir);
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+function setUp(source: ExperimentSource, options: SetUpOptions, root: string, dir: string): ExperimentCheckout {
+  const log = options.log ?? (() => {});
   // a half set-up checkout is discarded: it was made by an earlier run of this very function, under the experiments folder
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  const logFile = setupLogPath(root, source.commit);
+  const logFile = setupLogPath(root, source.commit, options.mainData);
   mkdirSync(path.dirname(logFile), { recursive: true });
   writeFileSync(logFile, `# set-up of ${source.commit} from ${source.location}${source.ref ? ` (${source.ref})` : ""}\n`);
   const fd = openSync(logFile, "a");

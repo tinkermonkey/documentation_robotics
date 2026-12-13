@@ -35,20 +35,30 @@ export function classifySource(spec: string, isDir: (p: string) => boolean = exi
 }
 
 function revParseCommit(repo: string, ref: string): string {
-  const sha = run("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], { cwd: repo });
-  if (!FULL_SHA.test(sha)) throw new Error(`${ref} in ${repo} is not a commit`);
+  let sha = "";
+  try {
+    sha = run("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], { cwd: repo });
+  } catch {
+    // named below: `--quiet` leaves git silent about a ref it doesn't have
+  }
+  if (!FULL_SHA.test(sha)) throw new Error(`${ref} is not a directory, nor a branch, tag or commit of ${repo}`);
   return sha;
 }
 
-/** The commit a ref names at a remote: a full sha as given, else what `git ls-remote` returns (an annotated tag's peeled commit). */
+/**
+ * The commit a ref names at a remote: a full sha as given, else what `git ls-remote` returns for the ref by
+ * its exact name (`HEAD`, a tag, then a branch; an annotated tag's peeled commit). A name that only ends in
+ * the ref (`team/feat` for `feat`) is a different ref, so it is not taken for it.
+ */
 export function remoteCommit(url: string, ref: string): string {
   if (FULL_SHA.test(ref)) return ref;
   const out = run("git", ["ls-remote", url, ref, `${ref}^{}`]);
-  const lines = out.split("\n").filter(Boolean).map((l) => l.split(/\s+/));
-  const peeled = lines.find(([, name]) => name?.endsWith("^{}"));
-  const hit = peeled ?? lines.find(([, name]) => name === ref || name === `refs/heads/${ref}` || name === `refs/tags/${ref}`) ?? lines[0];
-  if (!hit || !FULL_SHA.test(hit[0])) throw new Error(`no ref ${ref} at ${url}`);
-  return hit[0];
+  const byName = new Map(out.split("\n").filter(Boolean).map((l) => l.split(/\s+/) as [string, string]).map(([sha, name]) => [name, sha] as const));
+  for (const name of [ref, `refs/tags/${ref}`, `refs/heads/${ref}`]) {
+    const sha = byName.get(`${name}^{}`) ?? byName.get(name);
+    if (sha && FULL_SHA.test(sha)) return sha;
+  }
+  throw new Error(`no ref ${ref} at ${url}`);
 }
 
 /**

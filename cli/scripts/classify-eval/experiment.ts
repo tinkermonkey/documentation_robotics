@@ -18,7 +18,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { withoutFileCards } from "./lib/bands.js";
 import { harnessDir, loadDotEnv } from "./lib/env.js";
 import { corpusDir, flagNum, flagStr, parseFlags, readJsonl } from "./lib/io.js";
@@ -43,7 +43,7 @@ import {
   type ExperimentEntry,
 } from "./lib/experiment-registry.js";
 import { resolveSource, repoToplevel, type ExperimentSource } from "./lib/experiment-source.js";
-import { setUpCheckout, type ExperimentCheckout } from "./lib/experiment-checkout.js";
+import { setUpCheckout, unsupportedFlags, type ExperimentCheckout } from "./lib/experiment-checkout.js";
 import type { Gold, Prediction } from "./lib/types.js";
 
 const say = (line: string) => console.error(line);
@@ -97,12 +97,29 @@ function corpusRun(corpus: string, tag: string, expected: number, fingerprint: s
   };
 }
 
+function concurrencyOf(flags: Record<string, string | boolean>): number | null {
+  const n = flagNum(flags, "concurrency", NaN);
+  return n !== null && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** The flags a run passes to the checkout's `classify.ts`. */
+function classifyFlagsUsed(cfg: ExperimentConfiguration, concurrency: boolean): string[] {
+  return ["corpus", "backend", "tag", "limit", "max-usd", ...(cfg.kindNarrow ? ["kind-narrow"] : []), ...(cfg.tier0 ? ["tier0"] : []), ...(cfg.qset ? ["qset"] : []), ...(concurrency ? ["concurrency"] : [])];
+}
+
+/** Why `classify.ts` stopped, from what `spawnSync` reports (a program that couldn't start has an error and no status). */
+function stoppedMessage(r: SpawnSyncReturns<Buffer>, corpus: string): string {
+  if (r.status === 3) return `classify.ts stopped on a failure asking again can't fix (routing, api, auth or payment) at ${corpus}; see its output`;
+  if (r.error) return `bun could not run classify.ts on ${corpus}: ${r.error.message}`;
+  return `classify.ts ${r.signal ? `was stopped by ${r.signal}` : `exited ${r.status}`} on ${corpus}`;
+}
+
 async function runCommand(spec: string, flags: Record<string, string | boolean>): Promise<number> {
   const dry = !!flags["dry-run"];
   const changes = flagStr(flags, "changes")?.trim();
-  if (!changes && !dry && !flags.resume) throw new Error('--changes "<what this experiment changes>" is required: a sentence from whoever runs it, kept in the registry');
-  const maxUsd = flagNum(flags, "max-usd", DEFAULT_MAX_USD);
-  if (!(maxUsd > 0)) throw new Error("--max-usd must be a positive number of dollars");
+  const capGiven = flags["max-usd"] !== undefined;
+  const flagUsd = flagNum(flags, "max-usd", DEFAULT_MAX_USD);
+  if (!(flagUsd > 0)) throw new Error("--max-usd must be a positive number of dollars");
   const force = !!flags.force;
   const resume = !!flags.resume;
   if (force && resume) throw new Error("--force and --resume are alternatives");
@@ -118,9 +135,13 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
     say(`Not run: ${blocked}`);
     return 1;
   }
-  const resuming = resume && existing.length > 0;
-  const id = resuming ? existing[existing.length - 1].id : experimentId(name, source.commit, key, force ? nextRun(existing) : 1);
-  const rerunOf = force && existing.length ? existing[existing.length - 1].id : null;
+  const resuming = resume;
+  if (!resuming && !changes && !dry) throw new Error('--changes "<what this experiment changes>" is required: a sentence from whoever runs it, kept in the registry');
+  const last = existing[existing.length - 1];
+  const id = resuming ? last.id : experimentId(name, source.commit, key, force ? nextRun(existing) : 1);
+  const rerunOf = force && last ? last.id : null;
+  // a resumed run keeps the cap it started with unless --max-usd says otherwise
+  const maxUsd = resuming && !capGiven ? (last.perCard.maxUsd ?? flagUsd) : flagUsd;
 
   // what will be asked
   const gold = new Map(configuration.corpora.map((c) => [c, goldCards(c)] as const));
@@ -129,6 +150,11 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
   say(`  source   ${source.kind} ${source.location}${source.ref ? ` @ ${source.ref}` : ""} -> ${source.commit}`);
   say(`  per card ${configuration.backend}${configuration.qset ? `, ${configuration.qset}` : ""}, kind-narrow ${configuration.kindNarrow}, tier0 ${configuration.tier0}; cap $${maxUsd}`);
   for (const c of configuration.corpora) say(`  ${c.padEnd(10)} ${expected.get(c)} of ${gold.get(c)} gold cards`);
+  if (!resuming) {
+    // predictions left under this id by an experiment whose entry is gone would be counted as this run's progress
+    const stale = configuration.corpora.filter((c) => findPredictionFile(corpusDir(c), id));
+    if (stale.length) throw new Error(`${id} has no registry entry but data/${stale.join(", data/")} already hold predictions under that tag: remove them, or name the experiment differently with --name`);
+  }
   if (dry) {
     say("Dry run: nothing set up, run or recorded.");
     return 0;
@@ -136,10 +162,9 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
 
   loadDotEnv();
   const experimentsRoot = experimentsDir(flagStr(flags, "experiments-dir"));
-  const checkout = setUpCheckout(source, { experimentsRoot, mainData: path.join(harnessDir(), "data"), env: process.env, log: say });
-
   const before = new Map(configuration.corpora.map((c) => [c, fingerprintFiles(datasetFiles(c))] as const));
   const now = new Date().toISOString();
+  // the entry is written first, so a second start of the same commit and configuration meets it (and refuses) while this one sets up
   const entry: ExperimentEntry = resuming
     ? readEntry(registry, id)!
     : {
@@ -164,14 +189,54 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
       };
   entry.status = "running";
   entry.note = null;
-  entry.checkout = recorded(checkout);
   entry.perCard.maxUsd = maxUsd;
   writeEntry(registry, entry);
 
-  const concurrency = flagNum(flags, "concurrency", NaN);
+  try {
+    return await runCorpora({ entry, id, configuration, expected, before, registry, experimentsRoot, source, maxUsd, concurrency: concurrencyOf(flags) });
+  } catch (e) {
+    // whatever stopped the run, the entry says so: a `running` entry nobody is running would hide the experiment
+    const note = e instanceof Error ? e.message : String(e);
+    updateEntry(registry, id, (x) => {
+      x.status = "failed";
+      x.note = note;
+    });
+    throw e;
+  }
+}
+
+async function runCorpora(r: {
+  entry: ExperimentEntry;
+  id: string;
+  configuration: ExperimentConfiguration;
+  expected: Map<string, number>;
+  before: Map<string, string>;
+  registry: string;
+  experimentsRoot: string;
+  source: ExperimentSource;
+  maxUsd: number;
+  concurrency: number | null;
+}): Promise<number> {
+  const { entry, id, configuration, expected, registry, maxUsd } = r;
+  const checkout = setUpCheckout(r.source, { experimentsRoot: r.experimentsRoot, mainData: path.join(harnessDir(), "data"), env: process.env, log: say });
+  entry.checkout = recorded(checkout);
+  writeEntry(registry, entry);
+
+  // what an earlier part of this experiment was scored against stays its baseline: a resume that finds the data changed stops
+  const baseline = new Map(configuration.corpora.map((c) => [c, entry.perCard.corpora[c]?.dataSha256 ?? r.before.get(c)!] as const));
   let stoppedBy: string | null = null;
   let status: ExperimentEntry["status"] = "complete";
-  for (const corpus of configuration.corpora) {
+  const changed = configuration.corpora.filter((c) => baseline.get(c) !== r.before.get(c));
+  if (changed.length) {
+    stoppedBy = `the cards, facts, gold or meta of ${changed.join(", ")} changed since this experiment's earlier predictions were scored: its results would mix two datasets, so it is not resumed (run it again with --force)`;
+    status = "failed";
+  }
+  const missing = unsupportedFlags(checkout.harnessDir, classifyFlagsUsed(configuration, r.concurrency !== null));
+  if (!stoppedBy && missing.length) {
+    stoppedBy = `the checkout's classify.ts (${r.source.commit.slice(0, 7)}) does not read ${missing.map((f) => `--${f}`).join(", ")}: it would ignore the spend cap or the tag, so it is not run`;
+    status = "failed";
+  }
+  for (const corpus of stoppedBy ? [] : configuration.corpora) {
     const total = expected.get(corpus)!;
     const file = findPredictionFile(corpusDir(corpus), id);
     const answered = file ? countPredictions(readJsonl<Prediction>(file)).answered : 0;
@@ -180,21 +245,24 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
       return sum + (f ? countPredictions(readJsonl<Prediction>(f)).costUsd : 0);
     }, 0);
     const left = remainingUsd(maxUsd, spent);
-    if (total - answered > 0 && left > 0 && !stoppedBy) {
+    if (total - answered > 0 && left > 0) {
       say(`\n== ${corpus}: ${total - answered} cards to ask, $${left.toFixed(4)} of the $${maxUsd} cap left`);
-      const args = classifyArgsFor(configuration, corpus, id, { remaining: total - answered, maxUsd: left, concurrency: Number.isFinite(concurrency) ? concurrency : null });
-      const r = spawnSync("bun", args, { cwd: checkout.harnessDir, env: process.env, stdio: ["ignore", "inherit", "inherit"] });
-      if (r.status !== 0) {
-        stoppedBy = r.status === 3 ? `classify.ts stopped on a failure asking again can't fix (routing, api, auth or payment) at ${corpus}; see its output` : `classify.ts exited ${r.status ?? r.signal} on ${corpus}`;
+      const args = classifyArgsFor(configuration, corpus, id, { remaining: total - answered, maxUsd: left, concurrency: r.concurrency });
+      const child = spawnSync("bun", args, { cwd: checkout.harnessDir, env: process.env, stdio: ["ignore", "inherit", "inherit"] });
+      if (child.status !== 0) {
+        stoppedBy = stoppedMessage(child, corpus);
+        status = "failed";
+      } else if (!findPredictionFile(corpusDir(corpus), id)) {
+        stoppedBy = `classify.ts wrote no predictions under the tag ${id} for ${corpus}: its spend is not recorded, so the experiment is not trusted (check the checkout's classify.ts)`;
         status = "failed";
       }
     }
     const fingerprint = fingerprintFiles(datasetFiles(corpus));
-    if (fingerprint !== before.get(corpus)) {
+    if (fingerprint !== baseline.get(corpus)) {
       stoppedBy = `the cards, facts, gold or meta of ${corpus} changed during the run: an experiment must not change what it is scored against`;
       status = "failed";
     }
-    entry.perCard.corpora[corpus] = corpusRun(corpus, id, total, fingerprint);
+    entry.perCard.corpora[corpus] = corpusRun(corpus, id, total, baseline.get(corpus)!);
     const done = entry.perCard.corpora[corpus];
     if (status !== "failed" && done.answered < total) status = "partial";
     entry.outputs = entry.outputs.filter((o) => !(o.kind === "predictions" && o.corpus === corpus));
@@ -203,6 +271,13 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
     entry.status = "running";
     writeEntry(registry, entry);
     if (stoppedBy) break;
+  }
+
+  // a later corpus's run shares `data/` with the earlier ones: check every corpus once more at the end
+  const moved = configuration.corpora.filter((c) => fingerprintFiles(datasetFiles(c)) !== baseline.get(c));
+  if (!stoppedBy && moved.length) {
+    stoppedBy = `the cards, facts, gold or meta of ${moved.join(", ")} changed during the run: an experiment must not change what it is scored against`;
+    status = "failed";
   }
 
   const note =
@@ -216,16 +291,17 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
     e.status = status;
     e.note = note;
     e.perCard = entry.perCard;
-    e.outputs = entry.outputs;
-    e.cost = entry.cost;
+    e.checkout = entry.checkout;
+    e.outputs = [...e.outputs.filter((o) => o.kind !== "predictions"), ...entry.outputs.filter((o) => o.kind === "predictions")];
+    e.cost = { ...e.cost, perCardUsd: entry.cost.perCardUsd };
   });
 
   say(`\nExperiment ${id}: ${status}${note ? ` (${note})` : ""}`);
-  for (const [c, r] of Object.entries(entry.perCard.corpora)) say(`  ${c.padEnd(10)} ${r.answered}/${r.expected} answered, ${r.failed} failed, $${r.costUsd.toFixed(4)}  ${r.predictions}`);
+  for (const [c, run] of Object.entries(entry.perCard.corpora)) say(`  ${c.padEnd(10)} ${run.answered}/${run.expected} answered, ${run.failed} failed, $${run.costUsd.toFixed(4)}  ${run.predictions}`);
   say(`  per-card spend $${entry.cost.perCardUsd.toFixed(4)}; entry experiments/${id}.json`);
   const runs = Object.values(entry.perCard.corpora).map((c) => runNameOf(c.predictions));
   if (runs.length && status === "complete") say(`  compare it with another run: bun compare.ts --corpus ${configuration.corpora.join(",")} --a <backend@tag> --b ${runs[0]}`);
-  return status === "failed" ? 3 : 0;
+  return status === "failed" ? 3 : status === "partial" ? 4 : 0;
 }
 
 function recorded(c: ExperimentCheckout): NonNullable<ExperimentEntry["checkout"]> {
