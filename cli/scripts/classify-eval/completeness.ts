@@ -1,37 +1,34 @@
 /**
- * Checks the completeness question suites of the held-out corpora (#2003): their format, that each
- * file and directory they point at exists in the corpus clone, and prints each suite's version,
- * fingerprint and question count by area. No model calls.
+ * Checks the completeness question suites of the held-out corpora (#2003): their format, that the clone
+ * is at the suite's commit, that each file, directory and symbol they point at is in the clone, and
+ * prints each suite's version, fingerprint and question count by area. No model calls.
  *
- *   bun completeness.ts --check [--corpus jaeger-ui,miniflux,umami] [--clones ~/workspace/eval-corpus]
+ *   bun completeness.ts --check [--corpus jaeger-ui,miniflux,umami] [--dir <clones>]
  *
+ * The corpora default to the registry's held-out ones (lib/corpora.ts). Clones are found as
+ * `bun corpora.ts` finds them: --dir, else DR_EVAL_CORPUS_DIR, else ~/workspace/eval-corpus.
  * The suites are held out: never read while writing extraction rules, question sets, criteria or
  * thresholds, and never shown to the agent that builds a model (README, "Completeness questions").
- * A clone that is missing is reported, and its paths are not checked; the exit code is 1.
+ * A clone that is missing or at another commit is reported, and its paths are not checked; the exit
+ * code is 1.
  */
-import { existsSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
+import { inspectClone } from "./corpora.js";
+import { cloneDir, cloneRoot, corporaWithRole } from "./lib/corpora.js";
 import { harnessDir } from "./lib/env.js";
 import { flagStr, parseFlags } from "./lib/io.js";
-import {
-  AREAS,
-  bankIdsFrom,
-  checkEvidencePaths,
-  loadSuite,
-  suiteFingerprint,
-  SUITE_CORPORA,
-} from "./lib/completeness.js";
+import { AREAS, bankIdsFrom, checkEvidencePaths, loadSuite, suiteFingerprint } from "./lib/completeness.js";
 
 function main(): number {
   const flags = parseFlags(process.argv.slice(2));
   if (!flags.check) {
-    console.error("usage: bun completeness.ts --check [--corpus a,b] [--clones <dir>]");
+    console.error("usage: bun completeness.ts --check [--corpus a,b] [--dir <clones>]");
     return 2;
   }
-  const corpora = (flagStr(flags, "corpus") ?? SUITE_CORPORA.join(",")).split(",").filter(Boolean);
-  const clones = flagStr(flags, "clones") ?? path.join(os.homedir(), "workspace", "eval-corpus");
   const dataDir = path.join(harnessDir(), "data");
+  const named = flagStr(flags, "corpus");
+  const corpora = named ? named.split(",").filter(Boolean) : corporaWithRole("held-out", dataDir);
+  const clones = cloneRoot(flagStr(flags, "dir"));
   const bankIds = bankIdsFrom(path.join(harnessDir(), "..", "assess-eval", "questions.json"));
   let failed = false;
   for (const corpus of corpora) {
@@ -51,9 +48,14 @@ function main(): number {
     console.log(
       `${corpus}: version ${suite.version}, fingerprint ${suiteFingerprint(suite)}, ${suite.questions.length} questions (${fromBank} from the generic bank): ${byArea}`
     );
-    const root = path.join(clones, corpus);
-    if (!existsSync(root)) {
-      console.error(`  clone missing at ${root}: evidence paths not checked`);
+    const root = cloneDir(clones, corpus);
+    const clone = inspectClone(root);
+    if (!clone.exists || clone.head !== suite.source_commit) {
+      console.error(
+        clone.exists
+          ? `  clone at ${root} is at ${clone.head ?? "no git commit"}, the suite at ${suite.source_commit}: run \`bun corpora.ts --fetch\`; evidence paths not checked`
+          : `  clone missing at ${root}: run \`bun corpora.ts --fetch\`; evidence paths not checked`
+      );
       failed = true;
       continue;
     }

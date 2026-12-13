@@ -4,7 +4,7 @@
  * The format tests use synthetic suites; the last block only checks the committed suites' shape.
  */
 import { describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -12,11 +12,11 @@ import {
   checkEvidencePaths,
   loadSuite,
   suiteFingerprint,
-  SUITE_CORPORA,
   SUITE_FORMAT,
   validateSuite,
   type CompletenessSuite,
 } from "../../../scripts/classify-eval/lib/completeness.js";
+import { corporaWithRole } from "../../../scripts/classify-eval/lib/corpora.js";
 
 const HARNESS = path.resolve(import.meta.dir, "../../../scripts/classify-eval");
 const BANK = bankIdsFrom(path.join(HARNESS, "..", "assess-eval", "questions.json"));
@@ -89,7 +89,7 @@ describe("validateSuite", () => {
     const s = suite();
     const q = s.questions[0];
     expect(validateSuite(suite({ questions: [{ ...q, id: "api1" }] })).some((e) => e.includes("<area>-<NN>"))).toBe(true);
-    expect(validateSuite(suite({ questions: [{ ...q, id: "data-07" }] })).some((e) => e.includes('its area "api-"'))).toBe(
+    expect(validateSuite(suite({ questions: [{ ...q, id: "data-07" }] })).some((e) => e.includes('its area and a number, "api-<NN>"'))).toBe(
       true
     );
     expect(validateSuite(suite({ questions: [q, q] })).some((e) => e.includes("duplicate id"))).toBe(true);
@@ -146,6 +146,14 @@ describe("validateSuite", () => {
     const errors = validateSuite(suite({ questions: [{ ...q, bank: "Q99", layers: ["data_model"] }] }), BANK);
     expect(errors.some((e) => e.includes("Q99 is not in the generic bank"))).toBe(true);
     expect(errors.some((e) => e.includes('unknown layer "data_model"'))).toBe(true);
+    const twice = validateSuite(suite({ questions: [{ ...q, layers: ["api", "api"] }] }), BANK);
+    expect(twice.some((e) => e.includes('layer "api" is listed twice'))).toBe(true);
+  });
+
+  it("an id is its own area and a number, not a longer name that starts with it", () => {
+    const q = suite().questions[0];
+    const errors = validateSuite(suite({ questions: [{ ...q, id: "api-flows-01" }] }));
+    expect(errors.some((e) => e.includes('id must be its area and a number, "api-<NN>"'))).toBe(true);
   });
 });
 
@@ -169,8 +177,23 @@ describe("checkEvidencePaths", () => {
     writeFileSync(path.join(root, "src", "routes.ts"), "");
     writeFileSync(path.join(root, "src", "store.ts"), "export class ItemStre {}");
     expect(checkEvidencePaths(suite(), root)).toEqual(["data-01: ItemStore does not appear in src/store.ts"]);
+    writeFileSync(path.join(root, "src", "store.ts"), "export class ItemStoreFactory {}"); // a longer name
+    expect(checkEvidencePaths(suite(), root)).toEqual(["data-01: ItemStore does not appear in src/store.ts"]);
     writeFileSync(path.join(root, "src", "store.ts"), "export class ItemStore {}");
     expect(checkEvidencePaths(suite(), root)).toEqual([]);
+  });
+
+  it("reports a path that a link leads outside the clone", () => {
+    const outside = mkdtempSync(path.join(os.tmpdir(), "completeness-outside-"));
+    writeFileSync(path.join(outside, "store.ts"), "export class ItemStore {}");
+    const root = mkdtempSync(path.join(os.tmpdir(), "completeness-"));
+    mkdirSync(path.join(root, "src"));
+    mkdirSync(path.join(root, "migrations"));
+    writeFileSync(path.join(root, "src", "routes.ts"), "");
+    symlinkSync(path.join(outside, "store.ts"), path.join(root, "src", "store.ts"));
+    const errors = checkEvidencePaths(suite(), root);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toStartWith("data-01: src/store.ts leads outside the clone");
   });
 });
 
@@ -195,13 +218,51 @@ describe("loadSuite", () => {
     expect(() => loadSuite(dir, "demo")).toThrow("source_commit is not meta.json's");
     expect(() => loadSuite(dir, "absent")).toThrow("no suite at");
   });
+
+  it("checks the corpus and repository too, and requires a meta.json that names the commit", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "completeness-data-"));
+    mkdirSync(path.join(dir, "demo", "completeness"), { recursive: true });
+    const meta = path.join(dir, "demo", "meta.json");
+    const file = path.join(dir, "demo", "completeness", "suite.json");
+    writeFileSync(file, JSON.stringify(suite()));
+    expect(() => loadSuite(dir, "demo")).toThrow("must exist and name the corpus's source_commit");
+    writeFileSync(meta, JSON.stringify({ source_repository: "acme/other", source_commit: "a".repeat(40) }));
+    expect(() => loadSuite(dir, "demo")).toThrow("source_repository is not meta.json's acme/other");
+    writeFileSync(meta, JSON.stringify({ source_repository: "acme/demo", source_commit: "a".repeat(40) }));
+    expect(loadSuite(dir, "demo").corpus).toBe("demo");
+    writeFileSync(file, JSON.stringify(suite({ corpus: "other" })));
+    expect(() => loadSuite(dir, "demo")).toThrow('corpus "other" is not "demo"');
+  });
+
+  it("names the file when it is not valid JSON", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "completeness-data-"));
+    mkdirSync(path.join(dir, "demo", "completeness"), { recursive: true });
+    const file = path.join(dir, "demo", "completeness", "suite.json");
+    writeFileSync(file, "{ not json");
+    expect(() => loadSuite(dir, "demo")).toThrow(`demo: ${file}:`);
+  });
 });
 
+/**
+ * Each committed suite's version and fingerprint. An edit to a suite changes its fingerprint, so this
+ * fails until the edit bumps the suite's version and records both here (README: "bumped on any edit").
+ */
+const COMMITTED: Record<string, { version: number; fingerprint: string }> = {
+  "jaeger-ui": { version: 1, fingerprint: "3cad2650bc7fc4fb" },
+  miniflux: { version: 1, fingerprint: "54ec86e884fa6218" },
+  umami: { version: 1, fingerprint: "588eb7c03ea6e6aa" },
+};
+
 describe("the committed suites of the held-out corpora", () => {
-  for (const corpus of SUITE_CORPORA)
-    it(`${corpus}: valid, held out and pinned to the corpus's commit`, () => {
-      const s = loadSuite(path.join(HARNESS, "data"), corpus, BANK);
+  const dataDir = path.join(HARNESS, "data");
+  it("every held-out corpus has a suite, and no other corpus does", () => {
+    expect(Object.keys(COMMITTED).sort()).toEqual(corporaWithRole("held-out", dataDir).sort());
+  });
+  for (const corpus of corporaWithRole("held-out", dataDir))
+    it(`${corpus}: valid, held out, pinned to the corpus's commit, and versioned with its fingerprint`, () => {
+      const s = loadSuite(dataDir, corpus, BANK);
       expect(s.held_out).toBe(true);
       expect(s.questions.length).toBeGreaterThan(0);
+      expect({ version: s.version, fingerprint: suiteFingerprint(s) }).toEqual(COMMITTED[corpus]);
     });
 });

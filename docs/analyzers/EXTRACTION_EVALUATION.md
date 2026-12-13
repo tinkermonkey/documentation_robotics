@@ -218,14 +218,14 @@ Agent runs cost time, and on the subscription they share capacity with everythin
 
 ## Where things are
 
-| What                             | Where                                                                                       |
-| -------------------------------- | ------------------------------------------------------------------------------------------- |
-| Corpus roles                     | `data/<corpus>/meta.json` (`held_out`, `seen`), `lib/corpora.ts`                            |
-| Whole-repository clones          | `bun corpora.ts --fetch`, `~/workspace/eval-corpus/<corpus>`                                |
-| Question suites and their format | `data/<corpus>/completeness/suite.json`, the README's "Completeness questions" (with #2003) |
-| Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                    |
-| The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                |
-| The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                          |
+| What                             | Where                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Corpus roles                     | `data/<corpus>/meta.json` (`held_out`, `seen`), `lib/corpora.ts`                                              |
+| Whole-repository clones          | `bun corpora.ts --fetch`, `~/workspace/eval-corpus/<corpus>`                                                  |
+| Question suites and their format | `data/<corpus>/completeness/suite.json`, the README's "Completeness questions"; `bun completeness.ts --check` |
+| Per-card measures                | `held-out.ts`, `compare.ts`, `report.ts`                                                                      |
+| The measurements so far          | [TIER1_CALIBRATION.md](TIER1_CALIBRATION.md)                                                                  |
+| The review question bank         | [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)                                                            |
 
 All paths are under `cli/scripts/classify-eval/` unless they say otherwise.
 

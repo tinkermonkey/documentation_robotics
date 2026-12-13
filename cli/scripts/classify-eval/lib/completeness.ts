@@ -7,13 +7,10 @@
  * that builds the model. The format is documented in the README ("Completeness questions").
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
 export const SUITE_FORMAT = "dr-completeness-suite/1";
-
-/** The held-out corpora that carry a suite. */
-export const SUITE_CORPORA = ["jaeger-ui", "miniflux", "umami"] as const;
 
 /** What a question is about. A question's id is `<area>-<NN>`. */
 export const AREAS = [
@@ -156,7 +153,8 @@ export function validateSuite(raw: unknown, bankIds?: ReadonlySet<string>): stri
       errors.push(`${where}: area must be one of ${AREAS.join(", ")}`);
     if (!nonEmpty(q.id) || !/^[a-z][a-z-]*-\d{2}$/.test(q.id)) errors.push(`${where}: id must be <area>-<NN>`);
     else {
-      if (nonEmpty(q.area) && !q.id.startsWith(`${q.area}-`)) errors.push(`${where}: id must start with its area "${q.area}-"`);
+      if ((AREAS as readonly unknown[]).includes(q.area) && !new RegExp(`^${q.area as string}-\\d{2}$`).test(q.id))
+        errors.push(`${where}: id must be its area and a number, "${q.area}-<NN>"`);
       if (seen.has(q.id)) errors.push(`${where}: duplicate id`);
       seen.add(q.id);
     }
@@ -171,8 +169,10 @@ export function validateSuite(raw: unknown, bankIds?: ReadonlySet<string>): stri
     if (q.layers !== undefined) {
       if (!Array.isArray(q.layers) || q.layers.length === 0) errors.push(`${where}: layers, when given, is a non-empty array`);
       else
-        for (const l of q.layers)
+        q.layers.forEach((l, k) => {
           if (!(LAYERS as readonly string[]).includes(l as string)) errors.push(`${where}: unknown layer "${String(l)}"`);
+          else if ((q.layers as unknown[]).indexOf(l) !== k) errors.push(`${where}: layer "${String(l)}" is listed twice`);
+        });
     }
     if (!Array.isArray(q.evidence) || q.evidence.length === 0) {
       errors.push(`${where}: evidence must be a non-empty array`);
@@ -201,11 +201,14 @@ export function validateSuite(raw: unknown, bankIds?: ReadonlySet<string>): stri
 
 /**
  * Checks that every `file`, `dir` and `symbol` pointer names a path of the right kind in the corpus
- * clone at `root`, and that a symbol's name appears in its file (a text match: it catches a misspelled
- * name, not a name that only appears in a comment). Returns the problems (empty when every pointer holds).
+ * clone at `root`, inside the clone once links are followed, and that a symbol's name appears in its
+ * file as a whole identifier (a text match: it catches a misspelled or truncated name, not a name that
+ * only appears in a comment). It does not check which commit the clone is at: the caller does. Returns
+ * the problems (empty when every pointer holds).
  */
 export function checkEvidencePaths(suite: CompletenessSuite, root: string): string[] {
   const errors: string[] = [];
+  const realRoot = realpathSync(root);
   for (const q of suite.questions)
     for (const e of q.evidence) {
       const rel = pointerPath(e);
@@ -215,12 +218,19 @@ export function checkEvidencePaths(suite: CompletenessSuite, root: string): stri
         errors.push(`${q.id}: ${e.kind} ${rel} does not exist`);
         continue;
       }
+      const real = realpathSync(abs);
+      if (real !== realRoot && !real.startsWith(realRoot + path.sep)) {
+        errors.push(`${q.id}: ${rel} leads outside the clone (${real})`);
+        continue;
+      }
       const isDir = statSync(abs).isDirectory();
       if (e.kind === "dir" && !isDir) errors.push(`${q.id}: ${rel} is a file, not a dir`);
       if (e.kind !== "dir" && isDir) errors.push(`${q.id}: ${rel} is a directory, not a file`);
       if (e.kind === "symbol" && !isDir) {
         const name = e.ref.slice(e.ref.indexOf("#") + 1);
-        if (!readFileSync(abs, "utf8").includes(name)) errors.push(`${q.id}: ${name} does not appear in ${rel}`);
+        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (!new RegExp(`(?<![\\w$])${escaped}(?![\\w$])`).test(readFileSync(abs, "utf8")))
+          errors.push(`${q.id}: ${name} does not appear in ${rel}`);
       }
     }
   return errors;
@@ -258,26 +268,36 @@ export function bankIdsFrom(questionsJson: string): Set<string> {
   return new Set(bank.questions.map((q) => q.id));
 }
 
+function readJsonFile(file: string, corpus: string): unknown {
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as unknown;
+  } catch (err) {
+    throw new Error(`${corpus}: ${file}: ${(err as Error).message}`);
+  }
+}
+
 /**
  * Reads and validates data/<corpus>/completeness/suite.json. Throws with every problem when the suite
- * is invalid, or when its corpus or commit disagree with the corpus's meta.json.
+ * is invalid, when the corpus has no meta.json naming its commit, or when the suite's corpus, repository
+ * or commit disagree with that meta.json.
  */
 export function loadSuite(dataDir: string, corpus: string, bankIds?: ReadonlySet<string>): CompletenessSuite {
   const file = suitePath(dataDir, corpus);
   if (!existsSync(file)) throw new Error(`${corpus}: no suite at ${file}`);
-  const raw = JSON.parse(readFileSync(file, "utf8")) as unknown;
+  const raw = readJsonFile(file, corpus);
   const errors = validateSuite(raw, bankIds);
   const suite = raw as CompletenessSuite;
   if (errors.length === 0) {
     if (suite.corpus !== corpus) errors.push(`suite: corpus "${suite.corpus}" is not "${corpus}"`);
     const metaFile = path.join(dataDir, corpus, "meta.json");
-    if (existsSync(metaFile)) {
-      const meta = JSON.parse(readFileSync(metaFile, "utf8")) as { source_repository?: string; source_commit?: string };
-      if (meta.source_commit && meta.source_commit !== suite.source_commit)
-        errors.push(`suite: source_commit is not meta.json's ${meta.source_commit}`);
-      if (meta.source_repository && meta.source_repository !== suite.source_repository)
-        errors.push(`suite: source_repository is not meta.json's ${meta.source_repository}`);
-    }
+    const meta = existsSync(metaFile)
+      ? (readJsonFile(metaFile, corpus) as { source_repository?: string; source_commit?: string })
+      : null;
+    if (!meta?.source_commit) errors.push(`suite: ${metaFile} must exist and name the corpus's source_commit`);
+    else if (meta.source_commit !== suite.source_commit)
+      errors.push(`suite: source_commit is not meta.json's ${meta.source_commit}`);
+    if (meta?.source_repository && meta.source_repository !== suite.source_repository)
+      errors.push(`suite: source_repository is not meta.json's ${meta.source_repository}`);
   }
   if (errors.length) throw new Error(`${corpus}: invalid suite ${file}\n  ${errors.join("\n  ")}`);
   return suite;
