@@ -32,7 +32,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`model_search` reads a folder or a glob in `sourceFile`, and folds separators in the query (#2017, #1988):** `sourceFile` matched only a file path exactly, so a folder returned nothing that read as "nothing modelled here"; it now takes a file, a folder (every file under it) or a glob, through the matcher `changeset_show` and `codebase_extract`'s `files` use, and `dr search --source-file` reads it the same way. `_`, `-` and spaces now match one another, so `project_status` finds the `project-status` elements and not only the test sketches that spell it with an underscore; an id, its name part or a name that equals the query ranks first, then ones that start with it (the shorter first), and test sketches rank after the elements they test.
-
 - **`codebase_extract` says what happened (#2028; closes #1940, #1991, #1992, #1973's `codebase_extract` part, #2067):**
   - Each rule in `rules.decided` and each decide result says `saved`: `rules-file` (in `extraction-rules.yaml`), `this-run` (applied only to this run) or `would-save` (a kept item in a preview); `rules.savedByThisCall` names the rules a call wrote.
   - A `detect_changes` failure is `detectChangesFallback` at the top of a `since` answer, with why, what is lost (`impacted`) and what to do next.
