@@ -32,7 +32,7 @@ describe("check-setup (#1740, #1987)", () => {
   it("names the repo-root install when only that is missing", () => {
     installCli();
     buildCli();
-    const problem = setupProblem(cliDir);
+    const problem = setupProblem(cliDir, { root: true });
     expect(problem).toContain("npm ci");
     expect(problem).toContain("repo root");
     expect(problem).toContain("build-spec");
@@ -40,17 +40,24 @@ describe("check-setup (#1740, #1987)", () => {
 
   it("names the repo-root install even for the deps-only check", () => {
     installCli();
-    expect(setupProblem(cliDir, { depsOnly: true })).toContain("repo root");
+    expect(setupProblem(cliDir, { depsOnly: true, root: true })).toContain("repo root");
+  });
+
+  it("leaves the repo-root install alone unless asked: building needs only cli/ (CI builds so)", () => {
+    installCli();
+    expect(setupProblem(cliDir, { depsOnly: true })).toBeNull();
+    buildCli();
+    expect(setupProblem(cliDir)).toBeNull();
   });
 
   it("names both installs when neither was run", () => {
-    const problem = setupProblem(cliDir);
+    const problem = setupProblem(cliDir, { root: true });
     expect(problem).toContain("at the repo root and in cli/");
   });
 
   it("names the cli install when only that is missing", () => {
     installRoot();
-    const problem = setupProblem(cliDir);
+    const problem = setupProblem(cliDir, { root: true });
     expect(problem).toContain("npm ci` in cli/");
     expect(problem).not.toContain("build-spec tests");
   });
@@ -58,16 +65,28 @@ describe("check-setup (#1740, #1987)", () => {
   it("names the missing build once both installs are there", () => {
     installCli();
     installRoot();
-    expect(setupProblem(cliDir)).toContain("npm run build");
-    expect(setupProblem(cliDir, { depsOnly: true })).toBeNull();
+    expect(setupProblem(cliDir, { root: true })).toContain("npm run build");
+    expect(setupProblem(cliDir, { depsOnly: true, root: true })).toBeNull();
     buildCli();
-    expect(setupProblem(cliDir)).toBeNull();
+    expect(setupProblem(cliDir, { root: true })).toBeNull();
   });
 
   it("does not ask for a root install outside the repository", () => {
     fs.rmSync(path.join(root, "spec"), { recursive: true, force: true });
     installCli();
     buildCli();
-    expect(setupProblem(cliDir)).toBeNull();
+    expect(setupProblem(cliDir, { root: true })).toBeNull();
+  });
+
+  it("still runs when the script is reached through a symlink (it exits 1 on a missing install)", () => {
+    const script = path.resolve(__dirname, "../../../scripts/check-setup.js");
+    const scriptsDir = path.join(cliDir, "scripts");
+    fs.mkdirSync(scriptsDir, { recursive: true });
+    fs.copyFileSync(script, path.join(scriptsDir, "check-setup.js"));
+    const link = path.join(root, "link");
+    fs.symlinkSync(root, link);
+    const run = Bun.spawnSync(["node", path.join(link, "cli", "scripts", "check-setup.js")]);
+    expect(run.exitCode).toBe(1);
+    expect(run.stderr.toString()).toContain("npm ci");
   });
 });

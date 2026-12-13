@@ -7,9 +7,12 @@
  * (the spec build and its tests, #1987): without it the build-spec tests fail with
  * errors that don't say why. Prints one line naming what to run.
  *
- * Usage: node scripts/check-setup.js [--deps-only]
+ * The root install is only checked with --root, for the scripts that run the repo's tests;
+ * building the CLI needs only cli/ (CI builds it without a root install).
+ *
+ * Usage: node scripts/check-setup.js [--deps-only] [--root]
  */
-import { existsSync } from "fs";
+import { existsSync, realpathSync } from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -18,11 +21,11 @@ import path from "path";
  * install is only checked inside the repository (the spec build script is there); a cli/
  * outside it (an installed package) has no root to install.
  */
-export function setupProblem(cliDir, { depsOnly = false } = {}) {
+export function setupProblem(cliDir, { depsOnly = false, root = false } = {}) {
   const rootDir = path.join(cliDir, "..");
   const inRepo = existsSync(path.join(rootDir, "spec", "scripts", "build-spec.ts"));
   const missingCliDeps = !existsSync(path.join(cliDir, "node_modules", ".bin", "tsc"));
-  const missingRootDeps = inRepo && !existsSync(path.join(rootDir, "node_modules", "ajv"));
+  const missingRootDeps = root && inRepo && !existsSync(path.join(rootDir, "node_modules", "ajv"));
 
   if (missingCliDeps && missingRootDeps) {
     return "run `npm ci` at the repo root and in cli/, then `npm run build` in cli/";
@@ -39,9 +42,13 @@ export function setupProblem(cliDir, { depsOnly = false } = {}) {
   return null;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Compare real paths: node resolves the module's URL through symlinks, argv[1] it does not.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const cliDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const problem = setupProblem(cliDir, { depsOnly: process.argv.includes("--deps-only") });
+  const problem = setupProblem(cliDir, {
+    depsOnly: process.argv.includes("--deps-only"),
+    root: process.argv.includes("--root"),
+  });
   if (problem) {
     console.error(`Fresh worktree? ${problem}.`);
     process.exit(1);
