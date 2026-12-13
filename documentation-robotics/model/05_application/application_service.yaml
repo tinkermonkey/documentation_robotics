@@ -2577,3 +2577,22 @@ application.applicationservice.changeset-impact-command:
     created_at: 2026-12-13T19:38:54.660Z
     updated_at: 2026-12-13T19:38:54.660Z
     version: 1
+application.applicationservice.project-status-command:
+  id: 2b1d9862-a146-472f-a4ee-bb6003ee7610
+  path: application.applicationservice.project-status-command
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: projectStatusCommand
+  description: "`dr project status`: the CLI face of project_status. Calls projectStatusHandler with the options as its arguments (task, list, limit, offset, rootPath from --model), adds the CLI commands the nextStep's tools have, and prints the answer, so a session with only the CLI can ask what to call next (#2121)."
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/project.ts
+        symbol: projectStatusCommand
+  metadata:
+    created_at: 2026-12-13T20:55:49.698Z
+    updated_at: 2026-12-13T20:55:49.698Z
+    version: 1

@@ -68277,3 +68277,255 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-
     created_at: 2026-12-13T21:01:56.229Z
     updated_at: 2026-12-13T21:01:56.229Z
     version: 1
+testing.testcasesketch.dr-project-status-limit-or-offset-without-list-is-refused-in-the-clis-own-words-exit-1-as-json-with-eef1e2e4:
+  id: adcd9408-8930-4606-a35f-77ce98204196
+  path: testing.testcasesketch.dr-project-status-limit-or-offset-without-list-is-refused-in-the-clis-own-words-exit-1-as-json-with-eef1e2e4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr project status > --limit or --offset without --list is refused in the CLI's own words: exit 1, as JSON with --json"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: "dr project status > --limit or --offset without --list is refused in the CLI's own words: exit 1, as JSON with --json"
+  metadata:
+    created_at: 2026-12-13T21:24:29.492Z
+    updated_at: 2026-12-13T21:24:29.492Z
+    version: 1
+testing.testcasesketch.dr-project-status-list-pages-one-of-the-lists-as-the-tools-list-does:
+  id: f3d91ec6-72b6-4129-9069-60cd600e74be
+  path: testing.testcasesketch.dr-project-status-list-pages-one-of-the-lists-as-the-tools-list-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status > --list pages one of the lists as the tool's list does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: dr project status > --list pages one of the lists as the tool's list does
+  metadata:
+    created_at: 2026-12-13T21:24:29.492Z
+    updated_at: 2026-12-13T21:24:29.492Z
+    version: 1
+testing.testcasesketch.dr-project-status-is-listed-under-dr-help-and-has-its-own-help:
+  id: a9f5d707-b98c-47e4-8284-ebf2884d22a0
+  path: testing.testcasesketch.dr-project-status-is-listed-under-dr-help-and-has-its-own-help
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status > is listed under dr --help and has its own help
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: dr project status > is listed under dr --help and has its own help
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.dr-project-status-prints-what-project-status-returns-and-the-cli-command-for-each-tool-its-next-43c742a5:
+  id: ad813088-90e6-4225-ae60-9561f80731d2
+  path: testing.testcasesketch.dr-project-status-prints-what-project-status-returns-and-the-cli-command-for-each-tool-its-next-43c742a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status > prints what project_status returns, and the CLI command for each tool its nextStep names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: dr project status > prints what project_status returns, and the CLI command for each tool its nextStep names
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.dr-project-status-reads-the-project-from-model-wherever-it-runs:
+  id: 813a2b3b-c47b-4baf-b6d3-5c3a1e86d938
+  path: testing.testcasesketch.dr-project-status-reads-the-project-from-model-wherever-it-runs
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status > reads the project from --model, wherever it runs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: dr project status > reads the project from --model, wherever it runs
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.dr-project-status-refuses-a-task-or-list-the-tool-does-not-have-naming-the-ones-it-has:
+  id: 7a9cbb69-ce12-4be2-a9f0-4c7fc09745c9
+  path: testing.testcasesketch.dr-project-status-refuses-a-task-or-list-the-tool-does-not-have-naming-the-ones-it-has
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status > refuses a task or list the tool does not have, naming the ones it has
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: dr project status > refuses a task or list the tool does not have, naming the ones it has
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.dr-project-status-says-to-run-dr-init-when-the-folder-has-no-model-and-that-the-cli-has-it:
+  id: a18e6310-508b-44c0-b47b-b402bab7e908
+  path: testing.testcasesketch.dr-project-status-says-to-run-dr-init-when-the-folder-has-no-model-and-that-the-cli-has-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status > says to run dr init when the folder has no model, and that the CLI has it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: dr project status > says to run dr init when the folder has no model, and that the CLI has it
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.cli-command-of-tool-has-an-entry-for-every-mcp-tool-the-registry-registers-and-none-for-a-tool-that-ddf13a3c:
+  id: c2625b03-8261-4abf-b1e3-9a5c41f3ccd7
+  path: testing.testcasesketch.cli-command-of-tool-has-an-entry-for-every-mcp-tool-the-registry-registers-and-none-for-a-tool-that-ddf13a3c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CLI_COMMAND_OF_TOOL > has an entry for every MCP tool the registry registers, and none for a tool that is not there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: CLI_COMMAND_OF_TOOL > has an entry for every MCP tool the registry registers, and none for a tool that is not there
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.cli-command-of-tool-names-the-commands-the-planning-and-review-steps-send-an-agent-to:
+  id: c1f21062-6e68-4832-bcc2-becad993670c
+  path: testing.testcasesketch.cli-command-of-tool-names-the-commands-the-planning-and-review-steps-send-an-agent-to
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CLI_COMMAND_OF_TOOL > names the commands the planning and review steps send an agent to
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: CLI_COMMAND_OF_TOOL > names the commands the planning and review steps send an agent to
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.with-cli-commands-covers-then-and-also-and-the-tools-its-sentences-name:
+  id: 2d797e18-b2ca-4d49-a67c-be72b9446250
+  path: testing.testcasesketch.with-cli-commands-covers-then-and-also-and-the-tools-its-sentences-name
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withCliCommands > covers then and also, and the tools its sentences name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: withCliCommands > covers then and also, and the tools its sentences name
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.with-cli-commands-does-not-take-a-word-that-is-not-a-tool-for-one-and-keeps-the-rest-of-the-answer:
+  id: 53674f8d-3db0-426b-861c-899628dea160
+  path: testing.testcasesketch.with-cli-commands-does-not-take-a-word-that-is-not-a-tool-for-one-and-keeps-the-rest-of-the-answer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withCliCommands > does not take a word that is not a tool for one, and keeps the rest of the answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: withCliCommands > does not take a word that is not a tool for one, and keeps the rest of the answer
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.with-cli-commands-leaves-a-step-with-no-tool-text-that-is-not-json-and-an-answer-with-no-next-step-94ed8db2:
+  id: 75aae553-fea8-41f6-bb1c-3dcfd11139f0
+  path: testing.testcasesketch.with-cli-commands-leaves-a-step-with-no-tool-text-that-is-not-json-and-an-answer-with-no-next-step-94ed8db2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withCliCommands > leaves a step with no tool, text that is not JSON, and an answer with no nextStep as they are
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: withCliCommands > leaves a step with no tool, text that is not JSON, and an answer with no nextStep as they are
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.with-cli-commands-says-the-command-for-the-tool-the-step-names:
+  id: f8cd1768-2368-439c-8b05-9629ef5f98b3
+  path: testing.testcasesketch.with-cli-commands-says-the-command-for-the-tool-the-step-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withCliCommands > says the command for the tool the step names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: withCliCommands > says the command for the tool the step names
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1
+testing.testcasesketch.with-cli-commands-says-when-no-cli-command-does-what-the-tool-does:
+  id: 0d314d61-eaa4-4771-a643-4a1558ff76a7
+  path: testing.testcasesketch.with-cli-commands-says-when-no-cli-command-does-what-the-tool-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withCliCommands > says when no CLI command does what the tool does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/project-status-cli.test.ts
+        symbol: withCliCommands > says when no CLI command does what the tool does
+  metadata:
+    created_at: 2026-12-13T21:24:29.493Z
+    updated_at: 2026-12-13T21:24:29.493Z
+    version: 1

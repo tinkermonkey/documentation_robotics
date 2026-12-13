@@ -36568,3 +36568,37 @@ application.applicationfunction.cbm-tools-read-from-first-page:
     created_at: 2026-12-13T20:38:20.889Z
     updated_at: 2026-12-13T20:38:20.889Z
     version: 1
+application.applicationfunction.register-project-commands:
+  id: c560b9a8-2203-4799-85e0-135246e26248
+  path: application.applicationfunction.register-project-commands
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: registerProjectCommands
+  description: Registers `status` under `dr project`, with the tool's options.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/project.ts
+        symbol: registerProjectCommands
+  metadata:
+    created_at: 2026-12-13T20:55:49.698Z
+    updated_at: 2026-12-13T20:55:49.698Z
+    version: 1
+application.applicationfunction.with-cli-commands:
+  id: 14a66c4b-d24e-4374-818b-68f63841445d
+  path: application.applicationfunction.with-cli-commands
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withCliCommands
+  description: "Adds `cli` to the status's nextStep: for every dr MCP tool the step names (tool, then, also, or in its sentences), the CLI command that does the same thing, or that none does and the dr MCP tools are needed. The tool-to-command table lists every MCP tool, and a unit test fails when a tool has no entry."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/project.ts
+        symbol: withCliCommands
+  metadata:
+    created_at: 2026-12-13T20:55:49.698Z
+    updated_at: 2026-12-13T20:55:49.698Z
+    version: 1

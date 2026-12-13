@@ -39842,6 +39842,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.with-cli-commands
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.with-console-on-stderr
   target: application.applicationservice.project-init-handler
   predicate: realizes
@@ -42386,6 +42391,28 @@
   category: structural
 - source: application.applicationservice.project-list-handler
   target: application.applicationfunction.project-list
+  predicate: serves
+  layer: application
+  category: structural
+- source: application.applicationservice.project-status-command
+  target: data-model.objectschema.project-status-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.project-status-command
+  target: application.applicationservice.project-status-handler
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationservice.project-status-command
+  target: product.feature.project-status
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.project-status-command
+  target: application.applicationfunction.register-project-commands
   predicate: serves
   layer: application
   category: structural
@@ -57329,6 +57356,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cli-command-of-tool-has-an-entry-for-every-mcp-tool-the-registry-registers-and-none-for-a-tool-that-ddf13a3c
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-command-of-tool-names-the-commands-the-planning-and-review-steps-send-an-agent-to
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cli-error-hints-keep-flags-and-commands-schema-lookup-hint-names-a-dr-schema-command-that-exists
   target: application.applicationfunction.schema-lookup-hint
   predicate: tests
@@ -67993,6 +68032,48 @@
   category: structural
 - source: testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-starts-one-central-process-for-two-bridges-each-661942ce
   target: application.applicationfunction.read-server-token
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-is-listed-under-dr-help-and-has-its-own-help
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-limit-or-offset-without-list-is-refused-in-the-clis-own-words-exit-1-as-json-with-eef1e2e4
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-list-pages-one-of-the-lists-as-the-tools-list-does
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-prints-what-project-status-returns-and-the-cli-command-for-each-tool-its-next-43c742a5
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-reads-the-project-from-model-wherever-it-runs
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-refuses-a-task-or-list-the-tool-does-not-have-naming-the-ones-it-has
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-says-to-run-dr-init-when-the-folder-has-no-model-and-that-the-cli-has-it
+  target: application.applicationservice.project-status-command
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92995,6 +93076,36 @@
   category: structural
 - source: testing.testcasesketch.whole-page-is-the-whole-list-as-one-last-page
   target: application.applicationfunction.whole-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.with-cli-commands-covers-then-and-also-and-the-tools-its-sentences-name
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.with-cli-commands-does-not-take-a-word-that-is-not-a-tool-for-one-and-keeps-the-rest-of-the-answer
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.with-cli-commands-leaves-a-step-with-no-tool-text-that-is-not-json-and-an-answer-with-no-next-step-94ed8db2
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.with-cli-commands-says-the-command-for-the-tool-the-step-names
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.with-cli-commands-says-when-no-cli-command-does-what-the-tool-does
+  target: application.applicationfunction.with-cli-commands
   predicate: tests
   layer: testing
   targetLayer: application

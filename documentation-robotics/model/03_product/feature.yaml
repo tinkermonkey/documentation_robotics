@@ -469,7 +469,7 @@ product.feature.project-status:
   type: feature
   layer_id: product
   name: Project status
-  description: "MCP: project_status, naming the project and checkout the session resolves to, with the project's other checkouts and this checkout's viewer link. task (plan, review or reconcile) says what the session is for: while planning or reviewing, code drift and the index are information beside the step, not the step. Changed source files are counted per folder and their elements per layer, with the first five files listed. It reports a leftover documentation-robotics/changesets/.active, whether git still tracks it and whether it decides the active changeset, and asks for it to be deleted, and the deletion committed while git tracks it."
+  description: "MCP: project_status, and the CLI's `dr project status` (the same handler, so a session with only the CLI can ask what to call next; its nextStep also names the CLI command for each MCP tool it names). Names the project and checkout the session resolves to, with the project's other checkouts and this checkout's viewer link. task (plan, review or reconcile) says what the session is for: while planning or reviewing, code drift and the index are information beside the step, not the step. Changed source files are counted per folder and their elements per layer, with the first five files listed. It reports a leftover documentation-robotics/changesets/.active, whether git still tracks it and whether it decides the active changeset, and asks for it to be deleted, and the deletion committed while git tracks it."
   attributes:
     priority: critical
     status: delivered
