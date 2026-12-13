@@ -353,8 +353,8 @@ dr analyzer query "MATCH (fn:Function) WHERE fn.name CONTAINS 'payment' RETURN f
 
 **Before using:**
 
-- Run `get_graph_schema` MCP tool first to understand available node/edge types
-- See "MCP Escape Hatch" section below for protocol
+- Ask for the schema first: `dr analyzer query` in a terminal, or `codebase_query` with `view: "schema"`
+- See "Custom graph queries" below
 
 ---
 
@@ -469,8 +469,6 @@ This ensures the analyzer indexes the correct codebase root.
 
 ---
 
----
-
 ## Files the code writes: caches and file stores
 
 `codebase_extract` lists directories the code writes as `storeCandidates` of kind `written-directory`: where
@@ -544,7 +542,7 @@ Do NOT activate this skill when:
 
 - **Text search needed** → User asks "find all uses of variable X" → Use Grep/Glob instead
 - **Single file edits** → User asks "show me this file" → Use Read instead
-- **Analyzer unavailable** → `dr analyzer status` shows "no analyzer active" → Fall back to code inspection (see Graceful Degradation below)
+- **Analyzer unavailable** → `codebase_index` (or `dr analyzer status`) reports no analyzer → Fall back to code inspection (see Graceful Degradation below)
 - **Ad-hoc symbol lookup** → User asks "what does this function return?" → Code inspection is faster than analyzer query
 - **Low-level code review** → User asks "is this implementation correct?" → Read and analyze the code directly
 
@@ -554,59 +552,37 @@ Do NOT activate this skill when:
 
 ## Graceful Degradation Protocol
 
-The analyzer may not be installed or indexed. Handle with four-tier degradation:
+The index may be missing or stale. `project_status` reports it (`codeIndex`), and so does every
+`codebase_*` answer (`index.state`). In a terminal, `dr analyzer status` says the same.
 
-### Level 1: Full Capability (Analyzer Active and Indexed, Fresh)
+### Fresh
 
-**Condition:** `dr analyzer status` shows analyzer installed and index is current (fresh).
+**Action:** Use the tools freely, and read the code behind what they return.
 
-**Action:** Use all ten commands freely, and read the code behind what they return.
-
----
-
-### Level 2: Stale Index (Analyzer Active and Indexed, But Stale)
-
-**Condition:** `dr analyzer status` shows analyzer installed and indexed, but index is stale.
+### Stale
 
 **Action:**
 
-1. Ask to reindex: "The codebase index is stale. Would you like me to run `dr analyzer index` to get current data?"
-2. If user accepts, run `dr analyzer index` and proceed with full commands
-3. If user declines, continue with stale data (clearly label results as "stale")
-4. Do NOT repeatedly offer; accept user's choice once per session
+1. Reindex: `codebase_index` with `wait: 30`, then `status: true` and `wait: 30` until `job.state` is
+   `done`. A `codebase_extract` or `codebase_verify` run indexes first on its own (`index.indexedFirst`
+   says so). In a terminal: `dr analyzer index`.
+2. If the user prefers not to wait, continue with the stale index and label what it returns as stale.
 
-**Note:** Stale data may miss recent code changes but is more accurate than no index at all.
+### Not indexed
 
----
+**Action:** Offer to index once (`codebase_index`). If the user declines, read the code with
+Read/Glob/Grep instead, and don't offer again this session.
 
-### Level 3: Available But Not Indexed (Analyzer Installed, Not Indexed)
+### No analyzer
 
-**Condition:** `dr analyzer status` shows analyzer installed but index is missing.
-
-**Action:**
-
-1. Offer to index: "I can index the codebase for faster structural queries. Run `dr analyzer index`?"
-2. If user declines, fall back to code inspection
-3. Do NOT repeatedly offer; accept user's choice once per session
-
----
-
-### Level 4: No Analyzer (Not Installed)
-
-**Condition:** `dr analyzer status` shows no analyzer active.
+`codebase_index` reports that no analyzer is installed (in a terminal, `dr analyzer status` shows none
+active).
 
 **Action:**
 
-1. **Mention capability once:** "This codebase could be indexed for structural queries—see `dr analyzer discover` if interested."
-2. **Step aside:** Do not mention analyzer again this session; proceed with code inspection
-3. Use Read/Glob/Grep to answer structural questions the traditional way
-
-**Why this protocol:**
-
-- Respects user choice (don't nag if they prefer manual inspection)
-- Avoids repeated offers that clutter conversation
-- Transitions cleanly to fallback tools
-- Keeps focus on solving the user's immediate problem
+1. **Mention it once:** this codebase could be indexed for structural queries (in a terminal,
+   `dr analyzer discover` finds and selects an analyzer).
+2. **Step aside:** answer structural questions with Read/Glob/Grep, and don't bring it up again this session.
 
 ---
 
@@ -639,62 +615,24 @@ query. Use a custom query for:
 
 ## Changeset Awareness
 
-When a user has an active changeset, `dr analyzer verify` reports **against the active changeset view** — i.e., the model as it would exist after applying the staged changes.
+With a changeset active, `codebase_verify` compares the code with **the model as the changeset leaves it**
+(its staged changes applied); with none active, with the base model. `dr analyzer verify` does the same in a
+terminal and says which it used in `changeset_context`.
 
-### How to Report Results
+When you report the result:
 
-When summarizing verify output to the user:
+1. **Say which model was checked:** "Checked against changeset X" or "Checked against the current model".
+2. **Put the leads in that context:**
+   - In the code only: "The index finds these endpoints in the code, and changeset X doesn't have them."
+   - In the model only: "These endpoints are in changeset X, and the index doesn't find them."
+3. **Say what you checked.** Read the code behind each item and report what you confirmed, added or
+   corrected, and what you couldn't settle, not the counts alone.
 
-1. **Quote the `changeset_context` field** from the verify JSON response
-2. **Indicate what model version was checked:** "Verified against changeset X" or "Verified against current model"
-3. **Highlight graph-only/model-only in context:**
-   - Graph-only = "The index finds these endpoints in code, and changeset X doesn't have them"
-   - Model-only = "These endpoints are in changeset X and the index doesn't find them"
-4. **Say what you checked.** Read the code behind each item and report what you confirmed, added or corrected, and what you couldn't settle, rather than the counts alone.
+**Example:** "Checked against changeset `feat-payments`. The code has `POST /api/v1/payments/refund`
+(`refundPayment` in `src/routes.ts`) and the changeset doesn't yet; the other 45 endpoints match. Shall I
+stage the missing endpoint in the changeset?"
 
-**Example:**
-
-**User:** "Is the API model fresh?"
-
-**Assistant:** Let me verify...
-
-```bash
-dr analyzer verify --json
-```
-
-**Result (in JSON):**
-
-```json
-{
-  "changeset_context": {
-    "active_changeset": "feat-payments",
-    "verified_against": "changeset_view"
-  },
-  "buckets": {
-    "matched": [...],
-    "in_graph_only": [{ "id": "route-1", "http_method": "POST", "http_path": "/api/v1/payments/refund", "source_file": "src/routes.ts", "source_symbol": "refundPayment" }],
-    "in_model_only": [],
-    "ignored": []
-  },
-  "summary": {
-    "matched_count": 45,
-    "gap_count": 1,
-    "drift_count": 0,
-    "ignored_count": 0,
-    "total_graph_entries": 46,
-    "total_model_entries": 45
-  }
-}
-```
-
-**Response to user:**
-"Verified against changeset `feat-payments`. Found 1 graph-only entry: `POST /api/v1/payments/refund` is in code but not in the changeset yet. All 45 existing endpoints match. Would you like me to add the missing endpoint to the changeset?"
-
-### Why This Matters
-
-- User understands which model version was verified (important if they're comparing drafts)
-- Helps debug: "Did you add this in the changeset?" → Check changeset_context
-- Surfaces discrepancies early before applying changes
+This tells the user which draft was checked, and surfaces differences before the changeset lands.
 
 ---
 
@@ -716,12 +654,12 @@ dr analyzer verify --json
 
 **Fallback When Analyzer Unavailable:**
 
-- Mention capability once: "`codebase_index` builds the index (in a terminal, `dr analyzer discover` installs analyzer support)"
+- Mention capability once: "`codebase_index` builds the index (in a terminal, `dr analyzer discover` finds and selects an analyzer)"
 - Use Read/Glob/Grep for structural questions
 - Do NOT repeatedly offer analyzer
 
 **With Changesets:**
 
-- Always quote `changeset_context.active_changeset` and `changeset_context.verified_against` from verify output
+- Say whether the check ran against the active changeset or the current model
 - Clarify which model version was checked (base_model vs changeset_view)
 - Use terminology: **graph-only** for in_graph_only, **model-only** for in_model_only

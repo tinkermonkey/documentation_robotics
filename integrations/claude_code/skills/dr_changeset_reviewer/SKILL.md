@@ -3,6 +3,8 @@ name: dr_changeset_reviewer
 description: Review a DR changeset's staged changes for naming consistency, reference validity and layer-appropriate properties, and suggest improvements before it lands. Use when the user works with changesets or asks for a review of one.
 ---
 
+<!-- Generated from integrations/shared/skills/dr_changeset_reviewer/SKILL.md by scripts/build-shared-skills.ts. Edit the source, then run npm run build:shared-skills. -->
+
 # Changeset Reviewer Skill
 
 Review a staged changeset through the dr MCP server before it lands, and say what to fix. A
