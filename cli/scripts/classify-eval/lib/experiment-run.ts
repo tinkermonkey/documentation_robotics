@@ -30,6 +30,7 @@ export function classifyArgsFor(cfg: ExperimentConfiguration, corpus: string, ta
     ...(cfg.kindNarrow ? ["--kind-narrow"] : []),
     ...(cfg.tier0 ? ["--tier0"] : []),
     ...(cfg.qset ? ["--qset", cfg.qset] : []),
+    ...(cfg.effort ? ["--effort", cfg.effort] : []),
     "--limit", String(run.remaining),
     "--max-usd", run.maxUsd.toFixed(4),
     ...(run.concurrency ? ["--concurrency", String(run.concurrency)] : []),

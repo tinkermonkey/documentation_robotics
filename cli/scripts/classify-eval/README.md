@@ -358,7 +358,12 @@ Corpora default to the held-out ones (today `jaeger-ui`, `miniflux`, `umami`); `
 `eshop`); which is which is each corpus's `meta.json` (`lib/corpora.ts`). `--corpora a,b` names them. Other defaults live in
 `lib/experiment-config.ts`. The configuration is the shipped cascade:
 `cloudflare:clef` with `--kind-narrow --tier0` and the checkout's current question set (`--backend`, `--qset`,
-`--no-kind-narrow`, `--no-tier0` change it). Compare a run with another, paired, as usual: `bun compare.ts --corpus jaeger-ui,miniflux,umami --a <backend@tag> --b clef@<id>`
+`--no-kind-narrow`, `--no-tier0` change it). Any `classify.ts` backend works, Claude ones included
+(`--backend claude-haiku --effort medium`; a Claude backend takes `--effort low|medium|high`, default `low`, and refuses
+`--qset`, a decision-model backend the reverse), with or without the suggestions: `--no-kind-narrow --no-tier0` is the
+"without" arm. `--agent-model` (default `opus`) is the model the later agent steps (the builder and judge, test runs
+included) use; the per-card run doesn't, but it is part of the configuration so results are compared only on the
+same agent model. A `claude-*` run spends the Anthropic key, and `--dry-run` shows what it would run without spending. Compare a run with another, paired, as usual: `bun compare.ts --corpus jaeger-ui,miniflux,umami --a <backend@tag> --b clef@<id>`
 (`held-out.ts` needs the run on the in-sample corpora too, so it doesn't score a held-out-only run).
 
 **Spend.** `--max-usd` (default $1) caps the whole experiment's per-card spend, counted from the predictions' billed
@@ -370,7 +375,7 @@ refused or errors, 2 for a usage error, 3 for a failed run and 4 for a partial o
 
 **The registry.** `experiments/<id>.json`, one committed file per experiment, id `<name>-<commit7>-<config6>`. Entry
 (schema 1): `id`, `name`, `changes` (required: a sentence from whoever runs it), `source` (`kind` path|branch|url,
-`location`, `ref`, `commit`), `configuration` and `configKey`, `rerunOf`, `created`, `updated`, `status`
+`location`, `ref`, `commit`), `configuration` (`backend`, `qset`, `kindNarrow`, `tier0`, `effort`, `agentModel`, `corpora`, `limit`) and `configKey`, `rerunOf`, `created`, `updated`, `status`
 (`running`, `partial`, `complete`, `failed`) and `note`, `checkout` (the set-up checkout), `perCard` (the tag, the cap,
 and per corpus: its prediction file, cards expected, answered, failed, cost, and the SHA-256 of the data it was scored
 against), `outputs` (a list any step appends to: `{ kind, corpus, path }`), `cost` (`perCardUsd`, to which later steps add
@@ -379,6 +384,12 @@ their own keys), and `endToEnd` and `comparison`, both `null` until the steps th
 baseline — so results are added, not reshaped. The entry is written as `running` before the checkout is set up, and
 marked `failed` with the reason if anything stops the run. The same commit and configuration (`source.commit` and `configKey`) is
 **refused** a second time unless `--force` (a new entry, id suffix `-r2`, `rerunOf` set) or, while unfinished, `--resume`.
+
+**Baselines are per configuration.** `configKey` covers the backend, flags, effort and agent model. `armKey` (in
+`lib/experiment-registry.ts`) leaves out the suggestions (`kindNarrow`, `tier0`), so the "with" and "without" arms of one
+backend, effort, agent model and corpus set share it and are compared only with each other; `comparableTo` lists the
+registered experiments a configuration is compared with. A Clef baseline and a Claude Haiku baseline are two
+baselines, never one.
 
 **Seam for a whole-corpus run.** `setUpCheckout` (`lib/experiment-checkout.ts`) returns the checkout of a commit,
 set up and idempotent: `harnessDir` (its classify-eval), `cliDir`, and `dr`, the built entry point to run as

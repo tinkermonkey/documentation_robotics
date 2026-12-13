@@ -7,6 +7,33 @@
 import os from "node:os";
 import path from "node:path";
 
+/** The model agent runs use unless `--agent-model` says otherwise (the maintainer's decision, 2026-12-13). */
+export const DEFAULT_AGENT_MODEL = "opus";
+
+/** A classify.ts Claude backend (`claude-haiku`, `claude-sonnet`, `claude-opus`): it takes `--effort` and no `--qset`. */
+export function isClaudeBackend(backend: string): boolean {
+  return backend.startsWith("claude-");
+}
+
+/**
+ * The backend-dependent part of a configuration. A Claude backend has an effort (default `low`, as classify.ts has
+ * it) and no question set; a decision-model backend has a question set and no effort. A flag the backend would
+ * ignore is refused, so two runs that measure the same thing never get different keys.
+ */
+export function backendSettings(
+  backend: string,
+  flags: { qset?: string; effort?: string },
+): { qset: string | null; effort: "low" | "medium" | "high" | null } {
+  if (isClaudeBackend(backend)) {
+    if (flags.qset) throw new Error(`--qset applies to decision-model backends; ${backend} always gets the default question state`);
+    const effort = flags.effort ?? "low";
+    if (effort !== "low" && effort !== "medium" && effort !== "high") throw new Error(`--effort must be low, medium or high, got ${effort}`);
+    return { qset: null, effort };
+  }
+  if (flags.effort) throw new Error(`--effort applies to Claude backends (claude-haiku, claude-sonnet, claude-opus); ${backend} has none`);
+  return { qset: flags.qset ?? null, effort: null };
+}
+
 /** The per-card backend: the cascade as it ships (Tier 0 plus Clef). */
 export const DEFAULT_BACKEND = "cloudflare:clef";
 

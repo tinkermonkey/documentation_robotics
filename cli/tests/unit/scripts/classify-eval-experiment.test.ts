@@ -9,9 +9,11 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSy
 import os from "node:os";
 import path from "node:path";
 import { run } from "../../../scripts/classify-eval/lib/exec.js";
-import { corporaFor, DEFAULT_MAX_USD, experimentsDir } from "../../../scripts/classify-eval/lib/experiment-config.js";
+import { backendSettings, corporaFor, DEFAULT_MAX_USD, experimentsDir, isClaudeBackend } from "../../../scripts/classify-eval/lib/experiment-config.js";
 import { classifySource, looksLikeUrl, remoteCommit, resolveSource } from "../../../scripts/classify-eval/lib/experiment-source.js";
 import {
+  armKey,
+  comparableTo,
   configKey,
   experimentId,
   fingerprintFiles,
@@ -67,6 +69,8 @@ const cfg = (over: Partial<ExperimentConfiguration> = {}): ExperimentConfigurati
   qset: null,
   kindNarrow: true,
   tier0: true,
+  effort: null,
+  agentModel: "opus",
   corpora: ["jaeger-ui", "miniflux", "umami"],
   limit: null,
   ...over,
@@ -219,6 +223,31 @@ describe("experiment registry", () => {
     expect(configKey(cfg())).toMatch(/^[0-9a-f]{8}$/);
   });
 
+  it("keys a configuration by effort and agent model too, and a baseline by everything but the suggestions", () => {
+    const haiku = cfg({ backend: "claude-haiku", qset: null, effort: "medium", tier0: false, kindNarrow: false });
+    expect(configKey(haiku)).not.toBe(configKey({ ...haiku, effort: "low" }));
+    expect(configKey(haiku)).not.toBe(configKey({ ...haiku, agentModel: "sonnet" }));
+    // the "with" and "without suggestions" arms of one backend share an arm key; another backend or effort does not
+    expect(armKey({ ...haiku, tier0: true, kindNarrow: true })).toBe(armKey(haiku));
+    expect(armKey({ ...haiku, effort: "high" })).not.toBe(armKey(haiku));
+    expect(armKey(cfg())).not.toBe(armKey(haiku));
+    const clefWith = entry();
+    const haikuWith = entry({ configuration: { ...haiku, tier0: true, kindNarrow: true } });
+    expect(comparableTo([clefWith, haikuWith], haiku)).toEqual([haikuWith]);
+    expect(comparableTo([clefWith, haikuWith], cfg({ tier0: false }))).toEqual([clefWith]);
+  });
+
+  it("takes a Claude backend with an effort and no question set, a decision model with a question set and no effort", () => {
+    expect(backendSettings("claude-haiku", { effort: "medium" })).toEqual({ qset: null, effort: "medium" });
+    expect(backendSettings("claude-haiku", {})).toEqual({ qset: null, effort: "low" });
+    expect(backendSettings("cloudflare:clef", { qset: "dr-qset-3" })).toEqual({ qset: "dr-qset-3", effort: null });
+    expect(() => backendSettings("claude-haiku", { qset: "dr-qset-2" })).toThrow(/--qset/);
+    expect(() => backendSettings("claude-haiku", { effort: "max" })).toThrow(/low, medium or high/);
+    expect(() => backendSettings("cloudflare:clef", { effort: "low" })).toThrow(/--effort/);
+    expect(isClaudeBackend("claude-opus")).toBe(true);
+    expect(isClaudeBackend("cloudflare:clef")).toBe(false);
+  });
+
   it("names an experiment by its label, commit and configuration, and a re-run with its number", () => {
     const k = configKey(cfg());
     expect(experimentId("My Exp", "abcdef0123456789".repeat(3).slice(0, 40), k)).toBe(`my-exp-abcdef0-${k.slice(0, 6)}`);
@@ -307,6 +336,8 @@ describe("running per card", () => {
   it("builds classify.ts's arguments from the configuration, the tag and what is left to spend", () => {
     const args = classifyArgsFor(cfg(), "umami", "exp-1", { remaining: 12, maxUsd: 0.5, concurrency: null });
     expect(args).toEqual(["classify.ts", "--corpus", "umami", "--backend", "cloudflare:clef", "--tag", "exp-1", "--kind-narrow", "--tier0", "--limit", "12", "--max-usd", "0.5000"]);
+    const claude = classifyArgsFor(cfg({ backend: "claude-haiku", effort: "medium", kindNarrow: false, tier0: false }), "umami", "t", { remaining: 2, maxUsd: 0.5, concurrency: null });
+    expect(claude).toEqual(["classify.ts", "--corpus", "umami", "--backend", "claude-haiku", "--tag", "t", "--effort", "medium", "--limit", "2", "--max-usd", "0.5000"]);
     const plain = classifyArgsFor(cfg({ kindNarrow: false, tier0: false, qset: "dr-qset-3" }), "umami", "t", { remaining: 3, maxUsd: 0.0123456, concurrency: 8 });
     expect(plain).toEqual(["classify.ts", "--corpus", "umami", "--backend", "cloudflare:clef", "--tag", "t", "--qset", "dr-qset-3", "--limit", "3", "--max-usd", "0.0123", "--concurrency", "8"]);
   });

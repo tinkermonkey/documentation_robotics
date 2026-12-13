@@ -24,6 +24,13 @@ export interface ExperimentConfiguration {
   qset: string | null;
   kindNarrow: boolean;
   tier0: boolean;
+  /** A Claude backend's effort (`--effort`); null for a decision-model backend, which has none. */
+  effort: "low" | "medium" | "high" | null;
+  /**
+   * The model an agent run (the later builder and judge, test runs included) uses, recorded so results are
+   * compared only on the same agent model. Per-card runs don't use it; it is part of the key all the same.
+   */
+  agentModel: string;
   /** Corpora run on, sorted. */
   corpora: string[];
   /** Cards asked per corpus at most (a smoke run); null is every gold card. */
@@ -111,8 +118,24 @@ export function slugify(text: string): string {
 
 /** A short stable hash of a configuration (corpora sorted, so their order is no difference). */
 export function configKey(c: ExperimentConfiguration): string {
-  const canonical = JSON.stringify({ backend: c.backend, qset: c.qset, kindNarrow: c.kindNarrow, tier0: c.tier0, corpora: [...c.corpora].sort(), limit: c.limit });
+  const canonical = JSON.stringify({ backend: c.backend, qset: c.qset, kindNarrow: c.kindNarrow, tier0: c.tier0, effort: c.effort, agentModel: c.agentModel, corpora: [...c.corpora].sort(), limit: c.limit });
   return createHash("sha256").update(canonical).digest("hex").slice(0, 8);
+}
+
+/**
+ * The key a baseline is looked up by: everything in the configuration but the suggestions (`kindNarrow`, `tier0`).
+ * The "with suggestions" arm and the "without" arm of one backend, effort, agent model and corpora share it, so
+ * each is compared only with the other, and a Claude Haiku baseline is never read as the Clef one.
+ */
+export function armKey(c: ExperimentConfiguration): string {
+  const canonical = JSON.stringify({ backend: c.backend, qset: c.qset, effort: c.effort, agentModel: c.agentModel, corpora: [...c.corpora].sort(), limit: c.limit });
+  return createHash("sha256").update(canonical).digest("hex").slice(0, 8);
+}
+
+/** The registered experiments an experiment with this configuration is compared with: same arm key, any suggestions setting. */
+export function comparableTo(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry[] {
+  const key = armKey(c);
+  return entries.filter((e) => armKey(e.configuration) === key);
 }
 
 /** `<name>-<commit7>-<key6>`, the registry file name and the prediction tag. A rerun adds `-r<n>`. */
