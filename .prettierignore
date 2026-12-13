@@ -3,3 +3,6 @@ documentation-robotics/changesets/
 
 # The whole folder is dr's own output: the model as well as its changesets
 documentation-robotics/
+
+# Generated from the classify-eval experiment registry; a test checks it is current
+cli/scripts/classify-eval/experiments/experiments.md
