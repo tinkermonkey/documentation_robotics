@@ -13,6 +13,7 @@ description: |-
 
   **Done when:** a Route card on miniflux and jaeger-ui says which edges reach it; miniflux's `internal/api/api.go`, `internal/ui/ui.go` and `internal/googlereader/handler.go` registrations are listed as route candidates; the classify-eval experiment's verdict against `cascade-baseline-6fab409-25937e` is recorded.
 created: 2026-12-13T19:08:34.010Z
+modified: 2026-12-13T19:18:50.271Z
 status: staged
 baseSnapshot: v2:sha256:d34414e8c9edeae06b69a910d674ac4245c52b917379a769435b5953a123c741
 origin:
