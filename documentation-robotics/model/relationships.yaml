@@ -18368,6 +18368,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.file-holds-no-code
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.file-identifier
   target: application.applicationfunction.cs-identifier
   predicate: depends-on
@@ -18842,6 +18848,11 @@
 - source: application.applicationfunction.find-similar
   target: application.applicationservice.update-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-symbol
+  target: application.applicationfunction.file-holds-no-code
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.find-symbol
@@ -23807,6 +23818,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.model-delete-call-for
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-delete-call-for
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.model-get-base-layer
   target: application.applicationfunction.model-load-layer
   predicate: depends-on
@@ -25896,6 +25918,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.page-layer-report
+  target: application.applicationfunction.model-delete-call-for
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.page-layer-report
   target: application.applicationfunction.paged-lists-list
@@ -35960,6 +35987,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.tables-read-note
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.take-built-for-element
   target: data-model.objectschema.field-difference
   predicate: accesses
@@ -37540,6 +37573,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verify-against-code
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.verify-backup-integrity
   target: application.dataobject.validation-result
   predicate: accesses
@@ -38040,6 +38079,11 @@
   category: structural
 - source: application.applicationfunction.verify-layer
   target: application.applicationfunction.suggestion-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-layer
+  target: application.applicationfunction.tables-read-note
   predicate: depends-on
   layer: application
   category: structural

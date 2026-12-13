@@ -1128,6 +1128,74 @@ describe("verifyAgainstCode (#1465)", () => {
   });
 });
 
+describe("verifyAgainstCode for a change the code graph can't read (#1965)", () => {
+  const ROLE = "technology.node.web-role";
+  const WORKFLOW = "technology.node.deploy-workflow";
+  const TASK = "technology.node.no-file";
+
+  const plan = () =>
+    planFromChangeset(
+      changeset("config-plan", [
+        addEl(ROLE, { file: "ansible/roles/web/tasks/main.yml" }),
+        addEl(WORKFLOW, { file: ".github/workflows/deploy.yml" }),
+        addEl(TASK),
+        addRel(ROLE, "depends-on", WORKFLOW),
+      ])
+    );
+  const probe = {
+    symbols: async () => [],
+    paths: async () => [],
+  };
+
+  it("lists each element by the file to read, and says it is not drift", async () => {
+    const report = await verifyAgainstCode(plan(), probe);
+    expect(report.summary.elements).toEqual({ found: 0, elsewhere: 0, absent: 0, notChecked: 3 });
+    expect(report.elementsNotChecked.find((e) => e.planned === ROLE)).toMatchObject({
+      files: ["ansible/roles/web/tasks/main.yml"],
+      reason: expect.stringContaining("names ansible/roles/web/tasks/main.yml but no symbol"),
+    });
+    expect(report.toRead).toEqual([
+      { file: "ansible/roles/web/tasks/main.yml", elements: [ROLE] },
+      { file: ".github/workflows/deploy.yml", elements: [WORKFLOW] },
+    ]);
+    expect(report.noSourceFile).toEqual([TASK]);
+    const guidance = [report.interpret.rule, ...report.interpret.start].join("\n");
+    expect(guidance).toContain("could look up none of this plan");
+    expect(guidance).toContain("not drift and not missing");
+    expect(guidance).toContain("Read each file in toRead (2)");
+    // The way to settle it: references set from what was read, with no as-built changeset.
+    expect(guidance).toContain("changeset_adopt_source_references");
+    expect(guidance).toContain("no against is needed");
+  });
+
+  it("does not call a symbol absent from a file the graph holds no code for (a workflow's job)", async () => {
+    const withSymbol = planFromChangeset(changeset("job-plan", [addEl(WORKFLOW, { file: ".github/workflows/deploy.yml", symbol: "deploy" })]));
+    const report = await verifyAgainstCode(withSymbol, {
+      symbols: async () => [{ exact: null, elsewhere: [], fileHoldsNoCode: true }],
+      paths: async () => [],
+    });
+    expect(report.summary.elements).toEqual({ found: 0, elsewhere: 0, absent: 0, notChecked: 1 });
+    expect(report.elements).toEqual([]);
+    expect(report.toRead).toEqual([{ file: ".github/workflows/deploy.yml", elements: [WORKFLOW] }]);
+    expect(report.elementsNotChecked[0].reason).toContain("holds no code symbols for .github/workflows/deploy.yml");
+  });
+
+  it("says an intent element with no file is to be checked by its links, not given a source reference", async () => {
+    const report = await verifyAgainstCode(plan(), probe);
+    expect(report.interpret.start.join(" ")).toContain("an intent element (motivation, business, product) has no file");
+  });
+
+  it("says nothing about reading files when everything was looked up", async () => {
+    const found = planFromChangeset(changeset("code-plan", [addEl("application.applicationfunction.a", { file: "src/a.ts", symbol: "a" })]));
+    const report = await verifyAgainstCode(found, {
+      symbols: async (sites) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] })),
+      paths: async () => [],
+    });
+    expect(report.toRead).toBeUndefined();
+    expect(report.interpret.start.join(" ")).not.toContain("toRead");
+  });
+});
+
 describe("verifyAgainstCode with test sketches (#1684)", () => {
   const FILE = "tests/hooks.test.ts";
   const SEEN = "testing.testcasesketch.reads-hooks-json";

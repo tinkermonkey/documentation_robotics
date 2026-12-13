@@ -19108,7 +19108,7 @@ data-model.objectschema.code-evidence-report:
   type: objectschema
   layer_id: data-model
   name: CodeEvidenceReport
-  description: What the code graph shows for a plan, per planned element (found, elsewhere, absent) and link (direct, throughCalls, none), with what could not be checked and the interpret block; evidence, not a verdict.
+  description: "What the code graph shows for a plan, per planned element (found, elsewhere, absent) and link (direct, throughCalls, none), with what could not be checked (toRead: the files to read with their elements; noSourceFile: the elements that name no file) and the interpret block; evidence, not a verdict."
   attributes:
     type: object
   source_reference:
@@ -21046,7 +21046,7 @@ data-model.objectschema.take-built-call:
   type: objectschema
   layer_id: data-model
   name: TakeBuiltCall
-  description: "A ready call that takes the built value for one divergence, for the agent to make once it has judged that the build is right (#1325). Offered, never applied: verify stays read-only. The calls stage into the active changeset, so activate the plan first."
+  description: "A ready call that takes the built value for one divergence, or takes an unplanned item (a model_add or relationship_add for what the build added, a model_delete for an element the build deleted that the plan keeps), for the agent to make once it has judged that the build is right (#1325, #1979). Offered, never applied: verify stays read-only. The calls stage into the active changeset, so activate the plan first."
   attributes:
     type: object
   source_reference:

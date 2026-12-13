@@ -450,9 +450,31 @@ describe("layer status: checked and in step, checked and drifted, or not checked
       [2, ["data-store.collection.auth-token", "data-store.collection.layer-files"]],
       [1, ["data-store.collection.notes"]],
     ]);
-    expect(dataStore.not_checked![0].reason).toContain("this check reads SQL tables only");
-    expect(dataStore.not_checked![0].to_check).toContain("nothing to change when the store is not SQL");
+    expect(dataStore.not_checked![0].reason).toContain("no CREATE TABLE for it in the .sql files read");
+    expect(dataStore.not_checked![0].reason).toContain("CREATE TABLE statements in .sql files only");
+    expect(dataStore.not_checked![0].to_check).toContain("has no such file, so check it by reading its definition, which is not drift");
     expect(dataStore.not_checked![1].reason).toContain("no source reference");
+  });
+
+  it("says what a data-store check read, and what would make a collection checkable, when its table is defined in code (#2023)", async () => {
+    // SQLAlchemy models: the collection is sourced to the .py file that defines the table, which the check can't read.
+    await add("data-store", "collection", "user accounts", { collectionType: "COLLECTION" }, "app/models/user.py", "User");
+    const [dataStore] = await verify(["data-store"], new Map(), { graph: fakeGraph() });
+    const group = dataStore.not_checked!.find((g) => g.ids.includes("data-store.collection.user-accounts"))!;
+    expect(group.reason).toContain("no CREATE TABLE for it in the .sql files read");
+    // Names what it did read: the one table in db/h2/schema.sql.
+    expect(group.reason).toContain("This run read 1 CREATE TABLE statement(s) in 1 .sql file(s): db/h2/schema.sql");
+    expect(group.reason).toContain("SQLAlchemy");
+    expect(group.to_check).toContain("sourced to the .sql file whose CREATE TABLE creates its table");
+  });
+
+  it("says no CREATE TABLE was read when the code has no SQL schema, for a collection with no source (#2023)", async () => {
+    await add("data-store", "collection", "events", { collectionType: "COLLECTION" });
+    const graph = fakeGraph();
+    const noTables: CardGraph = { ...graph, search: async (label, filePattern, fields) => (label === "Table" ? [] : graph.search(label, filePattern, fields)) };
+    const [dataStore] = await verify(["data-store"], new Map(), { graph: noTables });
+    expect(dataStore.not_checked![0].reason).toContain("no source reference, so no CREATE TABLE in the .sql files read can be paired with it");
+    expect(dataStore.not_checked![0].reason).toContain("This run read no CREATE TABLE statement in any .sql file of the indexed code");
   });
 
   it("says the technology layer was not checked when none of its elements is where the check reads", async () => {

@@ -8807,7 +8807,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: Compares the plan with what was built, reading the model fresh from disk.
+  description: "Compares the plan with what was built, reading the model fresh from disk. With nothing to verify against, the refusal offers an as-built changeset, the base model and against: {code: true} (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -16029,6 +16029,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence and never a verdict. An unplanned delete (the as-built deletes an element the plan keeps) carries a ready model_delete in takeBuilt, offered and never applied (#1979)."
   source_reference:
     provenance: extracted
     locations:
@@ -29421,7 +29422,7 @@ application.applicationfunction.code-evidence-interpret:
   type: applicationfunction
   layer_id: application
   name: codeEvidenceInterpret
-  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan."
+  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan. When items could not be looked up it says what the graph can't see is not drift and not missing, points at toRead (the files to read, element by element) and noSourceFile, and says how to set the references once read (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -29455,7 +29456,7 @@ application.applicationfunction.verify-against-code:
   type: applicationfunction
   layer_id: application
   name: verifyAgainstCode
-  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path, and reports the evidence with its interpret block. A test sketch is looked up by its test file and title among the test cases read from the file (a test case is not a graph node); what it can't confirm, and any link with a test sketch at an end, is listed as not checked for the agent, never as absent (#1684)."
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path. A test sketch is looked up by its test file and title among the test cases read from the file, and a link with a sketch at an end is not checked. An element with a source file but no symbol, or a symbol in a file the graph holds no code for (YAML, workflow files), is listed per file in toRead as not checked, with the instruction to read it element by element; one with no file is in noSourceFile. That is never drift or missing (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -29591,7 +29592,7 @@ application.applicationfunction.verify-layer:
   type: applicationfunction
   layer_id: application
   name: verifyLayer
-  description: Compares one layer's elements (data-store, technology or testing) with what the analyzer found in the code, into matched, in_graph_only, in_model_only and suggested_to_check lists with a status; what the analyzer cannot see is listed as not checked, never as drift.
+  description: Compares one layer's elements (data-store, technology or testing) with what the analyzer found in the code, into matched, in_graph_only, in_model_only, suggested_to_check and not_checked, with a status; what the analyzer cannot see is listed as not checked, never as drift. A data-store collection it can't check says why (no CREATE TABLE for it in the .sql files read, with tablesReadNote saying which were read), names what it reads and what would make it checkable (#2023).
   source_reference:
     provenance: extracted
     locations:
@@ -30807,7 +30808,7 @@ application.applicationfunction.find-symbol:
   type: applicationfunction
   layer_id: application
   name: findSymbol
-  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Escapes a quote in a symbol's name for CBM's Cypher parser (#1597)."
+  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Escapes a quote in a symbol's name for CBM's Cypher parser (#1597). When the symbol is in neither and the file holds no code in the graph (a configuration file), it says so (fileHoldsNoCode) rather than reporting the symbol absent (#1965)."
   source_reference:
     provenance: extracted
     locations:
@@ -34955,6 +34956,39 @@ application.applicationfunction.comparable-to:
     created_at: 2026-12-13T14:33:29.904Z
     updated_at: 2026-12-13T14:33:29.904Z
     version: 1
+application.applicationfunction.model-delete-call-for:
+  id: d88b4aa2-c9d5-43c0-b646-c71900b42bcd
+  path: application.applicationfunction.model-delete-call-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelDeleteCallFor
+  description: "The ready model_delete call codebase_verify offers with each page of a layer's in_model_only list: the full ids of the page's elements, for the agent to send once it has read the code and confirmed each is gone. Nothing is deleted for the agent."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: modelDeleteCallFor
+  metadata:
+    created_at: 2026-12-13T15:33:03.230Z
+    updated_at: 2026-12-13T15:33:03.230Z
+    version: 1
+application.applicationfunction.tables-read-note:
+  id: 1255fd1a-4967-4ead-a8d8-291b10b215ab
+  path: application.applicationfunction.tables-read-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: tablesReadNote
+  description: Says which CREATE TABLE statements in which .sql files a data-store verify run read (or that it read none), so a collection with no match is told apart from one the check could not see. Appended to the data-store not-checked reasons; never counted as drift.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/layer-verify.ts
+        symbol: tablesReadNote
+  metadata:
+    created_at: 2026-12-13T15:55:23.914Z
+    updated_at: 2026-12-13T15:55:23.914Z
 application.applicationfunction.normalize-tool-arguments:
   id: 3aacf397-b04d-48ba-ba8d-66e6333bfcb6
   path: application.applicationfunction.normalize-tool-arguments
@@ -35345,6 +35379,22 @@ application.applicationfunction.has-judged-model:
     created_at: 2026-12-13T15:29:32.214Z
     updated_at: 2026-12-13T15:29:32.214Z
     version: 1
+application.applicationfunction.file-holds-no-code:
+  id: 9d9ef959-47ba-4bc6-948a-eb194b880135
+  path: application.applicationfunction.file-holds-no-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileHoldsNoCode
+  description: Asks the code graph whether a file holds nodes and none of them is code (only the file, its module and top-level keys, as a workflow or other configuration file does). findSymbol reports it, so verify against the code lists such a symbol as not checked, with the file to read, and never as absent (#1965).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: fileHoldsNoCode
+  metadata:
+    created_at: 2026-12-13T16:16:38.449Z
+    updated_at: 2026-12-13T16:16:38.449Z
 application.applicationfunction.rule-decided:
   id: 8b3f3b55-9087-4dc1-8f2b-69c8933cf3ea
   path: application.applicationfunction.rule-decided

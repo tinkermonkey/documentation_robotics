@@ -90,6 +90,24 @@ export interface LayerCheck {
    * what would make it checkable; `*` for the types not listed.
    */
   outOfScope: Readonly<Record<string, { reason: string; to_check: string }>>;
+  /**
+   * Replaces {@link NO_SOURCE} for an element with no source reference, when what would make it
+   * checkable is more specific than "set a source reference" (the data-store check reads one kind of file).
+   */
+  noSource?: { reason: string; to_check: string };
+}
+
+/** The CREATE TABLE statements the data-store check read: how many, and in which .sql files (the first few). */
+function tablesReadNote(planned: Planned | null): string {
+  const files = new Map<string, number>();
+  for (const s of planned?.extraction.symbols ?? []) {
+    if (s.card.label !== "Table" || !s.card.file_path) continue;
+    files.set(s.card.file_path, (files.get(s.card.file_path) ?? 0) + 1);
+  }
+  if (files.size === 0) return "This run read no CREATE TABLE statement in any .sql file of the indexed code";
+  const tables = [...files.values()].reduce((a, b) => a + b, 0);
+  const shown = [...files.keys()].sort().slice(0, 5);
+  return `This run read ${tables} CREATE TABLE statement(s) in ${files.size} .sql file(s): ${shown.join(", ")}${files.size > shown.length ? ` and ${files.size - shown.length} more` : ""}`;
 }
 
 /** Why an element with no source reference can't be checked, and what would make it checkable. */
@@ -110,9 +128,18 @@ export const LAYER_CHECKS: Readonly<Record<string, LayerCheck>> = Object.freeze(
     outOfScope: {
       "*": {
         reason:
-          "sourced to a file that is not a SQL schema: this check reads SQL tables only, so a collection kept another way (a key-value store, files, a document database) can't be compared",
-        to_check: "nothing to change when the store is not SQL; a SQL table is checked once its collection is sourced to the .sql file that creates it",
+          "no CREATE TABLE for it in the .sql files read: it is sourced to a file that is not a SQL schema, and this check reads CREATE TABLE statements in .sql files only, " +
+          "so a table defined another way (SQLAlchemy or other ORM models, Alembic or other migrations) or a store that is not SQL (a key-value store, files, a document database) can't be compared",
+        to_check:
+          "it becomes checkable when its collection is sourced to the .sql file whose CREATE TABLE creates its table, with the table's name as the symbol; " +
+          "a collection defined in ORM models or migrations has no such file, so check it by reading its definition, which is not drift",
       },
+    },
+    noSource: {
+      reason:
+        "no source reference, so no CREATE TABLE in the .sql files read can be paired with it: this check reads CREATE TABLE statements in .sql files only",
+      to_check:
+        "source the collection to the .sql file whose CREATE TABLE creates its table, with the table's name as the symbol; a collection defined in ORM models or migrations has no such file, so check it by reading its definition, which is not drift",
     },
   },
   technology: {
@@ -594,12 +621,16 @@ async function verifyLayer(
   // JavaScript and TypeScript test files extraction read for their it() / test() calls: a case
   // sourced to one of them is compared here, whatever the plan-side coverage says of such cases.
   const testFilesRead = new Set(layer === "testing" ? (planned?.extraction.testFiles ?? []) : []);
+  // What the data-store check read, said with each reason it can't check a collection (#2023); the
+  // same words for every collection, so the not-checked groups stay whole.
+  const readNote = layer === "data-store" ? tablesReadNote(planned) : "";
+  const withRead = (why: { reason: string; to_check: string }) => (readNote ? { ...why, reason: `${why.reason}. ${readNote}` } : why);
   for (const e of live) {
     if (!checked(e.layer, e.type) || matched.has(e.id)) continue;
     const locations = locationsOf(e);
     if (!locations.length) {
       withoutSource++;
-      uncompared.push({ id: e.id, ...NO_SOURCE });
+      uncompared.push({ id: e.id, ...withRead(check.noSource ?? NO_SOURCE) });
       continue;
     }
     // System software declared in a dependency manifest: the manifest lists it, or it doesn't.
@@ -628,7 +659,7 @@ async function verifyLayer(
     const files = [...new Set(inScope.map((l) => l.file))];
     if (!files.length) {
       notChecked++;
-      uncompared.push({ id: e.id, ...(check.outOfScope[e.type] ?? check.outOfScope["*"]) });
+      uncompared.push({ id: e.id, ...withRead(check.outOfScope[e.type] ?? check.outOfScope["*"]) });
       continue;
     }
     const readAsTests = files.some((f) => testFilesRead.has(f));

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797177058190-vrk57mluw",
+  "changesetName": "verify-covers-config-only-changes-and-stale-sketches-as-built",
+  "gitHead": "25830d62006f42a215a80ac575834f6545347f40",
+  "since": "07e884cd",
+  "layers": null,
+  "writtenAt": "2026-12-13T15:53:16.693Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.tables-read-note",
+      "file": "cli/src/analyzers/layer-verify.ts",
+      "symbol": "tablesReadNote",
+      "name": "tablesReadNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-delete-call-for",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "modelDeleteCallFor",
+      "name": "modelDeleteCallFor",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says no CREATE TABLE was read when the code has no SQL schema, for a collection with no source (#2023)",
+      "name": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says no CREATE TABLE was read when the code has no SQL schema, for a collection with no source (#2023)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-what-a-data-store-00234725",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says what a data-store check read, and what would make a collection checkable, when its table is defined in code (#2023)",
+      "name": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says what a data-store check read, and what would make a collection checkable, when its table is defined in code (#2023)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-lists-each-element-by-the-file-to-6db346ea",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > lists each element by the file to read, and says it is not drift",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > lists each element by the file to read, and says it is not drift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-says-nothing-about-reading-files-780096d0",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > says nothing about reading files when everything was looked up",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > says nothing about reading files when everything was looked up",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34",
+      "file": "cli/tests/unit/mcp/changeset-verify-take-built.test.ts",
+      "symbol": "takeBuilt on an unplanned delete (#1979) > is a ready model_delete for an element the as-built changeset deletes and the plan keeps",
+      "name": "takeBuilt on an unplanned delete (#1979) > is a ready model_delete for an element the as-built changeset deletes and the plan keeps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-covers-only-the-ids-on-the-page-and-is-absent-c793dac2",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > covers only the ids on the page, and is absent when the list is empty",
+      "name": "in_model_only comes with a ready model_delete (#1979) > covers only the ids on the page, and is absent when the list is empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-is-left-out-of-the-summary-which-holds-no-entries",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > is left out of the summary, which holds no entries",
+      "name": "in_model_only comes with a ready model_delete (#1979) > is left out of the summary, which holds no entries",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-sends-the-full-ids-of-the-pages-elements-never-93c3a4b3",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > sends the full ids of the page's elements, never shortened, and deletes nothing itself",
+      "name": "in_model_only comes with a ready model_delete (#1979) > sends the full ids of the page's elements, never shortened, and deletes nothing itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-uses-an-api-entrys-dotted-path-not-its-internal-ac6256f3",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > uses an API entry's dotted path, not its internal id",
+      "name": "in_model_only comes with a ready model_delete (#1979) > uses an API entry's dotted path, not its internal id",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

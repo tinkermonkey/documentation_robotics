@@ -112,8 +112,27 @@ export const IN_CODE_ONLY_HINT =
   "http_path). For a route that is not product code (a test fixture, an example), codebase_extract with reject records it, and " +
   "this check then leaves it out.";
 
+/**
+ * The model_delete call that deletes the elements of a page of `in_model_only`, with their full ids
+ * (#1979). It is offered, never sent: the list says the code has no symbol an element names, which
+ * is evidence to read, not a ruling, so the agent reads the code behind each, takes out any it
+ * finds is still there, and sends the rest. With a changeset active the deletes stage into it.
+ * Undefined for an empty page.
+ */
+export function modelDeleteCallFor(entries: Array<{ id: string; path?: string }>) {
+  if (entries.length === 0) return undefined;
+  return {
+    tool: "model_delete",
+    arguments: { ids: entries.map((e) => e.path ?? e.id) },
+    note:
+      "Ready to send once you have read the code and confirmed each of these is gone (in_model_only is evidence: the code has no symbol the element names, or its file is gone, " +
+      "which a renamed file or symbol also reads as). Drop the ids of any you find still in the code, or record them with the right source reference instead. Nothing is deleted for you; " +
+      "with a changeset active the deletes stage into it, else activate one first.",
+  };
+}
+
 /** One layer's report with each list a page; `page.totals` holds every list's true length. */
-type PagedLayer = LayerVerifyReport & { page: MultiListPage };
+type PagedLayer = LayerVerifyReport & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor> };
 
 /**
  * A layer's report with every list a page of it: its buckets, the ids of its not-checked groups
@@ -127,10 +146,12 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
   // that is a third of the page.
   const lean = (entries: LayerVerifyEntry[]) =>
     entries.map((e) => (e.symbol !== undefined && e.symbol === e.name ? (({ symbol: _symbol, ...rest }) => rest)(e) : e));
+  const inModelOnly = pager.list("in_model_only", layer.buckets.in_model_only);
+  const modelDelete = modelDeleteCallFor(inModelOnly);
   const buckets = {
     matched: lean(pager.list("matched", layer.buckets.matched)),
     in_graph_only: lean(pager.list("in_graph_only", layer.buckets.in_graph_only)),
-    in_model_only: lean(pager.list("in_model_only", layer.buckets.in_model_only)),
+    in_model_only: lean(inModelOnly),
     not_indexed: lean(pager.list("not_indexed", layer.buckets.not_indexed)),
     ...(layer.buckets.ignored ? { ignored: lean(pager.list("ignored", layer.buckets.ignored)) } : {}),
     ...(layer.buckets.suggested_to_check ? { suggested_to_check: lean(pager.list("suggested_to_check", layer.buckets.suggested_to_check)) } : {}),
@@ -149,6 +170,7 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
       ...layer,
       ...(notChecked ? { not_checked: notChecked } : {}),
       buckets,
+      ...(modelDelete ? { model_delete: modelDelete } : {}),
       ...(relationships ? { relationships } : {}),
       page: pager.page(),
     },
@@ -162,7 +184,7 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
  */
 export function layerForResult(paged: PagedLayer): Record<string, unknown> {
   if (paged.layer !== "api") return { ...paged };
-  const { buckets: _buckets, not_checked: _notChecked, relationships: _relationships, page: _page, ...rest } = paged;
+  const { buckets: _buckets, not_checked: _notChecked, relationships: _relationships, page: _page, model_delete: _delete, ...rest } = paged;
   return { ...rest, lists: "the top-level buckets and not_checked are the API layer's lists" };
 }
 
@@ -172,14 +194,14 @@ export function layerForResult(paged: PagedLayer): Record<string, unknown> {
  * `summary`, for one layer at a time.
  */
 export function summaryOf(result: Record<string, any>): Record<string, unknown> {
-  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, ...rest } = result;
+  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, model_delete: _delete, ...rest } = result;
   return {
     ...rest,
     page: { totals: page.totals },
     ...(layers
       ? {
           layers: layers.map((l: Record<string, any>) => {
-            const { buckets: _b, not_checked: _n, relationships: _r, page: _p, lists: _l, ...keep } = l;
+            const { buckets: _b, not_checked: _n, relationships: _r, page: _p, lists: _l, model_delete: _d, ...keep } = l;
             return keep;
           }),
         }
@@ -288,6 +310,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const compose = (limit: number) => {
         const page = pageAt({ limit, offset: args.offset });
         const { paged, top, buckets } = page;
+        const apiDelete = modelDeleteCallFor(buckets.in_model_only);
         const shortened = paged.filter((p) => Object.keys(p.pager.pages).length > 0);
         const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) ? top.offset + top.limit : undefined;
         // The multi-list page: one offset pages every list, and totals holds each list's true length
@@ -334,6 +357,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ...rest,
           buckets,
           ...(report.layers ? { layers: paged.map((p) => layerForResult(p.layer)) } : {}),
+          ...(apiDelete ? { model_delete: apiDelete } : {}),
           ...(hints.length > 0 ? { hints } : {}),
           // The layers compared with the code: not one whose check failed, and not one whose check
           // ran and could compare nothing (status not_checked).

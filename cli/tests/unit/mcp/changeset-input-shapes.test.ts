@@ -57,6 +57,8 @@ describe("changeset_adopt_source_references without against (#1742)", () => {
     expect(none.isError).toBe(true);
     expect(none.content[0].text).toContain("Nothing to verify against");
     expect(none.content[0].text).toContain("references alone");
+    // adopt refuses against.code, so it is not offered there.
+    expect(none.content[0].text).not.toContain('"code": true');
     const withIds = await changesetAdoptSourceReferencesHandler({ changeset: "plan", ids: ["product.feature.x"], references: [{ id: "a", sourceFile: "src/export.ts" }], rootPath });
     expect(withIds.isError).toBe(true);
   });

@@ -21,6 +21,8 @@ export interface CodeSite {
 export interface CodeSymbolHit {
   exact: { file: string; symbol: string; line: number | null } | null;
   elsewhere: string[];
+  /** The symbol isn't in its file and the graph holds no code for that file (a configuration file's top-level keys): not an answer. */
+  fileHoldsNoCode?: boolean;
 }
 
 /** What the code graph can be asked. Implemented by the analyzer. */
@@ -59,7 +61,15 @@ export interface CodeEvidenceReport {
   planned: { label: string; elements: number; relationships: number };
   elements: CodeElementEvidence[];
   /** Planned elements the code can't be asked about: no source file and symbol, or a test sketch the test file's titles don't confirm. */
-  elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; reason: string }>;
+  elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; reason: string; /** The files its source reference names, to read. */ files?: string[] }>;
+  /**
+   * The not-checked elements by the file to read for them (#1965): a change to configuration the code
+   * graph doesn't hold (Ansible, workflow files, YAML) lands here, one entry per file, so the check is
+   * a read of each file against its elements. Reading is the check; a tool that can't look something up
+   * never counts it as absent or as drift. `noSourceFile` holds the ids that name no file at all.
+   */
+  toRead?: Array<{ file: string; elements: string[] }>;
+  noSourceFile?: string[];
   relationships: CodeLinkEvidence[];
   /** Planned links with an end the code can't be asked about. */
   relationshipsNotChecked: Array<{ planned: { source: string; predicate: string; target: string; op: "add" | "delete" }; reason: string }>;
@@ -105,12 +115,24 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
 
   const lookups: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
   const sketches: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
+  const sketchFile = new Map<string, string>();
   for (const element of plan.elements) {
     const site = siteOf(element);
-    if (site && isTestSketch(element)) sketches.push({ element, site });
-    else if (site) lookups.push({ element, site });
+    if (site && isTestSketch(element)) {
+      sketches.push({ element, site });
+      sketchFile.set(element.id, site.file);
+    } else if (site) lookups.push({ element, site });
     else {
-      report.elementsNotChecked.push({ planned: element.id, op: element.op, reason: "no source file and symbol to look for" });
+      // A file with no symbol (a workflow file, an Ansible role) can't be looked up in the graph: the file is to read.
+      const files = [...new Set((element.sourceReference?.locations ?? []).map((l) => l.file).filter(Boolean))];
+      report.elementsNotChecked.push({
+        planned: element.id,
+        op: element.op,
+        reason: files.length
+          ? `its source reference names ${files.join(", ")} but no symbol, and the code graph is asked for symbols: read the file for what the element says`
+          : "no source file and symbol to look for",
+        ...(files.length ? { files } : {}),
+      });
       report.summary.elements.notChecked++;
     }
   }
@@ -120,6 +142,15 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
     if (hit?.exact) {
       report.elements.push({ planned: element.id, op: element.op, site, found: "found", line: hit.exact.line });
       report.summary.elements.found++;
+    } else if (hit?.fileHoldsNoCode) {
+      // A configuration file the graph holds only top-level keys for: the lookup says nothing, so the file is to read (#1965).
+      report.elementsNotChecked.push({
+        planned: element.id,
+        op: element.op,
+        reason: `the code graph holds no code symbols for ${site.file} (a workflow or other configuration file), so "${site.symbol}" can't be looked up there: read the file for what the element says`,
+        files: [site.file],
+      });
+      report.summary.elements.notChecked++;
     } else if (hit && hit.elsewhere.length > 0) {
       report.elements.push({ planned: element.id, op: element.op, site, found: "elsewhere", candidates: hit.elsewhere });
       report.summary.elements.elsewhere++;
@@ -164,7 +195,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
       const lacking = [!from ? rel.source : "", !to ? rel.target : ""].filter(Boolean);
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
-        reason: `${lacking.join(" and ")} ${lacking.length > 1 ? "have" : "has"} no source file and symbol in the plan`,
+        reason: `${lacking.join(" and ")} ${lacking.length > 1 ? "have" : "has"} no symbol the code graph can look up (no source file, or a file with no symbol, or a file the graph holds no code for): read the code or files behind each end for the link`,
       });
       report.summary.relationships.notChecked++;
     }
@@ -182,6 +213,16 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
       report.summary.relationships.none++;
     }
   });
-  report.interpret = codeEvidenceInterpret(report);
+  // What to read: every not-checked element under the file that names it (#1965).
+  const byFile = new Map<string, string[]>();
+  const noFile: string[] = [];
+  for (const n of report.elementsNotChecked) {
+    const files = n.files ?? [sketchFile.get(n.planned)].filter((f): f is string => !!f);
+    if (files.length === 0) noFile.push(n.planned);
+    for (const f of files) byFile.set(f, [...(byFile.get(f) ?? []), n.planned]);
+  }
+  if (byFile.size) report.toRead = [...byFile].map(([file, elements]) => ({ file, elements }));
+  if (noFile.length) report.noSourceFile = noFile;
+  report.interpret = codeEvidenceInterpret({ ...report, toRead: report.toRead, noSourceFile: report.noSourceFile });
   return report;
 }

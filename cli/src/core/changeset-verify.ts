@@ -225,7 +225,7 @@ export interface ElementMatch {
 export interface TakeBuiltCall {
   /** The divergent field, or `predicate` / `direction` for a relationship; `element` / `relationship` for the calls that take an unplanned item. */
   field: string;
-  tool: "model_add" | "model_update" | "relationship_add" | "relationship_delete";
+  tool: "model_add" | "model_update" | "model_delete" | "relationship_add" | "relationship_delete";
   arguments: Record<string, unknown>;
   /** What to check before sending it (an id the name will not derive). */
   note?: string;
@@ -1577,7 +1577,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
         "Judge each first (the build may be what is wrong); they are offered, never applied, and stage into the active changeset (activate the plan). Description notes are never offered. "
       : "") +
     (report.elements.unplanned.length + report.relationships.unplanned.length > 0
-      ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link. Send the ones you agree belong in the plan; nothing is copied for you. '
+      ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link, and a ready model_delete for an element the build deleted that the plan does not (several can go in one ids list). Send the ones you agree belong in the plan; nothing is copied for you. '
       : "") +
     nextPageSentence(pager) +
     (unverifiable.some((line) => line.includes(" more)")) || missing.some((line) => line.includes(" more]"))
@@ -2666,6 +2666,18 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return element && !element.change ? builtId : undefined;
   };
   for (const unplanned of report.elements.unplanned) {
+    // A delete the as-built changeset holds that the plan lacks (#1979): the ready call that deletes it in the plan.
+    if (unplanned.change === "deleted") {
+      unplanned.takeBuilt = [
+        {
+          field: "element",
+          tool: "model_delete",
+          arguments: { ids: [unplanned.id] },
+          note: "the as-built changeset deletes it; read the code to confirm it is gone before sending. Several can go in one call: put their ids in one ids list",
+        },
+      ];
+      continue;
+    }
     const element = builtById.get(unplanned.id);
     if (!element || unplanned.change !== "added") continue;
     const links = built.relationships.flatMap((rel) => {
