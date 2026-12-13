@@ -238,8 +238,9 @@ describe("codebase_extract where an index can't be built", () => {
       found: [{ name: "cbm", display_name: "codebase-memory-mcp", description: "", homepage: "https://example.test/cbm", installed: false }],
     });
     const error = fail(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    expect(error.error).toBe("The code was not indexed, and codebase_extract couldn't index it first: No code analyzer is installed");
-    expect(error.suggestions.join("\n")).toContain("npm install -g codebase-memory-mcp");
+    expect(error.error).toBe(
+      "The code was not indexed, and codebase_extract couldn't index it first: No code analyzer is installed. Install codebase-memory-mcp with: npm install -g codebase-memory-mcp (0.13.0 or later)"
+    );
     expect(h.spawns).toHaveLength(0);
   });
 });

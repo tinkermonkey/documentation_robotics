@@ -319,8 +319,9 @@ describe("codebase_index", () => {
     const h = harness();
     h.installed.value = false;
     const error = fail(await createCodebaseIndexHandler(h.deps)({ rootPath }));
+    // The message carries the command and the minimum version: agents quote the message alone (#2014).
     expect(error.error).toContain("No code analyzer is installed");
-    expect(error.suggestions.join("\n")).toContain("npm install -g codebase-memory-mcp");
+    expect(error.error).toContain("npm install -g codebase-memory-mcp (0.13.0 or later)");
     expect(error.suggestions.join("\n")).toContain("codebase_index");
     expect(h.spawns).toHaveLength(0);
     expect(await readSession(rootPath)).toBeNull();

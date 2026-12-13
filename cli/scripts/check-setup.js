@@ -3,7 +3,9 @@
  * Preflight for cli/ scripts that need an installed and built tree. A fresh git
  * worktree has neither node_modules nor the git-ignored src/generated/, and
  * tsc then fails with "This is not the tsc command" or "Cannot find module
- * ../generated/layer-registry.js" (#1740). Prints one line naming what to run.
+ * ../generated/layer-registry.js" (#1740). The repo root has its own node_modules
+ * (the spec build and its tests, #1987): without it the build-spec tests fail with
+ * errors that don't say why. Prints one line naming what to run.
  *
  * Usage: node scripts/check-setup.js [--deps-only]
  */
@@ -11,16 +13,37 @@ import { existsSync } from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
 
-const cliDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const depsOnly = process.argv.includes("--deps-only");
+/**
+ * What to run to finish setting up this tree, or null when it is set up. The repo-root
+ * install is only checked inside the repository (the spec build script is there); a cli/
+ * outside it (an installed package) has no root to install.
+ */
+export function setupProblem(cliDir, { depsOnly = false } = {}) {
+  const rootDir = path.join(cliDir, "..");
+  const inRepo = existsSync(path.join(rootDir, "spec", "scripts", "build-spec.ts"));
+  const missingCliDeps = !existsSync(path.join(cliDir, "node_modules", ".bin", "tsc"));
+  const missingRootDeps = inRepo && !existsSync(path.join(rootDir, "node_modules", "ajv"));
 
-let problem = null;
-if (!existsSync(path.join(cliDir, "node_modules", ".bin", "tsc"))) {
-  problem = "run `npm ci` in cli/ (and at the repo root for `npm run build:spec`), then `npm run build` in cli/";
-} else if (!depsOnly && !existsSync(path.join(cliDir, "src", "generated", "layer-registry.ts"))) {
-  problem = "run `npm run build` in cli/ (src/generated/ is not built)";
+  if (missingCliDeps && missingRootDeps) {
+    return "run `npm ci` at the repo root and in cli/, then `npm run build` in cli/";
+  }
+  if (missingRootDeps) {
+    return "run `npm ci` at the repo root (its node_modules is missing, and the build-spec tests fail with unrelated errors without it)";
+  }
+  if (missingCliDeps) {
+    return "run `npm ci` in cli/ (and at the repo root for `npm run build:spec`), then `npm run build` in cli/";
+  }
+  if (!depsOnly && !existsSync(path.join(cliDir, "src", "generated", "layer-registry.ts"))) {
+    return "run `npm run build` in cli/ (src/generated/ is not built)";
+  }
+  return null;
 }
-if (problem) {
-  console.error(`Fresh worktree? ${problem}.`);
-  process.exit(1);
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const cliDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const problem = setupProblem(cliDir, { depsOnly: process.argv.includes("--deps-only") });
+  if (problem) {
+    console.error(`Fresh worktree? ${problem}.`);
+    process.exit(1);
+  }
 }

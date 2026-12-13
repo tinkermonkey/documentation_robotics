@@ -11,6 +11,7 @@ import { CLIError } from "../../../src/utils/errors.js";
 import { analyzerUnavailableError } from "../../../src/analyzers/active-analyzer.js";
 import { noUsableAnalyzersReport, type DiscoverAnalyzerOption } from "../../../src/commands/discover-logic.js";
 import { ErrorCategory } from "../../../src/utils/errors.js";
+import { ANALYZER_INSTALL_STEP, analyzerInstallGuide } from "../../../src/analyzers/install-guide.js";
 
 const TIMEOUT_ERROR =
   "initialize timed out after 30000ms (set DR_CBM_INIT_TIMEOUT_MS to allow longer)";
@@ -36,7 +37,7 @@ describe("cbmNotInstalledError (extract, verify, index and graph reads)", () => 
     const error = cbmNotInstalledError(missing);
     expect(error.message).toBe("CBM analyzer not installed");
     expect(error.exitCode).toBe(ErrorCategory.NOT_FOUND);
-    expect(error.suggestions![0]).toContain("Install codebase-memory-mcp");
+    expect(error.suggestions![0]).toBe(analyzerInstallGuide());
   });
 });
 
@@ -82,8 +83,9 @@ describe("analyzerUnavailableError (dr analyzer index)", () => {
   it("points at discover and the homepage when the analyzer is not installed", async () => {
     const error = await analyzerUnavailableError("cbm", missing);
     expect(error.message).toBe("Analyzer not installed: cbm");
-    expect(error.suggestions![0]).toContain("dr analyzer discover");
-    expect(error.suggestions![1]).toStartWith("Visit: ");
+    expect(error.suggestions![0]).toBe(analyzerInstallGuide());
+    expect(error.suggestions![1]).toContain("dr analyzer discover");
+    expect(error.suggestions![2]).toStartWith("Visit: ");
   });
 });
 
@@ -98,7 +100,8 @@ describe("noUsableAnalyzersReport (dr analyzer discover, text mode)", () => {
     const report = noUsableAnalyzersReport([option("CBM", missing)]);
     expect(report.heading).toBe("No analyzers installed. Install one of the following:");
     expect(report.entries).toEqual([{ name: "CBM", homepage: "https://example.com/CBM" }]);
-    expect(report.hints).toEqual(["To install: follow the links above or use your package manager"]);
+    expect(report.hints).toEqual([`To install: ${ANALYZER_INSTALL_STEP}`]);
+    expect(ANALYZER_INSTALL_STEP).toBe("npm install -g codebase-memory-mcp (0.13.0 or later)");
   });
 
   it("names why a found binary could not be started and drops the install advice", () => {
@@ -116,6 +119,6 @@ describe("noUsableAnalyzersReport (dr analyzer discover, text mode)", () => {
     expect(report.heading).toContain("could not be started, or not installed");
     expect(report.entries[0].error).toBe(TIMEOUT_ERROR);
     expect(report.entries[1].error).toBeUndefined();
-    expect(report.hints).toContain("To install: follow the links above or use your package manager");
+    expect(report.hints).toContain(`To install: ${ANALYZER_INSTALL_STEP}`);
   });
 });

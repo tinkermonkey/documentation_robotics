@@ -22,6 +22,10 @@ A changeset is for a change to the model; a change to behavior only, which leave
    **Done when** line. Find or stage the goal, requirement or feature it serves.
    With no model yet, confirm the model's name before `project_init`, and ask whether to bootstrap
    it from the code or let it grow with each change.
+   If `codebase_index` answers "No code analyzer is installed", plan anyway and say plainly, in the
+   intent and to the human, that the plan was made without a code index: nothing in it was checked
+   against the code, and Verify can't run until there is one. The user installs the analyzer
+   (`npm install -g codebase-memory-mcp`, 0.13.0 or later; restart the client after).
 2. **Orient**: `model_search`, `model_show`, `model_trace` for what exists; `spec_type` for each
    type you will add. Within reason, every connection the spec models for a type is expected,
    though not every one will exist.
