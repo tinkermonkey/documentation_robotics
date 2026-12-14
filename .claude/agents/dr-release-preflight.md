@@ -39,7 +39,8 @@ git fetch -q origin && git log --oneline HEAD..origin/main   # main commits miss
 - The tree must be clean. In particular `cli-validation/test-project/baseline/` must have no
   uncommitted edits: phase 5's compatibility suite runs `git checkout` on it and would drop them.
 - `cli/node_modules` and `cli-validation/test-suite/node_modules` must exist, and `bun` must be on
-  PATH.
+  PATH. You are read-only, so a missing install is a failure to report, not to fix: name `npm ci` in
+  that folder for the caller to run.
 - Note whether Docker is available (`docker info`). Phase 6 needs it; its absence isn't an
   environment failure, but phase 6 then reports "not run".
 - Report commits on main that the branch lacks.

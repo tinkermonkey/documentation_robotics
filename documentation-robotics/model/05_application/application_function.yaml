@@ -9582,7 +9582,7 @@ application.applicationfunction.dr-bot-agent-args:
   type: applicationfunction
   layer_id: application
   name: drBotAgentArgs
-  description: "Extra `claude` arguments that make `--agent dr-architect` run `agent`: the bundled or installed copy with the mode's missing dr MCP tools added and the code-check tools (codebase_index, codebase_extract, codebase_verify, codebase_tests) removed, and a line appended to its prompt saying the chat has no code checks, because the chat guard refuses them."
+  description: "Extra `claude` arguments that make `--agent dr-architect` run `agent`: the bundled or installed copy with the mode's missing dr MCP tools added and the code-check tools (codebase_index, codebase_extract, codebase_verify, codebase_tests) and the landing preview (changeset_commit_preview) removed, and a line appended to its prompt saying the chat has none of them, because the chat guard refuses them."
   source_reference:
     provenance: extracted
     locations:
@@ -36372,7 +36372,7 @@ application.applicationfunction.setup-problem:
   type: applicationfunction
   layer_id: application
   name: setupProblem
-  description: "check-setup's preflight: what to run to finish setting up a worktree (the cli install, the repo-root install, the build), or null."
+  description: "check-setup's preflight: what to run to finish setting up a worktree (the cli install, the repo-root install, the fs-compatibility suite's own install when asked with --suite, the build), or null."
   source_reference:
     provenance: manual
     locations:
