@@ -72325,3 +72325,201 @@ testing.testcasesketch.check-setup-1740-1987-does-not-ask-for-the-suite-install-
     created_at: 2026-12-14T21:18:43.863Z
     updated_at: 2026-12-14T21:18:43.863Z
     version: 1
+testing.testcasesketch.changeset-show-detail-summary-gives-one-entry-per-change-with-totals-changed-fields-and-no-snapshots:
+  id: a17f619c-13d2-4241-883b-5b61a7169cf0
+  path: testing.testcasesketch.changeset-show-detail-summary-gives-one-entry-per-change-with-totals-changed-fields-and-no-snapshots
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_show detail > summary gives one entry per change with totals, changed fields and no snapshots
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-iteration-tools.test.ts
+        symbol: changeset_show detail > summary gives one entry per change with totals, changed fields and no snapshots
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.model-update-attribute-patch-merges-over-values-the-active-changeset-already-staged:
+  id: 0ae75f51-b5c1-4d3a-bc8f-137c7c1c8174
+  path: testing.testcasesketch.model-update-attribute-patch-merges-over-values-the-active-changeset-already-staged
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update attributePatch > merges over values the active changeset already staged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-iteration-tools.test.ts
+        symbol: model_update attributePatch > merges over values the active changeset already staged
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.a-landed-update-bumps-the-elements-metadata-2136-sets-updated-at-to-the-landing-time-and-increments-b0655853:
+  id: 367a9660-b941-4527-a42a-65b0fff4d9ce
+  path: testing.testcasesketch.a-landed-update-bumps-the-elements-metadata-2136-sets-updated-at-to-the-landing-time-and-increments-b0655853
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed update bumps the element's metadata (#2136) > sets updated_at to the landing time and increments version, keeping created_at
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a landed update bumps the element's metadata (#2136) > sets updated_at to the landing time and increments version, keeping created_at
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-leaves-source-reference-out-when-the-update-f44e1193:
+  id: c32005ab-b846-4567-9afa-ba63d1a3e5e8
+  path: testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-leaves-source-reference-out-when-the-update-f44e1193
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief names a source-location change (#2192) > leaves source_reference out when the update does not touch it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: changeset_brief names a source-location change (#2192) > leaves source_reference out when the update does not touch it
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-lists-source-reference-in-changed-fields-with-a4bfc7a5:
+  id: 4d7d4828-047d-4751-a55e-22acea3078c0
+  path: testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-lists-source-reference-in-changed-fields-with-a4bfc7a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief names a source-location change (#2192) > lists source_reference in changedFields with the location counts and the locations added and removed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: changeset_brief names a source-location change (#2192) > lists source_reference in changedFields with the location counts and the locations added and removed
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.model-update-rename-id-2052-does-nothing-to-the-id-when-the-name-derives-the-one-it-has:
+  id: 2ed13392-682e-45fd-82bd-3f85ecac1923
+  path: testing.testcasesketch.model-update-rename-id-2052-does-nothing-to-the-id-when-the-name-derives-the-one-it-has
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update renameId (#2052) > does nothing to the id when the name derives the one it has
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: model_update renameId (#2052) > does nothing to the id when the name derives the one it has
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.model-update-rename-id-2052-is-refused-without-a-name-and-beside-new-id:
+  id: cee6ed4f-d0e3-4038-9b7b-927d5e4388ab
+  path: testing.testcasesketch.model-update-rename-id-2052-is-refused-without-a-name-and-beside-new-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update renameId (#2052) > is refused without a name, and beside newId
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: model_update renameId (#2052) > is refused without a name, and beside newId
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.model-update-rename-id-2052-renames-to-the-id-the-new-name-derives-with-its-source-reference-in-one-42e44974:
+  id: 509c1295-1f1c-4d49-a825-36ffef001c69
+  path: testing.testcasesketch.model-update-rename-id-2052-renames-to-the-id-the-new-name-derives-with-its-source-reference-in-one-42e44974
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update renameId (#2052) > renames to the id the new name derives, with its source reference, in one call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: model_update renameId (#2052) > renames to the id the new name derives, with its source reference, in one call
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.model-update-rename-id-2052-takes-the-hashed-id-of-a-long-name-without-the-caller-copying-it:
+  id: 56073a8f-ff63-4594-8580-119063d3cb79
+  path: testing.testcasesketch.model-update-rename-id-2052-takes-the-hashed-id-of-a-long-name-without-the-caller-copying-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update renameId (#2052) > takes the hashed id of a long name without the caller copying it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: model_update renameId (#2052) > takes the hashed id of a long name without the caller copying it
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-folds-the-second-update-into-the-cce0ed9d:
+  id: 87f4a777-1682-4a22-82cb-07bcdf10f607
+  path: testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-folds-the-second-update-into-the-cce0ed9d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: repeat updates to one base element are one staged update (#2053) > folds the second update into the first, so changeset_show and changeset_brief agree
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: repeat updates to one base element are one staged update (#2053) > folds the second update into the first, so changeset_show and changeset_brief agree
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-reports-the-distinct-elements-for-a-d55e100f:
+  id: ef1b9f45-94db-4f20-a9d6-b465af412b78
+  path: testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-reports-the-distinct-elements-for-a-d55e100f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: repeat updates to one base element are one staged update (#2053) > reports the distinct elements for a changeset staged with two updates to one element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: repeat updates to one base element are one staged update (#2053) > reports the distinct elements for a changeset staged with two updates to one element
+  metadata:
+    created_at: 2026-12-14T21:41:40.633Z
+    updated_at: 2026-12-14T21:41:40.633Z
+    version: 1

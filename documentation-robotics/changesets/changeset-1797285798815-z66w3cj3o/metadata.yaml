@@ -1,0 +1,19 @@
+id: changeset-1797285798815-z66w3cj3o
+name: close-model-gaps-pr-2237
+description: |-
+  Close the small description and link gaps the landed `updates-record-what-changed` plan left against the code of PR #2237 (#2136, #2053, #2192, #2052).
+
+  **In scope:**
+  - `data-model.objectschema.update-outcome`: names `foldedIntoUpdate` (#2053).
+  - `data-model.objectschema.changeset-summary`: totals gain `updatedElements` (#2053).
+  - `data-model.objectschema.compact-change`, `brief-element-change`, `build-change`, `compact-layer-change`: carry `BriefFieldChange` / `sourceLocations` (#2192), linked to `brief-field-change`.
+  - `application.applicationfunction.staging-area-manager-commit`: says the update branch lives in the private `commitUntracked` that `commit` wraps (#2136).
+
+  **Done when:** the model describes the merged code on these points; not landed here.
+created: 2026-12-14T22:03:18.917Z
+modified: 2026-12-14T22:05:29.030Z
+status: committed
+baseSnapshot: v2:sha256:fa8d5f8dcce73528150aab95c48470dfab2777c67203826a9b40c9e480722984
+origin:
+  kind: plan
+purpose: plan

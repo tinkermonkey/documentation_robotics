@@ -1,0 +1,20 @@
+id: changeset-1797282961953-g5uwe3uo9
+name: updates-record-what-changed
+description: |-
+  Staged updates and landings record exactly what changed (#2136, #2053, #2192, #2052; workstream #2204, milestone 0.21.0).
+
+  **In scope:**
+  - `application.applicationfunction.staging-area-manager-commit`: the update branch of a landing bumps the base element's `metadata.updated_at` and `version` (#2136).
+  - `application.applicationfunction.mutation-handler-execute-update`: a repeat update to one base element is folded into its first staged update, as an update to an added element is folded into the add, so `changeset_show` and `changeset_brief` count it once (#2053).
+  - `application.applicationfunction.changeset-summary-summarize-changeset`: counts distinct elements beside the raw updates, for changesets staged before the fold (#2053).
+  - `application.applicationfunction.build-brief`: `changedFields` carries `source_reference` with location counts and the added and removed files (#2192).
+  - `application.applicationfunction.update-element` and `data-model.objectschema.model-update-args`: `renameId: true` renames to the id the new name derives, in one call (#2052).
+
+  **Done when:** each report has a test, the four trace to the model-update and changeset features, and the as-built extract matches.
+created: 2026-12-14T21:16:02.020Z
+modified: 2026-12-14T21:59:37.805Z
+status: committed
+baseSnapshot: v2:sha256:725ea8241bb6df6fcbc1eb3375c84edc8013945c985e205f379f2f62f5c2b775
+origin:
+  kind: plan
+purpose: plan
