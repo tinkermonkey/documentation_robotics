@@ -1,0 +1,15 @@
+id: changeset-1797258062315-610hmfmdb
+name: house-milestones-2026-12-14-reached
+description: |-
+  House milestone "0.20.0 — Dogfood fixes after 0.19.0" was reached on 2026-12-14 (CLI 0.20.0 tagged and published, all six criteria met). Bring its `product.milestone` in line.
+
+  **In scope:** `product.milestone.n-0-20-0-dogfood-fixes-after-0-19-0`: status `active → completed`, and its documentation says when it was reached.
+
+  **Done when:** the element reads `completed` with the date in its documentation. Code: none changed.
+created: 2026-12-14T14:21:02.364Z
+modified: 2026-12-14T14:21:38.669Z
+status: committed
+baseSnapshot: v2:sha256:75423fa98779a59c3809575b91990dbc1ce32c7bfc84d652a593304c166530e8
+origin:
+  kind: plan
+purpose: plan

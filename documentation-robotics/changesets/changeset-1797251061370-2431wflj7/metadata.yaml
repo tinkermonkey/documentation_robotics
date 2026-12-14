@@ -1,0 +1,15 @@
+id: changeset-1797251061370-2431wflj7
+name: house-milestones-2026-12-14
+description: |-
+  Mirror the House milestone "0.20.0 — Dogfood fixes after 0.19.0" (CLI 0.20.0) into the model as a `product.milestone`.
+
+  **In scope:** add `product.milestone.n-0-20-0-dogfood-fixes-after-0-19-0`, status `active` (the release is cut but not yet tagged or reached). No status changes to existing milestones, no `precedes` links (the neighbouring 0.19.0 and 0.21.0 milestones are not in the model), no `scheduled-for` links (no feature or capability is plainly scheduled for it).
+
+  **Done when:** the milestone is in the model with its definition and criteria in `documentation`.
+created: 2026-12-14T12:24:21.418Z
+modified: 2026-12-14T12:25:08.271Z
+status: committed
+baseSnapshot: v2:sha256:c742b6b62aaa72504219f0ebc322905ce27e97dd33c571ec95d9563b0e604848
+origin:
+  kind: plan
+purpose: plan
