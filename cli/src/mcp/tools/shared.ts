@@ -6,6 +6,7 @@
  * logic.
  */
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, statSync, type Dirent } from "node:fs";
 import path from "node:path";
@@ -440,6 +441,22 @@ const MCP_NO_MODEL_SUGGESTIONS = [
   "Pass rootPath if the model is in a different folder",
 ];
 
+/**
+ * Set while a CLI command runs a tool's handler (`dr changeset brief`, `dr project status`): the
+ * handler's refusals are then the CLI's, not an MCP client's. Outside it (every MCP call) nothing
+ * here changes.
+ */
+const cliSurface = new AsyncLocalStorage<true>();
+
+/**
+ * Runs a tool handler as the CLI surface (#2123): `runTool` logs no `[mcp] tool error:` line, which
+ * is for the operator of an MCP server, and a missing model is answered with the CLI's own
+ * suggestions (`dr init`) rather than the MCP ones.
+ */
+export function runAsCli<T>(run: () => Promise<T>): Promise<T> {
+  return cliSurface.run(true, run);
+}
+
 /** Converts a thrown error into a structured, non-throwing tool error result. */
 export function errorResult(error: unknown): CallToolResult {
   if (error instanceof CLIError) {
@@ -454,7 +471,9 @@ export function errorResult(error: unknown): CallToolResult {
               category: errorCategoryName(error.exitCode),
               suggestions:
                 error instanceof ModelNotFoundError
-                  ? (error.mcpSuggestions ?? MCP_NO_MODEL_SUGGESTIONS)
+                  ? cliSurface.getStore() === true
+                    ? (error.suggestions ?? [])
+                    : (error.mcpSuggestions ?? MCP_NO_MODEL_SUGGESTIONS)
                   : (error.suggestions ?? []),
               ...(context?.operation ? { operation: context.operation } : {}),
               ...(context?.relatedElements ? { relatedElements: context.relatedElements } : {}),
@@ -497,7 +516,7 @@ export async function runTool(fn: () => Promise<CallToolResult>): Promise<CallTo
   try {
     return await fn();
   } catch (error) {
-    logToolError(error);
+    if (cliSurface.getStore() !== true) logToolError(error);
     if (error instanceof ChangesetOnlyError) {
       // A base-model save was refused (DR_CHANGESET_ONLY) after the handler may already have
       // edited the cached model in memory: drop the cache so the next call rereads disk, and

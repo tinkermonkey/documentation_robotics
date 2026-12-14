@@ -6,11 +6,7 @@
  * `cli/src/core/changeset-analysis.ts`. The answer is the tool's JSON, which is what an agent reads.
  */
 
-import path from "node:path";
 import { Command, InvalidArgumentError } from "commander";
-import ansis from "ansis";
-import { z } from "zod";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { BRIEF_SECTIONS } from "../core/changeset-brief-compact.js";
 import {
   changesetBriefHandler,
@@ -20,6 +16,7 @@ import {
 } from "../mcp/tools/changeset-analysis-tools.js";
 import type { ChangesetBriefArgs, ChangesetImpactArgs } from "../mcp/tools/changeset-analysis-tools.js";
 import { isJson } from "../utils/globals.js";
+import { parseInteger, rootPathOf, runChangesetAnalysis, runChecked, withoutUndefined } from "./mcp-command.js";
 
 /** The options of `dr changeset brief`, as commander hands them over. */
 export interface ChangesetBriefOptions {
@@ -60,63 +57,6 @@ export interface ChangesetImpactOptions {
   expandHubs?: boolean;
 }
 
-/** Where the model is read from: `--model`, else the working directory (the project is found upward from it). */
-export function rootPathOf(model: string | undefined): string {
-  return path.resolve(model ?? process.cwd());
-}
-
-/**
- * Runs one handler and prints its answer as the tool returns it. A refusal (no model, no such
- * changeset, a milestone with nothing in the plan) is reported as the CLI's own error, with the
- * tool's suggestions, and the exit code is 1. With `--json` the refusal is JSON too.
- */
-export async function runChangesetAnalysis(run: () => Promise<CallToolResult>, json: boolean): Promise<void> {
-  const result = await run();
-  const text = result.content.map((part) => (part.type === "text" ? part.text : "")).join("\n");
-  if (!result.isError) {
-    console.log(text);
-    return;
-  }
-  let message = text;
-  let suggestions: string[] = [];
-  try {
-    const parsed = JSON.parse(text) as { error?: string; suggestions?: string[] };
-    message = parsed.error ?? text;
-    suggestions = parsed.suggestions ?? [];
-  } catch {
-    // Not the tool's JSON refusal: the text as it is.
-  }
-  if (json) {
-    console.log(JSON.stringify({ status: "error", code: 1, message, ...(suggestions.length > 0 ? { suggestions } : {}) }));
-  } else {
-    console.error(ansis.red(`Error: ${message}`));
-    for (const suggestion of suggestions) console.error(ansis.dim(`  ${suggestion}`));
-  }
-  process.exit(1);
-}
-
-/**
- * Checks the options against the tool's own input schema, the check an MCP client's call goes through
- * before the handler runs, so a value the tool would refuse is refused here with the same limits and
- * the schema stays the one place they are written. A refusal names the option (`--max-hops`).
- */
-export async function runChecked<A extends object>(
-  shape: z.ZodRawShape,
-  args: A,
-  handler: (args: A) => Promise<CallToolResult>
-): Promise<CallToolResult> {
-  const parsed = z.object(shape).safeParse(args);
-  if (parsed.success) return handler(parsed.data as A);
-  const error = parsed.error.issues
-    .map((issue) => {
-      const field = String(issue.path[0] ?? "");
-      const option = field ? `--${field.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}` : "options";
-      return `${option}: ${issue.message}`;
-    })
-    .join("; ");
-  return { isError: true, content: [{ type: "text", text: JSON.stringify({ error }) }] };
-}
-
 /** `--sections a,b`, `--layers a,b`: a comma-separated list, trimmed, empties dropped. */
 export function parseList(value: string): string[] {
   return value
@@ -128,16 +68,6 @@ export function parseList(value: string): string[] {
 /** Keeps the lists of repeated uses of one option together: `--ids a --ids b,c` is a, b, c. */
 function collectList(value: string, previous: string[] | undefined): string[] {
   return [...(previous ?? []), ...parseList(value)];
-}
-
-export function parseInteger(min: number) {
-  return (value: string): number => {
-    const n = Number(value);
-    if (!Number.isInteger(n) || n < min) {
-      throw new InvalidArgumentError(`must be an integer of at least ${min}`);
-    }
-    return n;
-  };
 }
 
 /** `--since`: a revision number, or the revisionToken an earlier brief returned (`9:0f1593f36845`, or `-1:…` for a changeset with nothing staged yet). */
@@ -202,11 +132,6 @@ export async function changesetImpactCommand(changeset: string | undefined, opti
     expandHubs: options.expandHubs,
   };
   await runChangesetAnalysis(() => runChecked(changesetImpactTool.inputSchema, withoutUndefined(args), changesetImpactHandler), json);
-}
-
-/** The handlers read an argument that is present, so one left out is not passed as undefined. */
-export function withoutUndefined<T extends object>(args: T): T {
-  return Object.fromEntries(Object.entries(args).filter(([, value]) => value !== undefined)) as T;
 }
 
 /** Registers `brief` and `impact` under `dr changeset`. */
