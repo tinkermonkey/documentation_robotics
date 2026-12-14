@@ -606,6 +606,18 @@ describe("codebase_extract decide: the status of test-sketch cards (#2108)", () 
     const staged = (await changesetOf(run.changeset.id)).changes.filter((c) => c.type === "add");
     expect(staged.map((c) => (c.after as any).attributes.status)).toEqual(["implemented", "implemented", "implemented"]);
   }, SLOW);
+
+  it("a test-sketch card shows the status accepting it would record, and nothing is staged until the agent decides (#2108)", async () => {
+    const h = await testProject();
+    const real = createRealCodebaseExtractHandler(h.deps);
+    const first = ok(await real({ rootPath }));
+    expect(first.staged.adds).toBe(0);
+    const viewed = ok(await real({ rootPath, view: { label: "TestCase" } }));
+    const card = viewed.undecided.items.find((c: any) => c.label === "TestCase");
+    expect(card.suggestion).toMatchObject({ as: "testing.testcasesketch", attributes: { status: "automated" } });
+    expect(card.reason).toContain('status: "automated"');
+    expect(card.reason).toContain("decide with attributes");
+  }, SLOW);
 });
 
 describe("codebase_extract shared helpers and relationship rules", () => {

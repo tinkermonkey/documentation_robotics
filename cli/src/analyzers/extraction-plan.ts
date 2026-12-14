@@ -1336,14 +1336,21 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         );
         tally("open");
       } else {
+        // The attributes accepting it would record when the agent gives none (a test sketch's status): shown, so the agent decides on them (#2108).
+        const dot = suggestion.as.indexOf(".");
+        const defaults = dot > 0 ? deriveAttributes(suggestion.as.slice(0, dot), suggestion.as.slice(dot + 1), s, siblingsOf(env, s)).defaults : {};
+        const shown: Suggestion = Object.keys(defaults).length ? { ...suggestion, attributes: defaults } : suggestion;
+        const attributesNote = shown.attributes
+          ? ` Accepting it records ${Object.entries(shown.attributes).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} (a default, not read from the code): decide with attributes to give your own.`
+          : "";
         plan.undecided.push(
           cardFor(
             s,
             "suggested",
             suggestion.as === "none"
               ? `Rule ${suggestion.rule} suggests it is not a model element (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.`
-              : `Rule ${suggestion.rule} suggests ${suggestion.as} (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.`,
-            { candidates: suggestion.as === "none" ? [] : [suggestion.as], rule: suggestion.rule, suggestion, ...(hint && suggestion.as === "none" ? { hint, hintFrom: `label-default:${card.label}` } : {}) }
+              : `Rule ${suggestion.rule} suggests ${suggestion.as} (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.${attributesNote}`,
+            { candidates: suggestion.as === "none" ? [] : [suggestion.as], rule: suggestion.rule, suggestion: shown, ...(hint && suggestion.as === "none" ? { hint, hintFrom: `label-default:${card.label}` } : {}) }
           )
         );
         tally("suggested");
