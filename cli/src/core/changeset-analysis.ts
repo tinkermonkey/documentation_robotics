@@ -25,6 +25,8 @@ import type { Annotation } from "./annotation-store.js";
 import { originLabel } from "./changeset.js";
 import type { ChangesetDrift } from "./changeset-base-index.js";
 import { changesetRevisionToken } from "./changeset-graph.js";
+import { stagedSourceReference } from "./staged-source-reference.js";
+import type { SourceReference } from "../types/source-reference.js";
 import type { ChangesetGraph, GraphElement, GraphRelationship, Neighbor } from "./changeset-graph.js";
 import { acceptedGapKey, acceptedGapView, findAcceptedGap, isFlaggedGap, gapTripleKey, toShortDirection, type AcceptedGapView } from "./accepted-gaps.js";
 
@@ -254,6 +256,20 @@ export interface BriefConnection {
   status: GraphRelationship["status"];
 }
 
+/**
+ * One field an update changes. For `source_reference`, before and after are the location counts,
+ * `added` and `removed` the locations that came and went (`file`, or `file#symbol` when it names
+ * one), and `provenance` how it was made when that changed (#2192).
+ */
+export interface BriefFieldChange {
+  field: string;
+  before: unknown;
+  after: unknown;
+  added?: string[];
+  removed?: string[];
+  provenance?: { before?: string; after?: string };
+}
+
 export interface BriefElementChange {
   op: "added" | "updated" | "deleted";
   id: string;
@@ -261,7 +277,7 @@ export interface BriefElementChange {
   name: string;
   description?: string;
   attributes?: Record<string, unknown>;
-  changedFields?: Array<{ field: string; before: unknown; after: unknown }>;
+  changedFields?: BriefFieldChange[];
   /**
    * Who decided the element's change, in one line (`tier1 clef p=0.82/0.71`, `tier0
    * node-mapping:Route`; see `originLabel`): elements codebase_extract staged only.
@@ -901,11 +917,31 @@ function describeChange(graph: ChangesetGraph, element: GraphElement, origin?: s
   return change;
 }
 
-function diffFields(
-  before: Record<string, unknown>,
-  after: GraphElement
-): Array<{ field: string; before: unknown; after: unknown }> {
-  const fields: Array<{ field: string; before: unknown; after: unknown }> = [];
+/** A source reference's locations as `file`, or `file#symbol` when the location names a symbol. */
+const locationKeys = (ref: SourceReference | undefined): string[] =>
+  (ref?.locations ?? []).map((l) => (l.symbol ? `${l.file}#${l.symbol}` : l.file));
+
+/** The source reference's change: location counts, the locations added and removed, a new provenance. */
+function diffSourceReference(before: SourceReference | undefined, after: SourceReference | undefined): BriefFieldChange | undefined {
+  const was = locationKeys(before);
+  const now = locationKeys(after);
+  const added = now.filter((key) => !was.includes(key));
+  const removed = was.filter((key) => !now.includes(key));
+  const provenanceChanged = before?.provenance !== after?.provenance;
+  const repositoryChanged = JSON.stringify(before?.repository ?? null) !== JSON.stringify(after?.repository ?? null);
+  if (added.length === 0 && removed.length === 0 && !provenanceChanged && !repositoryChanged) return undefined;
+  return {
+    field: "source_reference",
+    before: was.length,
+    after: now.length,
+    ...(added.length > 0 ? { added } : {}),
+    ...(removed.length > 0 ? { removed } : {}),
+    ...(provenanceChanged ? { provenance: { before: before?.provenance, after: after?.provenance } } : {}),
+  };
+}
+
+function diffFields(before: Record<string, unknown>, after: GraphElement): BriefFieldChange[] {
+  const fields: BriefFieldChange[] = [];
   const compare = (field: string, a: unknown, b: unknown) => {
     if (JSON.stringify(a) !== JSON.stringify(b)) fields.push({ field, before: a, after: b });
   };
@@ -915,6 +951,8 @@ function diffFields(
   for (const key of new Set([...Object.keys(beforeAttrs), ...Object.keys(after.attributes)])) {
     compare(`attributes.${key}`, beforeAttrs[key], after.attributes[key]);
   }
+  const reference = diffSourceReference(stagedSourceReference(before), after.sourceReference);
+  if (reference) fields.push(reference);
   return fields;
 }
 

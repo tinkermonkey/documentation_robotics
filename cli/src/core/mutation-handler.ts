@@ -81,6 +81,7 @@ export class MutationHandler {
   private stagingManager: StagingAreaManager;
   private changedFields: string[] = [];
   private foldedIntoAdd = false;
+  private foldedIntoUpdate = false;
 
   constructor(model: Model, elementId: string, layerName: string) {
     this.context = { model, elementId, layerName };
@@ -137,6 +138,11 @@ export class MutationHandler {
     return this.foldedIntoAdd;
   }
 
+  /** Whether the last executeUpdate rewrote the changeset's earlier staged update of the base element in place. */
+  wasFoldedIntoUpdate(): boolean {
+    return this.foldedIntoUpdate;
+  }
+
   /**
    * The active changeset's add of this element, when an update should be folded into it: the
    * add is the element's only staged element change (an update staged after it by an earlier
@@ -151,6 +157,21 @@ export class MutationHandler {
     if (own.length !== 1 || own[0].type !== "add" || !own[0].after) return null;
     const baseLayer = await this.context.model.getBaseLayer(this.context.layerName);
     if ([...ids].some((id) => baseLayer?.getElement(id))) return null;
+    return own[0];
+  }
+
+  /**
+   * The changeset's one staged update of a base element, when this update repeats it: the earlier
+   * update is rewritten (its `before` kept, the base element's) rather than a second one stacked, so
+   * one element is one staged update (#2053). Null when the element has no staged change, an add (see
+   * {@link stagedAddToFoldInto}), a delete, or several changes already.
+   */
+  private async stagedUpdateToFoldInto(changeset: Changeset, element: Element): Promise<StagedChange | null> {
+    const ids = new Set(elementIdentifiers(element, this.context.elementId));
+    const own = (changeset.changes as StagedChange[]).filter(
+      (c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)
+    );
+    if (own.length !== 1 || own[0].type !== "update" || !own[0].before || !own[0].after) return null;
     return own[0];
   }
 
@@ -233,6 +254,22 @@ export class MutationHandler {
           timestamp: new Date().toISOString(),
         });
         this.foldedIntoAdd = true;
+        return;
+      }
+
+      // An element this changeset already updates: rewrite that update, so the plan names the element once.
+      // The element is the projected one, so this update's snapshot already holds the earlier one's.
+      const earlier = await this.stagedUpdateToFoldInto(activeChangeset, element);
+      if (earlier) {
+        await this.stagingManager.restage(activeChangeset.id, earlier.elementId, {
+          type: "update",
+          elementId: earlier.elementId,
+          layerName: earlier.layerName,
+          before: earlier.before,
+          after: this.context.after,
+          timestamp: new Date().toISOString(),
+        });
+        this.foldedIntoUpdate = true;
         return;
       }
 
