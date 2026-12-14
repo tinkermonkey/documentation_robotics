@@ -14,6 +14,7 @@ import {
   RESTART_IN_PROCESS,
   RunningCodeChangedError,
   assertRunningCodeInstalled,
+  cliFallbackFor,
   describeRunningCodeDrift,
   enableRunningCodeGuard,
   installedChangedSince,
@@ -21,6 +22,8 @@ import {
   runningCodeDrift,
   watchRunningCode,
   withRunningCodeChecked,
+  withRunningCodeGuardSuspended,
+  withWritingTool,
   type InstalledCli,
   type RunningCodeDrift,
 } from "../../../src/utils/running-code.js";
@@ -162,7 +165,11 @@ describe("the write guard", () => {
     const message = (refusal as Error).message;
     expect(message).toContain("runs CLI 0.8.0, and CLI 0.9.0 is installed now");
     expect(message).toContain("Nothing was written: the old code would stamp cli_version 0.8.0");
-    expect((refusal as RunningCodeChangedError).suggestions?.[0]).toContain("dr serve --stop");
+    // The CLI command that finishes the write comes first; the restart is named too, and says what it stops.
+    const { suggestions, restart } = refusal as RunningCodeChangedError;
+    expect(suggestions?.[0]).toContain("dr changeset apply <name>");
+    expect(suggestions?.[1]).toContain("dr serve --stop");
+    expect(restart).toBe(RESTART_DR_PROCESS);
     await expect(assertRunningCodeInstalled(10_000_000)).rejects.toBeInstanceOf(RunningCodeChangedError);
     expect(checks).toBe(1);
   });
@@ -206,5 +213,48 @@ describe("the write guard", () => {
       enableRunningCodeGuard(false);
     }
     await expect(manager.create("fresh-plan")).resolves.toBeDefined();
+  });
+
+  it.serial("names the installed CLI's command for the write the tool was making (#2181)", async () => {
+    enableRunningCodeGuard(true, async () => drift);
+    try {
+      const refusalOf = async (tool?: string) => {
+        const run = () => assertRunningCodeInstalled(1_000_000).catch((error: unknown) => error as RunningCodeChangedError);
+        return tool ? withWritingTool(tool, run) : run();
+      };
+      const add = await refusalOf("model_add");
+      expect(add.suggestions?.[0]).toContain("`dr add <layer> <type> <name>");
+      expect((await refusalOf("relationship_add")).suggestions?.[0]).toContain("`dr relationship add <source> <target> --predicate");
+      expect((await refusalOf("changeset_create")).suggestions?.[0]).toContain("`dr changeset create <name> --intent");
+      expect((await refusalOf("changeset_commit")).suggestions?.[0]).toContain("`dr changeset apply <name>`");
+      // A tool no dr command does the work of, and a write outside a tool: the commands that stage and land.
+      for (const general of [await refusalOf("changeset_merge"), await refusalOf()]) {
+        expect(general.suggestions?.[0]).toContain("`dr add`");
+        expect(general.suggestions?.[0]).toContain("`dr relationship add`");
+        expect(general.suggestions?.[0]).toContain("`dr changeset apply <name>`");
+      }
+      // Every refusal still says how to get onto the installed CLI.
+      expect(add.suggestions?.[1]).toContain(RESTART_DR_PROCESS);
+    } finally {
+      enableRunningCodeGuard(false);
+    }
+  });
+
+  it("has a command for each tool that stages, updates, deletes or lands, and none for one that has no CLI twin", () => {
+    for (const tool of ["model_add", "model_update", "model_delete", "relationship_add", "relationship_delete", "changeset_create", "changeset_unstage", "changeset_commit"]) {
+      expect(cliFallbackFor(tool)).toContain("`dr ");
+    }
+    expect(cliFallbackFor("changeset_merge")).toBeNull();
+    expect(cliFallbackFor(undefined)).toBeNull();
+  });
+
+  it.serial("lets work through that writes nothing that lasts, and only that work (#2181)", async () => {
+    enableRunningCodeGuard(true, async () => drift);
+    try {
+      await expect(withRunningCodeGuardSuspended(() => assertRunningCodeInstalled(1_000_000))).resolves.toBeUndefined();
+      await expect(assertRunningCodeInstalled(1_000_001)).rejects.toBeInstanceOf(RunningCodeChangedError);
+    } finally {
+      enableRunningCodeGuard(false);
+    }
   });
 });

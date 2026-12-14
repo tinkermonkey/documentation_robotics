@@ -1,7 +1,8 @@
 /**
  * ensureCentralServer (#1279, slice 3A): finds the farm's running process from its record, starts
  * one under the starting marker when there is none (concurrent callers start it once), and
- * replaces a process older than this CLI only when nothing uses it.
+ * replaces a process older than this CLI when nothing uses it, and starts one beside it when
+ * something does (#2181).
  * (`application.applicationfunction.ensure-central-server`)
  */
 
@@ -197,18 +198,71 @@ describe("ensureCentralServer", () => {
     expect(spawned).toHaveLength(1);
   });
 
-  it("keeps an older process that is in use, and says so", async () => {
-    const { farm, env, running, deps, pids, scratch } = await fixture();
-    const pid = await running("0.9.0");
+  it("starts a process beside an older one that is in use, which takes the record and leaves the older running (#2181)", async () => {
+    const { farm, env, running, deps, alive } = await fixture();
+    const old = await running("0.9.0");
     const busy: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 1, mcpSessions: 2, drBotTurns: 0 };
     const { ensure, spawned, killed } = deps({ fetchHealth: async () => busy });
+    const handed = await ensure({ env });
+    expect(handed.started).toBe(true);
+    expect(handed.record.pid).not.toBe(old);
+    expect(handed.record.cliVersion).toBe("1.0.0");
+    // The new process is told which one it takes the record from; the older one is never signalled.
+    expect(spawned).toHaveLength(1);
+    expect(spawned[0].supersedes).toBe(old);
+    expect(killed).toHaveLength(0);
+    expect(alive.has(old)).toBe(true);
+    expect(handed.notice).toContain("older than this CLI (1.0.0)");
+    expect(handed.notice).toContain("1 browser tab, 2 MCP sessions");
+    expect(handed.notice).toContain(`pid ${handed.record.pid}`);
+    // Everyone after that finds the new one.
+    expect((await findRunningServer(farm.root, { env, isAlive: (pid) => alive.has(pid) }))?.record.pid).toBe(handed.record.pid);
+    expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);
+  });
+
+  it("holds the running process to the CLI the caller says is installed, not its own (#2181)", async () => {
+    const { env, running, deps } = await fixture();
+    const old = await running("1.0.0");
+    const busy: CentralHealth = { status: "ok", cliVersion: "1.0.0", clients: 0, mcpSessions: 1, drBotTurns: 0 };
+    const { ensure, spawned } = deps({ fetchHealth: async () => busy });
+    // A bridge loaded before the upgrade runs 1.0.0 itself, and says 1.1.0 is installed now.
+    const handed = await ensure({ env, cliVersion: "1.1.0" });
+    expect(handed.record.pid).not.toBe(old);
+    expect(spawned[0].supersedes).toBe(old);
+    // A process at the installed version is returned as it is.
+    const again = await ensure({ env, cliVersion: "1.0.0" });
+    expect(again.record.pid).toBe(handed.record.pid);
+    expect(spawned).toHaveLength(1);
+  });
+
+  it("starts one process for concurrent callers handing over from the same older process (#2181)", async () => {
+    const { env, running, deps } = await fixture();
+    const old = await running("0.9.0");
+    const busy: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 0, mcpSessions: 3, drBotTurns: 0 };
+    const { ensure, spawned } = deps({ fetchHealth: async () => busy });
+    const results = await Promise.all([ensure({ env }), ensure({ env }), ensure({ env })]);
+    expect(spawned).toHaveLength(1);
+    expect(new Set(results.map((r) => r.record.pid)).size).toBe(1);
+    expect(results[0].record.pid).not.toBe(old);
+  });
+
+  it("keeps the older process in use, and says why, when a process on this CLI can't start beside it (#2181)", async () => {
+    const { farm, env, running, deps, pids } = await fixture();
+    const pid = await running("0.9.0");
+    const busy: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 1, mcpSessions: 2, drBotTurns: 0 };
+    const { ensure, killed } = deps({
+      fetchHealth: async () => busy,
+      spawnEntry: () => ({ pid: pids.next++, exited: Promise.resolve(1) }),
+    });
     const kept = await ensure({ env });
     expect(kept.record.pid).toBe(pid);
     expect(kept.started).toBe(false);
     expect(kept.notice).toContain("older than this CLI (1.0.0)");
     expect(kept.notice).toContain("1 browser tab, 2 MCP sessions");
-    expect(spawned).toHaveLength(0);
+    expect(kept.notice).toContain("could not be started beside it");
+    expect(kept.notice).toContain("exited with code 1");
     expect(killed).toHaveLength(0);
+    expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);
   });
 
   it("replaces an older process nothing uses", async () => {

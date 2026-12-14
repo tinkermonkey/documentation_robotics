@@ -6,8 +6,11 @@
  * - Otherwise it starts `dr serve` detached, under the starting marker
  *   (`servers/<farm-hash>.starting`, created exclusively): concurrent callers find the marker and
  *   wait for that one start instead of starting their own.
- * - A process older than this CLI is replaced only when no browser tab, MCP session or DrBot turn
- *   uses it. Otherwise it is returned as it is, with a notice saying so.
+ * - A process older than this CLI is replaced when no browser tab, MCP session or DrBot turn uses
+ *   it. When one does, a process on this CLI is started beside it and returned (`supersedeOlderProcess`):
+ *   it takes the farm's record, so every new caller finds it, and the older one keeps serving what is
+ *   open on it until that goes away (#2181). Only when that start fails is the older one returned as it
+ *   is, with a notice saying why.
  * - A running process is returned once it answers `/health`. One that doesn't is returned with a
  *   notice naming its log, never reported as still starting (#1282).
  *
@@ -148,6 +151,8 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
   const startTimeoutMs = options.startTimeoutMs ?? deps.startTimeoutMs;
   const farm = await deps.resolveFarm({ cwd, env });
   const deadline = deps.now() + startTimeoutMs * 2;
+  // The CLI a running process is held to: the caller's own, unless it names the one installed now.
+  const cliVersion = options.cliVersion ?? deps.cliVersion;
 
   let replaced = false;
   for (;;) {
@@ -158,22 +163,52 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
           `The DR process for ${farm.root} (pid ${running.record.pid}) has no readable token file (${running.record.tokenPath}). Stop it with "dr serve --stop".`
         );
       }
-      if (compareCliVersions(running.record.cliVersion, deps.cliVersion) >= 0) {
+      if (compareCliVersions(running.record.cliVersion, cliVersion) >= 0) {
         const silent = await notAnsweringNotice(farm, running.record, running.token, env, deps);
         return { record: running.record, token: running.token, started: replaced, ...(silent ? { notice: silent } : {}) };
       }
       const health = await deps.fetchHealth(running.record, running.token);
       const inUse = health ? describeUse(health) : "";
       if (inUse) {
-        return {
-          record: running.record,
-          token: running.token,
-          started: false,
-          notice:
-            `The DR process for ${farm.root} (pid ${running.record.pid}) runs CLI ${running.record.cliVersion}, ` +
-            `older than this CLI (${deps.cliVersion}), and was kept because it is in use (${inUse}). ` +
-            `Once those are done, "dr serve --stop" stops it, and the next dr MCP session starts the new one.`,
-        };
+        const kept =
+          `The DR process for ${farm.root} (pid ${running.record.pid}) runs CLI ${running.record.cliVersion}, ` +
+          `older than this CLI (${cliVersion}), and is in use (${inUse}). `;
+        const marker = await claimStartingMarker(farm.root, env, deps);
+        if (!marker) {
+          // Someone else is starting its replacement: wait for its record.
+          if (deps.now() > deadline) throw await startTimeout(farm, env, deps);
+          await deps.sleep(deps.pollMs);
+          continue;
+        }
+        try {
+          // The record may have changed hands between the lookup and the claim.
+          const current = await deps.findRunningServer(farm.root, { env });
+          if (!current || current.record.pid !== running.record.pid) continue;
+          try {
+            const next = await supersedeOlderProcess(farm, cwd, env, startTimeoutMs, deps, options.start ?? {}, running.record);
+            return {
+              record: next.found.record,
+              token: next.found.token!,
+              started: next.ours,
+              notice:
+                kept +
+                `A process on CLI ${cliVersion} (pid ${next.found.record.pid}) answers new calls; the older one keeps serving ` +
+                "what is open on it and stops once nothing is.",
+            };
+          } catch (error) {
+            return {
+              record: running.record,
+              token: running.token,
+              started: false,
+              notice:
+                kept +
+                `It was kept, because a process on this CLI could not be started beside it (${error instanceof Error ? error.message : String(error)}). ` +
+                `Once what uses it is done, "dr serve --stop" stops it, and the next dr MCP session starts the new one.`,
+            };
+          }
+        } finally {
+          await marker.release();
+        }
       }
       await stopProcess(farm, running.record, env, deps);
       replaced = true;
@@ -183,13 +218,7 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
     const marker = await claimStartingMarker(farm.root, env, deps);
     if (!marker) {
       // Someone else is starting it: wait for its record (or for its marker to go away).
-      if (deps.now() > deadline) {
-        const log = await deps.logPath(farm.root, env).catch(() => null);
-        throw new Error(
-          `Timed out waiting for another caller to start the DR process for ${farm.root}.` +
-            (log ? ` Its log: ${log}.` : "")
-        );
-      }
+      if (deps.now() > deadline) throw await startTimeout(farm, env, deps);
       await deps.sleep(deps.pollMs);
       continue;
     }
@@ -204,6 +233,12 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
       await marker.release();
     }
   }
+}
+
+/** The error for a wait on another caller's start that took too long, naming the process's log. */
+async function startTimeout(farm: FarmLocation, env: NodeJS.ProcessEnv, deps: EnsureCentralServerDeps): Promise<Error> {
+  const log = await deps.logPath(farm.root, env).catch(() => null);
+  return new Error(`Timed out waiting for another caller to start the DR process for ${farm.root}.` + (log ? ` Its log: ${log}.` : ""));
 }
 
 /** How many times a recorded process is asked for /health before it is reported as not answering. */
@@ -287,10 +322,19 @@ async function startProcess(
   env: NodeJS.ProcessEnv,
   startTimeoutMs: number,
   deps: EnsureCentralServerDeps,
-  start: CentralStartOptions
+  start: CentralStartOptions,
+  supersedes?: number
 ): Promise<{ found: RunningServer; ours: boolean }> {
   const logPath = await deps.logPath(farm.root, env);
-  const entry = deps.spawnEntry({ farm, ...start, foreground: false, env: centralProcessEnv(env), cwd, logPath });
+  const entry = deps.spawnEntry({
+    farm,
+    ...start,
+    foreground: false,
+    env: centralProcessEnv(env),
+    cwd,
+    logPath,
+    ...(supersedes !== undefined ? { supersedes } : {}),
+  });
   let exitCode: number | null | undefined;
   void entry.exited.then((code) => (exitCode = code));
   const deadline = deps.now() + startTimeoutMs;
@@ -309,6 +353,29 @@ async function startProcess(
     }
     await deps.sleep(deps.pollMs);
   }
+}
+
+/**
+ * Starts the process on this CLI beside `older`, which a tab, an MCP session or a DrBot turn still
+ * uses, and returns it once it has recorded itself (#2181). It takes the farm's record and token, so
+ * every new caller finds it; `older` is left running and serves what is open on it until nothing is.
+ * Throws when the new process doesn't start or the record still names `older`. The caller holds the
+ * starting marker.
+ */
+export async function supersedeOlderProcess(
+  farm: FarmLocation,
+  cwd: string,
+  env: NodeJS.ProcessEnv,
+  startTimeoutMs: number,
+  deps: EnsureCentralServerDeps,
+  start: CentralStartOptions,
+  older: ServerRecord
+): Promise<{ found: RunningServer; ours: boolean }> {
+  const started = await startProcess(farm, cwd, env, startTimeoutMs, deps, start, older.pid);
+  if (started.found.record.pid === older.pid) {
+    throw new Error(`the new process did not take over the record from pid ${older.pid}`);
+  }
+  return started;
 }
 
 async function stopProcess(

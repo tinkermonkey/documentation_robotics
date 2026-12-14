@@ -581,8 +581,14 @@ dr visualize --stop --all
   started is stopped by the next start). `--json` gives the same to a script.
 - **After a CLI upgrade** the running process keeps its old code until it restarts. It restarts
   itself as soon as no browser tab, DrBot turn or request is using it (MCP sessions reconnect on
-  their own), and until then it refuses to write the model, saying both versions:
-  `dr serve --stop` restarts it at once.
+  their own). While one is using it, the next tool call of a `dr mcp` session is handed to a
+  second process on the installed CLI, which takes over the farm's record: the old process keeps
+  serving its open tabs until they close, so two processes may run for a while. Until a session
+  is handed over, the old process refuses to write the model, saying both versions and the
+  installed CLI's command that finishes the write (`dr add`, `dr relationship add`,
+  `dr changeset apply`); `changeset_commit_preview` is never refused, it writes nothing.
+  `dr serve --stop` stops the process every session shares: use it only when nothing else is
+  connected.
 - **`--stop`** stops the process with the same confirmed stop as `dr serve --stop`.
   **`--stop --all`** also stops every per-project viewer whose pids are confirmed. A viewer found
   only in the process table (its record was lost, or a session with another `DR_STATE_DIR` started

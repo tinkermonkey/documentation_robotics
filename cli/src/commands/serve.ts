@@ -109,6 +109,8 @@ export interface SpawnEntryOptions extends Omit<CentralStartOptions, "port"> {
   cwd: string;
   /** Detached: the file its output goes to. */
   logPath?: string;
+  /** The pid of an older process of the farm to take the record over from, leaving it running (#2181). */
+  supersedes?: number;
 }
 
 export interface SpawnedEntry {
@@ -140,6 +142,7 @@ export const SERVE_START_ENV = {
   noSweep: "DR_SERVE_NO_SWEEP",
   readyJson: "DR_SERVE_READY_JSON",
   foreground: "DR_SERVE_FOREGROUND",
+  supersedes: "DR_SERVE_SUPERSEDES",
 } as const;
 
 /** How serve-entry runs beyond the start options it shares with dr visualize: read from its environment. */
@@ -150,6 +153,8 @@ export interface EntryRunOptions {
   readyJson: boolean;
   /** Attached to a terminal (`--foreground`): it never restarts itself. */
   foreground: boolean;
+  /** The pid of an older process of the farm this one takes the record over from and leaves running (#2181). */
+  supersedes?: number;
 }
 
 /**
@@ -165,12 +170,14 @@ export function restartsItselfWhenStale(start: CentralStartOptions, run: EntryRu
 
 /** The run options serve-entry reads from its environment (what spawnServeEntry set). */
 export function entryRunOptionsFromEnv(env: NodeJS.ProcessEnv): EntryRunOptions {
+  const supersedes = Number(env[SERVE_START_ENV.supersedes]);
   return {
     exactPort: env[SERVE_START_ENV.exactPort] === "1",
     ...(env[SERVE_START_ENV.tokenFile] ? { tokenFile: env[SERVE_START_ENV.tokenFile] } : {}),
     sweep: env[SERVE_START_ENV.noSweep] !== "1",
     readyJson: env[SERVE_START_ENV.readyJson] === "1",
     foreground: env[SERVE_START_ENV.foreground] === "1",
+    ...(Number.isInteger(supersedes) && supersedes > 0 ? { supersedes } : {}),
   };
 }
 
@@ -244,6 +251,7 @@ export function serveEntryEnv(options: SpawnEntryOptions): NodeJS.ProcessEnv {
   if (options.sweep === false) env[SERVE_START_ENV.noSweep] = "1";
   if (options.readyJson) env[SERVE_START_ENV.readyJson] = "1";
   if (options.foreground) env[SERVE_START_ENV.foreground] = "1";
+  if (options.supersedes !== undefined) env[SERVE_START_ENV.supersedes] = String(options.supersedes);
   return env;
 }
 

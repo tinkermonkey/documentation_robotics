@@ -53,7 +53,7 @@ import type { ProjectRegistry } from "../core/project-registry.js";
 import { CheckoutContext, checkoutKey, type CheckoutSubscriber } from "./checkout-context.js";
 import type { CentralActivity } from "./central-server-contract.js";
 import { toolCallsInFlight } from "../mcp/tool-calls-in-flight.js";
-import { assertRunningCodeInstalled, RunningCodeChangedError, withRunningCodeChecked } from "../utils/running-code.js";
+import { assertRunningCodeInstalled, RunningCodeChangedError, withRunningCodeChecked, withWritingTool } from "../utils/running-code.js";
 import { CheckoutContextPool } from "./checkout-context-pool.js";
 import { DrBotLauncher, JSONRPC_ERRORS } from "./dr-bot-launcher.js";
 import { CHECKOUT_CONTEXT_KEY, telemetryMiddleware } from "./telemetry-middleware.js";
@@ -3901,10 +3901,11 @@ export class VisualizationServer {
       // A process whose installed CLI changed under it would land with the old code (#1427): refused
       // before anything is written, the review's drops included.
       try {
-        await assertRunningCodeInstalled();
+        await withWritingTool("changeset_commit", () => assertRunningCodeInstalled());
       } catch (error) {
         if (error instanceof RunningCodeChangedError) {
-          return c.json({ error: error.message, restart: error.suggestions?.[0] }, 409);
+          // The first suggestion is the installed CLI's command that lands it (dr changeset apply), which needs no restart (#2181).
+          return c.json({ error: error.message, restart: error.restart, suggestions: error.suggestions }, 409);
         }
         throw error;
       }

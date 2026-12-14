@@ -16,7 +16,15 @@
  *
  * When the central process goes away (stopped, replaced by a newer CLI) or forgets the session,
  * the bridge finds or starts the process again, replays the client's initialize, and resends
- * the message. (`application.applicationcomponent.mcp-stdio-bridge`)
+ * the message.
+ *
+ * When the CLI installed where the bridge was loaded from is newer than the process it talks to
+ * (an upgrade in place), the bridge hands the session to a process on the installed CLI before it
+ * forwards the next tool call: `ensureCentralServer` starts one beside the old process when
+ * something is still connected to it, and the old process keeps serving that until it is not
+ * (#2181). If no process on the installed CLI can be started, the session stays where it is and
+ * the old process's refusals name the CLI command that finishes each write.
+ * (`application.applicationcomponent.mcp-stdio-bridge`, `application.applicationfunction.hand-over-to-installed-process`)
  */
 
 import type { Readable, Writable } from "node:stream";
@@ -31,12 +39,15 @@ import { pickSessionEnv } from "../core/session-env.js";
 import type { EnsureCentralServer, EnsuredCentralServer } from "../server/central-mcp-contract.js";
 import { MCP_ROOT_PATH_ENV } from "../server/central-mcp-contract.js";
 import { getErrorMessage } from "../utils/errors.js";
+import { readInstalledCli } from "../utils/running-code.js";
 import { encodeSessionEnv, MCP_BRIDGE_HEADER, MCP_CWD_HEADER, MCP_ROOT_PATH_HEADER, MCP_SESSION_ENV_HEADER } from "./central-mcp.js";
 
 export interface McpStdioBridgeOptions {
   /** Finds or starts the central process. Default: `ensureCentralServer`. */
   ensure?: EnsureCentralServer;
   env?: NodeJS.ProcessEnv;
+  /** The version of the CLI installed where the bridge was loaded from, or null when it can't be read (default: read from disk each call). */
+  installedVersion?: () => Promise<string | null>;
   cwd?: string;
   stdin?: Readable;
   stdout?: Writable;
@@ -80,13 +91,14 @@ export async function runMcpStdioBridge(options: McpStdioBridgeOptions = {}): Pr
   const env = options.env ?? process.env;
   const log = options.log ?? ((message: string) => process.stderr.write(`[mcp] ${message}\n`));
   const ensure = options.ensure ?? (await import("../server/ensure-central-server.js")).ensureCentralServer;
-  const connect = async (): Promise<EnsuredCentralServer> => {
-    const ensured = await ensure({ cwd: options.cwd, env });
+  const connect = async (cliVersion?: string): Promise<EnsuredCentralServer> => {
+    const ensured = await ensure({ cwd: options.cwd, env, ...(cliVersion ? { cliVersion } : {}) });
     if (ensured.notice) log(ensured.notice);
     return ensured;
   };
+  const installedVersion = options.installedVersion ?? (async () => (await readInstalledCli())?.version ?? null);
 
-  const bridge = new Bridge(await connect(), env, connect, log, options.cwd ?? process.cwd());
+  const bridge = new Bridge(await connect(), env, connect, log, options.cwd ?? process.cwd(), installedVersion);
   const stdin = options.stdin ?? process.stdin;
   const stdio = new StdioServerTransport(stdin, options.stdout);
   // The client ends the session by closing stdin, or (after a grace period) with a signal: either
@@ -115,13 +127,16 @@ class Bridge {
   private queue: Promise<void> = Promise.resolve();
   private stdio?: StdioServerTransport;
   private replaySeq = 0;
+  /** The installed version a handover could not reach, so a call does not try again for it. */
+  private handOverFailedFor?: string;
 
   constructor(
     private ensured: EnsuredCentralServer,
     private readonly env: NodeJS.ProcessEnv,
-    private readonly reconnect: () => Promise<EnsuredCentralServer>,
+    private readonly reconnect: (cliVersion?: string) => Promise<EnsuredCentralServer>,
     private readonly log: (message: string) => void,
-    private readonly cwd: string
+    private readonly cwd: string,
+    private readonly installedVersion: () => Promise<string | null>
   ) {}
 
   async run(stdio: StdioServerTransport): Promise<void> {
@@ -182,6 +197,7 @@ class Bridge {
 
   private async forward(message: JSONRPCMessage): Promise<void> {
     if (isInitializeRequest(message)) this.initialize = message as JSONRPCMessage & { id: string | number };
+    if (isJSONRPCRequest(message) && message.method === "tools/call") await this.handOverIfUpgraded();
     try {
       await this.upstream.send(message);
       return;
@@ -200,10 +216,43 @@ class Bridge {
     }
   }
 
-  /** A new upstream session: find or start the process again, then replay the client's initialize. */
-  private async reopen(): Promise<void> {
-    await this.closeUpstream(false);
-    this.ensured = await this.reconnect();
+  /**
+   * After an upgrade in place the CLI installed where this bridge was loaded from is newer than the
+   * process it talks to: moves the session to a process on the installed CLI, so the next call is
+   * answered by it rather than refused by the old one (#2181). The old process is left to serve what
+   * else is connected to it. A handover that can't happen leaves the session as it is, and is not
+   * tried again for the same installed version.
+   */
+  private async handOverIfUpgraded(): Promise<void> {
+    if (!this.initialize) return;
+    const installed = await this.installedVersion().catch(() => null);
+    if (!installed || installed === this.handOverFailedFor) return;
+    const { compareCliVersions } = await import("../server/ensure-central-server.js");
+    const running = this.ensured.record;
+    if (compareCliVersions(running.cliVersion, installed) >= 0) return;
+    this.log(`CLI ${installed} is installed and the DR process runs ${running.cliVersion}: handing this session to a process on ${installed}`);
+    try {
+      await this.reopen({ cliVersion: installed, endOldSession: true });
+      if (this.ensured.record.pid === running.pid) this.handOverFailedFor = installed;
+    } catch (error) {
+      this.handOverFailedFor = installed;
+      this.log(`could not hand this session to a process on CLI ${installed}; it stays on ${running.cliVersion}: ${getErrorMessage(error)}`);
+    }
+  }
+
+  /**
+   * A new upstream session: find or start the process again (when given, one on `cliVersion`), then
+   * replay the client's initialize. With `endOldSession` the old process is told this session is over.
+   * The process is found before the old session is closed, so a failure to find one leaves it open.
+   */
+  private async reopen(options: { cliVersion?: string; endOldSession?: boolean } = {}): Promise<void> {
+    const next = await this.reconnect(options.cliVersion);
+    if (options.cliVersion && next.record.pid === this.ensured.record.pid) {
+      // It stayed on the same process (its notice is logged): nothing to move.
+      return;
+    }
+    await this.closeUpstream(options.endOldSession === true);
+    this.ensured = next;
     await this.openUpstream();
     const id = `dr-bridge-replay-${++this.replaySeq}`;
     const answered = new Promise<string | undefined>((resolve) => this.replayed.set(id, resolve));

@@ -255,7 +255,7 @@ describe("project_status", () => {
       startedAt: expect.any(String),
     });
     expect(data.spec.reason).toContain("update the dr CLI");
-    expect(data.nextStep.summary).toContain("restart the DR process (`dr serve --stop`");
+    expect(data.nextStep.summary).toContain("restart the DR process (a new session, or the dr MCP server reconnected");
   });
 
   describe("a dr server older than the checkout's own cli/ code (#1588)", () => {
@@ -358,7 +358,7 @@ describe("project_status", () => {
       expect(data.spec.reason).not.toContain("update the dr CLI");
       expect(data.nextStep.tool).toBeNull();
       expect(data.nextStep.summary).toContain("The dr CLI installed now is already 99.1.0 (spec 99.0.0)");
-      expect(data.nextStep.summary).toContain("Restart the DR process (`dr serve --stop`");
+      expect(data.nextStep.summary).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
       expect(data.nextStep.summary).toContain("the CLI needs no update");
       expect(data.nextStep.summary).not.toContain("Update the dr CLI");
       // The restart is said once.
@@ -398,7 +398,7 @@ describe("project_status", () => {
       expect((data.server as any).note).toContain("still runs the old code");
       expect(data.nextStep.tool).toBe("codebase_index");
       expect(data.nextStep.summary).toContain(`Also: This DR process runs CLI ${getCliVersion()}, and CLI 99.1.0 is installed now`);
-      expect(data.nextStep.summary).toContain("Restart the DR process (`dr serve --stop`");
+      expect(data.nextStep.summary).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
     });
 
     it("sees the same version installed or built again after the server started, by its files' time", async () => {
@@ -412,7 +412,7 @@ describe("project_status", () => {
       expect((rebuilt.server as any).changedAt).toBeTruthy();
       expect((rebuilt.server as any).note).toContain(`after this DR process started (the version is still ${getCliVersion()})`);
       expect(rebuilt.nextStep.tool).toBe("codebase_index");
-      expect(rebuilt.nextStep.summary).toContain("Restart the DR process (`dr serve --stop`");
+      expect(rebuilt.nextStep.summary).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
 
       // Files older than the process are the ones it was started from.
       const asStarted = await projectStatus({ rootPath }, sameVersion(Date.now() - 24 * 60 * 60 * 1000));

@@ -12,7 +12,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -21,7 +21,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { ListRootsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { FarmManifest } from "../../src/core/farm-manifest.js";
 import { ProjectRegistry } from "../../src/core/project-registry.js";
-import { readServerRecord, readServerToken } from "../../src/server/server-record.js";
+import { readServerRecord, readServerToken, serverRecordPath } from "../../src/server/server-record.js";
 import { isProcessAlive } from "../../src/utils/process-liveness.js";
 import { createTestWorkdir } from "../helpers/golden-copy.js";
 
@@ -161,6 +161,35 @@ describe.skipIf(!ready).serial("dr mcp: the stdio bridge to the central process"
     const restarted = (await readServerRecord(farmRoot, env))!;
     expect(restarted.pid).not.toBe(before.pid);
   }, 90_000);
+
+  it("starts a process on this CLI beside an older one that is in use, and new sessions use it (#2181)", async () => {
+    // A session on a process that records an older CLI than the one installed: the state after an upgrade.
+    const { client: onOld } = await bridge({ roots: [beta] });
+    expect((await toolJson(onOld, "model_info")).project).toBe("beta");
+    const old = (await readServerRecord(farmRoot, env))!;
+    const recordFile = serverRecordPath(farmRoot, env);
+    await writeFile(recordFile, JSON.stringify({ ...old, cliVersion: "0.0.1" }, null, 2));
+
+    // A new session: the older process is in use (the first session), so a new one starts beside it and takes the record.
+    const { client: onNew, stderr } = await bridge({ roots: [alpha] });
+    expect((await toolJson(onNew, "model_info")).project).toBe("alpha");
+    const fresh = (await readServerRecord(farmRoot, env))!;
+    expect(fresh.pid).not.toBe(old.pid);
+    expect(fresh.cliVersion).not.toBe("0.0.1");
+    expect(stderr()).toContain("keeps serving what is open on it");
+
+    // The older process is still running, and still answers the session that is on it.
+    expect(isProcessAlive(old.pid)).toBe(true);
+    expect((await toolJson(onOld, "model_info")).project).toBe("beta");
+
+    await onOld.close();
+    clients.splice(clients.indexOf(onOld), 1);
+    process.kill(old.pid, "SIGTERM");
+    for (let i = 0; i < 50 && isProcessAlive(old.pid); i++) await new Promise((resolve) => setTimeout(resolve, 100));
+    // Stopping the older process leaves the new one's record alone.
+    expect((await readServerRecord(farmRoot, env))!.pid).toBe(fresh.pid);
+    expect((await toolJson(onNew, "model_info")).project).toBe("alpha");
+  }, 120_000);
 
   it("dr mcp --http prints the central process's endpoint and token file", async () => {
     const result = spawnSync("node", [CLI_PATH, "mcp", "--http"], { cwd: scratch, env, encoding: "utf8", timeout: 60_000 });

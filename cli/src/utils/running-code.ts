@@ -19,6 +19,9 @@
  *   through never leaves a landing half written.
  * - A detached central process started with the default options also restarts itself when the
  *   CLI changed and nothing a restart would cut is using it (central-lifetime.ts, `centralStaleReason`).
+ * - A refusal names the installed CLI's command that finishes the write (`cliFallbackFor`), and a
+ *   `dr mcp` session is handed to a process on the installed CLI on its next call (stdio-bridge.ts,
+ *   ensure-central-server.ts), so the process it leaves only serves what is still open on it (#2181).
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -188,12 +191,15 @@ export function describeRunningCodeDrift(drift: RunningCodeDrift): string {
 }
 
 /**
- * How to get a process on the installed CLI: the central process serves every dr MCP session of
- * the farm, so restarting one session does not replace it while another uses it.
+ * How to get a process on the installed CLI. A new session, or the client reconnecting its dr MCP
+ * server, starts a `dr mcp` on the installed CLI, which hands the session to a process on it and
+ * leaves this one serving what is open on it (#2181). `dr serve --stop` ends the process that every
+ * session of the farm shares instead.
  */
 export const RESTART_DR_PROCESS =
-  "Restart the DR process (`dr serve --stop` stops it, with its browser tabs and DrBot turns; the dr MCP " +
-  "server then reconnects on the next tool call and starts the installed CLI's process)";
+  "Restart the DR process (a new session, or the dr MCP server reconnected from the client, is handed to a process " +
+  "on the installed CLI, and this one keeps serving its open browser tabs; `dr serve --stop` stops the process " +
+  "every session shares instead, with its browser tabs and DrBot turns)";
 
 /** The same for a dr MCP server that runs in the client's own process (DR_MCP_IN_PROCESS): no central process to stop. */
 export const RESTART_IN_PROCESS =
@@ -205,20 +211,70 @@ export function restartAdvice(env: NodeJS.ProcessEnv = process.env): string {
   return /^(1|true|yes|on)$/i.test(env.DR_MCP_IN_PROCESS?.trim() ?? "") ? RESTART_IN_PROCESS : RESTART_DR_PROCESS;
 }
 
+/**
+ * The installed CLI's command that finishes the write an MCP tool makes, for a process that refuses
+ * it: the installed CLI stages into the active changeset and lands it exactly as the tool does.
+ * Tools with no CLI equivalent are absent (`cliFallbackFor` says so).
+ */
+const CLI_FALLBACKS: Readonly<Record<string, { command: string; note?: string }>> = {
+  model_add: { command: "dr add <layer> <type> <name> [--description ...] [--attributes <json>]" },
+  model_update: { command: "dr update <id> [--description ...]" },
+  model_delete: { command: "dr delete <id>" },
+  relationship_add: { command: "dr relationship add <source> <target> --predicate <predicate>" },
+  relationship_delete: { command: "dr relationship delete <source> <target> [--predicate <predicate>]" },
+  changeset_create: { command: "dr changeset create <name> --intent <markdown>" },
+  changeset_unstage: { command: "dr changeset unstage <element-id>" },
+  changeset_commit: { command: "dr changeset apply <name>", note: " (it may also upgrade the model's layout)" },
+};
+
+/** What names the installed CLI's commands when the tool has none of its own. */
+const CLI_FALLBACKS_GENERAL =
+  "`dr add`, `dr update`, `dr delete`, `dr relationship add` and `dr relationship delete` stage into the active " +
+  "changeset, `dr changeset create` opens one, and `dr changeset apply <name>` lands it";
+
+/**
+ * The installed CLI's command that finishes what the MCP tool `tool` was refused for, as a
+ * sentence, or null when no `dr` command does what that tool does.
+ */
+export function cliFallbackFor(tool: string | undefined): string | null {
+  if (!tool) return null;
+  const fallback = CLI_FALLBACKS[tool];
+  return fallback
+    ? `Finish ${tool} with the installed CLI, which needs no restart: \`${fallback.command}\`${fallback.note ?? ""}.`
+    : null;
+}
+
+/** The MCP tool whose write is running (set by the tool registry), so a refusal names the CLI command that finishes it. */
+const writingTool = new AsyncLocalStorage<string>();
+
+/** Runs an MCP tool's handler as `tool`, so a refused write names the installed CLI's command for it. */
+export function withWritingTool<T>(tool: string, run: () => Promise<T>): Promise<T> {
+  return writingTool.run(tool, run);
+}
+
 /** Refused: a write to the base model by a process whose installed CLI changed under it. */
 export class RunningCodeChangedError extends CLIError {
-  constructor(readonly drift: RunningCodeDrift) {
+  /** How to get onto the installed CLI (the viewer shows it beside the refusal). */
+  readonly restart: string;
+
+  constructor(
+    readonly drift: RunningCodeDrift,
+    tool: string | undefined = writingTool.getStore()
+  ) {
+    const restart = restartAdvice();
     super(
       `${describeRunningCodeDrift(drift)}. Nothing was written: the old code would stamp cli_version ` +
         `${drift.running} and write the model in its own layout.`,
       ErrorCategory.USER,
       [
-        `${RESTART_DR_PROCESS}, then make the change again.`,
-        "To land a changeset without stopping the shared process, run the installed CLI directly: " +
-          "`dr changeset apply <name>` (it may also upgrade the model's layout)."
+        // The command that finishes this write now, first: the person is blocked until it runs.
+        cliFallbackFor(tool) ??
+          `Finish the write with the installed CLI, which needs no restart: ${CLI_FALLBACKS_GENERAL}.`,
+        `${restart}, then make the change again.`,
       ]
     );
     this.name = "RunningCodeChangedError";
+    this.restart = restart;
   }
 }
 
@@ -272,4 +328,13 @@ export async function assertRunningCodeInstalled(now: number = Date.now()): Prom
 export async function withRunningCodeChecked<T>(commit: () => Promise<T>): Promise<T> {
   await assertRunningCodeInstalled();
   return checkedForCommit.run(true, commit);
+}
+
+/**
+ * Runs `work` with the guard off, for what writes nothing that lasts: changeset_commit_preview of a
+ * part makes the part as a changeset to check it, and discards it before it answers, so a process on
+ * old code previews like any other (#2181). Never wrap a write that stays.
+ */
+export function withRunningCodeGuardSuspended<T>(work: () => Promise<T>): Promise<T> {
+  return checkedForCommit.run(true, work);
 }

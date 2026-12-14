@@ -27,6 +27,7 @@ import { milestoneArgs, milestoneField } from "./changeset-shared.js";
 import { landOne, prepareLanding, refusal, summarizeLanding, type LandedChangeset } from "./changeset-commit.js";
 import { filesToCommit } from "./changeset-landed.js";
 import path from "node:path";
+import { withRunningCodeGuardSuspended } from "../../utils/running-code.js";
 
 /** The arguments that choose a part of a plan, shared by changeset_commit and its preview. */
 export const partFields = {
@@ -143,7 +144,10 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
     });
   }
   // The dry run needs the part as a changeset: made now and discarded before this returns.
-  const part = await manager.createPart(changeset, changesOfPart(changeset, plan), describePart(plan, changeset));
+  // It is discarded below, so a process on old code makes it too: a preview is never refused for one (#2181).
+  const part = await withRunningCodeGuardSuspended(() =>
+    manager.createPart(changeset, changesOfPart(changeset, plan), describePart(plan, changeset))
+  );
   try {
     const target = await prepareLanding({ changeset: part.id!, rootPath: args.rootPath });
     if ("answer" in target) return jsonResult({ ...base, status: "nothing-to-commit", ...target.answer });
