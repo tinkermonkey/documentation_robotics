@@ -27,6 +27,7 @@ import { Changeset as StagedChangeset } from "../core/changeset.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
+import { LandingConflictError } from "../core/landing-merge.js";
 import { verifyChangesetInModel } from "../core/changeset-verify.js";
 import { ChangesetGraph } from "../core/changeset-graph.js";
 import { driftDetail, driftStatus, type DriftSubject } from "../core/changeset-drift-status.js";
@@ -2026,7 +2027,9 @@ export class VisualizationServer {
       409: {
         description:
           'Changeset is not staged, or (commit) it is a verification record or an upgrade record, which is never landed. ' +
-          'Never for drift: a drifted changeset lands',
+          'Or (commit) the plan and the base both changed the same field of an element (the error names them; see the ' +
+          'drift\'s overlapping[].merge.conflicts): nothing is applied until the plan\'s change is restaged on the base\'s. ' +
+          'For no other drift: a drifted changeset lands',
         content: { 'application/json': { schema: ErrorResponseSchema } },
       },
       422: {
@@ -2044,7 +2047,9 @@ export class VisualizationServer {
         'Apply a staged changeset to the model (same as `dr changeset commit`): validates it, ' +
         'applies every change atomically, marks it committed, and deactivates it if it was active. ' +
         'Drift does not refuse it: when the base overlaps what the changeset stages (its drift.state is drifted), ' +
-        'it lands all the same, and the result\'s drift lists each overlap with what landing did about it. Show ' +
+        'it lands all the same, and the result\'s drift lists each overlap with what landing did about it. An update to an ' +
+        'element the base edited lands only the fields the plan changed; it is refused (409, drift.blocksCommit true) only ' +
+        'when both changed the same field. Show ' +
         'GET /api/changesets/:id\'s drift.overlapping, with each consequence, before calling this. Refused (409) for a ' +
         'verification record or an upgrade record (whose actions do not include commit): it is never landed.',
       security: [{ bearerAuth: [] }],
@@ -3941,6 +3946,7 @@ export class VisualizationServer {
       deactivated?: boolean;
       deactivationError?: string;
       drift?: { message: string; overlapping?: ChangesetDrift["overlapping"] };
+      merged?: Array<{ element: string; landedFromPlan: string[]; keptFromBase: string[] }>;
     } = {};
     try {
       if (restoreOnFailure) {
@@ -3964,8 +3970,11 @@ export class VisualizationServer {
           preExistingErrors: commit.validation.preExistingErrors ?? 0,
           deactivated: commit.deactivated,
           ...(commit.deactivationError ? { deactivationError: commit.deactivationError } : {}),
-          // Drift never refuses the commit (#1200): the result says what the base overlapped.
+          // Drift does not refuse the commit (#1200; a field both sides changed does, #2072): the result says what the base overlapped.
           ...(commit.driftWarning ? { drift: landedOverDrift(commit.driftDetail) } : {}),
+          ...(commit.merged?.length
+            ? { merged: commit.merged.map((m) => ({ element: m.elementId, landedFromPlan: m.plan, keptFromBase: m.base })) }
+            : {}),
         };
       } else {
         await manager.discard(changesetId);
@@ -3975,6 +3984,10 @@ export class VisualizationServer {
       if (restoreOnFailure) await this.restoreDroppedChanges(changeset.id, restoreOnFailure);
       if (error instanceof RecordLandingError) {
         return c.json({ error: error.fullText }, 409);
+      }
+      // The plan and the base changed the same field of an element (#2072): nothing was written.
+      if (error instanceof LandingConflictError) {
+        return c.json({ error: error.message }, 409);
       }
       const message = getErrorMessage(error);
       if (message.startsWith("Validation failed")) {
@@ -4017,7 +4030,7 @@ export class VisualizationServer {
    * Checks a reviewed commit's body against the changeset before anything is written: every
    * sequence number names a staged change; the drops cascade to the changes that depend on an
    * element a dropped add creates; and, over what is left, no delete has blockers unless it is in
-   * `deleteBlockedLinks`. Drift is not checked: it never refuses a commit.
+   * `deleteBlockedLinks`. Drift is not checked here: the commit itself refuses a field both sides changed (#2072).
    */
   private async prepareReviewedCommit(
     model: Model,

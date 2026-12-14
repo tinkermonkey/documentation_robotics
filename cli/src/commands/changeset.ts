@@ -5,6 +5,7 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
+import { conflictMessage, conflictsOfOverlaps, mergeSummary } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
 import type { Changeset } from "../core/changeset.js";
@@ -295,12 +296,14 @@ export type OverlapDecision = "land" | "ask" | "refuse";
 /**
  * Whether a CLI landing goes ahead when the base overlaps what the changeset stages.
  *
- * Drift never refuses a landing by itself, but someone has to have read what it will do: through
+ * Drift does not refuse a landing by itself (a field both the plan and the base changed does, #2072:
+ * thrown before anything is asked), but someone has to have read what it will do: through
  * MCP and the viewer a person reads the overlaps before confirming. On the CLI, with a terminal the
  * person is asked. With none (a script, CI) nobody reads them, and a staged update made on older
  * content would replace newer base content and exit 0, so it is refused unless `--force` says to
  * land it anyway. With no overlap (the base is as it was, or changed elsewhere) there is nothing to
- * read and it lands.
+ * read and it lands, and so does an update the base edited in other fields than the plan changed: it
+ * merges, and nothing of the base's is replaced.
  */
 export function overlapDecision(overlaps: number, options: { force?: boolean; interactive: boolean }): OverlapDecision {
   if (overlaps === 0 || options.force === true) return "land";
@@ -342,8 +345,20 @@ export async function landsOverOverlaps(
   const report = await manager.detectDrift(changeset);
   const kinds = report.isDrifted && report.described ? overlapKinds(report.described) : [];
   const total = kinds.reduce((n, kind) => n + kind.items.length, 0);
+  // An update to an element the base edited lands only the fields the plan changed (#2072). A field
+  // both sides changed refuses the landing, whoever is at the terminal and whatever --force says.
+  const overlapping = report.isDrifted && report.described ? report.described.overlapping.elements : [];
+  const conflicts = conflictsOfOverlaps(overlapping);
+  if (conflicts.length > 0) {
+    throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, [
+      "Read each element as the base has it now (dr model show), then restage the plan's change to the named fields with the value that should stand",
+      "--force does not land a field both sides changed: the plan's value would delete the base's edit",
+    ]);
+  }
+  // A clean merge writes nothing of the base's away: it is said after the landing, and asks nothing.
+  const merged = overlapping.filter((e) => e.merge).length;
   const interactive = options.interactive ?? (!!process.stdin.isTTY && !!process.stdout.isTTY && !isJson());
-  const decision = overlapDecision(total, { force: options.force, interactive });
+  const decision = overlapDecision(total - merged, { force: options.force, interactive });
   if (decision === "land") {
     // Nothing to ask about, but the base did move: say so, and what could not be checked.
     const notChecked = report.described?.notChecked?.sentence;
@@ -365,7 +380,8 @@ export async function landsOverOverlaps(
     console.log(ansis.yellow(`\n⚠ ${lines[0]}`));
     for (const line of lines.slice(1)) console.log(ansis.yellow(line));
     console.log();
-    return confirm(`Land changeset '${changeset.name}' over ${total === 1 ? "this overlap" : `these ${total} overlaps`}?`);
+    const asked = total - merged;
+    return confirm(`Land changeset '${changeset.name}' over ${asked === 1 ? "this overlap" : `these ${asked} overlaps`}?`);
   }
   throw new CLIError(
     `Changeset '${changeset.name}' was not committed: ${lines[0].replace("Landing would do this:", "No one is at a terminal to read what landing would do, so nothing was written.")}\n` +
@@ -1973,8 +1989,18 @@ export async function changesetCommitCommand(
             }
           }
 
+          // The base had edited these elements since the plan was staged (#2072): the plan's fields
+          // landed on its edit, and the rest stayed the base's.
+          if (result.merged && result.merged.length > 0) {
+            commitDetails.merged = result.merged.map((m) => ({ element: m.elementId, landedFromPlan: m.plan, keptFromBase: m.base }));
+            if (!isJson()) {
+              console.log(ansis.yellow(`⚠ The base edited ${result.merged.length} element(s) after this changeset was staged; the changeset's fields landed on the base's edit:`));
+              for (const m of result.merged) console.log(ansis.yellow(`  - ${m.elementId}: ${mergeSummary(m)}`));
+            }
+          }
+
           if (result.driftWarning) {
-            // Drift never refuses a commit (#1200): it landed, and this says over what.
+            // Drift does not refuse a commit (#1200; a field both sides changed does, #2072): it landed, and this says over what.
             commitDetails.driftDetected = true;
             const overlaps = result.driftDetail
               ? [

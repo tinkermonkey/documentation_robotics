@@ -438,8 +438,18 @@ describe("changeset_commit drift and edge cases", () => {
     await modelUpdateHandler({ id: GOAL, description: "Checkout in under a minute", rootPath } as any);
   }
 
-  /** The plan rewords the goal, and so does the base afterwards: the staged update is on older content. */
+  /**
+   * The plan rewords the goal, and the base changes its priority afterwards: the staged update is on
+   * older content, in a field the plan did not change, so landing merges the two (#2072).
+   */
   async function overlapTheGoal(): Promise<void> {
+    await modelUpdateHandler({ id: GOAL, description: "Checkout in one step", rootPath } as any);
+    await changesetDeactivateHandler({ rootPath });
+    await modelUpdateHandler({ id: GOAL, attributePatch: { priority: "low" }, rootPath } as any);
+  }
+
+  /** The plan and the base both reword the goal: a field both changed, which refuses the landing (#2072). */
+  async function conflictOnTheGoal(): Promise<void> {
     await modelUpdateHandler({ id: GOAL, description: "Checkout in one step", rootPath } as any);
     await changesetDeactivateHandler({ rootPath });
     await modelUpdateHandler({ id: GOAL, description: "Checkout in under a minute", rootPath } as any);
@@ -459,7 +469,8 @@ describe("changeset_commit drift and edge cases", () => {
     expect(landed.drift.total).toBe(1);
     expect(landed.drift.kinds).toHaveLength(1);
     expect(landed.drift.kinds[0]).toMatchObject({ reason: "changed-in-base", of: "element", count: 1, items: [GOAL] });
-    expect(landed.drift.kinds[0].consequence).toContain("landing replaces the base's edit with the plan's version");
+    expect(landed.drift.kinds[0].consequence).toContain("landing merges them");
+    expect(landed.merged.elements).toEqual([{ element: GOAL, landedFromPlan: ["description"], keptFromBase: ["attributes.priority"] }]);
     expect(landed.warnings).toBeUndefined();
 
     const message = summaries[0].message as string;
@@ -467,10 +478,59 @@ describe("changeset_commit drift and edge cases", () => {
     expect(message).toContain("1 staged change(s) overlap the base. Landing goes ahead, and does this:");
     expect(message).toContain("- changed-in-base, 1 element(s): The base edited this element");
     expect(message).toContain(`      ${GOAL}`);
+    expect(message).toContain("Merged field by field, 1 element(s):");
+    expect(message).toContain("the plan's 'description' land, the base's 'attributes.priority' stay");
     // Everything is named, so nothing points elsewhere.
     expect(message).not.toContain("not named here");
     expect(message).not.toContain("force");
     expect(await baseModelText()).toContain("Checkout in one step");
+  });
+
+  // #2072: where the plan and the base both changed a field, the landing is refused before anything
+  // is written, and the refusal names the element and the field. The preview says so too.
+  it("refuses a landing over a field both the plan and the base changed, naming it, and writes nothing", async () => {
+    await conflictOnTheGoal();
+    const c = await connect();
+    const before = await baseModelText();
+
+    const shown = await preview(c);
+    expect(shown.isError).toBe(true);
+    expect(text(shown)).toContain(GOAL);
+    expect(text(shown)).toContain("'description'");
+    expect(text(shown)).toContain("Nothing was landed");
+
+    const landed = await c.callTool({ name: "changeset_commit", arguments: { changeset: "export-orders", rootPath } });
+    expect(landed.isError).toBe(true);
+    expect(text(landed)).toContain("was not committed");
+    expect(text(landed)).toContain(GOAL);
+    expect(text(landed)).toContain("'description'");
+    expect(await changesetStatus()).toBe("staged");
+    expect(await baseModelText()).toBe(before);
+
+    // Force does not land it either.
+    const forced = await c.callTool({ name: "changeset_commit", arguments: { changeset: "export-orders", force: true, rootPath } });
+    expect(forced.isError).toBe(true);
+    expect(await changesetStatus()).toBe("staged");
+  });
+
+  it("names the conflict in the brief's drift section, with what to do", async () => {
+    await conflictOnTheGoal();
+    const brief = parse(await changesetBriefHandler({ changeset: "export-orders", sections: ["drift"], rootPath } as any));
+    expect(brief.drift.overlapping.elements).toMatchObject([
+      { id: GOAL, reason: "changed-in-base", merge: { conflicts: ["description"] } },
+    ]);
+    expect(brief.drift.overlapping.elements[0].consequence).toContain("landing is refused");
+    expect(brief.drift.overlapping.elements[0].resolve).toContain("restage");
+  });
+
+  it("lands once the plan's change is restaged on the base's", async () => {
+    await conflictOnTheGoal();
+    await changesetActivateHandler({ changesetId: "export-orders", rootPath });
+    await changesetUnstageHandler({ elementId: GOAL, rootPath });
+    await modelUpdateHandler({ id: GOAL, description: "Checkout in under a minute, in one step", rootPath } as any);
+    const c = await connect();
+    expect(parse(await commit(c)).status).toBe("committed");
+    expect(await baseModelText()).toContain("Checkout in under a minute, in one step");
   });
 
   // The maintainer's rule on limits: a default length never passes for completeness. With more
@@ -490,7 +550,7 @@ describe("changeset_commit drift and edge cases", () => {
       for (const id of goals) await modelUpdateHandler({ id, description: "The plan's wording", rootPath } as any);
       await modelAddHandler({ layer: "motivation", type: "goal", name: "shared-goal", attributes: { priority: "low" }, rootPath });
       await changesetDeactivateHandler({ rootPath });
-      for (const id of goals) await modelUpdateHandler({ id, description: "The base's wording", rootPath } as any);
+      for (const id of goals) await modelUpdateHandler({ id, attributePatch: { priority: "high" }, rootPath } as any);
       await modelAddHandler({ layer: "motivation", type: "goal", name: "shared-goal", attributes: { priority: "high" }, rootPath });
     }
 
@@ -662,7 +722,7 @@ describe("changeset_commit drift and edge cases", () => {
     expect(updated.rebaselined.moved.elementsChanged).toEqual([GOAL]);
     expect(updated.rebaselined.overlapsCleared).toEqual([]);
     expect(updated.rebaselined.overlapsRemaining).toMatchObject([{ element: GOAL, reason: "changed-in-base" }]);
-    expect(updated.rebaselined.overlapsRemaining[0].resolve).toContain("stage it again");
+    expect(updated.rebaselined.overlapsRemaining[0].resolve).toContain("Nothing: the plan and the base changed different fields");
     expect(updated.rebaselined.baseSnapshot).not.toBe(updated.rebaselined.previousBaseSnapshot);
     expect(updated.rebaselined.next).toContain("still overlaps");
 

@@ -1,12 +1,16 @@
 /**
  * `dr changeset commit` when the base overlaps what the changeset stages.
  *
- * Drift never refuses a landing by itself, but someone has to have read what landing will do.
+ * Drift does not refuse a landing by itself (a field both the plan and the base changed does, #2072:
+ * see "when the plan and the base changed the same field" below), but someone has to have read what
+ * landing will do.
  * Through MCP and the viewer a person reads the overlaps before confirming. On the CLI:
  * - with a terminal, the overlaps are listed and the person is asked;
  * - with no terminal (a script, CI) and a real overlap, it is refused with a non-zero exit, the
  *   overlaps listed, unless `--force` is passed;
- * - with no terminal and no overlap (the base changed elsewhere), it lands and exits 0.
+ * - with no terminal and no overlap (the base changed elsewhere), it lands and exits 0;
+ * - an update to an element the base edited in other fields than the plan changed merges, and needs
+ *   neither a terminal nor --force.
  * So `--force` keeps one meaning on the CLI. On `changeset_commit` and the viewer API it is ignored.
  */
 
@@ -51,6 +55,23 @@ async function reword(description: string): Promise<Omit<StagedChange, "sequence
   return { type: "update", elementId: OPERATION, layerName: "api", before, after: { ...before, description } };
 }
 
+/** A staged update of one attribute of the operation, made on the base as it is now. */
+async function resummarize(summary: string): Promise<Omit<StagedChange, "sequenceNumber">> {
+  const before = await inBase();
+  return {
+    type: "update",
+    elementId: OPERATION,
+    layerName: "api",
+    before,
+    after: { ...before, attributes: { ...(before.attributes as Record<string, unknown>), summary } },
+  };
+}
+
+/** A staged delete of the operation, made on the base as it is now. */
+async function remove(): Promise<Omit<StagedChange, "sequenceNumber">> {
+  return { type: "delete", elementId: OPERATION, layerName: "api", before: await inBase() };
+}
+
 /** Creates a changeset (never activated) staging these changes; returns its id. */
 async function plan(name: string, changes: Array<Omit<StagedChange, "sequenceNumber">>): Promise<string> {
   const { manager } = await fresh();
@@ -82,9 +103,9 @@ afterEach(async () => {
 });
 
 describe("dr changeset commit with no terminal attached", () => {
-  /** A plan that rewords the operation, and a base that reworded it afterwards. */
+  /** A plan that deletes the operation, and a base that reworded it afterwards: landing would delete the edit. */
   async function overlappingPlan(): Promise<string> {
-    const id = await plan("reword-operation", [await reword("The plan's wording")]);
+    const id = await plan("reword-operation", [await remove()]);
     await land(await plan("other-reword", [await reword("The base's wording")]));
     return id;
   }
@@ -99,7 +120,7 @@ describe("dr changeset commit with no terminal attached", () => {
     expect(output).toContain("The base model overlaps 1 staged change(s)");
     expect(output).toContain("nothing was written");
     expect(output).toContain("changed-in-base, 1 element(s)");
-    expect(output).toContain("landing replaces the base's edit with the plan's version");
+    expect(output).toContain("landing deletes it, the base's edit included");
     expect(output).toContain(OPERATION);
     expect(output).toContain("--force");
     expect(await status(id)).toBe("staged");
@@ -115,7 +136,8 @@ describe("dr changeset commit with no terminal attached", () => {
     expect(output).toContain("the base model overlapped 1 staged change(s)");
     expect(output).toContain(`${OPERATION} (changed-in-base)`);
     expect(await status(id)).toBe("committed");
-    expect((await inBase()).description).toBe("The plan's wording");
+    const { model } = await fresh();
+    expect((await model.getBaseLayer("api"))!.getElement(OPERATION)).toBeUndefined();
   });
 
   it("refuses in JSON output too, with the overlaps in the message", async () => {
@@ -159,6 +181,56 @@ describe("dr changeset commit with no terminal attached", () => {
   });
 });
 
+describe("dr changeset commit when the plan and the base changed the same field (#2072)", () => {
+  it("merges an update to another field with no terminal and no --force, and says what landed from where", async () => {
+    const id = await plan("reword-operation", [await reword("The plan's wording")]);
+    await land(await plan("other-summary", [await resummarize("The base's summary")]));
+
+    const result = await runDr(["changeset", "commit", "reword-operation"], { cwd: dir });
+    const output = `${result.stdout}\n${result.stderr}`;
+    expect(result.exitCode).toBe(0);
+    expect(output).not.toContain("was not committed");
+    expect(output).toContain(`${OPERATION}: the plan's 'description' land, the base's 'attributes.summary' stay`);
+    expect(await status(id)).toBe("committed");
+    const landed = await inBase();
+    expect(landed.description).toBe("The plan's wording");
+    expect((landed.attributes as Record<string, unknown>).summary).toBe("The base's summary");
+  });
+
+  it("refuses a field both changed, names it, and writes nothing, with --force too and at a terminal", async () => {
+    const id = await plan("reword-operation", [await reword("The plan's wording")]);
+    await land(await plan("other-reword", [await reword("The base's wording")]));
+
+    for (const args of [[], ["--force"]]) {
+      const result = await runDr(["changeset", "commit", "reword-operation", ...args], { cwd: dir });
+      const output = `${result.stdout}\n${result.stderr}`;
+      expect(result.exitCode).toBe(1);
+      expect(output).toContain("was not committed");
+      expect(output).toContain(OPERATION);
+      expect(output).toContain("'description'");
+      expect(output).toContain("Nothing was landed");
+      expect(await status(id)).toBe("staged");
+      expect((await inBase()).description).toBe("The base's wording");
+    }
+
+    // landsOverOverlaps refuses before it asks anyone: --force or a yes would not land the plan's value over the base's.
+    const { manager } = await fresh();
+    const changeset = (await manager.load(id))!;
+    let asked = 0;
+    await expect(
+      landsOverOverlaps(manager, changeset, {
+        interactive: true,
+        force: true,
+        confirm: async () => {
+          asked++;
+          return true;
+        },
+      })
+    ).rejects.toThrow("'description'");
+    expect(asked).toBe(0);
+  });
+});
+
 describe("dr changeset commit after re-baselines of a change that records no before (review 2)", () => {
   it("refuses with no terminal once the base edited it, and never lands it silently", async () => {
     const change = await reword("The plan's wording");
@@ -190,7 +262,7 @@ describe("the CLI's decision about overlaps", () => {
   });
 
   it("at a terminal, lists the overlaps and lands only on a yes", async () => {
-    const id = await plan("reword-operation", [await reword("The plan's wording")]);
+    const id = await plan("reword-operation", [await remove()]);
     await land(await plan("other-reword", [await reword("The base's wording")]));
     const { manager } = await fresh();
     const changeset = (await manager.load(id))!;

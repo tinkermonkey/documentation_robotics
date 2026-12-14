@@ -478,13 +478,13 @@ export function staleServer(section: ServerSection | ErrorSection | null | undef
 // changesets
 
 /**
- * `landing` for a changeset whose drift blocks a commit (the core's `blocksCommit`). One of the
- * places that say what a blocked landing takes. #1200 narrows it: a landing through changeset_commit
- * or the viewer then warns and proceeds, and only an unattended `dr changeset commit` with real
- * overlaps still refuses without --force. Whatever the core then reports as blocking still reads
- * this value; the sentence that explains it is BLOCKED_LANDING in project-status.ts.
+ * `landing` for a changeset whose drift blocks a commit (the core's `blocksCommit`). Since #2072 that
+ * is the one case drift refuses: an update to an element the base edited since, where the plan and
+ * the base both changed the same field. Nothing overrides it (there is no force): the plan's change
+ * to those fields is restaged on the base's. The sentence that explains it is landingSentence in
+ * project-status.ts.
  */
-export const LANDING_WHEN_DRIFT_BLOCKS = "refused-without-force";
+export const LANDING_WHEN_DRIFT_BLOCKS = "refused-on-conflict";
 
 /**
  * How the base model moved under a staged changeset, and what that does to landing it. The state
@@ -499,9 +499,11 @@ export interface ChangesetDriftEntry {
    */
   state: "content-free" | "drifted" | "unknown";
   /**
-   * What a landing does about it, from the core's `blocksCommit`. refused-without-force:
-   * changeset_commit refuses unless the user agrees to force: true, and the viewer's Apply, which
-   * has no force, refuses. unknown: the drift check failed, so this could not be told either (a
+   * What a landing does about it, from the core's `blocksCommit`. refused-on-conflict: the plan and
+   * the base both changed a field of an element (the overlap names it), so changeset_commit and the
+   * viewer's Apply refuse until the plan's change is restaged on the base's. allowed-with-warning:
+   * it lands, and an update to an element the base edited merges only the fields the plan changed.
+   * unknown: the drift check failed, so this could not be told either (a
    * changeset with no base snapshot has nothing to check and reads allowed, as the core says).
    */
   landing: "allowed" | "allowed-with-warning" | typeof LANDING_WHEN_DRIFT_BLOCKS | "unknown";
@@ -557,7 +559,7 @@ function driftEntry(changeset: Changeset, detail: DriftDetail): ChangesetDriftEn
   ].slice(0, MAX_OVERLAPS_NAMED);
   return {
     state: "drifted",
-    // The core's answer, so a rule that stops refusing on drift (#1200) is reported as it lands.
+    // The core's answer, so what a landing refuses for is reported as it is.
     landing: detail.blocksCommit ? LANDING_WHEN_DRIFT_BLOCKS : "allowed-with-warning",
     ...common,
     ...(detail.overlapping ? { overlapping: { elements: elements.length, relationships: relationships.length, first } } : {}),

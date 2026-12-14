@@ -114,12 +114,14 @@ components:
             it and reports the overlaps), not-applicable (a verification record
             or an upgrade record, which never lands, or a changeset that is no
             longer staged), unknown (no base snapshot was recorded, or the check
-            failed). No state refuses a commit"
+            failed). A state refuses a commit only when blocksCommit is true"
         blocksCommit:
           type: boolean
           description:
-            "Deprecated: always false. Drift warns at a commit and never
-            refuses it, so do not hold Apply on this; read state"
+            "True when a commit would be refused for the drift: the plan and
+            the base both changed the same field of an element (see
+            overlapping[].merge.conflicts). False otherwise: drift warns at a
+            commit and does not refuse it"
         message:
           type: string
           description:
@@ -155,12 +157,14 @@ components:
             it and reports the overlaps), not-applicable (a verification record
             or an upgrade record, which never lands, or a changeset that is no
             longer staged), unknown (no base snapshot was recorded, or the check
-            failed). No state refuses a commit"
+            failed). A state refuses a commit only when blocksCommit is true"
         blocksCommit:
           type: boolean
           description:
-            "Deprecated: always false. Drift warns at a commit and never
-            refuses it, so do not hold Apply on this; read state"
+            "True when a commit would be refused for the drift: the plan and
+            the base both changed the same field of an element (see
+            overlapping[].merge.conflicts). False otherwise: drift warns at a
+            commit and does not refuse it"
         message:
           type: string
           description:
@@ -271,6 +275,37 @@ components:
                     description:
                       How the plan resolves the overlap (unstage, restage, stage a
                       delete), for the agent revising it
+                  merge:
+                    type: object
+                    properties:
+                      plan:
+                        type: array
+                        items:
+                          type: string
+                        description:
+                          "Fields only the plan changed: the plan's value lands on the base's
+                          element"
+                      base:
+                        type: array
+                        items:
+                          type: string
+                        description: "Fields only the base changed: the base's value stays"
+                      conflicts:
+                        type: array
+                        items:
+                          type: string
+                        description:
+                          "Fields both changed to different values: a commit is refused (409)
+                          until the plan's change to them is restaged on the
+                          base's. Fields are the element's top-level keys, and
+                          each key of attributes as attributes.<key>"
+                    required:
+                      - plan
+                      - base
+                      - conflicts
+                    description:
+                      "On a changed-in-base update that recorded what it was made on: how
+                      a commit merges it onto the base's edit, by field"
                 required:
                   - id
                   - reason
@@ -328,8 +363,10 @@ components:
             - relationships
           description:
             "The staged changes the base now overlaps, each with what landing
-            does about it. Show them before Apply: a commit lands over them. A
-            base change not listed here overlaps nothing the changeset stages"
+            does about it. Show them before Apply: a commit lands over them (an
+            update to an element the base edited lands only the fields the plan
+            changed). A base change not listed here overlaps nothing the
+            changeset stages"
         baseChanges:
           type: object
           properties:
@@ -5448,11 +5485,13 @@ paths:
         committed, and deactivates it if it was active. Drift does not refuse
         it: when the base overlaps what the changeset stages (its drift.state is
         drifted), it lands all the same, and the result's drift lists each
-        overlap with what landing did about it. Show GET /api/changesets/:id's
-        drift.overlapping, with each consequence, before calling this. Refused
-        (409) for a verification record or an upgrade record (whose actions do
-        not include commit): it is never landed., in the named project's
-        checkout"
+        overlap with what landing did about it. An update to an element the base
+        edited lands only the fields the plan changed; it is refused (409,
+        drift.blocksCommit true) only when both changed the same field. Show GET
+        /api/changesets/:id's drift.overlapping, with each consequence, before
+        calling this. Refused (409) for a verification record or an upgrade
+        record (whose actions do not include commit): it is never landed., in
+        the named project's checkout"
       security:
         - bearerAuth: []
       parameters:
@@ -5593,6 +5632,39 @@ paths:
                                   description:
                                     How the plan resolves the overlap (unstage, restage, stage a
                                     delete), for the agent revising it
+                                merge:
+                                  type: object
+                                  properties:
+                                    plan:
+                                      type: array
+                                      items:
+                                        type: string
+                                      description:
+                                        "Fields only the plan changed: the plan's value lands on the base's
+                                        element"
+                                    base:
+                                      type: array
+                                      items:
+                                        type: string
+                                      description: "Fields only the base changed: the base's value stays"
+                                    conflicts:
+                                      type: array
+                                      items:
+                                        type: string
+                                      description:
+                                        "Fields both changed to different values: a commit is refused (409)
+                                        until the plan's change to them is
+                                        restaged on the base's. Fields are the
+                                        element's top-level keys, and each key
+                                        of attributes as attributes.<key>"
+                                  required:
+                                    - plan
+                                    - base
+                                    - conflicts
+                                  description:
+                                    "On a changed-in-base update that recorded what it was made on: how
+                                    a commit merges it onto the base's edit, by
+                                    field"
                               required:
                                 - id
                                 - reason
@@ -5659,6 +5731,33 @@ paths:
                       "Commit only, when the base had drifted under the changeset: it
                       landed all the same, and this says what the base
                       overlapped"
+                  merged:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        element:
+                          type: string
+                          description:
+                            The element (dotted id) the base had edited after the plan was
+                            staged
+                        landedFromPlan:
+                          type: array
+                          items:
+                            type: string
+                          description: "The fields only the plan changed: the plan's value landed"
+                        keptFromBase:
+                          type: array
+                          items:
+                            type: string
+                          description: "The fields only the base changed: the base's value stayed"
+                      required:
+                        - element
+                        - landedFromPlan
+                        - keptFromBase
+                    description:
+                      "Commit only: the updates that landed on an element the base had
+                      edited, by field (#2072). Absent when none did"
                   dropped:
                     type: array
                     items:
@@ -5706,8 +5805,11 @@ paths:
         "409":
           description:
             "Changeset is not staged, or (commit) it is a verification record
-            or an upgrade record, which is never landed. Never for drift: a
-            drifted changeset lands"
+            or an upgrade record, which is never landed. Or (commit) the plan
+            and the base both changed the same field of an element (the error
+            names them; see the drift's overlapping[].merge.conflicts): nothing
+            is applied until the plan's change is restaged on the base's. For no
+            other drift: a drifted changeset lands"
           content:
             application/json:
               schema:
@@ -5889,6 +5991,39 @@ paths:
                                   description:
                                     How the plan resolves the overlap (unstage, restage, stage a
                                     delete), for the agent revising it
+                                merge:
+                                  type: object
+                                  properties:
+                                    plan:
+                                      type: array
+                                      items:
+                                        type: string
+                                      description:
+                                        "Fields only the plan changed: the plan's value lands on the base's
+                                        element"
+                                    base:
+                                      type: array
+                                      items:
+                                        type: string
+                                      description: "Fields only the base changed: the base's value stays"
+                                    conflicts:
+                                      type: array
+                                      items:
+                                        type: string
+                                      description:
+                                        "Fields both changed to different values: a commit is refused (409)
+                                        until the plan's change to them is
+                                        restaged on the base's. Fields are the
+                                        element's top-level keys, and each key
+                                        of attributes as attributes.<key>"
+                                  required:
+                                    - plan
+                                    - base
+                                    - conflicts
+                                  description:
+                                    "On a changed-in-base update that recorded what it was made on: how
+                                    a commit merges it onto the base's edit, by
+                                    field"
                               required:
                                 - id
                                 - reason
@@ -5955,6 +6090,33 @@ paths:
                       "Commit only, when the base had drifted under the changeset: it
                       landed all the same, and this says what the base
                       overlapped"
+                  merged:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        element:
+                          type: string
+                          description:
+                            The element (dotted id) the base had edited after the plan was
+                            staged
+                        landedFromPlan:
+                          type: array
+                          items:
+                            type: string
+                          description: "The fields only the plan changed: the plan's value landed"
+                        keptFromBase:
+                          type: array
+                          items:
+                            type: string
+                          description: "The fields only the base changed: the base's value stayed"
+                      required:
+                        - element
+                        - landedFromPlan
+                        - keptFromBase
+                    description:
+                      "Commit only: the updates that landed on an element the base had
+                      edited, by field (#2072). Absent when none did"
                   dropped:
                     type: array
                     items:
@@ -5988,8 +6150,11 @@ paths:
         "409":
           description:
             "Changeset is not staged, or (commit) it is a verification record
-            or an upgrade record, which is never landed. Never for drift: a
-            drifted changeset lands"
+            or an upgrade record, which is never landed. Or (commit) the plan
+            and the base both changed the same field of an element (the error
+            names them; see the drift's overlapping[].merge.conflicts): nothing
+            is applied until the plan's change is restaged on the base's. For no
+            other drift: a drifted changeset lands"
           content:
             application/json:
               schema:

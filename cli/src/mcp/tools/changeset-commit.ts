@@ -17,8 +17,9 @@
  *
  * The commit itself is `StagingAreaManager.commit`, the code `dr changeset commit` and the viewer's
  * Apply (`POST /api/changesets/:id/commit`) run. Like the viewer, it works on a freshly loaded model
- * and may commit any staged changeset, active or not. Drift does not refuse it (#1200): the result
- * lists each staged change the base overlapped and what landing did about it. `force` is accepted
+ * and may commit any staged changeset, active or not. Drift does not refuse it (#1200), except a
+ * field both the plan and the base changed (#2072): the result lists each staged change the base
+ * overlapped and what landing did about it. `force` is accepted
  * and ignored. Landing an as-built changeset from codebase_extract while a plan is staged is
  * allowed, with a warning that the plan should land instead.
  *
@@ -37,6 +38,7 @@ import path from "node:path";
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
+import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMerge } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
@@ -138,8 +140,8 @@ function everyOverlapCall(changeset: string): string {
  * the base overlaps, what landing does about it. This is where the person decides, so it names the
  * outcomes (#1200), not only that the base changed.
  *
- * With drift no longer refusing, this text is all that stands between the person and an overwrite,
- * so it never claims more than was read: the count of overlaps is the true one, every kind is
+ * With drift mostly not refusing, this text is what stands between the person and a landing they
+ * have not read, so it never claims more than was read: the count of overlaps is the true one, every kind is
  * shown with what landing does about it, and when a kind has more overlaps than are named here it
  * says how many and where to read them all.
  */
@@ -176,14 +178,28 @@ export function driftLines(
   // What could not be checked is said wherever overlaps are, so a count is never read as complete.
   const notChecked = drift?.notChecked ? [`  ${drift.notChecked.sentence}`] : [];
   if (overlaps.total > 0) {
+    const conflicts = conflictsOfOverlaps(drift?.overlapping.elements ?? []);
     lines.push(
       `  ${overlaps.total} staged change(s) overlap the base${notChecked.length > 0 ? " (of those that could be checked)" : ""}. ` +
-        "Landing goes ahead, and does this:"
+        (conflicts.length > 0
+          ? "Landing is refused until the conflicts below are settled (nothing is written), and otherwise does this:"
+          : "Landing goes ahead, and does this:")
     );
     for (const kind of overlaps.kinds) {
       lines.push(`  - ${kind.reason}, ${kind.items.length} ${kind.of}(s): ${kind.consequence}`);
       for (const item of kind.items.slice(0, namedPerKind)) lines.push(`      ${item}`);
       if (kind.items.length > namedPerKind) lines.push(`      and ${kind.items.length - namedPerKind} more`);
+    }
+    // An update to an element the base edited lands only the fields the plan changed (#2072): which, per element.
+    const merging = (drift?.overlapping.elements ?? []).filter(
+      (e) => e.merge && e.merge.conflicts.length === 0 && e.merge.plan.length + e.merge.base.length > 0
+    );
+    if (merging.length > 0) {
+      lines.push(`  Merged field by field, ${merging.length} element(s):`);
+      for (const e of merging.slice(0, namedPerKind)) {
+        lines.push(`      ${e.id}: ${mergeSummary({ elementId: e.id, layer: "", ...e.merge! })}`);
+      }
+      if (merging.length > namedPerKind) lines.push(`      and ${merging.length - namedPerKind} more`);
     }
     if (overlaps.named < overlaps.total) {
       lines.push(
@@ -280,6 +296,12 @@ export function refusal(message: string, suggestions: string[]): CLIError {
 /** Wraps a StagingAreaManager error (plain Error) so the agent sees what blocked the commit. */
 function commitError(error: unknown, name: string): CLIError {
   if (error instanceof CLIError) return error;
+  if (error instanceof LandingConflictError) {
+    return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, [
+      `model_show on each element named above, then model_update to restage the plan's change to the conflicting fields on the base's value`,
+      `changeset_brief with changeset: "${name}" and sections: ["drift"] lists the conflicts and what else the base changed`,
+    ]);
+  }
   const message = getErrorMessage(error);
   if (message.startsWith("Validation failed")) {
     return new CLIError(
@@ -531,7 +553,7 @@ const inputSchema = {
   force: z
     .boolean()
     .optional()
-    .describe("Deprecated and ignored: drift does not refuse a commit, so there is nothing to force."),
+    .describe("Deprecated and ignored: drift does not refuse a commit (a field both sides changed is refused whatever this says), so there is nothing to force."),
   rootPath: rootPathSchema,
 };
 
@@ -628,6 +650,12 @@ export async function landOne(
   // What the base overlapped when this landed, read by the commit before it applied the changes.
   // Every overlap is named: once it has landed, no other call can list them.
   const landedOver = result.driftDetail ? overlapKinds(result.driftDetail) : [];
+  // The updates that met an element the base had edited (#2072): which fields landed, which stayed the base's.
+  const merged = (result.merged ?? []).map((m: LandingMerge) => ({
+    element: m.elementId,
+    landedFromPlan: m.plan,
+    keptFromBase: m.base,
+  }));
   const overlapTotal = landedOver.reduce((n, kind) => n + kind.items.length, 0);
 
   return {
@@ -658,6 +686,14 @@ export async function landOne(
             ...(overlapTotal > 0
               ? { kinds: landedOver.map((kind) => ({ reason: kind.reason, of: kind.of, count: kind.items.length, consequence: kind.consequence, items: kind.items })) }
               : {}),
+          },
+        }
+      : {}),
+    ...(merged.length > 0
+      ? {
+          merged: {
+            note: "The base edited these elements after the plan was staged: only the fields the plan changed landed, and the base's other fields stayed.",
+            elements: merged,
           },
         }
       : {}),
@@ -805,8 +841,10 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "when the user asks to land the change; git and the pull request are the gate, not a dialog or a token. Give " +
     "changeset, or changesets to land several in order (stopping at the first refusal; the ones before it stay " +
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
-    "verification and upgrade records. Drift does not: a drifted changeset lands, and the result says what the base " +
-    "overlapped and what landing did about it (force is ignored). A changeset's dependsOn must have landed, or come " +
+    "verification and upgrade records. Drift does not, with one exception: a drifted changeset lands, and the result says what the base " +
+    "overlapped and what landing did about it (force is ignored). An update to an element the base edited after the plan was " +
+    "staged lands only the fields the plan changed, on the base's edit; it is refused, naming the fields and writing nothing, only when " +
+    "the plan and the base both changed the same field (restage the plan's change to it on the base's). A changeset's dependsOn must have landed, or come " +
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
@@ -822,7 +860,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
 const previewInputSchema = {
   changeset: z.string().min(1).describe("Changeset ID or name to land."),
   ...partFields,
-  force: z.boolean().optional().describe("Deprecated and ignored: drift no longer refuses a commit."),
+  force: z.boolean().optional().describe("Deprecated and ignored: drift does not refuse a commit, and force does not land a field both the plan and the base changed."),
   rootPath: rootPathSchema,
 };
 
@@ -880,7 +918,7 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "Check a staged changeset for landing without writing anything (changeset, its id or name, is required; it does not fall back to the active one): validation and the landing summary (intent, " +
     "counts, layers, and drift: the true count of staged changes the base overlaps, and for every kind of overlap " +
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
-    "files the landing would put in the commit. Drift does not stop a landing. A read-only dry run: it returns no " +
+    "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +
     "token and changeset_commit needs none. A changeset already landed is answered with status 'already-landed' " +
     "(when, its files, whether git has them): nothing to do. stillWriting says when something writes into it now, " +
     "or another process staged into it moments ago. With ids, milestone or withSourceReference it previews landing that part " +
