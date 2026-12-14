@@ -398,4 +398,11 @@ describe("an isolated process for a test suite (#1376, #1369)", () => {
     });
     expect(entryRunOptionsFromEnv({})).toEqual({ exactPort: false, sweep: true, readyJson: false, foreground: false });
   });
+
+  it("hands the pid of the process it takes the record over from to serve-entry, and never an inherited one (#2181)", () => {
+    const env = spawnEnv({ farm, foreground: false, cwd: "/suite", env: { DR_SERVE_SUPERSEDES: "9" }, supersedes: 4321 });
+    expect(entryRunOptionsFromEnv(env).supersedes).toBe(4321);
+    expect(entryRunOptionsFromEnv(spawnEnv({ farm, foreground: false, cwd: "/suite", env: { DR_SERVE_SUPERSEDES: "9" } })).supersedes).toBeUndefined();
+    expect(entryRunOptionsFromEnv({ DR_SERVE_SUPERSEDES: "not-a-pid" }).supersedes).toBeUndefined();
+  });
 });

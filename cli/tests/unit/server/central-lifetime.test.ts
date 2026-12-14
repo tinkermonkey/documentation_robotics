@@ -25,7 +25,7 @@ import {
 import type { RunningCodeDrift } from "../../../src/utils/running-code.js";
 import type { CentralActivity, CentralServerOptions } from "../../../src/server/central-server-contract.js";
 import type { PerProjectViewerSweep, SweepPerProjectViewersOptions } from "../../../src/server/legacy-viewer-sweep.js";
-import { readServerRecord, serverRecordPath, serverTokenPath, writeServerRecord } from "../../../src/server/server-record.js";
+import { readServerRecord, removeServerRecord, serverRecordPath, serverTokenPath, writeServerRecord } from "../../../src/server/server-record.js";
 
 const HOUR = 3_600_000;
 
@@ -337,6 +337,50 @@ describe("runCentralProcess", () => {
     await expect(attempt).rejects.toThrow("pid 777");
     expect(starter.calls.length).toBe(0);
     expect((await readServerRecord(farm.root, env))?.pid).toBe(777);
+  });
+
+  it("takes the record over from the older process it supersedes, which is left running (#2181)", async () => {
+    const ctx = await setup();
+    const { env, farm } = ctx;
+    await writeServerRecord(
+      { farmRoot: farm.root, pid: 777, port: 8080, cliVersion: "0.9.0", startedAt: new Date().toISOString() },
+      "old-token",
+      env
+    );
+    const starter = fakeStarter();
+    const logged: string[] = [];
+    const alive = new Set([777, 4242, 4241]);
+    const proc = await runCentralProcess(
+      options(ctx, { startServer: starter.startServer, supersedes: 777, isAlive: (pid) => alive.has(pid), log: (line) => logged.push(line) })
+    );
+    try {
+      expect(starter.calls.length).toBe(1);
+      const record = await readServerRecord(farm.root, env);
+      expect(record?.pid).toBe(4242);
+      expect(logged.join("\n")).toContain("Took the farm over from pid 777");
+      // Its own record is never removed by the older process's stop, and the older one is never signalled.
+      expect(await removeServerRecord(farm.root, { env, pid: 777 })).toBe(false);
+      expect((await readServerRecord(farm.root, env))?.pid).toBe(4242);
+      expect(alive.has(777)).toBe(true);
+    } finally {
+      await proc.stop();
+    }
+  });
+
+  it("still refuses to start beside a live process it does not supersede (#2181)", async () => {
+    const ctx = await setup();
+    const { env, farm } = ctx;
+    await writeServerRecord(
+      { farmRoot: farm.root, pid: 888, port: 8080, cliVersion: "0.9.0", startedAt: new Date().toISOString() },
+      "other-token",
+      env
+    );
+    const starter = fakeStarter();
+    const attempt = runCentralProcess(
+      options(ctx, { startServer: starter.startServer, supersedes: 777, isAlive: (pid) => pid === 888 || pid === 4242 })
+    );
+    await expect(attempt).rejects.toBeInstanceOf(CentralProcessRunningError);
+    expect(starter.calls.length).toBe(0);
   });
 
   it("replaces a record whose process is gone", async () => {

@@ -27,6 +27,12 @@ export interface EnsureCentralServerOptions {
   /** How long to wait for a process it starts to answer `/health`. */
   startTimeoutMs?: number;
   /**
+   * The CLI version to hold the running process to, when it is not the one the caller runs: a
+   * `dr mcp` bridge started before an upgrade runs old code, and passes the version installed now
+   * so its next process is on that (#2181). Default: the caller's own.
+   */
+  cliVersion?: string;
+  /**
    * How to start the process, used only when this call starts it (`dr visualize`'s start-only
    * options). A running process keeps the options it started with; `started` says which happened.
    */
@@ -49,9 +55,12 @@ export interface EnsuredCentralServer {
   record: ServerRecord;
   /** Read from the record's token file. */
   token: string;
-  /** It started the process (none was running, or it replaced an older idle one). */
+  /** It started the process (none was running, it replaced an older idle one, or it started one beside an older one in use). */
   started: boolean;
-  /** A running process older than this CLI was kept because a tab, MCP session or DrBot turn is connected: say so. */
+  /**
+   * Something to say: an older process in use was left running beside the new one that serves new
+   * calls (or, when that new one could not start, was kept as it is), or a process does not answer.
+   */
   notice?: string;
 }
 

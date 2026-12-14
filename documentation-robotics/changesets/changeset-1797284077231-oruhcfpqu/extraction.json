@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797284077231-oruhcfpqu",
+  "changesetName": "asbuilt-upgrade-handover",
+  "gitHead": "7ac2ba8fa637222ae2be0f29de556a57ad7d5e6a",
+  "since": "1f6275cd0e66580f4be47465596e7667b490d72d",
+  "layers": null,
+  "writtenAt": "2026-12-14T21:34:39.328Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.bridge-hand-over-if-upgraded",
+      "file": "cli/src/mcp/stdio-bridge.ts",
+      "symbol": "Bridge.handOverIfUpgraded",
+      "name": "Bridge.handOverIfUpgraded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.supersede-older-process",
+      "file": "cli/src/server/ensure-central-server.ts",
+      "symbol": "supersedeOlderProcess",
+      "name": "supersedeOlderProcess",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cli-fallback-for",
+      "file": "cli/src/utils/running-code.ts",
+      "symbol": "cliFallbackFor",
+      "name": "cliFallbackFor",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-running-code-guard-suspended",
+      "file": "cli/src/utils/running-code.ts",
+      "symbol": "withRunningCodeGuardSuspended",
+      "name": "withRunningCodeGuardSuspended",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-writing-tool",
+      "file": "cli/src/utils/running-code.ts",
+      "symbol": "withWritingTool",
+      "name": "withWritingTool",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.ensure-central-server-keeps-an-older-process-that-is-in-use-and-says-so"
+  ],
+  "suggestedLinks": [
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationcomponent.bridge::accesses::data-model.objectschema.ensured-central-server",
+    "application.applicationcomponent.bridge::assigned-to::application.applicationfunction.bridge-hand-over-if-upgraded",
+    "application.applicationcomponent.mcp-stdio-bridge::uses::application.applicationcomponent.bridge",
+    "application.applicationfunction.bridge-hand-over-if-upgraded::depends-on::application.applicationfunction.get-error-message",
+    "application.applicationfunction.land-one::depends-on::application.applicationfunction.assert-running-code-installed",
+    "application.applicationfunction.prepare-landing::accesses::data-model.objectschema.landing-target",
+    "application.applicationfunction.prepare-landing::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.preview-part::depends-on::application.applicationfunction.with-running-code-guard-suspended",
+    "application.applicationfunction.supersede-older-process::accesses::data-model.objectschema.central-start-options",
+    "application.applicationfunction.supersede-older-process::accesses::data-model.objectschema.ensure-central-server-deps",
+    "application.applicationfunction.supersede-older-process::accesses::data-model.objectschema.farm-location",
+    "application.applicationfunction.supersede-older-process::accesses::data-model.objectschema.running-server",
+    "application.applicationfunction.supersede-older-process::accesses::data-model.objectschema.server-record",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.get-cli-bundled-spec-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-init",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-load",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.spec-version-get-cli-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-add-handler"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.ensure-central-server-keeps-an-older-process-that-is-in-use-and-says-so"
+  ]
+}

@@ -1,0 +1,15 @@
+id: changeset-1797284712808-7u5ry6wac
+name: close-model-gaps-pr-2210
+description: |-
+  Close the model gaps found reviewing PR 2210 (#2181, upgrade handover): a stale source location, a dependency drawn the wrong way, the refusal's error class and the bridge's description.
+
+  **In scope:** `application.applicationfunction.hand-over-if-upgraded` (drop the `Bridge.handOver` location), `assert-running-code-installed` and `with-writing-tool` (who depends on it), `application.applicationcomponent.mcp-stdio-bridge` (its description), and a new element for `RunningCodeChangedError`.
+
+  **Done when:** every source location names a symbol that exists, and each `depends-on` is drawn from what calls to what it calls.
+created: 2026-12-14T21:45:12.864Z
+modified: 2026-12-14T21:45:49.238Z
+status: committed
+baseSnapshot: v2:sha256:def251a5c150e1c7e210032864f41e437b7122da277e611895b0160d7532df4b
+origin:
+  kind: plan
+purpose: plan

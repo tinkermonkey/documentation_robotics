@@ -403,7 +403,7 @@ function withIndexNote(step: NextStep, s: Sections): NextStep {
 function withServerNote(step: NextStep, s: Sections): NextStep {
   if (s.server?.status === "behind-checkout") return { ...step, summary: `${step.summary} Also: ${s.server.note}` };
   const stale = staleServer(s.server);
-  if (!stale || step.summary.toLowerCase().includes(restart().toLowerCase())) return step;
+  if (!stale || step.summary.toLowerCase().includes(restart(stale).toLowerCase())) return step;
   return { ...step, summary: `${step.summary} Also: ${stale.note}` };
 }
 
@@ -425,7 +425,7 @@ function withUntrackedNote(step: NextStep, s: Sections): NextStep {
 }
 
 /** The restart advice for the process answering (central, or in-process). */
-const restart = (): string => restartServer();
+const restart = (stale?: { changedAt?: string } | null): string => restartServer(stale?.changedAt ? { reason: "rewritten" } : null);
 
 /** A step that would start an index run waits for the one already running instead. */
 function whileIndexing(step: NextStep, s: Sections): NextStep {
@@ -476,7 +476,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
       summary:
         `The model is on spec ${spec.model}, newer than the ${spec.cli} this dr server is running (CLI ${stale.version}). The dr CLI ` +
         `installed now is already ${stale.installed.version} (spec ${stale.installed.spec}): this server process started before the ` +
-        `upgrade. ${restart()} before changing the model; the CLI needs no update.`,
+        `upgrade. ${restart(stale)} before changing the model; the CLI needs no update.`,
       tool: null,
     };
   }
@@ -484,7 +484,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
     return {
       summary:
         `This dr server process is CLI ${stale.version} (spec ${spec.cli}), and ${stale.installed.version}` +
-        `${stale.installed.spec ? ` (spec ${stale.installed.spec})` : ""} is installed now. ${restart()}, then call project_status ` +
+        `${stale.installed.spec ? ` (spec ${stale.installed.spec})` : ""} is installed now. ${restart(stale)}, then call project_status ` +
         `again: the model is on spec ${spec.model}, and its upgrade should come from the installed CLI, not this one.`,
       tool: null,
     };

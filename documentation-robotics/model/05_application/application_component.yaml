@@ -2017,7 +2017,7 @@ application.applicationcomponent.mcp-stdio-bridge:
   type: applicationcomponent
   layer_id: application
   name: McpStdioBridge
-  description: "dr mcp over stdio becomes a bridge: it finds the central process (starting it when absent or older than this CLI and idle), forwards MCP messages to its /mcp endpoint with the token, and passes the client's roots and its own working directory so tools resolve the session's checkout, a worktree included."
+  description: "dr mcp over stdio becomes a bridge: it finds the central process (starting it when absent, or older than this CLI and idle), forwards MCP messages to its /mcp endpoint with the token, and passes the client's roots and its own working directory so tools resolve the session's checkout, a worktree included. After an upgrade in place it moves the session to a process on the installed CLI before the next tool call: the new session is initialized first, the old one ends once the calls still running on it are answered, and a handover that can't happen leaves the session where it was (#2181)."
   attributes:
     type: internal
   source_reference:
