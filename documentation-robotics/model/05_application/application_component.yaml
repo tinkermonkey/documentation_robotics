@@ -2273,3 +2273,136 @@ application.applicationcomponent.classify-eval-experiment-comparison:
     created_at: 2026-12-13T15:57:21.899Z
     updated_at: 2026-12-13T15:57:21.899Z
     version: 1
+application.applicationcomponent.dr-model-check:
+  id: fff262b6-babb-4fdc-b93c-9625d73829d3
+  path: application.applicationcomponent.dr-model-check
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: DR model check
+  description: "scripts/dr-model-check.mjs: the pull-request gate and the drift measure for this repo's own DR model (#1983). `check` (called by the dr-model-check workflow) fails a PR that changes model-relevant source (CONFIG.SOURCE_PATHS) with no documentation-robotics/ change and no recorded zero-card extract once drift passes CONFIG.MAX_DRIFT_COMMITS; `drift` measures commits and files touching those paths since the code commit the model's last as-built landing read (the reconciled.code_commit stamp), which the weekly reconcile workflow uses. Git-based and deterministic; a problem measuring warns and passes."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: runCheck
+  metadata:
+    created_at: 2026-12-14T15:40:16.538Z
+    updated_at: 2026-12-14T15:40:16.538Z
+    version: 1
+application.applicationcomponent.plugin-agent-copies:
+  id: 373ec493-1e87-4d12-8038-1caa768c76f4
+  path: application.applicationcomponent.plugin-agent-copies
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Plugin agent copies
+  description: "scripts/plugin-agents.ts: builds the Claude Code plugin's copies of the DR agents (PLUGIN_AGENTS) from integrations/claude_code/agents/: renames every mcp__dr__<tool> to mcp__plugin_dr_dr__<tool>, drops the frontmatter keys plugin agents can't use and keeps the tools list, so the plugin and a project copy name the same dr tools. writePluginAgents writes them, checkPluginAgents reports the ones out of step."
+  attributes:
+    type: internal
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/plugin-agents.ts
+        symbol: writePluginAgents
+  metadata:
+    created_at: 2026-12-14T15:40:16.539Z
+    updated_at: 2026-12-14T15:40:16.539Z
+    version: 1
+application.applicationcomponent.classify-eval-held-out-test:
+  id: 80c160ae-dcab-4a3a-9e80-e001df045aba
+  path: application.applicationcomponent.classify-eval-held-out-test
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval held-out test
+  description: "Maintainer tooling (held-out.ts): the held-out test of TIER1_DESIGN.md section 6. Scores a run's committed predictions on the held-out corpora (and, named with --corpus, the seen ones in rows of their own) at the model's default thresholds, with Wilson intervals, pooled and per corpus, against the in-sample rows, and prints the verdict of verdictOf under alternative targets, rules and poolings. No model calls; never edits bands.ts."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/held-out.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-14T15:40:16.539Z
+    updated_at: 2026-12-14T15:40:16.539Z
+    version: 1
+application.applicationcomponent.classify-eval-kind-reach-report:
+  id: b67e20bb-1a9d-4941-a6ca-bd72c775bde9
+  path: application.applicationcomponent.classify-eval-kind-reach-report
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval kind reach report
+  description: "Maintainer tooling (kind-reach-report.ts): which gold labels a question set's kind rule can reach. Replays the committed cards, facts and gold through Tier 0 and the kind lists, free and offline, and lists the gold types that are not offered on a card (misses) so a reader can check each. Reachable means offered to the model to weigh, never staged."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/kind-reach-report.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-14T15:40:16.539Z
+    updated_at: 2026-12-14T15:40:16.539Z
+    version: 1
+application.applicationcomponent.classify-eval-rerun-plan:
+  id: 498880f6-d07f-420e-9e96-194f268d8106
+  path: application.applicationcomponent.classify-eval-rerun-plan
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval rerun plan
+  description: "Maintainer tooling (rerun-plan.ts): what a Clef re-run on today's catalog and Tier-0 rules would ask and cost, from committed predictions. Per corpus it sets how the run routed each card against how today's rules route it, the criteria digest of the run against today's, and the price of asking again at the run's own call costs. No model calls, no credentials."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/rerun-plan.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-14T15:40:16.539Z
+    updated_at: 2026-12-14T15:40:16.539Z
+    version: 1
+application.applicationcomponent.classify-eval-training-set-builder:
+  id: 918ee226-9537-4b1b-915f-ce31fe6a26bc
+  path: application.applicationcomponent.classify-eval-training-set-builder
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Classify-eval training set builder
+  description: "Maintainer tooling (lib/trainset.ts, #1473 step 1): pure functions that turn human-approved changesets into Tier 1 training examples: the card as Tier 1 is asked about it and the placement a person approved (a committed changeset, a reviewer's Keep or Drop), split into train and validation with a leakage guard that keeps the held-out and seen corpora out. Tier 1's own answers are never a label."
+  attributes:
+    type: internal
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/trainset.ts
+        symbol: buildExamples
+  metadata:
+    created_at: 2026-12-14T15:40:16.539Z
+    updated_at: 2026-12-14T15:40:16.539Z
+    version: 1
+application.applicationcomponent.dr-cli-program:
+  id: 36d2a231-9df7-4a29-b43f-3febea0ced9b
+  path: application.applicationcomponent.dr-cli-program
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: DR CLI program
+  description: "cli/src/cli.ts: the dr command-line entry point. Builds the commander program, registers every command group (model, changeset, analyzer, project, mcp, serve and the rest) with the global options (--json, --verbose), installs the ANSI suppressor and the OpenTelemetry root span for command execution, and reports a last-resort error as JSON or text."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/cli.ts
+        symbol: program
+  metadata:
+    created_at: 2026-12-14T15:40:16.539Z
+    updated_at: 2026-12-14T15:40:16.539Z
+    version: 1

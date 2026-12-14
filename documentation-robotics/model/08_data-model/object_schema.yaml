@@ -23147,3 +23147,410 @@ data-model.objectschema.project-status-options:
     created_at: 2026-12-13T20:55:49.698Z
     updated_at: 2026-12-13T20:55:49.698Z
     version: 1
+data-model.objectschema.auto-index-options:
+  id: 14101af1-559f-4da9-b0a6-eeef45e312a5
+  path: data-model.objectschema.auto-index-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AutoIndexOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/auto-index.ts
+        symbol: AutoIndexOptions
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+data-model.objectschema.detect-job:
+  id: eeaac78e-9f65-48f1-9205-f9996621d207
+  path: data-model.objectschema.detect-job
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DetectJob
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: DetectJob
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+data-model.objectschema.detect-key:
+  id: bd4c5bed-2217-4b0a-b81b-e6d41d48642a
+  path: data-model.objectschema.detect-key
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DetectKey
+  description: What a detect_changes result is valid for.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: DetectKey
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+data-model.objectschema.agent-invocation:
+  id: 836d61e6-01ea-4fcf-b1b2-ac79e08a894e
+  path: data-model.objectschema.agent-invocation
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AgentInvocation
+  description: "One session: one question, asked of one agent."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-runner.ts
+        symbol: AgentInvocation
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.agent-result:
+  id: a074bb21-f90d-4a06-9cba-524c18680e8b
+  path: data-model.objectschema.agent-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AgentResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-runner.ts
+        symbol: AgentResult
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.session-init:
+  id: b294d086-4153-4c43-8011-d73405f7fac9
+  path: data-model.objectschema.session-init
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SessionInit
+  description: What Claude Code reports when a session starts.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-runner.ts
+        symbol: SessionInit
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.clone-state:
+  id: b296b5ca-be9d-4891-87f7-16266f385f3f
+  path: data-model.objectschema.clone-state
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CloneState
+  description: What is at a corpus's clone path, as far as `git` can say.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: CloneState
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.corpus-meta:
+  id: dc82d6d2-2012-4cb3-9f1b-4629a2a42f73
+  path: data-model.objectschema.corpus-meta
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CorpusMeta
+  description: The fields of `meta.json` the registry reads (the file holds more).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: CorpusMeta
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.corpus-record:
+  id: 82ec7e53-f7e0-4598-9017-748c244b70a4
+  path: data-model.objectschema.corpus-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CorpusRecord
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: CorpusRecord
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.fetch-step:
+  id: 128e5c1b-fad2-4e94-818d-40c3e3e8978c
+  path: data-model.objectschema.fetch-step
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FetchStep
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: FetchStep
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.decision-backend-ref:
+  id: b4d45788-dcc4-4572-b304-63d71c771614
+  path: data-model.objectschema.decision-backend-ref
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DecisionBackendRef
+  description: A decision-model backend as classify.ts reads it (`decisionBackendOf` in backends/clef.ts).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: DecisionBackendRef
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.prompt-inputs:
+  id: 45cbc5b9-753c-4ea3-9672-55e94e668936
+  path: data-model.objectschema.prompt-inputs
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PromptInputs
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: PromptInputs
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.stats-json:
+  id: 259cc515-8708-499f-8896-4c4c4073d8e1
+  path: data-model.objectschema.stats-json
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StatsJson
+  description: "`dr stats --format json`, the parts a build records."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: StatsJson
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.tier0-summary:
+  id: 576d7f6e-8d26-4311-83da-5af5ab6ece45
+  path: data-model.objectschema.tier0-summary
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Tier0Summary
+  description: What Tier 0 left of a corpus (`dr analyzer classify --tier0-only` summary).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: Tier0Summary
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.experiment-registry-lock-options:
+  id: 543f5c54-997a-48bc-b9f4-a030b703a50f
+  path: data-model.objectschema.experiment-registry-lock-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: experiment-registry LockOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: LockOptions
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.completeness-score:
+  id: d5eea104-7689-440f-9fca-78999fc2c252
+  path: data-model.objectschema.completeness-score
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CompletenessScore
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: CompletenessScore
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.corpus-completeness:
+  id: 3f580cfb-0558-4854-bb3a-a1aca17abd14
+  path: data-model.objectschema.corpus-completeness
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CorpusCompleteness
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: CorpusCompleteness
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.judge-cost:
+  id: d8b01620-009a-4f8c-b149-98857b86f6af
+  path: data-model.objectschema.judge-cost
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: JudgeCost
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: JudgeCost
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.judge-session:
+  id: a57fec65-f738-4cf4-a6d2-3f74bbce5520
+  path: data-model.objectschema.judge-session
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: JudgeSession
+  description: One Claude Code session of a judgment.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: JudgeSession
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.judgment-key-parts:
+  id: cf44b268-7278-4862-b053-ff2e6c9cc392
+  path: data-model.objectschema.judgment-key-parts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: JudgmentKeyParts
+  description: "What identifies a judgment: the same key is never judged twice unless forced."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: JudgmentKeyParts
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.model-build:
+  id: 313f1c44-3dc0-400b-9c8a-f020e77965ce
+  path: data-model.objectschema.model-build
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelBuild
+  description: "What the judge reads of a builder's record (`endToEnd.builds[]`, #2010): the rest is the builder's."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: ModelBuild
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.prompt-input:
+  id: c3b48e8a-5fe7-4895-9910-28710e280ab2
+  path: data-model.objectschema.prompt-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PromptInput
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: PromptInput
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1

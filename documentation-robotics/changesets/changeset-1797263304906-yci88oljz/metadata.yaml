@@ -1,0 +1,10 @@
+id: changeset-1797263304906-yci88oljz
+name: dr-model-check-drift-note
+description: The PR gate's pass on a model change now carries a drift note (a warning, never a failure) when the code has drifted past the threshold, because a landed plan does not reset the count.
+created: 2026-12-14T15:48:24.982Z
+modified: 2026-12-14T15:48:41.347Z
+status: committed
+baseSnapshot: v2:sha256:043e5681d6af4938cf7c45ae83fc88cc5af854709a06bc8383e1429de1b240ee
+origin:
+  kind: cli
+purpose: plan
