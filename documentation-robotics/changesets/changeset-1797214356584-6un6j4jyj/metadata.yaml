@@ -1,0 +1,17 @@
+id: changeset-1797214356584-6un6j4jyj
+name: 2140-cli-commands-speak-cli
+description: |-
+  CLI faces of MCP tools (`dr changeset brief|impact`, `dr project status`) refuse in CLI terms and run the tool handlers through one neutral module (#2123, #2134, workstream #2140).
+
+  **In scope:**
+  - `cli/src/commands/mcp-command.ts` (new): `runChangesetAnalysis`, `runChecked`, `rootPathOf`, `parseInteger`, `withoutUndefined` move there from `changeset-analysis.ts`, with the tool-to-command table (`CLI_COMMAND_OF_TOOL`, notes, `NO_CLI_COMMAND`) from `project.ts`. No command imports them from `changeset-analysis.ts`.
+  - A refusal run from the CLI prints no `[mcp] tool error:` line and names CLI commands in its message and suggestions (`changeset_list` becomes `dr changeset list`, `rootPath` becomes `--model`), from the same table `nextStep.cli` uses; a tool no command does says so. `shared.ts` gets an AsyncLocalStorage surface (`runAsCli`) that `runTool` reads, so answers to MCP clients do not change.
+
+  **Done when:** unit and integration tests cover a refusal from each CLI face and show MCP answers unchanged; the model's source references for the moved functions point at `mcp-command.ts`.
+created: 2026-12-14T02:12:36.629Z
+modified: 2026-12-14T02:37:19.933Z
+status: committed
+baseSnapshot: v2:sha256:7728440caab362f56ae32c6d9353beb7b0b4c5699de2495842b4fce0df772001
+origin:
+  kind: plan
+purpose: plan

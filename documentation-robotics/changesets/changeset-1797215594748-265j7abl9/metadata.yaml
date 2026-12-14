@@ -1,0 +1,14 @@
+id: changeset-1797215594748-265j7abl9
+name: extract-6ac1123..08f948e
+description: "Verification record of 2140-cli-commands-speak-cli: the as-built shared module for CLI faces of MCP tools and the CLI-term refusals."
+created: 2026-12-14T02:33:14.795Z
+modified: 2026-12-14T02:37:19.957Z
+status: recorded
+baseSnapshot: v2:sha256:7728440caab362f56ae32c6d9353beb7b0b4c5699de2495842b4fce0df772001
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797214356584-6un6j4jyj
+scope:
+  since: 6ac1123580c75f5c0aeb5d1352bbb33cba9faa39
+  codeCommit: 08f948e88d38e03020d3572ab9cc29389c968d70

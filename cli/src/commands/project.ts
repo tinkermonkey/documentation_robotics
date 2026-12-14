@@ -16,7 +16,7 @@ import { STATUS_LISTS } from "../mcp/tools/project-status-collectors.js";
 import { projectStatusHandler, projectStatusTool, STATUS_TASKS } from "../mcp/tools/project-status.js";
 import type { ProjectStatusArgs } from "../mcp/tools/project-status.js";
 import { isJson } from "../utils/globals.js";
-import { parseInteger, rootPathOf, runChangesetAnalysis, runChecked, withoutUndefined } from "./changeset-analysis.js";
+import { CLI_COMMAND_OF_TOOL, NO_CLI_COMMAND, parseInteger, rootPathOf, runChangesetAnalysis, runChecked, withoutUndefined } from "./mcp-command.js";
 
 /** The options of `dr project status`, as commander hands them over. */
 export interface ProjectStatusOptions {
@@ -27,68 +27,6 @@ export interface ProjectStatusOptions {
   limit?: number;
   offset?: number;
 }
-
-/**
- * The CLI command that does what each dr MCP tool does, or null where none does. Every tool the
- * registry registers has an entry (a unit test fails when one does not), so a tool added later is
- * decided here, not left to read as having no command.
- */
-export const CLI_COMMAND_OF_TOOL: Readonly<Record<string, string | null>> = {
-  project_status: "dr project status",
-  project_init: "dr init",
-  project_upgrade: "dr upgrade --dry-run",
-  project_list: null,
-  model_list: "dr list",
-  model_show: "dr show",
-  model_search: "dr search",
-  model_stats: "dr stats",
-  model_info: "dr info",
-  model_trace: "dr trace",
-  model_add: "dr add",
-  model_update: "dr update",
-  model_delete: "dr delete",
-  model_validate: "dr validate",
-  model_export: "dr export",
-  model_reload: null,
-  model_reports: "dr reports regenerate",
-  relationship_add: "dr relationship add",
-  relationship_delete: "dr relationship delete",
-  spec_type: "dr schema node",
-  changeset_list: "dr changeset list",
-  changeset_show: "dr changeset show",
-  changeset_create: "dr changeset create",
-  changeset_activate: "dr changeset activate",
-  changeset_deactivate: "dr changeset deactivate",
-  changeset_update: null,
-  changeset_unstage: "dr changeset unstage",
-  changeset_discard: "dr changeset delete",
-  changeset_brief: "dr changeset brief",
-  changeset_impact: "dr changeset impact",
-  changeset_overlaps: null,
-  changeset_merge: null,
-  changeset_verify: "dr changeset verify",
-  changeset_adopt_source_references: "dr changeset verify --adopt-source-references",
-  changeset_commit: "dr changeset commit",
-  changeset_commit_preview: null,
-  codebase_index: "dr analyzer index",
-  codebase_extract: null,
-  codebase_verify: "dr analyzer verify --layer api --layer data-store --layer technology --layer testing",
-  codebase_query: "dr analyzer query",
-  codebase_tests: null,
-  gap_accept: null,
-  gap_reopen: null,
-  review_open: null,
-  viewer_link: null,
-  tier1_status: null,
-  chat_status: null,
-  chat_launch: null,
-  annotation_list: null,
-  annotation_get: null,
-  annotation_create: null,
-  annotation_update: null,
-  annotation_delete: null,
-  annotation_reply: null,
-};
 
 /**
  * What differs between a tool and the command named for it, said beside the command in
@@ -105,9 +43,6 @@ export const CLI_COMMAND_NOTES: Readonly<Record<string, string>> = {
   changeset_unstage: "takes an element id; the tool also unstages by change sequence and relationships",
   spec_type: "prints one type's attributes; dr schema types <layer> lists a layer's types and dr schema relationship <source_type> [predicate] the relationships",
 };
-
-/** What `nextStep.cli.commands` says for a tool no CLI command does the work of. */
-export const NO_CLI_COMMAND = "no CLI command does this: it needs the dr MCP tools";
 
 /** What `nextStep.cli.options` says: the answer is written in the tools' arguments, and a command takes them as options. */
 export const CLI_OPTIONS_NOTE =
