@@ -150,6 +150,7 @@ import { getValidRelationships } from "../../generated/relationship-index.js";
 import type { SourceReference } from "../../types/source-reference.js";
 import { CLIError, ErrorCategory, formatValidOptions } from "../../utils/errors.js";
 import { FileLock } from "../../utils/file-lock.js";
+import { atomicWrite } from "../../utils/file-io.js";
 import { acquireProjectWriteLock, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolContext, type McpToolDefinition } from "./shared.js";
 import { changesetUnstageHandler } from "./changeset-editing.js";
 import {
@@ -942,7 +943,7 @@ function extractDir(projectRoot: string): string {
  * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431).
  */
 async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards): Promise<void> {
-  await writeFile(cardsPath(projectRoot, changesetId), JSON.stringify(record), "utf-8");
+  await atomicWrite(cardsPath(projectRoot, changesetId), JSON.stringify(record));
   await writeExtractionSummary(projectRoot, record);
 }
 

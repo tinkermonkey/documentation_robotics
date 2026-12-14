@@ -11,8 +11,9 @@
  * cards, which are most of the record's size.
  */
 
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
+import { atomicWrite } from "../utils/file-io.js";
 
 export const EXTRACTION_SUMMARY_FILE = "extraction.json";
 
@@ -106,7 +107,7 @@ export async function writeExtractionSummary(rootPath: string, record: SummarySo
   } catch {
     return;
   }
-  await writeFile(file, JSON.stringify(summarize(record), null, 2) + "\n", "utf-8");
+  await atomicWrite(file, JSON.stringify(summarize(record), null, 2) + "\n");
 }
 
 /** The summary committed with a changeset; null when it has none or it can't be read. */

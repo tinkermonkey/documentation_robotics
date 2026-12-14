@@ -20,6 +20,7 @@ import {
   writeLandedNote,
 } from "../../../src/core/active-changeset-marker.js";
 import { recordChangesetWrite } from "../../../src/core/changeset-write-activity.js";
+import { readExtractionSummary, writeExtractionSummary } from "../../../src/core/extraction-summary.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 
 async function newRoot(): Promise<string> {
@@ -115,9 +116,9 @@ describe("changeset files are written atomically (#2132)", () => {
       const note = { id: "changeset-2", name: "plan", landedAt: new Date().toISOString() };
       await writeLandedNote(root, note);
       const noteFile = join(root, ".dr", "landed-changeset");
-      const noteBefore = await inode(noteFile).catch(() => null);
+      const noteBefore = await inode(noteFile);
       await writeLandedNote(root, { ...note, name: "plan-again" });
-      if (noteBefore !== null) expect(await inode(noteFile)).not.toBe(noteBefore);
+      expect(await inode(noteFile)).not.toBe(noteBefore);
       expect((await readLandedNote(root))?.name).toBe("plan-again");
 
       await recordChangesetWrite(root, "changeset-2");
@@ -129,6 +130,34 @@ describe("changeset files are written atomically (#2132)", () => {
       for (const dir of [join(root, ".dr"), join(root, ".dr", "changeset-writes")]) {
         expect((await readdir(dir)).filter((name) => name.endsWith(".tmp"))).toEqual([]);
       }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("writes the extraction summary in the changeset folder by replacing the file", async () => {
+    const root = await newRoot();
+    try {
+      await newChangeset(root, "as-built");
+      const record = {
+        changesetId: "as-built",
+        changesetName: "as-built",
+        gitHead: "abc123",
+        since: "main",
+        layers: null,
+        staged: [],
+        updated: [],
+        candidateDeletes: [],
+        suggestedLinks: [],
+        suggestedDeletes: [],
+      };
+      await writeExtractionSummary(root, record as never);
+      const file = join(root, "documentation-robotics", "changesets", "as-built", "extraction.json");
+      const before = await inode(file);
+      await writeExtractionSummary(root, { ...record, gitHead: "def456" } as never);
+      expect(await inode(file)).not.toBe(before);
+      expect((await readExtractionSummary(root, "as-built"))?.gitHead).toBe("def456");
+      expect((await readdir(join(root, "documentation-robotics", "changesets", "as-built"))).filter((n) => n.endsWith(".tmp"))).toEqual([]);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
