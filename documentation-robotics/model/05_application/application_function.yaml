@@ -36372,7 +36372,7 @@ application.applicationfunction.setup-problem:
   type: applicationfunction
   layer_id: application
   name: setupProblem
-  description: "check-setup's preflight: what to run to finish setting up a worktree (the cli install, the repo-root install, the build), or null."
+  description: "check-setup's preflight: what to run to finish setting up a worktree (the cli install, the repo-root install, the fs-compatibility suite's own install when asked with --suite, the build), or null."
   source_reference:
     provenance: manual
     locations:
