@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797215129258-xn84yaw2y",
+  "changesetName": "extract-6ac1123..43aa112",
+  "gitHead": "43aa1120a685dd87e9268ffc046944b26b9deb9b",
+  "since": "6ac1123580c75f5c0aeb5d1352bbb33cba9faa39",
+  "layers": null,
+  "writtenAt": "2026-12-14T02:26:43.805Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-files-are-written-atomically-2132-creates-a-changesets-files-with-no-temp-file-left-behind",
+      "file": "cli/tests/unit/core/changeset-files-atomic.test.ts",
+      "symbol": "changeset files are written atomically (#2132) > creates a changeset's files with no temp file left behind",
+      "name": "changeset files are written atomically (#2132) > creates a changeset's files with no temp file left behind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-metadata-yaml-changes-yaml-and-the-unstaged-a0fa9e4d",
+      "file": "cli/tests/unit/core/changeset-files-atomic.test.ts",
+      "symbol": "changeset files are written atomically (#2132) > replaces metadata.yaml, changes.yaml and the unstaged file instead of rewriting them in place",
+      "name": "changeset files are written atomically (#2132) > replaces metadata.yaml, changes.yaml and the unstaged file instead of rewriting them in place",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-the-active-marker-the-landed-note-and-the-last-734f5bca",
+      "file": "cli/tests/unit/core/changeset-files-atomic.test.ts",
+      "symbol": "changeset files are written atomically (#2132) > replaces the active marker, the landed note and the last-writer record instead of rewriting them in place",
+      "name": "changeset files are written atomically (#2132) > replaces the active marker, the landed note and the last-writer record instead of rewriting them in place",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-i-o-utilities-atomic-write-should-leave-each-of-several-concurrent-writers-content-whole-and-5a983a33",
+      "file": "cli/tests/unit/utils/file-io.test.ts",
+      "symbol": "File I/O Utilities > atomicWrite > should leave each of several concurrent writers' content whole, and no temp file",
+      "name": "File I/O Utilities > atomicWrite > should leave each of several concurrent writers' content whole, and no temp file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-i-o-utilities-atomic-write-should-not-leave-temp-file-on-success",
+      "file": "cli/tests/unit/utils/file-io.test.ts",
+      "symbol": "File I/O Utilities > atomicWrite > should not leave temp file on success",
+      "name": "File I/O Utilities > atomicWrite > should not leave temp file on success",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-i-o-utilities-atomic-write-should-remove-its-temp-file-and-throw-when-the-write-fails",
+      "file": "cli/tests/unit/utils/file-io.test.ts",
+      "symbol": "File I/O Utilities > atomicWrite > should remove its temp file and throw when the write fails",
+      "name": "File I/O Utilities > atomicWrite > should remove its temp file and throw when the write fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-i-o-utilities-atomic-write-should-replace-the-file-rather-than-rewrite-it-in-place",
+      "file": "cli/tests/unit/utils/file-io.test.ts",
+      "symbol": "File I/O Utilities > atomicWrite > should replace the file rather than rewrite it in place",
+      "name": "File I/O Utilities > atomicWrite > should replace the file rather than rewrite it in place",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

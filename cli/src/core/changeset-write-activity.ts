@@ -19,8 +19,9 @@
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import { atomicWrite } from "../utils/file-io.js";
 import { FileLock } from "../utils/file-lock.js";
 import { LANDING_LOCK_PURPOSE } from "./changeset-write-refusal.js";
 
@@ -66,7 +67,7 @@ export async function recordChangesetWrite(projectRoot: string, changesetId: str
     const file = writesFile(projectRoot, changesetId);
     await mkdir(path.dirname(file), { recursive: true });
     const write: ChangesetWrite = { writer: currentWriter(), pid: process.pid, at: new Date().toISOString() };
-    await writeFile(file, JSON.stringify(write), "utf-8");
+    await atomicWrite(file, JSON.stringify(write));
   } catch {
     // Evidence for a warning, never needed for the write itself.
   }

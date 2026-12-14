@@ -2934,7 +2934,7 @@ application.applicationfunction.staged-changeset-storage-create:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage create
-  description: Create a new staged changeset directory structure
+  description: Create a new staged changeset directory structure, writing metadata.yaml and changes.yaml atomically (a concurrent reader never sees them partial).
   source_reference:
     provenance: extracted
     locations:
@@ -2968,7 +2968,7 @@ application.applicationfunction.staged-changeset-storage-save:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage save
-  description: Save a staged changeset to YAML files
+  description: Save a staged changeset to YAML files. metadata.yaml, changes.yaml and the unstaged file are each written atomically (temp file, then rename), so a reader that loads the changeset without its lock, such as a write refused during a landing, never sees one half-written (#2132).
   source_reference:
     provenance: extracted
     locations:
@@ -10522,7 +10522,7 @@ application.applicationfunction.write-active-marker:
   type: applicationfunction
   layer_id: application
   name: writeActiveMarker
-  description: Name `changesetId` as the active changeset, in `.dr/`, and remove a marker left in the old place.
+  description: "Name a changeset as the active one, atomically: a reader sees the old marker or the new one, never an empty file, which reads as no active changeset and would send a write to the base model (#2132)."
   source_reference:
     provenance: extracted
     locations:
@@ -17423,7 +17423,7 @@ application.applicationfunction.atomic-write:
   type: applicationfunction
   layer_id: application
   name: atomicWrite
-  description: Write content to a file atomically using a temporary file
+  description: "Write content to a file atomically: to a temporary file unique to the call (so two writers of one file never share a temp file), then rename it over the target. A reader sees the old file or the new one, never a half-written one; a failed write removes its temp file."
   source_reference:
     provenance: extracted
     locations:
@@ -27982,7 +27982,7 @@ application.applicationfunction.write-landed-note:
   type: applicationfunction
   layer_id: application
   name: writeLandedNote
-  description: Records in .dr/ that the active changeset was landed (its id, name and when), so later writes aimed at it refuse instead of writing the base model. Written by a landing that clears the active marker.
+  description: Record that the active changeset was landed, atomically, so a reader never sees a half-written note (#2132).
   source_reference:
     provenance: extracted
     locations:

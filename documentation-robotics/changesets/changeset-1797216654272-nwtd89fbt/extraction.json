@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797216654272-nwtd89fbt",
+  "changesetName": "extract-334dd55..d8f2afb",
+  "gitHead": "d8f2afb4df64fb957a5373bb592c3412a9ce63a4",
+  "since": "334dd55d",
+  "layers": null,
+  "writtenAt": "2026-12-14T02:52:13.767Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-files-are-written-atomically-2132-writes-the-extraction-summary-in-the-changeset-folder-e2299e84",
+      "file": "cli/tests/unit/core/changeset-files-atomic.test.ts",
+      "symbol": "changeset files are written atomically (#2132) > writes the extraction summary in the changeset folder by replacing the file",
+      "name": "changeset files are written atomically (#2132) > writes the extraction summary in the changeset folder by replacing the file",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.write-cards-record::accesses::data-model.objectschema.stored-cards",
+    "application.applicationfunction.write-extraction-summary::accesses::data-model.objectschema.summary-source"
+  ],
+  "suggestedDeletes": []
+}
