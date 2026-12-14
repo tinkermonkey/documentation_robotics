@@ -1,0 +1,13 @@
+id: changeset-1797289636529-sb5u0avh4
+name: verify-says-record-behind
+description: |-
+  #2090, #2149 (0.21.0). changeset_verify, the landing preview and changeset_list say when an as-built record was read at another commit or base than the branch has now (a note and a warning, never a refusal); one symbol-declaration detector serves descriptionOnly and the unverifiable classification, so a method whose parameter list runs past its first line is found.
+
+  Review (own, no one to answer /dr-plan's): the record gains an optional `base` (the merge base of since and HEAD at the run, as codeChangesSince resolved it) in its stored record and committed summary, since the base cannot be recovered from `since` once that ref has moved; a record without it (older runs) is compared on its commit only. The check is a note/warning/flag and decides nothing (founding rule): verify still verifies, landing is not held, list still lists. #2191 (codeCommit after a since run) is left alone.
+created: 2026-12-14T23:07:16.577Z
+modified: 2026-12-14T23:58:02.351Z
+status: committed
+baseSnapshot: v2:sha256:87528d3c7b7a134682ad980ee8bcdab6a3034272bc007bcbdcae9d6973e4176d
+origin:
+  kind: plan
+purpose: plan

@@ -38003,3 +38003,122 @@ application.applicationfunction.mutation-handler-was-unstaged-add:
     created_at: 2026-12-14T23:25:26.927Z
     updated_at: 2026-12-14T23:25:26.927Z
     version: 1
+application.applicationfunction.record-behind:
+  id: 04833680-9ddd-491b-a924-5267beaaa9e8
+  path: application.applicationfunction.record-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordBehind
+  description: "Says whether an extraction record was read at another commit, or from another base, than the branch has now: names both commits and says to run codebase_extract again. A note and a warning for the agent; it never refuses, hides or decides anything."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-staleness.ts
+        symbol: recordBehind
+  metadata:
+    created_at: 2026-12-14T23:07:22.269Z
+    updated_at: 2026-12-14T23:07:22.269Z
+    version: 1
+application.applicationfunction.find-symbol-declaration:
+  id: e261b0b8-17d0-4ff0-8009-f872eccc598d
+  path: application.applicationfunction.find-symbol-declaration
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findSymbolDeclaration
+  description: The one detector for whether code declares a symbol (a keyword and the name, a modified member, a member whose parameter list runs over several lines), shared by descriptionOnly's declaredSymbol and the unverifiable classification's declaresSymbol.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/symbol-declaration.ts
+        symbol: findSymbolDeclaration
+  metadata:
+    created_at: 2026-12-14T23:07:22.269Z
+    updated_at: 2026-12-14T23:07:22.269Z
+    version: 1
+application.applicationfunction.extraction-record-behind:
+  id: 57a9ccc7-24a7-4ef4-9354-a0070651d771
+  path: application.applicationfunction.extraction-record-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: extractionRecordBehind
+  description: Whether codebase_extract's record of this changeset was read at another commit, or from another base, than the branch has now (#2090); null when it is not behind or there is no record. A run that staged nothing (pending) says it its own way, so it is not counted here.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: extractionRecordBehind
+  metadata:
+    created_at: 2026-12-14T23:37:28.043Z
+    updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+application.applicationfunction.current-base:
+  id: 0906e524-e99d-4ac2-bbd1-fe14f16827d2
+  path: application.applicationfunction.current-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: currentBase
+  description: The merge base of since and HEAD, resolved as codeChangesSince resolves it; null when since is not a commit here.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-staleness.ts
+        symbol: currentBase
+  metadata:
+    created_at: 2026-12-14T23:37:28.043Z
+    updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+application.applicationfunction.record-behind-text:
+  id: 08636ce5-c120-409f-9737-a708b5f6a79e
+  path: application.applicationfunction.record-behind-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordBehindText
+  description: "The note or warning for a record that is behind: both commits, what to run, and that the choice is the agent's."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-staleness.ts
+        symbol: recordBehindText
+  metadata:
+    created_at: 2026-12-14T23:37:28.043Z
+    updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+application.applicationfunction.declares-symbol:
+  id: f87e065c-c657-4250-86c7-b8d0c9da1c27
+  path: application.applicationfunction.declares-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: declaresSymbol
+  description: "Whether text declares a symbol: after a declaration keyword, with a modifier, or as a method or function header whose parameters may run over several lines. Asks the shared detector, findSymbolDeclaration."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/unverifiable-classification.ts
+        symbol: declaresSymbol
+  metadata:
+    created_at: 2026-12-14T23:37:28.043Z
+    updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+application.applicationfunction.verification-record-behind-warnings:
+  id: 2c04c5fc-112b-4b9e-9927-b14c84bb213d
+  path: application.applicationfunction.verification-record-behind-warnings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verificationRecordBehindWarnings
+  description: The warning for a plan whose verification record was read at another commit, or from another base, than the branch has now (#2090). It says so and never holds the landing; the agent decides whether to extract again.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-commit.ts
+        symbol: verificationRecordBehindWarnings
+  metadata:
+    created_at: 2026-12-14T23:37:28.043Z
+    updated_at: 2026-12-14T23:37:28.043Z
+    version: 1

@@ -1,0 +1,6 @@
+- {"sequence":3,"removedAt":7,"change":{"type":"relationship-add","elementId":"application.applicationfunction.prepare-landing::depends-on::application.applicationfunction.record-behind","layerName":"application","after":{"source":"application.applicationfunction.prepare-landing","target":"application.applicationfunction.record-behind","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-14T23:07:30.622Z"}}
+#
+- {"sequence":4,"removedAt":7,"change":{"type":"relationship-add","elementId":"application.applicationfunction.record-behind::accesses::data-model.objectschema.extraction-record","layerName":"application","after":{"source":"application.applicationfunction.record-behind","target":"data-model.objectschema.extraction-record","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-14T23:07:30.622Z"}}
+#
+- {"sequence":6,"removedAt":7,"change":{"type":"relationship-add","elementId":"application.applicationfunction.record-behind::realizes::application.applicationservice.changeset-list-handler","layerName":"application","after":{"source":"application.applicationfunction.record-behind","target":"application.applicationservice.changeset-list-handler","predicate":"realizes","layer":"application","category":"structural"},"timestamp":"2026-12-14T23:07:35.369Z"}}
+#
