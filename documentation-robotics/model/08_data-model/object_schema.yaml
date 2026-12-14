@@ -2043,7 +2043,7 @@ data-model.objectschema.pending-element:
   type: objectschema
   layer_id: data-model
   name: PendingElement
-  description: An element the batch itself adds, so relationships in the same batch can name it.
+  description: An element the batch itself adds, so relationships in the same batch can name it. A name too long for an id has a shortened id; the untruncated id the name derives (uncutId) names it too (#2081).
   attributes:
     type: object
   source_reference:
@@ -14633,7 +14633,7 @@ data-model.objectschema.derived-element-id:
   type: objectschema
   layer_id: data-model
   name: DerivedElementId
-  description: An id derived from a name, its last segment, and notes on what the derivation did that the name does not make obvious
+  description: "An id derived from a name, its last segment, notes on what the derivation did that the name does not make obvious, and, for a name cut to a shortened id, the untruncated id the name derives (uncutId, #2081)"
   attributes:
     type: object
   source_reference:
@@ -17002,7 +17002,7 @@ data-model.objectschema.id-collision:
   type: objectschema
   layer_id: data-model
   name: IdCollision
-  description: 'An id two different names give, of which the batch kept one element and refused the other (#1297): "galaxyLayout tests" and "galaxy-layout tests" both give `...galaxy-layout-tests`. A reference by that id, exact or without its hyphens, could mean either, and one by the refused...'
+  description: 'An id a batch refused to bind (#1297, #2048): two different names give it, of which the batch kept one element and refused the other ("galaxyLayout tests" and "galaxy-layout tests"), or the batch sent the element again with another description or source reference than the one it has (the same name, refused, #2048). A reference to it, exact or without its hyphens, or by the refused name, is reported, never bound to the element kept or already in the model.'
   attributes:
     type: object
   source_reference:

@@ -72325,3 +72325,129 @@ testing.testcasesketch.check-setup-1740-1987-does-not-ask-for-the-suite-install-
     created_at: 2026-12-14T21:18:43.863Z
     updated_at: 2026-12-14T21:18:43.863Z
     version: 1
+testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-reports-a-relationship-8c091918:
+  id: 20f6f864-6492-4a01-970f-3d0878c89a13
+  path: testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-reports-a-relationship-8c091918
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_add: an element sent again with another description or source (#2048) > reports a relationship naming the refused id, never linking it to the element already in the model"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-add-id-collision.test.ts
+        symbol: "model_add: an element sent again with another description or source (#2048) > reports a relationship naming the refused id, never linking it to the element already in the model"
+  metadata:
+    created_at: 2026-12-14T22:19:11.447Z
+    updated_at: 2026-12-14T22:19:11.447Z
+    version: 1
+testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-still-links-by-id-when-the-a60467a7:
+  id: 70354a41-ef19-4224-a9c0-462c12d9c25c
+  path: testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-still-links-by-id-when-the-a60467a7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_add: an element sent again with another description or source (#2048) > still links by id when the same element is sent again as it is there"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-add-id-collision.test.ts
+        symbol: "model_add: an element sent again with another description or source (#2048) > still links by id when the same element is sent again as it is there"
+  metadata:
+    created_at: 2026-12-14T22:19:11.447Z
+    updated_at: 2026-12-14T22:19:11.447Z
+    version: 1
+testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-reports-the-id-when-a-batch-1e416bee:
+  id: 65ae0dac-c2d7-477a-852c-f67afa5a3bbe
+  path: testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-reports-the-id-when-a-batch-1e416bee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_add: an element sent again with another description or source (#2048) > reports the id when a batch sends one name twice with other content"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-add-id-collision.test.ts
+        symbol: "model_add: an element sent again with another description or source (#2048) > reports the id when a batch sends one name twice with other content"
+  metadata:
+    created_at: 2026-12-14T22:19:11.447Z
+    updated_at: 2026-12-14T22:19:11.447Z
+    version: 1
+testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-leaves-relationship-add-197f624b:
+  id: 028c8b64-1529-4b8b-8886-62cac46abaa9
+  path: testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-leaves-relationship-add-197f624b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_add: an element sent again with another description or source (#2048) > leaves relationship_add alone: a later call links the element that is there"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-add-id-collision.test.ts
+        symbol: "model_add: an element sent again with another description or source (#2048) > leaves relationship_add alone: a later call links the element that is there"
+  metadata:
+    created_at: 2026-12-14T22:19:11.447Z
+    updated_at: 2026-12-14T22:19:11.447Z
+    version: 1
+testing.testcasesketch.derive-element-id-the-id-a-long-name-is-cut-from-2081-gives-the-shortened-id-and-the-uncut-one-and-ab614bde:
+  id: 960c07aa-5961-4a96-8ac4-59a3a85d4066
+  path: testing.testcasesketch.derive-element-id-the-id-a-long-name-is-cut-from-2081-gives-the-shortened-id-and-the-uncut-one-and-ab614bde
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "deriveElementId: the id a long name is cut from (#2081) > gives the shortened id and the uncut one, and only for a name that was cut"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-add-long-name-links.test.ts
+        symbol: "deriveElementId: the id a long name is cut from (#2081) > gives the shortened id and the uncut one, and only for a name that was cut"
+  metadata:
+    created_at: 2026-12-14T22:19:11.447Z
+    updated_at: 2026-12-14T22:19:11.447Z
+    version: 1
+testing.testcasesketch.model-add-a-relationship-naming-a-long-names-untruncated-id-2081-links-the-shortened-id-the-call-046de9b5:
+  id: 06655290-0083-4270-ae0f-9c9a50c349c1
+  path: testing.testcasesketch.model-add-a-relationship-naming-a-long-names-untruncated-id-2081-links-the-shortened-id-the-call-046de9b5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_add: a relationship naming a long name's untruncated id (#2081) > links the shortened id the call gave the element, with a note saying how it was read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-add-long-name-links.test.ts
+        symbol: "model_add: a relationship naming a long name's untruncated id (#2081) > links the shortened id the call gave the element, with a note saying how it was read"
+  metadata:
+    created_at: 2026-12-14T22:19:11.447Z
+    updated_at: 2026-12-14T22:19:11.447Z
+    version: 1
+testing.testcasesketch.model-add-a-relationship-naming-a-long-names-untruncated-id-2081-does-not-read-the-untruncated-id-b37d65e1:
+  id: fc964aeb-c3f7-40b8-b534-aef95d4ad55b
+  path: testing.testcasesketch.model-add-a-relationship-naming-a-long-names-untruncated-id-2081-does-not-read-the-untruncated-id-b37d65e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_add: a relationship naming a long name's untruncated id (#2081) > does not read the untruncated id as an element the call did not add"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-add-long-name-links.test.ts
+        symbol: "model_add: a relationship naming a long name's untruncated id (#2081) > does not read the untruncated id as an element the call did not add"
+  metadata:
+    created_at: 2026-12-14T22:19:11.447Z
+    updated_at: 2026-12-14T22:19:11.447Z
+    version: 1
