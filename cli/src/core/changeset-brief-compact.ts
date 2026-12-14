@@ -22,7 +22,7 @@ import { elementFilter, unknownFilterNote } from "./element-filter.js";
 import { nextPageCall } from "./paging.js";
 import type { BriefDelta } from "./changeset-brief-delta.js";
 import { unwiredTotals } from "./changeset-analysis.js";
-import type { BriefAcceptedGap, BriefDrift, BriefGap, ChangesetBrief, ElementUnwired } from "./changeset-analysis.js";
+import type { BriefAcceptedGap, BriefDrift, BriefFieldChange, BriefGap, ChangesetBrief, ElementUnwired } from "./changeset-analysis.js";
 
 /**
  * Sections available through `sections`: each full-brief section, `changes` (the build view of
@@ -97,11 +97,19 @@ export interface BuildChange {
   description?: string;
   attributes?: Record<string, unknown>;
   /** Updates: each field that changes, before and after. */
-  changedFields?: Array<{ field: string; before: unknown; after: unknown }>;
+  changedFields?: BriefFieldChange[];
   sourceFiles?: string[];
   /** Who decided it, in one line (codebase_extract's changes only; see `originLabel`). */
   origin?: string;
   connections: string[];
+}
+
+/** The compact change's `sourceLocations`: the source reference's field change without its name, when it changed. */
+function sourceLocationsOf(fields: BriefFieldChange[] | undefined): { sourceLocations?: Omit<BriefFieldChange, "field"> } {
+  const reference = fields?.find((f) => f.field === "source_reference");
+  if (!reference) return {};
+  const { field: _field, ...counts } = reference;
+  return { sourceLocations: counts };
 }
 
 /**
@@ -147,6 +155,8 @@ export interface CompactChange {
   sourceFiles?: string[];
   /** Updates: the fields that change. */
   changedFields?: string[];
+  /** Updates that change the source reference: its location counts and the locations added and removed (#2192). */
+  sourceLocations?: Omit<BriefFieldChange, "field">;
   /** Who decided it, in one line (`tier1 clef p=0.82/0.71`): codebase_extract's changes only. */
   origin?: string;
   /**
@@ -662,6 +672,7 @@ function compactChanges(
       ...(c.description ? { description: cut(c.description, ELEMENT_DESCRIPTION_LIMIT) } : {}),
       ...sourceFiles,
       ...(c.changedFields?.length ? { changedFields: c.changedFields.map((f) => f.field) } : {}),
+      ...sourceLocationsOf(c.changedFields),
       ...(c.origin ? { origin: c.origin } : {}),
       connections,
     });
@@ -812,7 +823,7 @@ export interface CompactLayerChange {
   name: string;
   description?: string;
   attributes?: Record<string, unknown>;
-  changedFields?: Array<{ field: string; before: unknown; after: unknown }>;
+  changedFields?: BriefFieldChange[];
   origin?: string;
   connections: string[];
   /** Connections not listed, per `predicate → layer` (or `←`), marked `(base)` or `(deleted)`. */

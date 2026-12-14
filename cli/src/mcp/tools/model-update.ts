@@ -68,6 +68,14 @@ const updateFields = {
         "(the old add is unstaged when the changeset itself adds the element). Other elements' attributes that " +
         "mention the old id are not rewritten: they are listed in the result."
     ),
+  renameId: z
+    .boolean()
+    .optional()
+    .describe(
+      "With name: renames the id to the one the new name derives (layer.type.kebab-name, the same id model_add " +
+        "gives that name; a long name's id ends in a hash), in this call, with the element's relationships, as " +
+        "newId does. Refused without name or beside newId. Nothing to rename when the id already matches."
+    ),
   attributes: z
     .record(z.string(), z.unknown())
     .optional()
@@ -241,6 +249,8 @@ export interface UpdateOutcome {
   renamedFrom?: string;
   relationshipsMoved?: number;
   foldedIntoAdd?: true;
+  /** Set when the changeset already updated this base element: this update was folded into that one (#2053). */
+  foldedIntoUpdate?: true;
   warnings?: string[];
   /** Attributes the element had that an `attributes` update left out (it replaces them all), and what to use instead (#1808). */
   attributesDropped?: string[];
@@ -252,6 +262,7 @@ type UpdateBatchResult = BatchItemResult & {
   changedFields?: string[];
   renamedFrom?: string;
   foldedIntoAdd?: true;
+  foldedIntoUpdate?: true;
   attributesDropped?: string[];
   note?: string;
 };
@@ -277,6 +288,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
         ...(outcome.changedFields ? { changedFields: outcome.changedFields } : {}),
         ...(outcome.renamedFrom ? { renamedFrom: outcome.renamedFrom } : {}),
         ...(outcome.foldedIntoAdd ? { foldedIntoAdd: true as const } : {}),
+        ...(outcome.foldedIntoUpdate ? { foldedIntoUpdate: true as const } : {}),
         ...(outcome.attributesDropped ? { attributesDropped: outcome.attributesDropped, note: outcome.note } : {}),
         ...(outcome.warnings?.length ? { warnings: outcome.warnings } : {}),
       });
@@ -351,6 +363,16 @@ function elementNotFound(id: string): CLIError {
 /** Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. */
 export async function updateElement(model: Model, args: UpdateSpec): Promise<UpdateOutcome> {
   validateUpdateSourceReferenceOptions(args);
+  if (args.renameId && !args.name) {
+    throw new CLIError("renameId renames the element to the id its new name derives, so it needs a name", ErrorCategory.USER, [
+      "Send name with renameId: true, or newId to name the id yourself",
+    ]);
+  }
+  if (args.renameId && args.newId) {
+    throw new CLIError("renameId and newId both say what the id becomes", ErrorCategory.USER, [
+      "Send renameId: true to take the id the name derives, or newId to name it yourself, not both",
+    ]);
+  }
   // Refuse attributes + attributePatch before touching the model.
   resolveAttributeUpdate(undefined, { attributes: args.attributes, attributePatch: args.attributePatch });
   // An empty patch names no key: it is not an update.
@@ -397,7 +419,16 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     changedType && !args.newId && currentId.startsWith(`${layerName}.${element.type}.`)
       ? `${layerName}.${changedType}.${currentId.slice(`${layerName}.${element.type}.`.length)}`
       : undefined;
-  const rename = (args.newId ?? retypedId) && (args.newId ?? retypedId) !== currentId ? (args.newId ?? retypedId) : undefined;
+  // renameId: the id the new name derives (for the new type, when the type changes too), so a long
+  // name's hashed id needs no copying from a warning (#2052).
+  const derivedId = args.renameId && args.name ? deriveElementId(layerName, changedType ?? element.type, args.name) : undefined;
+  if (derivedId && !derivedId.slug) {
+    throw new CLIError(`The name "${args.name}" derives no id`, ErrorCategory.USER, [
+      "A name needs letters or digits to make an id; send newId to name the id yourself",
+    ]);
+  }
+  const wantedId = args.newId ?? derivedId?.id ?? retypedId;
+  const rename = wantedId && wantedId !== currentId ? wantedId : undefined;
   const hasUpdates =
     rename ||
     args.name ||
@@ -568,7 +599,7 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   if (!rename && args.name && !restUnchanged) {
     const derived = deriveElementId(layerName, element.type, args.name);
     if (derived.slug && derived.id !== (element.path || element.id)) {
-      warnings.push(`The id ${element.path || element.id} no longer matches the name: newId: ${derived.id} renames it, with its relationships`);
+      warnings.push(`The id ${element.path || element.id} no longer matches the name: renameId: true (or newId: ${derived.id}) renames it, with its relationships`);
     }
   }
 
@@ -585,6 +616,8 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     changedFields: [...(renamed ? ["id"] : []), ...mutationHandler.getChangedFields()],
     // The changeset adds this element: the update was folded into that add (no separate change).
     ...(mutationHandler.wasFoldedIntoAdd() ? { foldedIntoAdd: true as const } : {}),
+    // The changeset already updates this element: the update was folded into that one (#2053).
+    ...(mutationHandler.wasFoldedIntoUpdate() ? { foldedIntoUpdate: true as const } : {}),
     ...(attributesDropped.length > 0
       ? {
           attributesDropped,
@@ -600,7 +633,8 @@ export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
   description:
     "Update an existing element's name, description, type, attributes, or source reference. attributes replaces " +
     "all attributes; attributePatch changes only the keys it names (null removes one). newId renames the id " +
-    "(after a name change), moving the element's relationships with it. sourceFile replaces the " +
+    "(after a name change), moving the element's relationships with it; renameId: true with name does that to the " +
+    "id the new name derives, in one call. sourceFile replaces the " +
     "element's source locations; addSourceLocation and removeSourceLocation add or remove one, beside it when sent with " +
     "sourceFile. Send one (id and its " +
     "fields) or many (updates: [{id, ...}, ...], or file for a large list). An update the element already matches " +

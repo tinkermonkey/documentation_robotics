@@ -141,6 +141,7 @@ describe("changeset_show detail", () => {
       "relationship-add": 1,
       "relationship-delete": 1,
       total: 4,
+      updatedElements: 1,
     });
     expect(summary.changes).toEqual([
       { sequence: 0, operation: "add", layer: "application", elementId: FUNCTION, elementType: "applicationfunction" },
@@ -241,7 +242,8 @@ describe("model_update attributePatch", () => {
     expect(await attributesOf(OPERATION)).toEqual({ ...OPERATION_ATTRS, summary: "Orders", tags: "orders,export" });
 
     const summary = parse(await changesetShowHandler({ changesetId: "plan", detail: "summary", rootPath }));
-    expect(summary.changes.map((c: any) => c.changedFields)).toEqual([["attributes.summary"], ["attributes.tags"]]);
+    // A repeat update to one base element is folded into the first: one change, naming both fields (#2053).
+    expect(summary.changes.map((c: any) => c.changedFields)).toEqual([["attributes.summary", "attributes.tags"]]);
   });
 
   it("merges into an element the changeset adds", async () => {

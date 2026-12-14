@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797284159864-5fapbvvr0",
+  "changesetName": "extract-1f6275c..3001298",
+  "gitHead": "3001298291a7f0b5e61c7985697d276573e2e260",
+  "since": "1f6275cd",
+  "layers": null,
+  "writtenAt": "2026-12-14T21:38:02.357Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-show-detail-summary-gives-one-entry-per-change-with-totals-changed-fields-and-no-snapshots",
+      "file": "cli/tests/unit/mcp/plan-iteration-tools.test.ts",
+      "symbol": "changeset_show detail > summary gives one entry per change with totals, changed fields and no snapshots",
+      "name": "changeset_show detail > summary gives one entry per change with totals, changed fields and no snapshots",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-attribute-patch-merges-over-values-the-active-changeset-already-staged",
+      "file": "cli/tests/unit/mcp/plan-iteration-tools.test.ts",
+      "symbol": "model_update attributePatch > merges over values the active changeset already staged",
+      "name": "model_update attributePatch > merges over values the active changeset already staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-update-bumps-the-elements-metadata-2136-sets-updated-at-to-the-landing-time-and-increments-b0655853",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a landed update bumps the element's metadata (#2136) > sets updated_at to the landing time and increments version, keeping created_at",
+      "name": "a landed update bumps the element's metadata (#2136) > sets updated_at to the landing time and increments version, keeping created_at",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-leaves-source-reference-out-when-the-update-f44e1193",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "changeset_brief names a source-location change (#2192) > leaves source_reference out when the update does not touch it",
+      "name": "changeset_brief names a source-location change (#2192) > leaves source_reference out when the update does not touch it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-lists-source-reference-in-changed-fields-with-a4bfc7a5",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "changeset_brief names a source-location change (#2192) > lists source_reference in changedFields with the location counts and the locations added and removed",
+      "name": "changeset_brief names a source-location change (#2192) > lists source_reference in changedFields with the location counts and the locations added and removed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-rename-id-2052-does-nothing-to-the-id-when-the-name-derives-the-one-it-has",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "model_update renameId (#2052) > does nothing to the id when the name derives the one it has",
+      "name": "model_update renameId (#2052) > does nothing to the id when the name derives the one it has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-rename-id-2052-is-refused-without-a-name-and-beside-new-id",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "model_update renameId (#2052) > is refused without a name, and beside newId",
+      "name": "model_update renameId (#2052) > is refused without a name, and beside newId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-rename-id-2052-renames-to-the-id-the-new-name-derives-with-its-source-reference-in-one-42e44974",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "model_update renameId (#2052) > renames to the id the new name derives, with its source reference, in one call",
+      "name": "model_update renameId (#2052) > renames to the id the new name derives, with its source reference, in one call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-rename-id-2052-takes-the-hashed-id-of-a-long-name-without-the-caller-copying-it",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "model_update renameId (#2052) > takes the hashed id of a long name without the caller copying it",
+      "name": "model_update renameId (#2052) > takes the hashed id of a long name without the caller copying it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-folds-the-second-update-into-the-cce0ed9d",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "repeat updates to one base element are one staged update (#2053) > folds the second update into the first, so changeset_show and changeset_brief agree",
+      "name": "repeat updates to one base element are one staged update (#2053) > folds the second update into the first, so changeset_show and changeset_brief agree",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-reports-the-distinct-elements-for-a-d55e100f",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "repeat updates to one base element are one staged update (#2053) > reports the distinct elements for a changeset staged with two updates to one element",
+      "name": "repeat updates to one base element are one staged update (#2053) > reports the distinct elements for a changeset staged with two updates to one element",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::uses::application.applicationcomponent.annotation-store",
+    "testing.testcasesketch.a-landed-update-bumps-the-elements-metadata-2136-sets-updated-at-to-the-landing-time-and-increments-b0655853::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-folds-the-second-update-into-the-cce0ed9d::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-reports-the-distinct-elements-for-a-d55e100f::tests::application.applicationfunction.changeset-summary-summarize-changeset"
+  ],
+  "suggestedDeletes": []
+}

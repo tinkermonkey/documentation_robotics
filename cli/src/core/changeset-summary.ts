@@ -31,7 +31,12 @@ export interface ChangeSummaryEntry {
 }
 
 export interface ChangesetSummary {
-  totals: Record<ChangeOperation, number> & { total: number };
+  /**
+   * Staged changes by operation. `updatedElements` is the distinct elements the updates name: it is
+   * what changeset_brief counts as `elementsUpdated`, and it differs from `update` for a changeset
+   * that stacked several updates on one element before repeat updates were folded (#2053).
+   */
+  totals: Record<ChangeOperation, number> & { total: number; updatedElements: number };
   changes: ChangeSummaryEntry[];
 }
 
@@ -163,11 +168,15 @@ export function summarizeChangeset(changes: ReadonlyArray<Change | StagedChange>
     "relationship-add": 0,
     "relationship-delete": 0,
     total: changes.length,
+    updatedElements: 0,
   } as ChangesetSummary["totals"];
+  const updated = new Set<string>();
   const entries = changes.map((change, index) => {
     totals[change.type] = (totals[change.type] ?? 0) + 1;
+    if (change.type === "update") updated.add(change.elementId);
     return summarizeChange(change, index);
   });
+  totals.updatedElements = updated.size;
   entries.sort((x, y) => x.sequence - y.sequence);
   return { totals, changes: entries };
 }

@@ -7123,6 +7123,7 @@ data-model.objectschema.model-update-args:
   type: objectschema
   layer_id: data-model
   name: ModelUpdateArgs
+  description: "model_update's arguments, with renameId: a boolean that, with name, renames the element to the id the new name derives (refused beside newId, or without name) (#2052)."
   attributes:
     type: object
   source_reference:
@@ -12616,6 +12617,7 @@ data-model.objectschema.brief-element-change:
   type: objectschema
   layer_id: data-model
   name: BriefElementChange
+  description: A changed element in the full brief. For an update its changedFields are BriefFieldChange entries; the source reference's carries location counts and the locations added and removed (#2192).
   attributes:
     type: object
   source_reference:
@@ -12931,6 +12933,7 @@ data-model.objectschema.compact-change:
   type: objectschema
   layer_id: data-model
   name: CompactChange
+  description: "A changed element in the compact brief: changedFields as names, and for an update that changes the source reference, sourceLocations (a BriefFieldChange without its name: location counts before and after, the locations added and removed) (#2192)."
   attributes:
     type: object
   source_reference:
@@ -13428,6 +13431,7 @@ data-model.objectschema.changeset-summary:
   type: objectschema
   layer_id: data-model
   name: ChangesetSummary
+  description: "changeset_show's summary: staged changes by operation, with totals that gain updatedElements, the distinct elements the updates name, beside the raw update count (#2053)."
   attributes:
     type: object
   source_reference:
@@ -20152,7 +20156,7 @@ data-model.objectschema.update-outcome:
   type: objectschema
   layer_id: data-model
   name: UpdateOutcome
-  description: What one update did, as the single form returns it.
+  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053)."
   attributes:
     type: object
   source_reference:
@@ -23554,4 +23558,23 @@ data-model.objectschema.prompt-input:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.brief-field-change:
+  id: ce909d97-0f63-4a54-8cc4-0d25c42330b8
+  path: data-model.objectschema.brief-field-change
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BriefFieldChange
+  description: "One field an update changes in changeset_brief: before and after, and for source_reference the location counts with the locations added and removed and a changed provenance."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: BriefFieldChange
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
     version: 1

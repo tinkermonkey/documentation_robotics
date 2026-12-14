@@ -1,0 +1,14 @@
+id: changeset-1797284159864-5fapbvvr0
+name: extract-1f6275c..3001298
+description: "As-built record for updates-record-what-changed (#2136, #2053, #2192, #2052): verify the landed plan against the code."
+created: 2026-12-14T21:35:59.978Z
+modified: 2026-12-14T21:53:53.458Z
+status: recorded
+baseSnapshot: v2:sha256:725ea8241bb6df6fcbc1eb3375c84edc8013945c985e205f379f2f62f5c2b775
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797282961953-g5uwe3uo9
+scope:
+  since: 1f6275cd
+  codeCommit: 3001298291a7f0b5e61c7985697d276573e2e260

@@ -700,6 +700,7 @@ export class StagingAreaManager {
     elementId: string,
     change: Omit<StagedChange, "sequenceNumber">
   ): Promise<void> {
+    await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
 
     const changeset = await this.load(changesetId);
@@ -1522,7 +1523,15 @@ export class StagingAreaManager {
                   const { data: elementData, sourceReference } = canonicalStagedSnapshot(
                     change.after as Record<string, unknown>
                   );
+                  // The plan's snapshot carries the metadata the element had when it was staged; the
+                  // base element's own is the record to carry forward (#2136).
+                  const baseMetadata = element.getMetadata();
                   Object.assign(element, elementData);
+                  element.metadata = {
+                    ...baseMetadata,
+                    updated_at: new Date().toISOString(),
+                    version: (baseMetadata?.version ?? 1) + 1,
+                  };
                   if (sourceReference.present) element.setSourceReference(sourceReference.value);
                   // Persist the mutation back to the underlying graph node.
                   // getElement() returns a new wrapper each time, so Object.assign
