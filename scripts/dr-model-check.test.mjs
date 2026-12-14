@@ -40,7 +40,38 @@ test("PR with a model change passes", () => {
   const { cwd, base } = fixture(30);
   commit(cwd, "cli/src/new.ts", "x");
   const head = commit(cwd, `${CONFIG.MODEL_DIR}/model/05_application/e.yaml`, "x");
-  assert.equal(runCheck({ cwd, base, head }).status, "pass");
+  const result = runCheck({ cwd, base, head });
+  assert.equal(result.status, "pass");
+  // 30 commits since the reconcile is over the threshold: the pass says so, because a landed plan does not reconcile
+  assert.equal(result.drift.overThreshold, true);
+  assert.match(result.summary, /does not reset that count/);
+});
+
+test("PR with a model change under the drift threshold passes without a drift note", () => {
+  const { cwd, base } = fixture(3);
+  commit(cwd, "cli/src/new.ts", "x");
+  const head = commit(cwd, `${CONFIG.MODEL_DIR}/model/05_application/e.yaml`, "x");
+  const result = runCheck({ cwd, base, head });
+  assert.equal(result.status, "pass");
+  assert.doesNotMatch(result.summary, /does not reset/);
+});
+
+test("PR whose model change lands a reconcile is not noted as drifted", () => {
+  const { cwd, base } = fixture(30);
+  commit(cwd, "cli/src/new.ts", "x");
+  const head = commit(cwd, `${CONFIG.LANDINGS_DIR}/20260102T000000000Z-committed-y.yaml`, `reconciled:\n  changeset: y\n  code_commit: ${base}\n`);
+  const result = runCheck({ cwd, base, head });
+  assert.equal(result.status, "pass");
+  assert.equal(result.drift.overThreshold, false);
+  assert.doesNotMatch(result.summary, /does not reset/);
+});
+
+test("a zero-card record on a drifted base passes with no drift note", () => {
+  const { cwd, base } = fixture(30);
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  const result = runCheck({ cwd, base, head, body: RECORD });
+  assert.equal(result.status, "pass");
+  assert.ok(!result.driftNote);
 });
 
 test("PR without a model change or record fails; with the record it passes", () => {

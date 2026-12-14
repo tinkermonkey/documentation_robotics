@@ -1604,6 +1604,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-analyzer
+  target: application.applicationfunction.cbm-analyzer-fetch-routes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-analyzer
   target: application.applicationfunction.cbm-analyzer-index
   predicate: assigned-to
   layer: application
@@ -2268,7 +2273,19 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.classify-eval-arms-report
+  target: data-model.objectschema.calibration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
   target: data-model.objectschema.calibration-of
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-arms-report
+  target: data-model.objectschema.paired
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -2350,6 +2367,12 @@
   category: structural
 - source: application.applicationcomponent.classify-eval-corpus-model-builder
   target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-corpus-model-builder
+  target: data-model.objectschema.tier0-summary
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -2828,6 +2851,30 @@
   target: application.applicationservice.experiment-list-run
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationcomponent.classify-eval-held-out-test
+  target: data-model.objectschema.held-out-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-held-out-test
+  target: data-model.objectschema.thresholds
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-held-out-test
+  target: data-model.schemadefinition.held-out-pooling
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.classify-eval-held-out-test
+  target: data-model.schemadefinition.held-out-rule
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.claude-code-agent
   target: data-model.objectschema.agent-process-result
@@ -3544,6 +3591,46 @@
 - source: application.applicationcomponent.dr-bot-launcher
   target: application.applicationcomponent.checkout-context-pool
   predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-cli-program
+  target: application.applicationfunction.analyzer-commands
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-cli-program
+  target: application.applicationfunction.register-changeset-analysis-commands
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.fix
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.measure-drift
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.reconcile-baseline
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.recorded-extract
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.run-check
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.stamp-commit
+  predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.dr-names
@@ -6511,6 +6598,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationservice.prune-relationships-command
   predicate: realizes
   layer: application
@@ -8213,6 +8305,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.analyzer-unavailable-error
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.analyzer-unavailable-error
   target: application.applicationfunction.analyzer-homepage
   predicate: depends-on
   layer: application
@@ -8644,6 +8742,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.apply-judgment
+  target: application.applicationfunction.total-cost
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.apply-judgment
   target: application.applicationservice.completeness-judge-run
   predicate: realizes
   layer: application
@@ -9050,6 +9153,11 @@
   category: structural
 - source: application.applicationfunction.assert-changesets-exist
   target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-changesets-exist
+  target: application.applicationservice.model-validate-handler
   predicate: realizes
   layer: application
   category: structural
@@ -9504,6 +9612,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.auto-index-if-missing
+  target: data-model.objectschema.auto-index-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
   target: data-model.objectschema.index-job
   predicate: accesses
   layer: application
@@ -9511,6 +9625,21 @@
   category: structural
 - source: application.applicationfunction.auto-index-if-missing
   target: application.applicationfunction.auto-index-enabled
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: application.applicationfunction.canonical-roots
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: application.applicationfunction.check
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.auto-index-if-missing
+  target: application.applicationfunction.load-model
   predicate: depends-on
   layer: application
   category: structural
@@ -10133,6 +10262,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.build-brief
+  target: data-model.objectschema.element-unwired
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.build-brief
   target: data-model.objectschema.intent-trace
   predicate: accesses
   layer: application
@@ -10213,6 +10348,12 @@
   target: application.applicationservice.changeset-brief-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.build-claude-args
+  target: data-model.objectschema.agent-invocation
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.build-dataset-bundle
   target: application.applicationfunction.build-spec-bundle
@@ -10326,6 +10467,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.build-judge-prompt
+  target: data-model.objectschema.prompt-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.build-judge-prompt
   target: application.applicationservice.completeness-judge-run
   predicate: realizes
   layer: application
@@ -10354,6 +10501,30 @@
   target: application.applicationfunction.report-data-model-get-statistics
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.build-mcp-servers
+  target: data-model.objectschema.agent-invocation
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.build-mcp-servers
+  target: data-model.objectschema.agent-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.build-mcp-servers
+  target: data-model.objectschema.session-init
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.build-prompt
+  target: data-model.objectschema.prompt-inputs
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.build-refusal
   target: data-model.objectschema.corpus-build
@@ -10469,6 +10640,24 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.build-status-of
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.builds-of
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.builds-of
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.built-from-base
   target: application.dataobject.changeset
   predicate: accesses
@@ -10559,6 +10748,12 @@
   category: structural
 - source: application.applicationfunction.calibration-of
   target: data-model.objectschema.calibration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.calibration-of
+  target: data-model.objectschema.reliability-bin
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -10808,6 +11003,50 @@
 - source: application.applicationfunction.card-facts
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.card-of
+  target: data-model.objectschema.code-changes
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.card-of
+  target: data-model.objectschema.extracted-symbol
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.card-of
+  target: data-model.objectschema.undecided-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.card-of
+  target: data-model.schemadefinition.undecided-kind
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.card-of
+  target: application.applicationfunction.describe-docstring
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.card-of
+  target: application.applicationfunction.model-add-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.card-of
+  target: application.applicationfunction.source-symbol-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.card-of
+  target: application.applicationfunction.symbol-changed-in-range
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.cardinality-conflict
@@ -11233,6 +11472,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-analyzer-endpoints
+  target: application.applicationfunction.cbm-analyzer-fetch-routes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-endpoints
   target: application.applicationfunction.cbm-analyzer-status
   predicate: depends-on
   layer: application
@@ -11414,6 +11658,47 @@
   category: structural
 - source: application.applicationfunction.cbm-analyzer-extraction-config
   target: application.applicationfunction.tier0rules-from
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: data-model.objectschema.cbm-graph-node
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: application.applicationfunction.attach-route-edge-types
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: application.applicationfunction.attach-route-handlers
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: application.applicationfunction.cbm-tools-query-graph
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: application.applicationfunction.cbm-tools-search-graph
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: application.applicationfunction.handle-warning
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: application.applicationfunction.route-edge-types-from-query
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-fetch-routes
+  target: application.applicationfunction.route-handlers-from-query
   predicate: depends-on
   layer: application
   category: structural
@@ -11711,6 +11996,11 @@
   category: structural
 - source: application.applicationfunction.cbm-analyzer-verify
   target: application.applicationfunction.cbm-analyzer-extraction-config
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-verify
+  target: application.applicationfunction.cbm-analyzer-fetch-routes
   predicate: depends-on
   layer: application
   category: structural
@@ -12364,6 +12654,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-graph-build
+  target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
   target: application.applicationservice.relationship-delete-handler
   predicate: realizes
   layer: application
@@ -13012,6 +13307,42 @@
 - source: application.applicationfunction.chat-tool-refusal
   target: application.applicationservice.visualize-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.check
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.check
+  target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.check
+  target: application.applicationfunction.launch-index-run
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.check
+  target: application.applicationfunction.read-index-freshness
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.check
+  target: application.applicationfunction.read-index-job
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.check
+  target: application.applicationfunction.read-session
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.check
+  target: application.applicationfunction.record-index-job-failure
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.check-agent-mcp-tools
@@ -13877,6 +14208,38 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.clef-estimate
+  target: data-model.objectschema.tier0-summary
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.clef-estimate
+  target: application.applicationfunction.tier1-cards
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.clone-at
+  target: data-model.objectschema.fetch-step
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.clone-at
+  target: application.applicationfunction.inspect-clone
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.clone-at
+  target: application.applicationfunction.remote-url
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.clone-dir
+  target: application.applicationservice.completeness-suite-check
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.close-checkout-context
   target: data-model.objectschema.checkout-ref
   predicate: accesses
@@ -14081,10 +14444,21 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.collect-checkout
+  target: data-model.objectschema.sibling-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-checkout
   target: data-model.objectschema.status-context
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-checkout
+  target: application.applicationfunction.describe-checkout
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.collect-checkout
   target: application.applicationfunction.get-error-message
@@ -15098,6 +15472,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.compare
+  target: application.applicationfunction.load-corpora
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
   target: application.applicationfunction.per-card-comparison
   predicate: depends-on
   layer: application
@@ -15469,6 +15848,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.configuration-of
+  target: application.applicationfunction.corpora-with-role
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.configuration-text
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -15511,6 +15895,23 @@
   category: structural
 - source: application.applicationfunction.confirm-recorded-viewer
   target: application.applicationfunction.viewer-health
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.connections-all-accepted
+  target: data-model.objectschema.element-unwired
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.connections-all-accepted
+  target: data-model.objectschema.graph-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.connections-all-accepted
+  target: application.applicationfunction.is-flagged-gap
   predicate: depends-on
   layer: application
   category: structural
@@ -15749,6 +16150,22 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.corpora-with-role
+  target: application.applicationfunction.load-corpora
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.corpora-with-role
+  target: application.applicationservice.completeness-suite-check
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.corpus-role
+  target: data-model.objectschema.corpus-meta
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.corpus-role
   target: application.applicationservice.eval-corpus-registry
   predicate: realizes
@@ -15797,6 +16214,18 @@
   target: application.applicationfunction.side-cost
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.cost-of
+  target: data-model.objectschema.judge-cost
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cost-of
+  target: data-model.objectschema.judge-session
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.cost-text
   target: data-model.objectschema.corpus-build
@@ -15891,6 +16320,35 @@
   target: application.applicationfunction.qset-of
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.count-verdicts
+  target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-verdicts
+  target: data-model.objectschema.judge-verdict
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-verdicts
+  target: data-model.objectschema.judgment
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-verdicts
+  target: application.applicationfunction.counted
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.counted
+  target: data-model.objectschema.judge-verdict
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.coverage-analyzer-analyze-all
   target: data-model.objectschema.coverage-analysis-result
@@ -16786,6 +17244,18 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.describe-checkout
+  target: data-model.objectschema.checkout-ref
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.describe-detection
+  target: data-model.objectschema.change-detection
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.describe-drift
   target: application.dataobject.layer
   predicate: accesses
@@ -16894,6 +17364,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.describe-route-reach
+  target: data-model.objectschema.route-reach
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.describe-sweep
   target: data-model.objectschema.sweep-result
   predicate: accesses
@@ -16997,16 +17473,90 @@
   layer: application
   category: structural
 - source: application.applicationfunction.detect-cache-key
+  target: data-model.objectschema.detect-key
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-cache-key
   target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.detect-changed-symbols
+  target: data-model.objectschema.analyzer-backend
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-changed-symbols
+  target: data-model.objectschema.change-detection
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-changed-symbols
+  target: data-model.objectschema.code-changes-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-changed-symbols
+  target: data-model.objectschema.detect-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-changed-symbols
+  target: application.applicationfunction.detect-changes-in-background
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.detect-changes-in-background
+  target: data-model.objectschema.detect-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-changes-in-background
+  target: data-model.objectschema.detect-key
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-changes-in-background
+  target: data-model.objectschema.detected-changes
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-changes-in-background
+  target: application.applicationfunction.detect-cache-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.detect-changes-in-background
+  target: application.applicationfunction.settled-within
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.detect-changes-in-background
   target: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.detect-job-status
+  target: data-model.objectschema.detect-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.detect-job-status
+  target: application.applicationfunction.settled-within
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.detect-model-duplicates
   target: application.dataobject.element
@@ -17034,6 +17584,12 @@
   target: application.applicationfunction.relationship-catalog-get-type-by-predicate
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.detect-status-answer
+  target: data-model.objectschema.detect-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.detection-fallback-notice
   target: data-model.objectschema.detection-fallback-notice
@@ -17242,6 +17798,11 @@
   category: structural
 - source: application.applicationfunction.dr-bot-agent-args
   target: application.applicationfunction.agent-definition-from-markdown
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.dr-bot-agent-args
+  target: application.applicationfunction.dr-mcp-tool-rule
   predicate: depends-on
   layer: application
   category: structural
@@ -19001,6 +19562,26 @@
   layer: application
   category: structural
 - source: application.applicationfunction.fetch-corpora
+  target: application.applicationfunction.clone-at
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fetch-corpora
+  target: application.applicationfunction.corpora-with-role
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fetch-corpora
+  target: application.applicationfunction.inspect-clone
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fetch-corpora
+  target: application.applicationfunction.load-corpora
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fetch-corpora
   target: application.applicationfunction.plan-fetch
   predicate: depends-on
   layer: application
@@ -19039,6 +19620,12 @@
   target: application.applicationservice.farm-validate-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.file-holds-no-code
+  target: data-model.objectschema.card-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.file-holds-no-code
   target: motivation.requirement.verification-says-what-it-could-not-check
@@ -19439,6 +20026,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.find-route-candidates
+  target: data-model.objectschema.store-sources
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-route-candidates
   target: application.applicationfunction.route-key
   predicate: depends-on
   layer: application
@@ -19535,6 +20128,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.find-symbol
+  target: data-model.objectschema.card-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-symbol
   target: application.applicationfunction.file-holds-no-code
   predicate: depends-on
   layer: application
@@ -19615,6 +20214,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.fold-helper-cards
+  target: data-model.objectschema.undecided-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.fold-helper-cards
   target: application.applicationfunction.tested-stem
   predicate: depends-on
   layer: application
@@ -19628,6 +20233,17 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.fold-stream-line
+  target: application.applicationfunction.session-init
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.folded-for-reading
+  target: data-model.objectschema.undecided-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.folded-for-reading
   target: application.applicationfunction.fold-helper-cards
@@ -20472,6 +21088,11 @@
 - source: application.applicationfunction.get-spec-reference-path
   target: application.applicationservice.version-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.gold-cards
+  target: application.applicationfunction.ranking-points
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.golden-copy-cache-manager-cleanup
@@ -21342,6 +21963,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.index-first
+  target: application.applicationfunction.launch-index-run
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.index-first
   target: application.applicationfunction.read-index-job
   predicate: depends-on
   layer: application
@@ -21553,6 +22179,17 @@
   category: structural
 - source: application.applicationfunction.insert-workflow-step
   target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.inspect-clone
+  target: data-model.objectschema.clone-state
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.inspect-clone
+  target: application.applicationservice.completeness-suite-check
   predicate: realizes
   layer: application
   category: structural
@@ -22232,7 +22869,19 @@
   layer: application
   category: structural
 - source: application.applicationfunction.judge-corpus
+  target: data-model.objectschema.agent-invocation
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.judge-corpus
   target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: data-model.objectschema.judge-session
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -22276,7 +22925,32 @@
   layer: application
   category: structural
 - source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.clone-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.corpora-with-role
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.cost-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
   target: application.applicationfunction.fetch-corpora
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.inspect-clone
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.judge-claude-args
   predicate: depends-on
   layer: application
   category: structural
@@ -22291,7 +22965,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.judgment-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
   target: application.applicationfunction.load-suite
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.model-fingerprint
   predicate: depends-on
   layer: application
   category: structural
@@ -22311,6 +22995,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.questions-to-ask
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
   target: application.applicationfunction.staged-active-changeset
   predicate: depends-on
   layer: application
@@ -22322,6 +23011,16 @@
   category: structural
 - source: application.applicationfunction.judge-corpus
   target: application.applicationfunction.suite-fingerprint
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.verdicts-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.judge-corpus
+  target: application.applicationfunction.verdicts-path
   predicate: depends-on
   layer: application
   category: structural
@@ -22366,6 +23065,12 @@
   target: application.applicationservice.completeness-judge-run
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.judgment-key
+  target: data-model.objectschema.judgment-key-parts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.keep-requested-layers
   target: application.applicationservice.validate-command
@@ -22604,6 +23309,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.large-drift-step
+  target: application.applicationfunction.reconcile-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.large-drift-step
   target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
@@ -22696,6 +23406,33 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.launch-index-run
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.launch-index-run
+  target: data-model.objectschema.index-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.launch-index-run
+  target: application.applicationfunction.start-index-job
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.launch-index-run
+  target: application.applicationfunction.take-worktree-snapshot
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.launch-index-run
+  target: application.applicationfunction.write-worktree-snapshot
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.launcher-serves-port
   target: application.applicationfunction.list-processes
@@ -23058,6 +23795,23 @@
 - source: application.applicationfunction.load-changeset-graph
   target: application.applicationservice.changeset-impact-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-corpora
+  target: data-model.objectschema.corpus-meta
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.load-corpora
+  target: data-model.objectschema.corpus-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.load-corpora
+  target: application.applicationfunction.record-of
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.load-cross-repo-config
@@ -23912,6 +24666,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.measure-drift
+  target: application.applicationfunction.reconcile-baseline
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.meets-target
   target: data-model.objectschema.band-count
   predicate: accesses
@@ -24385,7 +25144,23 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.missing-index-step
+  target: data-model.objectschema.sections
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.missing-index-step
+  target: application.applicationfunction.is-large-drift
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.missing-index-step
   target: application.applicationfunction.project-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.missing-index-step
+  target: application.applicationfunction.reconcile-call
   predicate: depends-on
   layer: application
   category: structural
@@ -25241,8 +26016,20 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.model-size
+  target: data-model.objectschema.stats-json
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.model-source
   target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.model-source
+  target: data-model.objectschema.model-build
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -25649,6 +26436,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.needs-attributes-card
+  target: application.applicationfunction.card-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.needs-attributes-card
   target: application.applicationfunction.model-add-name
   predicate: depends-on
   layer: application
@@ -25662,6 +26454,12 @@
   target: application.applicationfunction.get-cli-bundled-spec-version
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.next-build-id
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.next-drop-record-name
   target: application.applicationfunction.staged-changeset-storage-list
@@ -26126,6 +26924,12 @@
   category: structural
 - source: application.applicationfunction.normalize-detect-changes
   target: data-model.objectschema.impacted-symbol
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.normalize-detect-changes
+  target: data-model.schemadefinition.error-category
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -27548,6 +28352,34 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.plan-elements
+  target: application.applicationfunction.unhandled-route-cause
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-fetch
+  target: data-model.objectschema.clone-state
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-fetch
+  target: data-model.objectschema.corpus-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-fetch
+  target: data-model.objectschema.fetch-step
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-fetch
+  target: application.applicationfunction.clone-dir
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.plan-fetch
   target: application.applicationservice.eval-corpus-registry
   predicate: realizes
@@ -28728,7 +29560,19 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.project-status
+  target: data-model.objectschema.status-list-page
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.project-status
   target: data-model.objectschema.status-session
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.project-status
+  target: data-model.schemadefinition.paged-list
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -28777,7 +29621,32 @@
   layer: application
   category: structural
 - source: application.applicationfunction.project-status
+  target: application.applicationfunction.is-large-drift
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status
+  target: application.applicationfunction.large-drift-step
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status
   target: application.applicationfunction.load-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status
+  target: application.applicationfunction.missing-index-step
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status
+  target: application.applicationfunction.project-status-collectors-page-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status
+  target: application.applicationfunction.reconcile-call
   predicate: depends-on
   layer: application
   category: structural
@@ -29017,6 +29886,18 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.questions-to-ask
+  target: data-model.objectschema.completeness-question
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.questions-to-ask
+  target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.quotes-url
   target: application.applicationfunction.norm-route-path
   predicate: depends-on
@@ -29191,6 +30072,11 @@
   category: structural
 - source: application.applicationfunction.read-batch-file
   target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-batch-file
+  target: application.applicationservice.model-delete-handler
   predicate: realizes
   layer: application
   category: structural
@@ -29741,6 +30627,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.reconcile-baseline
+  target: application.applicationfunction.stamp-commit
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reconcile-call
+  target: application.applicationfunction.project-status
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.reconciliation-stamp
   target: data-model.objectschema.purpose-subject
   predicate: accesses
@@ -29776,6 +30672,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.record-build
+  target: application.applicationfunction.builds-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-build
   target: application.applicationfunction.has-judged-model
   predicate: depends-on
   layer: application
@@ -29801,16 +30702,49 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.record-index-job-failure
+  target: application.applicationfunction.index-job-log-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-index-job-failure
+  target: application.applicationfunction.read-index-job
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.record-index-job-fill
   target: data-model.objectschema.tier1fill
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.record-of
+  target: data-model.objectschema.corpus-meta
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.record-of
+  target: data-model.objectschema.corpus-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.record-of
+  target: application.applicationfunction.corpus-role
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.record-path
   target: application.applicationfunction.tools-dir
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.record-runner
+  target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.record-runner
   target: application.applicationfunction.apply-runner-fields
@@ -29916,6 +30850,23 @@
 - source: application.applicationfunction.regenerate-layer-reports
   target: application.applicationservice.upgrade-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.register-changeset-analysis-commands
+  target: data-model.objectschema.changeset-brief-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.register-changeset-analysis-commands
+  target: data-model.objectschema.changeset-impact-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.register-changeset-analysis-commands
+  target: application.applicationfunction.parse-list
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.register-project
@@ -30049,13 +31000,40 @@
   targetLayer: motivation
   category: structural
 - source: application.applicationfunction.registered-checkouts-page
+  target: data-model.objectschema.project-status-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.registered-checkouts-page
+  target: data-model.objectschema.status-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.registered-checkouts-page
   target: data-model.objectschema.status-list-page
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.registered-checkouts-page
+  target: application.applicationfunction.current-mcp-session
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.registered-checkouts-page
   target: application.applicationfunction.mcp-session-root-checkouts-under
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.registered-checkouts-page
+  target: application.applicationfunction.nearest-checkouts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.registered-checkouts-page
+  target: application.applicationfunction.project-status
   predicate: depends-on
   layer: application
   category: structural
@@ -30086,6 +31064,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.registry-dir
+  target: application.applicationservice.experiment-list-run
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.rehearse-model-upgrade
   target: data-model.objectschema.model-upgrade-options
@@ -31642,6 +32625,17 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.result-from-stream
+  target: data-model.objectschema.agent-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.result-from-stream
+  target: application.applicationfunction.fold-stream-line
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.result-of
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -31657,6 +32651,12 @@
   target: application.applicationfunction.staleness
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.resumable-answer
+  target: data-model.objectschema.detect-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.retire-legacy-active-marker
   target: application.applicationfunction.clear-active-marker
@@ -32094,6 +33094,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationfunction.in-cli-terms
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationfunction.run-as-cli
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-changeset-analysis
   target: application.applicationservice.changeset-brief-command
   predicate: realizes
   layer: application
@@ -32106,6 +33116,21 @@
 - source: application.applicationfunction.run-changeset-analysis
   target: application.applicationservice.project-status-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-check
+  target: application.applicationfunction.fix
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-check
+  target: application.applicationfunction.measure-drift
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-check
+  target: application.applicationfunction.recorded-extract
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.run-checked
@@ -32295,7 +33320,19 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-corpora
+  target: data-model.objectschema.experiment-configuration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-corpora
   target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: data-model.objectschema.experiment-source
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -32321,7 +33358,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.count-predictions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
   target: application.applicationfunction.experiment-registry-dataset-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.find-prediction-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.fingerprint-files
   predicate: depends-on
   layer: application
   category: structural
@@ -32336,7 +33388,27 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.remaining-usd
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.run-name-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.say
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
   target: application.applicationfunction.set-up-checkout
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-corpora
+  target: application.applicationfunction.spent-usd
   predicate: depends-on
   layer: application
   category: structural
@@ -32965,6 +34037,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.same-builds
+  target: data-model.objectschema.corpus-build
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.same-experiment
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -33033,6 +34111,11 @@
   category: structural
 - source: application.applicationfunction.save-project-rule
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.say
+  target: application.applicationservice.experiment-list-run
   predicate: realizes
   layer: application
   category: structural
@@ -33294,6 +34377,18 @@
   layer: application
   category: structural
 - source: application.applicationfunction.score-judgments
+  target: data-model.objectschema.completeness-score
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.score-judgments
+  target: data-model.objectschema.corpus-completeness
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.score-judgments
   target: data-model.objectschema.judge-verdict
   predicate: accesses
   layer: application
@@ -33463,6 +34558,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.session-init
+  target: data-model.objectschema.session-init
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.session-root
   target: application.applicationfunction.current-project-root
   predicate: depends-on
@@ -33472,6 +34573,12 @@
   target: application.applicationfunction.when-project-root-settled
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.set-auto-index-defaults
+  target: data-model.objectschema.auto-index-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.set-back-to-staged
   target: application.applicationfunction.model-save-manifest
@@ -33553,6 +34660,44 @@
   category: structural
 - source: application.applicationfunction.set-tier1value
   target: application.applicationfunction.write-tier1file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up
+  target: data-model.objectschema.experiment-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-up
+  target: data-model.objectschema.experiment-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-up
+  target: data-model.objectschema.set-up-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-up
+  target: application.applicationfunction.layout-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up
+  target: application.applicationfunction.link-data
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up
+  target: application.applicationfunction.setup-log-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.set-up
+  target: application.applicationfunction.step
   predicate: depends-on
   layer: application
   category: structural
@@ -33796,6 +34941,12 @@
   category: structural
 - source: application.applicationfunction.side-cost
   target: data-model.objectschema.experiment-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.side-cost
+  target: data-model.objectschema.judge-cost
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -35842,6 +36993,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.staging-area-manager-load
+  target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.staging-area-manager-purpose-of
   target: data-model.objectschema.changeset-purpose-info
   predicate: accesses
@@ -36575,6 +37731,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.stop-of
+  target: data-model.objectschema.agent-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.stop-recorded-viewer
   target: data-model.objectschema.stop-recorded-result
   predicate: accesses
@@ -36783,6 +37945,11 @@
   category: structural
 - source: application.applicationfunction.suggest-next-step
   target: application.applicationfunction.review-step
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.suggest-next-step
+  target: application.applicationfunction.with-index-note
   predicate: depends-on
   layer: application
   category: structural
@@ -37238,6 +38405,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.tables-read-note
+  target: data-model.objectschema.planned
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.tables-read-note
   target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
   layer: application
@@ -37245,6 +38418,18 @@
   category: structural
 - source: application.applicationfunction.take-built-for-element
   target: data-model.objectschema.field-difference
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.take-built-for-element
+  target: data-model.objectschema.take-built-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.take-built-for-relationship
+  target: data-model.objectschema.take-built-call
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -37380,6 +38565,18 @@
   target: application.applicationfunction.declaration-of
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.tier1-cards
+  target: data-model.objectschema.tier0-summary
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.tier1-for
+  target: data-model.objectschema.decision-backend-ref
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.tier1-for
   target: data-model.objectschema.experiment-configuration
@@ -37918,6 +39115,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.total-cost
+  target: data-model.objectschema.judge-cost
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.touches-outside-model
   target: data-model.objectschema.integration-plan
   predicate: accesses
@@ -38072,6 +39275,12 @@
   target: application.applicationfunction.errors-by-element
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.unhandled-route-cause
+  target: data-model.objectschema.extracted-symbol
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.unlanded-dependencies
   target: application.applicationfunction.load-dependency-chain
@@ -38800,6 +40009,53 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.verdicts-file
+  target: data-model.objectschema.completeness-suite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verdicts-file
+  target: data-model.objectschema.judge-verdict
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verdicts-file
+  target: data-model.objectschema.judgment
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verdicts-file
+  target: data-model.objectschema.verdicts-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verdicts-file
+  target: application.applicationfunction.counted
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verdicts-of
+  target: data-model.objectschema.judge-verdict
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verdicts-of
+  target: data-model.objectschema.verdicts-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verdicts-path
+  target: data-model.objectschema.judgment-key-parts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.verify-against-code
   target: application.dataobject.layer
   predicate: accesses
@@ -38807,6 +40063,12 @@
   category: structural
 - source: application.applicationfunction.verify-against-code
   target: data-model.objectschema.code-evidence-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-against-code
+  target: data-model.objectschema.code-probe
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -39911,6 +41173,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.weak-call-keys
+  target: data-model.objectschema.extraction-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.weak-call-keys
   target: application.applicationfunction.call-edge-verdict
   predicate: depends-on
   layer: application
@@ -39966,6 +41234,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.with-cli-commands
+  target: application.applicationfunction.compact-json
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-cli-commands
   target: application.applicationservice.project-status-command
   predicate: realizes
   layer: application
@@ -39974,6 +41247,18 @@
   target: application.applicationservice.project-init-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.with-index-note
+  target: data-model.objectschema.next-step
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-index-note
+  target: data-model.objectschema.sections
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.with-last-reviewed
   target: data-model.objectschema.changeset-review
@@ -40070,6 +41355,12 @@
   target: application.applicationservice.relationship-delete-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.with-registry-lock
+  target: data-model.objectschema.experiment-registry-lock-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.with-result-checkout
   target: data-model.objectschema.mcp-result-checkout
@@ -40221,6 +41512,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.write-cards-record
+  target: data-model.objectschema.stored-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.write-cards-record
   target: application.applicationfunction.atomic-write
   predicate: depends-on
   layer: application
@@ -40318,6 +41615,12 @@
   target: application.applicationservice.experiment-list-run
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.write-extraction-summary
+  target: data-model.objectschema.summary-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.write-extraction-summary
   target: application.applicationfunction.atomic-write
@@ -41897,6 +43200,11 @@
   layer: application
   category: structural
 - source: application.applicationservice.eval-corpus-registry
+  target: application.applicationfunction.fetch-corpora
+  predicate: serves
+  layer: application
+  category: structural
+- source: application.applicationservice.eval-corpus-registry
   target: application.applicationfunction.judge-corpus
   predicate: serves
   layer: application
@@ -41917,6 +43225,11 @@
   predicate: realizes
   layer: application
   targetLayer: product
+  category: structural
+- source: application.applicationservice.experiment-list-run
+  target: application.applicationcomponent.classify-eval-experiment-runner
+  predicate: serves
+  layer: application
   category: structural
 - source: application.applicationservice.export-command
   target: data-model.objectschema.export-export-options
@@ -42327,6 +43640,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationservice.model-search-handler
+  target: application.dataobject.element
+  predicate: accesses
+  layer: application
+  category: structural
+- source: application.applicationservice.model-search-handler
   target: data-model.objectschema.mcp-tool-definition
   predicate: accesses
   layer: application
@@ -42543,6 +43861,12 @@
   layer: application
   category: structural
 - source: application.applicationservice.project-status-command
+  target: data-model.objectschema.project-status-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.project-status-command
   target: data-model.objectschema.project-status-options
   predicate: accesses
   layer: application
@@ -42729,6 +44053,11 @@
   predicate: realizes
   layer: application
   targetLayer: product
+  category: structural
+- source: application.applicationservice.search-command
+  target: application.dataobject.element
+  predicate: accesses
+  layer: application
   category: structural
 - source: application.applicationservice.search-command
   target: data-model.objectschema.search-options
@@ -47334,6 +48663,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-a-name-no-tool-maps-is-refused-with-the-arguments-it-takes
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-an-error-result-carries-the-note-as-a-text-line
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-changeset-commit-preview-with-name-reads-it-as-changeset
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-changeset-show-with-id-or-name-answers-and-says-which-argument-it-ee0604ef
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-changeset-unstage-with-ids-unstages-the-element
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-model-update-with-attribute-patch-null-updates-what-else-it-was-sent
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-model-update-with-path-and-with-a-single-update-sent-as-changes-2ac0bfc8
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
   target: application.applicationfunction.plan-relationships
   predicate: tests
@@ -47396,6 +48767,24 @@
   category: structural
 - source: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b
   target: application.applicationcomponent.mcp-session-root
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-names-why-what-it-costs-and-the-cb00a554
+  target: application.applicationfunction.detection-fallback-notice
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-verifys-code-base-and-517a8ae7
+  target: application.applicationfunction.registered-input-schema
   predicate: tests
   layer: testing
   targetLayer: application
@@ -47624,6 +49013,24 @@
   category: structural
 - source: testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-is-recognised-only-when-every-change-is-a-description-77acd4cb
   target: application.applicationfunction.check-description-only-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
+  target: application.applicationfunction.recorded-extract
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
+  target: application.applicationfunction.run-check
   predicate: tests
   layer: testing
   targetLayer: application
@@ -48222,6 +49629,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-zero-card-record-on-a-drifted-base-passes-with-no-drift-note
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.accepted-gap-helpers-codebase-verify-reports-a-gap-the-routes-handler-contradicts
   target: application.applicationfunction.route-handler-contradictions
   predicate: tests
@@ -48642,6 +50055,138 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-mock-analyzer-binary-should-auto-select-first-2597935d
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-mock-analyzer-binary-should-detect-available-8e7b3a04
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-mock-analyzer-binary-should-support-reselect-flag-16652bdd
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-no-analyzer-installed-should-display-helpful-124f3402
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-no-analyzer-installed-should-exit-with-code-0-b47fb639
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-no-analyzer-installed-should-include-analyzer-be7ce540
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-no-analyzer-installed-should-list-all-available-9243b276
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-no-analyzer-installed-should-not-create-session-4a8848a6
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-no-analyzer-installed-should-populate-metadata-9f66e384
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-discover-with-no-analyzer-installed-should-report-installed-8571818a
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-discover-integration-tests-session-persistence-should-work-from-project-subdirectory
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-install-guide-does-not-tell-an-analyzer-that-was-found-but-would-not-start-to-be-dea9b59c
+  target: application.applicationfunction.not-installed-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-install-guide-is-in-the-codebase-index-not-installed-errors-message-not-only-its-e992e55d
+  target: application.applicationfunction.analyzer-install-guide
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-install-guide-is-in-the-codebase-index-not-installed-errors-message-not-only-its-e992e55d
+  target: application.applicationfunction.install-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-install-guide-is-in-the-codebase-index-not-installed-errors-message-not-only-its-e992e55d
+  target: application.applicationfunction.not-installed-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-install-guide-is-the-npm-command-with-the-minimum-version
+  target: application.applicationfunction.analyzer-install-guide
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-status-with-no-analyzer-selected-2015-answers-its-state-as-json-with-exit-0
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-status-with-no-analyzer-selected-2015-prints-a-json-error-object-on-stdout-when-a-json-b1466282
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-status-with-no-analyzer-selected-2015-still-fails-in-text-mode-with-the-step-to-run
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-unavailable-error-dr-analyzer-index-gives-start-up-advice-not-discovers-installation-d93dd2c4
+  target: application.applicationfunction.analyzer-unavailable-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-unavailable-error-dr-analyzer-index-points-at-discover-and-the-homepage-when-the-analyzer-61c58ef4
+  target: application.applicationfunction.analyzer-install-guide
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.analyzer-unavailable-error-dr-analyzer-index-points-at-discover-and-the-homepage-when-the-analyzer-61c58ef4
+  target: application.applicationfunction.analyzer-unavailable-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.annotations-staged-in-a-changeset-says-an-update-to-a-base-annotation-is-written-to-the-base-while-e47df6b1
   target: application.applicationservice.annotation-update-handler
   predicate: tests
@@ -48782,6 +50327,18 @@
   category: structural
 - source: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
   target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-purpose-or-changes-is-08dd9b30
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-names-the-synonyms-canonical-argument-when-b21151d9
+  target: application.applicationfunction.registered-input-schema
   predicate: tests
   layer: testing
   targetLayer: application
@@ -49046,6 +50603,102 @@
   category: structural
 - source: testing.testcasesketch.audit-command-with-populated-model-test-case-5-quality-score-0-0-with-non-empty-descriptions-should-e79582d6
   target: application.applicationservice.audit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-checkout-with-no-git-head-fails-visibly-1bfd7206
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-failure-to-start-is-logged-never-thrown-8923ca11
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-second-process-empty-memo-finds-the-run-ef93692a
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-second-process-empty-memo-finds-the-run-ef93692a
+  target: application.applicationfunction.reset-auto-index-memo
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-not-retry-after-a-failed-run-on-every-19e31544
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-not-retry-after-a-failed-run-on-every-19e31544
+  target: application.applicationfunction.reset-auto-index-memo
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-nothing-when-a-run-is-already-in-f8dec5b5
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-nothing-when-a-run-is-already-in-f8dec5b5
+  target: application.applicationfunction.reset-auto-index-memo
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-nothing-when-an-index-exists
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-nothing-where-there-is-no-model
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-is-off-with-dr-auto-index0-and-false-off-no
+  target: application.applicationfunction.auto-index-enabled
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-is-off-with-dr-auto-index0-and-false-off-no
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-starts-one-job-for-concurrent-calls
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-starts-the-index-job-once-when-there-is-no-b034e8a4
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-the-mcp-tool-dispatch-starts-it-on-a-tool-63e9615e
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-the-mcp-tool-dispatch-starts-it-on-a-tool-63e9615e
+  target: application.applicationfunction.set-auto-index-defaults
   predicate: tests
   layer: testing
   targetLayer: application
@@ -49740,6 +51393,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-analyzer-detect-changes-codebase-extract-with-since-gives-start-up-advice-when-the-binary-could-6cef8e01
+  target: application.applicationcomponent.cbm-analyzer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-detect-changes-codebase-extract-with-since-still-says-to-install-it-when-no-binary-was-ad7e92d5
+  target: application.applicationcomponent.cbm-analyzer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-callees-reads-grouped-trace-rows-and-looks-up-their-files
   target: application.applicationfunction.cbm-analyzer-callees
   predicate: tests
@@ -49922,6 +51587,24 @@
   category: structural
 - source: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
   target: application.applicationfunction.extraction-config-from
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-not-installed-error-extract-verify-index-and-graph-reads-gives-start-up-advice-when-a-found-5b1af67b
+  target: application.applicationfunction.cbm-not-installed-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-not-installed-error-extract-verify-index-and-graph-reads-still-says-to-install-it-when-no-f98b3223
+  target: application.applicationfunction.analyzer-install-guide
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-not-installed-error-extract-verify-index-and-graph-reads-still-says-to-install-it-when-no-f98b3223
+  target: application.applicationfunction.cbm-not-installed-error
   predicate: tests
   layer: testing
   targetLayer: application
@@ -53755,6 +55438,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.changeset-files-are-written-atomically-2132-writes-the-extraction-summary-in-the-changeset-folder-e2299e84
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-writes-the-extraction-summary-in-the-changeset-folder-e2299e84
   target: application.applicationfunction.write-extraction-summary
   predicate: tests
   layer: testing
@@ -57318,6 +59007,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-plugin-agents-reports-a-drifted-copy-a-stray-file-and-a-wrong-plugin-json-list
+  target: application.applicationcomponent.plugin-agent-copies
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-leaves-the-repo-root-install-alone-unless-asked-building-needs-only-cli-ci-e6693122
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-still-runs-when-the-script-is-reached-through-a-symlink-it-exits-1-on-a-55f35729
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.checkout-context-pool-an-evicted-checkout-loads-again-on-its-next-use
   target: application.applicationcomponent.checkout-context-pool
   predicate: tests
@@ -57468,14 +59175,50 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.claude-code-invoker-ends-a-session-its-caller-aborts-as-an-error-and-keeps-its-transcript
+  target: application.applicationfunction.build-mcp-servers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings
   target: application.applicationcomponent.assess-eval-claude-code-invoker
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings
+  target: application.applicationfunction.build-mcp-servers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-hides-environment-values-when-printing-a-command-except-drs-own-settings
+  target: application.applicationfunction.redacted-env
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.claude-code-invoker-keeps-every-assistant-text-the-model-and-auth-source-cache-tokens-and-duration
   target: application.applicationfunction.claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-keeps-every-assistant-text-the-model-and-auth-source-cache-tokens-and-duration
+  target: application.applicationfunction.result-from-stream
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-keeps-step-as-command-line-when-no-option-is-given
+  target: application.applicationfunction.build-claude-args
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-keeps-step-as-command-line-when-no-option-is-given
+  target: application.applicationfunction.build-mcp-servers
   predicate: tests
   layer: testing
   targetLayer: application
@@ -57492,14 +59235,38 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.claude-code-invoker-reads-a-session-the-invoker-ended-as-a-turn-or-time-stop-never-as-an-error
+  target: application.applicationfunction.result-from-stream
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-reads-a-session-the-invoker-ended-as-a-turn-or-time-stop-never-as-an-error
+  target: application.applicationfunction.stop-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.claude-code-invoker-reads-cache-tokens-and-time-from-the-result
   target: application.applicationcomponent.assess-eval-claude-code-invoker
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.claude-code-invoker-reads-cache-tokens-and-time-from-the-result
+  target: application.applicationfunction.result-from-stream
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-at-its-wall-clock-cap-as-a-timeout
   target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-at-its-wall-clock-cap-as-a-timeout
+  target: application.applicationfunction.build-mcp-servers
   predicate: tests
   layer: testing
   targetLayer: application
@@ -57512,6 +59279,12 @@
   category: structural
 - source: testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-its-start-check-refuses-as-an-error-6924a8ef
   target: application.applicationcomponent.assess-eval-claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-run-against-a-stub-claude-ends-a-session-its-start-check-refuses-as-an-error-6924a8ef
+  target: application.applicationfunction.build-mcp-servers
   predicate: tests
   layer: testing
   targetLayer: application
@@ -57528,14 +59301,44 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.claude-code-invoker-serves-the-named-dr-in-process-so-its-own-code-answers-and-not-the-users-a5aa8f4c
+  target: application.applicationfunction.build-mcp-servers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.claude-code-invoker-starts-the-session-without-claude-codes-nested-session-marker
   target: application.applicationcomponent.assess-eval-claude-code-invoker
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.claude-code-invoker-starts-the-session-without-claude-codes-nested-session-marker
+  target: application.applicationfunction.step-a-claude-session-env
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.claude-code-invoker-sums-a-cut-off-sessions-usage-from-its-messages-once-per-message-and-reads-its-592d23b9
   target: application.applicationfunction.claude-code-invoker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-sums-a-cut-off-sessions-usage-from-its-messages-once-per-message-and-reads-its-592d23b9
+  target: application.applicationfunction.result-from-stream
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-takes-the-tool-list-the-allowed-tools-and-extra-arguments-and-drops-a-budget-60ab05c2
+  target: application.applicationfunction.build-claude-args
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.claude-code-invoker-takes-the-tool-list-the-allowed-tools-and-extra-arguments-and-drops-a-budget-60ab05c2
+  target: application.applicationfunction.build-mcp-servers
   predicate: tests
   layer: testing
   targetLayer: application
@@ -57578,6 +59381,12 @@
   category: structural
 - source: testing.testcasesketch.cli-error-hints-keep-flags-and-commands-validate-source-reference-options-names-cli-flags-by-default
   target: application.applicationfunction.validate-source-reference-options
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.clone-at-leaves-a-folder-another-session-made-first-as-it-is
+  target: application.applicationfunction.clone-at
   predicate: tests
   layer: testing
   targetLayer: application
@@ -57998,18 +59807,6 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-e29ac963
   target: application.applicationservice.create-codebase-extract-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f68eba41
-  target: application.applicationfunction.write-index-meta
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f68eba41
-  target: application.applicationfunction.write-session
   predicate: tests
   layer: testing
   targetLayer: application
@@ -58476,6 +60273,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-decide-with-view-is-a-run-it-bdf18da1
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-clusters-doesnt-ask-for-clusters-in-a-preview-which-stages-nothing-they-could-3747700f
   target: application.applicationfunction.write-index-meta
   predicate: tests
@@ -58538,6 +60341,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-that-names-files-09a1e139
   target: application.applicationfunction.project-rules-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-so-when-an-item-with-only-min-2c3c63f7
+  target: application.applicationfunction.accepted-links
   predicate: tests
   layer: testing
   targetLayer: application
@@ -59766,6 +61575,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-coverage-pairs-by-source-file-and-symbol-as-0989246a
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-leaves-the-extraction-changeset-active-and-returns-the-one-active-before
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -60116,6 +61931,66 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-never-overwrites-a-description-someone-wrote-and-fills-an-empty-one
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-a-none-rule-decides-what-tier-0-only-suggested-and-6041e2f1
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-a-reject-or-clear-rejected-with-preview-records-clears-3ac6278c
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-decide-passes-a-types-required-attributes-and-says-66eee943
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-decide-with-view-answers-with-that-views-page-of-the-eaf248c9
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-keeps-a-reject-as-a-rule-lists-recorded-decisions-0d562c48
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-with-a-plans-decide-in-the-same-call-decide-applies-604e9b38
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-a-files-reject-leaves-out-the-cards-250b9934
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-a-preview-writes-no-rule-and-retires-8759f5a4
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-groups-a-view-page-by-folder-and-9d9aeafe
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-keeps-a-card-on-a-path-with-glob-0d338637
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62544,6 +64419,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-since-detect-changes-1084-refuses-a-decide-that-names-no-since-and-no-changeset-834e5deb
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-since-detect-changes-1084-reports-how-changed-symbols-were-found-and-the-impacted-12268bb8
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -62570,6 +64451,30 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-since-detect-changes-1084-reports-how-changed-symbols-were-found-and-the-impacted-12268bb8
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-21d7e96f
+  target: application.applicationfunction.reset-detect-jobs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-372d6aff
+  target: application.applicationfunction.reset-detect-jobs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-658ce342
+  target: application.applicationfunction.reset-detect-jobs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-fabe1bfb
+  target: application.applicationfunction.reset-detect-jobs
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62798,6 +64703,30 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-stages-the-delete-of-an-element-whose-file-was-deleted-in-the-range-marked-with-da9c0199
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-takes-an-item-a-list-all-or-an-8fdefa0b
+  target: application.applicationfunction.normalize-accept-deletes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-with-an-item-reaches-the-handler-cb7ab622
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-links-takes-all-true-an-item-a-list-or-a-b21064f5
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-view-carries-the-page-size-as-limit-page-size-305bd5d8
+  target: application.applicationfunction.normalize-tool-arguments
   predicate: tests
   layer: testing
   targetLayer: application
@@ -65424,14 +67353,38 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.corpus-build-clef-estimate-counts-the-cards-tier-1-asks-narrowed-and-undecided
+  target: application.applicationfunction.tier1-cards
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.corpus-build-clef-estimate-prices-an-asked-card-from-the-predictions-that-cost-something-and-27a1bbe3
   target: application.applicationfunction.clef-estimate
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.corpus-build-clef-estimate-prices-an-asked-card-from-the-predictions-that-cost-something-and-27a1bbe3
+  target: application.applicationfunction.price-per-asked-card
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.corpus-build-clef-estimate-sums-a-spend-ledger-skipping-a-line-cut-short
   target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-clef-estimate-sums-a-spend-ledger-skipping-a-line-cut-short
+  target: application.applicationfunction.ledger-usd
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-finds-the-builds-of-the-same-corpus-agent-model-and-tier-1-use
+  target: application.applicationfunction.same-builds
   predicate: tests
   layer: testing
   targetLayer: application
@@ -65443,6 +67396,18 @@
   targetLayer: data-model
   category: structural
 - source: testing.testcasesketch.corpus-build-ids-and-repeats-names-a-build-by-corpus-agent-model-and-tier-1-use-and-a-rebuild-with-03797a74
+  target: application.applicationfunction.build-stem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-names-a-build-by-corpus-agent-model-and-tier-1-use-and-a-rebuild-with-03797a74
+  target: application.applicationfunction.next-build-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-names-a-build-by-corpus-agent-model-and-tier-1-use-and-a-rebuild-with-03797a74
   target: data-model.objectschema.corpus-build
   predicate: tests
   layer: testing
@@ -65450,6 +67415,24 @@
   category: structural
 - source: testing.testcasesketch.corpus-build-ids-and-repeats-puts-scratch-copies-outside-the-repository-one-per-experiment-and-build
   target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-puts-scratch-copies-outside-the-repository-one-per-experiment-and-build
+  target: application.applicationfunction.builds-dir
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-puts-scratch-copies-outside-the-repository-one-per-experiment-and-build
+  target: application.applicationfunction.scratch-dir-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-status-and-an-error-that-built-nothing-as-failed
+  target: application.applicationfunction.build-status-of
   predicate: tests
   layer: testing
   targetLayer: application
@@ -65486,6 +67469,12 @@
   category: structural
 - source: testing.testcasesketch.corpus-build-the-model-reads-a-changesets-status-as-the-cli-does-quoted-or-not
   target: application.applicationcomponent.classify-eval-corpus-model-builder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.corpus-build-the-model-reads-a-changesets-status-as-the-cli-does-quoted-or-not
+  target: application.applicationfunction.changeset-status
   predicate: tests
   layer: testing
   targetLayer: application
@@ -65570,6 +67559,24 @@
   category: structural
 - source: testing.testcasesketch.create-test-workdir-1244-recovers-when-the-first-copy-fails
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-saved-to-the-rules-file-one-not-kept-d67cf0d1
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-preview-says-would-save-and-writes-nothing-a-later-dec1f9b4
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -68814,6 +70821,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.drift-over-the-threshold-fails-a-pr-that-exceeds-nothing-else
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.drift-status-when-the-check-itself-fails-a-failed-drift-check-reads-unknown-and-does-not-fail-the-bfe7c194
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -68846,6 +70859,18 @@
   category: structural
 - source: testing.testcasesketch.drift-status-when-the-check-itself-fails-a-failure-to-describe-what-changed-keeps-the-status-and-91fe8b46
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.drift-under-the-threshold-passes-when-the-pr-is-allowed-a-few-source-files
+  target: application.applicationfunction.measure-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.drift-under-the-threshold-passes-when-the-pr-is-allowed-a-few-source-files
+  target: application.applicationfunction.run-check
   predicate: tests
   layer: testing
   targetLayer: application
@@ -68959,7 +70984,19 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model
   target: application.applicationfunction.pair-judgments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.end-to-end-pairs-the-verdicts-by-question-per-corpus-and-pooled-with-completeness-and-its-interval
+  target: application.applicationfunction.config-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -68971,7 +71008,19 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.end-to-end-refuses-a-corpus-not-judged-by-both-judged-on-another-suite-from-a-test-build-from-no-ccebba1d
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.end-to-end-refuses-a-corpus-not-judged-by-both-judged-on-another-suite-from-a-test-build-from-no-ccebba1d
   target: application.applicationfunction.pair-judgments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.end-to-end-refuses-a-pair-whose-verdicts-file-is-missing
+  target: application.applicationfunction.config-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -69624,6 +71673,144 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-ansi-suppressor-independent-tty-checks-regression-test-should-suppress-0eee2fce
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-ansi-suppressor-independent-tty-checks-regression-test-should-suppress-12e99bcc
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-error-with-cli-error-in-json-mode-should-include-partial-35bdb6ee
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-error-with-cli-error-in-json-mode-should-include-related-c48be3cb
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-error-with-cli-error-in-json-mode-should-output-formatted-text-98ea46b9
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-error-with-cli-error-in-json-mode-should-output-structured-json-75b6e7d7
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-error-with-generic-error-in-json-mode-should-output-structured-94f4ab57
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-error-with-unknown-error-in-json-mode-should-output-structured-1091ad4f
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-info-in-json-mode-regression-test-should-emit-structured-json-to-19508faa
+  target: application.applicationfunction.handle-info
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-info-in-json-mode-regression-test-should-emit-structured-json-to-74a690d9
+  target: application.applicationfunction.handle-info
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-info-in-json-mode-regression-test-should-output-text-info-90dd81ff
+  target: application.applicationfunction.handle-info
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-success-status-override-protection-regression-test-should-3e3476f1
+  target: application.applicationfunction.handle-success
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-success-status-override-protection-regression-test-should-ensure-22125fb6
+  target: application.applicationfunction.handle-success
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-warning-in-json-mode-should-emit-structured-json-to-stderr-when-054b9463
+  target: application.applicationfunction.handle-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-warning-in-json-mode-should-include-suggestions-in-text-mode-7cb4f700
+  target: application.applicationfunction.handle-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-handle-warning-in-json-mode-should-output-warnings-when-not-in-json-mode
+  target: application.applicationfunction.handle-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-no-redundant-output-in-text-mode-should-output-only-single-success-81895487
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-report-top-level-error-the-clis-last-resort-report-2015-prints-a-json-2ee932ef
+  target: application.applicationfunction.report-top-level-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-report-top-level-error-the-clis-last-resort-report-2015-prints-a-json-e275daee
+  target: application.applicationfunction.report-top-level-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-report-top-level-error-the-clis-last-resort-report-2015-prints-nothing-41146a33
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-report-top-level-error-the-clis-last-resort-report-2015-prints-nothing-41146a33
+  target: application.applicationfunction.report-top-level-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-report-top-level-error-the-clis-last-resort-report-2015-prints-the-text-a7393a2e
+  target: application.applicationfunction.report-top-level-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.error-handling-in-json-mode-validation-error-in-json-mode-should-output-structured-json-with-da7aab58
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -69973,7 +72160,31 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
+  target: application.applicationfunction.read-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
   target: application.applicationfunction.update-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keeps-a-builds-and-a-judgments-record-when-the-runner-writes-its-own-fields-8507bae7
+  target: application.applicationfunction.write-entry
   predicate: tests
   layer: testing
   targetLayer: application
@@ -69992,6 +72203,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0
   target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-keys-a-configuration-by-effort-and-agent-model-too-and-a-baseline-by-everything-056a1bc0
+  target: application.applicationfunction.experiment-id
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70028,6 +72245,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b
   target: application.applicationfunction.read-entries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-names-a-registry-file-that-isnt-json-so-one-corrupt-entry-can-be-found-and-114a1e8b
+  target: application.applicationfunction.read-entry
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70081,6 +72304,30 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58
+  target: application.applicationfunction.read-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58
+  target: application.applicationfunction.update-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-regenerates-the-list-of-experiments-on-each-write-and-leaves-no-lock-behind-d6a37e58
   target: application.applicationfunction.write-entry
   predicate: tests
   layer: testing
@@ -70094,6 +72341,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-stops-waiting-on-a-lock-a-live-process-holds-naming-the-lock-file-and-how-to-16214a5f
   target: application.applicationfunction.with-registry-lock
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-sums-an-experiments-per-card-spend-over-its-corpora
+  target: application.applicationfunction.run
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70117,6 +72370,24 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
+  target: application.applicationfunction.experiment-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
+  target: application.applicationfunction.read-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
   target: application.applicationfunction.update-entry
   predicate: tests
   layer: testing
@@ -70124,6 +72395,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
   target: application.applicationfunction.with-registry-lock
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-registry-takes-turns-between-processes-that-update-the-same-entry-at-once-so-no-change-ade75827
+  target: application.applicationfunction.write-entry
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70244,6 +72521,12 @@
   category: structural
 - source: testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-the-worktree-so-its-top-level-is-what-is-166ffee6
   target: application.applicationfunction.resolve-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.experiment-source-takes-a-folder-inside-a-worktree-for-the-worktree-so-its-top-level-is-what-is-166ffee6
+  target: application.applicationfunction.run
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70376,6 +72659,12 @@
   category: structural
 - source: testing.testcasesketch.extraction-coverage-review-fixes-pr-1057-risk-5-knows-which-fields-extraction-writes
   target: application.applicationfunction.load-extraction-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.extraction-guard-no-agent-decision-nothing-staged-rejected-or-hidden-every-project-rule-is-listed-a3fc93de
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -71742,6 +74031,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.fetch-corpora-clones-at-the-commit-then-finds-it-present-and-never-touches-a-folder-that-differs
+  target: application.applicationfunction.inspect-clone
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.fetch-corpora-reports-a-failed-fetch-and-leaves-the-unfinished-clone-where-it-is
   target: application.applicationfunction.fetch-corpora
   predicate: tests
@@ -71978,6 +74273,18 @@
   category: structural
 - source: testing.testcasesketch.find-running-viewer-never-reads-a-per-project-viewer-record
   target: application.applicationfunction.viewer-record-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-does-not-say-it-when-the-file-holds-a-a4aebf90
+  target: application.applicationfunction.find-symbol
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-says-so-when-the-file-holds-only-the-file-5d3cf2a0
+  target: application.applicationfunction.find-symbol
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73152,6 +75459,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-covers-only-the-ids-on-the-page-and-is-absent-c793dac2
+  target: application.applicationfunction.model-delete-call-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-covers-only-the-ids-on-the-page-and-is-absent-c793dac2
+  target: application.applicationfunction.page-layer-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-is-left-out-of-the-summary-which-holds-no-entries
+  target: application.applicationfunction.page-layer-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-is-left-out-of-the-summary-which-holds-no-entries
+  target: application.applicationfunction.summary-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-sends-the-full-ids-of-the-pages-elements-never-93c3a4b3
+  target: application.applicationfunction.page-layer-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-uses-an-api-entrys-dotted-path-not-its-internal-ac6256f3
+  target: application.applicationfunction.model-delete-call-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-asks-for-a-re-index-after-the-analyzer-is-upgraded-require-fresh-index-89d44fbd
   target: application.applicationfunction.describe-index
   predicate: tests
@@ -73370,6 +75713,12 @@
   category: structural
 - source: testing.testcasesketch.index-time-review-bug-2-cbm-records-the-index-time-before-it-reads-the-code-so-edits-made-during-a-66079623
   target: application.applicationfunction.cbm-analyzer-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.infrastructure-errors-warn-and-pass
+  target: application.applicationfunction.run-check
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73608,8 +75957,38 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.judge-cost-and-the-models-hash-hashes-the-models-files-not-its-staged-changesets-or-dot-folders
+  target: application.applicationfunction.model-fingerprint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-cost-and-the-models-hash-sums-a-judgments-sessions-and-judgments-into-the-experiments-judge-a818545e
+  target: application.applicationfunction.cost-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.judge-cost-and-the-models-hash-sums-a-judgments-sessions-and-judgments-into-the-experiments-judge-a818545e
   target: application.applicationfunction.judge-corpus
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-cost-and-the-models-hash-sums-a-judgments-sessions-and-judgments-into-the-experiments-judge-a818545e
+  target: application.applicationfunction.total-cost
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-counts-a-yes-only-with-high-or-medium-confidence-and-55e5f9fa
+  target: application.applicationfunction.count-verdicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-counts-a-yes-only-with-high-or-medium-confidence-and-55e5f9fa
+  target: application.applicationfunction.counted
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73621,7 +76000,25 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-pools-a-corpus-once-its-latest-suite-version-and-79d8b008
+  target: application.applicationfunction.judgment-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-pools-a-corpus-once-its-latest-suite-version-and-79d8b008
   target: application.applicationfunction.score-judgments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-pools-a-corpus-once-its-latest-suite-version-and-79d8b008
+  target: application.applicationfunction.verdicts-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-scores-the-latest-run-per-corpus-pools-only-complete-d5e622e1
+  target: application.applicationfunction.judgment-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73632,14 +76029,50 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-scores-the-latest-run-per-corpus-pools-only-complete-d5e622e1
+  target: application.applicationfunction.verdicts-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-writes-every-suite-question-in-order-with-its-area-so-9fd185f7
+  target: application.applicationfunction.judgment-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-writes-every-suite-question-in-order-with-its-area-so-9fd185f7
   target: application.applicationfunction.score-judgments
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-writes-every-suite-question-in-order-with-its-area-so-9fd185f7
+  target: application.applicationfunction.verdicts-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-writes-every-suite-question-in-order-with-its-area-so-9fd185f7
+  target: application.applicationfunction.verdicts-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-counting-the-verdicts-file-and-scoring-writes-every-suite-question-in-order-with-its-area-so-9fd185f7
+  target: application.applicationfunction.verdicts-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.judge-key-refusal-and-caps-asks-every-question-or-only-those-not-yet-answered-narrowed-by-only
   target: application.applicationfunction.judge-corpus
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-key-refusal-and-caps-asks-every-question-or-only-those-not-yet-answered-narrowed-by-only
+  target: application.applicationfunction.questions-to-ask
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73658,6 +76091,12 @@
   category: structural
 - source: testing.testcasesketch.judge-key-refusal-and-caps-keys-a-judgment-by-experiment-corpus-suite-version-and-fingerprint-and-55c8adf0
   target: application.applicationfunction.judge-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-key-refusal-and-caps-keys-a-judgment-by-experiment-corpus-suite-version-and-fingerprint-and-55c8adf0
+  target: application.applicationfunction.judgment-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73735,6 +76174,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-numbers-a-run-the-first-is-1-a-forced-one-the-next-a-f3130d0e
+  target: application.applicationfunction.judgment-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-numbers-a-run-the-first-is-1-a-forced-one-the-next-a-f3130d0e
   target: application.applicationfunction.next-judgment-run
   predicate: tests
   layer: testing
@@ -73742,6 +76187,12 @@
   category: structural
 - source: testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-replaces-its-own-key-and-run-keeps-the-builders-keys-3ef36cc0
   target: application.applicationfunction.apply-judgment
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-the-runs-record-on-the-registry-entry-replaces-its-own-key-and-run-keeps-the-builders-keys-3ef36cc0
+  target: application.applicationfunction.judgment-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73760,6 +76211,12 @@
   category: structural
 - source: testing.testcasesketch.judge-the-sealed-session-leaves-the-api-key-and-token-out-of-the-environment-so-the-session-runs-on-b8bcbc53
   target: application.applicationfunction.subscription-env
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model-folder-and-refuses-what-isnt-allowed
+  target: application.applicationfunction.judge-claude-args
   predicate: tests
   layer: testing
   targetLayer: application
@@ -74436,6 +76893,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-not-checked-when-the-96048164
   target: application.applicationfunction.changeset-graph-build
   predicate: tests
@@ -74570,6 +77033,12 @@
   category: structural
 - source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-the-testing-layer-was-b1baf5a9
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-what-a-data-store-00234725
+  target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -76692,6 +79161,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-add-says-what-a-type-requires-1935-gives-each-refused-items-reason-under-causes-in-a-partly-5582d883
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-add-says-what-a-type-requires-1935-lists-every-missing-required-attribute-at-once-and-points-2a4a9207
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-add-says-what-a-type-requires-1935-says-a-model-update-of-an-element-whose-add-was-refused-c2720446
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-add-says-what-a-type-requires-1935-says-before-an-add-fails-in-the-tools-description
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-add-two-names-one-id-1297-keeps-the-first-refuses-the-second-and-attaches-none-of-the-refused-363bd152
   target: application.applicationservice.model-add-handler
   predicate: tests
@@ -77364,6 +79857,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-refuses-a-removal-that-matches-nothing-naming-the-locations
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-refuses-clear-source-reference-beside-a-location-change-c05dc2f7
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-takes-source-file-and-source-symbol-with-add-source-location-fc492bd8
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-update-attributes-replaces-them-all-1589-attribute-patch-changes-one-attribute-without-15abe902
   target: application.applicationservice.model-update-handler
   predicate: tests
@@ -77414,6 +79931,18 @@
   category: structural
 - source: testing.testcasesketch.model-update-new-id-1594-warns-that-the-id-no-longer-matches-a-changed-name-and-says-how-to-rename-8992293b
   target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-says-where-a-field-belongs-1942-does-the-same-for-model-add-and-not-for-a-tool-that-28ceabbf
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-says-where-a-field-belongs-1942-names-the-top-level-arguments-when-the-fields-are-006bce6e
+  target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -77814,11 +80343,47 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.no-analyzer-selected-status-dr-analyzer-status-json-2015-names-why-a-found-binary-would-not-start-9e0ac9dc
+  target: application.applicationfunction.no-analyzer-selected-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-analyzer-selected-status-dr-analyzer-status-json-2015-says-to-install-it-when-none-was-found
+  target: application.applicationfunction.no-analyzer-selected-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-analyzer-selected-status-dr-analyzer-status-json-2015-says-to-select-one-when-it-is-installed
+  target: application.applicationfunction.no-analyzer-selected-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.no-commit-token-1936-mcp-server-md-says-changeset-commit-is-a-tool
   target: product.feature.dr-plugin-for-claude-code
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197
+  target: application.applicationfunction.no-usable-analyzers-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-lists-analyzers-to-install-when-none-was-cb16ef91
+  target: application.applicationfunction.no-usable-analyzers-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-names-why-a-found-binary-could-not-be-c0a890af
+  target: application.applicationfunction.no-usable-analyzers-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.no-write-path-generates-the-readme-or-layer-reports-1748-writes-none-for-the-relationship-commands
   target: application.applicationfunction.add-relationship-handler
@@ -77846,6 +80411,48 @@
   category: structural
 - source: testing.testcasesketch.normalize-name-ignores-case-kebab-snake-camel-and-whitespace
   target: application.applicationfunction.normalize-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-drops-a-null-argument-and-a-null-on-a-key-of-a-lists-item-and-keeps-the-e084081d
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-leaves-a-call-that-sent-the-canonical-argument-too-so-the-strict-refusal-b4f579ef
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-through
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-reads-a-synonym-only-for-a-tool-that-doesnt-take-the-name-itself
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-reads-changes-as-updates-wrapping-a-single-update
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-reads-ids-as-element-id-for-one-as-a-changes-list-for-several-and-leaves-a-3c1e96cd
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-reads-path-as-id-with-a-note-naming-the-canonical-argument
+  target: application.applicationfunction.normalize-tool-arguments
   predicate: tests
   layer: testing
   targetLayer: application
@@ -78662,6 +81269,30 @@
   category: structural
 - source: testing.testcasesketch.port-choice-takes-the-next-free-port-when-8080-is-taken
   target: application.applicationfunction.choose-serve-port
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.pr-whose-model-change-lands-a-reconcile-is-not-noted-as-drifted
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.pr-with-a-model-change-passes
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.pr-with-a-model-change-under-the-drift-threshold-passes-without-a-drift-note
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.pr-without-a-model-change-or-record-fails-with-the-record-it-passes
+  target: application.applicationfunction.run-check
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79783,6 +82414,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-returns-an-empty-page-not-an-error-for-an-offset-3289dfda
+  target: application.applicationfunction.project-status-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-returns-an-empty-page-not-an-error-for-an-offset-3289dfda
   target: application.applicationfunction.registered-checkouts-page
   predicate: tests
   layer: testing
@@ -80143,6 +82780,84 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-walks-past-a-merge-that-brings-in-a-spec-upgrade-review
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-09415662
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-1573b7d2
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-1fc7df5a
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-3dac62aa
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-4a742bf7
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-6f3b8f58
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7a146c61
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8901b927
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-af9518df
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-b6735e95
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-bb24e155
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-bfaffe3d
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-c01174aa
   target: application.applicationservice.project-status-handler
   predicate: tests
   layer: testing
@@ -82080,6 +84795,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-accepts-the-names-agents-used-in-1973-and-the-a893180b
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-keeps-the-schema-and-so-tools-list-to-the-fa8cc6d0
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-still-refuses-a-name-nothing-maps-and-a-synonym-8369b934
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-treats-attribute-patch-null-as-absent-for-the-call-32923e08
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-id-and-the-other-way-round-even-when-the-49b356e7
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset
   target: application.applicationfunction.changeset-only-refusal
   predicate: tests
@@ -82874,6 +85619,12 @@
   category: structural
 - source: testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise
   target: application.applicationfunction.fetch-corpora
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise
+  target: application.applicationfunction.remote-url
   predicate: tests
   layer: testing
   targetLayer: application
@@ -85422,6 +88173,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.stamp-and-record-parsing
+  target: application.applicationfunction.recorded-extract
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stamp-and-record-parsing
+  target: application.applicationfunction.stamp-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.state-dir-prefers-dr-state-dir-then-xdg-state-home-dr-then-local-state-dr
   target: application.applicationfunction.state-dir
   predicate: tests
@@ -85788,7 +88551,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh
+  target: application.applicationfunction.suggest-next-step
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-keeps-the-changeset-step-and-says-an-index-9c949613
+  target: application.applicationfunction.suggest-next-step
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-says-an-absent-index-beside-the-active-9faaa087
   target: application.applicationfunction.suggest-next-step
   predicate: tests
   layer: testing
@@ -85820,6 +88595,18 @@
   category: structural
 - source: testing.testcasesketch.suggest-next-step-with-an-as-built-changeset-active-final-review-verifies-against-the-single-other-10c65c18
   target: application.applicationfunction.suggest-next-step
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-a-run-says-suggested-updates-total-0-and-list-fd7dd2e7
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-list-rule-decided-without-a-rule-is-still-refused
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86358,6 +89145,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.take-built-on-an-unplanned-element-1714-is-a-model-add-that-passes-model-adds-input-validation-and-9445d434
   target: application.applicationfunction.built-from-graph
   predicate: tests
@@ -86719,6 +89512,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-baseline-of-an-arm-compares-on-the-experiments-corpora-names-the-baselines-others-and-refuses-a-aa5ccab4
+  target: application.applicationfunction.config-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-compares-on-the-experiments-corpora-names-the-baselines-others-and-refuses-a-aa5ccab4
   target: application.applicationfunction.corpora-compared
   predicate: tests
   layer: testing
@@ -86744,6 +89543,12 @@
   category: structural
 - source: testing.testcasesketch.the-baseline-of-an-arm-is-found-on-a-run-that-covers-the-experiments-corpora-never-one-that-covers-34940098
   target: application.applicationfunction.comparison-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-baseline-of-an-arm-is-found-on-a-run-that-covers-the-experiments-corpora-never-one-that-covers-34940098
+  target: application.applicationfunction.config-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86780,6 +89585,12 @@
   category: structural
 - source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c
   target: application.applicationfunction.parse-agent-frontmatter-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-only-tools-the-dr-mcp-server-registers
+  target: application.applicationfunction.mcp-tool-registry-register-all
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86888,6 +89699,42 @@
   category: structural
 - source: testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-element-rules-before-the-unguarded-one-for-ef4a1446
   target: application.applicationfunction.check-mapping-conformance
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd
+  target: application.applicationfunction.read-shown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd
+  target: application.applicationfunction.write-shown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-4be70386
+  target: application.applicationfunction.read-shown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-4be70386
+  target: application.applicationfunction.write-shown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-dbe66727
+  target: application.applicationfunction.read-shown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-dbe66727
+  target: application.applicationfunction.write-shown
   predicate: tests
   layer: testing
   targetLayer: application
@@ -87145,7 +89992,19 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-committed-corpora-agree-with-the-lists-other-scripts-keep
+  target: application.applicationfunction.corpora-with-role
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-corpora-agree-with-the-lists-other-scripts-keep
   target: application.applicationservice.eval-corpus-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-corpora-give-every-held-out-corpus-a-repository-and-a-full-commit-to-clone
+  target: application.applicationfunction.load-corpora
   predicate: tests
   layer: testing
   targetLayer: application
@@ -87157,7 +90016,25 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-committed-corpora-hold-the-roles-decided-on-2026-12-13-1899
+  target: application.applicationfunction.corpora-with-role
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-corpora-hold-the-roles-decided-on-2026-12-13-1899
   target: application.applicationfunction.corpus-role
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-plugin-agents-are-the-agents-plugin-json-lists
+  target: application.applicationcomponent.plugin-agent-copies
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-code-checks-in-the-project-copy-and-the-plugins-9cfe2ef0
+  target: application.applicationcomponent.plugin-agent-copies
   predicate: tests
   layer: testing
   targetLayer: application
@@ -87169,13 +90046,37 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-servers-names-for-exactly-the-tools-its-e6ad7924
+  target: application.applicationcomponent.plugin-agent-copies
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-servers-names-for-exactly-the-tools-its-e6ad7924
   target: application.applicationfunction.parse-agent-frontmatter-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-plugin-agents-tell-dr-architect-to-re-index-when-the-index-is-stale-before-it-verifies
+  target: application.applicationcomponent.plugin-agent-copies
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-pinned-to-the-corpuss-commit-and-6c11c98c
   target: application.applicationfunction.load-suite
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-corpus-valid-held-out-pinned-to-the-corpuss-commit-and-6c11c98c
+  target: application.applicationfunction.suite-fingerprint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-every-held-out-corpus-has-a-suite-and-no-other-corpus-246c7819
+  target: application.applicationfunction.corpora-with-role
   predicate: tests
   layer: testing
   targetLayer: application
@@ -87378,6 +90279,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
+  target: application.applicationfunction.registry-dir
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-is-regenerated-whenever-the-registry-is-written
+  target: application.applicationfunction.update-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-list-of-every-experiment-is-regenerated-whenever-the-registry-is-written
   target: application.applicationfunction.write-entry
   predicate: tests
@@ -87386,6 +90299,12 @@
   category: structural
 - source: testing.testcasesketch.the-list-of-every-experiment-lists-every-entry-with-its-details-and-a-registry-file-it-cant-read-as-a92a1585
   target: application.applicationfunction.experiment-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-names-the-ref-only-when-it-isnt-the-commit
+  target: application.applicationfunction.config-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -87410,6 +90329,12 @@
   category: structural
 - source: testing.testcasesketch.the-list-of-every-experiment-says-each-entrys-part-and-its-baseline
   target: application.applicationfunction.role-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-list-of-every-experiment-shows-a-comparisons-result-and-marks-it-stale-when-either-entry-794f8f60
+  target: application.applicationfunction.config-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -87686,6 +90611,12 @@
   category: structural
 - source: testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f
   target: application.applicationfunction.comparison-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-report-and-its-cost-renders-the-verdict-both-measures-and-the-cost-and-keeps-test-builds-out-of-a0bc972f
+  target: application.applicationfunction.config-key
   predicate: tests
   layer: testing
   targetLayer: application
@@ -89515,6 +92446,30 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.verify-against-code-1465-reports-per-planned-element-and-link-what-the-code-shows-without-a-verdict
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-does-not-call-a-symbol-absent-from-a-164e4d39
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-lists-each-element-by-the-file-to-6db346ea
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-says-an-intent-element-with-no-file-e2ce3ab9
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-says-nothing-about-reading-files-780096d0
   target: application.applicationfunction.verify-against-code
   predicate: tests
   layer: testing
@@ -92786,6 +95741,12 @@
   category: structural
 - source: testing.testcasesketch.visualization-server-web-socket-should-subscribe-to-model-updates
   target: application.applicationinterface.central-server-websocket
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.warming-codebase-extract-while-the-codebase-index-job-fills-tier-1s-cache-a-kept-decide-item-held-1cc817c8
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application

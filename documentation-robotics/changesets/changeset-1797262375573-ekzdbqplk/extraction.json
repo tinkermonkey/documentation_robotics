@@ -1,0 +1,1835 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797262375573-ekzdbqplk",
+  "changesetName": "extract-3c3a82e..9d8042a",
+  "gitHead": "9d8042a05124dcccc7624fd4123696608dc36ddf",
+  "since": "3c3a82e0e78d39a1fc6bf442023a691a98b0c2fd",
+  "layers": null,
+  "writtenAt": "2026-12-14T15:44:30.319Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-does-not-say-it-when-the-file-holds-a-a4aebf90",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findSymbol in a file the graph holds no code for (#1965) > does not say it when the file holds a function or class",
+      "name": "findSymbol in a file the graph holds no code for (#1965) > does not say it when the file holds a function or class",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-says-so-when-the-file-holds-only-the-file-5d3cf2a0",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findSymbol in a file the graph holds no code for (#1965) > says so when the file holds only the file, its module and top-level keys",
+      "name": "findSymbol in a file the graph holds no code for (#1965) > says so when the file holds only the file, its module and top-level keys",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says no CREATE TABLE was read when the code has no SQL schema, for a collection with no source (#2023)",
+      "name": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says no CREATE TABLE was read when the code has no SQL schema, for a collection with no source (#2023)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-what-a-data-store-00234725",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says what a data-store check read, and what would make a collection checkable, when its table is defined in code (#2023)",
+      "name": "layer status: checked and in step, checked and drifted, or not checked (#1180) > says what a data-store check read, and what would make a collection checkable, when its table is defined in code (#2023)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-does-not-call-a-symbol-absent-from-a-164e4d39",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > does not call a symbol absent from a file the graph holds no code for (a workflow's job)",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > does not call a symbol absent from a file the graph holds no code for (a workflow's job)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-lists-each-element-by-the-file-to-6db346ea",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > lists each element by the file to read, and says it is not drift",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > lists each element by the file to read, and says it is not drift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-says-an-intent-element-with-no-file-e2ce3ab9",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > says an intent element with no file is to be checked by its links, not given a source reference",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > says an intent element with no file is to be checked by its links, not given a source reference",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read-1965-says-nothing-about-reading-files-780096d0",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for a change the code graph can't read (#1965) > says nothing about reading files when everything was looked up",
+      "name": "verifyAgainstCode for a change the code graph can't read (#1965) > says nothing about reading files when everything was looked up",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-a-name-no-tool-maps-is-refused-with-the-arguments-it-takes",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > a name no tool maps is refused with the arguments it takes",
+      "name": "a call through the tool surface > a name no tool maps is refused with the arguments it takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-an-error-result-carries-the-note-as-a-text-line",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > an error result carries the note as a text line",
+      "name": "a call through the tool surface > an error result carries the note as a text line",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-changeset-commit-preview-with-name-reads-it-as-changeset",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > changeset_commit_preview with name reads it as changeset",
+      "name": "a call through the tool surface > changeset_commit_preview with name reads it as changeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-changeset-show-with-id-or-name-answers-and-says-which-argument-it-ee0604ef",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > changeset_show with id or name answers, and says which argument it read",
+      "name": "a call through the tool surface > changeset_show with id or name answers, and says which argument it read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-changeset-unstage-with-ids-unstages-the-element",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > changeset_unstage with ids unstages the element",
+      "name": "a call through the tool surface > changeset_unstage with ids unstages the element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-model-update-with-attribute-patch-null-updates-what-else-it-was-sent",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > model_update with attributePatch: null updates what else it was sent",
+      "name": "a call through the tool surface > model_update with attributePatch: null updates what else it was sent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-model-update-with-path-and-with-a-single-update-sent-as-changes-2ac0bfc8",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > model_update with path, and with a single update sent as changes, stages the update",
+      "name": "a call through the tool surface > model_update with path, and with a single update sent as changes, stages the update",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-drops-a-null-argument-and-a-null-on-a-key-of-a-lists-item-and-keeps-the-e084081d",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > drops a null argument and a null on a key of a list's item, and keeps the nulls inside a value",
+      "name": "normalizeToolArguments > drops a null argument and a null on a key of a list's item, and keeps the nulls inside a value",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-leaves-a-call-that-sent-the-canonical-argument-too-so-the-strict-refusal-b4f579ef",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > leaves a call that sent the canonical argument too, so the strict refusal names the synonym",
+      "name": "normalizeToolArguments > leaves a call that sent the canonical argument too, so the strict refusal names the synonym",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-through",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > passes what is not an object through",
+      "name": "normalizeToolArguments > passes what is not an object through",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-reads-a-synonym-only-for-a-tool-that-doesnt-take-the-name-itself",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > reads a synonym only for a tool that doesn't take the name itself",
+      "name": "normalizeToolArguments > reads a synonym only for a tool that doesn't take the name itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-reads-changes-as-updates-wrapping-a-single-update",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > reads changes as updates, wrapping a single update",
+      "name": "normalizeToolArguments > reads changes as updates, wrapping a single update",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-reads-ids-as-element-id-for-one-as-a-changes-list-for-several-and-leaves-a-3c1e96cd",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > reads ids as elementId for one, as a changes list for several, and leaves a call with both a changes list and several",
+      "name": "normalizeToolArguments > reads ids as elementId for one, as a changes list for several, and leaves a call with both a changes list and several",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-reads-path-as-id-with-a-note-naming-the-canonical-argument",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > reads path as id, with a note naming the canonical argument",
+      "name": "normalizeToolArguments > reads path as id, with a note naming the canonical argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-accepts-the-names-agents-used-in-1973-and-the-a893180b",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "registeredInputSchema reads synonyms and nulls > accepts the names agents used in #1973, and the canonical ones still",
+      "name": "registeredInputSchema reads synonyms and nulls > accepts the names agents used in #1973, and the canonical ones still",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-keeps-the-schema-and-so-tools-list-to-the-fa8cc6d0",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "registeredInputSchema reads synonyms and nulls > keeps the schema, and so tools/list, to the canonical names",
+      "name": "registeredInputSchema reads synonyms and nulls > keeps the schema, and so tools/list, to the canonical names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-still-refuses-a-name-nothing-maps-and-a-synonym-8369b934",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "registeredInputSchema reads synonyms and nulls > still refuses a name nothing maps, and a synonym beside its canonical argument",
+      "name": "registeredInputSchema reads synonyms and nulls > still refuses a name nothing maps, and a synonym beside its canonical argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-treats-attribute-patch-null-as-absent-for-the-call-32923e08",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "registeredInputSchema reads synonyms and nulls > treats attributePatch: null as absent, for the call and for an updates item",
+      "name": "registeredInputSchema reads synonyms and nulls > treats attributePatch: null as absent, for the call and for an updates item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-checkout-with-no-git-head-fails-visibly-1bfd7206",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > a checkout with no git HEAD fails visibly instead of starting a run that can't succeed",
+      "name": "automatic indexing of a checkout with no code index (#1982) > a checkout with no git HEAD fails visibly instead of starting a run that can't succeed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-failure-to-start-is-logged-never-thrown-8923ca11",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > a failure to start is logged, never thrown, and shown in project_status",
+      "name": "automatic indexing of a checkout with no code index (#1982) > a failure to start is logged, never thrown, and shown in project_status",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-second-process-empty-memo-finds-the-run-ef93692a",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > a second process (empty memo) finds the run in flight and starts nothing",
+      "name": "automatic indexing of a checkout with no code index (#1982) > a second process (empty memo) finds the run in flight and starts nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-not-retry-after-a-failed-run-on-every-19e31544",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > does not retry after a failed run on every call: the failure is for the caller to act on",
+      "name": "automatic indexing of a checkout with no code index (#1982) > does not retry after a failed run on every call: the failure is for the caller to act on",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-nothing-when-a-run-is-already-in-f8dec5b5",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > does nothing when a run is already in flight",
+      "name": "automatic indexing of a checkout with no code index (#1982) > does nothing when a run is already in flight",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-nothing-when-an-index-exists",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > does nothing when an index exists",
+      "name": "automatic indexing of a checkout with no code index (#1982) > does nothing when an index exists",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-does-nothing-where-there-is-no-model",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > does nothing where there is no model",
+      "name": "automatic indexing of a checkout with no code index (#1982) > does nothing where there is no model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-is-off-with-dr-auto-index0-and-false-off-no",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > is off with DR_AUTO_INDEX=0 (and false, off, no)",
+      "name": "automatic indexing of a checkout with no code index (#1982) > is off with DR_AUTO_INDEX=0 (and false, off, no)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-starts-one-job-for-concurrent-calls",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > starts one job for concurrent calls",
+      "name": "automatic indexing of a checkout with no code index (#1982) > starts one job for concurrent calls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-starts-the-index-job-once-when-there-is-no-b034e8a4",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > starts the index job once when there is no index, and says so in the log",
+      "name": "automatic indexing of a checkout with no code index (#1982) > starts the index job once when there is no index, and says so in the log",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-the-mcp-tool-dispatch-starts-it-on-a-tool-63e9615e",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > the MCP tool dispatch starts it on a tool call, without waiting for it",
+      "name": "automatic indexing of a checkout with no code index (#1982) > the MCP tool dispatch starts it on a tool call, without waiting for it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a form of against sent at the top level names against (#1965) > changeset_adopt_source_references says it for base, and takes no code form",
+      "name": "a form of against sent at the top level names against (#1965) > changeset_adopt_source_references says it for base, and takes no code form",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-verifys-code-base-and-517a8ae7",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a form of against sent at the top level names against (#1965) > changeset_verify's code, base and extracted say where they go",
+      "name": "a form of against sent at the top level names against (#1965) > changeset_verify's code, base and extracted say where they go",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-purpose-or-changes-is-08dd9b30",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "argument errors name the argument and its shapes (#1928) > a call that sends from, purpose or changes is read as against, intent or updates (#1973)",
+      "name": "argument errors name the argument and its shapes (#1928) > a call that sends from, purpose or changes is read as against, intent or updates (#1973)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-names-the-synonyms-canonical-argument-when-b21151d9",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "argument errors name the argument and its shapes (#1928) > names the synonym's canonical argument when the call also sends the canonical one",
+      "name": "argument errors name the argument and its shapes (#1928) > names the synonym's canonical argument when the call also sends the canonical one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34",
+      "file": "cli/tests/unit/mcp/changeset-verify-take-built.test.ts",
+      "symbol": "takeBuilt on an unplanned delete (#1979) > is a ready model_delete for an element the as-built changeset deletes and the plan keeps",
+      "name": "takeBuilt on an unplanned delete (#1979) > is a ready model_delete for an element the as-built changeset deletes and the plan keeps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-names-why-what-it-costs-and-the-cb00a554",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "a detect_changes fallback is said first, with what to do next (#1991) > names why, what it costs and the next step, by reason",
+      "name": "a detect_changes fallback is said first, with what to do next (#1991) > names why, what it costs and the next step, by reason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-takes-an-item-a-list-all-or-an-8fdefa0b",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract takes the shapes it documents (#1973) > acceptDeletes takes an item, a list, \"all\" or an evidence kind, and refuses another string naming the forms",
+      "name": "codebase_extract takes the shapes it documents (#1973) > acceptDeletes takes an item, a list, \"all\" or an evidence kind, and refuses another string naming the forms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-with-an-item-reaches-the-handler-cb7ab622",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract takes the shapes it documents (#1973) > acceptDeletes with an item reaches the handler as a list and accepts what it names",
+      "name": "codebase_extract takes the shapes it documents (#1973) > acceptDeletes with an item reaches the handler as a list and accepts what it names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-links-takes-all-true-an-item-a-list-or-a-b21064f5",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract takes the shapes it documents (#1973) > acceptLinks takes {all: true}, an item, a list or a string",
+      "name": "codebase_extract takes the shapes it documents (#1973) > acceptLinks takes {all: true}, an item, a list or a string",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-view-carries-the-page-size-as-limit-page-size-305bd5d8",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract takes the shapes it documents (#1973) > view carries the page size as limit, pageSize or page, read as the top-level argument with a note",
+      "name": "codebase_extract takes the shapes it documents (#1973) > view carries the page size as limit, pageSize or page, read as the top-level argument with a note",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-saved-to-the-rules-file-one-not-kept-d67cf0d1",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "decided rules say whether they were saved (#1940) > a kept item is saved to the rules file; one not kept applies to this run only",
+      "name": "decided rules say whether they were saved (#1940) > a kept item is saved to the rules file; one not kept applies to this run only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "decided rules say whether they were saved (#1940) > a kept item that matches nothing is not saved, and says so",
+      "name": "decided rules say whether they were saved (#1940) > a kept item that matches nothing is not saved, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-preview-says-would-save-and-writes-nothing-a-later-dec1f9b4",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "decided rules say whether they were saved (#1940) > a preview says would-save and writes nothing; a later run reads the saved rule as in the file",
+      "name": "decided rules say whether they were saved (#1940) > a preview says would-save and writes nothing; a later run reads the saved rule as in the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-a-run-says-suggested-updates-total-0-and-list-fd7dd2e7",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "suggestedUpdates is a list even when empty (#1992) > a run says suggested.updates total 0, and list: suggestedUpdates answers with an empty list",
+      "name": "suggestedUpdates is a list even when empty (#1992) > a run says suggested.updates total 0, and list: suggestedUpdates answers with an empty list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-list-rule-decided-without-a-rule-is-still-refused",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "suggestedUpdates is a list even when empty (#1992) > list: ruleDecided without a rule is still refused",
+      "name": "suggestedUpdates is a list even when empty (#1992) > list: ruleDecided without a rule is still refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-4be70386",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > concurrent writes add to one record without losing each other's cards",
+      "name": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > concurrent writes add to one record without losing each other's cards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > keeps the shown cards whose files the commit did not change, and drops the others",
+      "name": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > keeps the shown cards whose files the commit did not change, and drops the others",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-dbe66727",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > reads a changed file by its path from a codebase folder inside the repository",
+      "name": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > reads a changed file by its path from a codebase folder inside the repository",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-decide-with-view-is-a-run-it-bdf18da1",
+      "file": "cli/tests/unit/mcp/codebase-extract-index-first.test.ts",
+      "symbol": "codebase_extract calls that don't extract never index first (review) > decide with view is a run: it indexes first, then answers with the view's page (#1350)",
+      "name": "codebase_extract calls that don't extract never index first (review) > decide with view is a run: it indexes first, then answers with the view's page (#1350)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.warming-codebase-extract-while-the-codebase-index-job-fills-tier-1s-cache-a-kept-decide-item-held-1cc817c8",
+      "file": "cli/tests/unit/mcp/codebase-extract-tier1.test.ts",
+      "symbol": "warming: codebase_extract while the codebase_index job fills Tier 1's cache > a kept decide item held for warming says would-save, not this-run (#2028)",
+      "name": "warming: codebase_extract while the codebase_index job fills Tier 1's cache > a kept decide item held for warming says would-save, not this-run (#2028)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-coverage-pairs-by-source-file-and-symbol-as-0989246a",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract intent and plan coverage > plan coverage pairs by source file and symbol, as changeset_verify does (#1323)",
+      "name": "codebase_extract intent and plan coverage > plan coverage pairs by source file and symbol, as changeset_verify does (#1323)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-a-none-rule-decides-what-tier-0-only-suggested-and-6041e2f1",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract output and decide (CLI 0.9.0) > a none rule decides what Tier 0 only suggested, and says so at the top (#1424, #1492)",
+      "name": "codebase_extract output and decide (CLI 0.9.0) > a none rule decides what Tier 0 only suggested, and says so at the top (#1424, #1492)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-a-reject-or-clear-rejected-with-preview-records-clears-3ac6278c",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract output and decide (CLI 0.9.0) > a reject or clearRejected with preview records, clears and unstages nothing, and says would-record (#1322)",
+      "name": "codebase_extract output and decide (CLI 0.9.0) > a reject or clearRejected with preview records, clears and unstages nothing, and says would-record (#1322)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-decide-passes-a-types-required-attributes-and-says-66eee943",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract output and decide (CLI 0.9.0) > decide passes a type's required attributes, and says which a card lacks when it can't stage (#1380)",
+      "name": "codebase_extract output and decide (CLI 0.9.0) > decide passes a type's required attributes, and says which a card lacks when it can't stage (#1380)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-decide-with-view-answers-with-that-views-page-of-the-eaf248c9",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract output and decide (CLI 0.9.0) > decide with view answers with that view's page of the cards left (#1350)",
+      "name": "codebase_extract output and decide (CLI 0.9.0) > decide with view answers with that view's page of the cards left (#1350)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-keeps-a-reject-as-a-rule-lists-recorded-decisions-0d562c48",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract output and decide (CLI 0.9.0) > keeps a reject as a rule, lists recorded decisions without a run, and a kept decide rule retires the records it covers (#1332)",
+      "name": "codebase_extract output and decide (CLI 0.9.0) > keeps a reject as a rule, lists recorded decisions without a run, and a kept decide rule retires the records it covers (#1332)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-with-a-plans-decide-in-the-same-call-decide-applies-604e9b38",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract output and decide (CLI 0.9.0) > with a plan's decide in the same call, decide applies first and a files reject covers what it left; a card is decide's (#1394)",
+      "name": "codebase_extract output and decide (CLI 0.9.0) > with a plan's decide in the same call, decide applies first and a files reject covers what it left; a card is decide's (#1394)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-a-files-reject-leaves-out-the-cards-250b9934",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract reject, keep and the files path (PR 1453 review) > a files reject leaves out the cards this call's decide items decided but couldn't stage, and a typo in except records nothing",
+      "name": "codebase_extract reject, keep and the files path (PR 1453 review) > a files reject leaves out the cards this call's decide items decided but couldn't stage, and a typo in except records nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-a-preview-writes-no-rule-and-retires-8759f5a4",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract reject, keep and the files path (PR 1453 review) > a preview writes no rule and retires no record; clearRejected with preview says wouldClear",
+      "name": "codebase_extract reject, keep and the files path (PR 1453 review) > a preview writes no rule and retires no record; clearRejected with preview says wouldClear",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-groups-a-view-page-by-folder-and-9d9aeafe",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract reject, keep and the files path (PR 1453 review) > groups a view page by folder, and decide with view reads page 2",
+      "name": "codebase_extract reject, keep and the files path (PR 1453 review) > groups a view page by folder, and decide with view reads page 2",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-keeps-a-card-on-a-path-with-glob-0d338637",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract reject, keep and the files path (PR 1453 review) > keeps a card on a path with glob characters as a rule that names that path, and the rule holds in another checkout",
+      "name": "codebase_extract reject, keep and the files path (PR 1453 review) > keeps a card on a path with glob characters as a rule that names that path, and the rule holds in another checkout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-detect-changes-1084-refuses-a-decide-that-names-no-since-and-no-changeset-834e5deb",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract since: detect_changes (#1084) > refuses a decide that names no since and no changeset while a since run's extraction is active, naming what to pass (#2067)",
+      "name": "codebase_extract since: detect_changes (#1084) > refuses a decide that names no since and no changeset while a since run's extraction is active, naming what to pass (#2067)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-372d6aff",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a failed job surfaces its error in status and in the run, and the next run asks again",
+      "name": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a failed job surfaces its error in status and in the run, and the next run asks again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-658ce342",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run past its share of the budget returns a resumable job, stages nothing, and says the next call; the resume equals a full run",
+      "name": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run past its share of the budget returns a resumable job, stages nothing, and says the next call; the resume equals a full run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-21d7e96f",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a second call over the range, and a narrowed one, read the cached detect_changes",
+      "name": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a second call over the range, and a narrowed one, read the cached detect_changes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-fabe1bfb",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > status with no job says so",
+      "name": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > status with no job says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-covers-only-the-ids-on-the-page-and-is-absent-c793dac2",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > covers only the ids on the page, and is absent when the list is empty",
+      "name": "in_model_only comes with a ready model_delete (#1979) > covers only the ids on the page, and is absent when the list is empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-is-left-out-of-the-summary-which-holds-no-entries",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > is left out of the summary, which holds no entries",
+      "name": "in_model_only comes with a ready model_delete (#1979) > is left out of the summary, which holds no entries",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-sends-the-full-ids-of-the-pages-elements-never-93c3a4b3",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > sends the full ids of the page's elements, never shortened, and deletes nothing itself",
+      "name": "in_model_only comes with a ready model_delete (#1979) > sends the full ids of the page's elements, never shortened, and deletes nothing itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-uses-an-api-entrys-dotted-path-not-its-internal-ac6256f3",
+      "file": "cli/tests/unit/mcp/codebase-verify-paging.test.ts",
+      "symbol": "in_model_only comes with a ready model_delete (#1979) > uses an API entry's dotted path, not its internal id",
+      "name": "in_model_only comes with a ready model_delete (#1979) > uses an API entry's dotted path, not its internal id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.extraction-guard-no-agent-decision-nothing-staged-rejected-or-hidden-every-project-rule-is-listed-a3fc93de",
+      "file": "cli/tests/unit/mcp/extraction-guard.test.ts",
+      "symbol": "extraction guard: no agent decision, nothing staged, rejected or hidden > every project rule is listed on every run, one that decided nothing too, for the agent to re-check",
+      "name": "extraction guard: no agent decision, nothing staged, rejected or hidden > every project rule is listed on every run, one that decided nothing too, for the agent to re-check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-says-what-a-type-requires-1935-gives-each-refused-items-reason-under-causes-in-a-partly-5582d883",
+      "file": "cli/tests/unit/mcp/model-add-required-attributes-hints.test.ts",
+      "symbol": "model_add says what a type requires (#1935) > gives each refused item's reason under causes in a partly invalid batch, with what each type requires",
+      "name": "model_add says what a type requires (#1935) > gives each refused item's reason under causes in a partly invalid batch, with what each type requires",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-says-what-a-type-requires-1935-lists-every-missing-required-attribute-at-once-and-points-2a4a9207",
+      "file": "cli/tests/unit/mcp/model-add-required-attributes-hints.test.ts",
+      "symbol": "model_add says what a type requires (#1935) > lists every missing required attribute at once, and points at spec_type, in the single form",
+      "name": "model_add says what a type requires (#1935) > lists every missing required attribute at once, and points at spec_type, in the single form",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-says-what-a-type-requires-1935-says-a-model-update-of-an-element-whose-add-was-refused-c2720446",
+      "file": "cli/tests/unit/mcp/model-add-required-attributes-hints.test.ts",
+      "symbol": "model_add says what a type requires (#1935) > says a model_update of an element whose add was refused never found it staged, and to model_add it with the attributes",
+      "name": "model_add says what a type requires (#1935) > says a model_update of an element whose add was refused never found it staged, and to model_add it with the attributes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-says-what-a-type-requires-1935-says-before-an-add-fails-in-the-tools-description",
+      "file": "cli/tests/unit/mcp/model-add-required-attributes-hints.test.ts",
+      "symbol": "model_add says what a type requires (#1935) > says before an add fails, in the tool's description",
+      "name": "model_add says what a type requires (#1935) > says before an add fails, in the tool's description",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-says-where-a-field-belongs-1942-does-the-same-for-model-add-and-not-for-a-tool-that-28ceabbf",
+      "file": "cli/tests/unit/mcp/model-add-required-attributes-hints.test.ts",
+      "symbol": "model_update says where a field belongs (#1942) > does the same for model_add, and not for a tool that takes properties",
+      "name": "model_update says where a field belongs (#1942) > does the same for model_add, and not for a tool that takes properties",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-says-where-a-field-belongs-1942-names-the-top-level-arguments-when-the-fields-are-006bce6e",
+      "file": "cli/tests/unit/mcp/model-add-required-attributes-hints.test.ts",
+      "symbol": "model_update says where a field belongs (#1942) > names the top-level arguments when the fields are wrapped in properties, for the call and for an item",
+      "name": "model_update says where a field belongs (#1942) > names the top-level arguments when the fields are wrapped in properties, for the call and for an item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d",
+      "file": "cli/tests/unit/mcp/model-update-source-locations.test.ts",
+      "symbol": "model_update and source locations (#1260) > keeps the provenance of a file the element has when sourceFile names it, and a removal acts on the locations sourceFile sets",
+      "name": "model_update and source locations (#1260) > keeps the provenance of a file the element has when sourceFile names it, and a removal acts on the locations sourceFile sets",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-and-source-locations-1260-refuses-a-removal-that-matches-nothing-naming-the-locations",
+      "file": "cli/tests/unit/mcp/model-update-source-locations.test.ts",
+      "symbol": "model_update and source locations (#1260) > refuses a removal that matches nothing, naming the locations",
+      "name": "model_update and source locations (#1260) > refuses a removal that matches nothing, naming the locations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-and-source-locations-1260-refuses-clear-source-reference-beside-a-location-change-c05dc2f7",
+      "file": "cli/tests/unit/mcp/model-update-source-locations.test.ts",
+      "symbol": "model_update and source locations (#1260) > refuses clearSourceReference beside a location change, naming the call to make instead",
+      "name": "model_update and source locations (#1260) > refuses clearSourceReference beside a location change, naming the call to make instead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-and-source-locations-1260-takes-source-file-and-source-symbol-with-add-source-location-fc492bd8",
+      "file": "cli/tests/unit/mcp/model-update-source-locations.test.ts",
+      "symbol": "model_update and source locations (#1260) > takes sourceFile and sourceSymbol with addSourceLocation: the first sets the primary location, the second adds another (#1939)",
+      "name": "model_update and source locations (#1260) > takes sourceFile and sourceSymbol with addSourceLocation: the first sets the primary location, the second adds another (#1939)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-af9518df",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > is large by the one named threshold",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > is large by the one named threshold",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8901b927",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > makes the reconcile the gating step for task ${task}",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > makes the reconcile the gating step for task ${task}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-1573b7d2",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > reconcile and no task keep verify then extract, without the gating flag",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > reconcile and no task keep verify then extract, without the gating flag",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-bfaffe3d",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > plan says the drift in info and goes on to changeset_create",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > plan says the drift in info and goes on to changeset_create",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-bb24e155",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > reconcile and no task keep the verify-then-extract step",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > reconcile and no task keep the verify-then-extract step",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-1fc7df5a",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review asks which plan when several are staged, and says when none is",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review asks which plan when several are staged, and says when none is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-3dac62aa",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review counts plans only: an as-built record or an upgrade record is not what a review reads",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review counts plans only: an as-built record or an upgrade record is not what a review reads",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-c01174aa",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review sends the session to the one staged plan, not to the code",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review sends the session to the one staged plan, not to the code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7a146c61",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > no index > makes codebase_index the step for task ${task ?? \"(none)\"}, never info",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > no index > makes codebase_index the step for task ${task ?? \"(none)\"}, never info",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-6f3b8f58",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > no index > with large drift, says the reconcile that follows the index and is gating",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > no index > with large drift, says the reconcile that follows the index and is gating",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-b6735e95",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > review with a plan active reads that plan, and is told the stale index beside it",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > review with a plan active reads that plan, and is told the stale index beside it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-4a742bf7",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > stale index > makes codebase_index the step for task ${task ?? \"(none)\"}, never info",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > stale index > makes codebase_index the step for task ${task ?? \"(none)\"}, never info",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-09415662",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > stale index > with no drift at all (the code is as the model has it) still refreshes the index for plan and review",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > stale index > with no drift at all (the code is as the model has it) still refreshes the index for plan and review",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-adds-nothing-when-the-index-is-fresh",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "suggestNextStep > with a changeset active (round 2, bug 7) > adds nothing when the index is fresh",
+      "name": "suggestNextStep > with a changeset active (round 2, bug 7) > adds nothing when the index is fresh",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggest-next-step-with-a-changeset-active-round-2-bug-7-says-an-absent-index-beside-the-active-9faaa087",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "suggestNextStep > with a changeset active (round 2, bug 7) > says an absent index beside the active changeset, for every task (#1981)",
+      "name": "suggestNextStep > with a changeset active (round 2, bug 7) > says an absent index beside the active changeset, for every task (#1981)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-id-and-the-other-way-round-even-when-the-49b356e7",
+      "file": "cli/tests/unit/mcp/unknown-arguments.test.ts",
+      "symbol": "registeredInputSchema > refuses changeset for changesetId, and the other way round, even when the meant one is required",
+      "name": "registeredInputSchema > refuses changeset for changesetId, and the other way round, even when the meant one is required",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-setup-1740-1987-leaves-the-repo-root-install-alone-unless-asked-building-needs-only-cli-ci-e6693122",
+      "file": "cli/tests/unit/scripts/check-setup.test.ts",
+      "symbol": "check-setup (#1740, #1987) > leaves the repo-root install alone unless asked: building needs only cli/ (CI builds so)",
+      "name": "check-setup (#1740, #1987) > leaves the repo-root install alone unless asked: building needs only cli/ (CI builds so)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-setup-1740-1987-still-runs-when-the-script-is-reached-through-a-symlink-it-exits-1-on-a-55f35729",
+      "file": "cli/tests/unit/scripts/check-setup.test.ts",
+      "symbol": "check-setup (#1740, #1987) > still runs when the script is reached through a symlink (it exits 1 on a missing install)",
+      "name": "check-setup (#1740, #1987) > still runs when the script is reached through a symlink (it exits 1 on a missing install)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a PR touching no model-relevant path is not applicable",
+      "name": "a PR touching no model-relevant path is not applicable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a record with cards, wrong heading or a since that misses the base does not count",
+      "name": "a record with cards, wrong heading or a since that misses the base does not count",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.drift-over-the-threshold-fails-a-pr-that-exceeds-nothing-else",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "drift over the threshold fails a PR that exceeds nothing else",
+      "name": "drift over the threshold fails a PR that exceeds nothing else",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.drift-under-the-threshold-passes-when-the-pr-is-allowed-a-few-source-files",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "drift under the threshold passes when the PR is allowed a few source files",
+      "name": "drift under the threshold passes when the PR is allowed a few source files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.infrastructure-errors-warn-and-pass",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "infrastructure errors warn and pass",
+      "name": "infrastructure errors warn and pass",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.pr-with-a-model-change-passes",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "PR with a model change passes",
+      "name": "PR with a model change passes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.pr-without-a-model-change-or-record-fails-with-the-record-it-passes",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "PR without a model change or record fails; with the record it passes",
+      "name": "PR without a model change or record fails; with the record it passes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stamp-and-record-parsing",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "stamp and record parsing",
+      "name": "stamp and record parsing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cbm-analyzer-fetch-routes",
+      "file": "cli/src/analyzers/cbm-analyzer.ts",
+      "symbol": "CbmAnalyzer.fetchRoutes",
+      "name": "CbmAnalyzer.fetchRoutes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.card-of",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "cardOf",
+      "name": "cardOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unhandled-route-cause",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "unhandledRouteCause",
+      "name": "unhandledRouteCause",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.parse-list",
+      "file": "cli/src/commands/changeset-analysis.ts",
+      "symbol": "parseList",
+      "name": "parseList",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.check",
+      "file": "cli/src/mcp/auto-index.ts",
+      "symbol": "check",
+      "name": "check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reset-auto-index-memo",
+      "file": "cli/src/mcp/auto-index.ts",
+      "symbol": "resetAutoIndexMemo",
+      "name": "resetAutoIndexMemo",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.set-auto-index-defaults",
+      "file": "cli/src/mcp/auto-index.ts",
+      "symbol": "setAutoIndexDefaults",
+      "name": "setAutoIndexDefaults",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.detect-job-status",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "detectJobStatus",
+      "name": "detectJobStatus",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reset-detect-jobs",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "resetDetectJobs",
+      "name": "resetDetectJobs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settled-within",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "settledWithin",
+      "name": "settledWithin",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.describe-detection",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "describeDetection",
+      "name": "describeDetection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.detect-changed-symbols",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "detectChangedSymbols",
+      "name": "detectChangedSymbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.detect-status-answer",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "detectStatusAnswer",
+      "name": "detectStatusAnswer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.resumable-answer",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "resumableAnswer",
+      "name": "resumableAnswer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.launch-index-run",
+      "file": "cli/src/mcp/tools/codebase-index.ts",
+      "symbol": "launchIndexRun",
+      "name": "launchIndexRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-large-drift",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "isLargeDrift",
+      "name": "isLargeDrift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reconcile-call",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "reconcileCall",
+      "name": "reconcileCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-index-note",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "withIndexNote",
+      "name": "withIndexNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.auto-index-options",
+      "file": "cli/src/mcp/auto-index.ts",
+      "symbol": "AutoIndexOptions",
+      "name": "AutoIndexOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.detect-job",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "DetectJob",
+      "name": "DetectJob",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.detect-key",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "DetectKey",
+      "name": "DetectKey",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.build-claude-args",
+      "file": "cli/scripts/assess-eval/step-a-claude.ts",
+      "symbol": "buildClaudeArgs",
+      "name": "buildClaudeArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fold-stream-line",
+      "file": "cli/scripts/assess-eval/step-a-claude.ts",
+      "symbol": "foldStreamLine",
+      "name": "foldStreamLine",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.redacted-env",
+      "file": "cli/scripts/assess-eval/step-a-claude.ts",
+      "symbol": "redactedEnv",
+      "name": "redactedEnv",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.result-from-stream",
+      "file": "cli/scripts/assess-eval/step-a-claude.ts",
+      "symbol": "resultFromStream",
+      "name": "resultFromStream",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.step-a-claude-session-env",
+      "file": "cli/scripts/assess-eval/step-a-claude.ts",
+      "symbol": "sessionEnv",
+      "name": "step-a-claude sessionEnv",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.session-init",
+      "file": "cli/scripts/assess-eval/step-a-claude.ts",
+      "symbol": "sessionInit",
+      "name": "sessionInit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stop-of",
+      "file": "cli/scripts/assess-eval/step-a-claude.ts",
+      "symbol": "stopOf",
+      "name": "stopOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.build-mcp-servers",
+      "file": "cli/scripts/assess-eval/step-a-runner.ts",
+      "symbol": "buildMcpServers",
+      "name": "buildMcpServers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.clone-at",
+      "file": "cli/scripts/classify-eval/corpora.ts",
+      "symbol": "cloneAt",
+      "name": "cloneAt",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.inspect-clone",
+      "file": "cli/scripts/classify-eval/corpora.ts",
+      "symbol": "inspectClone",
+      "name": "inspectClone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.remote-url",
+      "file": "cli/scripts/classify-eval/corpora.ts",
+      "symbol": "remoteUrl",
+      "name": "remoteUrl",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.clone-dir",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "cloneDir",
+      "name": "cloneDir",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.record-of",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "recordOf",
+      "name": "recordOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.builds-dir",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "buildsDir",
+      "name": "buildsDir",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.builds-of",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "buildsOf",
+      "name": "buildsOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.build-status-of",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "buildStatusOf",
+      "name": "buildStatusOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.build-stem",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "buildStem",
+      "name": "buildStem",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changeset-status",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "changesetStatus",
+      "name": "changesetStatus",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.ledger-usd",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "ledgerUsd",
+      "name": "ledgerUsd",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.next-build-id",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "nextBuildId",
+      "name": "nextBuildId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.price-per-asked-card",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "pricePerAskedCard",
+      "name": "pricePerAskedCard",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-builds",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "sameBuilds",
+      "name": "sameBuilds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.scratch-dir-for",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "scratchDirFor",
+      "name": "scratchDirFor",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.tier1-cards",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "tier1Cards",
+      "name": "tier1Cards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cost-of",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "costOf",
+      "name": "costOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.counted",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "counted",
+      "name": "counted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.count-verdicts",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "countVerdicts",
+      "name": "countVerdicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.judge-claude-args",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "judgeClaudeArgs",
+      "name": "judgeClaudeArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.judgment-key",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "judgmentKey",
+      "name": "judgmentKey",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-fingerprint",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "modelFingerprint",
+      "name": "modelFingerprint",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.questions-to-ask",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "questionsToAsk",
+      "name": "questionsToAsk",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.total-cost",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "totalCost",
+      "name": "totalCost",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verdicts-file",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "verdictsFile",
+      "name": "verdictsFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verdicts-of",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "verdictsOf",
+      "name": "verdictsOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verdicts-path",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "verdictsPath",
+      "name": "verdictsPath",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fix",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "FIX",
+      "name": "FIX",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.measure-drift",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "measureDrift",
+      "name": "measureDrift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reconcile-baseline",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "reconcileBaseline",
+      "name": "reconcileBaseline",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-extract",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "recordedExtract",
+      "name": "recordedExtract",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.run-check",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "runCheck",
+      "name": "runCheck",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stamp-commit",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "stampCommit",
+      "name": "stampCommit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.agent-invocation",
+      "file": "cli/scripts/assess-eval/step-a-runner.ts",
+      "symbol": "AgentInvocation",
+      "name": "AgentInvocation",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.agent-result",
+      "file": "cli/scripts/assess-eval/step-a-runner.ts",
+      "symbol": "AgentResult",
+      "name": "AgentResult",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.session-init",
+      "file": "cli/scripts/assess-eval/step-a-runner.ts",
+      "symbol": "SessionInit",
+      "name": "SessionInit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.clone-state",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "CloneState",
+      "name": "CloneState",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.corpus-meta",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "CorpusMeta",
+      "name": "CorpusMeta",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.corpus-record",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "CorpusRecord",
+      "name": "CorpusRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.fetch-step",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "FetchStep",
+      "name": "FetchStep",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.decision-backend-ref",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "DecisionBackendRef",
+      "name": "DecisionBackendRef",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.prompt-inputs",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "PromptInputs",
+      "name": "PromptInputs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.stats-json",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "StatsJson",
+      "name": "StatsJson",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.tier0-summary",
+      "file": "cli/scripts/classify-eval/lib/corpus-build.ts",
+      "symbol": "Tier0Summary",
+      "name": "Tier0Summary",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.experiment-registry-lock-options",
+      "file": "cli/scripts/classify-eval/lib/experiment-registry.ts",
+      "symbol": "LockOptions",
+      "name": "experiment-registry LockOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.completeness-score",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "CompletenessScore",
+      "name": "CompletenessScore",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.corpus-completeness",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "CorpusCompleteness",
+      "name": "CorpusCompleteness",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.judge-cost",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "JudgeCost",
+      "name": "JudgeCost",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.judge-session",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "JudgeSession",
+      "name": "JudgeSession",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.judgment-key-parts",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "JudgmentKeyParts",
+      "name": "JudgmentKeyParts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.model-build",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "ModelBuild",
+      "name": "ModelBuild",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.prompt-input",
+      "file": "cli/scripts/classify-eval/lib/judge.ts",
+      "symbol": "PromptInput",
+      "name": "PromptInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.corpora-with-role",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "corporaWithRole",
+      "name": "corporaWithRole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.load-corpora",
+      "file": "cli/scripts/classify-eval/lib/corpora.ts",
+      "symbol": "loadCorpora",
+      "name": "loadCorpora",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.classify-eval-training-set-builder",
+      "file": "cli/scripts/classify-eval/lib/trainset.ts",
+      "symbol": "buildExamples",
+      "name": "Classify-eval training set builder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.plugin-agent-copies",
+      "file": "scripts/plugin-agents.ts",
+      "symbol": "writePluginAgents",
+      "name": "Plugin agent copies",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.classify-eval-held-out-test",
+      "file": "cli/scripts/classify-eval/held-out.ts",
+      "symbol": "main",
+      "name": "Classify-eval held-out test",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.classify-eval-kind-reach-report",
+      "file": "cli/scripts/classify-eval/kind-reach-report.ts",
+      "symbol": "main",
+      "name": "Classify-eval kind reach report",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.classify-eval-rerun-plan",
+      "file": "cli/scripts/classify-eval/rerun-plan.ts",
+      "symbol": "main",
+      "name": "Classify-eval rerun plan",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-f68eba41"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

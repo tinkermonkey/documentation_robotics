@@ -1,0 +1,10 @@
+id: changeset-1797263632416-58e9xxqqi
+name: dr-model-check-review-fixes
+description: "Review of PR 2184: the drift note reads the stamp at the PR head and only a model-change pass carries it; the DR model check component's description says what check does now."
+created: 2026-12-14T15:53:52.492Z
+modified: 2026-12-14T15:54:07.180Z
+status: committed
+baseSnapshot: v2:sha256:78c04d748bb1123c10d0fe0d71f2494a6bb5a8ca76b76526e903f8a238ff9ff9
+origin:
+  kind: cli
+purpose: plan

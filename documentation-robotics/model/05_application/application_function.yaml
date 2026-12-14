@@ -36686,3 +36686,1029 @@ application.applicationfunction.run-as-cli:
     created_at: 2026-12-14T02:12:49.301Z
     updated_at: 2026-12-14T02:12:49.301Z
     version: 1
+application.applicationfunction.cbm-analyzer-fetch-routes:
+  id: de858db1-f0cb-43b2-9ada-ff17c2459e43
+  path: application.applicationfunction.cbm-analyzer-fetch-routes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CbmAnalyzer.fetchRoutes
+  description: Fetch Route nodes with their HANDLES-edge handlers and the types of the edges that reach them attached.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-analyzer.ts
+        symbol: CbmAnalyzer.fetchRoutes
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.card-of:
+  id: e2dea54f-02c8-4900-aa00-c42c0c627bf5
+  path: application.applicationfunction.card-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardOf
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: cardOf
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.unhandled-route-cause:
+  id: 6b6e9ffd-5209-4b97-8e51-4ea77d8863ca
+  path: application.applicationfunction.unhandled-route-cause
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unhandledRouteCause
+  description: "Why a route is unhandled (cards/extract.ts `handled`), in the words of its own card: no HANDLES edge reaches it, and either it has no file of its own in product code, or the one it has is not enough (CBM's ANY method, as for a URL it saw only as text, or only HTTP_CALLS reachi..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: unhandledRouteCause
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.parse-list:
+  id: 9bc3f88e-5ed6-4f3a-8706-463710a4c519
+  path: application.applicationfunction.parse-list
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseList
+  description: "`--sections a,b`, `--layers a,b`: a comma-separated list, trimmed, empties dropped."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/changeset-analysis.ts
+        symbol: parseList
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.check:
+  id: ef713fec-bf38-44ef-bcff-1de3e6663011
+  path: application.applicationfunction.check
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: check
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/auto-index.ts
+        symbol: check
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.reset-auto-index-memo:
+  id: 7526abad-088c-4d93-9370-ab9a064f97b2
+  path: application.applicationfunction.reset-auto-index-memo
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resetAutoIndexMemo
+  description: Forgets what the process has checked (tests).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/auto-index.ts
+        symbol: resetAutoIndexMemo
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.set-auto-index-defaults:
+  id: a2cc97d0-21cc-45ab-b2f8-daa72298e7b9
+  path: application.applicationfunction.set-auto-index-defaults
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setAutoIndexDefaults
+  description: Sets the options every call without its own uses; `{}` restores the defaults (tests).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/auto-index.ts
+        symbol: setAutoIndexDefaults
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.detect-job-status:
+  id: a5049dee-cc7c-416b-a461-dd175bf8d25a
+  path: application.applicationfunction.detect-job-status
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detectJobStatus
+  description: "The project's last detect_changes job, waiting up to `waitMs` for a running one. A job the disk says was running that no live job in this process explains was lost with the process that ran it: it reads as failed, saying so."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: detectJobStatus
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.reset-detect-jobs:
+  id: e4b894fe-3270-4ff9-8b98-a57423cc7f10
+  path: application.applicationfunction.reset-detect-jobs
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resetDetectJobs
+  description: "For tests: forget this process's jobs."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: resetDetectJobs
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.settled-within:
+  id: 8c906455-dbda-4d79-b444-b78fee983c65
+  path: application.applicationfunction.settled-within
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settledWithin
+  description: Waits for the promise, or for the time to pass (then false).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: settledWithin
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.describe-detection:
+  id: 3fcc6fb8-ee68-4801-8a90-37e4df09325c
+  path: application.applicationfunction.describe-detection
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeDetection
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: describeDetection
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.detect-changed-symbols:
+  id: 1f0fb1aa-b390-43d0-85d3-745eca261693
+  path: application.applicationfunction.detect-changed-symbols
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detectChangedSymbols
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: detectChangedSymbols
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.detect-status-answer:
+  id: 4e6b1f8c-22e8-4156-b4c0-fde8b07b5505
+  path: application.applicationfunction.detect-status-answer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detectStatusAnswer
+  description: "The answer of a status call: the last detect_changes job, and the call that continues it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: detectStatusAnswer
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.resumable-answer:
+  id: 6c04fdbc-00fd-4715-9455-10eb3f23aa39
+  path: application.applicationfunction.resumable-answer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resumableAnswer
+  description: "The answer of a since run whose detect_changes read outlasted the call: nothing staged, the read goes on, and the next call (#1976)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: resumableAnswer
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.launch-index-run:
+  id: 39f30b07-d3d8-46b4-b946-36b36fda5cb3
+  path: application.applicationfunction.launch-index-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: launchIndexRun
+  description: "Starts the background index run (startIndexJob), with what goes with it: the .cbmignore check for codebase-memory-mcp and the snapshot of the uncommitted source files as the run starts, so a later check sees any change to them. codebase_index and indexFirst start their runs here."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-index.ts
+        symbol: launchIndexRun
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.is-large-drift:
+  id: a40bdd8e-100a-494e-ac6b-a2035fca8ede
+  path: application.applicationfunction.is-large-drift
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isLargeDrift
+  description: "Whether drift reaches LARGE_DRIFT: committed referenced files or code commits, either one."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: isLargeDrift
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.reconcile-call:
+  id: bd2a0c09-5eb1-43ca-8440-2ddcfcab4589
+  path: application.applicationfunction.reconcile-call
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reconcileCall
+  description: The drift sentence and the reconcile call that clears it (what codebase_extract to run, with or without since).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: reconcileCall
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.with-index-note:
+  id: 6c497468-6ab9-4658-aa7a-3e2d5ba5adc1
+  path: application.applicationfunction.with-index-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withIndexNote
+  description: "A step that isn't about the index still says when the index needs attention, so the agent doesn't take an index run in progress, or one that hasn't seen the latest code, as settled. The step itself stands: an active changeset is still the thing to pick up. The index call goes ..."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: withIndexNote
+  metadata:
+    created_at: 2026-12-14T15:35:40.405Z
+    updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.build-claude-args:
+  id: 82be7df5-1992-4556-a2c4-babcca2d63e0
+  path: application.applicationfunction.build-claude-args
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildClaudeArgs
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: buildClaudeArgs
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.fold-stream-line:
+  id: cac0627f-abc0-4583-8f97-b9eee2b1becc
+  path: application.applicationfunction.fold-stream-line
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldStreamLine
+  description: Folds one stream-json line into the state. Unknown lines are ignored.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: foldStreamLine
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.redacted-env:
+  id: 909a10bf-d468-457c-b751-3b9255e98a92
+  path: application.applicationfunction.redacted-env
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: redactedEnv
+  description: "The servers with their environment values hidden, for printing: an env may carry a key."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: redactedEnv
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.result-from-stream:
+  id: 347dd8c2-a45b-4ff7-a09e-63af0900ab3e
+  path: application.applicationfunction.result-from-stream
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resultFromStream
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: resultFromStream
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.step-a-claude-session-env:
+  id: 98ef4dcf-b151-4747-a941-9e652eef3a27
+  path: application.applicationfunction.step-a-claude-session-env
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: step-a-claude sessionEnv
+  description: "The session's environment: the caller's, without `CLAUDECODE`. Claude Code sets it in the processes it starts and refuses to run nested under it, so a runner started from a Claude Code session would otherwise fail at once (the CLI's own client strips it the same way)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: sessionEnv
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.session-init:
+  id: bd10b5dd-c993-4d6b-810a-914c610104d5
+  path: application.applicationfunction.session-init
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sessionInit
+  description: The start of a session, from its `system`/`init` line.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: sessionInit
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.stop-of:
+  id: 8743ace0-6216-47be-ab77-192cdeb89e4c
+  path: application.applicationfunction.stop-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stopOf
+  description: The stop a session ended on, once the invoker's own caps and checks are taken into account.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-claude.ts
+        symbol: stopOf
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.build-mcp-servers:
+  id: 581b98db-a536-432e-bd73-206b13a2a719
+  path: application.applicationfunction.build-mcp-servers
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildMcpServers
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/assess-eval/step-a-runner.ts
+        symbol: buildMcpServers
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.clone-at:
+  id: 01792c7c-1dcc-4988-ae57-b515aa839b07
+  path: application.applicationfunction.clone-at
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cloneAt
+  description: "Clone one corpus at its commit: claim the folder (mkdir fails if another session made it first), then init, fetch the one commit and check it out detached. The repository's history before the commit is not fetched; the working tree is the whole repository."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/corpora.ts
+        symbol: cloneAt
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.inspect-clone:
+  id: b330787d-952b-4653-94a1-9012e75a159a
+  path: application.applicationfunction.inspect-clone
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: inspectClone
+  description: "What is at a clone path: whether it exists, and HEAD's commit when it is a git checkout."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/corpora.ts
+        symbol: inspectClone
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.remote-url:
+  id: 7166fcd1-1c86-4688-8d49-7f9a89423d2d
+  path: application.applicationfunction.remote-url
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: remoteUrl
+  description: "Where a repository is cloned from: GitHub, or `DR_EVAL_CLONE_BASE` (a folder or URL prefix, for tests)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/corpora.ts
+        symbol: remoteUrl
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.clone-dir:
+  id: cbf17ccc-4e44-4caa-84d3-aae77e6fede6
+  path: application.applicationfunction.clone-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cloneDir
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: cloneDir
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.record-of:
+  id: e3c0a89e-4146-4f53-bc4b-e64307981aa9
+  path: application.applicationfunction.record-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordOf
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: recordOf
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.builds-dir:
+  id: 05be046c-44d1-4a76-8a16-c3da1564719e
+  path: application.applicationfunction.builds-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildsDir
+  description: "Where builds' scratch copies go: `--builds-dir`, else `$DR_EVAL_BUILDS_DIR`, else `~/.dr-eval/builds`. Always outside the repository."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildsDir
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.builds-of:
+  id: 8f77d87d-e88e-476c-b106-a4c9eef7f3ba
+  path: application.applicationfunction.builds-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildsOf
+  description: The builds an entry holds.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildsOf
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.build-status-of:
+  id: 08eeba13-7085-4c2c-b998-191a182c80d6
+  path: application.applicationfunction.build-status-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildStatusOf
+  description: "A finished agent session's stop and the model it left, as a build status. A session that ended in an error and left no model (a sign-in, model or MCP failure before any work) built nothing: `failed`, so it can be run again without `--force`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildStatusOf
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.build-stem:
+  id: 3665896b-7145-4db8-84db-70c938d46e5e
+  path: application.applicationfunction.build-stem
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: buildStem
+  description: "The id stem of a build: `<corpus>-<agentModel>`, with `-tier0` when it ran without Tier 1."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: buildStem
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.changeset-status:
+  id: 21c53317-0a56-49b1-a21e-08b860381564
+  path: application.applicationfunction.changeset-status
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changesetStatus
+  description: A top-level `status:` line of a changeset's metadata.yaml (plain or quoted), as the CLI reads it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: changesetStatus
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.ledger-usd:
+  id: 17c2f6d0-af8c-4087-83ff-350c64572313
+  path: application.applicationfunction.ledger-usd
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ledgerUsd
+  description: Sum of a Tier-1 spend ledger's `costUsd` (one JSON object a line); lines that aren't JSON are skipped.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: ledgerUsd
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.next-build-id:
+  id: 20be5fcb-5428-482b-b783-b07484ba44f8
+  path: application.applicationfunction.next-build-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nextBuildId
+  description: "A new build's id: the stem, then `-r<n>` after the highest run of it recorded."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: nextBuildId
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.price-per-asked-card:
+  id: 832f21c8-0730-4665-95b7-65b4b4a12578
+  path: application.applicationfunction.price-per-asked-card
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pricePerAskedCard
+  description: Mean price per asked card in predictions that recorded a cost (rule-decided ones cost nothing), or null when none did.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: pricePerAskedCard
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.same-builds:
+  id: 0c3b1057-77c3-43ce-89d2-8cfc7f2cdf43
+  path: application.applicationfunction.same-builds
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameBuilds
+  description: The builds of the same corpus, agent model and Tier-1 use.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: sameBuilds
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.scratch-dir-for:
+  id: b4c00bc3-43ee-40dc-b4a1-68035e9a45be
+  path: application.applicationfunction.scratch-dir-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: scratchDirFor
+  description: "A build's scratch copy of the corpus's repository: one per experiment and build."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: scratchDirFor
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.tier1-cards:
+  id: b1ad43a9-4cee-4b44-852d-61b4dafa59d5
+  path: application.applicationfunction.tier1-cards
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: tier1Cards
+  description: "The cards Tier 1 asks: those Tier 0 narrowed or left undecided (the CLI's `tier1Askable`)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: tier1Cards
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.cost-of:
+  id: 05c32021-efd3-4458-bbef-98e03037b2d4
+  path: application.applicationfunction.cost-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: costOf
+  description: "A judgment's cost: its sessions summed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: costOf
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.counted:
+  id: 7d5ca114-f534-4989-a767-8ea3e3bf499c
+  path: application.applicationfunction.counted
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: counted
+  description: 'Whether a verdict counts toward completeness: "yes" with confidence.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: counted
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.count-verdicts:
+  id: 2380a254-a6eb-4986-a37e-2ca24355da80
+  path: application.applicationfunction.count-verdicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: countVerdicts
+  description: The counts and completeness of a set of verdicts over a suite. Unanswered questions count as not yes.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: countVerdicts
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.judge-claude-args:
+  id: 4cf55abb-61bd-48a0-a433-4df651918c0a
+  path: application.applicationfunction.judge-claude-args
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: judgeClaudeArgs
+  description: "The extra `claude` arguments that seal the session: no user, project or local settings (so none of the maintainer's plugins, hooks or memory files), the model folder readable beside the working directory, and any tool not allowed refused rather than asked about."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: judgeClaudeArgs
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.judgment-key:
+  id: 72b2e1c0-e50f-40ae-8b64-5dc4a8197c37
+  path: application.applicationfunction.judgment-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: judgmentKey
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: judgmentKey
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.model-fingerprint:
+  id: 49be0834-fe73-42af-9b6e-40b950ca7d32
+  path: application.applicationfunction.model-fingerprint
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelFingerprint
+  description: "A hash of a DR model folder: every file's path and bytes, in path order, leaving out `changesets/` (plans staged on the model are not the model) and dot-folders. A model rebuilt or edited after it was judged has a new hash."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: modelFingerprint
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.questions-to-ask:
+  id: e9ff6911-3b83-45f6-b55b-033830bca3e8
+  path: application.applicationfunction.questions-to-ask
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: questionsToAsk
+  description: "The questions a run asks: every one, or (resuming) those with no verdict yet; `only` narrows either."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: questionsToAsk
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.total-cost:
+  id: 0a6345c8-1f42-4288-8303-74ff81c60d8b
+  path: application.applicationfunction.total-cost
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: totalCost
+  description: "Several judgments' costs summed: the experiment's `cost.judge`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: totalCost
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.verdicts-file:
+  id: 0e523a31-2a64-4b5b-8461-f7fdbe629082
+  path: application.applicationfunction.verdicts-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verdictsFile
+  description: The verdicts file for a judgment.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: verdictsFile
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.verdicts-of:
+  id: fc215ed1-e810-4dfb-8c51-81160c89608f
+  path: application.applicationfunction.verdicts-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verdictsOf
+  description: The verdicts a verdicts file holds, by question id.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: verdictsOf
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.verdicts-path:
+  id: 9bffd5e1-59db-4445-86e8-05f42880d437
+  path: application.applicationfunction.verdicts-path
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verdictsPath
+  description: Where a judgment's verdicts file goes, relative to the registry folder (`experiments/`).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/judge.ts
+        symbol: verdictsPath
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.fix:
+  id: 39111e05-d80b-4f82-a746-c5b23ffbcbec
+  path: application.applicationfunction.fix
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: FIX
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: FIX
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.measure-drift:
+  id: 1deab455-0e3b-44ad-a809-22af50a3d955
+  path: application.applicationfunction.measure-drift
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: measureDrift
+  description: Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: measureDrift
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.reconcile-baseline:
+  id: 9e368cad-871b-4954-bed6-c200e3eaecf7
+  path: application.applicationfunction.reconcile-baseline
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reconcileBaseline
+  description: The code commit the model's last as-built landing read, at `ref`.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: reconcileBaseline
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.recorded-extract:
+  id: 9864fbe9-068c-45ab-b353-7efbff297923
+  path: application.applicationfunction.recorded-extract
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordedExtract
+  description: "The recorded zero-card extract in a PR body: { since } or null."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: recordedExtract
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.run-check:
+  id: b6158f2d-7f9d-4878-b4ee-70c34429888e
+  path: application.applicationfunction.run-check
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runCheck
+  description: "The pull-request gate. Returns { status, summary, detail } with status pass | not-applicable | fail | warn (infrastructure error: passes). A PR that changes the model passes, and carries a drift note when the code has drifted past the threshold, since a landed plan does not reset the count."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: runCheck
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.stamp-commit:
+  id: cf256332-5951-457b-b978-d4be44e9484a
+  path: application.applicationfunction.stamp-commit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stampCommit
+  description: The code commit a file's `reconciled:` block names, or null.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: stampCommit
+  metadata:
+    created_at: 2026-12-14T15:36:17.942Z
+    updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.corpora-with-role:
+  id: 51d1bce7-6335-4fed-92f8-9a36e8bbec65
+  path: application.applicationfunction.corpora-with-role
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: corporaWithRole
+  description: The names of the corpora in a role, in report order.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: corporaWithRole
+  metadata:
+    created_at: 2026-12-14T15:37:13.729Z
+    updated_at: 2026-12-14T15:37:13.729Z
+    version: 1
+application.applicationfunction.load-corpora:
+  id: 9a49989e-bf93-485b-a1cc-ef5fce6ed777
+  path: application.applicationfunction.load-corpora
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadCorpora
+  description: Every corpus under `data/` that has a `meta.json`, in report order (unknown ones last, by name).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpora.ts
+        symbol: loadCorpora
+  metadata:
+    created_at: 2026-12-14T15:37:13.729Z
+    updated_at: 2026-12-14T15:37:13.729Z
+    version: 1
