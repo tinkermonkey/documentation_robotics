@@ -15,7 +15,7 @@ import { StagingAreaManager } from "../../src/core/staging-area.js";
 import { runDr } from "../helpers/cli-runner.js";
 import { projectStatusHandler } from "../../src/mcp/tools/project-status.js";
 import { clearModelCache } from "../../src/mcp/tools/shared.js";
-import { CLI_COMMAND_OF_TOOL } from "../../src/commands/project.js";
+import { CLI_COMMAND_OF_TOOL } from "../../src/commands/mcp-command.js";
 
 /** The JSON object a command printed (from its first brace). */
 function jsonOf(stdout: string): any {
@@ -139,6 +139,7 @@ describe("dr project status", () => {
     const text = await runDr(["project", "status", "--limit", "3"], { cwd: root });
     expect(text.exitCode).toBe(1);
     expect(text.stderr).toContain("--limit and --offset page one of the status's lists, so they need --list");
+    expect(text.stderr).not.toContain("[mcp]");
 
     const json = await runDr(["project", "status", "--offset", "2", "--json"], { cwd: root });
     expect(json.exitCode).toBe(1);

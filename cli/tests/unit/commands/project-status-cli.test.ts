@@ -4,13 +4,8 @@
  */
 
 import { describe, it, expect } from "bun:test";
-import {
-  CLI_COMMAND_NOTES,
-  CLI_COMMAND_OF_TOOL,
-  CLI_OPTIONS_NOTE,
-  NO_CLI_COMMAND,
-  withCliCommands,
-} from "../../../src/commands/project.js";
+import { CLI_COMMAND_NOTES, CLI_OPTIONS_NOTE, withCliCommands } from "../../../src/commands/project.js";
+import { CLI_COMMAND_OF_TOOL, NO_CLI_COMMAND } from "../../../src/commands/mcp-command.js";
 import { registeredToolNames } from "../../../src/mcp/tool-registry.js";
 
 const answer = (nextStep: Record<string, unknown>, rest: Record<string, unknown> = {}) =>

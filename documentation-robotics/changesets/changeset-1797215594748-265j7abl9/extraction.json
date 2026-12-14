@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797215594748-265j7abl9",
+  "changesetName": "extract-6ac1123..08f948e",
+  "gitHead": "08f948e88d38e03020d3572ab9cc29389c968d70",
+  "since": "6ac1123580c75f5c0aeb5d1352bbb33cba9faa39",
+  "layers": null,
+  "writtenAt": "2026-12-14T02:34:10.004Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.in-cli-terms",
+      "file": "cli/src/commands/mcp-command.ts",
+      "symbol": "inCliTerms",
+      "name": "inCliTerms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mcp-command-run-changeset-analysis",
+      "file": "cli/src/commands/mcp-command.ts",
+      "symbol": "runChangesetAnalysis",
+      "name": "mcp-command runChangesetAnalysis",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.run-checked",
+      "file": "cli/src/commands/mcp-command.ts",
+      "symbol": "runChecked",
+      "name": "runChecked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.run-as-cli",
+      "file": "cli/src/mcp/tools/shared.ts",
+      "symbol": "runAsCli",
+      "name": "runAsCli",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-drops-an-argument-hint-that-describes-the-tools-argument-a-command-having-no-such-ce97727e",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "inCliTerms > drops an argument hint that describes the tool's argument, a command having no such option",
+      "name": "inCliTerms > drops an argument hint that describes the tool's argument, a command having no such option",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-names-the-command-for-each-mcp-tool-in-the-text-from-the-one-table",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "inCliTerms > names the command for each MCP tool in the text, from the one table",
+      "name": "inCliTerms > names the command for each MCP tool in the text, from the one table",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-reads-the-root-path-argument-as-model-and-leaves-other-words-alone",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "inCliTerms > reads the rootPath argument as --model, and leaves other words alone",
+      "name": "inCliTerms > reads the rootPath argument as --model, and leaves other words alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-says-so-as-next-step-cli-does-where-no-cli-command-does-what-the-tool-does",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "inCliTerms > says so, as nextStep.cli does, where no CLI command does what the tool does",
+      "name": "inCliTerms > says so, as nextStep.cli does, where no CLI command does what the tool does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-answers-are-unchanged-the-handlers-still-answer-in-mcp-terms-and-log-the-mcp-line",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "MCP answers are unchanged > the handlers still answer in MCP terms and log the [mcp] line",
+      "name": "MCP answers are unchanged > the handlers still answer in MCP terms and log the [mcp] line",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "runAsCli > answers a missing model with the CLI's suggestions over the CLI, and the MCP ones over MCP",
+      "name": "runAsCli > answers a missing model with the CLI's suggestions over the CLI, and the MCP ones over MCP",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-as-cli-is-the-cli-only-for-the-handler-it-runs-a-call-started-outside-it-meanwhile-is-an-mcp-68798f9a",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "runAsCli > is the CLI only for the handler it runs: a call started outside it, meanwhile, is an MCP call",
+      "name": "runAsCli > is the CLI only for the handler it runs: a call started outside it, meanwhile, is an MCP call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-as-cli-logs-no-mcp-line-for-a-refusal-and-an-mcp-call-still-does-with-the-same-answer",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "runAsCli > logs no [mcp] line for a refusal, and an MCP call still does, with the same answer",
+      "name": "runAsCli > logs no [mcp] line for a refusal, and an MCP call still does, with the same answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-brief-and-impact-with-no-model-no-mcp-line-1b960d08",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "runChangesetAnalysis: a refusal from each CLI face > brief and impact with no model: no [mcp] line, --model for rootPath, the CLI's own suggestions",
+      "name": "runChangesetAnalysis: a refusal from each CLI face > brief and impact with no model: no [mcp] line, --model for rootPath, the CLI's own suggestions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-project-status-the-tools-own-refusal-reads-in-b834eda4",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "runChangesetAnalysis: a refusal from each CLI face > project status: the tool's own refusal reads in CLI terms, with no [mcp] line",
+      "name": "runChangesetAnalysis: a refusal from each CLI face > project status: the tool's own refusal reads in CLI terms, with no [mcp] line",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-the-changeset-a-brief-does-not-find-is-named-as-176a730b",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "runChangesetAnalysis: a refusal from each CLI face > the changeset a brief does not find is named as the CLI command that lists them",
+      "name": "runChangesetAnalysis: a refusal from each CLI face > the changeset a brief does not find is named as the CLI command that lists them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-option-helpers-root-path-of-parse-integer-and-without-undefined-behave-as-they-did-in-bd1c5f00",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "the shared option helpers > rootPathOf, parseInteger and withoutUndefined behave as they did in changeset-analysis",
+      "name": "the shared option helpers > rootPathOf, parseInteger and withoutUndefined behave as they did in changeset-analysis",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-in-cli-terms-no-mcp-line-and-the-2f89b564",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > brief and impact refuse in CLI terms: no [mcp] line, and the suggestions name the CLI command (#2123)",
+      "name": "dr changeset brief and dr changeset impact > brief and impact refuse in CLI terms: no [mcp] line, and the suggestions name the CLI command (#2123)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-the-mcp-tools-still-answer-a-missing-changeset-in-mcp-efa70bf2",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > the MCP tools still answer a missing changeset in MCP terms, and log it",
+      "name": "dr changeset brief and dr changeset impact > the MCP tools still answer a missing changeset in MCP terms, and log it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-with-no-model-there-they-say-model-and-dr-init-not-root-8c9785c7",
+      "file": "cli/tests/integration/changeset-analysis-cli.test.ts",
+      "symbol": "dr changeset brief and dr changeset impact > with no model there, they say --model and dr init, not rootPath and project_init",
+      "name": "dr changeset brief and dr changeset impact > with no model there, they say --model and dr init, not rootPath and project_init",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.mcp-command-run-changeset-analysis::depends-on::application.applicationfunction.in-cli-terms",
+    "application.applicationfunction.mcp-command-run-changeset-analysis::depends-on::application.applicationfunction.run-as-cli",
+    "application.applicationfunction.mcp-command-run-changeset-analysis::realizes::application.applicationservice.project-status-command",
+    "application.applicationfunction.register-changeset-analysis-commands::accesses::data-model.objectschema.changeset-brief-options",
+    "application.applicationfunction.register-changeset-analysis-commands::accesses::data-model.objectschema.changeset-impact-options",
+    "application.applicationfunction.run-checked::realizes::application.applicationservice.project-status-command",
+    "application.applicationfunction.with-cli-commands::depends-on::application.applicationfunction.compact-json",
+    "application.applicationservice.project-status-command::accesses::data-model.objectschema.project-status-args"
+  ],
+  "suggestedDeletes": []
+}

@@ -68365,7 +68365,6 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-
     created_at: 2026-12-13T21:01:56.229Z
     updated_at: 2026-12-13T21:01:56.229Z
     version: 1
-
 testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c:
   id: 354990ae-d597-487b-8790-319d99b0bf80
   path: testing.testcasesketch.the-bundled-dr-architect-agents-tools-lists-every-dr-mcp-tool-dr-bot-uses-plus-the-code-checks-the-a216fc7c
@@ -68869,4 +68868,274 @@ testing.testcasesketch.dr-project-status-names-only-commands-the-cli-has-every-o
   metadata:
     created_at: 2026-12-13T21:30:33.675Z
     updated_at: 2026-12-13T21:30:33.675Z
+    version: 1
+testing.testcasesketch.in-cli-terms-drops-an-argument-hint-that-describes-the-tools-argument-a-command-having-no-such-ce97727e:
+  id: 061166dd-1fe1-4d07-beb4-d4a424fb3b54
+  path: testing.testcasesketch.in-cli-terms-drops-an-argument-hint-that-describes-the-tools-argument-a-command-having-no-such-ce97727e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms > drops an argument hint that describes the tool's argument, a command having no such option
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: inCliTerms > drops an argument hint that describes the tool's argument, a command having no such option
+  metadata:
+    created_at: 2026-12-14T02:34:25.715Z
+    updated_at: 2026-12-14T02:34:25.715Z
+    version: 1
+testing.testcasesketch.in-cli-terms-names-the-command-for-each-mcp-tool-in-the-text-from-the-one-table:
+  id: 26b7b648-dd7b-4e15-9223-cf216e67c70c
+  path: testing.testcasesketch.in-cli-terms-names-the-command-for-each-mcp-tool-in-the-text-from-the-one-table
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms > names the command for each MCP tool in the text, from the one table
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: inCliTerms > names the command for each MCP tool in the text, from the one table
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.in-cli-terms-reads-the-root-path-argument-as-model-and-leaves-other-words-alone:
+  id: c93f8cd4-105b-436e-9335-c01df97f8e5c
+  path: testing.testcasesketch.in-cli-terms-reads-the-root-path-argument-as-model-and-leaves-other-words-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms > reads the rootPath argument as --model, and leaves other words alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: inCliTerms > reads the rootPath argument as --model, and leaves other words alone
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.in-cli-terms-says-so-as-next-step-cli-does-where-no-cli-command-does-what-the-tool-does:
+  id: 635ad4b0-0db7-4a7e-9747-a087cc39cadc
+  path: testing.testcasesketch.in-cli-terms-says-so-as-next-step-cli-does-where-no-cli-command-does-what-the-tool-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms > says so, as nextStep.cli does, where no CLI command does what the tool does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: inCliTerms > says so, as nextStep.cli does, where no CLI command does what the tool does
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.mcp-answers-are-unchanged-the-handlers-still-answer-in-mcp-terms-and-log-the-mcp-line:
+  id: 5432cebe-b784-44d9-ad28-e9fb6195264e
+  path: testing.testcasesketch.mcp-answers-are-unchanged-the-handlers-still-answer-in-mcp-terms-and-log-the-mcp-line
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP answers are unchanged > the handlers still answer in MCP terms and log the [mcp] line
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: MCP answers are unchanged > the handlers still answer in MCP terms and log the [mcp] line
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp:
+  id: 4ed34aff-72c7-4091-8544-aa99be5dab77
+  path: testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: runAsCli > answers a missing model with the CLI's suggestions over the CLI, and the MCP ones over MCP
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: runAsCli > answers a missing model with the CLI's suggestions over the CLI, and the MCP ones over MCP
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.run-as-cli-is-the-cli-only-for-the-handler-it-runs-a-call-started-outside-it-meanwhile-is-an-mcp-68798f9a:
+  id: 2e9b6459-0c86-41d1-9c5f-2169b0ca4a2a
+  path: testing.testcasesketch.run-as-cli-is-the-cli-only-for-the-handler-it-runs-a-call-started-outside-it-meanwhile-is-an-mcp-68798f9a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "runAsCli > is the CLI only for the handler it runs: a call started outside it, meanwhile, is an MCP call"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: "runAsCli > is the CLI only for the handler it runs: a call started outside it, meanwhile, is an MCP call"
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.run-as-cli-logs-no-mcp-line-for-a-refusal-and-an-mcp-call-still-does-with-the-same-answer:
+  id: 52205ef5-bf51-432a-9aee-d1b4c78372c0
+  path: testing.testcasesketch.run-as-cli-logs-no-mcp-line-for-a-refusal-and-an-mcp-call-still-does-with-the-same-answer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: runAsCli > logs no [mcp] line for a refusal, and an MCP call still does, with the same answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: runAsCli > logs no [mcp] line for a refusal, and an MCP call still does, with the same answer
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-brief-and-impact-with-no-model-no-mcp-line-1b960d08:
+  id: c892490e-e355-43ab-82aa-f6b0a9e2ae5b
+  path: testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-brief-and-impact-with-no-model-no-mcp-line-1b960d08
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "runChangesetAnalysis: a refusal from each CLI face > brief and impact with no model: no [mcp] line, --model for rootPath, the CLI's own suggestions"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: "runChangesetAnalysis: a refusal from each CLI face > brief and impact with no model: no [mcp] line, --model for rootPath, the CLI's own suggestions"
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-project-status-the-tools-own-refusal-reads-in-b834eda4:
+  id: 0640bcb4-0c20-41e0-81c3-cf4b5755d361
+  path: testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-project-status-the-tools-own-refusal-reads-in-b834eda4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "runChangesetAnalysis: a refusal from each CLI face > project status: the tool's own refusal reads in CLI terms, with no [mcp] line"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: "runChangesetAnalysis: a refusal from each CLI face > project status: the tool's own refusal reads in CLI terms, with no [mcp] line"
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-the-changeset-a-brief-does-not-find-is-named-as-176a730b:
+  id: 739c6e3a-23ed-4839-99e8-cc820a2bc65e
+  path: testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-the-changeset-a-brief-does-not-find-is-named-as-176a730b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "runChangesetAnalysis: a refusal from each CLI face > the changeset a brief does not find is named as the CLI command that lists them"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: "runChangesetAnalysis: a refusal from each CLI face > the changeset a brief does not find is named as the CLI command that lists them"
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.the-shared-option-helpers-root-path-of-parse-integer-and-without-undefined-behave-as-they-did-in-bd1c5f00:
+  id: 53f3c4a6-2572-48e7-9eb4-0e7292b343ba
+  path: testing.testcasesketch.the-shared-option-helpers-root-path-of-parse-integer-and-without-undefined-behave-as-they-did-in-bd1c5f00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared option helpers > rootPathOf, parseInteger and withoutUndefined behave as they did in changeset-analysis
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: the shared option helpers > rootPathOf, parseInteger and withoutUndefined behave as they did in changeset-analysis
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-in-cli-terms-no-mcp-line-and-the-2f89b564:
+  id: cb80c4b8-3e30-4c7a-a1ef-ff47bf38799f
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-brief-and-impact-refuse-in-cli-terms-no-mcp-line-and-the-2f89b564
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset brief and dr changeset impact > brief and impact refuse in CLI terms: no [mcp] line, and the suggestions name the CLI command (#2123)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: "dr changeset brief and dr changeset impact > brief and impact refuse in CLI terms: no [mcp] line, and the suggestions name the CLI command (#2123)"
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-the-mcp-tools-still-answer-a-missing-changeset-in-mcp-efa70bf2:
+  id: 71b1fc2b-831c-44f5-a0ee-086602ea31e9
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-the-mcp-tools-still-answer-a-missing-changeset-in-mcp-efa70bf2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > the MCP tools still answer a missing changeset in MCP terms, and log it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > the MCP tools still answer a missing changeset in MCP terms, and log it
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-with-no-model-there-they-say-model-and-dr-init-not-root-8c9785c7:
+  id: bcb0294e-a248-475c-8070-119956106a34
+  path: testing.testcasesketch.dr-changeset-brief-and-dr-changeset-impact-with-no-model-there-they-say-model-and-dr-init-not-root-8c9785c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset brief and dr changeset impact > with no model there, they say --model and dr init, not rootPath and project_init
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-analysis-cli.test.ts
+        symbol: dr changeset brief and dr changeset impact > with no model there, they say --model and dr init, not rootPath and project_init
+  metadata:
+    created_at: 2026-12-14T02:34:25.716Z
+    updated_at: 2026-12-14T02:34:25.716Z
     version: 1

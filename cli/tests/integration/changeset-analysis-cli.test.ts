@@ -4,7 +4,10 @@
  * They run the tools' own handlers, so what they print is what the tools return.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { createTestWorkdir } from "../helpers/golden-copy.js";
 import { Model } from "../../src/core/model.js";
@@ -113,6 +116,54 @@ describe("dr changeset brief and dr changeset impact", () => {
       const body = jsonOf(json.stdout);
       expect(body).toMatchObject({ status: "error", code: 1 });
       expect(body.message).toContain("no-such-plan");
+    }
+  });
+
+  it("brief and impact refuse in CLI terms: no [mcp] line, and the suggestions name the CLI command (#2123)", async () => {
+    for (const command of ["brief", "impact"]) {
+      const text = await runDr(["changeset", command, "no-such-plan"], { cwd: root });
+      expect(text.exitCode).toBe(1);
+      expect(text.stderr).not.toContain("[mcp]");
+      expect(text.stderr).toContain('Use "dr changeset list" to see the staged changesets');
+      expect(text.stderr).not.toContain("changeset_list");
+      expect(text.stderr).not.toContain("status:");
+
+      const json = await runDr(["changeset", command, "no-such-plan", "--json"], { cwd: root });
+      expect(json.stderr).not.toContain("[mcp]");
+      expect(jsonOf(json.stdout).suggestions).toEqual(['Use "dr changeset list" to see the staged changesets']);
+    }
+  });
+
+  it("with no model there, they say --model and dr init, not rootPath and project_init", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "dr-no-model-"));
+    try {
+      for (const command of ["brief", "impact"]) {
+        const result = await runDr(["changeset", command, "--model", dir], { cwd: root });
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr).not.toContain("[mcp]");
+        expect(result.stderr).not.toContain("rootPath");
+        expect(result.stderr).not.toContain("project_init");
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the MCP tools still answer a missing changeset in MCP terms, and log it", async () => {
+    clearModelCache();
+    const log = spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      for (const handler of [changesetBriefHandler, changesetImpactHandler]) {
+        const result = await handler({ rootPath: root, changeset: "no-such-plan" });
+        expect(result.isError).toBe(true);
+        expect(textOf(result).suggestions).toEqual(['Use "changeset_list" to see the staged changesets (status: "all" lists every one)']);
+      }
+      expect(log.mock.calls.map((call) => String(call[0]))).toEqual([
+        expect.stringContaining("[mcp] tool error: Changeset no-such-plan not found"),
+        expect.stringContaining("[mcp] tool error: Changeset no-such-plan not found"),
+      ]);
+    } finally {
+      log.mockRestore();
     }
   });
 
