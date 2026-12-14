@@ -2280,7 +2280,7 @@ application.applicationcomponent.dr-model-check:
   type: applicationcomponent
   layer_id: application
   name: DR model check
-  description: "scripts/dr-model-check.mjs: the pull-request gate and the drift measure for this repo's own DR model (#1983). `check` (called by the dr-model-check workflow) fails a PR that changes model-relevant source (CONFIG.SOURCE_PATHS) with no documentation-robotics/ change and no recorded zero-card extract once drift passes CONFIG.MAX_DRIFT_COMMITS; `drift` measures commits and files touching those paths since the code commit the model's last as-built landing read (the reconciled.code_commit stamp), which the weekly reconcile workflow uses. Git-based and deterministic; a problem measuring warns and passes."
+  description: "scripts/dr-model-check.mjs: the pull-request gate and the drift measure for this repo's own DR model (#1983). `check` (called by the dr-model-check workflow) fails a PR that changes model-relevant source (CONFIG.SOURCE_PATHS) with no documentation-robotics/ change and no recorded zero-card extract, when it changes more than CONFIG.MAX_PR_SOURCE_FILES of them or drift passes CONFIG.MAX_DRIFT_COMMITS; a PR that changes the model passes, and carries a drift note and a warning annotation when drift (read at the PR head) is over the threshold. `drift` measures commits and files touching those paths since the code commit the model's last as-built landing read (the reconciled.code_commit stamp), which the weekly reconcile workflow uses. Git-based and deterministic; a problem measuring warns and passes."
   attributes:
     type: runnable-unit
   source_reference:

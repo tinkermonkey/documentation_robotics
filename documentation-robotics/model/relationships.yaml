@@ -49629,6 +49629,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-zero-card-record-on-a-drifted-base-passes-with-no-drift-note
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.accepted-gap-helpers-codebase-verify-reports-a-gap-the-routes-handler-contradicts
   target: application.applicationfunction.route-handler-contradictions
   predicate: tests
@@ -81263,6 +81269,12 @@
   category: structural
 - source: testing.testcasesketch.port-choice-takes-the-next-free-port-when-8080-is-taken
   target: application.applicationfunction.choose-serve-port
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.pr-whose-model-change-lands-a-reconcile-is-not-noted-as-drifted
+  target: application.applicationfunction.run-check
   predicate: tests
   layer: testing
   targetLayer: application
