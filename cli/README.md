@@ -146,7 +146,9 @@ dr project status           # Where the project stands with DR, and what to do n
 it first, as one with the dr MCP tools calls the tool. It prints the tool's JSON (`--task plan|review|reconcile`
 says what the session is for, `--list <name>` with `--limit` and `--offset` pages one of its lists,
 `--model <path>` names the project). Its `nextStep` names an MCP tool; `nextStep.cli` says which command does the
-same thing (`changeset_brief` is `dr changeset brief`), or that none does.
+same thing (`changeset_brief` is `dr changeset brief`), or that none does. When this command or
+`dr changeset brief|impact` refuses, it says so in CLI terms: no `[mcp]` line on stderr, and the same table names
+the command in its suggestions (`dr changeset list`, `--model`), or says that no command does it.
 
 ### Model Farms
 
