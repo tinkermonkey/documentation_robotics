@@ -97,8 +97,9 @@ export const DR_MCP_CHANGESET_TOOLS: readonly string[] = Object.freeze([
 ]);
 
 /**
- * The code checks the dr-architect agent lists besides what DrBot uses (#1990, #2029): a review's
- * fresh subagent runs them, DrBot leaves them to the user's own session (see above). The bundled
+ * The code checks and the landing preview the dr-architect agent lists besides what DrBot uses
+ * (#1990, #2029, #2162): a review's fresh subagent runs them, DrBot leaves them to the user's own
+ * session (see above; the chat guard refuses the preview with the landing it serves). The bundled
  * agent lists them, so DrBot's launch takes them off the tool list of every copy it passes with --agents.
  * A copy Claude Code loads from its own file is not passed (no --restricted); the chat guard refuses the calls.
  */
@@ -107,6 +108,7 @@ export const DR_MCP_CODE_CHECK_TOOLS: readonly string[] = Object.freeze([
   "codebase_extract",
   "codebase_verify",
   "codebase_tests",
+  "changeset_commit_preview",
 ]);
 
 /**
@@ -115,8 +117,8 @@ export const DR_MCP_CODE_CHECK_TOOLS: readonly string[] = Object.freeze([
  */
 export const DRBOT_NO_CODE_CHECKS =
   "In this chat (DrBot) you do not have the code-check tools (codebase_index, codebase_extract, codebase_verify, " +
-  "codebase_tests): they are refused here, so ignore \"Running the code checks\" above. If a check needs them, say " +
-  "that it needs a session that has them, and don't call them.";
+  "codebase_tests) or changeset_commit_preview: they are refused here, so ignore \"Running the code checks\" above. " +
+  "If a check needs them, say that it needs a session that has them, and don't call them.";
 
 export type DrBotMode = "read-safe" | "changesets" | "danger";
 

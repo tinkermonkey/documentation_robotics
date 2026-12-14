@@ -79,6 +79,8 @@ npm run test              # Run all tests
 pre-commit run --all-files
 ```
 
+A fresh git worktree has no `node_modules` anywhere: run `npm ci` at the repo root, in `cli/` and in `cli-validation/test-suite` (the `test:fs-compatibility` scripts stop and say so when that one is missing), then `npm run build` in `cli/`.
+
 See `cli/README.md` for complete setup and usage documentation.
 
 ## DR practice: this repo keeps its own model

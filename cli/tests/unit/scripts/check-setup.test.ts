@@ -78,6 +78,23 @@ describe("check-setup (#1740, #1987)", () => {
     expect(setupProblem(cliDir, { root: true })).toBeNull();
   });
 
+  it("names the fs-compatibility suite's own install when --suite is asked and it is missing (#2153)", () => {
+    installCli();
+    installRoot();
+    buildCli();
+    touch("cli-validation", "test-suite", "package.json");
+    expect(setupProblem(cliDir, { suite: true })).toBe("run `npm ci` in cli-validation/test-suite");
+    expect(setupProblem(cliDir)).toBeNull(); // only the suite's scripts ask for it
+    touch("cli-validation", "test-suite", "node_modules", "yaml", "package.json");
+    expect(setupProblem(cliDir, { suite: true })).toBeNull();
+  });
+
+  it("does not ask for the suite install where the suite does not exist", () => {
+    installCli();
+    buildCli();
+    expect(setupProblem(cliDir, { suite: true })).toBeNull();
+  });
+
   it("still runs when the script is reached through a symlink (it exits 1 on a missing install)", () => {
     const script = path.resolve(__dirname, "../../../scripts/check-setup.js");
     const scriptsDir = path.join(cliDir, "scripts");

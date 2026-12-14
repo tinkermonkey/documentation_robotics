@@ -59089,7 +59089,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-does-not-ask-for-the-suite-install-where-the-suite-does-not-exist
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-setup-1740-1987-leaves-the-repo-root-install-alone-unless-asked-building-needs-only-cli-ci-e6693122
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-names-the-fs-compatibility-suites-own-install-when-suite-is-asked-and-it-is-b63cdeee
   target: application.applicationfunction.setup-problem
   predicate: tests
   layer: testing

@@ -1,0 +1,10 @@
+id: changeset-1797283118998-76ksao5vi
+name: setup-suite-install-check
+description: "check-setup's --suite check (#2153): two test cases of setupProblem"
+created: 2026-12-14T21:18:39.064Z
+modified: 2026-12-14T21:21:52.489Z
+status: committed
+baseSnapshot: v2:sha256:725ea8241bb6df6fcbc1eb3375c84edc8013945c985e205f379f2f62f5c2b775
+origin:
+  kind: plan
+purpose: plan
