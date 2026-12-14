@@ -18,6 +18,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
+import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 /**
  * An element snapshot staged by an add, with an update applied: the top-level keys the update
@@ -261,6 +262,15 @@ export class MutationHandler {
       // The element is the projected one, so this update's snapshot already holds the earlier one's.
       const earlier = await this.stagedUpdateToFoldInto(activeChangeset, element);
       if (earlier) {
+        // A cleared reference is `source_reference: null` in the earlier snapshot; this one is the
+        // projected element's, which leaves the key out when there is no reference, and a snapshot
+        // that says nothing keeps the base element's reference at landing.
+        if (
+          readStagedSourceReference(earlier.after).present &&
+          !readStagedSourceReference(this.context.after).present
+        ) {
+          setStagedSourceReference(this.context.after, undefined);
+        }
         await this.stagingManager.restage(activeChangeset.id, earlier.elementId, {
           type: "update",
           elementId: earlier.elementId,

@@ -268,6 +268,7 @@ export interface BriefFieldChange {
   added?: string[];
   removed?: string[];
   provenance?: { before?: string; after?: string };
+  repository?: { before?: unknown; after?: unknown };
 }
 
 export interface BriefElementChange {
@@ -929,7 +930,9 @@ function diffSourceReference(before: SourceReference | undefined, after: SourceR
   const removed = was.filter((key) => !now.includes(key));
   const provenanceChanged = before?.provenance !== after?.provenance;
   const repositoryChanged = JSON.stringify(before?.repository ?? null) !== JSON.stringify(after?.repository ?? null);
-  if (added.length === 0 && removed.length === 0 && !provenanceChanged && !repositoryChanged) return undefined;
+  if (added.length === 0 && removed.length === 0 && was.length === now.length && !provenanceChanged && !repositoryChanged) {
+    return undefined;
+  }
   return {
     field: "source_reference",
     before: was.length,
@@ -937,6 +940,7 @@ function diffSourceReference(before: SourceReference | undefined, after: SourceR
     ...(added.length > 0 ? { added } : {}),
     ...(removed.length > 0 ? { removed } : {}),
     ...(provenanceChanged ? { provenance: { before: before?.provenance, after: after?.provenance } } : {}),
+    ...(repositoryChanged ? { repository: { before: before?.repository, after: after?.repository } } : {}),
   };
 }
 

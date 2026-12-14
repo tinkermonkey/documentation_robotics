@@ -124,6 +124,26 @@ describe("repeat updates to one base element are one staged update (#2053)", () 
     expect(element.getMetadata()!.version).toBe(2);
   });
 
+  it("keeps a cleared source reference cleared when a later update folds into the one that cleared it", async () => {
+    await addService();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    await update({ clearSourceReference: true });
+    const second = await update({ description: "Takes and confirms the order" });
+    expect(second.foldedIntoUpdate).toBe(true);
+
+    const brief = parse(await changesetBriefHandler({ changeset: "plan", rootPath }));
+    expect(brief.summary.elementsUpdated).toBe(1);
+
+    clearModelCache();
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    await manager.commit(model, (await manager.load("plan"))!.id!, { validate: false });
+    clearModelCache();
+    const element = (await (await Model.load(rootPath, { lazyLoad: false })).getBaseLayer("application"))!.getElement(SERVICE)!;
+    expect(element.description).toBe("Takes and confirms the order");
+    expect(element.getSourceReference()).toBeUndefined();
+  });
+
   it("reports the distinct elements for a changeset staged with two updates to one element", async () => {
     const summary = summarizeChangeset([
       { type: "update", elementId: SERVICE, layerName: "application", before: { name: "a" }, after: { name: "b" }, timestamp: "t", sequenceNumber: 1 },

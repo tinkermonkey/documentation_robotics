@@ -700,6 +700,7 @@ export class StagingAreaManager {
     elementId: string,
     change: Omit<StagedChange, "sequenceNumber">
   ): Promise<void> {
+    await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
 
     const changeset = await this.load(changesetId);
