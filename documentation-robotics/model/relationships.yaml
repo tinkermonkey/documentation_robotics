@@ -13863,6 +13863,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.clear-active-marker
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.clear-active-marker
   target: application.applicationfunction.legacy-active-marker-path
   predicate: depends-on
   layer: application
@@ -29765,6 +29770,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.record-changeset-write
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.record-for
   target: application.applicationfunction.tools-dir
   predicate: depends-on
@@ -31630,6 +31640,11 @@
   category: structural
 - source: application.applicationfunction.result-of
   target: application.applicationfunction.staleness
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.retire-legacy-active-marker
+  target: application.applicationfunction.clear-active-marker
   predicate: depends-on
   layer: application
   category: structural
@@ -34797,6 +34812,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.staged-changeset-storage-create
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.staged-changeset-storage-declare-purpose
   target: data-model.objectschema.purpose-declaration
   predicate: accesses
@@ -34987,6 +35007,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-save
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-save
   target: application.applicationservice.changeset-import-command
   predicate: realizes
   layer: application
@@ -35088,6 +35113,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-update-review
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-update-review
   target: application.applicationfunction.file-lock-with-lock
@@ -40105,6 +40135,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.write-active-marker
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-active-marker
   target: application.applicationfunction.legacy-active-marker-path
   predicate: depends-on
   layer: application
@@ -40129,6 +40164,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.write-base-index
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.write-base-index
   target: application.applicationfunction.format-index
@@ -40265,6 +40305,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.write-landed-note
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.write-landed-note
   target: application.applicationservice.changeset-commit-handler
@@ -53614,6 +53659,42 @@
   category: structural
 - source: testing.testcasesketch.changeset-discard-requires-confirm-and-leaves-the-changeset-untouched-without-it
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-creates-a-changesets-files-with-no-temp-file-left-behind
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-metadata-yaml-changes-yaml-and-the-unstaged-a0fa9e4d
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-the-active-marker-the-landed-note-and-the-last-734f5bca
+  target: application.applicationfunction.clear-active-marker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-the-active-marker-the-landed-note-and-the-last-734f5bca
+  target: application.applicationfunction.record-changeset-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-the-active-marker-the-landed-note-and-the-last-734f5bca
+  target: application.applicationfunction.write-active-marker
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-the-active-marker-the-landed-note-and-the-last-734f5bca
+  target: application.applicationfunction.write-landed-note
   predicate: tests
   layer: testing
   targetLayer: application
@@ -71602,6 +71683,30 @@
   category: structural
 - source: testing.testcasesketch.fetch-corpora-reports-a-failed-fetch-and-leaves-the-unfinished-clone-where-it-is
   target: application.applicationfunction.fetch-corpora
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-i-o-utilities-atomic-write-should-leave-each-of-several-concurrent-writers-content-whole-and-5a983a33
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-i-o-utilities-atomic-write-should-not-leave-temp-file-on-success
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-i-o-utilities-atomic-write-should-remove-its-temp-file-and-throw-when-the-write-fails
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-i-o-utilities-atomic-write-should-replace-the-file-rather-than-rewrite-it-in-place
+  target: application.applicationfunction.atomic-write
   predicate: tests
   layer: testing
   targetLayer: application

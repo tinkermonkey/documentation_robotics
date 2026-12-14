@@ -1,0 +1,14 @@
+id: changeset-1797215129258-xn84yaw2y
+name: extract-6ac1123..43aa112
+description: "As-built record for #2141 / #2132 (changeset files written atomically): verifies the plan `2141-landing-test-flake` against the code the PR builds."
+created: 2026-12-14T02:25:29.305Z
+modified: 2026-12-14T02:46:05.062Z
+status: recorded
+baseSnapshot: v2:sha256:7728440caab362f56ae32c6d9353beb7b0b4c5699de2495842b4fce0df772001
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797214335452-ozn3z9htf
+scope:
+  since: 6ac1123580c75f5c0aeb5d1352bbb33cba9faa39
+  codeCommit: 43aa1120a685dd87e9268ffc046944b26b9deb9b

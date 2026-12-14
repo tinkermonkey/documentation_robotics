@@ -1,0 +1,15 @@
+id: changeset-1797214335452-ozn3z9htf
+name: 2141-landing-test-flake
+description: |-
+  Fix #2132 (milestone 0.20.0, #2141): a reader sometimes saw a half-written changeset `metadata.yaml` while a landing was writing it, because changeset files are written in place (truncate, then write). Write them atomically (unique temp file, then rename) so a reader sees the old file or the new one, never a partial one.
+
+  **In scope:** the atomic write helper in `cli/src/utils/file-io.ts` (`atomicWrite`, unique temp name); `StagedChangesetStorage` writes (`metadata.yaml`, `changes.yaml`, the unstaged and review files); the active-changeset marker, the landed note and the changeset write-activity file; the base index. No new element types; no spec change.
+
+  **Done when:** `staging-area-landing-serializes-writes` passes repeatedly under the `--concurrent` unit block, a test shows a reader never sees a partial changeset file, and `npm run test:unit` and `npm run test:integration` pass.
+created: 2026-12-14T02:12:15.504Z
+modified: 2026-12-14T02:46:05.042Z
+status: committed
+baseSnapshot: v2:sha256:7728440caab362f56ae32c6d9353beb7b0b4c5699de2495842b4fce0df772001
+origin:
+  kind: plan
+purpose: plan
