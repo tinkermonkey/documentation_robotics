@@ -73296,3 +73296,309 @@ testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-plan-and-the-base
     created_at: 2026-12-14T22:42:37.994Z
     updated_at: 2026-12-14T22:42:37.994Z
     version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77:
+  id: 30081bdb-b026-42e7-b7d0-beaa2c6e942a
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file still replaces every location, and says so in its help"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file still replaces every location, and says so in its help"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-locations-258248c7:
+  id: b866ddef-fc8a-44de-9382-933f8d3cde43
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-locations-258248c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds locations beside the existing ones, repeatably"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds locations beside the existing ones, repeatably"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-to-an-element-1d34ea54:
+  id: 5314b39c-ade9-4503-9aa7-242ffcbccd81
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-to-an-element-1d34ea54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds to an element the changeset itself adds"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds to an element the changeset itself adds"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-does-what-the-mcp-e886e88e:
+  id: 1fe30055-1655-4852-b19c-00e2bc9de9c3
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-does-what-the-mcp-e886e88e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > does what the MCP model_update addSourceLocation does"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > does what the MCP model_update addSourceLocation does"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-puts-a-symbol-on-823ec719:
+  id: 0f582112-51c7-43c9-bc45-f9f34fdd7de1
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-puts-a-symbol-on-823ec719
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > puts a symbol on the file's bare location, and never adds a location twice"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > puts a symbol on the file's bare location, and never adds a location twice"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-refuses-a-value-24b8a513:
+  id: 3dc3dccb-734f-4567-8b16-b0d506731b30
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-refuses-a-value-24b8a513
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > refuses a value with no file and a clear with an add"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > refuses a value with no file and a clear with an add"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-stages-the-added-2b8c6086:
+  id: f1ab9c59-9b71-45d4-8233-a734d9ac02dd
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-stages-the-added-2b8c6086
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > stages the added locations in the active changeset, beside the base's"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > stages the added locations in the active changeset, beside the base's"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-880fe7ed:
+  id: ce97e179-97b3-408b-9748-11d8e6175f2d
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-880fe7ed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids of elements the changeset adds, given their UUIDs"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids of elements the changeset adds, given their UUIDs"
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-268fc926:
+  id: eec82ad1-02fb-434d-b9f1-445a63920f3b
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-268fc926
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids when given the UUIDs of base elements"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids when given the UUIDs of base elements"
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-15d5d714:
+  id: 493bac46-f707-4bc4-9445-f301506e7721
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-15d5d714
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the same change whether given UUIDs or path ids, and finds the duplicate"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the same change whether given UUIDs or path ids, and finds the duplicate"
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-keeps-74437b1b:
+  id: da96ebb4-d366-4309-a8f4-b0906f2287fa
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-keeps-74437b1b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > keeps the rest of the changeset when it unstages the add"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > keeps the rest of the changeset when it unstages the add"
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-still-02f3c0cb:
+  id: c2e62a31-4d55-4956-951b-160f0bc7cdc1
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-still-02f3c0cb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > still stages a delete (and its relationship removals) for an element in the base model"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > still stages a delete (and its relationship removals) for an element in the base model"
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-4c0ececa:
+  id: 5697d969-d590-4879-990e-51e2f689ec9d
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-4c0ececa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages relationships staged against the element's UUID too"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages relationships staged against the element's UUID too"
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-7007a973:
+  id: a7746d3f-ad38-4065-b9f8-42bf6a7fd3f6
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-7007a973
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages the add and its relationships, leaving nothing of the element"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages the add and its relationships, leaving nothing of the element"
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42:
+  id: 2b283411-7c04-4024-a8c6-7f381309a3cf
+  path: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_delete of an element the changeset adds > does the same in a list, and a list sent again is unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-delete-staged-add.test.ts
+        symbol: model_delete of an element the changeset adds > does the same in a list, and a list sent again is unchanged
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-still-stages-a-delete-for-an-element-of-the-base-model:
+  id: 0fd88bd6-59c0-471c-8406-7a93fada8764
+  path: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-still-stages-a-delete-for-an-element-of-the-base-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_delete of an element the changeset adds > still stages a delete for an element of the base model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-delete-staged-add.test.ts
+        symbol: model_delete of an element the changeset adds > still stages a delete for an element of the base model
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1
+testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-unstages-the-add-and-its-relationships-and-says-so:
+  id: a731bee1-b88b-471e-95f6-7d07cee8e380
+  path: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-unstages-the-add-and-its-relationships-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_delete of an element the changeset adds > unstages the add and its relationships and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-delete-staged-add.test.ts
+        symbol: model_delete of an element the changeset adds > unstages the add and its relationships and says so
+  metadata:
+    created_at: 2026-12-14T23:25:26.928Z
+    updated_at: 2026-12-14T23:25:26.928Z
+    version: 1

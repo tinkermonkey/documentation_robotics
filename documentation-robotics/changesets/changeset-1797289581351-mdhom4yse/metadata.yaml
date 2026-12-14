@@ -1,0 +1,20 @@
+id: changeset-1797289581351-mdhom4yse
+name: cli-writes-match-tools
+description: |-
+  The dr CLI's write commands stage what the MCP tools stage (#2045, #2046, #2022; workstream "Commands and tools agree with each other", milestone 0.21.0).
+
+  **In scope:**
+  - `dr relationship add` binds a staged relationship to the path ids of its ends, whatever the user typed (a UUID resolves through the changeset graph): `application.applicationfunction.add-relationship`.
+  - A delete of an element this changeset itself adds unstages the add and the relationship adds naming it, instead of staging a delete on top (new shared `stagedAddKeysOf`, called from `MutationHandler.executeDelete`, so `dr delete` and the MCP `model_delete` stay one path). The triage found `model_delete` kept both too (its `unstagedElementAdd` only recognises a re-sent delete), so the MCP tool changes with the CLI.
+  - `dr update --add-source-location <file>[:symbol]` (repeatable) adds locations through the shared `settleSourceLocationChange` (via `settleSourceLocationAdds`), as `model_update`'s `addSourceLocation` does; `--source-file` help says it replaces.
+
+  **Review notes (own, nobody else was there):** `renameElementId` also calls `executeDelete`, but only with no changeset active, so a rename is unaffected. The catalog refuses a `depends-on` from `update-command` to an application function, so the links to the new functions are `realizes` toward the services. Plan drift on main is large (project_status said reconcile first); that is the coordinator's reconcile, not this change's.
+
+  **Done when:** each report has a test; the CLI and the tools stage the same changes.
+created: 2026-12-14T23:06:21.408Z
+modified: 2026-12-14T23:27:30.816Z
+status: committed
+baseSnapshot: v2:sha256:87528d3c7b7a134682ad980ee8bcdab6a3034272bc007bcbdcae9d6973e4176d
+origin:
+  kind: plan
+purpose: plan

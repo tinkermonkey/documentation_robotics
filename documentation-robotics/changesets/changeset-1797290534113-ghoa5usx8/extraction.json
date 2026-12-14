@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797290534113-ghoa5usx8",
+  "changesetName": "extract-c290713..f927fe7",
+  "gitHead": "f927fe7ae1dfdc63aa0e7d32a69931cabafa40dd",
+  "since": "c290713ceeff523170b97cab5f6207aac0f84308",
+  "layers": null,
+  "writtenAt": "2026-12-14T23:23:33.845Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.mutation-handler-was-unstaged-add",
+      "file": "cli/src/core/mutation-handler.ts",
+      "symbol": "MutationHandler.wasUnstagedAdd",
+      "name": "MutationHandler.wasUnstagedAdd",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-add-keys-of",
+      "file": "cli/src/core/relationship-staging.ts",
+      "symbol": "stagedAddKeysOf",
+      "name": "stagedAddKeysOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.parse-source-location-spec",
+      "file": "cli/src/utils/source-reference.ts",
+      "symbol": "parseSourceLocationSpec",
+      "name": "parseSourceLocationSpec",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settle-source-location-adds",
+      "file": "cli/src/utils/source-reference.ts",
+      "symbol": "settleSourceLocationAdds",
+      "name": "settleSourceLocationAdds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file still replaces every location, and says so in its help",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file still replaces every location, and says so in its help",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-locations-258248c7",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds locations beside the existing ones, repeatably",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds locations beside the existing ones, repeatably",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-to-an-element-1d34ea54",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds to an element the changeset itself adds",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > adds to an element the changeset itself adds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-does-what-the-mcp-e886e88e",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > does what the MCP model_update addSourceLocation does",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > does what the MCP model_update addSourceLocation does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-puts-a-symbol-on-823ec719",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > puts a symbol on the file's bare location, and never adds a location twice",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > puts a symbol on the file's bare location, and never adds a location twice",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-refuses-a-value-24b8a513",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > refuses a value with no file and a clear with an add",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > refuses a value with no file and a clear with an add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-stages-the-added-2b8c6086",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > stages the added locations in the active changeset, beside the base's",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > stages the added locations in the active changeset, beside the base's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-880fe7ed",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids of elements the changeset adds, given their UUIDs",
+      "name": "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids of elements the changeset adds, given their UUIDs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-268fc926",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids when given the UUIDs of base elements",
+      "name": "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the path ids when given the UUIDs of base elements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-15d5d714",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the same change whether given UUIDs or path ids, and finds the duplicate",
+      "name": "dr write commands stage what the MCP tools stage > #2045: relationship add binds to path ids > stages the same change whether given UUIDs or path ids, and finds the duplicate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-keeps-74437b1b",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > keeps the rest of the changeset when it unstages the add",
+      "name": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > keeps the rest of the changeset when it unstages the add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-still-02f3c0cb",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > still stages a delete (and its relationship removals) for an element in the base model",
+      "name": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > still stages a delete (and its relationship removals) for an element in the base model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-4c0ececa",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages relationships staged against the element's UUID too",
+      "name": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages relationships staged against the element's UUID too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-7007a973",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages the add and its relationships, leaving nothing of the element",
+      "name": "dr write commands stage what the MCP tools stage > #2046: delete of an element the changeset adds > unstages the add and its relationships, leaving nothing of the element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42",
+      "file": "cli/tests/unit/mcp/model-delete-staged-add.test.ts",
+      "symbol": "model_delete of an element the changeset adds > does the same in a list, and a list sent again is unchanged",
+      "name": "model_delete of an element the changeset adds > does the same in a list, and a list sent again is unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-still-stages-a-delete-for-an-element-of-the-base-model",
+      "file": "cli/tests/unit/mcp/model-delete-staged-add.test.ts",
+      "symbol": "model_delete of an element the changeset adds > still stages a delete for an element of the base model",
+      "name": "model_delete of an element the changeset adds > still stages a delete for an element of the base model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-unstages-the-add-and-its-relationships-and-says-so",
+      "file": "cli/tests/unit/mcp/model-delete-staged-add.test.ts",
+      "symbol": "model_delete of an element the changeset adds > unstages the add and its relationships and says so",
+      "name": "model_delete of an element the changeset adds > unstages the add and its relationships and says so",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.mutation-handler::assigned-to::application.applicationfunction.mutation-handler-was-unstaged-add",
+    "application.applicationcomponent.schema-validator::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.add-relationship::accesses::data-model.schemadefinition.add-relationship-outcome",
+    "application.applicationfunction.add-relationship::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.changed-fields::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.delete-element-batch::accesses::data-model.objectschema.model-delete-args",
+    "application.applicationfunction.delete-element-batch::depends-on::application.applicationfunction.changeset-graph-build",
+    "application.applicationfunction.effective-attribute-patch::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.element-identifiers::realizes::application.applicationservice.delete-command",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.delete-command",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.delete-command",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.mutation-handler-execute-delete::depends-on::application.applicationfunction.staged-add-keys-of",
+    "application.applicationfunction.mutation-handler-execute-delete::depends-on::application.applicationfunction.staging-area-manager-stage-many",
+    "application.applicationfunction.mutation-handler-was-unstaged-add::realizes::application.applicationservice.delete-command",
+    "application.applicationfunction.parse-json-object-option::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.resolve-attribute-update::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.schema-lookup-hint::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.schema-validator-validate-layer::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.set-staged-source-reference::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.settle-source-location-adds::accesses::data-model.objectschema.source-reference",
+    "application.applicationfunction.settle-source-location-adds::accesses::data-model.objectschema.source-reference-options",
+    "application.applicationfunction.settle-source-location-adds::accesses::data-model.schemadefinition.hint-surface",
+    "application.applicationfunction.settle-source-location-adds::depends-on::application.applicationfunction.settle-source-location-change",
+    "application.applicationfunction.staged-add-keys-of::accesses::data-model.objectschema.staged-change",
+    "application.applicationfunction.staged-add-keys-of::depends-on::application.applicationfunction.staged-relationship-triple",
+    "application.applicationfunction.staged-source-reference::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.delete-command",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.update-command",
+    "testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42::tests::application.applicationservice.model-delete-handler",
+    "testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-still-stages-a-delete-for-an-element-of-the-base-model::tests::application.applicationservice.model-delete-handler",
+    "testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-unstages-the-add-and-its-relationships-and-says-so::tests::application.applicationservice.model-delete-handler"
+  ],
+  "suggestedDeletes": []
+}

@@ -998,6 +998,7 @@ application.applicationservice.update-command:
   type: applicationservice
   layer_id: application
   name: updateCommand
+  description: dr update. --source-file replaces every source location of the element; the repeatable --add-source-location <file>[:symbol] adds one beside the others (#2022).
   attributes:
     serviceType: synchronous
   source_reference:

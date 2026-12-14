@@ -26360,6 +26360,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-delete
+  target: application.applicationfunction.staged-add-keys-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-execute-delete
   target: application.applicationfunction.staging-area-manager-get-active
   predicate: depends-on
   layer: application
@@ -26446,6 +26451,11 @@
   category: structural
 - source: application.applicationfunction.mutation-handler-was-folded-into-update
   target: application.applicationservice.update-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-was-unstaged-add
+  target: application.applicationservice.delete-command
   predicate: realizes
   layer: application
   category: structural
@@ -27896,6 +27906,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.parse-source-location-spec
+  target: application.applicationservice.update-command
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.parse-system-structure
   target: application.dataobject.changeset
@@ -34923,6 +34938,21 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.settle-source-location-adds
+  target: application.applicationfunction.settle-source-location-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-source-location-adds
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-source-location-adds
+  target: application.applicationservice.update-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.settle-source-location-change
   target: application.applicationservice.model-update-handler
   predicate: realizes
@@ -36019,6 +36049,16 @@
   category: structural
 - source: application.applicationfunction.staged-active-changeset
   target: application.applicationservice.completeness-judge-run
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-add-keys-of
+  target: application.applicationservice.delete-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-add-keys-of
+  target: application.applicationservice.model-delete-handler
   predicate: realizes
   layer: application
   category: structural
@@ -71172,6 +71212,90 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-locations-258248c7
+  target: application.applicationservice.update-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-adds-to-an-element-1d34ea54
+  target: application.applicationservice.update-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-does-what-the-mcp-e886e88e
+  target: application.applicationservice.update-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-puts-a-symbol-on-823ec719
+  target: application.applicationservice.update-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-refuses-a-value-24b8a513
+  target: application.applicationservice.update-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77
+  target: application.applicationservice.update-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-stages-the-added-2b8c6086
+  target: application.applicationservice.update-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-15d5d714
+  target: application.applicationfunction.add-relationship
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-268fc926
+  target: application.applicationfunction.add-relationship
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2045-relationship-add-binds-to-path-ids-stages-the-880fe7ed
+  target: application.applicationfunction.add-relationship
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-4c0ececa
+  target: application.applicationservice.delete-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-7007a973
+  target: application.applicationservice.delete-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-keeps-74437b1b
+  target: application.applicationservice.delete-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2046-delete-of-an-element-the-changeset-adds-still-02f3c0cb
+  target: application.applicationservice.delete-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.drift-over-the-threshold-fails-a-pr-that-exceeds-nothing-else
   target: application.applicationfunction.run-check
   predicate: tests
@@ -79808,6 +79932,24 @@
   category: structural
 - source: testing.testcasesketch.model-add-with-a-list-d3-writes-the-model-when-no-changeset-is-active
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42
+  target: application.applicationservice.model-delete-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-still-stages-a-delete-for-an-element-of-the-base-model
+  target: application.applicationservice.model-delete-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-unstages-the-add-and-its-relationships-and-says-so
+  target: application.applicationservice.model-delete-handler
   predicate: tests
   layer: testing
   targetLayer: application
