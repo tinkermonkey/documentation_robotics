@@ -23,10 +23,8 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
 ## Before you start
 
-- You need the `dr` MCP server. Its tools show up as `mcp__plugin_dr_dr__<tool>` from the `dr`
-  plugin, or `mcp__dr__<tool>` when the server is registered by hand as `dr`. If they are missing,
-  tell the user to install the `dr` plugin (see `integrations/claude_code/docs/MCP_SERVER.md`)
-  and stop. Don't fall back to prose.
+- You need the `dr` MCP server. Check for its tools first, before planning: they are named
+  (`mcp__plugin_dr_dr__<tool>` from the `dr` plugin, `mcp__dr__<tool>` when the server is registered by hand as `dr`). They may be deferred: load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are missing. If there are none, the `dr` plugin is not installed for this user, or `dr` is not on `PATH`: say so first, once, and stop. The fix is `npm install -g @documentation-robotics/cli codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`), then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`). Don't fall back to prose.
 - Staging writes files under `documentation-robotics/changesets/`. If the session is in plan mode,
   say that the plan will be a changeset and leave plan mode before staging.
 - If the project has no model yet, propose a name and confirm it with the human before
@@ -121,6 +119,13 @@ A changeset is for a change to the model; a change to behavior only, which leave
    Wait for their answer. Find the goal,
    requirement or feature it serves (`model_search` in motivation, business, product). If there is
    none, stage one, or ask the human what the change is for.
+
+   If the index can't be made (`codebase_index` answers "No code analyzer is installed"), plan anyway,
+   and say plainly, in the changeset's intent and to the human, that **the plan was made without a code
+   index**: nothing in it was checked against the code, and Verify can't run until there is one. The
+   analyzer is `codebase-memory-mcp` 0.13.0 or later, installed with `npm install -g codebase-memory-mcp`
+   by the user (a global install is theirs to run); once it is on the dr MCP server's PATH (restart the
+   client), `codebase_index` works.
 
 2. **Orient.** `model_search` / `model_show` / `model_trace` for the elements the change touches.
    Inside a changeset these read the plan as it stands (each result carries a change status).
