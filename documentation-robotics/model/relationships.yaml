@@ -9230,12 +9230,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.assert-running-code-installed
-  target: application.applicationfunction.cli-fallback-for
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.assert-running-code-installed
-  target: application.applicationfunction.with-writing-tool
+  target: application.applicationfunction.running-code-changed-error
   predicate: depends-on
   layer: application
   category: structural
@@ -24708,6 +24703,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.with-writing-tool
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.measure-drift
   target: application.applicationfunction.reconcile-baseline
   predicate: depends-on
@@ -34052,6 +34052,22 @@
   target: application.applicationfunction.central-link
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.running-code-changed-error
+  target: application.applicationfunction.cli-fallback-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.running-code-changed-error
+  target: application.applicationfunction.with-writing-tool
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.running-code-changed-error
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.running-code-drift
   target: application.applicationfunction.read-installed-cli
