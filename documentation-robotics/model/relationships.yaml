@@ -79173,6 +79173,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-add-a-long-names-untruncated-id-when-the-batch-refused-the-element-2048-2081-reports-a-link-b5ce0e7d
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-add-a-long-names-untruncated-id-when-the-batch-refused-the-element-2048-2081-reports-a-link-e9726552
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-add-a-name-whose-element-is-held-under-an-earlier-rules-id-1297-reports-target-end-links-by-235a0223
   target: application.applicationfunction.clear-model-cache
   predicate: tests

@@ -1,0 +1,15 @@
+id: changeset-1797287142854-nol1b9ooj
+name: batch-links-bind-review-fixes
+description: |-
+  Review fixes for PR 2242 (#2048, #2081): a link by a long name's untruncated id honours an id the batch contested, and an exact id wins over the untruncated lookup.
+
+  **In scope:** two test sketches in `cli/tests/unit/mcp/model-add-long-name-links.test.ts`, each linked to `application.applicationservice.model-add-handler`.
+
+  **Done when:** the sketches are landed and verified against an extract since the PR's base.
+created: 2026-12-14T22:25:42.922Z
+modified: 2026-12-14T22:27:13.992Z
+status: committed
+baseSnapshot: v2:sha256:e070bcf79224c642f42a77bb56126a5dcd90b70da5c57846c246219b8ed7c142
+origin:
+  kind: plan
+purpose: plan

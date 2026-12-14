@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797287190607-zfsy205m9",
+  "changesetName": "batch-links-bind-review-fixes-as-built",
+  "gitHead": "ff5c09c60466a9610453b77fad8b279648991df5",
+  "since": "782cfcd7",
+  "layers": null,
+  "writtenAt": "2026-12-14T22:26:32.386Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.model-add-a-long-names-untruncated-id-when-the-batch-refused-the-element-2048-2081-reports-a-link-e9726552",
+      "file": "cli/tests/unit/mcp/model-add-long-name-links.test.ts",
+      "symbol": "model_add: a long name's untruncated id when the batch refused the element (#2048, #2081) > reports a link by the untruncated id as it does one by the shortened id when the batch sends the name twice with other content",
+      "name": "model_add: a long name's untruncated id when the batch refused the element (#2048, #2081) > reports a link by the untruncated id as it does one by the shortened id when the batch sends the name twice with other content",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-a-long-names-untruncated-id-when-the-batch-refused-the-element-2048-2081-reports-a-link-b5ce0e7d",
+      "file": "cli/tests/unit/mcp/model-add-long-name-links.test.ts",
+      "symbol": "model_add: a long name's untruncated id when the batch refused the element (#2048, #2081) > reports a link by the untruncated id when the model holds the element and the batch sends it with other content",
+      "name": "model_add: a long name's untruncated id when the batch refused the element (#2048, #2081) > reports a link by the untruncated id when the model holds the element and the batch sends it with other content",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
