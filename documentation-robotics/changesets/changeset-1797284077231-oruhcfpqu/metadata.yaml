@@ -1,0 +1,14 @@
+id: changeset-1797284077231-oruhcfpqu
+name: asbuilt-upgrade-handover
+description: "As-built record of #2181 (upgrade handover): verifies the upgrade-handover plan against the build. Never landed."
+created: 2026-12-14T21:34:37.289Z
+modified: 2026-12-14T21:36:39.121Z
+status: recorded
+baseSnapshot: v2:sha256:725ea8241bb6df6fcbc1eb3375c84edc8013945c985e205f379f2f62f5c2b775
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797282998728-06mby5ge5
+scope:
+  since: 1f6275cd0e66580f4be47465596e7667b490d72d
+  codeCommit: 7ac2ba8fa637222ae2be0f29de556a57ad7d5e6a

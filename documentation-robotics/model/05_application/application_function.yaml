@@ -22357,7 +22357,7 @@ application.applicationfunction.ensure-central-server:
   type: applicationfunction
   layer_id: application
   name: ensureCentralServer
-  description: The central DR process for the farm in use, started when there is none and returned once its record is written (a process writes it only once it listens). A process already recorded, at this CLI's version or newer, that does not answer /health within three tries is still returned, with a notice naming its pid, port and log, rather than a link said to be starting (#1282). A timed-out wait for another caller's start names the log too. A process older than this CLI is replaced only when nothing uses it.
+  description: "The central DR process for the farm in use, started when there is none and returned once its record is written (a process writes it only once it listens). A process already recorded, at this CLI's version or newer, that does not answer /health within three tries is still returned, with a notice naming its pid, port and log, rather than a link said to be starting (#1282). A timed-out wait for another caller's start names the log too. A process older than this CLI is replaced when nothing uses it; when something does (a tab, an MCP session, a DrBot turn), a process on this CLI is started beside it and returned (supersedeOlderProcess, #2181), and the older one is returned only when that start fails. A caller may name the CLI it counts as installed (a long-lived dr mcp bridge, whose own code predates an upgrade)."
   source_reference:
     provenance: manual
     locations:
@@ -27515,7 +27515,7 @@ application.applicationfunction.assert-running-code-installed:
   type: applicationfunction
   layer_id: application
   name: assertRunningCodeInstalled
-  description: "In the central process (which turns it on with its RunningCodeWatch), refuses a write to the base model once the installed CLI changed since the process started: nothing is written, and the error names both versions and the restart. Drift already there at start is never refused. Inside withRunningCodeChecked it passes: that commit was checked once, at its start (#1427)."
+  description: In the central process (which turns it on with its RunningCodeWatch), refuses a write to the base model once the installed CLI changed since the process started (RunningCodeChangedError). Called by every base-model and staging write and, at its start, by a landing (landOne, withRunningCodeChecked); never by changeset_commit_preview, which writes nothing (#2181). The refusal names the installed CLI's command that finishes the write the tool was making (cliFallbackFor), then the ways to get onto the installed CLI.
   source_reference:
     provenance: extracted
     locations:
@@ -28779,7 +28779,7 @@ application.applicationfunction.land-one:
   type: applicationfunction
   layer_id: application
   name: land-one
-  description: "Lands one changeset for changeset_commit: prepares it, commits it under the project's write lock and returns its counts, drift, warnings and filesToCommit."
+  description: "Lands one changeset for changeset_commit: refuses first when the installed CLI changed under the process (the guard the preview does not have), prepares it, commits it under the project's write lock and returns its counts, drift, warnings and filesToCommit."
   source_reference:
     provenance: manual
     locations:
@@ -32326,7 +32326,7 @@ application.applicationfunction.prepare-landing:
   type: applicationfunction
   layer_id: application
   name: prepareLanding
-  description: Finds the staged changeset to land and reads its drift, which never refuses the landing. Returns a result instead when there is nothing to commit. Writes nothing.
+  description: "Finds the staged changeset to land and reads its drift, which never refuses the landing. Returns a result instead when there is nothing to commit. Writes nothing, so it makes no running-code check: changeset_commit_preview uses it on a process whose installed CLI changed, and landOne guards the landing itself (#2181)."
   source_reference:
     provenance: extracted
     locations:
@@ -37711,4 +37711,91 @@ application.applicationfunction.load-corpora:
   metadata:
     created_at: 2026-12-14T15:37:13.729Z
     updated_at: 2026-12-14T15:37:13.729Z
+    version: 1
+application.applicationfunction.supersede-older-process:
+  id: fe3cb6f7-7ad7-4314-bb77-8c3b4145f7a2
+  path: application.applicationfunction.supersede-older-process
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: supersedeOlderProcess
+  description: "Starts the central process on this CLI beside an older one that is in use (a browser tab, an MCP session, a DrBot turn) and returns it: the new process takes over the farm's record and token, so every new caller finds it, while the older process keeps serving what is connected to it until that goes away and it stops for a restart. When the new process can't start, the older one is returned with a notice that says why."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/ensure-central-server.ts
+        symbol: supersedeOlderProcess
+  metadata:
+    created_at: 2026-12-14T21:16:50.909Z
+    updated_at: 2026-12-14T21:16:50.909Z
+    version: 1
+application.applicationfunction.cli-fallback-for:
+  id: 2604c845-3bf0-4ec7-aff8-97108c6b16df
+  path: application.applicationfunction.cli-fallback-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cliFallbackFor
+  description: "The installed CLI's command that finishes the write an MCP tool was refused for, by tool name (model_add: dr add, relationship_add: dr relationship add, changeset_commit: dr changeset apply, ...), or null when no CLI command does what the tool does. RunningCodeChangedError names it in its suggestions, ahead of the restart."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: cliFallbackFor
+  metadata:
+    created_at: 2026-12-14T21:16:50.909Z
+    updated_at: 2026-12-14T21:16:50.909Z
+    version: 1
+application.applicationfunction.with-running-code-guard-suspended:
+  id: 75d72595-04c0-4c27-84bd-622db7e7492b
+  path: application.applicationfunction.with-running-code-guard-suspended
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withRunningCodeGuardSuspended
+  description: "Runs work with the running-code guard off, for what writes nothing that lasts: changeset_commit_preview of a part makes the part as a changeset to check it and discards it before answering, so a process on old code previews like any other (#2181)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: withRunningCodeGuardSuspended
+  metadata:
+    created_at: 2026-12-14T21:25:45.898Z
+    updated_at: 2026-12-14T21:25:45.898Z
+    version: 1
+application.applicationfunction.with-writing-tool:
+  id: 19d73c1e-da48-4383-ae17-6da598ae6f01
+  path: application.applicationfunction.with-writing-tool
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withWritingTool
+  description: Runs an MCP tool's handler as that tool, so a write refused by the running-code guard names the installed CLI's command for it (cliFallbackFor). The tool registry wraps every handler call in it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: withWritingTool
+  metadata:
+    created_at: 2026-12-14T21:25:45.899Z
+    updated_at: 2026-12-14T21:25:45.899Z
+    version: 1
+application.applicationfunction.hand-over-if-upgraded:
+  id: 7ef6a985-12a9-49cc-82f0-61556ad716f2
+  path: application.applicationfunction.hand-over-if-upgraded
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: handOverIfUpgraded
+  description: Before it forwards a tool call, the dr mcp bridge compares the CLI installed where it was loaded from with the version its central process recorded. When the installed one is newer it asks ensureCentralServer for a process on the installed CLI, ends its session on the old process and replays the client's initialize on the new one, so the call is answered by the installed CLI. The old process keeps serving what else is connected to it. A handover that fails is logged once per installed version and the session stays on the old process, whose refusals name the CLI command for each write.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/stdio-bridge.ts
+        symbol: Bridge.handOver
+      - file: cli/src/mcp/stdio-bridge.ts
+        symbol: Bridge.handOverIfUpgraded
+  metadata:
+    created_at: 2026-12-14T21:16:50.909Z
+    updated_at: 2026-12-14T21:35:27.882Z
     version: 1
