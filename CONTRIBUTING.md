@@ -9,6 +9,7 @@ Before contributing, ensure you have:
 - **Node.js 18 or higher**
 - **npm** (Node package manager)
 - **Git**
+- **Python**, for [pre-commit](https://pre-commit.com)
 
 ## Important: Pre-commit Hooks Required
 
@@ -25,7 +26,7 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-See [PRE_COMMIT_SETUP.md](PRE_COMMIT_SETUP.md) for detailed setup instructions.
+The hooks are defined in [.pre-commit-config.yaml](.pre-commit-config.yaml).
 
 **Why?** Pre-commit hooks catch issues locally before commit, preventing CI failures and speeding up the review process.
 
@@ -37,15 +38,13 @@ For specification contributions (new layers, entities, changes):
 
 - See [spec/CONTRIBUTING.md](spec/CONTRIBUTING.md)
 - Follow the governance process in [spec/GOVERNANCE.md](spec/GOVERNANCE.md)
-- Use "Specification" issue templates
 
 ### Contributing to the CLI Tool
 
 For CLI improvements (features, bug fixes):
 
-- See [cli/README.md#development](cli/README.md#development)
+- See [cli/CONTRIBUTING.md](cli/CONTRIBUTING.md)
 - Run tests: `cd cli && npm run test`
-- Use "CLI" issue templates
 
 ## Quick Start
 
@@ -72,8 +71,8 @@ cd ..
 # A new git worktree starts with no node_modules and no cli/src/generated/:
 # run `npm ci` at the root and in cli/, then `npm run build` in cli/.
 
-# For spec work (optional)
-npm install -g markdownlint-cli ajv-cli
+# For spec work: markdownlint-cli and ajv-cli come with the root install
+npm ci
 ```
 
 ### 3. Create a Branch
@@ -115,11 +114,13 @@ git push origin feature/your-feature-name
 ### Specification Changes
 
 ```bash
-# 1. Make changes to spec files
-vim spec/layers/01-motivation-layer.md
+# 1. Edit the hand-maintained sources
+vim spec/layers/01-motivation.layer.json
+vim spec/schemas/nodes/motivation/goal.node.schema.json
 
-# 2. Update schemas if needed
-vim spec/schemas/01-motivation-layer.schema.json
+# 2. Compile spec/dist/ (at the repo root), then sync it into the CLI
+npm run build:spec
+cd cli && npm run build && cd ..
 
 # 3. Validate
 pre-commit run --all-files
@@ -127,10 +128,12 @@ pre-commit run --all-files
 # 4. Update CHANGELOG
 vim spec/CHANGELOG.md
 
-# 5. Commit
+# 5. Commit the sources and spec/dist/ together
 git add spec/
 git commit -m "spec: add new entity to motivation layer"
 ```
+
+Never edit `spec/dist/` or `cli/src/schemas/bundled/` by hand: both are generated.
 
 ### CLI Changes
 
@@ -144,9 +147,8 @@ vim cli/tests/unit/new-command.test.ts
 # 3. Run tests
 cd cli
 npm run test
-npm run format
 
-# 4. Commit (pre-commit will auto-format)
+# 4. Commit (pre-commit formats with Prettier)
 git add .
 git commit -m "feat(cli): add new command"
 ```
@@ -179,16 +181,14 @@ npm link
 ### TypeScript (CLI)
 
 - **Formatter:** Prettier
-- **Linter:** ESLint
-- **Type Checking:** TypeScript compiler
-- **Imports:** Organized automatically
+- **Linting and type checking:** `npm run lint` and `npm run type-check` in `cli/` (both run `tsc --noEmit`)
 
 Pre-commit hooks enforce these automatically.
 
 ### Markdown (Documentation)
 
 - Follow [markdownlint](https://github.com/DavidAnson/markdownlint) rules
-- See `.markdownlint.yaml` for configuration
+- See `.markdownlint.json` for configuration
 - Auto-fix: `markdownlint --fix '**/*.md'`
 
 ### YAML (Model Files)
@@ -210,7 +210,6 @@ Pre-commit hooks enforce these automatically.
 - All schemas must be valid JSON Schema Draft 7
 - Example models must validate against schemas
 - All markdown links must be valid
-- Spell check passes (coming soon)
 
 ### CLI
 
@@ -285,13 +284,14 @@ feat(cli): add export to JSON format
 - [ ] Documentation updated
 - [ ] CHANGELOG updated (for significant changes)
 
-### 2. PR Template
+### 2. PR Description
 
-Use the appropriate template:
+Include what applies:
 
-- **Specification changes:** Include impact assessment
-- **CLI changes:** Include testing evidence
-- **Breaking changes:** Include migration guide
+- **Specification changes:** an impact assessment
+- **CLI changes:** testing evidence
+- **Breaking changes:** a migration guide
+- **Model-relevant source changes** (`cli/src`, `spec/schemas`, `spec/layers`, `integrations`, `scripts` and the other paths in `scripts/dr-model-check.mjs`): a change to `documentation-robotics/`, or a `## DR model check` section recording a zero-card extract, as [CLAUDE.md](CLAUDE.md) describes. CI checks it.
 
 ### 3. Review Process
 
@@ -318,12 +318,7 @@ Use the appropriate template:
 
 ### Creating an Issue
 
-Use the appropriate template:
-
-- **Specification issues:** Use "Specification Bug Report" or "Specification Feature Request"
-- **CLI issues:** Use "CLI Bug Report" or "CLI Feature Request"
-
-Include:
+Say whether it concerns the specification or the CLI, and include:
 
 - Clear description
 - Steps to reproduce (for bugs)
@@ -335,12 +330,12 @@ Include:
 
 - **Questions:** [GitHub Discussions](https://github.com/tinkermonkey/documentation_robotics/discussions)
 - **Issues:** [GitHub Issues](https://github.com/tinkermonkey/documentation_robotics/issues)
-- **Pre-commit help:** See [PRE_COMMIT_SETUP.md](PRE_COMMIT_SETUP.md)
+- **Pre-commit help:** See the [pre-commit documentation](https://pre-commit.com)
 - **Specification questions:** See [spec/CONTRIBUTING.md](spec/CONTRIBUTING.md)
 
 ## Code of Conduct
 
-Be respectful and constructive. We're all here to improve architecture modeling!
+Be respectful and constructive.
 
 ## License
 
@@ -351,8 +346,7 @@ By contributing, you agree that your contributions will be licensed under the MI
 **Ready to contribute?**
 
 1. Install pre-commit: `pip install pre-commit && pre-commit install`
-2. Read [PRE_COMMIT_SETUP.md](PRE_COMMIT_SETUP.md)
-3. Pick an issue or propose a new feature
-4. Start coding!
+2. Pick an issue or propose a new feature
+3. Start coding
 
-Thank you for contributing!
+Thank you for contributing.

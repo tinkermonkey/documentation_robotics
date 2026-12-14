@@ -2,6 +2,9 @@
 
 A command-line tool for managing comprehensive architecture models that span from business requirements through technical implementation.
 
+For the idea behind Documentation Robotics, a worked example and the adoption path, read the
+[field guide](https://tinkermonkey.github.io/documentation_robotics/).
+
 [![npm version](https://img.shields.io/npm/v/@documentation-robotics/cli.svg)](https://www.npmjs.com/package/@documentation-robotics/cli)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -69,16 +72,22 @@ dr --help
 dr init --name "My Architecture" --author "Your Name"
 
 # Add some elements (format: dr add <layer> <type> <name>)
-dr add motivation goal customer-satisfaction \
-  --name "Ensure customer satisfaction"
+dr add motivation goal "Ensure customer satisfaction" \
+  --attributes '{"priority":"high"}'
 
-dr add business service order-management \
-  --name "Order Management Service"
+dr add business businessservice "Order Management"
 
-dr add api endpoint create-order \
-  --name "Create Order" \
-  --properties '{"method":"POST","path":"/api/orders"}'
+dr add api operation "Create Order" \
+  --attributes '{"operationId":"createOrder","summary":"Create an order","tags":"orders"}'
+
+# Link them: the service realizes the goal
+dr relationship add business.businessservice.order-management \
+  motivation.goal.ensure-customer-satisfaction --predicate realizes
 ```
+
+Some types require attributes; `dr add` refuses an element that lacks one and names them, and
+`dr schema node <layer>.<type>` (for example `dr schema node api.operation`) lists them first.
+Element IDs are derived from the layer, type and name: `api.operation.create-order`.
 
 ### 2. View Your Model
 
@@ -93,7 +102,7 @@ dr list api
 dr search order
 
 # Show element details
-dr show api-endpoint-create-order
+dr show api.operation.create-order
 ```
 
 ### 3. Visualize Your Architecture
@@ -206,14 +215,14 @@ Link architecture elements to their implementation source code:
 
 ```bash
 # Add element with source reference
-dr add api endpoint create-user \
-  --name "Create User Endpoint" \
+dr add api operation "Create User" \
+  --attributes '{"operationId":"createUser","summary":"Create a user","tags":"users"}' \
   --source-file "src/api/endpoints/users.ts" \
   --source-symbol "createUser" \
   --source-provenance "extracted"
 
 # Update element to add source reference
-dr update api-endpoint-create-user \
+dr update api.operation.create-user \
   --source-file "src/api/endpoints/users.ts" \
   --source-symbol "createUser" \
   --source-provenance "extracted" \
@@ -221,13 +230,13 @@ dr update api-endpoint-create-user \
   --source-repo-commit "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b"
 
 # Show element with source reference details
-dr show api-endpoint-create-user
+dr show api.operation.create-user
 
 # Search elements by source file
-dr search --source-file "src/api/endpoints/users.ts"
+dr search "" --source-file "src/api/endpoints/users.ts"
 
 # Clear source reference from element
-dr update api-endpoint-create-user --clear-source-reference
+dr update api.operation.create-user --clear-source-reference
 ```
 
 **Source Reference Options:**
@@ -244,14 +253,14 @@ dr update api-endpoint-create-user --clear-source-reference
 
 ```bash
 # Source reference with minimal information
-dr add security policy auth-validate \
-  --name "Auth Validation" \
+dr add security policy "Auth Validation" \
+  --attributes '{"priority":1,"target":"endpoint"}' \
   --source-file "src/security/auth.ts" \
   --source-provenance "manual"
 
 # Source reference with symbol and repository context
-dr add data-model entity user-entity \
-  --name "User Entity" \
+dr add application applicationcomponent "User Service" \
+  --attributes '{"type":"service-component"}' \
   --source-file "src/models/user.ts" \
   --source-symbol "User" \
   --source-provenance "extracted" \
@@ -259,10 +268,10 @@ dr add data-model entity user-entity \
   --source-repo-commit "5a7b3c9d1e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
 
 # Search for all elements in a source file
-dr search --source-file "src/services/auth.ts"
+dr search "" --source-file "src/services/auth.ts"
 
 # Search by file with additional filters
-dr search --source-file "src/api/endpoints.ts" --layer "06-api" --type "endpoint"
+dr search "" --source-file "src/api/endpoints.ts" --layer api --type operation
 ```
 
 **Provenance Types:**
@@ -275,19 +284,16 @@ dr search --source-file "src/api/endpoints.ts" --layer "06-api" --type "endpoint
 ### Relationships & Dependencies
 
 ```bash
-# Add relationships between elements
-dr relationship add motivation.goal.customer-satisfaction \
-                        business.service.customer-support \
-                        --predicate "supports"
+# Add relationships between elements (the predicate sets the direction)
+dr relationship add business.businessservice.order-management \
+                        motivation.goal.ensure-customer-satisfaction \
+                        --predicate realizes
 
 # List relationships for an element
-dr relationship list business.service.order-management
+dr relationship list business.businessservice.order-management
 
 # Trace dependencies (see which elements depend on this one)
-dr trace api.endpoint.create-order
-
-# Project dependencies to another layer
-dr project api.endpoint.create-order business
+dr trace business.businessservice.order-management
 ```
 
 ### Visualization & Export
@@ -374,18 +380,16 @@ your-project/
 
 ### Specification Reference
 
-When you run `dr init`, the CLI installs a complete copy of the Documentation Robotics specification to `.dr/spec/`:
+When you run `dr init`, the CLI installs a copy of the compiled Documentation Robotics specification to `.dr/spec/`:
 
 ```
 your-project/
 ├── .dr/
 │   ├── spec/
-│   │   ├── layers/              # 13 layer definitions
-│   │   └── schemas/
-│   │       ├── base/            # 8 base schemas
-│   │       ├── nodes/           # 354 node type schemas
-│   │       └── relationships/   # 252 relationship schemas
-│   ├── manifest.json            # Spec version info
+│   │   ├── manifest.json        # Index of the layers and the spec version
+│   │   ├── base.json            # Base schemas and predicates
+│   │   └── {layer}.json         # One per layer (13): node and relationship schemas
+│   ├── manifest.json
 │   └── README.md
 ```
 
@@ -655,7 +659,7 @@ my-viewer/
 
 ## Generating Layer Reports
 
-To generate comprehensive markdown reports for all 13 architecture layers:
+To generate markdown reports for the architecture layers, from the repository root:
 
 ```bash
 npm run generate:layer-reports
@@ -663,7 +667,7 @@ npm run generate:layer-reports
 
 This command:
 
-- Loads 354 node schemas, 252 relationship schemas, 13 layer definitions, and 47 predicates
+- Loads the node schemas, relationship schemas, layer definitions and predicates from `spec/`
 - Computes per-layer statistics and relationship classifications
 - Generates 13 markdown reports in `spec/browser/` with Mermaid diagrams
 - Generates `spec/browser/README.md` with overview and dependency matrix
@@ -684,31 +688,28 @@ This command:
 ### Analyzing Dependencies
 
 ```bash
-# Find all dependencies for an API endpoint
-dr trace api-endpoint-create-order
+# Find all dependencies and dependents of a business service
+dr trace business.businessservice.order-management
 
-# Show only dependencies from higher layers
-dr trace api-endpoint-create-order --direction up
+# Show only what it depends on
+dr trace business.businessservice.order-management --direction up
 
 # Show dependency metrics
-dr trace api-endpoint-create-order --metrics
-
-# Project dependencies to business layer
-dr project api-endpoint-create-order business
+dr trace business.businessservice.order-management --metrics
 ```
 
 ### Managing Relationships
 
 ```bash
 # Add a relationship between business processes
-dr relationship add business-process-order business-process-payment \
-  --predicate triggers
+dr relationship add business.businessprocess.order business.businessprocess.payment \
+  --predicate flows-to
 
 # List all relationships for an element
-dr relationship list business-process-order
+dr relationship list business.businessprocess.order
 
 # Delete a relationship (works even when an endpoint element no longer exists)
-dr relationship delete business-process-order business-process-payment
+dr relationship delete business.businessprocess.order business.businessprocess.payment
 
 # Remove rows whose source or target no longer resolves to an element
 # (matches both UUID ids and dotted paths; --dry-run lists without writing)
@@ -727,18 +728,14 @@ The staging feature allows you to safely prepare and review changes before commi
 ```bash
 # Create a changeset for your changes
 dr changeset create user-mgmt-v2 \
-  --name "User Management v2" \
-  --description "Redesign user management system"
+  --intent "Redesign user management system"
 
 # Activate the changeset to track changes
 dr changeset activate user-mgmt-v2
 
 # Now make your changes - they will be tracked automatically
-dr add api endpoint create-user \
-  --properties '{"method":"POST","path":"/users"}'
-
-dr add data-model entity user \
-  --name "User Entity"
+dr add api operation "List Users" \
+  --attributes '{"operationId":"listUsers","summary":"List users","tags":"users"}'
 
 # Preview how staged changes will merge with the base model
 dr changeset preview
@@ -765,8 +762,9 @@ dr changeset discard
 - `staged`: Changes are prepared but not applied (default)
 - `committed`: Changes have been applied to base model
 - `discarded`: Changes were abandoned
+- `recorded`: A verification record whose plan has landed; it never lands itself
 
-For comprehensive guide, see [STAGING_GUIDE.md](../../docs/STAGING_GUIDE.md).
+How a change is planned, verified and landed: [CHANGE_MODELING.md](../docs/CHANGE_MODELING.md).
 
 ### Tracking Changes
 
@@ -781,14 +779,15 @@ For comprehensive guide, see [STAGING_GUIDE.md](../../docs/STAGING_GUIDE.md).
 ```bash
 # Create a changeset
 dr changeset create "v2.0 API migration" \
-  --description "Update to new API structure"
+  --intent "Update to new API structure"
 
 # Activate the changeset to track changes
 dr changeset activate "v2.0 API migration"
 
 # Now make your changes - they will be tracked
-dr update api-endpoint-users --name "Users API v2"
-dr add api endpoint users-list
+dr update api.operation.list-users --name "List users v2"
+dr add api operation "Delete User" \
+  --attributes '{"operationId":"deleteUser","summary":"Delete a user","tags":"users"}'
 
 # List changesets
 dr changeset list
@@ -853,7 +852,7 @@ The relationship audit system provides comprehensive analysis of intra-layer rel
 - **Balance Assessment**: Evaluates relationship density against node type targets
 - **AI Assistance**: Optional Claude Code CLI integration for recommendations
 
-See CLAUDE.md for detailed usage instructions.
+See "Relationship Audit" in [docs/CODEBASE.md](../docs/CODEBASE.md#relationship-audit) for detailed usage instructions.
 
 ## Validation
 

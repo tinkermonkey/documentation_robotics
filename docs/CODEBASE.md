@@ -165,13 +165,13 @@ All exporters validate layer support before exporting. Attempting to export unsu
 - `cli/src/core/model.ts` - Central model management
 - `cli/src/core/reference-registry.ts` - Reference tracking
 - `cli/src/core/relationship-registry.ts` - Relationship tracking
-- `cli/src/validators/semantic.ts` - Business rule validation
+- `cli/src/validators/semantic-validator.ts` - Business rule validation
 - `cli/src/core/virtual-projection.ts` - Virtual projection engine
 - `cli/src/core/staged-changeset-storage.ts` - Changeset persistence
-- `cli/src/core/drift-detector.ts` - Drift detection logic
+- `cli/src/core/staging-area.ts` - Changeset staging and drift detection (`StagingAreaManager.detectDrift`)
 - `spec/schemas/base/spec-node.schema.json` - Base schema for all node types
-- `cli/scripts/generate-spec-instances.ts` - Generates spec layer/node/predicate instances
-- `scripts/generate-layer-docs.ts` - Generates markdown docs from spec instances
+- `spec/scripts/build-spec.ts` - Compiles the spec sources into `spec/dist/` (`npm run build:spec`)
+- `scripts/generate-layer-reports.ts` - Generates the layer reports in `spec/browser/` (`npm run generate:layer-reports`)
 
 ## Spec Mappings
 
@@ -254,18 +254,17 @@ The audit command outputs directly to console (text format) or to the specified 
 
 **Files:**
 
-- Entry Point: `cli/scripts/relationship-audit.ts`
-- Analysis: `cli/src/audit/analysis/`
+- Entry points: `scripts/relationship-audit.ts` (`npm run audit:relationships` at the root) and `cli/src/commands/audit.ts` (`dr audit`)
+- Analysis: `cli/src/audit/relationships/analysis/` and `cli/src/audit/nodes/analysis/`
 - Reports: `cli/src/audit/reports/`
 - Pipeline: `cli/src/audit/pipeline/`
-- Graph: `cli/src/audit/graph/`
 - AI: `cli/src/audit/ai/`
 
 ## Changeset Implementation
 
 Key files: `cli/src/commands/changeset.ts`, `cli/src/core/staged-changeset-storage.ts`, `cli/src/core/staging-area.ts`
 
-See `docs/STAGING_GUIDE.md` for architecture details. For the tools, see the dr MCP server's changeset tools (`changeset_create` … `changeset_commit`) and `dr changeset --help`.
+See `docs/CHANGE_MODELING.md` for how changesets are planned, verified and landed. For the tools, see the dr MCP server's changeset tools (`changeset_create` … `changeset_commit`) and `dr changeset --help`.
 
 ## Store Candidates (files that are not code)
 
