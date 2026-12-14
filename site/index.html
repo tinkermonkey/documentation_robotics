@@ -583,6 +583,9 @@ table.proj td.out .chip { font-size: 10px; }
       <a class="nav-item" href="#capabilities" data-sec="capabilities">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
         What ships</a>
+      <a class="nav-item" href="#viewer" data-sec="viewer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
+        The viewer</a>
       <a class="nav-item" href="#value" data-sec="value">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         The value</a>
@@ -996,6 +999,47 @@ table.proj td.out .chip { font-size: 10px; }
             </table>
           </div>
         </div>
+      </section>
+
+      <!-- viewer -->
+      <section id="viewer">
+        <div class="sec-head">
+          <span class="eyebrow">The viewer · dr visualize</span>
+          <h2>See the model, review a change, read the architecture</h2>
+          <p class="sub"><a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics_viewer" target="_blank" rel="noopener">The viewer</a> is where a person meets the model. <code class="id">dr visualize</code> opens it in the browser, served by the CLI on your machine for every project and worktree you have, and the agent opens it at the changeset or element it wants you to look at. It reads the same model and changesets the agent writes, so what you see is what the agent sees.</p>
+        </div>
+        <div class="tiers">
+          <div class="panel"><div class="panel-body">
+            <div class="tier-head"><span class="eyebrow">Model</span><span class="chip ok">explore</span></div>
+            <h3>Each layer, and what one element reaches</h3>
+            <p>A graph of each layer, or its elements grouped by type. A trace draws what one element reaches across the layers, as lanes or as a 3D stack of the layers. The Schema view shows what the spec allows.</p>
+          </div></div>
+          <div class="panel"><div class="panel-body">
+            <div class="tier-head"><span class="eyebrow">Changesets</span><span class="chip ok">review</span></div>
+            <h3>A plan, change by change</h3>
+            <p>Keep, drop or ask about each staged change, with its before and after. The Impact tab shows what the changeset reaches outside itself, and Apply says what the base has changed since it was staged before anything lands.</p>
+          </div></div>
+          <div class="panel"><div class="panel-body">
+            <div class="tier-head"><span class="eyebrow">Architecture</span><span class="chip ok">read</span></div>
+            <h3>Diagrams drawn from the model</h3>
+            <p>C4 context, container and component diagrams, a deployment diagram per environment, a coverage map of the links the spec allows between layers, and a map of the app's pages. A changeset, or a plan against what was built, can be drawn on the C4 diagrams. Each diagram exports as SVG, PNG, Structurizr or C4-PlantUML.</p>
+          </div></div>
+        </div>
+        <div class="why">
+          <div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
+            <div><h3>Comments reach the agent</h3><p>A comment on an element or a change reaches the agent as you make it. One made on a staged plan lands with the plan.</p></div>
+          </div>
+          <div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7.1 15.6 7.6"/><path d="m7 8.4 1.5 7.2"/><path d="m16.6 10.2-5.6 6.2"/></svg>
+            <div><h3>DrBot beside the graph</h3><p>A chat that knows what you are looking at. It can explain the model and stage changes for review; it never commits.</p></div>
+          </div>
+          <div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+            <div><h3>A person applies the plan</h3><p>Apply, or the agent's commit after your confirmation, is the only way a changeset lands in the model.</p></div>
+          </div>
+        </div>
+        <p class="more">How to run it, and every view in detail: <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics_viewer#readme" target="_blank" rel="noopener">the viewer's README</a></p>
       </section>
 
       <!-- value -->

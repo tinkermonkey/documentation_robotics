@@ -18,7 +18,6 @@ There are many ways to contribute:
 1. **Read the Specification** - Familiarize yourself with the core concepts
 2. **Check Existing Issues** - Someone may have already reported your concern
 3. **Review Governance** - Understand the change process in [GOVERNANCE.md](GOVERNANCE.md)
-4. **Join Discussions** - Introduce yourself in GitHub Discussions
 
 ## Reporting Issues
 
@@ -48,7 +47,7 @@ When proposing a new feature:
 **Impact:** [Which layers/concepts affected?]
 ```
 
-**Label:** `enhancement`, `spec-proposal`
+**Label:** `enhancement`
 
 ### Clarification Requests (Ambiguities)
 
@@ -77,32 +76,11 @@ For small editorial changes:
 
 No prior discussion needed.
 
-### Medium Changes (New Examples, Clarifications)
+### Larger Changes (Clarifications, New Types, Relationships, Attributes)
 
-For informative additions:
-
-1. Open an issue describing the change
-2. Wait for initial feedback
-3. Fork and make changes
-4. Submit PR with updated documentation
-5. Link PR to issue
-
-Discussion period: ~1 week
-
-### Large Changes (New Entities, Layers)
-
-For normative changes:
-
-1. Open an issue with detailed proposal
-2. Label as `spec-proposal`
-3. Participate in discussion (min. 30 days)
-4. Wait for approval from maintainers
-5. Fork and implement changes
-6. Update all affected documentation
-7. Add/update test fixtures
-8. Submit PR with comprehensive changes
-
-Discussion period: 30+ days
+1. Open an issue describing the problem and the change you have in mind
+2. The maintainer works it out as a proposal against the DR taxonomy in Context Studio and decides on it
+3. Once it is accepted, the change is made in `spec/schemas/` and `spec/layers/` and released, as [GOVERNANCE.md](GOVERNANCE.md) describes
 
 ## Pull Request Guidelines
 

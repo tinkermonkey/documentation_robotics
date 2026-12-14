@@ -283,12 +283,10 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for:
 
 ## Governance
 
-This specification follows a defined governance model. See [GOVERNANCE.md](GOVERNANCE.md) for:
+See [GOVERNANCE.md](GOVERNANCE.md) for:
 
-- Change process
-- Decision-making
-- Versioning policy
-- Deprecation policy
+- Who decides, and how a change is proposed
+- Versions and breaking changes
 
 ## Support
 
