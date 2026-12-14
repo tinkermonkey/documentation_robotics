@@ -47,6 +47,7 @@ import type { BaseRead, ChangesetDrift } from "./changeset-base-index.js";
 import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
+import { landingConflicts, LandingConflictError, mergeStagedUpdate, readLandingMerges, type LandingMerge } from "./landing-merge.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
   isTelemetryEnabled,
@@ -165,6 +166,12 @@ export interface CommitResult {
    * drift could not be described.
    */
   driftDetail?: ChangesetDrift;
+  /**
+   * The staged updates that landed (or would, on a dry run) on an element the base edited after the
+   * plan was staged, each with the fields that landed from the plan and the fields that stayed the
+   * base's (#2072). Absent when no update met an edited element.
+   */
+  merged?: LandingMerge[];
   /**
    * True when the landed changeset was the active one and its active marker was cleared. False
    * when it was not active, on a dry run, or when clearing failed (see deactivationError).
@@ -1273,6 +1280,19 @@ export class StagingAreaManager {
       }
       endSpan(driftSpan);
 
+      // An update to an element the base edited since lands by merging the fields the plan changed
+      // onto the base's edit (#2072). It is refused, before anything is written, only when both
+      // sides changed the same field: drift never refuses a landing otherwise (#1200).
+      const merges = await readLandingMerges(model, changeset);
+      const conflicts = landingConflicts(merges);
+      if (conflicts.length > 0) {
+        emitLog(SeverityNumber.ERROR, "Commit refused: the plan and the base changed the same field", {
+          "changeset.name": changeset.name,
+          "conflict.elements": conflicts.map((c) => c.elementId),
+        });
+        throw new LandingConflictError(conflicts);
+      }
+
       let driftDetail: ChangesetDrift | undefined;
       if (drift.isDrifted) {
         (span as any).setAttribute("commit.driftDetected", true);
@@ -1313,6 +1333,7 @@ export class StagingAreaManager {
         deactivated: false,
         ...(drift.isDrifted ? { driftWarning: drift } : {}),
         ...(driftDetail ? { driftDetail } : {}),
+        ...(merges.length > 0 ? { merged: merges } : {}),
       };
 
       // Step 2: Validate the change (nothing overrides validation). Only errors the
@@ -1526,13 +1547,37 @@ export class StagingAreaManager {
                   // The plan's snapshot carries the metadata the element had when it was staged; the
                   // base element's own is the record to carry forward (#2136).
                   const baseMetadata = element.getMetadata();
-                  Object.assign(element, elementData);
+                  // An element the base edited since the plan found it takes only the fields the plan
+                  // changed (#2072); the preflight above refused any field both changed.
+                  const merge =
+                    change.before && typeof change.before === "object"
+                      ? mergeStagedUpdate(
+                          change.before as Record<string, unknown>,
+                          change.after as Record<string, unknown>,
+                          elementData,
+                          element.toJSON() as unknown as Record<string, unknown>
+                        )
+                      : undefined;
+                  if (merge && merge.conflicts.length > 0) {
+                    // The preflight reads the same merges, so this is not reached; if it ever is, the landing
+                    // refuses as a conflict (and rolls back) rather than land the plan's value over the base's.
+                    throw new LandingConflictError([
+                      {
+                        elementId: change.elementId,
+                        layer: change.layerName,
+                        plan: merge.plan,
+                        base: merge.base,
+                        conflicts: merge.conflicts,
+                      },
+                    ]);
+                  }
+                  Object.assign(element, merge?.data ?? elementData);
                   element.metadata = {
                     ...baseMetadata,
                     updated_at: new Date().toISOString(),
                     version: (baseMetadata?.version ?? 1) + 1,
                   };
-                  if (sourceReference.present) element.setSourceReference(sourceReference.value);
+                  if (sourceReference.present && !merge?.keepSourceReference) element.setSourceReference(sourceReference.value);
                   // Persist the mutation back to the underlying graph node.
                   // getElement() returns a new wrapper each time, so Object.assign
                   // alone is discarded; updateElement() writes through to the graph.

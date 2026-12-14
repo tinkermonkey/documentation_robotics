@@ -290,7 +290,17 @@ supposed to confirm it, and git already shows everything that changed.
 - It refuses, and writes nothing, in changeset-only mode (DrBot), where no person is in the
   conversation (the viewer's Apply is the route there); for a verification record or an upgrade
   record, which are never landed; and on a validation error the changeset introduces.
-- Drift does not refuse a landing: the result gives the true count of staged changes the base
+- Drift does not refuse a landing, with one exception (#2072): an update to an element the base
+  edited after the plan was staged lands by merging only the fields the plan changed (from its
+  `before` to its `after`) onto the base's element, field by field: each top-level key of the element
+  (name, description, type, source reference, ...) and each key of `attributes` on its own; a value
+  below that is one field. It is refused, before anything is written, only when both sides changed
+  the same field to different values; the refusal names the element and the fields, and neither `force` nor
+  a yes lands it: restage the plan's change to those fields on the base's (`model_show`, then
+  `model_update`). An update that recorded no `before` has nothing to merge against and lands whole.
+  The summary, the brief's `drift.overlapping[].merge` and `project_status` (`landing:
+  refused-on-conflict`) say which; the result's `merged` lists what landed from the plan and what stayed
+  the base's. The result gives the true count of staged changes the base
   overlapped and, for every kind of overlap, what landing did about it, naming every one in `drift`
   (`total`, and `kinds` with their `items`). The preview's summary names the first ten of a kind, says
   how many it did not name, and names the call that lists them all (`changeset_brief` with `sections:

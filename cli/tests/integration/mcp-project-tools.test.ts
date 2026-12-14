@@ -483,11 +483,11 @@ describe("project_status over MCP", () => {
     git(project, "commit", "-q", "-m", "bootstrap the model");
     const landed = git(project, "rev-parse", "HEAD");
 
-    // A plan rewords an element; the base then changes that element under it.
+    // A plan rewords an element; the base then renames that element under it (another field, so a landing merges both: #2072).
     const plan = await call("changeset_create", { name: "reword-audit", description: "Reword the audit function." });
     await call("model_update", { id: "application.applicationfunction.audit", description: "Audit log" });
     await call("changeset_deactivate");
-    await call("model_update", { id: "application.applicationfunction.audit", description: "Audit trail" });
+    await call("model_update", { id: "application.applicationfunction.audit", name: "audit trail" });
 
     const result = await callTool(state, "project_status");
     expect(result.isError).toBe(false);

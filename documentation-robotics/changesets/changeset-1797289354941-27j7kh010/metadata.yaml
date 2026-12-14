@@ -1,0 +1,10 @@
+id: changeset-1797289354941-27j7kh010
+name: close-model-gaps-pr-2246
+description: "Close the model gaps found reviewing PR 2246 (#2072): the landing merge's preflight read, three-way field merge, conflict error and the merge consequence the drift description gives, which the plan left out."
+created: 2026-12-14T23:02:35.000Z
+modified: 2026-12-14T23:08:36.185Z
+status: committed
+baseSnapshot: v2:sha256:6d636af3f39d1b1e8cbf14b949ec1b4fbf5fd8233ccde2bc16628320a34ffe65
+origin:
+  kind: plan
+purpose: plan

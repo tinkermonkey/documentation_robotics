@@ -2,7 +2,9 @@
  * What a landing warns about for drift: only a base change that overlaps a staged change
  * (`describeDrift`'s `overlapping`, read by `StagingAreaManager.detectDrift` and so by every commit).
  *
- * Drift never refuses a commit (#1200). The base hash changes whenever any content in the model
+ * Drift does not refuse a commit (#1200), except where the plan and the base changed the same field
+ * of an element (#2072): an update lands by merging the fields the plan changed onto the base's
+ * edit. The base hash changes whenever any content in the model
  * does, so one landing moves every other staged changeset's hash. With a base index, that is drift
  * only when the base overlaps what the changeset stages; an edit to an element it neither edits
  * nor links to, or only links to (#1208), is content-free. An overlap lands with a warning that
@@ -21,6 +23,7 @@ import { ChangesetGraph } from "../../../src/core/changeset-graph.js";
 import type { StagedChange } from "../../../src/core/changeset.js";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager, type CommitResult } from "../../../src/core/staging-area.js";
+import { LandingConflictError } from "../../../src/core/landing-merge.js";
 
 const FASTER = "motivation.goal.faster-checkout";
 const CHEAPER = "motivation.goal.lower-costs";
@@ -65,6 +68,18 @@ async function inBase(id: string): Promise<Record<string, unknown>> {
 async function reword(id: string, description: string): Promise<Staged> {
   const before = await inBase(id);
   return { type: "update", elementId: id, layerName: id.split(".")[0], before, after: { ...before, description } };
+}
+
+/** An update to one attribute: a field other than the description. */
+async function reprioritize(id: string, priority: string): Promise<Staged> {
+  const before = await inBase(id);
+  return {
+    type: "update",
+    elementId: id,
+    layerName: id.split(".")[0],
+    before,
+    after: { ...before, attributes: { ...(before.attributes as Record<string, unknown>), priority } },
+  };
 }
 
 async function remove(id: string): Promise<Staged> {
@@ -212,43 +227,139 @@ describe("a base change the changeset does not overlap is content-free", () => {
 });
 
 describe("a base change that overlaps a staged change warns, and the changeset still lands", () => {
-  it.serial("an edit to the element it updates (changed-in-base): landing replaces the base's edit", async () => {
+  it.serial("an edit to another field of the element it updates (changed-in-base): landing merges both", async () => {
     const id = await plan("reword-faster", [await reword(FASTER, "Checkout in under a minute")]);
-    await land(await plan("other-reword", [await reword(FASTER, "Checkout in thirty seconds")]));
+    await land(await plan("other-priority", [await reprioritize(FASTER, "critical")]));
 
     const { report, overlapping } = await drift(id);
     expect(report.isDrifted).toBe(true);
     expect(report.contentFree).toBeUndefined();
-    expect(overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
-    expect(overlapping.elements[0].consequence).toContain("landing replaces the base's edit with the plan's version");
-    expect(overlapping.elements[0].resolve).toContain("stage it again");
+    expect(overlapping.elements).toMatchObject([
+      { id: FASTER, reason: "changed-in-base", merge: { plan: ["description"], base: ["attributes.priority"], conflicts: [] } },
+    ]);
+    expect(overlapping.elements[0].consequence).toContain("landing merges them");
 
     const result = await commit(id);
     expect(result).toMatchObject({ committed: 1, failed: 0 });
     expect(result.driftWarning?.isDrifted).toBe(true);
     expect(result.driftDetail?.overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
-    expect(await inBase(FASTER)).toMatchObject({ description: "Checkout in under a minute" });
+    expect(result.merged).toMatchObject([{ elementId: FASTER, plan: ["description"], base: ["attributes.priority"], conflicts: [] }]);
+    // The plan's description and the base's priority both stand.
+    expect(await inBase(FASTER)).toMatchObject({
+      description: "Checkout in under a minute",
+      attributes: { priority: "critical" },
+    });
+  });
+
+  it.serial("an update then a delete of an element the base edited is not a merge: the delete takes the base's edit with it", async () => {
+    const id = await plan("reword-then-drop", [await reword(FASTER, "Checkout in under a minute"), await remove(FASTER)]);
+    await land(await plan("other-priority", [await reprioritize(FASTER, "critical")]));
+
+    const { overlapping } = await drift(id);
+    expect(overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
+    expect(overlapping.elements[0].merge).toBeUndefined();
+    expect(overlapping.elements[0].consequence).not.toContain("merges");
+  });
+
+  it.serial("an edit to the same field of the element it updates: landing is refused, names the field, and writes nothing", async () => {
+    const id = await plan("reword-faster", [await reword(FASTER, "Checkout in under a minute")]);
+    await land(await plan("other-reword", [await reword(FASTER, "Checkout in thirty seconds")]));
+
+    const { overlapping } = await drift(id);
+    expect(overlapping.elements).toMatchObject([
+      { id: FASTER, reason: "changed-in-base", merge: { plan: [], base: [], conflicts: ["description"] } },
+    ]);
+    expect(overlapping.elements[0].consequence).toContain("landing is refused");
+    expect(overlapping.elements[0].resolve).toContain("restage");
+
+    const { model, manager } = await fresh();
+    const refused = await manager.commit(model, id, { validate: false }).then(
+      () => undefined,
+      (error: unknown) => error
+    );
+    expect(refused).toBeInstanceOf(LandingConflictError);
+    expect((refused as LandingConflictError).message).toContain(FASTER);
+    expect((refused as LandingConflictError).message).toContain("'description'");
+    expect((refused as LandingConflictError).conflicts).toMatchObject([{ elementId: FASTER, conflicts: ["description"] }]);
+    // Nothing landed, and the changeset is still staged.
+    expect(await inBase(FASTER)).toMatchObject({ description: "Checkout in thirty seconds" });
+    expect((await (await fresh()).manager.load(id))!.status).toBe("staged");
+  });
+
+  it.serial("a field both sides changed to the same value is no conflict", async () => {
+    const id = await plan("reword-faster", [await reword(FASTER, "Checkout in thirty seconds")]);
+    await land(await plan("other-reword", [await reword(FASTER, "Checkout in thirty seconds")]));
+
+    const result = await commit(id);
+    expect(result).toMatchObject({ committed: 1, failed: 0 });
+    expect(await inBase(FASTER)).toMatchObject({ description: "Checkout in thirty seconds" });
+  });
+
+  it.serial("two attributes changed on each side land together; one attribute on both sides is refused by its name", async () => {
+    const both = await inBase(FASTER);
+    const staged = await plan("attributes", [
+      {
+        type: "update",
+        elementId: FASTER,
+        layerName: "motivation",
+        before: both,
+        after: { ...both, attributes: { ...(both.attributes as object), priority: "medium", owner: "web-team" } },
+      },
+    ]);
+    await land(
+      await plan("base-attributes", [
+        {
+          type: "update",
+          elementId: FASTER,
+          layerName: "motivation",
+          before: both,
+          after: { ...both, attributes: { ...(both.attributes as object), horizon: "q3", priority: "critical" } },
+        },
+      ])
+    );
+
+    const { model, manager } = await fresh();
+    const refused = await manager.commit(model, staged, { validate: false }).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(LandingConflictError);
+    expect((refused as LandingConflictError).conflicts).toMatchObject([{ elementId: FASTER, conflicts: ["attributes.priority"] }]);
   });
 
   it.serial("a dry run reports the same overlaps and writes nothing", async () => {
     const id = await plan("reword-faster", [await reword(FASTER, "Checkout in under a minute")]);
-    await land(await plan("other-reword", [await reword(FASTER, "Checkout in thirty seconds")]));
+    await land(await plan("other-priority", [await reprioritize(FASTER, "critical")]));
 
     const { model, manager } = await fresh();
     const dryRun = await manager.commit(model, id, { validate: false, dryRun: true });
     expect(dryRun.driftWarning?.isDrifted).toBe(true);
     expect(dryRun.driftDetail?.overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
-    expect(await inBase(FASTER)).toMatchObject({ description: "Checkout in thirty seconds" });
+    expect(dryRun.merged).toMatchObject([{ elementId: FASTER, plan: ["description"], base: ["attributes.priority"] }]);
+    expect(await inBase(FASTER)).toMatchObject({
+      description: "Checkout in under two minutes",
+      attributes: { priority: "critical" },
+    });
   });
 
-  it.serial("force is accepted and changes nothing", async () => {
+  it.serial("a dry run refuses a field both sides changed, as the landing would", async () => {
     const id = await plan("reword-faster", [await reword(FASTER, "Checkout in under a minute")]);
     await land(await plan("other-reword", [await reword(FASTER, "Checkout in thirty seconds")]));
+
+    const { model, manager } = await fresh();
+    await expect(manager.commit(model, id, { validate: false, dryRun: true })).rejects.toBeInstanceOf(LandingConflictError);
+  });
+
+  it.serial("force is accepted and changes nothing: it does not land a field both sides changed", async () => {
+    const id = await plan("reword-faster", [await reword(FASTER, "Checkout in under a minute")]);
+    await land(await plan("other-priority", [await reprioritize(FASTER, "critical")]));
 
     const { model, manager } = await fresh();
     const result = await manager.commit(model, id, { validate: false, force: true });
     expect(result).toMatchObject({ committed: 1, failed: 0 });
     expect(result.driftDetail?.overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
+
+    const other = await plan("reword-again", [await reword(CHEAPER, "Halve hosting costs")]);
+    await land(await plan("reword-cheaper", [await reword(CHEAPER, "Triple hosting costs")]));
+    const again = await fresh();
+    await expect(again.manager.commit(again.model, other, { validate: false, force: true })).rejects.toBeInstanceOf(LandingConflictError);
   });
 
   it.serial("the removal of the element it updates (removed-in-base): the update has nothing to apply to", async () => {
@@ -589,12 +700,12 @@ describe("re-baselining a changeset (#1169)", () => {
     expect(result.before.overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
     expect(result.after.overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
 
-    // The hash now matches, and the landing still warns about what it would replace.
+    // The hash now matches, and the landing is still refused for the field both sides changed.
     const { report, overlapping } = await drift(id);
     expect(report.currentSnapshotId).toBe(report.baseSnapshotId);
     expect(report.isDrifted).toBe(true);
     expect(overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
-    expect((await commit(id)).driftDetail?.overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
+    await expect(commit(id)).rejects.toBeInstanceOf(LandingConflictError);
   });
 
   it.serial("counts each re-baseline, and gives a changeset without a base index one", async () => {

@@ -621,13 +621,13 @@ export const ChangesetDriftStateSchema = z.enum(['none', 'content-free', 'drifte
     'changes), drifted (the base overlaps a staged change, listed in overlapping with what landing does about it, or ' +
     'the changeset has no base index to tell; a commit still lands it and reports the overlaps), ' +
     'not-applicable (a verification record or an upgrade record, which never lands, or a changeset that is no longer staged), ' +
-    'unknown (no base snapshot was recorded, or the check failed). No state refuses a commit'
+    'unknown (no base snapshot was recorded, or the check failed). A state refuses a commit only when blocksCommit is true'
   );
 
 const driftSummaryShape = {
   state: ChangesetDriftStateSchema,
   blocksCommit: z.boolean()
-    .describe('Deprecated: always false. Drift warns at a commit and never refuses it, so do not hold Apply on this; read state'),
+    .describe('True when the drift read shows a commit would be refused: the plan and the base both changed the same field of an element (see overlapping[].merge.conflicts). False otherwise: drift warns at a commit and does not refuse it'),
   message: z.string().describe('What the state means for this changeset, in a sentence or two. Names no CLI command'),
 };
 
@@ -692,6 +692,11 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
     reason: z.enum(['already-in-base', 'already-removed', 'changed-in-base', 'removed-in-base', 'linked-in-base'] as const)
       .describe('already-in-base: a staged add of an element the base now has; already-removed: a staged delete of one the base no longer has; changed-in-base: any staged change (an update, a delete, a delete then an add) of one whose base content is not what that change was staged on (an update restaged on the current base is not one); removed-in-base: a staged update or recreate of one the base removed; linked-in-base: a staged delete of one the base has since linked, whose new relationship the delete would remove'),
     ...overlapOutcomeShape,
+    merge: z.object({
+      plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
+      base: z.array(z.string()).describe('Fields only the base changed: the base\'s value stays'),
+      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
+    }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
   })),
   relationships: z.array(z.object({
     source: z.string().describe('Source element (dotted id)'),
@@ -736,7 +741,7 @@ export const ChangesetDriftSchema = z.object({
     sentence: z.string().describe('The same, for a person: show it beside overlapping, which is not the whole answer when this is present'),
   }).optional().describe('What could not be checked for overlaps; absent when everything was'),
   overlapping: ChangesetOverlappingSchema(
-    'The staged changes the base now overlaps, each with what landing does about it. Show them before Apply: a commit lands over them. A base change not listed here overlaps nothing the changeset stages'
+    'The staged changes the base now overlaps, each with what landing does about it. Show them before Apply: a commit lands over them (an update to an element the base edited lands only the fields the plan changed). A base change not listed here overlaps nothing the changeset stages'
   ).optional(),
   baseChanges: z.object({
     counts: baseChangeCountsSchema.describe('Exact, whatever the page of the lists'),
@@ -896,6 +901,12 @@ export const ChangesetActionResultSchema = z.object({
       .describe('Absent when the changeset has no base index, so the overlaps could not be listed'),
   }).optional()
     .describe('Commit only, when the base had drifted under the changeset: it landed all the same, and this says what the base overlapped'),
+  merged: z.array(z.object({
+    element: z.string().describe('The element (dotted id) the base had edited after the plan was staged'),
+    landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed'),
+    keptFromBase: z.array(z.string()).describe('The fields only the base changed: the base\'s value stayed'),
+  })).optional()
+    .describe('Commit only: the updates that landed on an element the base had edited, by field (#2072). Absent when none did'),
   dropped: z.array(z.number().int()).optional()
     .describe('Commit with a body only: every sequence number left out, cascaded ones included'),
   linksDeleted: z.number().int().optional()

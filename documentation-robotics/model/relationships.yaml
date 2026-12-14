@@ -17344,6 +17344,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.describe-drift
+  target: application.applicationfunction.landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.describe-drift
+  target: application.applicationfunction.merge-consequence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.describe-drift
   target: application.applicationfunction.overlap-consequence
   predicate: depends-on
   layer: application
@@ -23253,6 +23263,31 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.landing-conflict-error
+  target: application.applicationfunction.landing-conflicts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-conflict-error
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-conflicts
+  target: application.applicationfunction.landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-conflicts
+  target: application.applicationfunction.merge-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-conflicts
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.landing-file-name
   target: data-model.objectschema.changeset-history-entry
   predicate: accesses
@@ -23278,6 +23313,22 @@
   target: application.applicationfunction.spec-version
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.landing-merges
+  target: application.applicationfunction.merge-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-merges
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-merges
+  target: motivation.requirement.drift-is-known-before-landing
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.landing-relayout-note
   target: data-model.objectschema.change
@@ -24751,6 +24802,33 @@
   target: application.applicationfunction.read-changeset-history-entry
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.merge-consequence
+  target: motivation.requirement.drift-is-known-before-landing
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.merge-staged-update
+  target: application.applicationfunction.merge-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-staged-update
+  target: application.applicationfunction.read-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-staged-update
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-staged-update
+  target: motivation.requirement.drift-is-known-before-landing
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.mermaid-markdown-exporter-export
   target: data-model.objectschema.markdown-generator-options
@@ -36639,6 +36717,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.landing-conflict-error
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.track-model-write
   predicate: depends-on
   layer: application
@@ -48248,14 +48336,38 @@
   layer: technology
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-reports-fac95a76
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-reports-fac95a76
+  target: application.applicationcomponent.staging-area-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-reports-fac95a76
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-field-both-sides-076904ce
+  target: application.applicationcomponent.staging-area-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f
+  target: application.applicationcomponent.staging-area-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f
+  target: application.applicationfunction.merge-consequence
   predicate: tests
   layer: testing
   targetLayer: application
@@ -48284,38 +48396,8 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-f3cd6c18
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-same-a30d9280
   target: application.applicationcomponent.staging-area-manager
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-f3cd6c18
-  target: application.applicationfunction.changeset-graph-build
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-f3cd6c18
-  target: application.applicationfunction.describe-drift
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-f3cd6c18
-  target: application.applicationfunction.model-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-force-is-accepted-68ebadb9
-  target: application.applicationcomponent.staging-area-manager
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-force-is-accepted-68ebadb9
-  target: application.applicationfunction.model-load
   predicate: tests
   layer: testing
   targetLayer: application
@@ -48412,6 +48494,12 @@
   category: structural
 - source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-two-attributes-361fca0c
+  target: application.applicationcomponent.staging-area-manager
   predicate: tests
   layer: testing
   targetLayer: application
@@ -50926,6 +51014,12 @@
   category: structural
 - source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-changeset-with-no-base-snapshot-reads-unknown-and-is-not-59cb71ac
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-plan-and-the-base-that-changed-the-same-field-read-as-256f06b9
+  target: application.applicationcomponent.visualization-server
   predicate: tests
   layer: testing
   targetLayer: application
@@ -54398,6 +54492,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-a-drifted-changeset-without-force-the-summary-names-the-3cea301b
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-once-the-plans-change-is-restaged-on-the-bases
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-drift-and-edge-cases-names-the-conflict-in-the-briefs-drift-section-with-what-to-do
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-commit-drift-and-edge-cases-never-says-drift-none-while-something-could-not-be-checked-79fe2de6
   target: application.applicationcomponent.mcp-tool-registry
   predicate: tests
@@ -54547,6 +54659,12 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.changeset-commit-drift-and-edge-cases-refuses-a-landing-over-a-field-both-the-plan-and-the-base-2ffa6494
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.changeset-commit-drift-and-edge-cases-refuses-to-re-baseline-a-changeset-that-is-not-staged-and-f8d5fe83
   target: application.applicationcomponent.mcp-tool-registry
@@ -69386,6 +69504,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-refuses-a-field-both-eed9deae
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-changeset-commit-with-no-terminal-attached-lands-it-with-force-and-says-what-it-landed-over
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -74264,6 +74394,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.fields-of-makes-each-attribute-its-own-field-and-leaves-metadata-out
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.fields-of-reads-the-source-reference-under-either-key-and-a-cleared-one-as-absent
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.file-i-o-utilities-atomic-write-should-leave-each-of-several-concurrent-writers-content-whole-and-5a983a33
   target: application.applicationfunction.atomic-write
   predicate: tests
@@ -76468,6 +76610,42 @@
   category: structural
 - source: testing.testcasesketch.label-default-suggestion-taking-it-is-the-agents-decision-under-the-agents-rule-with-the-2d3deb6d
   target: application.applicationfunction.outcome-of-accepted
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before
+  target: application.applicationfunction.landing-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-merges-names-every-element-and-field-in-the-refusal
+  target: application.applicationfunction.landing-conflict-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-merges-names-every-element-and-field-in-the-refusal
+  target: application.applicationfunction.landing-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-merges-reads-several-updates-to-one-element-in-order-each-against-what-the-one-before-leaves
+  target: application.applicationfunction.landing-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-merges-reads-several-updates-to-one-element-in-order-each-against-what-the-one-before-leaves
+  target: application.applicationfunction.landing-merges
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9
+  target: application.applicationfunction.landing-conflicts
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79066,6 +79244,72 @@
   category: structural
 - source: testing.testcasesketch.mcp-shared-tool-helpers-a-session-root-with-no-model-1723-names-the-root-where-it-came-from-and-the-3a4df22b
   target: application.applicationfunction.run-in-mcp-session
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-fields-reads-an-empty-value-and-a-missing-one-as-the-same
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9
+  target: application.applicationfunction.merge-fields
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-reads-a-snapshot-that-says-nothing-about-the-source-reference-as-leaving-the-82ccd4d7
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-removes-an-attribute-the-plan-removed-and-keeps-the-bases-other-edits
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-treats-the-references-and-relationships-a-snapshot-carries-as-fields
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-treats-the-source-reference-as-one-field-the-bases-stays-or-both-changing-it-7ff0c38d
+  target: application.applicationfunction.merge-staged-update
   predicate: tests
   layer: testing
   targetLayer: application
@@ -83535,6 +83779,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-status-says-a-drifted-changeset-with-no-base-index-cant-name-what-changed-1227
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-says-a-landing-is-refused-when-the-plan-and-the-base-changed-the-same-field-of-an-99b8d591
   target: application.applicationservice.project-status-handler
   predicate: tests
   layer: testing

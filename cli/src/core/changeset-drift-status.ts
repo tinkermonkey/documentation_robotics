@@ -6,10 +6,13 @@
  * No drift logic lives here. The state is `StagingAreaManager.detectDrift`'s answer, the one a
  * commit reports. What changed is `describeDrift`'s, the description changeset_brief gives.
  *
- * Drift never refuses a commit (#1200): a drifted changeset lands, and the landing says what the
- * base overlapped and what it did about each overlap. `blocksCommit` is therefore always false. It
- * is kept so a reader built when `drifted` did block (the viewer held Apply on it) keeps working;
- * read `state` instead.
+ * Drift does not refuse a commit (#1200): a drifted changeset lands, and the landing says what the
+ * base overlapped and what it did about each overlap. One overlap does (#2072): an update to an
+ * element the base edited since, where the plan and the base both changed the same field. Landing
+ * merges an update where they changed different fields, and refuses this one, naming the fields, so
+ * `blocksCommit` is true when the drift read shows such a conflict (and false otherwise: hold
+ * Apply on it, not on `state`). A changeset with no recorded base snapshot is not read here; its commit
+ * still refuses a conflict when it reads the merges.
  *
  * It is read by the changeset's purpose (changeset-purpose.ts): drift is about landing, so a
  * record (a verification record or an upgrade record), which never lands, has none to report
@@ -19,7 +22,7 @@
  * | ---------------- | ------------------------------------------------------------------------ | --------------------- |
  * | `none`           | The base is as it was when the changeset was created or re-baselined     | No warning            |
  * | `content-free`   | The base changed, but it overlaps none of the staged changes (#1169)     | No warning            |
- * | `drifted`        | The base overlaps a staged change, or there is no base index to tell     | Lands, with a warning |
+ * | `drifted`        | The base overlaps a staged change, or there is no base index to tell     | Lands, with a warning; refused when both changed a field |
  * | `not-applicable` | A record (never lands), or a changeset that is no longer staged          | -                     |
  * | `unknown`        | No base snapshot was recorded, or the check failed                       | No warning            |
  */
@@ -27,6 +30,7 @@
 import { getErrorMessage } from "../utils/errors.js";
 import { describeDrift, describedAsDrifted, type BaseRead, type ChangesetDrift } from "./changeset-base-index.js";
 import { ChangesetGraph } from "./changeset-graph.js";
+import { conflictsOfOverlaps } from "./landing-merge.js";
 import type { ChangesetPurpose } from "./changeset-purpose.js";
 import type { Changeset } from "./changeset.js";
 import type { Model } from "./model.js";
@@ -39,10 +43,10 @@ export type DriftState = (typeof DRIFT_STATES)[number];
 export interface DriftStatus {
   state: DriftState;
   /**
-   * @deprecated Always false: drift warns at a landing and never refuses it (#1200). Kept so the
-   * shape readers were built against stays; read `state`.
+   * True when a landing would be refused for the drift (#2072): an update to an element the base
+   * edited since, with a field both changed. False otherwise: drift warns at a landing (#1200).
    */
-  blocksCommit: false;
+  blocksCommit: boolean;
   /** One or two sentences saying what the state means for this changeset. Names no CLI command. */
   message: string;
 }
@@ -162,6 +166,18 @@ function statusOf(hash: Awaited<ReturnType<StagingAreaManager["detectDrift"]>>):
     return { state: "content-free", blocksCommit: false, message: hash.warnings[0] };
   }
   if (hash.isDrifted) {
+    const conflicts = conflictsOfOverlaps(hash.described?.overlapping.elements ?? []);
+    if (conflicts.length > 0) {
+      return {
+        state: "drifted",
+        blocksCommit: true,
+        message:
+          `The base edited ${conflicts.length === 1 ? "an element" : `${conflicts.length} elements`} after the plan changed ` +
+          `${conflicts.length === 1 ? "it" : "them"}, and both changed the same field (` +
+          `${conflicts.map((c) => `${c.elementId}: ${c.conflicts.join(", ")}`).join("; ")}). ` +
+          "A landing is refused until the plan's change to those fields is restaged on the base's.",
+      };
+    }
     return {
       state: "drifted",
       blocksCommit: false,
@@ -169,7 +185,8 @@ function statusOf(hash: Awaited<ReturnType<StagingAreaManager["detectDrift"]>>):
       // index to tell an overlapping change from another.
       message:
         "The base model overlaps what this changeset stages (or it has no base index to tell). It still lands: " +
-        "the landing says what overlaps and what it does about each overlap.",
+        "the landing says what overlaps and what it does about each overlap (an update to an element the base edited " +
+        "is merged field by field).",
     };
   }
   return {

@@ -36,6 +36,7 @@ import {
   staleServer,
   STATUS_LISTS,
   statusListItems,
+  LANDING_WHEN_DRIFT_BLOCKS,
   type ChangesetDriftEntry,
   type ChangesetEntry,
   type CodeDriftSection,
@@ -710,8 +711,14 @@ function baseChangeCounts(counts: NonNullable<ChangesetDriftEntry["baseChanges"]
 /** What a landing does about a changeset's base drift. */
 function landingSentence(drift: ChangesetDriftEntry): string {
   if (drift.landing === "unknown") return "Whether it can land can't be told until its drift can be checked.";
+  if (drift.landing === LANDING_WHEN_DRIFT_BLOCKS) {
+    return (
+      "Landing it is refused, and writes nothing, until the plan's change is restaged on the base's: the plan and the base " +
+      "both changed the same field of an element (changeset_brief with sections: [\"drift\"] names the fields)."
+    );
+  }
   return drift.landing === "allowed-with-warning"
-    ? "Landing it is allowed, with a warning: the person confirming is shown what overlaps (an unattended `dr changeset commit` needs --force)."
+    ? "Landing it is allowed, with a warning: the person confirming is shown what overlaps, and an update to an element the base edited lands only the fields the plan changed (an unattended `dr changeset commit` needs --force for the other overlaps)."
     : "Landing it is not blocked.";
 }
 

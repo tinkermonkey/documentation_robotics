@@ -561,10 +561,8 @@ describe("project_status", () => {
       await modelUpdateHandler({ id: "application.applicationfunction.audit", description: "Audit log", rootPath } as any)
     );
     await ok(await changesetDeactivateHandler({ rootPath }));
-    // ...and the base then changes the same element under it.
-    await ok(
-      await modelUpdateHandler({ id: "application.applicationfunction.audit", description: "Audit trail", rootPath } as any)
-    );
+    // ...and the base then changes another field of the same element under it (#2072: they merge).
+    await ok(await modelUpdateHandler({ id: "application.applicationfunction.audit", name: "audit-log", rootPath } as any));
     clearModelCache();
 
     const data = await status(rootPath);
@@ -595,6 +593,34 @@ describe("project_status", () => {
     expect(active.nextStep.summary).toContain("1 element changed in the base");
     expect(active.nextStep.summary).toContain("1 of its staged changes overlap (application.applicationfunction.audit (changed-in-base))");
     expect(active.nextStep.summary).toContain(DRIFTED_LANDING_WORDS);
+  });
+
+  it("says a landing is refused when the plan and the base changed the same field of an element (#2072)", async () => {
+    await initModel(rootPath);
+    await ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "audit", rootPath }));
+    await ok(await changesetCreateHandler({ name: "parked-plan", rootPath }));
+    await ok(
+      await modelUpdateHandler({ id: "application.applicationfunction.audit", description: "Audit log", rootPath } as any)
+    );
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    await ok(
+      await modelUpdateHandler({ id: "application.applicationfunction.audit", description: "Audit trail", rootPath } as any)
+    );
+    clearModelCache();
+
+    const data = await status(rootPath);
+    const next = { tool: "changeset_brief", args: { changeset: data.changesets.staged[0].id, sections: ["drift"] } };
+    expect(data.changesets.staged[0].drift).toEqual({ state: "drifted", landing: LANDING_WHEN_DRIFT_BLOCKS, next });
+    expect((await page(rootPath, "stagedChangesets")).items[0].drift).toMatchObject({
+      state: "drifted",
+      landing: LANDING_WHEN_DRIFT_BLOCKS,
+      overlapping: { elements: 1, relationships: 0, first: ["application.applicationfunction.audit (changed-in-base)"] },
+    });
+
+    await ok(await changesetActivateHandler({ changeset: "parked-plan", rootPath }));
+    const active = await status(rootPath);
+    expect(active.nextStep.summary).toContain("Landing it is refused, and writes nothing, until the plan's change is restaged");
+    expect(active.nextStep.summary).not.toContain(DRIFTED_LANDING_WORDS);
   });
 
   it("says a drifted changeset with no base index can't name what changed (#1227)", async () => {

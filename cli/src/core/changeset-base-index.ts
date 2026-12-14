@@ -14,8 +14,10 @@
  * - `changeset_verify` excludes elements that existed before the plan from the candidates for a
  *   planned add (they cannot be its built form).
  * - `changeset_brief` names what changed in the base since the plan was created (`describeDrift`).
- * - A landing reads `describeDrift`'s `overlapping` as its warning: drift never refuses a landing
+ * - A landing reads `describeDrift`'s `overlapping` as its warning: drift does not refuse a landing
  *   (#1200), so what overlaps is said where the person confirms, with what landing does about it.
+ *   One overlap refuses (#2072): an element the base edited and the plan changed in the same field
+ *   (`merge.conflicts`). Where only different fields changed, landing merges them.
  */
 
 import { createHash } from "node:crypto";
@@ -27,6 +29,7 @@ import { Changeset } from "./changeset.js";
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
+import { readLandingMerges, type FieldMerge } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -176,9 +179,66 @@ export function overlapConsequence(
           }
         : {
             consequence:
-              "The base edited this element after the plan's change to it was staged; landing replaces the base's edit with the plan's version.",
+              "The base edited this element after the plan's change to it was staged, and the change recorded no element it was made on to merge against; landing replaces the base's edit with the plan's version.",
             resolve: "Unstage the change and stage it again on the element as the base has it now (model_show, then model_update).",
           };
+  }
+}
+
+/** What landing does about an update the base edited, by field (#2072): the consequence and how to resolve it. */
+export function mergeConsequence(merge: FieldMerge): { consequence: string; resolve: string } {
+  const list = (fields: string[]): string => fields.map((field) => `'${field}'`).join(", ");
+  if (merge.conflicts.length > 0) {
+    return {
+      consequence:
+        `The base edited this element after the plan's change to it was staged, and both changed ${list(merge.conflicts)}: ` +
+        "landing is refused until they agree, and writes nothing.",
+      resolve:
+        `Read the element as the base has it now (model_show), then restage the plan's change to ${list(merge.conflicts)} ` +
+        "(model_update) with the value that should stand.",
+    };
+  }
+  const lands = merge.plan.length > 0 ? `the plan's ${list(merge.plan)} land` : "the plan's change adds nothing the base lacks";
+  const stays = merge.base.length > 0 ? `, and the base's ${list(merge.base)} stay` : "";
+  return {
+    consequence:
+      `The base edited this element after the plan's change to it was staged, in other fields than the plan changed: landing merges them (${lands}${stays}).`,
+    resolve: "Nothing: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary.",
+  };
+}
+
+/**
+ * Reads how landing would merge the plan's updates onto the elements the base edited, and says it on
+ * the `changed-in-base` overlaps of those elements (their `merge`, `consequence` and `resolve`).
+ * Writes nothing. A read that fails leaves the overlaps as they were and says so in `warnings`.
+ */
+async function readMerges(
+  model: Model,
+  changeset: Changeset,
+  graph: ChangesetGraph,
+  elements: ChangesetDrift["overlapping"]["elements"],
+  warnings: string[]
+): Promise<void> {
+  const changed = elements.filter((entry) => entry.reason === "changed-in-base");
+  if (changed.length === 0) return;
+  try {
+    const merges = await readLandingMerges(model, changeset);
+    for (const entry of changed) {
+      const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
+      if (mine.length === 0) continue;
+      // A delete (or an add) of the element beside its updates is not a field merge: the delete
+      // takes the base's edit with the element, so the overlap keeps its own consequence.
+      const staged = changeset.changes.filter((c) => graph.resolve(c.elementId) === entry.id);
+      if (staged.some((c) => c.type !== "update")) continue;
+      const merge: FieldMerge = {
+        plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
+        base: [...new Set(mine.flatMap((m) => m.base))].sort(),
+        conflicts: [...new Set(mine.flatMap((m) => m.conflicts))].sort(),
+      };
+      Object.assign(entry, { merge, ...mergeConsequence(merge) });
+    }
+  } catch (error) {
+    warnings.push(`Could not read how landing would merge the plan's updates onto the base's edits: ${getErrorMessage(error)}`);
   }
 }
 
@@ -317,7 +377,9 @@ export interface ChangesetDrift {
    * - `already-in-base`: an add of an element or relationship the base already has.
    * - `already-removed`: a delete of what the base no longer has.
    * - `changed-in-base`: any staged change (an update, a delete, a delete then an add) of an
-   *   element whose base content is not what that change was staged on. The change's own recorded
+   *   element whose base content is not what that change was staged on. An update that recorded
+   *   its `before` lands by merging its fields onto the base's edit (`merge`), and refuses only
+   *   when both changed the same field (#2072). The change's own recorded
    *   `before` decides it, so an update restaged on the current base is not one (#1239), and one
    *   staged on older content still is after a re-baseline. A change that recorded no `before`
    *   falls back to the base index.
@@ -342,6 +404,11 @@ export interface ChangesetDrift {
       reason: ElementOverlapReason;
       consequence: string;
       resolve: string;
+      /**
+       * For `changed-in-base` on an update that recorded what it was made on (#2072): how landing
+       * merges it, by field. `plan` lands, `base` stays, and a `conflicts` entry refuses the landing.
+       */
+      merge?: FieldMerge;
     }>;
     relationships: Array<
       RelationshipRef & {
@@ -769,6 +836,8 @@ export async function describeDrift(
         (read.index ? "" : ' changeset_update with rebaseline: "preview" shows what it can; rebaseline: true records a base index.'),
     };
   }
+
+  await readMerges(model, changeset, graph, overlapping.elements, warnings);
 
   const baseChanged =
     !!baseChanges &&

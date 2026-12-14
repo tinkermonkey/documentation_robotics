@@ -17412,42 +17412,6 @@ testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-f3cd6c18:
-  id: 40cd3fc9-f9f9-4d23-9b02-03892bae2f1f
-  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-f3cd6c18
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "a base change that overlaps a staged change warns, and the changeset still lands > an edit to the element it updates (changed-in-base): landing replaces the base's edit"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
-        symbol: "a base change that overlaps a staged change warns, and the changeset still lands > an edit to the element it updates (changed-in-base): landing replaces the base's edit"
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-force-is-accepted-68ebadb9:
-  id: 0291d888-bbf9-4896-a3be-8ee47bf4c86a
-  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-force-is-accepted-68ebadb9
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a base change that overlaps a staged change warns, and the changeset still lands > force is accepted and changes nothing
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
-        symbol: a base change that overlaps a staged change warns, and the changeset still lands > force is accepted and changes nothing
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-base-already-73172852:
   id: e4aa51b5-a092-482d-a674-2d05bccab0fc
   path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-base-already-73172852
@@ -72809,4 +72773,526 @@ testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2
   metadata:
     created_at: 2026-12-14T22:51:27.047Z
     updated_at: 2026-12-14T22:51:27.047Z
+    version: 1
+testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e:
+  id: a64eaf45-6792-49be-a003-989890de77cb
+  path: testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset commit when the plan and the base changed the same field (#2072) > merges an update to another field with no terminal and no --force, and says what landed from where
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-commit-overlaps.test.ts
+        symbol: dr changeset commit when the plan and the base changed the same field (#2072) > merges an update to another field with no terminal and no --force, and says what landed from where
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-refuses-a-field-both-eed9deae:
+  id: f3fa1ddc-bbc2-478c-804f-4b5df5641e15
+  path: testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-refuses-a-field-both-eed9deae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset commit when the plan and the base changed the same field (#2072) > refuses a field both changed, names it, and writes nothing, with --force too and at a terminal
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-commit-overlaps.test.ts
+        symbol: dr changeset commit when the plan and the base changed the same field (#2072) > refuses a field both changed, names it, and writes nothing, with --force too and at a terminal
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde:
+  id: 0b74fd61-26e8-4f48-bfff-2d262c8ddba4
+  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base change that overlaps a staged change warns, and the changeset still lands > a dry run refuses a field both sides changed, as the landing would
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
+        symbol: a base change that overlaps a staged change warns, and the changeset still lands > a dry run refuses a field both sides changed, as the landing would
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-field-both-sides-076904ce:
+  id: f842eff9-c2de-416f-a55b-ca14160f33ee
+  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-field-both-sides-076904ce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base change that overlaps a staged change warns, and the changeset still lands > a field both sides changed to the same value is no conflict
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
+        symbol: a base change that overlaps a staged change warns, and the changeset still lands > a field both sides changed to the same value is no conflict
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f:
+  id: 18cb9725-c9ea-444a-ad4b-e012f49dd541
+  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a base change that overlaps a staged change warns, and the changeset still lands > an edit to another field of the element it updates (changed-in-base): landing merges both"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
+        symbol: "a base change that overlaps a staged change warns, and the changeset still lands > an edit to another field of the element it updates (changed-in-base): landing merges both"
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-same-a30d9280:
+  id: 05ead4ee-60c9-414f-a7f2-4b0c7a52f0c1
+  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-same-a30d9280
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a base change that overlaps a staged change warns, and the changeset still lands > an edit to the same field of the element it updates: landing is refused, names the field, and writes nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
+        symbol: "a base change that overlaps a staged change warns, and the changeset still lands > an edit to the same field of the element it updates: landing is refused, names the field, and writes nothing"
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-two-attributes-361fca0c:
+  id: 1bd51852-18e7-4ab4-b037-c256320f022c
+  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-two-attributes-361fca0c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base change that overlaps a staged change warns, and the changeset still lands > two attributes changed on each side land together; one attribute on both sides is refused by its name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
+        symbol: a base change that overlaps a staged change warns, and the changeset still lands > two attributes changed on each side land together; one attribute on both sides is refused by its name
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.fields-of-makes-each-attribute-its-own-field-and-leaves-metadata-out:
+  id: 91e295db-e787-4275-b51c-383b2f3327a8
+  path: testing.testcasesketch.fields-of-makes-each-attribute-its-own-field-and-leaves-metadata-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fieldsOf > makes each attribute its own field and leaves metadata out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: fieldsOf > makes each attribute its own field and leaves metadata out
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.fields-of-reads-the-source-reference-under-either-key-and-a-cleared-one-as-absent:
+  id: b987edbe-ce0e-4453-8fd3-eaaf2ef8a20d
+  path: testing.testcasesketch.fields-of-reads-the-source-reference-under-either-key-and-a-cleared-one-as-absent
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fieldsOf > reads the source reference under either key, and a cleared one as absent
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: fieldsOf > reads the source reference under either key, and a cleared one as absent
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before:
+  id: 7a1381d4-eeeb-46f4-ba95-7b3709a9ed81
+  path: testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landingMerges > lands an update that records no before whole, as before
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: landingMerges > lands an update that records no before whole, as before
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.landing-merges-names-every-element-and-field-in-the-refusal:
+  id: 4989652f-92cd-4533-8da6-ca9fdde8966e
+  path: testing.testcasesketch.landing-merges-names-every-element-and-field-in-the-refusal
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landingMerges > names every element and field in the refusal
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: landingMerges > names every element and field in the refusal
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.landing-merges-reads-several-updates-to-one-element-in-order-each-against-what-the-one-before-leaves:
+  id: 34bc2d9a-67cd-4259-bde0-abc2590485a1
+  path: testing.testcasesketch.landing-merges-reads-several-updates-to-one-element-in-order-each-against-what-the-one-before-leaves
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landingMerges > reads several updates to one element in order, each against what the one before leaves
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: landingMerges > reads several updates to one element in order, each against what the one before leaves
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9:
+  id: f43e5d51-4b11-4cb3-8558-11499572cda3
+  path: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landingMerges > reports only the updates that met an edited element, and nothing for an element it has no record of
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: landingMerges > reports only the updates that met an edited element, and nothing for an element it has no record of
+  metadata:
+    created_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6:
+  id: ea83f19d-49ca-4360-bd77-96454d288e05
+  path: testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeFields > is not a conflict when both sides made the same change, and is not an edit when the base kept what the plan found
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeFields > is not a conflict when both sides made the same change, and is not an edit when the base kept what the plan found
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-fields-reads-an-empty-value-and-a-missing-one-as-the-same:
+  id: f424a59d-bd67-4a5e-b1ea-8d682c517527
+  path: testing.testcasesketch.merge-fields-reads-an-empty-value-and-a-missing-one-as-the-same
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeFields > reads an empty value and a missing one as the same
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeFields > reads an empty value and a missing one as the same
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9:
+  id: a667123c-c9d2-4fcf-b256-6a847047fc16
+  path: testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeFields > takes what only the plan changed, keeps what only the base changed, and conflicts on the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeFields > takes what only the plan changed, keeps what only the base changed, and conflicts on the rest
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field:
+  id: 3a50861d-a527-4c43-910e-1685012f5c7c
+  path: testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeStagedUpdate > gives no data on a conflict, naming the field
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeStagedUpdate > gives no data on a conflict, naming the field
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before:
+  id: 1315931d-2f59-4fbb-b28d-94a3477d7a60
+  path: testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeStagedUpdate > gives no data when nothing was edited, so the snapshot lands whole as before
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeStagedUpdate > gives no data when nothing was edited, so the snapshot lands whole as before
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417:
+  id: 02f3c2aa-e973-4f06-b864-06b0f8b3627d
+  path: testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "mergeStagedUpdate > lands the plan's fields on the base's edit: the base's other fields and attributes stay"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: "mergeStagedUpdate > lands the plan's fields on the base's edit: the base's other fields and attributes stay"
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-reads-a-snapshot-that-says-nothing-about-the-source-reference-as-leaving-the-82ccd4d7:
+  id: 951acd2e-19bc-402d-b954-ca0742bd576b
+  path: testing.testcasesketch.merge-staged-update-reads-a-snapshot-that-says-nothing-about-the-source-reference-as-leaving-the-82ccd4d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeStagedUpdate > reads a snapshot that says nothing about the source reference as leaving the element's own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeStagedUpdate > reads a snapshot that says nothing about the source reference as leaving the element's own
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-removes-an-attribute-the-plan-removed-and-keeps-the-bases-other-edits:
+  id: 1023b6f8-d461-4202-9e6b-58ebb5f6799a
+  path: testing.testcasesketch.merge-staged-update-removes-an-attribute-the-plan-removed-and-keeps-the-bases-other-edits
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeStagedUpdate > removes an attribute the plan removed and keeps the base's other edits
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeStagedUpdate > removes an attribute the plan removed and keeps the base's other edits
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-treats-the-references-and-relationships-a-snapshot-carries-as-fields:
+  id: 1ba95c2c-e1d1-4038-8988-062780b49447
+  path: testing.testcasesketch.merge-staged-update-treats-the-references-and-relationships-a-snapshot-carries-as-fields
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeStagedUpdate > treats the references and relationships a snapshot carries as fields
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeStagedUpdate > treats the references and relationships a snapshot carries as fields
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-treats-the-source-reference-as-one-field-the-bases-stays-or-both-changing-it-7ff0c38d:
+  id: 65a19496-1b49-4e9a-9740-11d20d2ee85c
+  path: testing.testcasesketch.merge-staged-update-treats-the-source-reference-as-one-field-the-bases-stays-or-both-changing-it-7ff0c38d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "mergeStagedUpdate > treats the source reference as one field: the base's stays, or both changing it conflicts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: "mergeStagedUpdate > treats the source reference as one field: the base's stays, or both changing it conflicts"
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-a-drifted-changeset-without-force-the-summary-names-the-3cea301b:
+  id: dd786abd-df7f-4efb-b229-d0cca54602dc
+  path: testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-a-drifted-changeset-without-force-the-summary-names-the-3cea301b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit drift and edge cases > lands a drifted changeset without force: the summary names the overlap and what landing does, and so does the result"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-tool.test.ts
+        symbol: "changeset_commit drift and edge cases > lands a drifted changeset without force: the summary names the overlap and what landing does, and so does the result"
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-once-the-plans-change-is-restaged-on-the-bases:
+  id: a576b2f3-431a-4e58-b61e-9dc0fb096285
+  path: testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-once-the-plans-change-is-restaged-on-the-bases
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit drift and edge cases > lands once the plan's change is restaged on the base's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-tool.test.ts
+        symbol: changeset_commit drift and edge cases > lands once the plan's change is restaged on the base's
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.changeset-commit-drift-and-edge-cases-names-the-conflict-in-the-briefs-drift-section-with-what-to-do:
+  id: d96f7ed9-0a93-40c7-ab14-48ec8691529b
+  path: testing.testcasesketch.changeset-commit-drift-and-edge-cases-names-the-conflict-in-the-briefs-drift-section-with-what-to-do
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit drift and edge cases > names the conflict in the brief's drift section, with what to do
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-tool.test.ts
+        symbol: changeset_commit drift and edge cases > names the conflict in the brief's drift section, with what to do
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.changeset-commit-drift-and-edge-cases-refuses-a-landing-over-a-field-both-the-plan-and-the-base-2ffa6494:
+  id: 5c5305df-9179-429e-99d1-726e16fcdc9d
+  path: testing.testcasesketch.changeset-commit-drift-and-edge-cases-refuses-a-landing-over-a-field-both-the-plan-and-the-base-2ffa6494
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit drift and edge cases > refuses a landing over a field both the plan and the base changed, naming it, and writes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-tool.test.ts
+        symbol: changeset_commit drift and edge cases > refuses a landing over a field both the plan and the base changed, naming it, and writes nothing
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.project-status-says-a-landing-is-refused-when-the-plan-and-the-base-changed-the-same-field-of-an-99b8d591:
+  id: 7d5f7478-a6cc-45a6-ae25-062161801475
+  path: testing.testcasesketch.project-status-says-a-landing-is-refused-when-the-plan-and-the-base-changed-the-same-field-of-an-99b8d591
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > says a landing is refused when the plan and the base changed the same field of an element (#2072)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > says a landing is refused when the plan and the base changed the same field of an element (#2072)
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-plan-and-the-base-that-changed-the-same-field-read-as-256f06b9:
+  id: db37c93f-0630-4a57-a004-bb0d8d5737db
+  path: testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-plan-and-the-base-that-changed-the-same-field-read-as-256f06b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: base drift on the changeset endpoints > a plan and the base that changed the same field read as blocking, and commit is refused (409) naming it (#2072)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/changeset-drift-rest.test.ts
+        symbol: base drift on the changeset endpoints > a plan and the base that changed the same field read as blocking, and commit is refused (409) naming it (#2072)
+  metadata:
+    created_at: 2026-12-14T22:42:37.994Z
+    updated_at: 2026-12-14T22:42:37.994Z
     version: 1

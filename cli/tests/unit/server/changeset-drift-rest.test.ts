@@ -155,7 +155,7 @@ describe("base drift on the changeset endpoints", () => {
   it.serial("a plan whose base element changed under it reads drifted, with what landing does about it, and commit lands it", async () => {
     const { model, manager } = await fresh();
     const before = model.layers.get("motivation")!.getElement(GOAL)!.toJSON() as unknown as Record<string, unknown>;
-    const update = (description: string) => ({
+    const reword = (description: string) => ({
       type: "update" as const,
       elementId: GOAL,
       layerName: "motivation",
@@ -163,10 +163,16 @@ describe("base drift on the changeset endpoints", () => {
       after: { ...before, description },
     });
     const planId = (await manager.create("reword-goal")).id!;
-    await manager.stage(planId, update("Checkout in under a minute"));
-    // Another changeset rewords the same goal and lands first.
-    const otherId = (await manager.create("other-reword")).id!;
-    await manager.stage(otherId, update("Checkout in thirty seconds"));
+    await manager.stage(planId, reword("Checkout in under a minute"));
+    // Another changeset changes the goal's priority, a field the plan did not change, and lands first.
+    const otherId = (await manager.create("other-priority")).id!;
+    await manager.stage(otherId, {
+      type: "update",
+      elementId: GOAL,
+      layerName: "motivation",
+      before,
+      after: { ...before, attributes: { priority: "low" } },
+    });
     await land(otherId);
 
     const { list, detail, commit } = await api();
@@ -179,9 +185,10 @@ describe("base drift on the changeset endpoints", () => {
 
     const { drift } = await detail(planId);
     expect(drift).toMatchObject({ state: "drifted", blocksCommit: false, baseIndex: "recorded" });
-    expect(drift.overlapping!.elements).toMatchObject([{ id: GOAL, reason: "changed-in-base" }]);
-    expect(drift.overlapping!.elements[0].consequence).toContain("landing replaces the base's edit with the plan's version");
-    expect(drift.overlapping!.elements[0].resolve).toContain("stage it again");
+    expect(drift.overlapping!.elements).toMatchObject([
+      { id: GOAL, reason: "changed-in-base", merge: { plan: ["description"], base: ["attributes.priority"], conflicts: [] } },
+    ]);
+    expect(drift.overlapping!.elements[0].consequence).toContain("landing merges them");
     expect(drift.baseChanges).toMatchObject({
       counts: { elementsAdded: 0, elementsRemoved: 0, elementsChanged: 1, relationshipsAdded: 0, relationshipsRemoved: 0 },
       elementsChanged: [GOAL],
@@ -198,9 +205,39 @@ describe("base drift on the changeset endpoints", () => {
     expect(result).toMatchObject({ status: "committed", committed: 1, failed: 0 });
     expect(result.drift!.message).toContain("overlapped 1 staged change(s)");
     expect(result.drift!.overlapping!.elements).toMatchObject([{ id: GOAL, reason: "changed-in-base" }]);
-    expect(result.drift!.overlapping!.elements[0].consequence).toContain("replaces the base's edit");
+    expect(result.drift!.overlapping!.elements[0].consequence).toContain("landing merges them");
+    expect(result.merged).toEqual([{ element: GOAL, landedFromPlan: ["description"], keptFromBase: ["attributes.priority"] }]);
     const after = (await fresh()).model.layers.get("motivation")!.getElement(GOAL)!.toJSON();
     expect(after.description).toBe("Checkout in under a minute");
+    expect(after.attributes).toEqual({ priority: "low" });
+  });
+
+  it.serial("a plan and the base that changed the same field read as blocking, and commit is refused (409) naming it (#2072)", async () => {
+    const { model, manager } = await fresh();
+    const before = model.layers.get("motivation")!.getElement(GOAL)!.toJSON() as unknown as Record<string, unknown>;
+    const update = (description: string) => ({ type: "update" as const, elementId: GOAL, layerName: "motivation", before, after: { ...before, description } });
+    const planId = (await manager.create("reword-goal")).id!;
+    await manager.stage(planId, update("Checkout in under a minute"));
+    const otherId = (await manager.create("other-reword")).id!;
+    await manager.stage(otherId, update("Checkout in thirty seconds"));
+    await land(otherId);
+
+    const { list, detail, commit } = await api();
+    const summary = (await list())[planId];
+    expect(summary.drift).toMatchObject({ state: "drifted", blocksCommit: true });
+    expect(summary.drift.message).toContain(`${GOAL}: description`);
+    const { drift } = await detail(planId);
+    expect(drift.blocksCommit).toBe(true);
+    expect(drift.overlapping!.elements).toMatchObject([{ id: GOAL, merge: { conflicts: ["description"] } }]);
+    expect(drift.overlapping!.elements[0].consequence).toContain("landing is refused");
+
+    const refused = await commit(planId);
+    expect(refused.status).toBe(409);
+    const body = (await refused.json()) as { error: string };
+    expect(body.error).toContain(GOAL);
+    expect(body.error).toContain("'description'");
+    expect((await fresh()).model.layers.get("motivation")!.getElement(GOAL)!.toJSON().description).toBe("Checkout in thirty seconds");
+    expect((await (await fresh()).manager.load(planId))!.status).toBe("staged");
   });
 
   it.serial("a reviewed commit (a body with drop) lands a drifted changeset too, and puts nothing back", async () => {

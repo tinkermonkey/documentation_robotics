@@ -1,0 +1,14 @@
+id: changeset-1797287798948-vts1cyb2s
+name: extract-782cfcd..e787b26
+description: "As-built record for #2072: verify the landing-keeps-base-edit plan against the code."
+created: 2026-12-14T22:36:39.017Z
+modified: 2026-12-14T22:57:45.564Z
+status: recorded
+baseSnapshot: v2:sha256:97d6ca743c1018d89c5d988252c66b88fea7f73707ee7fabb78ee2d1914c2376
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797287071304-pmv51fj9b
+scope:
+  since: 782cfcd77302fef7192fbbcd371cc240195dbc0b
+  codeCommit: e787b26933b761626cbe91d12f5df88ec747feda
