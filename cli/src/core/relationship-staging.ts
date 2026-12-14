@@ -391,6 +391,11 @@ export interface PendingElement {
   type: string;
   /** The name the element was sent with. A same-call reference may use it instead of the id. */
   name?: string;
+  /**
+   * The id its name derives before the id is cut at 100 characters and given a hash, when it was
+   * (#2081): a same-call reference may use it instead of the shortened `id`.
+   */
+  uncutId?: string;
 }
 
 /** An element the batch refused to add: why, and what it was sent as, so a reference to it can say so. */
@@ -414,6 +419,12 @@ export interface IdCollision {
   kept: { name?: string; where: string };
   /** The name the batch refused for the id. */
   refusedName: string;
+  /**
+   * Set when the refused name is the holder's own, sent with another description, attributes or
+   * source reference than the holder has (#2048): what differs, as "description and source
+   * reference". The id is contested because the holder is not the element sent.
+   */
+  differsIn?: string;
 }
 
 /** A slug reduced to its letters and digits, so `graph-layout-snapshot` and `graphlayoutsnapshot` compare equal. */
@@ -596,12 +607,38 @@ export async function planRelationshipBatch(
     return [...found.values()].map((e) => ({ ...e, where: whereOf.get(e.id)! }));
   };
 
+  let uncutIndex: Map<string, PendingElement> | undefined;
+  /** The call's own elements by the untruncated id their names derive, for those whose id was shortened. */
+  const pendingByUncutId = (): Map<string, PendingElement> => {
+    if (!uncutIndex) {
+      uncutIndex = new Map();
+      for (const e of pending.values()) if (e.uncutId) uncutIndex.set(e.uncutId, e);
+    }
+    return uncutIndex;
+  };
+
   type Endpoint = PendingElement & { note?: string; readFrom?: string };
   /** An end naming an id two names gave, or the name the batch refused for it: never bound (#1297). */
   const collisionError = (collisions: IdCollision[], role: "Source" | "Target", ref: string, byName: boolean) => {
     const { id, kept } = collisions[0];
     const refused = [...new Set(collisions.map((c) => `"${c.refusedName}"`))].join(" and ");
     const keptName = kept.name !== undefined ? `"${kept.name}"` : "an element";
+    // The holder carries the refused name itself: this call sent it with other content (#2048).
+    if (collisions.every((c) => c.differsIn)) {
+      const differsIn = [...new Set(collisions.map((c) => c.differsIn))].join(", ");
+      const inCall = kept.where.includes("this call adds");
+      return {
+        error: inCall
+          ? `${role} ${ref} names ${keptName} (${kept.where}), which this call sent again with another ${differsIn}: the repeat was not added, so the relationship is not linked`
+          : `${role} ${ref} names ${keptName} (${kept.where}), which this call sent with another ${differsIn} and did not add: the relationship is not linked to the element that is there`,
+        suggestions: inCall
+          ? ["Send the element once, as it should be, then send the relationship again"]
+          : [
+              `To link ${keptName} as it is, send the relationship by itself (relationship_add)`,
+              `Or change ${keptName} with model_update, or send it as it is there, then send the relationship again`,
+            ],
+      };
+    }
     const error = byName
       ? `${role} ${ref} was not added: the name gives the id ${id}, which ${keptName} holds (${kept.where})`
       : `${role} ${ref} is the id of more than one name: ${keptName} (${kept.where}) and ${refused} (not added)`;
@@ -622,6 +659,17 @@ export async function planRelationshipBatch(
     const element = graph.getElement(id);
     if (element && element.status !== "deleted") return { id: element.id, layer: element.layer, type: element.type };
     if (element) return { error: `${role} element ${id} not found (this changeset deletes it)`, suggestions: [] };
+    // The id a long name derives before it is cut: the element this call added under its shortened
+    // id is the one named (#2081). An element held under this exact id wins, and a contested id was
+    // reported above.
+    const shortened = pendingByUncutId().get(id);
+    if (shortened) {
+      return {
+        ...shortened,
+        note: `${role} ${id} read as ${shortened.id}, which this call adds (its id is shortened)`,
+        readFrom: id,
+      };
+    }
     const refusal = rejected.get(id);
     if (refusal) return { error: `${role} element ${id} was not added: ${refusal.reason}`, suggestions: [] };
     const refusedName = collisionsByRefusedName.get(id);

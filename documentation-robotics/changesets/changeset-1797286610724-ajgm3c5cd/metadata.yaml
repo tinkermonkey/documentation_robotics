@@ -1,0 +1,14 @@
+id: changeset-1797286610724-ajgm3c5cd
+name: batch-links-bind-to-named-element-as-built
+description: "As-built record for the batch-links-bind-to-named-element plan (#2048, #2081)."
+created: 2026-12-14T22:16:50.959Z
+modified: 2026-12-14T22:20:05.813Z
+status: recorded
+baseSnapshot: v2:sha256:8095e63ca303944173b25f6c03053c9ddd37c38267b493ba433ce313d0443e02
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797284919495-mb09f18ph
+scope:
+  since: d7070bf6e8d174240f943f6e9b08560589e56fef
+  codeCommit: 3f24fa8eb7cb999eb8e076e9b49c49e130cdbab3

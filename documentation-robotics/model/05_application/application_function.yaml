@@ -2347,7 +2347,7 @@ application.applicationfunction.plan-relationship-batch:
   type: applicationfunction
   layer_id: application
   name: planRelationshipBatch
-  description: Checks a list of relationship adds against the projected graph and the catalog, without writing. An end that is not an exact id is read as the one element it names by name or by id without hyphens, among the call's own elements and the projection. An add that takes a slot the spec's cardinality limits (a second composes parent) is invalid, naming the holder (#1563).
+  description: "Checks a list of relationship adds against the projected graph and the catalog, without writing. An end that is not an exact id is read as the one element it names by name or by id without hyphens, among the call's own elements and the projection. An id the call's own element was shortened from (the untruncated id its long name derives) is read as that element, with a readAs note (#2081). An id the call refused for another description or source reference, or two names gave, is reported, never bound (#1297, #2048). An add that takes a slot the spec's cardinality limits (a second composes parent) is invalid, naming the holder (#1563)."
   source_reference:
     provenance: extracted
     locations:

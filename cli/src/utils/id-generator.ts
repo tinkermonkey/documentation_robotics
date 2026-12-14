@@ -142,6 +142,11 @@ export interface DerivedElementId {
   /** The id's last segment. */
   slug: string;
   /**
+   * The id the name derives before rule 5 cuts it (#2081), set only when the id was cut: a caller
+   * that was given the name's plain id can still tell which element it meant.
+   */
+  uncutId?: string;
+  /**
    * What the derivation did that the name does not make obvious (a word break at a dot or a
    * slash, a prefix, a cut), one sentence each, so a caller can say how the id came about. Empty
    * when the slug is the name's plain kebab case.
@@ -166,12 +171,17 @@ export interface DerivedElementId {
  * The element keeps its full name; only the id is shaped.
  */
 export function deriveElementId(layer: string, elementType: string, name: string): DerivedElementId {
-  const { slug, notes } = deriveSlug(name, TODAY);
-  return { id: `${layer}.${elementType}.${slug}`, slug, notes };
+  const { slug, uncutSlug, notes } = deriveSlug(name, TODAY);
+  return {
+    id: `${layer}.${elementType}.${slug}`,
+    slug,
+    ...(uncutSlug ? { uncutId: `${layer}.${elementType}.${uncutSlug}` } : {}),
+    notes,
+  };
 }
 
 /** {@link deriveElementId}'s slug and notes under the given kebab-case rules. */
-function deriveSlug(name: string, rules: KebabRules): { slug: string; notes: string[] } {
+function deriveSlug(name: string, rules: KebabRules): { slug: string; uncutSlug?: string; notes: string[] } {
   const notes: string[] = [];
   const root = /^\s*([A-Z]+)\s+\/\s*$/.exec(name);
   let slug = kebabCase(root ? `${root[1]} root` : name.replace(/[./{}]+/g, " "), rules);
@@ -191,8 +201,10 @@ function deriveSlug(name: string, rules: KebabRules): { slug: string; notes: str
     notes.push(`The name starts with a digit and an id must start with a letter, so the id is prefixed with '${LEADING_DIGIT_PREFIX}'.`);
   }
 
+  let uncutSlug: string | undefined;
   if (slug.length > MAX_ID_SLUG) {
     const whole = slug.length;
+    uncutSlug = slug;
     slug = cutSlug(slug);
     notes.push(
       `The id is shortened: the name is ${whole} characters as an id and an id keeps ${MAX_ID_SLUG}, so it is cut at a word ` +
@@ -200,7 +212,7 @@ function deriveSlug(name: string, rules: KebabRules): { slug: string; notes: str
     );
   }
 
-  return { slug, notes };
+  return { slug, uncutSlug, notes };
 }
 
 /** Which rule of {@link deriveElementId} a note describes. */
