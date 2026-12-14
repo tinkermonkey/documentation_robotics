@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797287798948-vts1cyb2s",
+  "changesetName": "extract-782cfcd..e787b26",
+  "gitHead": "e787b26933b761626cbe91d12f5df88ec747feda",
+  "since": "782cfcd77302fef7192fbbcd371cc240195dbc0b",
+  "layers": null,
+  "writtenAt": "2026-12-14T22:41:17.337Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.landing-conflicts",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "landingConflicts",
+      "name": "landingConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.merge-staged-update",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "mergeStagedUpdate",
+      "name": "mergeStagedUpdate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e",
+      "file": "cli/tests/integration/changeset-commit-overlaps.test.ts",
+      "symbol": "dr changeset commit when the plan and the base changed the same field (#2072) > merges an update to another field with no terminal and no --force, and says what landed from where",
+      "name": "dr changeset commit when the plan and the base changed the same field (#2072) > merges an update to another field with no terminal and no --force, and says what landed from where",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-refuses-a-field-both-eed9deae",
+      "file": "cli/tests/integration/changeset-commit-overlaps.test.ts",
+      "symbol": "dr changeset commit when the plan and the base changed the same field (#2072) > refuses a field both changed, names it, and writes nothing, with --force too and at a terminal",
+      "name": "dr changeset commit when the plan and the base changed the same field (#2072) > refuses a field both changed, names it, and writes nothing, with --force too and at a terminal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > a dry run refuses a field both sides changed, as the landing would",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > a dry run refuses a field both sides changed, as the landing would",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-field-both-sides-076904ce",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > a field both sides changed to the same value is no conflict",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > a field both sides changed to the same value is no conflict",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > an edit to another field of the element it updates (changed-in-base): landing merges both",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > an edit to another field of the element it updates (changed-in-base): landing merges both",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-same-a30d9280",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > an edit to the same field of the element it updates: landing is refused, names the field, and writes nothing",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > an edit to the same field of the element it updates: landing is refused, names the field, and writes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-two-attributes-361fca0c",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > two attributes changed on each side land together; one attribute on both sides is refused by its name",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > two attributes changed on each side land together; one attribute on both sides is refused by its name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.fields-of-makes-each-attribute-its-own-field-and-leaves-metadata-out",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "fieldsOf > makes each attribute its own field and leaves metadata out",
+      "name": "fieldsOf > makes each attribute its own field and leaves metadata out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.fields-of-reads-the-source-reference-under-either-key-and-a-cleared-one-as-absent",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "fieldsOf > reads the source reference under either key, and a cleared one as absent",
+      "name": "fieldsOf > reads the source reference under either key, and a cleared one as absent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "landingMerges > lands an update that records no before whole, as before",
+      "name": "landingMerges > lands an update that records no before whole, as before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-merges-names-every-element-and-field-in-the-refusal",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "landingMerges > names every element and field in the refusal",
+      "name": "landingMerges > names every element and field in the refusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-merges-reads-several-updates-to-one-element-in-order-each-against-what-the-one-before-leaves",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "landingMerges > reads several updates to one element in order, each against what the one before leaves",
+      "name": "landingMerges > reads several updates to one element in order, each against what the one before leaves",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "landingMerges > reports only the updates that met an edited element, and nothing for an element it has no record of",
+      "name": "landingMerges > reports only the updates that met an edited element, and nothing for an element it has no record of",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeFields > is not a conflict when both sides made the same change, and is not an edit when the base kept what the plan found",
+      "name": "mergeFields > is not a conflict when both sides made the same change, and is not an edit when the base kept what the plan found",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-fields-reads-an-empty-value-and-a-missing-one-as-the-same",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeFields > reads an empty value and a missing one as the same",
+      "name": "mergeFields > reads an empty value and a missing one as the same",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeFields > takes what only the plan changed, keeps what only the base changed, and conflicts on the rest",
+      "name": "mergeFields > takes what only the plan changed, keeps what only the base changed, and conflicts on the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > gives no data on a conflict, naming the field",
+      "name": "mergeStagedUpdate > gives no data on a conflict, naming the field",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > gives no data when nothing was edited, so the snapshot lands whole as before",
+      "name": "mergeStagedUpdate > gives no data when nothing was edited, so the snapshot lands whole as before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > lands the plan's fields on the base's edit: the base's other fields and attributes stay",
+      "name": "mergeStagedUpdate > lands the plan's fields on the base's edit: the base's other fields and attributes stay",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-reads-a-snapshot-that-says-nothing-about-the-source-reference-as-leaving-the-82ccd4d7",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > reads a snapshot that says nothing about the source reference as leaving the element's own",
+      "name": "mergeStagedUpdate > reads a snapshot that says nothing about the source reference as leaving the element's own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-removes-an-attribute-the-plan-removed-and-keeps-the-bases-other-edits",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > removes an attribute the plan removed and keeps the base's other edits",
+      "name": "mergeStagedUpdate > removes an attribute the plan removed and keeps the base's other edits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-treats-the-references-and-relationships-a-snapshot-carries-as-fields",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > treats the references and relationships a snapshot carries as fields",
+      "name": "mergeStagedUpdate > treats the references and relationships a snapshot carries as fields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-treats-the-source-reference-as-one-field-the-bases-stays-or-both-changing-it-7ff0c38d",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > treats the source reference as one field: the base's stays, or both changing it conflicts",
+      "name": "mergeStagedUpdate > treats the source reference as one field: the base's stays, or both changing it conflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-a-drifted-changeset-without-force-the-summary-names-the-3cea301b",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit drift and edge cases > lands a drifted changeset without force: the summary names the overlap and what landing does, and so does the result",
+      "name": "changeset_commit drift and edge cases > lands a drifted changeset without force: the summary names the overlap and what landing does, and so does the result",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-once-the-plans-change-is-restaged-on-the-bases",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit drift and edge cases > lands once the plan's change is restaged on the base's",
+      "name": "changeset_commit drift and edge cases > lands once the plan's change is restaged on the base's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-drift-and-edge-cases-names-the-conflict-in-the-briefs-drift-section-with-what-to-do",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit drift and edge cases > names the conflict in the brief's drift section, with what to do",
+      "name": "changeset_commit drift and edge cases > names the conflict in the brief's drift section, with what to do",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-drift-and-edge-cases-refuses-a-landing-over-a-field-both-the-plan-and-the-base-2ffa6494",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit drift and edge cases > refuses a landing over a field both the plan and the base changed, naming it, and writes nothing",
+      "name": "changeset_commit drift and edge cases > refuses a landing over a field both the plan and the base changed, naming it, and writes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-says-a-landing-is-refused-when-the-plan-and-the-base-changed-the-same-field-of-an-99b8d591",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > says a landing is refused when the plan and the base changed the same field of an element (#2072)",
+      "name": "project_status > says a landing is refused when the plan and the base changed the same field of an element (#2072)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-plan-and-the-base-that-changed-the-same-field-read-as-256f06b9",
+      "file": "cli/tests/unit/server/changeset-drift-rest.test.ts",
+      "symbol": "base drift on the changeset endpoints > a plan and the base that changed the same field read as blocking, and commit is refused (409) naming it (#2072)",
+      "name": "base drift on the changeset endpoints > a plan and the base that changed the same field read as blocking, and commit is refused (409) naming it (#2072)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-f3cd6c18",
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-force-is-accepted-68ebadb9",
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ],
+  "suggestedLinks": [
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationcomponent.staging-area-manager::uses::application.applicationcomponent.annotation-store",
+    "application.applicationfunction.landing-summary-text::accesses::data-model.objectschema.changeset-drift",
+    "application.applicationfunction.lands-empty::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.lands-over-overlaps::accesses::application.dataobject.layer",
+    "application.applicationfunction.merge-staged-update::depends-on::application.applicationfunction.read-staged-source-reference",
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f::tests::application.applicationfunction.describe-drift",
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-same-a30d9280::tests::application.applicationfunction.describe-drift",
+    "testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-refuses-a-field-both-eed9deae::tests::application.applicationfunction.lands-over-overlaps",
+    "testing.testcasesketch.fields-of-makes-each-attribute-its-own-field-and-leaves-metadata-out::tests::application.applicationfunction.dr-names-attribute",
+    "testing.testcasesketch.fields-of-makes-each-attribute-its-own-field-and-leaves-metadata-out::tests::application.applicationfunction.read-staged-source-reference",
+    "testing.testcasesketch.fields-of-reads-the-source-reference-under-either-key-and-a-cleared-one-as-absent::tests::application.applicationfunction.dr-names-attribute",
+    "testing.testcasesketch.fields-of-reads-the-source-reference-under-either-key-and-a-cleared-one-as-absent::tests::application.applicationfunction.read-staged-source-reference",
+    "testing.testcasesketch.landing-merges-names-every-element-and-field-in-the-refusal::tests::application.applicationfunction.landing-conflicts",
+    "testing.testcasesketch.landing-merges-reads-several-updates-to-one-element-in-order-each-against-what-the-one-before-leaves::tests::application.applicationfunction.landing-conflicts",
+    "testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9::tests::application.applicationfunction.landing-conflicts",
+    "testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6::tests::application.applicationcomponent.cbm-analyzer",
+    "testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6::tests::application.applicationfunction.dr-names-attribute",
+    "testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6::tests::application.applicationfunction.read-staged-source-reference",
+    "testing.testcasesketch.merge-fields-reads-an-empty-value-and-a-missing-one-as-the-same::tests::application.applicationcomponent.cbm-analyzer",
+    "testing.testcasesketch.merge-fields-reads-an-empty-value-and-a-missing-one-as-the-same::tests::application.applicationfunction.dr-names-attribute",
+    "testing.testcasesketch.merge-fields-reads-an-empty-value-and-a-missing-one-as-the-same::tests::application.applicationfunction.read-staged-source-reference",
+    "testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9::tests::application.applicationcomponent.cbm-analyzer",
+    "testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9::tests::application.applicationfunction.dr-names-attribute",
+    "testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9::tests::application.applicationfunction.read-staged-source-reference",
+    "testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field::tests::application.applicationfunction.merge-staged-update",
+    "testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before::tests::application.applicationfunction.merge-staged-update",
+    "testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417::tests::application.applicationfunction.merge-staged-update",
+    "testing.testcasesketch.merge-staged-update-reads-a-snapshot-that-says-nothing-about-the-source-reference-as-leaving-the-82ccd4d7::tests::application.applicationfunction.merge-staged-update",
+    "testing.testcasesketch.merge-staged-update-removes-an-attribute-the-plan-removed-and-keeps-the-bases-other-edits::tests::application.applicationfunction.merge-staged-update",
+    "testing.testcasesketch.merge-staged-update-treats-the-references-and-relationships-a-snapshot-carries-as-fields::tests::application.applicationfunction.merge-staged-update",
+    "testing.testcasesketch.merge-staged-update-treats-the-source-reference-as-one-field-the-bases-stays-or-both-changing-it-7ff0c38d::tests::application.applicationfunction.merge-staged-update",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.get-cli-bundled-spec-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-init",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-load",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.spec-version-get-cli-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-add-handler"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ]
+}

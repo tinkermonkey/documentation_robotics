@@ -1,0 +1,2 @@
+- {"sequence":13,"removedAt":14,"change":{"type":"relationship-add","elementId":"application.applicationfunction.merge-consequence::depends-on::application.applicationfunction.landing-merges","layerName":"application","after":{"source":"application.applicationfunction.merge-consequence","target":"application.applicationfunction.landing-merges","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-14T23:02:48.013Z"}}
+#

@@ -37833,3 +37833,105 @@ application.applicationfunction.mutation-handler-was-folded-into-update:
     created_at: 2026-12-14T21:41:40.632Z
     updated_at: 2026-12-14T21:41:40.632Z
     version: 1
+application.applicationfunction.merge-staged-update:
+  id: f60b5de9-db38-4d51-b85d-0dcd36781574
+  path: application.applicationfunction.merge-staged-update
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeStagedUpdate
+  description: "Lands a staged update on an element the base edited after the plan was staged: three-way, field by field (before is the common ancestor, after the plan's, the base element now the other side). A field only the plan changed takes the plan's value; a field only the base changed keeps the base's; both sides changing one field to different values is a conflict that refuses the landing and names the field. Fields: each top-level key of the element (name, description, type, source reference, accepted gaps, references, relationships), and each key of attributes on its own; a nested value is one field. A staged update with no before records nothing to merge against and lands whole, as before."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: mergeStagedUpdate
+  metadata:
+    created_at: 2026-12-14T22:24:39.711Z
+    updated_at: 2026-12-14T22:24:39.711Z
+    version: 1
+application.applicationfunction.landing-conflicts:
+  id: 41398246-05a9-46d9-b2d8-08ab084e2022
+  path: application.applicationfunction.landing-conflicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingConflicts
+  description: "The staged updates of a changeset that both the plan and the base changed in the same field, read against the base before anything is written: what changeset_commit refuses on, what the commit preview and the brief list, each with the element and the fields."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: landingConflicts
+  metadata:
+    created_at: 2026-12-14T22:24:39.711Z
+    updated_at: 2026-12-14T22:24:39.711Z
+    version: 1
+application.applicationfunction.landing-merges:
+  id: 8d2a22e3-4bf7-4e36-b14b-cf8b8a4e0363
+  path: application.applicationfunction.landing-merges
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingMerges
+  description: "Reads, before anything is written, what landing the plan's updates does to the elements the base edited since: the fields that land from the plan, the fields that stay the base's, and the fields both changed. Several updates to one element are read in order."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: landingMerges
+  metadata:
+    created_at: 2026-12-14T23:02:41.074Z
+    updated_at: 2026-12-14T23:02:41.074Z
+    version: 1
+application.applicationfunction.merge-fields:
+  id: 3b1649d1-0194-4f3e-b9ad-c325e1241bfe
+  path: application.applicationfunction.merge-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeFields
+  description: "Three-way merge of an element's fields: before is the common ancestor, after the plan's side, the base the other. A field only the plan changed takes the plan's value, only the base changed keeps the base's, both changed differently is a conflict."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: mergeFields
+  metadata:
+    created_at: 2026-12-14T23:02:41.074Z
+    updated_at: 2026-12-14T23:02:41.074Z
+    version: 1
+application.applicationfunction.landing-conflict-error:
+  id: cde34e1a-1853-43a0-b569-f64ec9d193c2
+  path: application.applicationfunction.landing-conflict-error
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: LandingConflictError
+  description: "The refusal of a landing whose staged updates and the base's edits both changed the same field: names the elements and fields, and says nothing was written."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: LandingConflictError
+  metadata:
+    created_at: 2026-12-14T23:02:41.074Z
+    updated_at: 2026-12-14T23:02:41.074Z
+    version: 1
+application.applicationfunction.merge-consequence:
+  id: efeb11c0-ccd1-4a17-be65-6aa6124678ca
+  path: application.applicationfunction.merge-consequence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeConsequence
+  description: "What landing does about an update the base edited, by field: the consequence sentence and how to resolve it, for the drift description's overlaps."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-base-index.ts
+        symbol: mergeConsequence
+  metadata:
+    created_at: 2026-12-14T23:02:41.074Z
+    updated_at: 2026-12-14T23:02:41.074Z
+    version: 1

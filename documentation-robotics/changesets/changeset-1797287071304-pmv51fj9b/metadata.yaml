@@ -1,0 +1,10 @@
+id: changeset-1797287071304-pmv51fj9b
+name: landing-keeps-base-edit
+description: "Issue #2072 (0.21.0). A landing whose base changed after the plan was staged merges only the fields the plan changed (before to after) onto the current base element, and refuses only when both sides changed the same field, naming the fields. Reverses #1200's 'drift never refuses a commit' for this one case. Brief, commit preview and project_status say so."
+created: 2026-12-14T22:24:31.359Z
+modified: 2026-12-14T23:08:25.759Z
+status: committed
+baseSnapshot: v2:sha256:97d6ca743c1018d89c5d988252c66b88fea7f73707ee7fabb78ee2d1914c2376
+origin:
+  kind: plan
+purpose: plan
