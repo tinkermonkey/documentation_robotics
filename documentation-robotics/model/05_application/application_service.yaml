@@ -476,6 +476,7 @@ application.applicationservice.delete-command:
   type: applicationservice
   layer_id: application
   name: deleteCommand
+  description: "dr delete: deletes an element, staged in the active changeset or written to the model, with cascade and force. An element the active changeset itself adds is unstaged (its add and the relationship adds naming it) instead of getting a delete staged over it: the result says unstagedAdd and changesetStatus unstaged (#2046)"
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1579,7 +1580,7 @@ application.applicationservice.model-delete-handler:
   type: applicationservice
   layer_id: application
   name: modelDeleteHandler
-  description: "model_delete: deletes one element (id) or a list (ids, or a file), staged or written, with cascade, force and dryRun; a list answers with counts and failures grouped by cause"
+  description: "model_delete: deletes one element (id) or a list (ids, or a file), staged or written, with cascade, force and dryRun; a list answers with counts and failures grouped by cause. An element the active changeset itself adds is unstaged (its add and the relationship adds naming it), not deleted; the result says unstagedAdd (#2046)"
   attributes:
     serviceType: synchronous
   source_reference:

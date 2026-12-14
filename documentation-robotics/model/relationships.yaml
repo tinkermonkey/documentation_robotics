@@ -26459,6 +26459,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.mutation-handler-was-unstaged-add
+  target: application.applicationservice.model-delete-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.name-of
   target: data-model.objectschema.experiment-source
   predicate: accesses
