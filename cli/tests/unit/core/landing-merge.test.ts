@@ -177,6 +177,17 @@ describe("landingMerges", () => {
     ]);
   });
 
+  it("reads an update after an add the base already has against the base's element, and after a new add against nothing", () => {
+    const add: Change & { sequenceNumber: number } = { type: "add", elementId: ID, layerName: "motivation", after: element(), sequenceNumber: 0 };
+    const change = update(element(), element({ description: "plan" }), 1);
+    // The base has the element, so the add is skipped when it lands and the update merges onto the base's.
+    expect(landingConflicts(landingMerges([add, change], () => element({ description: "base" })))).toMatchObject([
+      { conflicts: ["description"] },
+    ]);
+    // The base has no such element: the add creates it, and there is nothing to merge against.
+    expect(landingMerges([add, change], () => undefined)).toEqual([]);
+  });
+
   it("names every element and field in the refusal", () => {
     const merges = landingMerges([update(element(), element({ description: "plan", name: "plan" }), 0)], () =>
       element({ description: "base", name: "base" })

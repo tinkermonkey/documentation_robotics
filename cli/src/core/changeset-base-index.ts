@@ -226,6 +226,10 @@ async function readMerges(
     for (const entry of changed) {
       const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
       if (mine.length === 0) continue;
+      // A delete (or an add) of the element beside its updates is not a field merge: the delete
+      // takes the base's edit with the element, so the overlap keeps its own consequence.
+      const staged = changeset.changes.filter((c) => graph.resolve(c.elementId) === entry.id);
+      if (staged.some((c) => c.type !== "update")) continue;
       const merge: FieldMerge = {
         plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
         base: [...new Set(mine.flatMap((m) => m.base))].sort(),

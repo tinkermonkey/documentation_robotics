@@ -251,6 +251,16 @@ describe("a base change that overlaps a staged change warns, and the changeset s
     });
   });
 
+  it.serial("an update then a delete of an element the base edited is not a merge: the delete takes the base's edit with it", async () => {
+    const id = await plan("reword-then-drop", [await reword(FASTER, "Checkout in under a minute"), await remove(FASTER)]);
+    await land(await plan("other-priority", [await reprioritize(FASTER, "critical")]));
+
+    const { overlapping } = await drift(id);
+    expect(overlapping.elements).toMatchObject([{ id: FASTER, reason: "changed-in-base" }]);
+    expect(overlapping.elements[0].merge).toBeUndefined();
+    expect(overlapping.elements[0].consequence).not.toContain("merges");
+  });
+
   it.serial("an edit to the same field of the element it updates: landing is refused, names the field, and writes nothing", async () => {
     const id = await plan("reword-faster", [await reword(FASTER, "Checkout in under a minute")]);
     await land(await plan("other-reword", [await reword(FASTER, "Checkout in thirty seconds")]));

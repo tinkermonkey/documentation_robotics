@@ -627,7 +627,7 @@ export const ChangesetDriftStateSchema = z.enum(['none', 'content-free', 'drifte
 const driftSummaryShape = {
   state: ChangesetDriftStateSchema,
   blocksCommit: z.boolean()
-    .describe('True when a commit would be refused for the drift: the plan and the base both changed the same field of an element (see overlapping[].merge.conflicts). False otherwise: drift warns at a commit and does not refuse it'),
+    .describe('True when the drift read shows a commit would be refused: the plan and the base both changed the same field of an element (see overlapping[].merge.conflicts). False otherwise: drift warns at a commit and does not refuse it'),
   message: z.string().describe('What the state means for this changeset, in a sentence or two. Names no CLI command'),
 };
 

@@ -23,7 +23,7 @@
  * always did; so does one the base did not edit.
  */
 
-import { readStagedSourceReference } from "./staged-source-reference.js";
+import { canonicalStagedSnapshot, readStagedSourceReference } from "./staged-source-reference.js";
 import type { Change, StagedChange } from "./changeset.js";
 
 /** A staged change, numbered or not: the plan's order is the sequence number when it has one, else the list's. */
@@ -200,7 +200,13 @@ export function landingMerges(
     .sort((a, b) => (a.change.sequenceNumber ?? a.index) - (b.change.sequenceNumber ?? b.index));
   for (const { change } of ordered) {
     if (change.type === "add" || change.type === "delete") {
-      if (change.type === "add") current.set(`${change.layerName}\u0000${change.elementId}`, undefined);
+      if (change.type === "add") {
+        // An add the base already has is skipped when it lands (`already-in-base`), so a later update
+        // merges against the base's element; an add of a new element has nothing to merge against.
+        const key = `${change.layerName}\u0000${change.elementId}`;
+        if (baseElement(change.layerName, change.elementId)) current.delete(key);
+        else current.set(key, undefined);
+      }
       continue;
     }
     if (change.type !== "update" || !change.after) continue;
@@ -212,8 +218,7 @@ export function landingMerges(
       continue;
     }
     const after = change.after as Record<string, unknown>;
-    const data = { ...after };
-    const merge = mergeStagedUpdate(stagedBefore, after, data, now);
+    const merge = mergeStagedUpdate(stagedBefore, after, canonicalStagedSnapshot(after).data, now);
     if (merge.edited) {
       merges.push({
         elementId: change.elementId,

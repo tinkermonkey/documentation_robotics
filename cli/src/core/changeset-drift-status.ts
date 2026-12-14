@@ -10,8 +10,9 @@
  * base overlapped and what it did about each overlap. One overlap does (#2072): an update to an
  * element the base edited since, where the plan and the base both changed the same field. Landing
  * merges an update where they changed different fields, and refuses this one, naming the fields, so
- * `blocksCommit` is true exactly when a landing would refuse for it (and false otherwise: hold
- * Apply on it, not on `state`).
+ * `blocksCommit` is true when the drift read shows such a conflict (and false otherwise: hold
+ * Apply on it, not on `state`). A changeset with no recorded base snapshot is not read here; its commit
+ * still refuses a conflict when it reads the merges.
  *
  * It is read by the changeset's purpose (changeset-purpose.ts): drift is about landing, so a
  * record (a verification record or an upgrade record), which never lands, has none to report

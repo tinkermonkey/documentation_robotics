@@ -1559,11 +1559,17 @@ export class StagingAreaManager {
                         )
                       : undefined;
                   if (merge && merge.conflicts.length > 0) {
-                    // Not reachable after the preflight; never lands the plan's value over the base's.
-                    throw new Error(
-                      `Cannot update '${change.elementId}' in '${change.layerName}': the plan and the base both changed ` +
-                        merge.conflicts.join(", ")
-                    );
+                    // The preflight reads the same merges, so this is not reached; if it ever is, the landing
+                    // refuses as a conflict (and rolls back) rather than land the plan's value over the base's.
+                    throw new LandingConflictError([
+                      {
+                        elementId: change.elementId,
+                        layer: change.layerName,
+                        plan: merge.plan,
+                        base: merge.base,
+                        conflicts: merge.conflicts,
+                      },
+                    ]);
                   }
                   Object.assign(element, merge?.data ?? elementData);
                   element.metadata = {
