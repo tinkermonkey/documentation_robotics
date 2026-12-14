@@ -21232,6 +21232,21 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.in-cli-terms
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.index-existing
   target: application.dataobject.layer
   predicate: accesses
@@ -32027,6 +32042,21 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.run-as-cli
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-as-cli
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-as-cli
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.run-calibration
   target: data-model.objectschema.calibration-of
   predicate: accesses
@@ -32059,6 +32089,21 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-checked
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-checked
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-checked
   target: application.applicationservice.project-status-command
   predicate: realizes
   layer: application
@@ -72962,6 +73007,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.in-cli-terms-drops-an-argument-hint-that-describes-the-tools-argument-a-command-having-no-such-ce97727e
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-names-the-command-for-each-mcp-tool-in-the-text-from-the-one-table
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-reads-the-root-path-argument-as-model-and-leaves-other-words-alone
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-says-so-as-next-step-cli-does-where-no-cli-command-does-what-the-tool-does
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-asks-for-a-re-index-after-the-analyzer-is-upgraded-require-fresh-index-89d44fbd
   target: application.applicationfunction.describe-index
   predicate: tests
@@ -83666,6 +83735,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp
+  target: application.applicationfunction.run-as-cli
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp
+  target: application.applicationfunction.run-tool
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-as-cli-is-the-cli-only-for-the-handler-it-runs-a-call-started-outside-it-meanwhile-is-an-mcp-68798f9a
+  target: application.applicationfunction.run-as-cli
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-as-cli-is-the-cli-only-for-the-handler-it-runs-a-call-started-outside-it-meanwhile-is-an-mcp-68798f9a
+  target: application.applicationfunction.run-tool
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-as-cli-logs-no-mcp-line-for-a-refusal-and-an-mcp-call-still-does-with-the-same-answer
+  target: application.applicationfunction.run-as-cli
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-as-cli-logs-no-mcp-line-for-a-refusal-and-an-mcp-call-still-does-with-the-same-answer
+  target: application.applicationfunction.run-tool
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.run-central-process-ends-through-on-idle-exit-when-idle-for-its-limit
   target: application.applicationfunction.watch-central-idle
   predicate: tests
@@ -83782,6 +83887,30 @@
   category: structural
 - source: testing.testcasesketch.run-central-process-sweeps-per-project-viewers-with-its-own-pid-and-its-launchers-excluded-and-logs-68b1c789
   target: application.applicationfunction.sweep-per-project-viewers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-brief-and-impact-with-no-model-no-mcp-line-1b960d08
+  target: application.applicationfunction.run-changeset-analysis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-brief-and-impact-with-no-model-no-mcp-line-1b960d08
+  target: application.applicationfunction.run-checked
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-project-status-the-tools-own-refusal-reads-in-b834eda4
+  target: application.applicationfunction.run-changeset-analysis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.run-changeset-analysis-a-refusal-from-each-cli-face-the-changeset-a-brief-does-not-find-is-named-as-176a730b
+  target: application.applicationfunction.run-changeset-analysis
   predicate: tests
   layer: testing
   targetLayer: application

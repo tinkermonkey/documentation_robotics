@@ -36389,11 +36389,11 @@ application.applicationfunction.run-changeset-analysis:
   type: applicationfunction
   layer_id: application
   name: runChangesetAnalysis
-  description: "Runs the changeset_brief or changeset_impact handler for a CLI command: the model root from --model, the answer printed as the tool returns it, a refusal reported as the CLI's own error (JSON with --json) with exit code 1."
+  description: "Runs the handler of an MCP tool for a CLI command (changeset_brief, changeset_impact, project_status): the model root from --model, the answer printed as the tool returns it. The handler runs as the CLI surface, so a refusal prints no [mcp] stderr line and is reported as the CLI's own error (JSON with --json, exit code 1) with its message and suggestions in CLI terms: each MCP tool name becomes the command from the tool-to-command table, or says no CLI command does it, and rootPath reads --model."
   source_reference:
     provenance: manual
     locations:
-      - file: cli/src/commands/changeset-analysis.ts
+      - file: cli/src/commands/mcp-command.ts
         symbol: runChangesetAnalysis
   metadata:
     created_at: 2026-12-13T19:39:39.622Z
@@ -36634,4 +36634,55 @@ application.applicationfunction.with-cli-commands:
   metadata:
     created_at: 2026-12-13T20:55:49.698Z
     updated_at: 2026-12-13T20:55:49.698Z
+    version: 1
+application.applicationfunction.run-checked:
+  id: a1708fe5-e2d8-4608-bfe6-6643bcae67f4
+  path: application.applicationfunction.run-checked
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runChecked
+  description: Checks a CLI command's options against the MCP tool's own input schema before its handler runs, so a value the tool would refuse is refused with the same limits; a refusal names the option (--max-hops).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/mcp-command.ts
+        symbol: runChecked
+  metadata:
+    created_at: 2026-12-14T02:12:49.301Z
+    updated_at: 2026-12-14T02:12:49.301Z
+    version: 1
+application.applicationfunction.in-cli-terms:
+  id: 6ba9c46e-dba2-48f2-ac30-228848868f0b
+  path: application.applicationfunction.in-cli-terms
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: inCliTerms
+  description: "Rewrites the text of an MCP tool's refusal for the CLI: each tool name becomes the command the tool-to-command table gives it (or says that no CLI command does it), and rootPath reads --model. The one table also serves nextStep.cli of dr project status."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/mcp-command.ts
+        symbol: inCliTerms
+  metadata:
+    created_at: 2026-12-14T02:12:49.301Z
+    updated_at: 2026-12-14T02:12:49.301Z
+    version: 1
+application.applicationfunction.run-as-cli:
+  id: 39696287-f685-4a3a-bec5-6b620edd8f20
+  path: application.applicationfunction.run-as-cli
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runAsCli
+  description: "Runs a tool handler as the CLI surface (AsyncLocalStorage): runTool then logs no [mcp] tool error line and a missing model is answered with the CLI's own suggestions. Outside it, MCP answers and the stderr log are unchanged."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/shared.ts
+        symbol: runAsCli
+  metadata:
+    created_at: 2026-12-14T02:12:49.301Z
+    updated_at: 2026-12-14T02:12:49.301Z
     version: 1
