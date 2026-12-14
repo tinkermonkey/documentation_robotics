@@ -100,6 +100,23 @@ describe("recordBehind", () => {
     });
   });
 
+  it("does not count a commit that touches only DR's own folders (landing a plan commits those)", async () => {
+    const { root, git, commit } = await repo();
+    const base = await commit("a.txt", "1", "base");
+    git("checkout", "-qb", "feature");
+    const head = await commit("b.txt", "1", "build");
+    await mkdir(join(root, "documentation-robotics", "model"), { recursive: true });
+    await commit("documentation-robotics/model/x.yaml", "a: 1", "DR model: land the plan");
+    expect(
+      recordBehind({ gitHead: head, since: "main", base }, root)
+    ).toBeNull();
+    // A commit of code after it is still a move.
+    await commit("c.txt", "1", "review fix");
+    expect(
+      recordBehind({ gitHead: head, since: "main", base }, root)
+    ).toMatchObject({ headMoved: true, baseMoved: false });
+  });
+
   it("says the base moved even when the commit did not (the since ref moved onto the branch)", async () => {
     const { root, git, commit } = await repo();
     const base = await commit("a.txt", "1", "base");

@@ -44,8 +44,9 @@ export function findSymbolDeclaration(
     `\\b(?:${KEYWORDS})\\s+(${n})(?![\\w$])`,
     // A member with a modifier: `async create(`, `private readonly x:`.
     `^[ \\t]*${modifiers}+(${n})\\s*[(<=:]`,
-    // A method header: the name, its parameters (nested parentheses one deep, over as many lines as they take), then `{` on the line of `)`.
-    `^[ \\t]*${modifiers}*(${n})[ \\t]*(?:<[^>\\n]*>)?\\((?:[^()]|\\([^()]*\\))*\\)[^;\\n]*\\{`,
+    // A method header: the name, its parameters (nested parentheses two deep, over as many lines as they take), then an optional return type and `{`.
+    // Right after `)`, so a call that chains (`create(x).then(() => {`) is not a header.
+    `^[ \\t]*${modifiers}*(${n})[ \\t]*(?:<[^>\\n]*>)?\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)\\s*(?::[^;\\n]*)?\\{`,
     ...(options.assignments
       ? [`^[ \\t]*${modifiers}*(${n})[ \\t]*[:=](?!=)`]
       : [])

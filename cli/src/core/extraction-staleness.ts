@@ -10,6 +10,7 @@
 
 import { spawnSync } from "node:child_process";
 import { currentGitHead } from "../analyzers/active-analyzer.js";
+import { DR_OWN_DIRS } from "../analyzers/code-changes.js";
 
 /** What an extraction run read: the commit, the `since` it was given and the merge base it resolved. */
 export interface RecordRead {
@@ -55,6 +56,24 @@ export function currentBase(
 }
 
 /**
+ * Whether the code differs between two commits: a commit that touches only DR's own folders (the
+ * model, a changeset folder: what landing a plan commits) is not a change to the code the record
+ * read. A commit git can't compare (one rewritten away) counts as a difference.
+ */
+function codeDiffers(codebaseRoot: string, from: string, to: string): boolean {
+  try {
+    const r = spawnSync(
+      "git",
+      ["diff", "--quiet", from, to, "--", ".", ...DR_OWN_DIRS.map((d) => `:(exclude)${d}`)],
+      { cwd: codebaseRoot, stdio: "pipe", timeout: 10_000 }
+    );
+    return r.status !== 0;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * The record's standing against the branch now, or null when it is not behind (or the checkout's
  * HEAD can't be read, so nothing can be said). A record without a recorded base is compared on its
  * commit alone.
@@ -67,7 +86,7 @@ export function recordBehind(
   const head = currentGitHead(codebaseRoot);
   if (!head) return null;
   const base = read.since ? currentBase(codebaseRoot, read.since) : null;
-  const headMoved = head !== read.gitHead;
+  const headMoved = head !== read.gitHead && codeDiffers(codebaseRoot, read.gitHead, head);
   const baseMoved = !!read.base && !!base && base !== read.base;
   return headMoved || baseMoved
     ? { read, head, base, headMoved, baseMoved }

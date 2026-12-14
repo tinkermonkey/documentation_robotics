@@ -52,6 +52,12 @@ describe("unverifiable classification", () => {
     expect(declaresSymbol(multi, "Store.destroy")).toBe(false);
   });
 
+  it("does not take a chained call for a header, and finds a header with parameters nested two deep (#2149)", () => {
+    expect(declaresSymbol("function f() {\n  create(input).then((r) => {\n    use(r);\n  });\n}\n", "create")).toBe(false);
+    expect(declaresSymbol("function f() {\n  create(\n    a,\n  ).forEach((x) => {\n  });\n}\n", "create")).toBe(false);
+    expect(declaresSymbol("class S {\n  foo(a: (b: (c: number) => void) => void) {\n  }\n}\n", "S.foo")).toBe(true);
+  });
+
   it("tells declaredSymbol and declaresSymbol the same for a multi-line method (one detector, #2149)", () => {
     const text = "export class StagedChangesetStorage {\n  async create(\n    name: string\n  ): Promise<void> {\n  }\n}\n";
     const element = { id: "a.b.c", name: "create", sourceReference: { provenance: "manual" as const, locations: [{ file: "s.ts", symbol: "StagedChangesetStorage.create" }] } };
