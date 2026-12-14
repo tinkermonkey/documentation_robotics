@@ -229,4 +229,39 @@ describe("a plan that changes only descriptions (#1383)", () => {
     expect(check.attention).toHaveLength(1);
     expect(check.attention[0]).toContain("application.applicationservice.stale");
   });
+
+  it("finds a method whose parameter list runs past its first line (#2149)", () => {
+    const storage = [
+      "export class StagedChangesetStorage {",
+      "  async save(changeset: Changeset): Promise<void> {",
+      "    await write(changeset);",
+      "  }",
+      "",
+      "  async create(",
+      "    name: string,",
+      "    description?: string,",
+      "    options: { validate: boolean } = { validate: true }",
+      "  ): Promise<Changeset> {",
+      "    return build(name, description, options);",
+      "  }",
+      "}",
+      "",
+    ].join("\n");
+    const plan: Plan = {
+      label: "p",
+      elements: [
+        update("application.applicationfunction.save", { file: "src/storage.ts", symbol: "StagedChangesetStorage.save" }),
+        update("application.applicationfunction.create", { file: "src/storage.ts", symbol: "StagedChangesetStorage.create" }),
+        update("application.applicationfunction.remove", { file: "src/storage.ts", symbol: "StagedChangesetStorage.remove" }),
+      ],
+      relationships: [],
+      notes: [],
+    };
+    const check = checkDescriptionOnlyPlan(plan, { buildFiles: [{ file: "src/storage.ts", text: storage }], changedFiles: new Set(["src/storage.ts"]), rangeKnown: true });
+    // The one real miss stands out: create is found as save is.
+    expect(check.counts).toMatchObject({ symbolsFound: 2, symbolsNotFound: 1 });
+    expect(check.attention).toHaveLength(1);
+    expect(check.attention[0]).toContain("StagedChangesetStorage.remove");
+    expect(check.attention[0]).not.toContain("create");
+  });
 });

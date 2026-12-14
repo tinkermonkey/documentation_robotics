@@ -36,6 +36,8 @@ export interface ExtractionSummary {
   /** The commit the extraction read. */
   gitHead: string;
   since: string | null;
+  /** The merge base of `since` and HEAD the run read from; absent in a summary written before it was recorded (#2090). */
+  base?: string | null;
   layers: string[] | null;
   writtenAt: string;
   staged: SummaryStaged[];
@@ -52,6 +54,7 @@ export interface SummarySource {
   changesetName: string;
   gitHead: string;
   since?: string | null;
+  base?: string | null;
   layers?: string[] | null;
   staged?: Array<{ id: string; file: string | null; symbol: string; name?: string; attributes?: Record<string, unknown>; defaulted?: string[]; origin?: { by?: string } }>;
   updated?: Array<{ id: string; fields: string[]; values?: Record<string, unknown> }>;
@@ -68,6 +71,7 @@ export function summarize(record: SummarySource, now: string = new Date().toISOS
     changesetName: record.changesetName,
     gitHead: record.gitHead,
     since: record.since ?? null,
+    ...(record.base ? { base: record.base } : {}),
     layers: record.layers ?? null,
     writtenAt: now,
     staged: (record.staged ?? []).map((s) => {

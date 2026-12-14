@@ -1,0 +1,136 @@
+/**
+ * Whether an as-built record was read at another commit, or from another base, than the branch has
+ * now (#2090): it says so and decides nothing.
+ */
+
+import { afterAll, describe, expect, it } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  currentBase,
+  recordBehind,
+  recordBehindText
+} from "../../../src/core/extraction-staleness.js";
+
+/** A repository of its own per test: the unit block runs its tests concurrently. */
+const roots: string[] = [];
+async function repo() {
+  const root = join(
+    tmpdir(),
+    `dr-staleness-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+  roots.push(root);
+  await mkdir(root, { recursive: true });
+  const git = (...args: string[]) => {
+    const r = spawnSync(
+      "git",
+      ["-c", "user.name=t", "-c", "user.email=t@t", ...args],
+      { cwd: root, encoding: "utf-8" }
+    );
+    if (r.status !== 0) throw new Error(r.stderr);
+    return r.stdout.trim();
+  };
+  const commit = async (file: string, text: string, message: string) => {
+    await writeFile(join(root, file), text);
+    git("add", file);
+    git("commit", "-qm", message);
+    return git("rev-parse", "HEAD");
+  };
+  git("init", "-q", "-b", "main");
+  return { root, git, commit };
+}
+
+afterAll(async () => {
+  await Promise.all(roots.map((r) => rm(r, { recursive: true, force: true })));
+});
+
+describe("recordBehind", () => {
+  it("is null for a record read at the branch's head from its base", async () => {
+    const { root, git, commit } = await repo();
+    const base = await commit("a.txt", "1", "base");
+    git("checkout", "-qb", "feature");
+    const head = await commit("b.txt", "1", "build");
+    expect(
+      recordBehind({ gitHead: head, since: "main", base }, root)
+    ).toBeNull();
+    // No base recorded (an older record) and no since: the commit alone decides.
+    expect(recordBehind({ gitHead: head, since: "main" }, root)).toBeNull();
+    expect(recordBehind({ gitHead: head, since: null }, root)).toBeNull();
+  });
+
+  it("says the head moved after a commit since the run", async () => {
+    const { root, git, commit } = await repo();
+    const base = await commit("a.txt", "1", "base");
+    git("checkout", "-qb", "feature");
+    const read = await commit("b.txt", "1", "build");
+    const head = await commit("b.txt", "2", "review fix");
+    const behind = recordBehind({ gitHead: read, since: "main", base }, root);
+    expect(behind).toMatchObject({
+      head,
+      headMoved: true,
+      baseMoved: false,
+      base
+    });
+    const text = recordBehindText(behind!);
+    expect(text).toContain(
+      `was read at ${read.slice(0, 7)} since main (base ${base.slice(0, 7)})`
+    );
+    expect(text).toContain(
+      `the branch is now at ${head.slice(0, 7)} (base ${base.slice(0, 7)})`
+    );
+    expect(text).toContain('run codebase_extract again with since: "main"');
+  });
+
+  it("says the base moved when the branch was rebased over a newer main", async () => {
+    const { root, git, commit } = await repo();
+    const base = await commit("a.txt", "1", "base");
+    git("checkout", "-qb", "feature");
+    const read = await commit("b.txt", "1", "build");
+    git("checkout", "-q", "main");
+    const newMain = await commit("c.txt", "1", "newer main");
+    git("checkout", "-q", "feature");
+    git("rebase", "main");
+    const behind = recordBehind({ gitHead: read, since: "main", base }, root);
+    expect(behind).toMatchObject({
+      headMoved: true,
+      baseMoved: true,
+      base: newMain
+    });
+  });
+
+  it("says the base moved even when the commit did not (the since ref moved onto the branch)", async () => {
+    const { root, git, commit } = await repo();
+    const base = await commit("a.txt", "1", "base");
+    git("checkout", "-qb", "feature");
+    const head = await commit("b.txt", "1", "build");
+    git("branch", "-f", "main", "feature");
+    expect(
+      recordBehind({ gitHead: head, since: "main", base }, root)
+    ).toMatchObject({ headMoved: false, baseMoved: true, base: head });
+  });
+
+  it("says nothing it can't know: a since that is not a commit leaves the base unchecked, no repository leaves everything", async () => {
+    const { root, git, commit } = await repo();
+    const head = await commit("a.txt", "1", "base");
+    expect(currentBase(root, "no-such-ref")).toBeNull();
+    expect(currentBase(root, "--upload-pack=x")).toBeNull();
+    expect(
+      recordBehind(
+        { gitHead: head, since: "no-such-ref", base: "x".repeat(40) },
+        root
+      )
+    ).toBeNull();
+    expect(recordBehind(undefined, root)).toBeNull();
+    const outside = join(tmpdir(), `dr-staleness-none-${Date.now()}`);
+    await mkdir(outside, { recursive: true });
+    try {
+      expect(
+        recordBehind({ gitHead: head, since: "main" }, outside)
+      ).toBeNull();
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
+});

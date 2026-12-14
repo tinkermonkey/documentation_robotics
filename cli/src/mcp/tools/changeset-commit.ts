@@ -50,6 +50,8 @@ import {
   type OverlapKind,
 } from "../../core/changeset-base-index.js";
 import { purposeOf, RECONCILING_PURPOSES } from "../../core/changeset-purpose.js";
+import { extractionRecordBehind } from "../../core/changeset-verify.js";
+import { recordBehindText } from "../../core/extraction-staleness.js";
 import { StagingAreaManager, type DriftReport } from "../../core/staging-area.js";
 import { checkUncommitted, emptyLandingHold, extractionOrigin, landsEmpty, reconciliationStamp } from "../../core/reconciliation.js";
 import { createCommitProgressReporter } from "../../core/commit-progress.js";
@@ -256,6 +258,29 @@ export async function asBuiltFirstWarning(
   );
 }
 
+/**
+ * The warning for a plan whose verification record was read at another commit, or from another base,
+ * than the branch has now (#2090): the plan was verified against an older build. It says so and
+ * never holds the landing; the agent decides whether to extract again.
+ */
+export async function verificationRecordBehindWarnings(target: {
+  rootPath: string;
+  model: Model;
+  manager: StagingAreaManager;
+  changeset: Changeset;
+}): Promise<string[]> {
+  const { rootPath, model, manager, changeset } = target;
+  const warnings: string[] = [];
+  for (const other of await manager.list()) {
+    if (other.id === changeset.id || other.status !== "staged" || !other.id) continue;
+    const { purpose, verifies } = await purposeOf(rootPath, other);
+    if (purpose !== "verification" || verifies !== changeset.id) continue;
+    const behind = await extractionRecordBehind(rootPath, model.codebaseRoot, { id: other.id, name: other.name }).catch(() => null);
+    if (behind) warnings.push(`Warning: ${recordBehindText(behind, `The verification record "${other.name}" for this plan`)}`);
+  }
+  return warnings;
+}
+
 /** The landing summary: what the preview shows, and what a landing does. */
 export function landingSummaryText(
   changeset: Changeset,
@@ -402,9 +427,11 @@ async function landingWarnings(target: LandingTarget): Promise<string[]> {
     return null;
   });
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
+  const recordsBehind = await verificationRecordBehindWarnings(target);
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
+    ...recordsBehind,
     ...(relayout ? [relayout] : []),
     ...(stillWriting ? [stillWriting] : []),
   ];
@@ -848,7 +875,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
-    "the code. changeset_commit_preview is the read-only dry run. To land part of a plan (what is built, the rest " +
+    "the code. changeset_commit_preview is the read-only dry run. A plan whose verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +

@@ -26,6 +26,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { codeChangesSince } from "../analyzers/code-changes.js";
 import type { SourceReference } from "../types/source-reference.js";
+import { findSymbolDeclaration } from "./symbol-declaration.js";
 
 /** A file of the build, with its text. */
 export interface BuildFile {
@@ -334,14 +335,9 @@ export function declaredSymbol(element: EvidenceElement, buildFiles: BuildFile[]
     const text = withoutComments(file, found.text);
     // A qualified symbol needs its qualifier in the file too (`Order.cancel`: `Order`).
     if (parts.slice(0, -1).some((q) => !new RegExp(`(?<![\\w$])${q.replace(/[^\w$]/g, "")}(?![\\w$])`).test(text))) continue;
-    // A declaration: a keyword then the name, or a member/assignment at the start of a line.
-    const declaration = new RegExp(
-      `(?:\\b(?:def|function\\*?|class|interface|type|enum|const|let|var|fn|func|struct|trait|object|val)\\s+${name}(?![\\w$]))|` +
-        `(?:^[ \\t]*(?:(?:export|public|private|protected|static|async|readonly)\\s+)*${name}[ \\t]*(?:[:=](?!=)|(?:<[^>\\n]*>)?\\([^)\\n]*\\)[^;\\n]*\\{))`,
-      "m"
-    );
-    const hit = declaration.exec(text);
-    if (hit) return { file, symbol, line: text.slice(0, hit.index + hit[0].indexOf(name)).split("\n").length };
+    // The same detector the unverifiable classification uses (core/symbol-declaration.ts); a member or assignment at the start of a line counts here too.
+    const at = findSymbolDeclaration(text, name, { assignments: true });
+    if (at !== null) return { file, symbol, line: text.slice(0, at).split("\n").length };
   }
   return null;
 }

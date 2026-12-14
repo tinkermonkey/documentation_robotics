@@ -13,6 +13,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Changeset } from "../../core/changeset.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { allowedActions, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
+import { extractionRecordBehind } from "../../core/changeset-verify.js";
 import { nextPageHint, pageOf, pagingFields } from "../../core/paging.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
@@ -42,6 +43,11 @@ interface ListedChangeset {
   changes_count: number;
   purpose: ChangesetPurpose;
   verifies?: string;
+  /**
+   * A staged verification record read at another commit, or from another base, than the branch has now
+   * (#2090): it describes an older build. Only a flag; extracting again is the agent's call.
+   */
+  stale?: true;
   actions: ChangesetAction[];
 }
 
@@ -68,6 +74,10 @@ export async function changesetListHandler(args: ChangesetListArgs): Promise<Cal
     for (const changeset of items) {
       // What it is for, and so the moves it allows now: a record (verification or upgrade) is never committed.
       const { purpose, verifies } = await manager.purposeOf(changeset);
+      const stale =
+        purpose === "verification" && changeset.status === "staged"
+          ? !!(await extractionRecordBehind(model.rootPath, model.codebaseRoot, { id: changeset.id!, name: changeset.name }).catch(() => null))
+          : false;
       changesetsById[changeset.id!] = {
         name: changeset.name,
         status: changeset.status,
@@ -75,11 +85,19 @@ export async function changesetListHandler(args: ChangesetListArgs): Promise<Cal
         changes_count: changeset.changes.length,
         purpose,
         ...(verifies ? { verifies } : {}),
+        ...(stale ? { stale: true as const } : {}),
         actions: allowedActions(purpose, changeset.status),
       };
     }
 
     const notes: string[] = [];
+    const staleNames = Object.values(changesetsById).filter((c) => c.stale).map((c) => `"${c.name}"`);
+    if (staleNames.length > 0) {
+      notes.push(
+        `${staleNames.join(", ")} ${staleNames.length === 1 ? "was" : "were"} read at another commit or base than the branch has now (stale: true): ` +
+          "its cards and what it staged describe an older build. changeset_verify names both commits; codebase_extract again reads the branch as it is."
+      );
+    }
     const next = nextPageHint("changeset_list", `${status === "all" ? "" : `${status} `}changesets`, page, { ...args });
     if (next) notes.push(next);
     const others = STATUSES.filter((s) => status !== "all" && s !== status && counts[s] > 0);
@@ -116,7 +134,7 @@ export const changesetListTool: McpToolDefinition<typeof inputSchema> = {
   description:
     "List the changesets, newest first: by default the staged ones (still open), with counts of every changeset " +
     'by status; status: "committed", "discarded", "recorded" (verification records whose plan landed: kept, not staged work) or "all" lists those. Each has its purpose (plan, chat, ' +
-    "bootstrap, reconcile, verification or upgrade-record; a verification record names the plan it verifies; an " +
+    "bootstrap, reconcile, verification or upgrade-record; a verification record names the plan it verifies, and says stale: true when it was read at another commit or base than the branch has now (a flag: it holds nothing); an " +
     "upgrade record lists the relationships a spec migration dropped) and the actions its state allows (commit, " +
     "discard): a verification record or an upgrade record is never committed. " +
     `${CHANGESET_LIST_LIMIT} a page (limit, offset): page.total is the true count and more names the next call.`,

@@ -24,6 +24,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { codeChangesSince } from "../analyzers/code-changes.js";
 import type { SourceReference } from "../types/source-reference.js";
+import { findSymbolDeclaration } from "./symbol-declaration.js";
 
 /** A planned element, as far as the classification reads it. */
 export interface UnseenCandidate {
@@ -86,8 +87,6 @@ function locationsOf(element: UnseenCandidate): Array<{ file: string; symbol?: s
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const MODIFIERS = "public|private|protected|static|async|export|override|readonly|final|abstract|get|set|pub";
-
 /** Lines of `text` that are not comments (a crude cut: line comments and the middle of block comments). */
 function codeLines(text: string): string {
   return text
@@ -98,7 +97,7 @@ function codeLines(text: string): string {
 
 /**
  * Whether `text` declares `symbol` (its last dotted segment): after a declaration keyword, with a
- * modifier, or as a method or function header (parameters, then `{` or `:` at the line's end). A call,
+ * modifier, or as a method or function header (the parameters, which may run over several lines, then `{`). A call,
  * an assignment, a mention in a comment doesn't count; for a dotted symbol the owner must appear too.
  */
 export function declaresSymbol(text: string, symbol: string): boolean {
@@ -108,13 +107,7 @@ export function declaresSymbol(text: string, symbol: string): boolean {
   const code = codeLines(text);
   const owner = parts.pop();
   if (owner && !new RegExp(`\\b${escapeRegExp(owner)}\\b`).test(code)) return false;
-  const n = escapeRegExp(name);
-  const keyword = new RegExp(
-    `\\b(?:def|function\\*?|class|interface|type|enum|struct|trait|fn|func|const|let|var|val|object|record|namespace|module|impl|protocol|data)\\s+${n}\\b`
-  );
-  const modified = new RegExp(`^[ \\t]*(?:(?:${MODIFIERS})\\s+)+${n}\\s*[(<=:]`, "m");
-  const header = new RegExp(`^[ \\t]*${n}\\s*(?:<[^>\\n]*>)?\\([^;\\n]*\\)\\s*(?::[^;={\\n]*)?\\{\\s*$`, "m");
-  return keyword.test(code) || modified.test(code) || header.test(code);
+  return findSymbolDeclaration(code, name) !== null;
 }
 
 async function readInside(root: string, file: string): Promise<string | undefined> {
