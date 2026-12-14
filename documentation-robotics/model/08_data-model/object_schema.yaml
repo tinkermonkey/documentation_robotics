@@ -12617,6 +12617,7 @@ data-model.objectschema.brief-element-change:
   type: objectschema
   layer_id: data-model
   name: BriefElementChange
+  description: A changed element in the full brief. For an update its changedFields are BriefFieldChange entries; the source reference's carries location counts and the locations added and removed (#2192).
   attributes:
     type: object
   source_reference:
@@ -12932,6 +12933,7 @@ data-model.objectschema.compact-change:
   type: objectschema
   layer_id: data-model
   name: CompactChange
+  description: "A changed element in the compact brief: changedFields as names, and for an update that changes the source reference, sourceLocations (a BriefFieldChange without its name: location counts before and after, the locations added and removed) (#2192)."
   attributes:
     type: object
   source_reference:
@@ -13429,6 +13431,7 @@ data-model.objectschema.changeset-summary:
   type: objectschema
   layer_id: data-model
   name: ChangesetSummary
+  description: "changeset_show's summary: staged changes by operation, with totals that gain updatedElements, the distinct elements the updates name, beside the raw update count (#2053)."
   attributes:
     type: object
   source_reference:
@@ -20153,7 +20156,7 @@ data-model.objectschema.update-outcome:
   type: objectschema
   layer_id: data-model
   name: UpdateOutcome
-  description: What one update did, as the single form returns it.
+  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053)."
   attributes:
     type: object
   source_reference:

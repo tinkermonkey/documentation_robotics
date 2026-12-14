@@ -4595,7 +4595,7 @@ application.applicationfunction.staging-area-manager-commit:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager commit
-  description: Commit a changeset to the base model with atomic guarantee, holding the changeset's lock from its read to its status save so no write staged meanwhile is lost. When it lands the active changeset it writes the landed note and clears the marker before the status save (a failed note write fails the landing). A rollback puts the model back as it was, removing files and folders the landing created and restoring relationships.yaml, and undoes the status, the note and the marker. An update it lands sets the base element's metadata.updated_at to the landing time and increments its metadata.version, taken from the base element, not from the plan's snapshot (#2136).
+  description: Commit a changeset to the base model with atomic guarantee, holding the changeset's lock from its read to its status save so no write staged meanwhile is lost. When it lands the active changeset it writes the landed note and clears the marker before the status save (a failed note write fails the landing). A rollback puts the model back as it was, removing files and folders the landing created and restoring relationships.yaml, and undoes the status, the note and the marker. An update it lands sets the base element's metadata.updated_at to the landing time and increments its metadata.version, taken from the base element, not from the plan's snapshot (#2136); that update branch is in the private commitUntracked this wraps.
   source_reference:
     provenance: extracted
     locations:

@@ -44746,6 +44746,16 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.brief-element-change
+  target: data-model.objectschema.brief-field-change
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.build-change
+  target: data-model.objectschema.brief-field-change
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.calibration
   target: data-model.objectschema.reliability-bin
   predicate: references
@@ -44761,6 +44771,16 @@
   predicate: satisfies
   layer: data-model
   targetLayer: motivation
+  category: structural
+- source: data-model.objectschema.compact-change
+  target: data-model.objectschema.brief-field-change
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.compact-layer-change
+  target: data-model.objectschema.brief-field-change
+  predicate: references
+  layer: data-model
   category: structural
 - source: data-model.objectschema.completeness-question
   target: data-model.objectschema.evidence-pointer
