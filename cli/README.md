@@ -237,6 +237,9 @@ dr show api.operation.create-user
 # Search elements by source file
 dr search "" --source-file "src/api/endpoints/users.ts"
 
+# Add source locations beside the element's others (repeatable; --source-file replaces them all)
+dr update api.operation.create-user --add-source-location "src/api/validate.ts:validateUser" --add-source-location "src/api/errors.ts"
+
 # Clear source reference from element
 dr update api.operation.create-user --clear-source-reference
 ```
@@ -245,7 +248,8 @@ dr update api.operation.create-user --clear-source-reference
 
 | Option                 | Required                        | Description                                                               | Example                               |
 | ---------------------- | ------------------------------- | ------------------------------------------------------------------------- | ------------------------------------- |
-| `--source-file`        | When using source options       | Path to source file (relative to repo root)                               | `src/api/routes.ts`                   |
+| `--source-file`        | When using source options       | Path to source file (relative to repo root). On `dr update` it replaces every source location the element has | `src/api/routes.ts`                   |
+| `--add-source-location` | Optional, `dr update` only     | Adds `<file>[:symbol]` beside the element's other locations; repeatable   | `src/api/errors.ts:ApiError`          |
 | `--source-symbol`      | Optional                        | Symbol name (function, class, variable)                                   | `createUser`                          |
 | `--source-provenance`  | When using source options       | How reference was created: `extracted`, `manual`, `inferred`, `generated` | `extracted`                           |
 | `--source-repo-remote` | Requires `--source-repo-commit` | Git remote URL                                                            | `https://github.com/example/repo.git` |

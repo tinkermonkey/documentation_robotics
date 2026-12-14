@@ -210,8 +210,13 @@ program
   .option("--type <new-type>", "Change element type (must be valid for the element's layer; incompatible attributes must be cleaned up manually)")
   .option("--attributes <json>", "Updated type-specific attributes (JSON)")
   .option("--attribute-patch <json>", "Merge these attributes into the current ones (JSON object; null removes a key). Cannot be combined with --attributes")
-  .option("--source-file <path>", "Source file path (relative from repository root)")
+  .option("--source-file <path>", "Source file path (relative from repository root). Replaces every source location the element has; to add one beside them, use --add-source-location")
   .option("--source-symbol <name>", "Symbol name (class, function, variable) in source file. Without --source-file, added to the element's one source file, keeping its provenance")
+  .option(
+    "--add-source-location <file[:symbol]>",
+    "Add a source location beside the element's others, keeping them and the reference's provenance (repeatable)",
+    (value: string, previous: string[] = []) => [...previous, value]
+  )
   .option("--source-provenance <type>", "Provenance type: extracted, manual, inferred, generated")
   .option("--source-repo-remote <url>", "Git remote URL for repository context")
   .option("--source-repo-commit <sha>", "Git commit SHA (40 hex characters) for repository context")
@@ -229,7 +234,8 @@ Examples:
   $ dr update business-service-order --description "Updated description"
   $ dr update application-applicationfunction-process-orders --type applicationservice
   $ dr update api.operation.create-customer --attribute-patch '{"summary":"Create a customer (v2)"}'
-  $ dr update security-policy-auth --source-file "src/auth/policy.ts" --source-provenance "extracted"`
+  $ dr update security-policy-auth --source-file "src/auth/policy.ts" --source-provenance "extracted"
+  $ dr update security-policy-auth --add-source-location src/auth/policy.ts:validate --add-source-location src/auth/rules.ts`
   )
   .action((id, options) =>
     updateCommand(id, { ...options, verbose: options.verbose ?? program.opts().verbose }));

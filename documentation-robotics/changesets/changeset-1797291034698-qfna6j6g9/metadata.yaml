@@ -1,0 +1,10 @@
+id: changeset-1797291034698-qfna6j6g9
+name: close-model-gaps-pr-2250
+description: "Close model gaps found reviewing PR #2250: `MutationHandler.wasUnstagedAdd` realizes the `model_delete` handler (as its sibling `wasFoldedIntoAdd` does for update), and the `model_delete` handler and `dr delete` descriptions say that an element the changeset itself adds is unstaged, with `unstagedAdd` in the result (#2046)."
+created: 2026-12-14T23:30:34.748Z
+modified: 2026-12-14T23:30:54.434Z
+status: committed
+baseSnapshot: v2:sha256:77a67e9bbe095ed1de60840c9b81dddaa691695e06f5eee32bc419b5147a1967
+origin:
+  kind: plan
+purpose: plan

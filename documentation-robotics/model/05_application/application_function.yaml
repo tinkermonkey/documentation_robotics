@@ -1753,7 +1753,7 @@ application.applicationfunction.mutation-handler-execute-delete:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeDelete
-  description: Execute mutation for delete operation
+  description: Execute mutation for delete operation. Inside a changeset, an element the changeset itself adds is unstaged (its add and the relationship adds naming it), not deleted on top; any other element gets a staged delete and the removal of its relationships (#2046).
   source_reference:
     provenance: extracted
     locations:
@@ -9919,7 +9919,7 @@ application.applicationfunction.add-relationship:
   type: applicationfunction
   layer_id: application
   name: addRelationship
-  description: Adds a relationship, validated against the catalog.
+  description: Adds a relationship, validated against the catalog. Inside a changeset, the relationship is staged against the path ids of its ends, whether it was given paths or UUIDs (#2045).
   source_reference:
     provenance: extracted
     locations:
@@ -37934,4 +37934,72 @@ application.applicationfunction.merge-consequence:
   metadata:
     created_at: 2026-12-14T23:02:41.074Z
     updated_at: 2026-12-14T23:02:41.074Z
+    version: 1
+application.applicationfunction.staged-add-keys-of:
+  id: 91ec2eac-ae64-497e-b503-0d2f039f95c7
+  path: application.applicationfunction.staged-add-keys-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stagedAddKeysOf
+  description: The keys of the staged changes that put an element in this changeset (its add, and the relationship adds naming it), so deleting an element the changeset itself adds unstages them instead of staging a delete over them (#2046).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/relationship-staging.ts
+        symbol: stagedAddKeysOf
+  metadata:
+    created_at: 2026-12-14T23:06:29.569Z
+    updated_at: 2026-12-14T23:06:29.569Z
+    version: 1
+application.applicationfunction.settle-source-location-adds:
+  id: 5eda7cc6-6f67-4aed-8eb4-166202c5738a
+  path: application.applicationfunction.settle-source-location-adds
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleSourceLocationAdds
+  description: "Adds each of a list of {file, symbol?} locations beside the element's source locations, in order, through settleSourceLocationChange: the repeatable form of model_update's addSourceLocation that dr update --add-source-location uses (#2022)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/source-reference.ts
+        symbol: settleSourceLocationAdds
+  metadata:
+    created_at: 2026-12-14T23:06:29.570Z
+    updated_at: 2026-12-14T23:06:29.570Z
+    version: 1
+application.applicationfunction.parse-source-location-spec:
+  id: b44c2573-0248-44ff-a780-9410710b0829
+  path: application.applicationfunction.parse-source-location-spec
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseSourceLocationSpec
+  description: Reads dr update's --add-source-location value, <file>[:symbol], into a {file, symbol?} location; a value with no file is refused.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/source-reference.ts
+        symbol: parseSourceLocationSpec
+  metadata:
+    created_at: 2026-12-14T23:06:29.570Z
+    updated_at: 2026-12-14T23:06:29.570Z
+    version: 1
+application.applicationfunction.mutation-handler-was-unstaged-add:
+  id: 4d31c4d9-39b3-4dcf-bf38-b7f2fd6cd5d5
+  path: application.applicationfunction.mutation-handler-was-unstaged-add
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: MutationHandler.wasUnstagedAdd
+  description: Whether the last executeDelete took the changeset's own add of the element out instead of staging a delete (#2046).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/mutation-handler.ts
+        symbol: MutationHandler.wasUnstagedAdd
+  metadata:
+    created_at: 2026-12-14T23:25:26.927Z
+    updated_at: 2026-12-14T23:25:26.927Z
     version: 1
