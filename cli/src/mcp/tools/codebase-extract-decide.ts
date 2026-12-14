@@ -45,7 +45,7 @@ const whereSchema = strictItem("A decide[] item's where", {
   visibility: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
     .optional()
-    .describe("exported or local (a top-level declaration); public, private or protected (a member); or a list."),
+    .describe("exported or local (a top-level declaration); public, private or protected (a member); none (a card with no visibility: a Route, an EnvVar, a Table, ...); or a list."),
   nested: z.boolean().optional().describe("true: declared inside another function. false: not."),
   name: z
     .string()

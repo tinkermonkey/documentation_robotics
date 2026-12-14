@@ -1,0 +1,14 @@
+id: changeset-1797288741473-lc2306e5c
+name: extract-0be8081..5517c7c
+description: "As-built record for the review fixes of PR #2244 (decide stays in range; a suggested card shows its default attributes)."
+created: 2026-12-14T22:52:21.546Z
+modified: 2026-12-14T22:53:46.434Z
+status: recorded
+baseSnapshot: v2:sha256:c56f263dfe9d446f31a34200c564320df891716b923151b263bd910f6c806d42
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797288670520-3b4i2l6ze
+scope:
+  since: 0be8081e
+  codeCommit: 5517c7cc1b986c60e8632a7588b1b1a73a8f2869

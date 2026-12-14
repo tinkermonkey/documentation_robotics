@@ -18,7 +18,11 @@ import {
   relationshipRuleFor,
   ruleNameFor,
   saveProjectRule,
+  RULE_LABELS,
 } from "../../../src/analyzers/project-rules.js";
+import { CARD_FIELDS, CARD_LABELS, DECISION_RECORD_LABEL } from "../../../src/analyzers/cards/build.js";
+import { TEST_CARD_LABELS, defaultLabels } from "../../../src/analyzers/cards/classify.js";
+import { CONFIG } from "../../helpers/fake-cbm-graph.js";
 import { filterCards, groupCards, kindRows, pageOf, planCoverage, sharedHelperGroups } from "../../../src/analyzers/triage.js";
 import type { UndecidedCard } from "../../../src/analyzers/extraction-plan.js";
 
@@ -310,18 +314,59 @@ describe("project rules", () => {
     expect([...applied.untouched]).toEqual([["plan-none", 1]]);
   });
 
-  it("a broad none item, a none rule the project keeps and a run without a range still cover every symbol", () => {
+  it("a none item of the call is range-scoped whatever it names; a none rule the project keeps and a run without a range still cover every symbol (#2183)", () => {
     const changed = symbol("Function", "added", "src/plan.ts", "export function added() {}");
     const untouched = symbol("Function", "old", "src/plan.ts", "export function old() {}");
+    const kinds = (r: ReturnType<typeof applyProjectRules>) => r.extraction.symbols.map((s) => s.tier0?.kind ?? null);
+    const inRange = (s: ExtractedSymbol) => s.card.name === "added";
     const rules = compileRules([{ name: "plan-none", where: { files: "src/plan.ts" }, as: "none", reason: "not product code" }]);
-    const kept = applyProjectRules(graphOf([changed, untouched]), rules, { changed: (s) => s.card.name === "added" });
-    expect(kept.extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", "reject"]);
+    // A rule the project keeps in its file is a standing rule: it sweeps every symbol.
+    const kept = applyProjectRules(graphOf([changed, untouched]), rules, { changed: inRange });
+    expect(kinds(kept)).toEqual(["reject", "reject"]);
     expect(kept.untouched.size).toBe(0);
+    // A run without a range has nothing to scope to.
     const noRange = applyProjectRules(graphOf([changed, untouched]), rules, { callRules: new Set(["plan-none"]) });
-    expect(noRange.extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", "reject"]);
-    const broad = compileRules([{ name: "all-functions", where: { label: "Function" }, as: "none", reason: "helpers" }]);
-    const swept = applyProjectRules(graphOf([changed, untouched]), broad, { callRules: new Set(["all-functions"]), changed: (s) => s.card.name === "added" });
-    expect(swept.extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", "reject"]);
+    expect(kinds(noRange)).toEqual(["reject", "reject"]);
+    // A broad none item of the call (a label, a visibility, nesting) covers the cards the range changed and counts the rest.
+    for (const where of [{ label: "Function" }, { label: "Function", visibility: "exported" }, { name: "^(added|old)$" }]) {
+      const broad = compileRules([{ name: "broad", where: where as any, as: "none", reason: "helpers" }]);
+      const swept = applyProjectRules(graphOf([changed, untouched]), broad, { callRules: new Set(["broad"]), changed: inRange });
+      expect(kinds(swept)).toEqual(["reject", null]);
+      expect([...swept.untouched]).toEqual([["broad", 1]]);
+      // The same rule kept in the file sweeps both.
+      expect(kinds(applyProjectRules(graphOf([changed, untouched]), broad, { changed: inRange }))).toEqual(["reject", "reject"]);
+    }
+  });
+
+  it("accepts visibility none for the cards that have no visibility, in a rule (#2182)", () => {
+    const route = symbol("Route", "GET /owners", "src/routes.ts", "");
+    const exported = symbol("Function", "added", "src/plan.ts", "export function added() {}");
+    expect(() => compileRule({ name: "no-visibility", where: { visibility: "none" }, as: "none", reason: "x" })).not.toThrow();
+    expect(() => compileRule({ name: "bad", where: { visibility: "-" }, as: "none", reason: "x" })).toThrow(/not one of exported, local, public, private, protected, none/);
+    const none = compileRules([{ name: "routes-without-visibility", where: { visibility: "none" }, as: "none", reason: "x" }]);
+    const out = applyProjectRules(graphOf([route, exported]), none).extraction.symbols;
+    expect(out.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", null]);
+    // Alongside another value, and not matching a card that has one.
+    const either = compileRules([{ name: "either", where: { visibility: ["none", "local"] }, as: "none", reason: "x" }]);
+    expect(applyProjectRules(graphOf([route, exported]), either).extraction.symbols.map((s) => s.tier0?.kind ?? null)).toEqual(["reject", null]);
+  });
+
+  it("RULE_LABELS holds every label a card carries (#2182)", () => {
+    const labels = [
+      ...CARD_LABELS,
+      ...Object.keys(CARD_FIELDS),
+      ...defaultLabels(CONFIG.rules),
+      ...Object.keys(CONFIG.labelDecisions),
+      ...TEST_CARD_LABELS,
+      DECISION_RECORD_LABEL,
+    ];
+    for (const label of labels) {
+      expect(RULE_LABELS).toContain(label);
+      expect(() => compileRule({ name: `n-${label}`, where: { label }, as: "none", reason: "x" })).not.toThrow();
+    }
+    // A file's label is never a card's.
+    expect(RULE_LABELS).not.toContain("Module");
+    expect(() => compileRule({ name: "typo", where: { label: "Funtion" }, as: "none", reason: "x" })).toThrow(/is not a card label/);
   });
 
   it("matches on nesting, name, declaration and the owner's type", () => {
@@ -465,9 +510,18 @@ describe("triage views", () => {
     expect(kindRows(cards).slice(0, 3)).toEqual([
       { label: "Function", visibility: "local", cards: 2 },
       { label: "Class", visibility: "exported", cards: 1 },
-      { label: "Function", visibility: "-", cards: 1 },
+      { label: "Function", visibility: "exported", cards: 1 },
     ]);
+    expect(kindRows(cards)).toContainEqual({ label: "Function", visibility: "none", cards: 1 });
     expect(kindRows(cards).reduce((n, r) => n + r.cards, 0)).toBe(cards.length);
+  });
+
+  it("names a card with no visibility none in the rows and the filter, as a rule does (#2182)", () => {
+    const noVisibility = filterCards(cards, { visibility: "none" });
+    expect(noVisibility.length).toBeGreaterThan(0);
+    expect(noVisibility.every((c) => !c.visibility)).toBe(true);
+    expect([...new Set(kindRows(noVisibility).map((r) => r.visibility))]).toEqual(["none"]);
+    expect(filterCards(cards, { visibility: ["none", "local"] }).length).toBe(noVisibility.length + filterCards(cards, { visibility: "local" }).length);
   });
 
   it("filters cards by files, label, visibility, kind, nesting and change", () => {

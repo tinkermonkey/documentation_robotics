@@ -1,0 +1,10 @@
+id: changeset-1797288670520-3b4i2l6ze
+name: decide-stays-in-range-review
+description: "Review fixes for PR #2244: delete the three test sketches whose tests the PR replaced, link the visibility-none test to compile-rule, say that a typed rule is range-scoped and only a none rule kept in the file sweeps, and add the sketch for the #2108 card-shows-its-default test."
+created: 2026-12-14T22:51:10.585Z
+modified: 2026-12-14T22:53:46.410Z
+status: committed
+baseSnapshot: v2:sha256:c56f263dfe9d446f31a34200c564320df891716b923151b263bd910f6c806d42
+origin:
+  kind: plan
+purpose: plan

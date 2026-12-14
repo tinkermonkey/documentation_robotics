@@ -15656,6 +15656,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compile-rule
+  target: data-model.objectschema.rule-visibility
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compile-rule
   target: data-model.objectschema.rule-where
   predicate: accesses
   layer: application
@@ -38102,6 +38108,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.suggestion-of
+  target: data-model.objectschema.suggestion
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggestion-of
   target: application.applicationfunction.is-agent-decision
   predicate: depends-on
   layer: application
@@ -44988,6 +45000,11 @@
   layer: data-model
   targetLayer: motivation
   category: structural
+- source: data-model.objectschema.rule-where
+  target: data-model.objectschema.rule-visibility
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.run-central-process-options
   target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
   predicate: satisfies
@@ -48887,6 +48904,12 @@
   category: structural
 - source: testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element-contains-rolls-a-method-up-to-the-class-b858d7be
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-card-with-no-visibility-is-addressed-as-none-2182-decides-where-takes-visibility-none-and-refuses-8c602f34
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -60693,6 +60716,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-bulk-decide-with-attributes-status-91f53de8
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-test-sketch-card-shows-the-status-4c8118f7
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-decisions-after-landing-orphans-and-waiting-cards-an-element-it-staged-unstaged-549c5120
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -64713,7 +64748,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d
+- source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-kept-broad-none-item-is-a-rule-in-the-file-which-sweeps-cf853992
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -64726,6 +64761,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-lists-the-symbols-the-range-changed-counts-the-ones-it-did-d32aa841
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-typed-and-none-items-of-the-call-cover-only-what-the-range-216e6561
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -67737,13 +67778,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-saved-to-the-rules-file-one-not-kept-d67cf0d1
+- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-a-rule-whatever-it-matched-one-that-cc4a6f49
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df
+- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-saved-to-the-rules-file-one-not-kept-d67cf0d1
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -81915,14 +81956,8 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
+- source: testing.testcasesketch.project-rules-a-none-item-of-the-call-is-range-scoped-whatever-it-names-a-none-rule-the-project-d41b8d34
   target: application.applicationfunction.apply-project-rules
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
-  target: application.applicationfunction.compile-rules
   predicate: tests
   layer: testing
   targetLayer: application
@@ -81935,6 +81970,24 @@
   category: structural
 - source: testing.testcasesketch.project-rules-a-typed-item-that-names-files-beats-a-none-rule-kept-in-the-file-and-lists-the-cards-de3471de
   target: application.applicationfunction.compile-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182
+  target: application.applicationfunction.apply-project-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182
+  target: application.applicationfunction.compile-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182
+  target: application.applicationfunction.compile-rules
   predicate: tests
   layer: testing
   targetLayer: application
@@ -82109,6 +82162,12 @@
   category: structural
 - source: testing.testcasesketch.project-rules-refuses-a-rule-that-is-malformed-naming-it-and-what-is-wrong
   target: application.applicationfunction.compile-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-rule-labels-holds-every-label-a-card-carries-2182
+  target: application.applicationfunction.compile-rule
   predicate: tests
   layer: testing
   targetLayer: application
@@ -91391,6 +91450,18 @@
   category: structural
 - source: testing.testcasesketch.triage-views-lists-the-functions-more-services-share-than-the-line-with-totals-over-every-link
   target: application.applicationfunction.shared-helper-groups
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.triage-views-names-a-card-with-no-visibility-none-in-the-rows-and-the-filter-as-a-rule-does-2182
+  target: application.applicationfunction.filter-cards
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.triage-views-names-a-card-with-no-visibility-none-in-the-rows-and-the-filter-as-a-rule-does-2182
+  target: application.applicationfunction.kind-rows
   predicate: tests
   layer: testing
   targetLayer: application

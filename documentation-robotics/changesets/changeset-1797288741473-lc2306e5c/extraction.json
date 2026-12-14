@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797288741473-lc2306e5c",
+  "changesetName": "extract-0be8081..5517c7c",
+  "gitHead": "5517c7cc1b986c60e8632a7588b1b1a73a8f2869",
+  "since": "0be8081e",
+  "layers": null,
+  "writtenAt": "2026-12-14T22:52:57.698Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.suggestion",
+      "file": "cli/src/analyzers/suggestion.ts",
+      "symbol": "Suggestion",
+      "name": "Suggestion",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-test-sketch-card-shows-the-status-4c8118f7",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide: the status of test-sketch cards (#2108) > a test-sketch card shows the status accepting it would record, and nothing is staged until the agent decides (#2108)",
+      "name": "codebase_extract decide: the status of test-sketch cards (#2108) > a test-sketch card shows the status accepting it would record, and nothing is staged until the agent decides (#2108)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df",
+    "testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.label-default-suggestion::accesses::data-model.objectschema.suggestion",
+    "application.applicationfunction.outcome-of-accepted::accesses::data-model.objectschema.suggestion",
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.suggestion",
+    "application.applicationfunction.suggestion-for::accesses::data-model.objectschema.suggestion",
+    "application.applicationfunction.suggestion-of::accesses::data-model.objectschema.suggestion",
+    "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-accepts-variable-and-channel-as-rule-1007dfa0::tests::application.applicationfunction.compile-rule",
+    "testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182::tests::application.applicationfunction.compile-rule"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df",
+    "testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1"
+  ]
+}

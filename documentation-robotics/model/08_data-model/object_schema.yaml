@@ -23578,3 +23578,41 @@ data-model.objectschema.brief-field-change:
     created_at: 2026-12-14T21:41:40.632Z
     updated_at: 2026-12-14T21:41:40.632Z
     version: 1
+data-model.objectschema.rule-visibility:
+  id: 92973d16-5dba-4852-9490-e20c1b1bac2c
+  path: data-model.objectschema.rule-visibility
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RuleVisibility
+  description: "A rule's visibility condition: a card's visibility (exported, local, public, private, protected) or none for a card that has no visibility (a Route, an EnvVar, a Table, ...) (#2182)."
+  attributes:
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/project-rules.ts
+        symbol: RuleVisibility
+  metadata:
+    created_at: 2026-12-14T22:39:18.083Z
+    updated_at: 2026-12-14T22:39:18.083Z
+    version: 1
+data-model.objectschema.suggestion:
+  id: 73f5793f-4fd9-4785-930f-2c050705a74f
+  path: data-model.objectschema.suggestion
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Suggestion
+  description: "What a card suggests: the type it could be (or none, or the types it narrows to), the rule that made it, its confidence and source, and the attributes accepting it would record when the agent gives none (a test sketch's status), shown so the agent decides on them (#2108)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: Suggestion
+  metadata:
+    created_at: 2026-12-14T22:53:04.383Z
+    updated_at: 2026-12-14T22:53:04.383Z
+    version: 1

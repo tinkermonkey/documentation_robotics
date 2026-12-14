@@ -11,7 +11,7 @@
  * record that supersedes it changed. Only the range's retired records are listed.
  */
 import type { GraphElement } from "../core/changeset-graph.js";
-import { cardId } from "./cards/build.js";
+import { DECISION_RECORD_LABEL, cardId } from "./cards/build.js";
 import type { DecisionRecord } from "./cards/docs.js";
 import { shortQualifiedName } from "./cards/extract.js";
 import type { CandidateDelete, CodeChanges, LeftOutByLayers, UndecidedCard } from "./extraction-plan.js";
@@ -143,7 +143,7 @@ export function planDecisionRecords(records: DecisionRecord[], live: GraphElemen
     }
     if (!motivation) {
       plan.outsideLayers++;
-      plan.leftOut.push({ symbol: r.id, file: r.file, label: "ADR", layers: ["motivation"], why: "a decision record is a motivation element candidate, and the motivation layer is not one this run covers" });
+      plan.leftOut.push({ symbol: r.id, file: r.file, label: DECISION_RECORD_LABEL, layers: ["motivation"], why: "a decision record is a motivation element candidate, and the motivation layer is not one this run covers" });
       continue;
     }
     if (options.rejected(r.file, r.id)) {
@@ -154,7 +154,7 @@ export function planDecisionRecords(records: DecisionRecord[], live: GraphElemen
     plan.cards.push({
       cardId: cardId(project, r.qualifiedName),
       kind: "decision-record",
-      label: "ADR",
+      label: DECISION_RECORD_LABEL,
       symbol: r.id,
       ...(changes && ranges ? { changedInRange: true as const } : {}),
       file: r.file,

@@ -30,6 +30,11 @@ export interface Suggestion {
   candidates?: string[];
   /** What it was read from, in a few words. */
   evidence?: string;
+  /**
+   * The attributes accepting it would record when the agent gives none (a test sketch's `status: "automated"`): a default
+   * DR derives from the code, shown on the card so the agent decides on it and overrides it with `attributes` (#2108).
+   */
+  attributes?: Record<string, unknown>;
 }
 
 /** Whether an outcome is the agent's own decision: a project rule, a decide item or an accepted Tier 1 answer. */

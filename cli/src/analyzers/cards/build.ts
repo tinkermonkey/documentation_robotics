@@ -24,6 +24,9 @@ export const CARD_VERSION = 3;
 /** CBM labels that become cards in the harness's card sets (classify adds the rules' labels). */
 export const CARD_LABELS: readonly string[] = Object.freeze(["Class", "Interface", "Function", "Method", "Route", "Variable", "Channel"]);
 
+/** The label of a decision record's card (an ADR file): a card to read, never one a rule decides. */
+export const DECISION_RECORD_LABEL = "ADR";
+
 /**
  * Labels of the graph's file nodes. A file is where an element was found, recorded as its source
  * reference, and never a candidate element itself: no card is built for one, whatever a mapping,

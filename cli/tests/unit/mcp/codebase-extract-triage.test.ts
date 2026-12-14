@@ -84,6 +84,8 @@ interface Harness {
   deps: CodebaseToolDeps;
   project: FakeProject;
   changes: { value: CodeChangesResult | null };
+  /** The folder the run reads test files from (JavaScript and TypeScript test cases are read from their text). */
+  sourceRoot?: string;
 }
 
 function harness(p: FakeProject = project()): Harness {
@@ -91,7 +93,8 @@ function harness(p: FakeProject = project()): Harness {
   const backend = {
     name: "cbm",
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
-    extract: async (_root: string, options: any) => collectExtraction(fakeGraph(h.project), CONFIG, "cbm", options),
+    extract: async (_root: string, options: any) =>
+      collectExtraction(fakeGraph(h.project), CONFIG, "cbm", { ...options, ...(h.sourceRoot ? { sourceRoot: h.sourceRoot } : {}) }),
   } as unknown as AnalyzerBackend;
   const spawn: SpawnFn = () => Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
   h.deps = {
@@ -523,17 +526,35 @@ describe("codebase_extract since: the range's pile", () => {
     ]);
   }, SLOW);
 
-  it("a typed rule stages only what the range changed; a none rule applies to all", async () => {
+  it("typed and none items of the call cover only what the range changed; the rest is untouched, not applied (#2183, #2097)", async () => {
     const h = harness();
     changedPlanFile(h);
     const handler = createCodebaseExtractHandler(h.deps);
     const run = ok(await handler({ since: "main", confirm: true, decide: [EXPORTED_FUNCTIONS, LOCAL_FUNCTIONS], verbose: true, detail: "full", rootPath }));
     expect(run.decide.results[0]).toMatchObject({ status: "applied", staged: 1, untouched: 1, sample: ["application.applicationfunction.apply-plan"] });
-    expect(run.decide.results[1]).toMatchObject({ status: "applied", notElements: 2 });
+    // The local functions (tally, pluralize) are in a file the range changed but were not changed by it: the broad none item records neither.
+    expect(run.decide.results[1]).toMatchObject({ status: "matched-untouched", notElements: 0, matched: 0, untouched: 2 });
+    expect(run.decide.results[1].reason).toContain("did not touch");
+    expect(run.decide.counts).toEqual({ applied: 1, "matched-untouched": 1 });
+    expect(existsSync(decisionsFile())).toBe(false);
     expect(run.staged.adds).toBe(1);
     // buildPlan was not built by the range: not staged, and not a card of this run.
     expect(run.undecided.items.map((c: any) => c.symbol)).toEqual(["PlanOptions"]);
-    expect(run.undecided.untouched.total).toBe(1);
+    expect(run.undecided.untouched.total).toBe(3);
+  }, SLOW);
+
+  it("a kept broad none item is a rule in the file, which sweeps the untouched symbols in a later run (#2183, #2097)", async () => {
+    const h = harness();
+    changedPlanFile(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    const run = ok(await handler({ since: "main", confirm: true, decide: [{ ...LOCAL_FUNCTIONS, name: "local-functions", keep: true }], verbose: true, detail: "full", rootPath }));
+    // Nothing the range changed matched: the rule is kept all the same, and the item says what it matched.
+    expect(run.decide.results[0]).toMatchObject({ status: "matched-untouched", kept: true, saved: "rules-file", untouched: 2, notElements: 0 });
+    expect(await readFile(projectRulesPath(rootPath), "utf-8")).toContain("name: local-functions");
+    expect(existsSync(decisionsFile())).toBe(false);
+    // The rule is the project's standing rule: it applies to every symbol, the range or not.
+    const later = ok(await handler({ since: "main", changeset: "later", rootPath }));
+    expect(later.rules.decided.items.find((r: any) => r.rule === "local-functions")).toMatchObject({ notElements: 2 });
   }, SLOW);
 
   it("a none decide item by files covers the cards the range changed, not every symbol in its files (#1930)", async () => {
@@ -558,6 +579,44 @@ describe("codebase_extract since: the range's pile", () => {
     expect(run.undecided.total).toBe(5);
     expect(run.undecided.untouched).toBeUndefined();
     expect(run.hunksWarning).toBeDefined();
+  }, SLOW);
+});
+
+describe("codebase_extract decide: the status of test-sketch cards (#2108)", () => {
+  const TEST_FILE = "src/app/plan.test.ts";
+  async function testProject(): Promise<Harness> {
+    await mkdir(join(rootPath, "src/app"), { recursive: true });
+    await writeFile(
+      join(rootPath, TEST_FILE),
+      ['describe("plan", () => {', '  it("builds a plan", () => {});', '  it("applies a plan", () => {});', '  it("tallies a plan", () => {});', "});", ""].join("\n"),
+      "utf-8"
+    );
+    const h = harness();
+    h.sourceRoot = rootPath;
+    h.project.modules = [{ file: TEST_FILE, qualified_name: `${P}.src.app.plan.test`, is_test: true }];
+    return h;
+  }
+
+  it("a bulk decide with attributes {status} sets that status on every test case (#2108)", async () => {
+    const h = await testProject();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const item = { where: { files: TEST_FILE, label: "TestCase" }, as: "testing.testcasesketch", attributes: { status: "implemented" }, reason: "tests" };
+    const run = ok(await handler({ rootPath, verbose: true, confirm: true, decide: [item] }));
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", staged: 3 });
+    const staged = (await changesetOf(run.changeset.id)).changes.filter((c) => c.type === "add");
+    expect(staged.map((c) => (c.after as any).attributes.status)).toEqual(["implemented", "implemented", "implemented"]);
+  }, SLOW);
+
+  it("a test-sketch card shows the status accepting it would record, and nothing is staged until the agent decides (#2108)", async () => {
+    const h = await testProject();
+    const real = createRealCodebaseExtractHandler(h.deps);
+    const first = ok(await real({ rootPath }));
+    expect(first.staged.adds).toBe(0);
+    const viewed = ok(await real({ rootPath, view: { label: "TestCase" } }));
+    const card = viewed.undecided.items.find((c: any) => c.label === "TestCase");
+    expect(card.suggestion).toMatchObject({ as: "testing.testcasesketch", attributes: { status: "automated" } });
+    expect(card.reason).toContain('status: "automated"');
+    expect(card.reason).toContain("decide with attributes");
   }, SLOW);
 });
 

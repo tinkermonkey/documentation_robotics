@@ -601,7 +601,7 @@ const inputSchema = {
   view: strictItem("view", {
     files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob from the codebase root, or a list."),
     label: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("Function, Method, Class, Interface, Type, Enum, Route, ..."),
-    visibility: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("exported, local, public, private, protected."),
+    visibility: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("exported, local, public, private, protected, or none (a card with no visibility)."),
     kind: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("no-rule, narrowed, ambiguous, needs-attributes, unhandled-route, decision-record."),
     nested: z.boolean().optional().describe("Declared inside another function."),
     changed: z.boolean().optional().describe("With a since run: true for symbols the range changed (the default pile), false for the ones it did not touch."),
@@ -4899,7 +4899,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               reason: r.relationship
                 ? "covers no relationship this run would stage or has staged"
                 : shadowNote ?? "covers no undecided card and no update to an element the model has",
-              ...(d.keep ? { notes: ["Not kept: a rule that matches nothing now may be mistyped. Add it to the rules file by hand if it is meant for code to come."] } : {}),
+              // A kept item is a rule, whatever it matched (#2097): the file holds it for the code it covers in later runs.
+              ...(d.keep
+                ? {
+                    kept: !preview,
+                    notes: [
+                      `${preview ? "Would be kept" : "Kept"}: it matched nothing in this run, so nothing was staged or recorded; ${PROJECT_RULES_FILE} holds the rule for the code it covers in later runs. ` +
+                        "Check it is spelled as you mean: a rule that matches nothing may be mistyped.",
+                    ],
+                  }
+                : {}),
             });
             continue;
           }
@@ -4907,13 +4916,26 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
           if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
           const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
+          // An item that matched only symbols the range did not touch stages and records nothing: not "applied" (#2097, #2183).
+          const matchedNow = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0);
+          const onlyUntouched = !matchedNow && !report?.relationships && (report?.untouched ?? 0) > 0 && !needs && !retired;
           decideResults.push({
             index: d.index,
-            status: preview ? "would-apply" : d.keep ? "kept" : "applied",
+            status: onlyUntouched ? "matched-untouched" : preview ? "would-apply" : d.keep ? "kept" : "applied",
             rule: r.name,
             as: r.as,
+            ...(onlyUntouched
+              ? {
+                  reason:
+                    `matched ${report!.untouched} symbol(s) the range did not touch and nothing it changed: nothing was staged or recorded. ` +
+                    (d.keep
+                      ? `The rule is kept, so ${PROJECT_RULES_FILE} applies it to those symbols in a run without since. `
+                      : `keep: true writes it to ${PROJECT_RULES_FILE}, which applies it to every symbol. `) +
+                    "To take them now, run without since, or decide the cards with view: {changed: false}.",
+                }
+              : {}),
             ...(beyond.length ? { beyondView: beyond.length } : {}),
-            matched: (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0),
+            matched: matchedNow,
             ...(report?.updated ? { updated: report.updated } : {}),
             staged: report?.staged ?? 0,
             notElements: report?.notElements ?? 0,
@@ -4969,13 +4991,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         decideResults.sort((a, b) => a.index - b.index);
 
         // Where every rule lives (#1940): in the rules file, or applied to this run only. A kept item is written below
-        // (once a call is not a preview and not held for warming; those say would-save), and one that matched nothing is not kept.
+        // (once a call is not a preview and not held for warming; those say would-save), whatever it matched: a kept item is a rule (#2097).
         // Rules the file already held under another name: saved, but not by this call.
         const heldAlready = new Set<string>();
         const savedByRule = new Map<string, RuleSaved>(fileRules.map((f) => [f.rule.name, "rules-file" as const]));
         for (const d of decided.rules) {
           const result = decideResults.find((x) => x.index === d.index && x.rule === d.compiled.rule.name);
-          const keeps = d.keep && result !== undefined && result.status !== "no-match";
+          const keeps = d.keep && result !== undefined;
           const saved: RuleSaved = keeps ? (preview || heldForWarming ? "would-save" : "rules-file") : savedByRule.get(d.compiled.rule.name) ?? "this-run";
           savedByRule.set(d.compiled.rule.name, saved);
           if (result && result.status !== "invalid") result.saved = saved;
@@ -5260,7 +5282,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           };
           for (const d of decided.rules) {
             const r = d.compiled.rule;
-            if (decideResults.find((x) => x.index === d.index)?.status === "no-match") continue;
+            if (!d.keep && decideResults.find((x) => x.index === d.index)?.status === "no-match") continue;
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } });
               if (saved.duplicateOf) {
@@ -6514,7 +6536,8 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "attributes for what a type requires): with preview: true it returns each item's count " +
     "and a sample and changes nothing; without, it stages or records what the items cover (recorded in this checkout's .dr/, not in git), and keep: true writes an item to " +
     `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. In a since run an item covers the cards the range changed, as a reject by files does: ` +
-    "the symbols it did not touch are counted (untouched) and left alone, not recorded. Each run reports what every rule decided (rules), and each says saved: rules-file (in the rules file), this-run (this run only) or would-save (a kept item in a preview). " +
+    "the symbols it did not touch are counted (untouched) and left alone, not recorded, whatever the item names (files, a label, a visibility): an item that matched only untouched symbols is matched-untouched, not applied. " +
+    `A sweep over the whole codebase is a rule in ${PROJECT_RULES_FILE}, which a since run applies to every symbol. Each run reports what every rule decided (rules), and each says saved: rules-file (in the rules file), this-run (this run only) or would-save (a kept item in a preview). ` +
     "ruleWarnings, first in the answer, names each none rule that overrode suggested elements. decide with view answers with that view's page of the cards left. " +
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797287996947-2cq4p4kkf",
+  "changesetName": "extract-782cfcd..ac463a3",
+  "gitHead": "ac463a3c3281c2159baf70fb6380416d4b83098a",
+  "since": "782cfcd7",
+  "layers": null,
+  "writtenAt": "2026-12-14T22:39:58.591Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.rule-visibility",
+      "file": "cli/src/analyzers/project-rules.ts",
+      "symbol": "RuleVisibility",
+      "name": "RuleVisibility",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-a-none-item-of-the-call-is-range-scoped-whatever-it-names-a-none-rule-the-project-d41b8d34",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > a none item of the call is range-scoped whatever it names; a none rule the project keeps and a run without a range still cover every symbol (#2183)",
+      "name": "project rules > a none item of the call is range-scoped whatever it names; a none rule the project keeps and a run without a range still cover every symbol (#2183)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > accepts visibility none for the cards that have no visibility, in a rule (#2182)",
+      "name": "project rules > accepts visibility none for the cards that have no visibility, in a rule (#2182)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-rule-labels-holds-every-label-a-card-carries-2182",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > RULE_LABELS holds every label a card carries (#2182)",
+      "name": "project rules > RULE_LABELS holds every label a card carries (#2182)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.triage-views-names-a-card-with-no-visibility-none-in-the-rows-and-the-filter-as-a-rule-does-2182",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "triage views > names a card with no visibility none in the rows and the filter, as a rule does (#2182)",
+      "name": "triage views > names a card with no visibility none in the rows and the filter, as a rule does (#2182)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-card-with-no-visibility-is-addressed-as-none-2182-decides-where-takes-visibility-none-and-refuses-8c602f34",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "a card with no visibility is addressed as none (#2182) > decide's where takes visibility: none, and refuses '-' naming the values",
+      "name": "a card with no visibility is addressed as none (#2182) > decide's where takes visibility: none, and refuses '-' naming the values",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-a-rule-whatever-it-matched-one-that-cc4a6f49",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "decided rules say whether they were saved (#1940) > a kept item is a rule, whatever it matched: one that matches nothing is saved, and says what it matched (#2097)",
+      "name": "decided rules say whether they were saved (#1940) > a kept item is a rule, whatever it matched: one that matches nothing is saved, and says what it matched (#2097)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-bulk-decide-with-attributes-status-91f53de8",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide: the status of test-sketch cards (#2108) > a bulk decide with attributes {status} sets that status on every test case (#2108)",
+      "name": "codebase_extract decide: the status of test-sketch cards (#2108) > a bulk decide with attributes {status} sets that status on every test case (#2108)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-kept-broad-none-item-is-a-rule-in-the-file-which-sweeps-cf853992",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract since: the range's pile > a kept broad none item is a rule in the file, which sweeps the untouched symbols in a later run (#2183, #2097)",
+      "name": "codebase_extract since: the range's pile > a kept broad none item is a rule in the file, which sweeps the untouched symbols in a later run (#2183, #2097)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-the-ranges-pile-typed-and-none-items-of-the-call-cover-only-what-the-range-216e6561",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract since: the range's pile > typed and none items of the call cover only what the range changed; the rest is untouched, not applied (#2183, #2097)",
+      "name": "codebase_extract since: the range's pile > typed and none items of the call cover only what the range changed; the rest is untouched, not applied (#2183, #2097)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df",
+    "testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.compile-rule::accesses::data-model.objectschema.rule-visibility",
+    "testing.testcasesketch.a-card-with-no-visibility-is-addressed-as-none-2182-decides-where-takes-visibility-none-and-refuses-8c602f34::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-accepts-variable-and-channel-as-rule-1007dfa0::tests::application.applicationfunction.compile-rule",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-a-rule-whatever-it-matched-one-that-cc4a6f49::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.project-rules-a-none-item-of-the-call-is-range-scoped-whatever-it-names-a-none-rule-the-project-d41b8d34::tests::application.applicationfunction.apply-project-rules",
+    "testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182::tests::application.applicationfunction.apply-project-rules",
+    "testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182::tests::application.applicationfunction.compile-rule",
+    "testing.testcasesketch.project-rules-rule-labels-holds-every-label-a-card-carries-2182::tests::application.applicationfunction.compile-rule",
+    "testing.testcasesketch.triage-views-names-a-card-with-no-visibility-none-in-the-rows-and-the-filter-as-a-rule-does-2182::tests::application.applicationfunction.filter-cards",
+    "testing.testcasesketch.triage-views-names-a-card-with-no-visibility-none-in-the-rows-and-the-filter-as-a-rule-does-2182::tests::application.applicationfunction.kind-rows"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df",
+    "testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1"
+  ]
+}

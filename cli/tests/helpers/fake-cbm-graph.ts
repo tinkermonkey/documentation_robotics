@@ -55,6 +55,8 @@ export interface FakeProject {
   architecture?: CardGraph["architecture"];
   /** Decision records (CBM ADR nodes): each becomes a decision-record card unless a model element names its file. */
   adrs?: Array<{ qualified_name: string; file_path: string; adr_id: string; title: string; status: string }>;
+  /** Module nodes (one per source file): the test files whose it() / test() calls become TestCase cards when the run reads the code (`sourceRoot`). */
+  modules?: Array<{ file: string; qualified_name: string; is_test?: boolean }>;
 }
 
 /** A Spring-style project: a controller and its handler, the route, an entity, a service, a helper and a test. */
@@ -101,6 +103,9 @@ export function fakeGraph(project: FakeProject): CardGraph {
           const ev = e.evidence;
           return [...row, ev?.strategy ?? "", ev ? String(ev.confidence) : "", ev ? String(ev.candidates) : "", ev?.callee ?? "", ev?.importance !== undefined ? String(ev.importance) : ""];
         });
+      }
+      if (cypher.startsWith("MATCH (m:Module) RETURN m.file_path, m.qualified_name, m.is_test")) {
+        return (project.modules ?? []).map((m) => [m.file, m.qualified_name, m.is_test ?? false]);
       }
       if (/^MATCH \(a:ADR\) RETURN a\.qualified_name/.test(cypher)) {
         return (project.adrs ?? []).map((a) => [a.qualified_name, a.file_path, a.adr_id, a.title, a.status, "", "", "", "", "", 1, 20]);
