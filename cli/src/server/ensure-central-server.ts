@@ -167,7 +167,12 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
         const silent = await notAnsweringNotice(farm, running.record, running.token, env, deps);
         return { record: running.record, token: running.token, started: replaced, ...(silent ? { notice: silent } : {}) };
       }
-      const health = await deps.fetchHealth(running.record, running.token);
+      // One missed answer is not an idle process: ask as often as notAnsweringNotice does before stopping it.
+      let health = null;
+      for (let attempt = 0; attempt < HEALTH_ATTEMPTS && !health; attempt++) {
+        if (attempt > 0) await deps.sleep(deps.pollMs);
+        health = await deps.fetchHealth(running.record, running.token);
+      }
       const inUse = health ? describeUse(health) : "";
       if (inUse) {
         const kept =
@@ -175,8 +180,15 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
           `older than this CLI (${cliVersion}), and is in use (${inUse}). `;
         const marker = await claimStartingMarker(farm.root, env, deps);
         if (!marker) {
-          // Someone else is starting its replacement: wait for its record.
-          if (deps.now() > deadline) throw await startTimeout(farm, env, deps);
+          // Someone else is starting its replacement: wait for its record, and keep this one when it doesn't come.
+          if (deps.now() > deadline) {
+            return {
+              record: running.record,
+              token: running.token,
+              started: false,
+              notice: kept + "A process on this CLI was still being started by another caller, so it was kept for now.",
+            };
+          }
           await deps.sleep(deps.pollMs);
           continue;
         }
@@ -202,7 +214,7 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
               started: false,
               notice:
                 kept +
-                `It was kept, because a process on this CLI could not be started beside it (${error instanceof Error ? error.message : String(error)}). ` +
+                `It was kept, because a process on this CLI did not start beside it (${error instanceof Error ? error.message : String(error)}). ` +
                 `Once what uses it is done, "dr serve --stop" stops it, and the next dr MCP session starts the new one.`,
             };
           }

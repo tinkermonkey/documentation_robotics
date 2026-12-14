@@ -246,6 +246,17 @@ describe("ensureCentralServer", () => {
     expect(results[0].record.pid).not.toBe(old);
   });
 
+  it("asks a busy older process for its health more than once before it concludes it is idle (#2181)", async () => {
+    const { env, running, deps } = await fixture();
+    const old = await running("0.9.0");
+    const busy: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 0, mcpSessions: 2, drBotTurns: 0 };
+    let asked = 0;
+    const { ensure, killed } = deps({ fetchHealth: async () => (++asked < 3 ? null : busy) });
+    const handed = await ensure({ env });
+    expect(killed).toHaveLength(0); // one missed answer did not get it stopped
+    expect(handed.record.pid).not.toBe(old);
+  });
+
   it("keeps the older process in use, and says why, when a process on this CLI can't start beside it (#2181)", async () => {
     const { farm, env, running, deps, pids } = await fixture();
     const pid = await running("0.9.0");
@@ -259,7 +270,7 @@ describe("ensureCentralServer", () => {
     expect(kept.started).toBe(false);
     expect(kept.notice).toContain("older than this CLI (1.0.0)");
     expect(kept.notice).toContain("1 browser tab, 2 MCP sessions");
-    expect(kept.notice).toContain("could not be started beside it");
+    expect(kept.notice).toContain("did not start beside it");
     expect(kept.notice).toContain("exited with code 1");
     expect(killed).toHaveLength(0);
     expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);

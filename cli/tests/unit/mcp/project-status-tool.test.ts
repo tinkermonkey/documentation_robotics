@@ -354,7 +354,7 @@ describe("project_status", () => {
 
       expect(data.server).toMatchObject({ status: "stale", version: getCliVersion(), installed: { version: "99.1.0", spec: "99.0.0" } });
       expect(data.spec.status).toBe("ahead");
-      expect(data.spec.reason).toContain("restart the DR process (dr serve --stop); the CLI needs no update");
+      expect(data.spec.reason).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
       expect(data.spec.reason).not.toContain("update the dr CLI");
       expect(data.nextStep.tool).toBeNull();
       expect(data.nextStep.summary).toContain("The dr CLI installed now is already 99.1.0 (spec 99.0.0)");
@@ -412,7 +412,8 @@ describe("project_status", () => {
       expect((rebuilt.server as any).changedAt).toBeTruthy();
       expect((rebuilt.server as any).note).toContain(`after this DR process started (the version is still ${getCliVersion()})`);
       expect(rebuilt.nextStep.tool).toBe("codebase_index");
-      expect(rebuilt.nextStep.summary).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
+      // The same version again: no handover moves a session, so only stopping the process does.
+      expect(rebuilt.nextStep.summary).toContain("`dr serve --stop` stops it");
 
       // Files older than the process are the ones it was started from.
       const asStarted = await projectStatus({ rootPath }, sameVersion(Date.now() - 24 * 60 * 60 * 1000));

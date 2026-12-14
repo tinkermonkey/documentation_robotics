@@ -113,6 +113,10 @@ describe("changeset_commit_preview on a process whose installed CLI changed (#21
       arguments: { changeset: "export-orders", ids: ["application.applicationfunction.export-orders"], rootPath },
     });
     expect(landed.isError).toBe(true);
+    // The CLI can't choose a part, so the command it names says it lands the whole changeset.
+    const text = JSON.stringify(landed.content);
+    expect(text).toContain("dr changeset apply");
+    expect(text).toContain("cannot choose a part");
     const model = await Model.load(rootPath, { lazyLoad: false });
     expect((await new StagingAreaManager(rootPath, model).list()).map((c) => c.name)).toEqual(["export-orders"]);
   });

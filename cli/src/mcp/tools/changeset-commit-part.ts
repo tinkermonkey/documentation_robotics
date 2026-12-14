@@ -27,7 +27,7 @@ import { milestoneArgs, milestoneField } from "./changeset-shared.js";
 import { landOne, prepareLanding, refusal, summarizeLanding, type LandedChangeset } from "./changeset-commit.js";
 import { filesToCommit } from "./changeset-landed.js";
 import path from "node:path";
-import { withRunningCodeGuardSuspended } from "../../utils/running-code.js";
+import { assertRunningCodeInstalled, withRunningCodeGuardSuspended, withWritingTool } from "../../utils/running-code.js";
 
 /** The arguments that choose a part of a plan, shared by changeset_commit and its preview. */
 export const partFields = {
@@ -168,6 +168,8 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
 
 /** changeset_commit for a part: lands it, and leaves the rest of the plan staged. */
 export async function landPart(args: PartArgs & { changeset: string; relayout?: "with-landing" }, forceIgnored: boolean): Promise<LandedChangeset> {
+  // Refused before the part is made, so a process on old code leaves no part changeset behind (#2181).
+  await withWritingTool("changeset_commit_part", () => assertRunningCodeInstalled());
   const prepared = await prepareLanding({ changeset: args.changeset, rootPath: args.rootPath });
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const { rootPath, model, manager, changeset, hash } = prepared.landing;
@@ -180,11 +182,11 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
     landed = await landOne(part.id!, args.rootPath, forceIgnored, { relayout: args.relayout });
   } catch (error) {
     // Nothing landed: the plan is as it was, and the part's changeset goes.
-    await manager.discard(part.id!).catch(() => undefined);
+    await manager.discard(part.id!).catch((discardError) => console.error(`[mcp] could not discard the part '${part.name}': ${getErrorMessage(discardError)}`));
     throw error;
   }
   if (landed.status !== "committed") {
-    await manager.discard(part.id!).catch(() => undefined);
+    await manager.discard(part.id!).catch((discardError) => console.error(`[mcp] could not discard the part '${part.name}': ${getErrorMessage(discardError)}`));
     return landed;
   }
 

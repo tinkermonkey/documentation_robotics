@@ -201,14 +201,21 @@ export const RESTART_DR_PROCESS =
   "on the installed CLI, and this one keeps serving its open browser tabs; `dr serve --stop` stops the process " +
   "every session shares instead, with its browser tabs and DrBot turns)";
 
+/** For the same version installed or built again, which no handover moves a session off: only stopping the process does. */
+export const RESTART_REWRITTEN =
+  "Restart the DR process (`dr serve --stop` stops it, with its browser tabs and DrBot turns; the dr MCP " +
+  "server then reconnects on the next tool call and starts the installed CLI's process)";
+
 /** The same for a dr MCP server that runs in the client's own process (DR_MCP_IN_PROCESS): no central process to stop. */
 export const RESTART_IN_PROCESS =
   "Restart this dr MCP server (reconnect it in the client, or restart the session): it runs in the client's own " +
   "process (DR_MCP_IN_PROCESS), so dr serve --stop does not reach it";
 
 /** How the process answering gets onto the installed CLI: the central process, or an in-process dr MCP server. */
-export function restartAdvice(env: NodeJS.ProcessEnv = process.env): string {
-  return /^(1|true|yes|on)$/i.test(env.DR_MCP_IN_PROCESS?.trim() ?? "") ? RESTART_IN_PROCESS : RESTART_DR_PROCESS;
+export function restartAdvice(env: NodeJS.ProcessEnv = process.env, drift?: Pick<RunningCodeDrift, "reason"> | null): string {
+  if (/^(1|true|yes|on)$/i.test(env.DR_MCP_IN_PROCESS?.trim() ?? "")) return RESTART_IN_PROCESS;
+  // The same version installed or built again: no handover moves a session (versions compare equal), so only a restart does.
+  return drift?.reason === "rewritten" ? RESTART_REWRITTEN : RESTART_DR_PROCESS;
 }
 
 /**
@@ -225,6 +232,11 @@ const CLI_FALLBACKS: Readonly<Record<string, { command: string; note?: string }>
   changeset_create: { command: "dr changeset create <name> --intent <markdown>" },
   changeset_unstage: { command: "dr changeset unstage <element-id>" },
   changeset_commit: { command: "dr changeset apply <name>", note: " (it may also upgrade the model's layout)" },
+  // The CLI has no part selection: it lands the whole plan, so say so rather than hand over a command that does more.
+  changeset_commit_part: {
+    command: "dr changeset apply <name>",
+    note: " (it lands every staged change of the changeset, as the CLI cannot choose a part: leave out what should stay staged first, or restart the process)",
+  },
 };
 
 /** What names the installed CLI's commands when the tool has none of its own. */
@@ -261,7 +273,7 @@ export class RunningCodeChangedError extends CLIError {
     readonly drift: RunningCodeDrift,
     tool: string | undefined = writingTool.getStore()
   ) {
-    const restart = restartAdvice();
+    const restart = restartAdvice(process.env, drift);
     super(
       `${describeRunningCodeDrift(drift)}. Nothing was written: the old code would stamp cli_version ` +
         `${drift.running} and write the model in its own layout.`,

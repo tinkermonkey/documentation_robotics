@@ -240,10 +240,17 @@ describe("the write guard", () => {
     }
   });
 
+  it("keeps dr serve --stop first for the same version installed or built again, which no handover moves a session off", () => {
+    expect(restartAdvice({}, { reason: "rewritten" })).toContain("`dr serve --stop` stops it");
+    expect(restartAdvice({}, { reason: "version" })).toBe(RESTART_DR_PROCESS);
+    expect(restartAdvice({}, null)).toBe(RESTART_DR_PROCESS);
+  });
+
   it("has a command for each tool that stages, updates, deletes or lands, and none for one that has no CLI twin", () => {
     for (const tool of ["model_add", "model_update", "model_delete", "relationship_add", "relationship_delete", "changeset_create", "changeset_unstage", "changeset_commit"]) {
       expect(cliFallbackFor(tool)).toContain("`dr ");
     }
+    expect(cliFallbackFor("changeset_commit_part")).toContain("cannot choose a part");
     expect(cliFallbackFor("changeset_merge")).toBeNull();
     expect(cliFallbackFor(undefined)).toBeNull();
   });

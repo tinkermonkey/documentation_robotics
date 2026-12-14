@@ -4,7 +4,7 @@
  * asks `ensureCentralServer` for a process on the installed one, ends its session on the old process
  * and replays the client's initialize on the new one, so the call is answered by the installed CLI.
  * The two central processes are fake streamable-HTTP MCP servers on real ports.
- * (`application.applicationfunction.hand-over-to-installed-process`)
+ * (`application.applicationfunction.hand-over-if-upgraded`)
  */
 
 import { afterEach, describe, expect, it } from "bun:test";
@@ -18,15 +18,19 @@ interface FakeProcess {
   port: number;
   methods: string[];
   deletes: number;
+  /** Answers the tool call named `slow` that is being held (it streams its answer, as the real /mcp does). */
+  release(): void;
   close(): Promise<void>;
 }
 
 const open: FakeProcess[] = [];
 
 /** A central process's `/mcp`, answering initialize, tool calls (with its own name) and the end of a session. */
-async function fakeProcess(name: string): Promise<FakeProcess> {
+async function fakeProcess(name: string, options: { failInitialize?: boolean } = {}): Promise<FakeProcess> {
   const methods: string[] = [];
   const state = { deletes: 0 };
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (chunk) => (body += chunk));
@@ -46,6 +50,20 @@ async function fakeProcess(name: string): Promise<FakeProcess> {
         res.writeHead(202).end();
         return;
       }
+      if (message.method === "initialize" && options.failInitialize) {
+        res.writeHead(500).end("this process can't serve a session");
+        return;
+      }
+      if (message.method === "tools/call" && message.params?.name === "slow") {
+        // Streams, like the real /mcp: the POST is answered at once and the result follows.
+        res.writeHead(200, { "content-type": "text/event-stream" });
+        res.write(": open\n\n");
+        void gate.then(() => {
+          res.write(`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: message.id, result: { content: [{ type: "text", text: name }] } })}\n\n`);
+          res.end();
+        });
+        return;
+      }
       const result =
         message.method === "initialize"
           ? { protocolVersion: message.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name, version: "0" } }
@@ -62,10 +80,19 @@ async function fakeProcess(name: string): Promise<FakeProcess> {
     get deletes() {
       return state.deletes;
     },
-    close: () => new Promise((resolve) => server.close(() => resolve())),
+    release: () => release(),
+    close: () => new Promise((resolve) => (server.closeAllConnections(), server.close(() => resolve()))),
   };
   open.push(fake);
   return fake;
+}
+
+async function until(check: () => boolean, ms = 5000): Promise<void> {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start > ms) throw new Error("timed out waiting");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
 }
 
 afterEach(async () => {
@@ -125,12 +152,13 @@ function harness(options: {
     await request(1, "initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "1" } });
     stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
   };
-  const call = async (id: number): Promise<string> => (await request(id, "tools/call", { name: "model_info", arguments: {} })).result.content[0].text;
+  const callTool = async (id: number, name: string): Promise<string> => (await request(id, "tools/call", { name, arguments: {} })).result.content[0].text;
+  const call = (id: number): Promise<string> => callTool(id, "model_info");
   const stop = async () => {
     stdin.end();
     await finished;
   };
-  return { start, call, stop, log, seen };
+  return { start, call, callTool, stop, log, seen };
 }
 
 describe("the dr mcp bridge after an upgrade (#2181)", () => {
@@ -226,5 +254,44 @@ describe("the dr mcp bridge after an upgrade (#2181)", () => {
     expect(await bridge.call(2)).toBe("old");
     await bridge.stop();
     expect(asked).toBe(1);
+  });
+  it("keeps the old session open for a call still running on it, and answers that call", async () => {
+    const old = await fakeProcess("old");
+    const fresh = await fakeProcess("fresh");
+    const installed = { version: "0.20.0" as string | null };
+    const bridge = harness({
+      installed,
+      ensure: async (o) => (o?.cliVersion === "0.21.0" ? recordOf(fresh, "0.21.0") : recordOf(old, "0.20.0")),
+    });
+    await bridge.start();
+    const slow = bridge.callTool(2, "slow");
+    await until(() => old.methods.filter((m) => m === "tools/call").length === 1);
+
+    installed.version = "0.21.0"; // upgraded while the slow call runs
+    expect(await bridge.call(3)).toBe("fresh");
+    expect(old.deletes).toBe(0); // the session is not ended under the running call
+
+    old.release();
+    expect(await slow).toBe("old");
+    await until(() => old.deletes === 1); // ended once it was answered
+    await bridge.stop();
+  });
+
+  it("stays on the old process, still usable, when the new one won't initialize", async () => {
+    const old = await fakeProcess("old");
+    const broken = await fakeProcess("broken", { failInitialize: true });
+    const installed = { version: "0.20.0" as string | null };
+    const bridge = harness({
+      installed,
+      ensure: async (o) => (o?.cliVersion === "0.21.0" ? recordOf(broken, "0.21.0") : recordOf(old, "0.20.0")),
+    });
+    await bridge.start();
+    installed.version = "0.21.0";
+    expect(await bridge.call(2)).toBe("old");
+    expect(await bridge.call(3)).toBe("old");
+    expect(old.deletes).toBe(0); // its session was never ended
+    await bridge.stop();
+    expect(old.deletes).toBe(1);
+    expect(bridge.log.join("\n")).toContain("could not hand this session to a process on CLI 0.21.0");
   });
 });
