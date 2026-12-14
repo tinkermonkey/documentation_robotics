@@ -38108,6 +38108,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.suggestion-of
+  target: data-model.objectschema.suggestion
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggestion-of
   target: application.applicationfunction.is-agent-decision
   predicate: depends-on
   layer: application
@@ -60716,6 +60722,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-test-sketch-card-shows-the-status-4c8118f7
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-decisions-after-landing-orphans-and-waiting-cards-an-element-it-staged-unstaged-549c5120
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -64742,12 +64754,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d
-  target: application.applicationservice.create-codebase-extract-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-lists-every-card-when-the-ranges-changed-lines-could-not-be-90ccdaf1
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -67779,12 +67785,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-saved-to-the-rules-file-one-not-kept-d67cf0d1
-  target: application.applicationservice.create-codebase-extract-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -81956,18 +81956,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
-  target: application.applicationfunction.apply-project-rules
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
-  target: application.applicationfunction.compile-rules
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.project-rules-a-none-item-of-the-call-is-range-scoped-whatever-it-names-a-none-rule-the-project-d41b8d34
   target: application.applicationfunction.apply-project-rules
   predicate: tests
@@ -81988,6 +81976,12 @@
   category: structural
 - source: testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182
   target: application.applicationfunction.apply-project-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182
+  target: application.applicationfunction.compile-rule
   predicate: tests
   layer: testing
   targetLayer: application

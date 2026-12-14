@@ -29922,24 +29922,6 @@ testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-re
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d:
-  id: 82ba77b6-c2c6-4a34-a01d-8dccade464c6
-  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-typed-rule-stages-only-what-the-range-changed-a-none-rule-7aaf9b2d
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "codebase_extract since: the range's pile > a typed rule stages only what the range changed; a none rule applies to all"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: "codebase_extract since: the range's pile > a typed rule stages only what the range changed; a none rule applies to all"
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.codebase-extract-since-the-ranges-pile-lists-every-card-when-the-ranges-changed-lines-could-not-be-90ccdaf1:
   id: 8a9297d5-6926-4325-aa4e-dfe573b075a5
   path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-lists-every-card-when-the-ranges-changed-lines-could-not-be-90ccdaf1
@@ -56001,24 +55983,6 @@ testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-deci
     created_at: 2026-12-12T13:19:12.926Z
     updated_at: 2026-12-12T13:19:12.926Z
     version: 1
-testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1:
-  id: db904363-b17c-4088-aec7-d167f760cb1e
-  path: testing.testcasesketch.project-rules-a-broad-none-item-a-none-rule-the-project-keeps-and-a-run-without-a-range-still-cover-e28bebe1
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: project rules > a broad none item, a none rule the project keeps and a run without a range still cover every symbol
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/analyzers/triage-rules.test.ts
-        symbol: project rules > a broad none item, a none rule the project keeps and a run without a range still cover every symbol
-  metadata:
-    created_at: 2026-12-12T13:19:12.926Z
-    updated_at: 2026-12-12T13:19:12.926Z
-    version: 1
 testing.testcasesketch.mcp-on-the-central-process-asks-for-a-root-path-when-the-clients-roots-are-in-two-checkouts-1868:
   id: eea3eed6-c4ce-4a06-a638-4993e0277a28
   path: testing.testcasesketch.mcp-on-the-central-process-asks-for-a-root-path-when-the-clients-roots-are-in-two-checkouts-1868
@@ -70129,24 +70093,6 @@ testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-ite
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
-testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df:
-  id: dfe3b830-02c3-4843-9dc1-a16e4916fd4d
-  path: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-that-matches-nothing-is-not-saved-and-e87180df
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: decided rules say whether they were saved (#1940) > a kept item that matches nothing is not saved, and says so
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
-        symbol: decided rules say whether they were saved (#1940) > a kept item that matches nothing is not saved, and says so
-  metadata:
-    created_at: 2026-12-14T15:34:27.070Z
-    updated_at: 2026-12-14T15:34:27.070Z
-    version: 1
 testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-preview-says-would-save-and-writes-nothing-a-later-dec1f9b4:
   id: 6cc9d7a0-daff-4217-a4d5-113c514926e2
   path: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-preview-says-would-save-and-writes-nothing-a-later-dec1f9b4
@@ -72845,4 +72791,22 @@ testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2
   metadata:
     created_at: 2026-12-14T22:40:37.961Z
     updated_at: 2026-12-14T22:40:37.961Z
+    version: 1
+testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-test-sketch-card-shows-the-status-4c8118f7:
+  id: 51840035-44eb-4a37-80a4-bd8db3f6bcf0
+  path: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-test-sketch-card-shows-the-status-4c8118f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract decide: the status of test-sketch cards (#2108) > a test-sketch card shows the status accepting it would record, and nothing is staged until the agent decides (#2108)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract decide: the status of test-sketch cards (#2108) > a test-sketch card shows the status accepting it would record, and nothing is staged until the agent decides (#2108)"
+  metadata:
+    created_at: 2026-12-14T22:51:27.047Z
+    updated_at: 2026-12-14T22:51:27.047Z
     version: 1
