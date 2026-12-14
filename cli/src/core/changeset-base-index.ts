@@ -19,9 +19,9 @@
  */
 
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { fileExists } from "../utils/file-io.js";
+import { atomicWrite, fileExists } from "../utils/file-io.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { Changeset } from "./changeset.js";
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
@@ -458,7 +458,7 @@ export function snapshotOfIndex(index: BaseIndex): string {
 
 /** Records the base index for a changeset that was just created or re-baselined. */
 export async function writeBaseIndex(rootPath: string, changesetId: string, index: BaseIndex): Promise<void> {
-  await writeFile(indexPath(rootPath, changesetId), formatIndex(index), "utf-8");
+  await atomicWrite(indexPath(rootPath, changesetId), formatIndex(index));
 }
 
 /**

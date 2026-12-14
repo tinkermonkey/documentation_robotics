@@ -504,22 +504,28 @@ describe("Claude Code invoker", () => {
 });
 
 describe("Claude Code invoker, run against a stub claude", () => {
-  let dir: string;
-  beforeEach(() => {
-    dir = mkdtempSync(path.join(tmpdir(), "stub-claude-"));
-  });
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
-  // A claude that reports its start, then hangs: only the invoker's own checks and caps can end it.
-  const stub = (init: object) => {
-    const bin = path.join(dir, "claude");
-    writeFileSync(
-      bin,
-      `#!/bin/sh\necho '${JSON.stringify({ type: "system", subtype: "init", ...init })}'\nexec sleep 30\n`,
-      { mode: 0o755 }
-    );
-    return bin;
+  // Each test makes its own directory: a `let dir` set in beforeEach and removed in afterEach is
+  // shared by the tests of the block, which run at once under --concurrent, so one test's afterEach
+  // removed the stub another was running ("claude: No such file or directory", #2141).
+  const withStub = async (
+    init: object,
+    run: (bin: string, dir: string) => Promise<void>
+  ) => {
+    const dir = mkdtempSync(path.join(tmpdir(), "stub-claude-"));
+    try {
+      // A claude that reports its start, then hangs: only the invoker's own checks and caps can end it.
+      const bin = path.join(dir, "claude");
+      writeFileSync(
+        bin,
+        `#!/bin/sh\necho '${JSON.stringify({ type: "system", subtype: "init", ...init })}'\nexec sleep 30\n`,
+        { mode: 0o755 }
+      );
+      await run(bin, dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   };
-  const inv = (extra: object) => ({
+  const inv = (dir: string, extra: object) => ({
     questionId: "q",
     prompt: "p",
     cwd: dir,
@@ -528,27 +534,27 @@ describe("Claude Code invoker, run against a stub claude", () => {
     maxBudgetUsd: NaN,
     ...extra
   });
-  it("ends a session its start check refuses, as an error with the reason", async () => {
-    const t0 = Date.now();
-    const r = await claudeCodeInvoker(
-      stub({ apiKeySource: "ANTHROPIC_API_KEY" })
-    ).invoke(
-      inv({
-        onInit: (i: { authSource?: string }) =>
-          i.authSource === "none" ? null : `auth ${i.authSource}`
-      })
-    );
-    expect(r).toMatchObject({
-      stop: "error",
-      error: "refused at start: auth ANTHROPIC_API_KEY",
-      authSource: "ANTHROPIC_API_KEY"
-    });
-    expect(Date.now() - t0).toBeLessThan(5000);
-  });
-  it("ends a session at its wall-clock cap as a timeout", async () => {
-    const r = await claudeCodeInvoker(stub({ apiKeySource: "none" })).invoke(
-      inv({ timeoutMs: 300 })
-    );
-    expect(r).toMatchObject({ stop: "timeout", authSource: "none" });
-  });
+  it("ends a session its start check refuses, as an error with the reason", () =>
+    withStub({ apiKeySource: "ANTHROPIC_API_KEY" }, async (bin, dir) => {
+      const t0 = Date.now();
+      const r = await claudeCodeInvoker(bin).invoke(
+        inv(dir, {
+          onInit: (i: { authSource?: string }) =>
+            i.authSource === "none" ? null : `auth ${i.authSource}`
+        })
+      );
+      expect(r).toMatchObject({
+        stop: "error",
+        error: "refused at start: auth ANTHROPIC_API_KEY",
+        authSource: "ANTHROPIC_API_KEY"
+      });
+      expect(Date.now() - t0).toBeLessThan(5000);
+    }));
+  it("ends a session at its wall-clock cap as a timeout", () =>
+    withStub({ apiKeySource: "none" }, async (bin, dir) => {
+      const r = await claudeCodeInvoker(bin).invoke(
+        inv(dir, { timeoutMs: 300 })
+      );
+      expect(r).toMatchObject({ stop: "timeout", authSource: "none" });
+    }));
 });

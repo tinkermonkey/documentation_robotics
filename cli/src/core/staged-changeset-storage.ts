@@ -10,8 +10,8 @@
  */
 
 import { createHash } from "crypto";
-import { readFile, writeFile, readdir, rm, stat } from "fs/promises";
-import { fileExists, ensureDir } from "../utils/file-io.js";
+import { readFile, readdir, rm, stat } from "fs/promises";
+import { atomicWrite, fileExists, ensureDir } from "../utils/file-io.js";
 import { FileLock } from "../utils/file-lock.js";
 import { ChangesetClosedToWritesError, changesetNotStagedError, refuseWhileLanding } from "./changeset-write-refusal.js";
 import { recordChangesetWrite } from "./changeset-write-activity.js";
@@ -325,11 +325,11 @@ export class StagedChangesetStorage {
     };
 
     // Write metadata.yaml
-    await writeFile(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata), "utf-8");
+    await atomicWrite(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata));
 
     // Write empty changes.yaml: an empty file, not `[]`, so entries that two branches append
     // (merged by git's union rule, see git-attributes.ts) join into one list
-    await writeFile(path.join(changesetPath, "changes.yaml"), "", "utf-8");
+    await atomicWrite(path.join(changesetPath, "changes.yaml"), "");
     await ensureChangesetMergeRule(this.rootPath);
 
     // Return constructed changeset object
@@ -521,23 +521,19 @@ export class StagedChangesetStorage {
         : {}),
     };
 
-    await writeFile(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata), "utf-8");
+    await atomicWrite(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata));
 
     // The tombstones carry staged values too; their own file, which git merges by union. Once a
     // changeset has had the file it keeps it, empty when nothing is unstaged.
     const unstagedPath = path.join(changesetPath, UNSTAGED_FILE);
     if (changeset.unstaged.length > 0) {
-      await writeFile(unstagedPath, stringifyEntries(changeset.unstaged), "utf-8");
+      await atomicWrite(unstagedPath, stringifyEntries(changeset.unstaged));
     } else if (await fileExists(unstagedPath)) {
-      await writeFile(unstagedPath, "", "utf-8");
+      await atomicWrite(unstagedPath, "");
     }
 
     // changes.yaml: an empty plan is an empty file, so appended entries from two branches join
-    await writeFile(
-      path.join(changesetPath, "changes.yaml"),
-      stringifyEntries(numbered),
-      "utf-8"
-    );
+    await atomicWrite(path.join(changesetPath, "changes.yaml"), stringifyEntries(numbered));
     await ensureChangesetMergeRule(this.rootPath);
   }
 
@@ -1197,7 +1193,7 @@ export class StagedChangesetStorage {
           await rm(reviewPath, { force: true });
         } else {
           const sorted = Object.fromEntries(Object.entries(decisions).sort(([a], [b]) => Number(a) - Number(b)));
-          await writeFile(reviewPath, stringifyStaged({ decisions: sorted }), "utf-8");
+          await atomicWrite(reviewPath, stringifyStaged({ decisions: sorted }));
         }
       });
       return withLastReviewed(decisions);

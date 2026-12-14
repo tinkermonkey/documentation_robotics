@@ -26,8 +26,9 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import { atomicWrite } from "../utils/file-io.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
 /** The marker, relative to the project root. */
@@ -92,7 +93,7 @@ export function readActiveMarkerSync(projectRoot: string): string | null {
 export async function writeActiveMarker(projectRoot: string, changesetId: string): Promise<void> {
   const file = activeMarkerPath(projectRoot);
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${changesetId}\n`, "utf-8");
+  await atomicWrite(file, `${changesetId}\n`);
   await rm(legacyActiveMarkerPath(projectRoot), { force: true });
   await rm(landedNotePath(projectRoot), { force: true });
 }
@@ -106,7 +107,7 @@ export async function writeActiveMarker(projectRoot: string, changesetId: string
 export async function clearActiveMarker(projectRoot: string, options: { keepLandedNote?: boolean } = {}): Promise<void> {
   const file = activeMarkerPath(projectRoot);
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, "", "utf-8");
+  await atomicWrite(file, "");
   await rm(legacyActiveMarkerPath(projectRoot), { force: true });
   if (!options.keepLandedNote) await clearLandedNote(projectRoot);
 }
@@ -135,7 +136,7 @@ export function landedNotePath(projectRoot: string): string {
 export async function writeLandedNote(projectRoot: string, note: LandedNote): Promise<void> {
   const file = landedNotePath(projectRoot);
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${JSON.stringify(note)}\n`, "utf-8");
+  await atomicWrite(file, `${JSON.stringify(note)}\n`);
 }
 
 /** The landed note, or null when there is none (or it can't be read as one). */

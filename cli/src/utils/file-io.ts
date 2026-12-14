@@ -1,6 +1,7 @@
 import {
   mkdir,
   rename,
+  rm,
   readFile as fsReadFile,
   writeFile as fsWriteFile,
   stat,
@@ -20,8 +21,17 @@ export async function ensureDir(path: string): Promise<void> {
   await mkdir(path, { recursive: true });
 }
 
+/** Distinguishes the temp files of writes to one path made by one process (see atomicWrite). */
+let tempSequence = 0;
+
 /**
- * Write content to a file atomically using a temporary file
+ * Write content to a file atomically: to a temporary file, then a rename over the target. A reader
+ * sees the old file or the new one, never a truncated or half-written one (#2132), which writing
+ * the target in place allows between its truncation and the end of the write.
+ *
+ * The temp file is named for the process and the call, so two writers of one path (two processes,
+ * or two calls at once) never share one: the last rename wins and each file is whole. A failed
+ * write removes its temp file.
  */
 export async function atomicWrite(path: string, content: string): Promise<void> {
   const fileExists = fsExistsSync(path);
@@ -37,10 +47,15 @@ export async function atomicWrite(path: string, content: string): Promise<void> 
     const dir = dirname(path);
     await mkdir(dir, { recursive: true });
 
-    const tempPath = `${path}.tmp`;
-    await fsWriteFile(tempPath, content, "utf-8");
-    // Rename temp file to target path (atomic operation)
-    await rename(tempPath, path);
+    const tempPath = `${path}.${process.pid}.${++tempSequence}.tmp`;
+    try {
+      await fsWriteFile(tempPath, content, "utf-8");
+      // Rename temp file to target path (atomic operation)
+      await rename(tempPath, path);
+    } catch (error) {
+      await rm(tempPath, { force: true }).catch(() => undefined);
+      throw error;
+    }
   } finally {
     endSpan(span);
   }

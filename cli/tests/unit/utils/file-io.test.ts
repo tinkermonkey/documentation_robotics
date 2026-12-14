@@ -8,7 +8,7 @@ import {
   writeJSON,
   atomicWrite,
 } from "@/utils/file-io";
-import { rm, mkdtemp } from "node:fs/promises";
+import { rm, mkdtemp, mkdir, readdir, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -192,8 +192,45 @@ Line 3`;
 
         await atomicWrite(file, content);
 
-        const tempFile = `${file}.tmp`;
-        expect(await fileExists(tempFile)).toBe(false);
+        expect(await readdir(testDir)).toEqual(["test.txt"]);
+      });
+    });
+
+    it("should leave each of several concurrent writers' content whole, and no temp file", async () => {
+      await withTestDir(async (testDir) => {
+        const file = `${testDir}/test.txt`;
+        // Two writers of one path never share a temp file: whoever renames last wins, whole.
+        const contents = Array.from({ length: 20 }, (_, i) => `${String(i).padStart(2, "0")}:`.repeat(50_000));
+        await Promise.all(contents.map((content) => atomicWrite(file, content)));
+
+        expect(contents).toContain(await readFile(file));
+        expect(await readdir(testDir)).toEqual(["test.txt"]);
+      });
+    });
+
+    it("should replace the file rather than rewrite it in place", async () => {
+      await withTestDir(async (testDir) => {
+        const file = `${testDir}/test.txt`;
+        await atomicWrite(file, "first");
+        const before = (await stat(file)).ino;
+
+        await atomicWrite(file, "second");
+
+        // A reader that opened the first file keeps reading it whole; nobody sees it truncated.
+        expect((await stat(file)).ino).not.toBe(before);
+        expect(await readFile(file)).toBe("second");
+      });
+    });
+
+    it("should remove its temp file and throw when the write fails", async () => {
+      await withTestDir(async (testDir) => {
+        // The target is a non-empty directory, so the rename fails after the temp file is written.
+        const target = `${testDir}/target`;
+        await mkdir(`${target}/inner`, { recursive: true });
+
+        await expect(atomicWrite(target, "content")).rejects.toThrow();
+
+        expect(await readdir(testDir)).toEqual(["target"]);
       });
     });
 
