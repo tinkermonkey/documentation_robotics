@@ -151,7 +151,18 @@ export function runCheck({ cwd = process.cwd(), base, head, body = "", baseName 
     if (changed.length === 0) return { status: "not-applicable", summary: "No model-relevant file changed: nothing to check." };
     const modelChanged = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", config.MODEL_DIR]));
     if (modelChanged.length > 0) {
-      return { status: "pass", summary: `The PR changes the model (${modelChanged.length} file(s) under ${config.MODEL_DIR}/).` };
+      // A model change passes the gate, but a landed plan does not reconcile the model: when the code has drifted
+      // past the threshold, say so (a warning, never a failure) so the drift is seen on the PR and not only by the weekly issue.
+      let drift = null;
+      try {
+        drift = measureDrift(cwd, base, head, config);
+      } catch {
+        // the drift note is extra: a problem measuring it never changes the verdict
+      }
+      const note = drift?.overThreshold
+        ? ` Note: ${drift.commits} commits touched model-relevant paths since the model's last reconcile (${drift.baseline.slice(0, 7)}; limit ${config.MAX_DRIFT_COMMITS}). Landing a plan does not reset that count: reconcile with /dr-extract (codebase_extract since=${drift.baseline.slice(0, 7)}).`
+        : "";
+      return { status: "pass", summary: `The PR changes the model (${modelChanged.length} file(s) under ${config.MODEL_DIR}/).${note}`, ...(drift ? { drift } : {}) };
     }
     const drift = measureDrift(cwd, base, head, config);
     const record = recordedExtract(body, config);
@@ -224,6 +235,7 @@ function main(argv) {
       return 1;
     }
     if (result.status === "warn") console.log(`::warning title=DR model check::${result.summary}`);
+    else if (result.status === "pass" && result.drift?.overThreshold) console.log(`::warning title=DR model check::The model has drifted ${result.drift.commits} commits since its last reconcile (limit ${CONFIG.MAX_DRIFT_COMMITS}); a landed plan does not reset it.`);
     return 0;
   }
   if (mode === "drift") {
