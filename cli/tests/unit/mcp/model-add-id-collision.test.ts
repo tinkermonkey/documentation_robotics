@@ -257,7 +257,7 @@ describe("model_add: an element sent again with another description or source (#
     expect(result.elements.results[2]).toMatchObject({ status: "invalid" });
     expect(result.relationships.results[0].status).toBe("invalid");
     expect(result.relationships.results[0].reason).toContain(
-      'names "measureDrift" (elements[1], which this call adds), which this call sent with another description'
+      'names "measureDrift" (elements[1], which this call adds), which this call sent again with another description'
     );
   });
 

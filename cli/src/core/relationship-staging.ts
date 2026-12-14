@@ -626,14 +626,17 @@ export async function planRelationshipBatch(
     // The holder carries the refused name itself: this call sent it with other content (#2048).
     if (collisions.every((c) => c.differsIn)) {
       const differsIn = [...new Set(collisions.map((c) => c.differsIn))].join(", ");
+      const inCall = kept.where.includes("this call adds");
       return {
-        error:
-          `${role} ${ref} names ${keptName} (${kept.where}), which this call sent with another ${differsIn} and did not add: ` +
-          "the relationship is not linked to the element that is there",
-        suggestions: [
-          `To link ${keptName} as it is, send the relationship by itself (relationship_add)`,
-          `Or change ${keptName} with model_update, or send it as it is there, then send the relationship again`,
-        ],
+        error: inCall
+          ? `${role} ${ref} names ${keptName} (${kept.where}), which this call sent again with another ${differsIn}: the repeat was not added, so the relationship is not linked`
+          : `${role} ${ref} names ${keptName} (${kept.where}), which this call sent with another ${differsIn} and did not add: the relationship is not linked to the element that is there`,
+        suggestions: inCall
+          ? ["Send the element once, as it should be, then send the relationship again"]
+          : [
+              `To link ${keptName} as it is, send the relationship by itself (relationship_add)`,
+              `Or change ${keptName} with model_update, or send it as it is there, then send the relationship again`,
+            ],
       };
     }
     const error = byName
@@ -653,8 +656,12 @@ export async function planRelationshipBatch(
     if (contested) return collisionError(contested, role, id, false);
     const added = pending.get(id);
     if (added) return added;
+    const element = graph.getElement(id);
+    if (element && element.status !== "deleted") return { id: element.id, layer: element.layer, type: element.type };
+    if (element) return { error: `${role} element ${id} not found (this changeset deletes it)`, suggestions: [] };
     // The id a long name derives before it is cut: the element this call added under its shortened
-    // id is the one named (#2081).
+    // id is the one named (#2081). An element held under this exact id wins, and a contested id was
+    // reported above.
     const shortened = pendingByUncutId().get(id);
     if (shortened) {
       return {
@@ -663,9 +670,6 @@ export async function planRelationshipBatch(
         readFrom: id,
       };
     }
-    const element = graph.getElement(id);
-    if (element && element.status !== "deleted") return { id: element.id, layer: element.layer, type: element.type };
-    if (element) return { error: `${role} element ${id} not found (this changeset deletes it)`, suggestions: [] };
     const refusal = rejected.get(id);
     if (refusal) return { error: `${role} element ${id} was not added: ${refusal.reason}`, suggestions: [] };
     const refusedName = collisionsByRefusedName.get(id);

@@ -642,7 +642,12 @@ async function addElementBatch(
       const differs = existing.name === spec.name ? differencesFrom(existing, spec, item) : undefined;
       // The same name sent with other content is refused, and the element it names is not the one
       // sent: a relationship by its id is reported, not linked to the element there (#2048).
-      refusedIds.push({ name: spec.name, ids: [item.id], holder: item.id, ...(differs?.length ? { differsIn: differs } : {}) });
+      refusedIds.push({
+        name: spec.name,
+        ids: contestedIds(item),
+        holder: item.id,
+        ...(differs?.length ? { differsIn: differs } : {}),
+      });
       const heldBy = existing.status === "added" || existing.status === "updated" ? active?.name : undefined;
       results.push(
         differs && differs.length === 0
@@ -677,7 +682,12 @@ async function addElementBatch(
               item
             )
           : undefined;
-      refusedIds.push({ name: spec.name, ids: [item.id], holder: item.id, ...(differs?.length ? { differsIn: differs } : {}) });
+      refusedIds.push({
+        name: spec.name,
+        ids: contestedIds(item),
+        holder: item.id,
+        ...(differs?.length ? { differsIn: differs } : {}),
+      });
       results.push(
         differs && differs.length === 0
           ? { ...asSent, id: item.id, status: "duplicate", reason: `Repeated earlier in this batch (${at})` }
@@ -785,6 +795,14 @@ async function addElementBatch(
     },
     ...(relationships.length > 0 ? { relationships: relationshipBatchReport(plan.results, report) } : {}),
   };
+}
+
+/**
+ * The ids a refused element contests: its own, and the untruncated id its long name derives, which a
+ * reference may use for the element the call holds under the shortened id (#2081).
+ */
+function contestedIds(item: PreparedElement): string[] {
+  return item.uncutId ? [item.id, item.uncutId] : [item.id];
 }
 
 /** A refused name, the ids it gave, and the id of the element that holds them. */

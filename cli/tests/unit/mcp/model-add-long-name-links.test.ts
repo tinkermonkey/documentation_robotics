@@ -122,3 +122,41 @@ describe("model_add: a relationship naming a long name's untruncated id (#2081)"
     expect(result.relationships.results[0].reason).toContain("not found");
   });
 });
+
+describe("model_add: a long name's untruncated id when the batch refused the element (#2048, #2081)", () => {
+  const long = (description: string) => ({ ...fn(LONG_NAME), description });
+  const CALLER = "application.applicationfunction.caller";
+
+  it("reports a link by the untruncated id as it does one by the shortened id when the batch sends the name twice with other content", async () => {
+    const result = await add({
+      elements: [fn("caller"), long("one"), long("two")],
+      relationships: [
+        { source: CALLER, predicate: "depends-on", target: derived.id },
+        { source: CALLER, predicate: "depends-on", target: derived.uncutId }
+      ]
+    });
+    expect(result.elements.counts).toEqual({ staged: 2, invalid: 1 });
+    const rels = result.relationships.results;
+    expect(rels.map((r: any) => r.status)).toEqual(["invalid", "invalid"]);
+    expect(rels[1].reason).toContain(
+      "which this call sent again with another description"
+    );
+    expect(rels[1].reason).not.toContain("read as");
+  });
+
+  it("reports a link by the untruncated id when the model holds the element and the batch sends it with other content", async () => {
+    await add({ elements: [long("one")] });
+    const result = await add({
+      elements: [fn("caller"), long("two")],
+      relationships: [
+        { source: CALLER, predicate: "depends-on", target: derived.uncutId }
+      ]
+    });
+    expect(result.elements.results[1]).toMatchObject({ status: "invalid" });
+    expect(result.relationships.results[0]).toMatchObject({
+      status: "invalid"
+    });
+    expect(result.relationships.results[0].reason).toContain("did not add");
+    expect(result.relationships.results[0].reason).not.toContain("not found");
+  });
+});
