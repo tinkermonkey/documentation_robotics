@@ -203,3 +203,68 @@ describe("model_add: a name whose element is held under an earlier rule's id (#1
     }
   });
 });
+
+describe("model_add: an element sent again with another description or source (#2048)", () => {
+  const FN = "application.applicationfunction.measure-drift";
+  const CALLER = "application.applicationfunction.tri-fn";
+  const fn = (name: string, extra: Record<string, unknown> = {}) => ({ layer: "application", type: "applicationfunction", name, ...extra });
+
+  it("reports a relationship naming the refused id, never linking it to the element already in the model", async () => {
+    await add({ elements: [fn("measureDrift", { description: "Counts the commits since the last landing" })] });
+    await createChangeset();
+    const result = await add({
+      elements: [fn("tri-fn"), fn("measureDrift", { description: "Another reading of it", sourceFile: "scripts/other.mjs" })],
+      relationships: [
+        { source: CALLER, predicate: "depends-on", target: FN },
+        { source: CALLER, predicate: "depends-on", target: "measureDrift" },
+        { source: CALLER, predicate: "depends-on", target: "application.applicationfunction.measuredrift" },
+      ],
+    });
+
+    expect(result.elements.counts).toEqual({ staged: 1, invalid: 1 });
+    expect(result.elements.results[1]).toMatchObject({
+      id: FN,
+      status: "invalid",
+      reason: `Element ${FN} already exists, with another description and source reference`,
+    });
+    const rels = result.relationships.results;
+    expect(rels.map((r: any) => r.status)).toEqual(["invalid", "invalid", "invalid"]);
+    expect(rels[0].reason).toBe(
+      `Target ${FN} names "measureDrift" (which the model has), which this call sent with another description and source reference and did not add: the relationship is not linked to the element that is there`
+    );
+    expect(rels[0].suggestions[0]).toContain("relationship_add");
+    expect(rels[1].reason).toContain('Target "measureDrift" names "measureDrift"');
+    expect(rels[2].reason).toContain("did not add");
+  });
+
+  it("still links by id when the same element is sent again as it is there", async () => {
+    await add({ elements: [fn("measureDrift", { description: "Counts the commits" })] });
+    await createChangeset();
+    const result = await add({
+      elements: [fn("tri-fn"), fn("measureDrift", { description: "Counts the commits" })],
+      relationships: [{ source: CALLER, predicate: "depends-on", target: FN }],
+    });
+    expect(result.elements.counts).toEqual({ staged: 1, unchanged: 1 });
+    expect(result.relationships.results[0]).toMatchObject({ target: FN, status: "staged" });
+  });
+
+  it("reports the id when a batch sends one name twice with other content", async () => {
+    await createChangeset();
+    const result = await add({
+      elements: [fn("tri-fn"), fn("measureDrift", { description: "one" }), fn("measureDrift", { description: "two" })],
+      relationships: [{ source: CALLER, predicate: "depends-on", target: FN }],
+    });
+    expect(result.elements.results[2]).toMatchObject({ status: "invalid" });
+    expect(result.relationships.results[0].status).toBe("invalid");
+    expect(result.relationships.results[0].reason).toContain(
+      'names "measureDrift" (elements[1], which this call adds), which this call sent with another description'
+    );
+  });
+
+  it("leaves relationship_add alone: a later call links the element that is there", async () => {
+    await add({ elements: [fn("measureDrift", { description: "Counts the commits" }), fn("tri-fn")] });
+    await createChangeset();
+    const result = await relate({ relationships: [{ source: CALLER, predicate: "depends-on", target: FN }] });
+    expect(result.results[0]).toMatchObject({ status: "staged" });
+  });
+});

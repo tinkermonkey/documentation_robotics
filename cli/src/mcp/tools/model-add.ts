@@ -167,6 +167,8 @@ export interface PreparedElement {
   warnings: string[];
   /** What deriving the id did that the name does not make obvious. */
   notes: string[];
+  /** The id the name derives before it is cut, when the id was shortened (#2081). */
+  uncutId?: string;
 }
 
 /** An element refused for its attributes: the batch lists what its type requires, once per type. */
@@ -281,7 +283,15 @@ export async function prepareElement(spec: ElementSpec, specVersion?: DeclaredSp
     );
   }
 
-  return { element, id: elementPath, layer: spec.layer, type: resolvedType, warnings, notes: derived.notes };
+  return {
+    element,
+    id: elementPath,
+    layer: spec.layer,
+    type: resolvedType,
+    warnings,
+    notes: derived.notes,
+    ...(derived.uncutId ? { uncutId: derived.uncutId } : {}),
+  };
 }
 
 export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResult> {
@@ -574,7 +584,7 @@ async function addElementBatch(
    * Refused elements and the ids their names gave, with the id of the element that holds them: a
    * name refused because another one gives its id leaves that id contested for relationships (#1297).
    */
-  const refusedIds: Array<{ name: string; ids: string[]; holder: string }> = [];
+  const refusedIds: RefusedIds[] = [];
 
   // What is already there, for a name whose element exists under an id an earlier rule gave it:
   // the projection's live elements, and the ones this call has accepted so far.
@@ -627,10 +637,12 @@ async function addElementBatch(
     }
     const existing = graph.getElement(item.id);
     if (existing && existing.status !== "deleted") {
-      refusedIds.push({ name: spec.name, ids: [item.id], holder: item.id });
       // Sent again as it is there (a retry after a partial failure): a no-op, like a relationship
       // already there (#1296). Sent with other content, it is refused: model_update changes it.
       const differs = existing.name === spec.name ? differencesFrom(existing, spec, item) : undefined;
+      // The same name sent with other content is refused, and the element it names is not the one
+      // sent: a relationship by its id is reported, not linked to the element there (#2048).
+      refusedIds.push({ name: spec.name, ids: [item.id], holder: item.id, ...(differs?.length ? { differsIn: differs } : {}) });
       const heldBy = existing.status === "added" || existing.status === "updated" ? active?.name : undefined;
       results.push(
         differs && differs.length === 0
@@ -652,7 +664,6 @@ async function addElementBatch(
       // Two names, one id ("GET /x" and "GET /x*"): say which name it collided with, since the
       // ids alone do not show it.
       const at = `elements[${pendingAt.get(item.id)}]`;
-      refusedIds.push({ name: spec.name, ids: [item.id], holder: item.id });
       const first = sentAs.get(item.id)!;
       const differs =
         twin.name === spec.name
@@ -666,6 +677,7 @@ async function addElementBatch(
               item
             )
           : undefined;
+      refusedIds.push({ name: spec.name, ids: [item.id], holder: item.id, ...(differs?.length ? { differsIn: differs } : {}) });
       results.push(
         differs && differs.length === 0
           ? { ...asSent, id: item.id, status: "duplicate", reason: `Repeated earlier in this batch (${at})` }
@@ -691,7 +703,13 @@ async function addElementBatch(
       continue;
     }
     const warnings = [...item.warnings, ...(near.warning ? [near.warning] : [])];
-    pending.set(item.id, { id: item.id, layer: item.layer, type: item.type, name: spec.name });
+    pending.set(item.id, {
+      id: item.id,
+      layer: item.layer,
+      type: item.type,
+      name: spec.name,
+      ...(item.uncutId ? { uncutId: item.uncutId } : {}),
+    });
     sentAs.set(item.id, { spec, prepared: item });
     pendingAt.set(item.id, index);
     indexCompact({ id: item.id, name: spec.name });
@@ -769,13 +787,27 @@ async function addElementBatch(
   };
 }
 
+/** A refused name, the ids it gave, and the id of the element that holds them. */
+interface RefusedIds {
+  name: string;
+  ids: string[];
+  holder: string;
+  /**
+   * What the refused element was sent with that the holder does not have (description, attributes,
+   * source reference), when it carries the holder's own name (#2048).
+   */
+  differsIn?: string[];
+}
+
 /**
  * The ids a refused name shares with an element of another name, the one kept: in this call, or in
  * the projection. A refused name the element itself carries (sent twice, or already in the model)
- * contests nothing, and a relationship by its id still binds to it.
+ * contests nothing, and a relationship by its id still binds to it, unless it was sent with another
+ * description, attributes or source reference: then it was refused, the holder is not the element
+ * sent, and the id is contested too (#2048).
  */
 function idCollisions(
-  refusedIds: Array<{ name: string; ids: string[]; holder: string }>,
+  refusedIds: RefusedIds[],
   graph: ChangesetGraph,
   pending: Map<string, PendingElement>,
   pendingAt: Map<string, number>
@@ -790,11 +822,17 @@ function idCollisions(
         ? { name: live.name, where: live.status === "added" && !live.alreadyInBase ? "which this changeset adds" : "which the model has" }
         : undefined;
     // An element with no name is refused as plain "already exists" (otherNameNote): no clash.
-    if (!kept || kept.name === undefined || kept.name === refused.name) continue;
+    const differsIn = refused.differsIn?.length ? refused.differsIn.join(" and ") : undefined;
+    if (!kept || kept.name === undefined || (kept.name === refused.name && !differsIn)) continue;
     for (const id of refused.ids) {
       // An id the name gives today, held under the id an earlier rule gave: say which id holds it.
       const where = refused.holder === id ? kept.where : `as ${refused.holder}, ${kept.where}`;
-      collisions.set(`${id}\u0000${refused.name}`, { id, kept: { name: kept.name, where }, refusedName: refused.name });
+      collisions.set(`${id}\u0000${refused.name}`, {
+        id,
+        kept: { name: kept.name, where },
+        refusedName: refused.name,
+        ...(differsIn ? { differsIn } : {}),
+      });
     }
   }
   return [...collisions.values()];
@@ -835,7 +873,7 @@ export const modelAddTool: McpToolDefinition<typeof inputSchema> = {
     "capital of a run that a lowercase letter follows ('HTTPServer' → http-server; a plural acronym such as 'URLs' stays whole); the same name " +
     "gives the same id in codebase_extract. A relationship may name an element by its id, by that id without " +
     "hyphens or by its name, when exactly one element matches; relationships.readByName says how each such " +
-    "reference was read. For elements and for relationships, statuses are staged (or added with no changeset " +
+    "reference was read; so is the untruncated id of a name too long for an id (its own id is cut and hashed). A relationship naming an element this call refused, for another description or source reference than the one there, is reported, never linked to the element already there. For elements and for relationships, statuses are staged (or added with no changeset " +
     "active), unchanged (already there as sent), duplicate (repeated in the list), restored (relationships whose " +
     "deletion the changeset had staged) and invalid. " +
     BATCH_RESULT_DESCRIPTION +

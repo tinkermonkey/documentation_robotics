@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `model_add` batch links its relationships only to the elements it named (#2048, #2081):** an element the batch sends again with another description, attributes or source reference than the one in the model is refused, and a relationship naming its id (or its name) is now reported ("which this call sent with another description and did not add") instead of linking to the element already there. A name too long for an id gets a shortened, hashed id, and a relationship in the same batch that names the untruncated id the name derives now links to it, with a `readAs` note, instead of coming back "not found".
 - **A fresh worktree says what `npm run test:fs-compatibility` needs (#2153):** the scripts stop with "run `npm ci` in cli-validation/test-suite" when that folder's `node_modules` is missing, instead of failing on an unresolved `yaml`. The `dr-architect` agent can preview a landing with `changeset_commit_preview` (#2162).
 
 ## [0.20.0] - 2026-12-14

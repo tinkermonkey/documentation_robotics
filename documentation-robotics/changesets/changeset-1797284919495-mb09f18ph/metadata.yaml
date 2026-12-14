@@ -1,0 +1,14 @@
+id: changeset-1797284919495-mb09f18ph
+name: batch-links-bind-to-named-element
+description: |-
+  A `model_add` batch links its relationships only to the elements it named (#2048, #2081; workstream "Writes link to the element named", parent #2203).
+
+  **In scope:** `data-model.objectschema.id-collision` (a refusal for another description or source contests the id, even when the names match: relationships naming it are reported, not linked to the element already in the model), `data-model.objectschema.pending-element` and `data-model.objectschema.derived-element-id` (a shortened id carries the untruncated id its name derives), `application.applicationfunction.plan-relationship-batch` (resolves the untruncated id to the shortened one with a `readAs` note). Kept to the batch lookup: the one-parent `composes` rule (#2047) is a later change.
+
+  **Done when:** a batch's relationship naming a refused-for-content id is reported, a batch's relationship naming a long name's untruncated id links to the shortened id with a `readAs` note, each with a test of the report.
+created: 2026-12-14T21:48:39.553Z
+status: staged
+baseSnapshot: v2:sha256:9f101ff35719f86f713d67402669aa07ca94b1048f6fd22879ad441fcb4fe409
+origin:
+  kind: plan
+purpose: plan
