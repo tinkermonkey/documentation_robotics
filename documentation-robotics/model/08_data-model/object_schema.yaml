@@ -23578,3 +23578,22 @@ data-model.objectschema.brief-field-change:
     created_at: 2026-12-14T21:41:40.632Z
     updated_at: 2026-12-14T21:41:40.632Z
     version: 1
+data-model.objectschema.rule-visibility:
+  id: 92973d16-5dba-4852-9490-e20c1b1bac2c
+  path: data-model.objectschema.rule-visibility
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RuleVisibility
+  description: "A rule's visibility condition: a card's visibility (exported, local, public, private, protected) or none for a card that has no visibility (a Route, an EnvVar, a Table, ...) (#2182)."
+  attributes:
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/project-rules.ts
+        symbol: RuleVisibility
+  metadata:
+    created_at: 2026-12-14T22:39:18.083Z
+    updated_at: 2026-12-14T22:39:18.083Z
+    version: 1

@@ -1,0 +1,10 @@
+id: changeset-1797287822794-ou8mo794r
+name: decide-stays-in-range
+description: "#2183, #2097, #2182 (and #2108, left open): codebase_extract's decide records only what the agent was shown and meant. Every none item of a call is range-scoped in a since run; a kept item is a rule whatever it matched; an item that matched only untouched symbols is matched-untouched; visibility none addresses a card with no visibility; RULE_LABELS derives from the card labels."
+created: 2026-12-14T22:37:02.844Z
+modified: 2026-12-14T22:43:01.583Z
+status: committed
+baseSnapshot: v2:sha256:97d6ca743c1018d89c5d988252c66b88fea7f73707ee7fabb78ee2d1914c2376
+origin:
+  kind: plan
+purpose: plan

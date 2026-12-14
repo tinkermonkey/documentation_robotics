@@ -1,0 +1,14 @@
+id: changeset-1797287996947-2cq4p4kkf
+name: extract-782cfcd..ac463a3
+description: "As-built record for decide-stays-in-range (#2183, #2097, #2182): verify the plan against the code."
+created: 2026-12-14T22:39:57.000Z
+modified: 2026-12-14T22:41:13.633Z
+status: recorded
+baseSnapshot: v2:sha256:97d6ca743c1018d89c5d988252c66b88fea7f73707ee7fabb78ee2d1914c2376
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797287822794-ou8mo794r
+scope:
+  since: 782cfcd7
+  codeCommit: ac463a3c3281c2159baf70fb6380416d4b83098a
