@@ -873,6 +873,27 @@ export function unstagedElementAdd(graph: ChangesetGraph, changeset: Changeset, 
   );
 }
 
+/**
+ * Keys of the staged changes that put an element in this changeset, to unstage when the element is
+ * deleted: its add (and any update staged over it) and the relationship adds that name it. Empty
+ * when this changeset does not add the element (a base element's delete is staged, not unstaged).
+ * `identifiers` are every id the element goes by (its UUID and its path): a staged change names it
+ * by either (#2046).
+ */
+export function stagedAddKeysOf(changeset: Changeset, identifiers: Iterable<string>): string[] {
+  const ids = new Set(identifiers);
+  const changes = changeset.changes as StagedChange[];
+  const own = changes.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId));
+  if (!own.some((c) => c.type === "add")) return [];
+  const keys = new Set(own.map((c) => c.elementId));
+  for (const change of changes) {
+    if (change.type !== "relationship-add") continue;
+    const triple = stagedRelationshipTriple(change);
+    if (triple && (ids.has(triple.source) || ids.has(triple.target))) keys.add(change.elementId);
+  }
+  return [...keys];
+}
+
 /** JSON with object keys sorted, so two values compare equal whatever their key order. */
 export function stableJson(value: unknown): string {
   return JSON.stringify(value, (_key, v) =>

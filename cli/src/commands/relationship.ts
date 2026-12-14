@@ -131,6 +131,12 @@ export async function addRelationshipHandler(
   return outcome !== "duplicate";
 }
 
+/** The dotted path id of an element the caller named (by path or UUID) and has loaded. */
+function pathIdOf(graph: ChangesetGraph, named: string, element: Element): string {
+  const resolved = graph.resolve(named);
+  return resolved !== named ? resolved : element.path || named;
+}
+
 /**
  * What adding a relationship did:
  * - "added": written to relationships.yaml (no active changeset)
@@ -264,6 +270,10 @@ export async function addRelationship(
   // what it deletes.
   if (activeChangeset) {
     const graph = await ChangesetGraph.build(model, activeChangeset);
+    // Staged against the path ids of its ends, whatever the caller named them by: a UUID would
+    // leave the changeset naming the element two ways (#2045).
+    source = pathIdOf(graph, source, resolvedSourceElement);
+    target = pathIdOf(graph, target, resolvedTargetElement);
     const plan = planRelationshipAdd(graph, activeChangeset, { source, predicate, target });
     if (plan.action === "duplicate") {
       return "duplicate";

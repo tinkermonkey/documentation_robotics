@@ -19,8 +19,13 @@ import { SchemaValidator, suggestNodeTypes } from "../validators/schema-validato
 import {
   resolveSourceReferenceOptions,
   buildSourceReference,
+  parseSourceLocationSpec,
   precheckUpdateSourceReferenceOptions,
+  settleSourceLocationAdds,
+  type ResolvedSourceReferenceOptions,
+  type SettledLocationChange,
 } from "../utils/source-reference.js";
+import type { SourceReference } from "../types/index.js";
 import { schemaLookupHint, undefinedTypeWarning } from "../utils/error-hints.js";
 import { effectiveAttributePatch, parseJsonObjectOption, resolveAttributeUpdate } from "../utils/attribute-patch.js";
 
@@ -52,6 +57,8 @@ export interface UpdateOptions {
   attributePatch?: string;
   sourceFile?: string;
   sourceSymbol?: string;
+  /** `<file>[:symbol]` locations to add beside the element's others (repeatable). */
+  addSourceLocation?: string[];
   sourceProvenance?: string;
   sourceRepoRemote?: string;
   sourceRepoCommit?: string;
@@ -71,7 +78,7 @@ function validateUpdateSourceReferenceOptions(options: UpdateOptions): void {
     options.sourceRepoRemote ||
     options.sourceRepoCommit;
 
-  if (options.clearSourceReference && hasSourceOptions) {
+  if (options.clearSourceReference && (hasSourceOptions || options.addSourceLocation?.length)) {
     throw new CLIError(
       "Cannot use --clear-source-reference with other source reference options",
       1,
@@ -79,11 +86,44 @@ function validateUpdateSourceReferenceOptions(options: UpdateOptions): void {
     );
   }
 
+  // The locations to add are read first, so a malformed one is refused before the model is loaded.
+  options.addSourceLocation?.forEach((value) => parseSourceLocationSpec(value));
+  if (options.addSourceLocation?.length) {
+    // --source-file and --source-symbol set the primary location first; the added ones go beside it.
+    if (options.sourceFile || options.sourceSymbol) precheckUpdateSourceReferenceOptions(options);
+    return;
+  }
+
   // Refuse what cannot be settled; the partial forms are settled against the element's current
   // reference once it is found.
   if (hasSourceOptions) {
     precheckUpdateSourceReferenceOptions(options);
   }
+}
+
+/**
+ * Settles the source options against the element's reference, as model_update does: with
+ * --add-source-location, --source-file and --source-symbol set the primary location first and each
+ * added location then goes beside it (settleSourceLocationAdds, the code behind addSourceLocation).
+ */
+function settleSource(
+  options: UpdateOptions,
+  current: SourceReference | undefined
+): { source: ResolvedSourceReferenceOptions; locationChange?: SettledLocationChange } {
+  const adds = (options.addSourceLocation ?? []).map(parseSourceLocationSpec);
+  if (adds.length === 0) return { source: resolveSourceReferenceOptions(options, "cli", current) };
+  const primary =
+    options.sourceFile || options.sourceSymbol ? resolveSourceReferenceOptions(options, "cli", current) : undefined;
+  const locationChange = settleSourceLocationAdds(
+    adds,
+    (primary && buildSourceReference(primary.options, current)) || current,
+    options,
+    "cli"
+  );
+  return {
+    source: { options: {}, warnings: [...(primary?.warnings ?? []), ...locationChange.warnings] },
+    locationChange,
+  };
 }
 
 /**
@@ -107,7 +147,13 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
   if (options.description) changedFields.push("description");
   if (options.type) changedFields.push("type");
   if (options.attributes || options.attributePatch) changedFields.push("attributes");
-  if (options.sourceFile || options.sourceSymbol || options.sourceProvenance || options.clearSourceReference) {
+  if (
+    options.sourceFile ||
+    options.sourceSymbol ||
+    options.sourceProvenance ||
+    options.addSourceLocation?.length ||
+    options.clearSourceReference
+  ) {
     changedFields.push("sourceReference");
   }
 
@@ -153,7 +199,7 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
             const after: Record<string, unknown> = { ...addChange.after };
             // Settle partial source fields first: one that is ignored (with a warning) is not an update.
             const currentStaged = stagedSourceReference(after);
-            const stagedSource = resolveSourceReferenceOptions(options, "cli", currentStaged);
+            const { source: stagedSource, locationChange: stagedLocationChange } = settleSource(options, currentStaged);
             stagedSource.warnings.forEach((warning) => console.warn(ansis.yellow(`Warning: ${warning}`)));
 
             const hasUpdates =
@@ -162,6 +208,7 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
               options.attributes ||
               attributePatch ||
               stagedSource.options.sourceProvenance ||
+              stagedLocationChange ||
               options.clearSourceReference ||
               options.type;
 
@@ -208,6 +255,8 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
             }
             if (options.clearSourceReference) {
               setStagedSourceReference(after, undefined);
+            } else if (stagedLocationChange) {
+              setStagedSourceReference(after, stagedLocationChange.reference);
             } else {
               const newRef = buildSourceReference(stagedSource.options, currentStaged);
               if (newRef) setStagedSourceReference(after, newRef);
@@ -286,7 +335,7 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
 
     // Settle partial source fields first: one that is ignored (with a warning) is not an update.
     const currentSource = element.getSourceReference();
-    const source = resolveSourceReferenceOptions(options, "cli", currentSource);
+    const { source, locationChange } = settleSource(options, currentSource);
     source.warnings.forEach((warning) => console.warn(ansis.yellow(`Warning: ${warning}`)));
 
     // Validate that at least one field is specified
@@ -297,6 +346,7 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
       options.attributes ||
       attributePatch ||
       source.options.sourceProvenance ||
+      locationChange ||
       options.clearSourceReference;
 
     if (!hasUpdates) {
@@ -403,6 +453,9 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
       if (options.clearSourceReference) {
         elem.setSourceReference(undefined);
         setStagedSourceReference(after, undefined);
+      } else if (locationChange) {
+        elem.setSourceReference(locationChange.reference);
+        setStagedSourceReference(after, locationChange.reference);
       } else if (source.options.sourceProvenance) {
         const newRef = buildSourceReference(source.options, currentSource);
         if (newRef) {
@@ -420,6 +473,7 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
     if (options.name) changes.name = options.name;
     if (options.description !== undefined) changes.description = options.description;
     if (options.sourceFile) changes.source = options.sourceFile;
+    if (options.addSourceLocation?.length) changes.addedSourceLocations = options.addSourceLocation;
     if (options.clearSourceReference) changes.source = "cleared";
 
     const details: Record<string, unknown> = {

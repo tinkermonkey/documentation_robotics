@@ -11,6 +11,7 @@
 import { LayerFileConflictError, Model } from "./model.js";
 import { Element } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
+import { stagedAddKeysOf } from "./relationship-staging.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { CLIError } from "../utils/errors.js";
 import { ChangesetOnlyError } from "./changeset-only-guard.js";
@@ -83,6 +84,7 @@ export class MutationHandler {
   private changedFields: string[] = [];
   private foldedIntoAdd = false;
   private foldedIntoUpdate = false;
+  private unstagedAdd = false;
 
   constructor(model: Model, elementId: string, layerName: string) {
     this.context = { model, elementId, layerName };
@@ -137,6 +139,11 @@ export class MutationHandler {
   /** Whether the last executeUpdate rewrote the changeset's staged add of the element in place. */
   wasFoldedIntoAdd(): boolean {
     return this.foldedIntoAdd;
+  }
+
+  /** Whether the last executeDelete took the changeset's own add of the element out instead of staging a delete (#2046). */
+  wasUnstagedAdd(): boolean {
+    return this.unstagedAdd;
   }
 
   /** Whether the last executeUpdate rewrote the changeset's earlier staged update of the base element in place. */
@@ -314,6 +321,16 @@ export class MutationHandler {
     // Check if we're in staging mode
     const activeChangeset = await this.stagingManager.getWriteTarget();
     if (activeChangeset && activeChangeset.status === "staged") {
+      // An element this changeset itself adds was never in the model: deleting it takes the add
+      // (and the relationship adds naming it) out of the changeset, in one write, instead of
+      // staging a delete over them (#2046).
+      const addKeys = stagedAddKeysOf(activeChangeset, identifiers);
+      if (addKeys.length > 0) {
+        await this.stagingManager.stageMany(activeChangeset.id!, [], [], addKeys);
+        this.unstagedAdd = true;
+        return;
+      }
+
       // Staging path: stage the deletion, then stage the removal of every
       // relationship that names the element so the commit leaves no dangling rows
       // (and so commit validation does not reject the changeset for them).

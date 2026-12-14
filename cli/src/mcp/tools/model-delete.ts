@@ -62,6 +62,8 @@ interface DeleteOutcome {
   elementsToRemove?: string[];
   cascadedDeletes?: number;
   skippedDependents?: string[];
+  /** The changeset added the element itself: its add and relationship adds were unstaged, no delete staged (#2046). */
+  unstagedAdd?: boolean;
 }
 
 /** The elements that depend on others across layers, read once per call (cascade follows cross-layer references only). */
@@ -162,6 +164,7 @@ async function deleteElement(
     layer: layerName,
     elementsToRemove: [id, ...cascadeDeleted],
     cascadedDeletes: deletedCount,
+    ...(mutationHandler.wasUnstagedAdd() ? { unstagedAdd: true } : {}),
     ...(skippedDependents.length > 0 ? { skippedDependents } : {}),
   };
 }
@@ -208,6 +211,7 @@ export async function modelDeleteHandler(args: ModelDeleteArgs): Promise<CallToo
       id: outcome.id,
       layer: outcome.layer,
       cascadedDeletes: outcome.cascadedDeletes ?? 0,
+      ...(outcome.unstagedAdd ? { unstagedAdd: true } : {}),
       ...(outcome.skippedDependents ? { skippedDependents: outcome.skippedDependents } : {}),
     });
   }));
@@ -225,6 +229,7 @@ interface DeleteBatchResult extends BatchItemResult {
   elementsToRemove?: string[];
   cascadedDeletes?: number;
   skippedDependents?: string[];
+  unstagedAdd?: boolean;
 }
 
 /**
@@ -277,6 +282,7 @@ async function deleteElementBatch(ids: string[], args: ModelDeleteArgs) {
         id,
         status: outcome.status,
         ...(outcome.cascadedDeletes ? { cascadedDeletes: outcome.cascadedDeletes } : {}),
+        ...(outcome.unstagedAdd ? { unstagedAdd: true } : {}),
         ...(outcome.skippedDependents ? { skippedDependents: outcome.skippedDependents } : {}),
       });
     } catch (error) {
@@ -311,7 +317,8 @@ export const modelDeleteTool: McpToolDefinition<typeof inputSchema> = {
     "file for a large list), each deleted on its own with the call's cascade, force and dryRun; an element another id " +
     "in the list depends on is not blocked by it. In a list, statuses are staged (or deleted with no changeset " +
     "active), would-delete with dryRun, unchanged (this changeset already deletes it), duplicate (an earlier id or " +
-    "its cascade deleted it) and invalid (not found, or it has dependents). " +
+    "its cascade deleted it) and invalid (not found, or it has dependents). An element the active changeset itself " +
+    "adds is not deleted: its add and the relationships it staged are unstaged, and the result says unstagedAdd. " +
     BATCH_RESULT_DESCRIPTION,
   inputSchema,
   handler: modelDeleteHandler,

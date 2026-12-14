@@ -295,14 +295,18 @@ export async function deleteCommand(id: string, options: DeleteOptions): Promise
       const activeChangeset = await stagingManager.getActive();
       if (activeChangeset && activeChangeset.status === "staged") {
         // Staging path
+        const unstagedAdd = handler.wasUnstagedAdd();
         handleSuccess(
-          `Staged deletion of element ${ansis.bold(id)} to ${ansis.bold(activeChangeset.name)}`,
+          unstagedAdd
+            ? `Removed element ${ansis.bold(id)} from ${ansis.bold(activeChangeset.name)}: the changeset added it, so its add and the relationships naming it were unstaged`
+            : `Staged deletion of element ${ansis.bold(id)} to ${ansis.bold(activeChangeset.name)}`,
           {
             elementId: id,
             layer: layerName!,
-            changesetStatus: "staged",
+            changesetStatus: unstagedAdd ? "unstaged" : "staged",
             changeset: activeChangeset.name,
             totalElementsDeleted: elementsToRemove.length,
+            ...(unstagedAdd ? { unstagedAdd: true } : {}),
           },
           { verbose: options.verbose }
         );

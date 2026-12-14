@@ -379,3 +379,39 @@ export function settleSourceLocationChange(
     warnings,
   };
 }
+
+/**
+ * Reads `dr update --add-source-location`: `<file>` or `<file>:<symbol>`, split at the first colon
+ * (a symbol may hold more, as in `Class::method`; a path relative to the repository root holds
+ * none). Throws when the value names no file.
+ */
+export function parseSourceLocationSpec(value: string): SourceLocationSpec {
+  const colon = value.indexOf(":");
+  const file = (colon === -1 ? value : value.slice(0, colon)).trim();
+  const symbol = colon === -1 ? undefined : value.slice(colon + 1).trim();
+  if (!file) {
+    throw new CLIError(`--add-source-location "${value}" names no file`, 1, [
+      "Pass <file> or <file>:<symbol>, for example src/auth/policy.ts:validateToken",
+    ]);
+  }
+  return { file, ...(symbol ? { symbol } : {}) };
+}
+
+/**
+ * Adds each location beside the element's own, in order, as `settleSourceLocationChange` adds one:
+ * what `dr update --add-source-location` (repeatable) does where model_update takes one
+ * addSourceLocation (#2022). The provenance and repository fields apply to the reference once.
+ */
+export function settleSourceLocationAdds(
+  adds: SourceLocationSpec[],
+  existing: SourceReference | undefined,
+  options: Pick<SourceReferenceOptions, "sourceProvenance" | "sourceRepoRemote" | "sourceRepoCommit">,
+  surface: HintSurface = "cli"
+): SettledLocationChange {
+  let settled: SettledLocationChange = { reference: existing, warnings: [] };
+  for (const add of adds) {
+    const next = settleSourceLocationChange({ add }, settled.reference, options, surface);
+    settled = { reference: next.reference, warnings: [...settled.warnings, ...next.warnings] };
+  }
+  return settled;
+}
