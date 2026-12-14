@@ -69265,3 +69265,21 @@ testing.testcasesketch.file-i-o-utilities-atomic-write-should-replace-the-file-r
     created_at: 2026-12-14T02:27:36.708Z
     updated_at: 2026-12-14T02:27:36.708Z
     version: 1
+testing.testcasesketch.changeset-files-are-written-atomically-2132-writes-the-extraction-summary-in-the-changeset-folder-e2299e84:
+  id: ae38c55d-5d1b-4b33-ae2e-41f6dde77bd7
+  path: testing.testcasesketch.changeset-files-are-written-atomically-2132-writes-the-extraction-summary-in-the-changeset-folder-e2299e84
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset files are written atomically (#2132) > writes the extraction summary in the changeset folder by replacing the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-files-atomic.test.ts
+        symbol: changeset files are written atomically (#2132) > writes the extraction summary in the changeset folder by replacing the file
+  metadata:
+    created_at: 2026-12-14T02:51:42.058Z
+    updated_at: 2026-12-14T02:51:42.058Z
+    version: 1

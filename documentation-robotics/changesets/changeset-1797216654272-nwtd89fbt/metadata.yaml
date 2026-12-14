@@ -1,0 +1,14 @@
+id: changeset-1797216654272-nwtd89fbt
+name: extract-334dd55..d8f2afb
+description: "As-built record for 2141-extraction-writes-atomic: the review fix to #2146"
+created: 2026-12-14T02:50:54.324Z
+modified: 2026-12-14T02:52:52.246Z
+status: recorded
+baseSnapshot: v2:sha256:acc02cf45afe700b6262d08ffd7c4cf32bc2ac7b2aeb14ef1c267373c6f65d1a
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797216613675-k12e7ndou
+scope:
+  since: 334dd55d
+  codeCommit: d8f2afb4df64fb957a5373bb592c3412a9ce63a4

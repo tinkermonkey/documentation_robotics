@@ -1,0 +1,10 @@
+id: changeset-1797216613675-k12e7ndou
+name: 2141-extraction-writes-atomic
+description: "Review of #2146: the extraction summary and cards record are written through atomicWrite as well (one more test sketch)."
+created: 2026-12-14T02:50:13.717Z
+modified: 2026-12-14T02:52:52.224Z
+status: committed
+baseSnapshot: v2:sha256:acc02cf45afe700b6262d08ffd7c4cf32bc2ac7b2aeb14ef1c267373c6f65d1a
+origin:
+  kind: plan
+purpose: plan

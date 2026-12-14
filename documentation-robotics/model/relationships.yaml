@@ -40221,6 +40221,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.write-cards-record
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-cards-record
   target: application.applicationfunction.write-extraction-summary
   predicate: depends-on
   layer: application
@@ -40312,6 +40317,11 @@
 - source: application.applicationfunction.write-experiment-list
   target: application.applicationservice.experiment-list-run
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-extraction-summary
+  target: application.applicationfunction.atomic-write
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.write-extraction-summary
@@ -53740,6 +53750,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-the-active-marker-the-landed-note-and-the-last-734f5bca
   target: application.applicationfunction.write-landed-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-files-are-written-atomically-2132-writes-the-extraction-summary-in-the-changeset-folder-e2299e84
+  target: application.applicationfunction.write-extraction-summary
   predicate: tests
   layer: testing
   targetLayer: application
