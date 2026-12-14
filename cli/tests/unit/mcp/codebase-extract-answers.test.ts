@@ -143,11 +143,39 @@ describe("decided rules say whether they were saved (#1940)", () => {
     expect(later.rules.savedByThisCall).toBeUndefined();
   }, SLOW);
 
-  it("a kept item that matches nothing is not saved, and says so", async () => {
+  it("a kept item is a rule, whatever it matched: one that matches nothing is saved, and says what it matched (#2097)", async () => {
     const h = harness();
-    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, confirm: true, verbose: true, decide: [{ name: "not-here", where: { files: "nowhere/" }, as: "none", reason: "typo", keep: true }] }));
-    expect((r.decide.results as any[])[0]).toMatchObject({ status: "no-match", saved: "this-run" });
+    const handler = createCodebaseExtractHandler(h.deps);
+    const item = { name: "not-here", where: { files: "nowhere/" }, as: "none", reason: "code to come", keep: true };
+    const preview = ok(await handler({ rootPath, preview: true, verbose: true, decide: [item] }));
+    expect((preview.decide.results as any[])[0]).toMatchObject({ status: "no-match", saved: "would-save" });
     expect(existsSync(RULES_FILE())).toBe(false);
+    const r = ok(await handler({ rootPath, confirm: true, verbose: true, decide: [item, { name: "not-either", where: { files: "nowhere/else/" }, as: "none", reason: "not kept" }] }));
+    const results = r.decide.results as any[];
+    expect(results[0]).toMatchObject({ status: "no-match", kept: true, saved: "rules-file" });
+    expect(results[0].notes[0]).toContain("matched nothing in this run");
+    // An item that is not kept and matched nothing writes nothing.
+    expect(results[1]).toMatchObject({ status: "no-match", saved: "this-run" });
+    expect(results[1].kept).toBeUndefined();
+    const text = await readFile(RULES_FILE(), "utf-8");
+    expect(text).toContain("name: not-here");
+    expect(text).toContain("nowhere/");
+    expect(text).not.toContain("not-either");
+  }, SLOW);
+});
+
+describe("a card with no visibility is addressed as none (#2182)", () => {
+  it("decide's where takes visibility: none, and refuses '-' naming the values", async () => {
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    ok(await handler({ rootPath }));
+    const view = ok(await handler({ rootPath, view: { visibility: "none" } }));
+    expect(view.undecided.total).toBeGreaterThan(0);
+    const none = ok(await handler({ rootPath, preview: true, verbose: true, decide: [{ where: { visibility: "none" }, as: "none", reason: "no visibility" }] }));
+    expect((none.decide.results as any[])[0]).toMatchObject({ status: "would-apply", matched: view.undecided.total });
+    const dash = ok(await handler({ rootPath, preview: true, verbose: true, decide: [{ where: { visibility: "-" }, as: "none", reason: "typo" }] }));
+    expect((dash.decide.results as any[])[0].status).toBe("invalid");
+    expect(JSON.stringify(dash.decide)).toContain("exported, local, public, private, protected, none");
   }, SLOW);
 });
 

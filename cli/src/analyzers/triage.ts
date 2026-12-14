@@ -77,7 +77,7 @@ export function filterCards<T extends UndecidedCard>(cards: readonly T[], filter
   return cards.filter((c) => {
     if (files && !(c.file && files.some((m) => m(c.file!.replace(/\\/g, "/").replace(/^\.\//, ""))))) return false;
     if (labels && !labels.includes(c.label)) return false;
-    if (visibility && !(c.visibility && visibility.includes(c.visibility))) return false;
+    if (visibility && !visibility.includes(c.visibility ?? "none")) return false;
     if (kinds && !kinds.includes(c.kind)) return false;
     if (filter.nested !== undefined && !!c.nested !== filter.nested) return false;
     if (filter.changed !== undefined && !!c.changedInRange !== filter.changed) return false;
@@ -111,7 +111,7 @@ export interface TriageGroup {
 /** Cards by label and visibility: the shape of a rule (`where: {label, visibility}`). */
 export interface KindRow {
   label: string;
-  /** `nested` for a nested function, else the visibility, else `-`. */
+  /** `nested` for a nested function, else the visibility, else `none` (a card with no visibility). */
   visibility: string;
   cards: number;
   changed?: number;
@@ -188,7 +188,7 @@ export function groupCards(cards: readonly UndecidedCard[], referenced: Readonly
 export function kindRows(cards: readonly UndecidedCard[], since = false): KindRow[] {
   const rows = new Map<string, KindRow>();
   for (const c of cards) {
-    const visibility = c.nested ? "nested" : (c.visibility ?? "-");
+    const visibility = c.nested ? "nested" : (c.visibility ?? "none");
     const key = `${c.label}|${visibility}`;
     let row = rows.get(key);
     if (!row) rows.set(key, (row = { label: c.label, visibility, cards: 0 }));

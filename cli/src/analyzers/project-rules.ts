@@ -31,7 +31,9 @@ import { isValidLayer } from "../generated/layer-registry.js";
 import { isValidNodeType } from "../generated/node-types.js";
 import { RELATIONSHIPS_BY_PREDICATE } from "../generated/relationship-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
+import { DECISION_RECORD_LABEL, CARD_FIELDS, CARD_LABELS } from "./cards/build.js";
 import { extractedSymbolOf, type ExtractedSymbol, type ExtractionGraph } from "./cards/extract.js";
+import { TEST_CASE_LABEL, TEST_SUITE_LABEL } from "./cards/test-cases.js";
 import type { Visibility } from "./cards/visibility.js";
 import { PROJECT_RULE_PREFIX, isAgentDecision, outcomeOfAccepted, suggestionFor, type Suggestion } from "./suggestion.js";
 import { declarationOf, type Tier0Outcome } from "./tier0-rules.js";
@@ -40,6 +42,10 @@ export const PROJECT_RULES_FILE = "extraction-rules.yaml";
 export { PROJECT_RULE_PREFIX };
 
 const VISIBILITIES: readonly Visibility[] = ["exported", "local", "public", "private", "protected"];
+
+/** A rule's visibility condition: a card's visibility, or `none` for a card that has no visibility (a Route, an EnvVar, a Table, ...). */
+export type RuleVisibility = Visibility | "none";
+const RULE_VISIBILITIES: readonly RuleVisibility[] = [...VISIBILITIES, "none"];
 
 /** Which symbols a rule covers. Every condition given must hold; at least one is needed. */
 export interface RuleWhere {
@@ -52,7 +58,8 @@ export interface RuleWhere {
   file?: string | string[];
   /** The card's label (`Function`, `Method`, `Class`, `Interface`, `Type`, `Enum`, `Route`, ...), or several. */
   label?: string | string[];
-  visibility?: Visibility | Visibility[];
+  /** exported, local, public, private, protected; or `none` for the cards that have no visibility (a Route, an EnvVar, a Table, ...). One or several. */
+  visibility?: RuleVisibility | RuleVisibility[];
   /** true: only symbols declared inside another function; false: only those that are not. */
   nested?: boolean;
   /** A regular expression on the symbol's bare name, without its class (`_copy_grooves`). */
@@ -173,32 +180,14 @@ function regex(ruleName: string, key: string, source: string): RegExp {
 }
 
 /**
- * The card labels extraction makes: the code index's declarations, infrastructure, environment
- * variables and decision records, and DR's own test cards. A rule naming another label would match
- * nothing, so it is refused as a typo.
+ * The card labels extraction makes, derived from where cards are built so a new label can't be left out
+ * of a rule: the harness's card labels, the labels a card reads fields for (the code index's
+ * declarations, infrastructure and environment variables), DR's own test cards and decision records.
+ * A rule naming another label would match nothing, so it is refused as a typo.
  */
-export const RULE_LABELS: readonly string[] = [
-  "Class",
-  "Interface",
-  "Function",
-  "Method",
-  "Route",
-  "Variable",
-  "Channel",
-  "Type",
-  "Enum",
-  "Trait",
-  "Struct",
-  "Table",
-  "Resource",
-  "Image",
-  "Chart",
-  "Process",
-  "EnvVar",
-  "ADR",
-  "TestCase",
-  "TestSuite",
-];
+export const RULE_LABELS: readonly string[] = Object.freeze([
+  ...new Set([...CARD_LABELS, ...Object.keys(CARD_FIELDS), TEST_CASE_LABEL, TEST_SUITE_LABEL, DECISION_RECORD_LABEL]),
+]);
 export const PROJECT_RULES_VERSION = 1;
 const FILE_KEYS = ["version", "rules"] as const;
 
@@ -300,7 +289,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (!RULE_LABELS.includes(l)) throw new Error(`rule '${name}': where.label '${l}' is not a card label (${RULE_LABELS.join(", ")})`);
     }
     for (const v of visibility ?? []) {
-      if (!(VISIBILITIES as readonly string[]).includes(v)) throw new Error(`rule '${name}': where.visibility '${v}' is not one of ${VISIBILITIES.join(", ")}`);
+      if (!(RULE_VISIBILITIES as readonly string[]).includes(v)) throw new Error(`rule '${name}': where.visibility '${v}' is not one of ${RULE_VISIBILITIES.join(", ")}`);
     }
     if (w.nested !== undefined && typeof w.nested !== "boolean") throw new Error(`rule '${name}': where.nested must be true or false`);
     for (const k of ["name", "symbol", "declaration", "suggestedBy"] as const) {
@@ -316,7 +305,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       ...(w.files !== undefined ? { files: w.files as string | string[] } : {}),
       ...(w.file !== undefined ? { file: w.file as string | string[] } : {}),
       ...(w.label !== undefined ? { label: w.label as string | string[] } : {}),
-      ...(w.visibility !== undefined ? { visibility: w.visibility as Visibility | Visibility[] } : {}),
+      ...(w.visibility !== undefined ? { visibility: w.visibility as RuleVisibility | RuleVisibility[] } : {}),
       ...(nested !== undefined ? { nested } : {}),
       ...(w.name !== undefined ? { name: w.name as string } : {}),
       ...(w.symbol !== undefined ? { symbol: w.symbol as string } : {}),
@@ -330,7 +319,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (fileMatchers && !(s.file && fileMatchers.some((m) => m(s.file!)))) return false;
       if (exactFiles && !(s.file && exactFiles.includes(s.file.replace(/\\/g, "/").replace(/^\.\//, "")))) return false;
       if (labels && !labels.includes(s.label)) return false;
-      if (visibility && !(s.visibility && visibility.includes(s.visibility))) return false;
+      if (visibility && !visibility.includes(s.visibility ?? "none")) return false;
       if (nested !== undefined && !!s.nested !== nested) return false;
       if (nameRe && !nameRe.test(s.name)) return false;
       if (symbolRe && !symbolRe.test(s.symbol ?? s.name)) return false;
@@ -596,12 +585,13 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     }
     // Any none rule, ahead of every typed rule. What Tier 0 or the node mapping suggested is only a
     // suggestion (#1492): the rule is the agent's decision and always applies; the run counts what it overrode.
-    // A none item of this call that names files is scoped like a reject by files (#1930): in a since run it covers the cards the range changed, not every symbol its
-    // files hold, so a decision about the cards shown isn't recorded for the symbols the range left alone. A broad none item (a label, a visibility) and a rule the project keeps in its file still sweep every symbol.
+    // A none item of this call is scoped like a reject by files (#1930, #2183): in a since run it covers the cards the range changed, not every
+    // symbol its conditions reach, so a decision about the cards shown isn't recorded for the symbols the range left alone (a label or a
+    // visibility included). A rule the project keeps in its file is a standing rule and still sweeps every symbol.
     let none: CompiledRule | undefined;
     for (const r of noneRules) {
       if (!r.matches(subject)) continue;
-      if (inCall(r) && namesFiles(r) && context.changed && !context.changed(s)) {
+      if (inCall(r) && context.changed && !context.changed(s)) {
         untouched.set(r.rule.name, (untouched.get(r.rule.name) ?? 0) + 1);
         continue;
       }
