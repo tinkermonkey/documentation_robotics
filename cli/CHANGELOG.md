@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A fresh worktree says what `npm run test:fs-compatibility` needs (#2153):** the scripts stop with "run `npm ci` in cli-validation/test-suite" when that folder's `node_modules` is missing, instead of failing on an unresolved `yaml`. The `dr-architect` agent can preview a landing with `changeset_commit_preview` (#2162).
+
 ## [0.20.0] - 2026-12-14
 
 This release fixes what agents reported from CLI 0.17.0 to 0.19.0 while using DR on its own repository. Sessions that only have the CLI get `dr project status`, `dr changeset brief` and `dr changeset impact`. The dr MCP tools read the usual alternative argument names and say what a call did or why it was refused. `codebase_extract` and `codebase_verify` stop suggesting links and operations the code does not have, and changeset files are written atomically. The plugin drops its retired pre-MCP commands.
