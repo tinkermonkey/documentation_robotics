@@ -9,6 +9,9 @@
  *
  * - **One process per farm.** It refuses to start while the farm's record names another live
  *   process, and checks again once it listens, so two starts racing each other leave one running.
+ *   The exception is `supersedes`: after a CLI upgrade, `ensureCentralServer` starts a process on the
+ *   installed CLI beside an older one that is in use. The new one takes the record, so every new
+ *   caller finds it; the older one keeps serving its open tabs and stops once nothing is connected.
  * - **Port:** 8080, or the next free one (`--port` changes where the search starts). Recorded, so
  *   a stray process on 8080 can't block DR.
  * - **Record:** `servers/<farm-hash>.json` with its 0600 token file (server-record.ts), written
@@ -263,6 +266,12 @@ export interface RunCentralProcessOptions {
   port?: number;
   /** Listen on `port` itself, or fail: no search (an isolated process for a test suite, #1376). */
   exactPort?: boolean;
+  /**
+   * The pid of an older process of this farm that this one takes the record over from, leaving it
+   * running: `ensureCentralServer` starts one beside an older process that is in use after an
+   * upgrade (#2181). Any other live process of the farm still refuses the start.
+   */
+  supersedes?: number;
   /** Sweep the per-project viewers this farm's projects left running (default true; false: `--no-sweep`). */
   sweep?: boolean;
   /** The process that started this one (`dr serve`), recorded and left alone by the sweep. */
@@ -344,7 +353,7 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
 
   const otherProcess = async (): Promise<ServerRecord | null> => {
     const running = await findRunningServer(farmRoot, { env, isAlive });
-    return running && running.record.pid !== pid ? running.record : null;
+    return running && running.record.pid !== pid && running.record.pid !== options.supersedes ? running.record : null;
   };
 
   // Clear what gone processes left, then refuse if one is still serving this farm.
@@ -389,6 +398,9 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
     env
   );
   log(`[serve] Serving ${record.farmRoot} on http://127.0.0.1:${record.port}/ (pid ${pid})`);
+  if (options.supersedes !== undefined) {
+    log(`[serve] Took the farm over from pid ${options.supersedes}, which keeps serving what is open on it and stops once nothing is.`);
+  }
 
   let stopping: Promise<void> | null = null;
   const stop = (stopOptions: { processExiting?: boolean } = {}): Promise<void> => {

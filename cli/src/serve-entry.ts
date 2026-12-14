@@ -15,6 +15,8 @@
  *   DR_SERVE_READY_JSON    "1": print one JSON line on stdout once it serves (pid, port, url, farmRoot,
  *                          projects with their checkout keys); everything else it logs goes to stderr
  *   DR_SERVE_FOREGROUND    "1": attached to a terminal, so it never restarts itself
+ *   DR_SERVE_SUPERSEDES    the pid of an older process of the farm to take the record over from (it keeps
+ *                          running, and serves what is open on it)
  *   DR_STATE_DIR           where its record, token and log go (an isolated process's own folder)
  *   DR_FARM_PATH, ...      the farm, as `resolveFarm` reads it (from this process's cwd)
  *
@@ -160,6 +162,7 @@ async function main(): Promise<void> {
         ...resolveChatMode(start),
       },
       launcherPid: positiveInt(process.env.DR_SERVE_LAUNCHER_PID),
+      ...(run.supersedes !== undefined ? { supersedes: run.supersedes } : {}),
       cliVersion: getCliVersion(),
       staleCheck: code.check,
       restartWhenStale: restartsItselfWhenStale(start, run),

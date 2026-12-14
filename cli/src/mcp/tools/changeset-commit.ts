@@ -395,9 +395,6 @@ async function landingWarnings(target: LandingTarget): Promise<string[]> {
 export async function prepareLanding(
   args: { changeset: string; rootPath?: string; reland?: boolean }
 ): Promise<{ landing: LandingTarget } | { answer: Record<string, unknown> }> {
-  // A process whose installed CLI changed under it would land with the old code: refuse before the
-  // person is asked anything (#1427). Only the central process has the guard on.
-  await assertRunningCodeInstalled();
   // The cached model names the project; the commit runs on a fresh read, like the viewer's.
   await assertChangesetsExist(args.rootPath, [args.changeset]);
   const rootPath = (await loadModel(args.rootPath)).rootPath;
@@ -556,6 +553,10 @@ export async function landOne(
   forceIgnored: boolean,
   options: { relayout?: "with-landing"; reland?: boolean } = {}
 ): Promise<LandedChangeset> {
+  // A process whose installed CLI changed under it would land with the old code: refuse before the
+  // person is asked anything (#1427). Only the landing is guarded: the preview writes nothing, so it
+  // answers on old code too (#2181). Only the central process has the guard on.
+  await assertRunningCodeInstalled();
   const prepared = await prepareLanding({ changeset: name, rootPath: rootArg, reland: options.reland });
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const target = prepared.landing;

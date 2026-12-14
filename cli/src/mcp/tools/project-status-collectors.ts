@@ -229,8 +229,8 @@ export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
       upgradeNeeded: false,
       reason: restart
         ? `the model is on spec ${modelVersion}, newer than the ${cli} this dr server is running, but the dr CLI installed ` +
-          `now (${stale.installed.version}) carries ${stale.installed.spec}: restart the DR process (dr serve --stop); the CLI needs no update`
-        : `the model is on spec ${modelVersion}, newer than this CLI's ${cli}; update the dr CLI, then restart the DR process (dr serve --stop)`,
+          `now (${stale.installed.version}) carries ${stale.installed.spec}. ${restartServer(stale.changedAt ? { reason: "rewritten" } : null)}; the CLI needs no update`
+        : `the model is on spec ${modelVersion}, newer than this CLI's ${cli}; update the dr CLI. ${restartServer()}`,
       ...assumed,
     };
   }
@@ -339,8 +339,8 @@ export type ServerSection = ServerProcessInfo &
   );
 
 /** How a session gets the installed CLI's server (no tool does it), for the process answering: read at call time. */
-export function restartServer(): string {
-  return restartAdvice();
+export function restartServer(drift?: { reason: "rewritten" | "version" } | null): string {
+  return restartAdvice(process.env, drift);
 }
 
 /** The central process's wording, kept for callers that name it. */
@@ -465,7 +465,7 @@ async function collectInstalledServer(ctx: StatusContext): Promise<ServerSection
     ...processInfo,
     installed: { version: installed.version, spec: installed.spec },
     ...(drift.reason === "rewritten" ? { changedAt: drift.changedAt } : {}),
-    note: `${describeRunningCodeDrift(drift)}. ${restartServer()} to use the installed one.`,
+    note: `${describeRunningCodeDrift(drift)}. ${restartServer(drift)} to use the installed one.`,
   };
 }
 

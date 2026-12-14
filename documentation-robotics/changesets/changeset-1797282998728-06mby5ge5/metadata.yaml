@@ -1,0 +1,17 @@
+id: changeset-1797282998728-06mby5ge5
+name: upgrade-handover
+description: |-
+  Issue #2181 (0.21.0, workstream "Upgrades never block a session"). An upgrade of the CLI never blocks a session on the shared DR process.
+
+  Maintainer decision (on the issue): `changeset_commit_preview` is never refused for a stale process (it writes nothing); after an upgrade `dr mcp` hands new calls to a fresh process on the installed CLI and the old process keeps serving its open viewer tabs until they close, so two processes may run for a while; until the handover a refusal names the CLI command that finishes each write.
+
+  **In scope:** `prepareLanding` no longer guards (only `landOne`'s landing does); `ensureCentralServer` starts a process on its CLI beside an older one that is in use instead of returning the older one, and `runCentralProcess` may take over the farm's record from the process it supersedes; the stdio bridge hands a session to that process on the next tool call after an upgrade; `RunningCodeChangedError` names the installed CLI's command for the write that was refused.
+
+  **Done when:** a session whose process predates an upgrade previews and then writes without `dr serve --stop`, and a refused write names `dr add`, `dr relationship add`, `dr changeset apply` or the like. Not in scope: #2042 (bridge), #2090 (`prepareLanding`) beyond removing its guard.
+created: 2026-12-14T21:16:38.788Z
+modified: 2026-12-14T21:36:39.037Z
+status: committed
+baseSnapshot: v2:sha256:725ea8241bb6df6fcbc1eb3375c84edc8013945c985e205f379f2f62f5c2b775
+origin:
+  kind: plan
+purpose: plan

@@ -17596,6 +17596,7 @@ data-model.objectschema.run-central-process-options:
   type: objectschema
   layer_id: data-model
   name: RunCentralProcessOptions
+  description: Options of runCentralProcess. supersedes is the pid of an older process of the farm that this one takes the record over from and leaves running (#2181); any other live process of the farm still refuses the start.
   attributes:
     type: object
   source_reference:

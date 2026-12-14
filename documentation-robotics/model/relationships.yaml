@@ -4328,6 +4328,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.mcp-stdio-bridge
+  target: application.applicationfunction.hand-over-if-upgraded
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mcp-stdio-bridge
   target: application.applicationservice.mcp-command
   predicate: realizes
   layer: application
@@ -9221,6 +9226,11 @@
   category: structural
 - source: application.applicationfunction.assert-no-symlink
   target: application.applicationfunction.symlink-on-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-running-code-installed
+  target: application.applicationfunction.running-code-changed-error
   predicate: depends-on
   layer: application
   category: structural
@@ -14219,6 +14229,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.cli-fallback-for
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.clone-at
   target: data-model.objectschema.fetch-step
   predicate: accesses
@@ -18825,6 +18841,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.ensure-central-server
+  target: application.applicationfunction.supersede-older-process
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.ensure-central-server
   target: motivation.requirement.one-central-process-per-user
   predicate: satisfies
   layer: application
@@ -21351,6 +21372,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.hand-over-if-upgraded
+  target: application.applicationfunction.ensure-central-server
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.hand-over-if-upgraded
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.hand-staged-note
   target: application.dataobject.layer
   predicate: accesses
@@ -23090,6 +23122,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.land-one
+  target: application.applicationfunction.assert-running-code-installed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.land-one
   target: application.applicationfunction.changeset-commit-summarize-changeset
   predicate: depends-on
   layer: application
@@ -24663,6 +24700,11 @@
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.with-argument-notes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.with-writing-tool
   predicate: depends-on
   layer: application
   category: structural
@@ -28879,11 +28921,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.prepare-landing
-  target: application.applicationfunction.assert-running-code-installed
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.prepare-landing
   target: application.applicationfunction.changes-missing-from-base
   predicate: depends-on
   layer: application
@@ -29104,6 +29141,11 @@
   category: structural
 - source: application.applicationfunction.preview-part
   target: application.applicationfunction.prepare-landing
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.preview-part
+  target: application.applicationfunction.with-running-code-guard-suspended
   predicate: depends-on
   layer: application
   category: structural
@@ -34011,6 +34053,22 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.running-code-changed-error
+  target: application.applicationfunction.cli-fallback-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.running-code-changed-error
+  target: application.applicationfunction.with-writing-tool
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.running-code-changed-error
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.running-code-drift
   target: application.applicationfunction.read-installed-cli
   predicate: depends-on
@@ -38121,6 +38179,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.supersede-older-process
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.survey-caveats
   target: data-model.objectschema.viewer-survey
   predicate: accesses
@@ -41379,6 +41443,12 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.with-running-code-guard-suspended
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.with-sequence-numbers
   target: data-model.objectschema.change
   predicate: accesses
@@ -41432,6 +41502,12 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-writing-tool
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.without-staged
   target: data-model.objectschema.unfilled-required
@@ -44866,6 +44942,12 @@
   layer: data-model
   targetLayer: motivation
   category: structural
+- source: data-model.objectschema.run-central-process-options
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: data-model
+  targetLayer: motivation
+  category: structural
 - source: data-model.objectschema.server-record
   target: data-store.collection.server-record
   predicate: maps-to
@@ -45186,6 +45268,16 @@
   category: structural
 - source: motivation.requirement.a-rule-never-silently-overrides-what-tier-0-decided
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  target: motivation.goal.one-dr-per-user
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  target: motivation.outcome.one-viewer-process-serves-every-mapped-project
   predicate: realizes
   layer: motivation
   category: structural

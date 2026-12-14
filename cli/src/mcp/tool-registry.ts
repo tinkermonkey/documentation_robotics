@@ -101,6 +101,7 @@ import { runWithSessionEnv, sessionEnv } from "../core/session-env.js";
 import type { McpResultCheckout } from "../server/central-mcp-contract.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { countToolCall } from "./tool-calls-in-flight.js";
+import { withWritingTool } from "../utils/running-code.js";
 
 const MODEL_TOOLS: McpToolDefinition[] = [
   modelListTool,
@@ -362,7 +363,7 @@ export class McpToolRegistry {
               if (!refusal && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
               const handled = refusal
                 ? errorResult(refusal)
-                : await tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal });
+                : await withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }));
               const noted = withArgumentNotes(handled, argumentNotesOf(args));
               const result = session ? withResultCheckout(noted, await session.checkoutFor(rootPath)) : noted;
               if (isTelemetryEnabled && result?.isError) {
