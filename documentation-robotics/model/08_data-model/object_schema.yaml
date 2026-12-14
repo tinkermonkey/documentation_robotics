@@ -7123,6 +7123,7 @@ data-model.objectschema.model-update-args:
   type: objectschema
   layer_id: data-model
   name: ModelUpdateArgs
+  description: "model_update's arguments, with renameId: a boolean that, with name, renames the element to the id the new name derives (refused beside newId, or without name) (#2052)."
   attributes:
     type: object
   source_reference:
@@ -23554,4 +23555,23 @@ data-model.objectschema.prompt-input:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.brief-field-change:
+  id: ce909d97-0f63-4a54-8cc4-0d25c42330b8
+  path: data-model.objectschema.brief-field-change
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BriefFieldChange
+  description: "One field an update changes in changeset_brief: before and after, and for source_reference the location counts with the locations added and removed and a changed provenance."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: BriefFieldChange
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
     version: 1

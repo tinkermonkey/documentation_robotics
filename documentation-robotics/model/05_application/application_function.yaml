@@ -1736,7 +1736,7 @@ application.applicationfunction.mutation-handler-execute-update:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeUpdate
-  description: Execute mutation for update operation
+  description: Execute mutation for update operation. A second update to a base element the changeset already updates is folded into that staged update (its before kept, its after the newer snapshot), as an update to an added element is folded into the add, so one element is one staged update (#2053).
   source_reference:
     provenance: extracted
     locations:
@@ -4595,7 +4595,7 @@ application.applicationfunction.staging-area-manager-commit:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager commit
-  description: Commit a changeset to the base model with atomic guarantee, holding the changeset's lock from its read to its status save so no write staged meanwhile is lost. When it lands the active changeset it writes the landed note and clears the marker before the status save (a failed note write fails the landing). A rollback puts the model back as it was, removing files and folders the landing created and restoring relationships.yaml, and undoes the status, the note and the marker.
+  description: Commit a changeset to the base model with atomic guarantee, holding the changeset's lock from its read to its status save so no write staged meanwhile is lost. When it lands the active changeset it writes the landed note and clears the marker before the status save (a failed note write fails the landing). A rollback puts the model back as it was, removing files and folders the landing created and restoring relationships.yaml, and undoes the status, the note and the marker. An update it lands sets the base element's metadata.updated_at to the landing time and increments its metadata.version, taken from the base element, not from the plan's snapshot (#2136).
   source_reference:
     provenance: extracted
     locations:
@@ -12652,6 +12652,7 @@ application.applicationfunction.build-brief:
   type: applicationfunction
   layer_id: application
   name: buildBrief
+  description: The changeset brief. An updated element's changedFields carry name, description, each attribute and, for the source reference, its location count before and after with the files added and removed (#2192).
   source_reference:
     provenance: extracted
     locations:
@@ -15827,6 +15828,7 @@ application.applicationfunction.changeset-summary-summarize-changeset:
   type: applicationfunction
   layer_id: application
   name: changeset-summary summarizeChangeset
+  description: Counts by operation for changeset_show, with the distinct elements the updates name beside the raw update count, so a changeset staged with repeat updates reports what changeset_brief reports (#2053).
   source_reference:
     provenance: extracted
     locations:
@@ -30758,7 +30760,7 @@ application.applicationfunction.update-element:
   type: applicationfunction
   layer_id: application
   name: updateElement
-  description: Validates and applies one update to the loaded model; throws a CLIError saying what is wrong.
+  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052)."
   source_reference:
     provenance: extracted
     locations:
@@ -37813,4 +37815,21 @@ application.applicationfunction.running-code-changed-error:
   metadata:
     created_at: 2026-12-14T21:45:20.924Z
     updated_at: 2026-12-14T21:45:27.926Z
+    version: 1
+application.applicationfunction.mutation-handler-was-folded-into-update:
+  id: f869441e-06e2-4ff5-a893-a6e7b8733d42
+  path: application.applicationfunction.mutation-handler-was-folded-into-update
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: MutationHandler wasFoldedIntoUpdate
+  description: Whether the last executeUpdate rewrote the changeset's earlier staged update of the base element in place.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/mutation-handler.ts
+        symbol: MutationHandler.wasFoldedIntoUpdate
+  metadata:
+    created_at: 2026-12-14T21:41:40.632Z
+    updated_at: 2026-12-14T21:41:40.632Z
     version: 1

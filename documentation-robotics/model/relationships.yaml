@@ -4763,6 +4763,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.mutation-handler
+  target: application.applicationfunction.mutation-handler-was-folded-into-update
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mutation-handler
   target: application.applicationservice.add-command
   predicate: realizes
   layer: application
@@ -10249,6 +10254,12 @@
   category: structural
 - source: application.applicationfunction.build-brief
   target: data-model.objectschema.brief-accepted-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.build-brief
+  target: data-model.objectschema.brief-field-change
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -26344,6 +26355,16 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.mutation-handler-was-folded-into-update
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-was-folded-into-update
+  target: application.applicationservice.update-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.name-of
   target: data-model.objectschema.experiment-source
   predicate: accesses
@@ -39551,6 +39572,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.update-element
+  target: application.applicationfunction.mutation-handler-was-folded-into-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.update-element
   target: application.applicationfunction.rename-element-id
   predicate: depends-on
   layer: application
@@ -48983,6 +49009,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-landed-update-bumps-the-elements-metadata-2136-sets-updated-at-to-the-landing-time-and-increments-b0655853
+  target: application.applicationfunction.staging-area-manager-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-deleted-by-a-save-pr-1266-review-keeps-the-types-24443b4d
   target: application.applicationfunction.model-load
   predicate: tests
@@ -53357,6 +53389,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-leaves-source-reference-out-when-the-update-f44e1193
+  target: application.applicationfunction.build-brief
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-lists-source-reference-in-changed-fields-with-a4bfc7a5
+  target: application.applicationfunction.build-brief
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-brief-peer-patterns-skip-an-external-element-and-learn-from-accepted-gaps-of-the-same-a1878606
   target: application.applicationservice.changeset-brief-handler
   predicate: tests
@@ -55981,6 +56025,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-review-api-restores-the-dropped-changes-when-the-commit-then-fails-validation
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-detail-summary-gives-one-entry-per-change-with-totals-changed-fields-and-no-snapshots
+  target: application.applicationfunction.changeset-summary-summarize-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79985,6 +80035,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-update-attribute-patch-merges-over-values-the-active-changeset-already-staged
+  target: application.applicationfunction.mutation-handler-execute-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-update-attributes-replaces-them-all-1589-attribute-patch-changes-one-attribute-without-15abe902
   target: application.applicationservice.model-update-handler
   predicate: tests
@@ -80035,6 +80091,30 @@
   category: structural
 - source: testing.testcasesketch.model-update-new-id-1594-warns-that-the-id-no-longer-matches-a-changed-name-and-says-how-to-rename-8992293b
   target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-rename-id-2052-does-nothing-to-the-id-when-the-name-derives-the-one-it-has
+  target: application.applicationfunction.update-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-rename-id-2052-is-refused-without-a-name-and-beside-new-id
+  target: application.applicationfunction.update-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-rename-id-2052-renames-to-the-id-the-new-name-derives-with-its-source-reference-in-one-42e44974
+  target: application.applicationfunction.update-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-rename-id-2052-takes-the-hashed-id-of-a-long-name-without-the-caller-copying-it
+  target: application.applicationfunction.update-element
   predicate: tests
   layer: testing
   targetLayer: application
@@ -85879,6 +85959,18 @@
   category: structural
 - source: testing.testcasesketch.renumber-duplicate-sequences-never-goes-below-the-floor-numbers-an-unstaged-change-used
   target: application.applicationfunction.renumber-duplicate-sequences
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-folds-the-second-update-into-the-cce0ed9d
+  target: application.applicationfunction.mutation-handler-execute-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-reports-the-distinct-elements-for-a-d55e100f
+  target: application.applicationfunction.changeset-summary-summarize-changeset
   predicate: tests
   layer: testing
   targetLayer: application
