@@ -1028,6 +1028,8 @@ export class StagedChangesetStorage {
         if (was === changeContent(c)) gone.push(c);
         else kept.push(c.sequenceNumber);
       }
+      // Nothing left to take out (a retry after the trim already ran): no record, so no phantom part.
+      if (gone.length === 0) return kept;
       const goneSequences = new Set(gone.map((c) => c.sequenceNumber));
       const record: LandedPart = {
         ...part,

@@ -203,6 +203,56 @@ describe("parts of one plan landed in parallel (#2167)", () => {
     expect(await manager.partNeedsRefusal(plan, part)).toBeNull();
   });
 
+  it("does not reuse a landed change's sequence number, and a retried trim records no second part", async () => {
+    await changesetCreateHandler({ name: "roadmap", description: "Two features", rootPath });
+    await add("product", "feature", "alpha", feature);
+    await add("product", "feature", "beta", feature);
+    const staged = await loadPlan("roadmap");
+    const beta = staged.changes.find((c) => c.elementId === "product.feature.beta")!;
+    // The highest-numbered change lands.
+    expect(parse(await call("changeset_commit", { changeset: "roadmap", ids: ["product.feature.beta"] })).status).toBe("committed");
+    const landedDir = join(rootPath, "documentation-robotics", "changesets", staged.id, "landed");
+    expect(await readdir(landedDir)).toHaveLength(1);
+
+    clearModelCache();
+    await call("changeset_activate", { changeset: "roadmap" });
+    await add("product", "feature", "gamma", feature);
+    const after = await loadPlan("roadmap");
+    const gamma = after.changes.find((c) => c.elementId === "product.feature.gamma")!;
+    expect(gamma.sequenceNumber).toBeGreaterThan(beta.sequenceNumber!);
+    expect(gamma.sequenceNumber).toBeGreaterThan(after.landed![0].revision!);
+
+    // Trimming the same part again (a retry) finds nothing to take out and writes no record.
+    const storage = new StagedChangesetStorage(rootPath);
+    expect(await storage.removeLanded(staged.id, [beta], after.landed![0])).toEqual([]);
+    expect(await readdir(landedDir)).toHaveLength(1);
+    expect((await loadPlan("roadmap")).landed).toHaveLength(1);
+  });
+
+  it("does not refuse a part for a link to another model's element", async () => {
+    await changesetCreateHandler({ name: "federated", description: "A service of another model's API", rootPath });
+    const { StagingAreaManager } = await import("../../../src/core/staging-area.js");
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath, { lazyLoad: false }));
+    const plan = await loadPlan("federated");
+    const at = new Date().toISOString();
+    const part = await manager.createPart(
+      plan,
+      [
+        { type: "add", elementId: "application.applicationservice.client", layerName: "application", after: { id: "application.applicationservice.client" }, sequenceNumber: 0, timestamp: at } as any,
+        {
+          type: "relationship-add",
+          elementId: "application.applicationservice.client",
+          layerName: "application",
+          after: { source: "application.applicationservice.client", predicate: "uses", target: "@auth-service/api.operation.authenticate" },
+          sequenceNumber: 1,
+          timestamp: at,
+        } as any,
+      ],
+      "a part"
+    );
+    expect(await manager.partNeedsRefusal(plan, part)).toBeNull();
+  });
+
   it("still reads a plan whose parts were recorded in metadata.yaml with -landed-N names", async () => {
     await changesetCreateHandler({ name: "roadmap", description: "Two features", rootPath });
     await add("product", "feature", "alpha", feature);

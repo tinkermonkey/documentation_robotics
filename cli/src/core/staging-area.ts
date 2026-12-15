@@ -854,7 +854,9 @@ export class StagingAreaManager {
     // of the part would not do: it shows an update's element whether or not the base has it.
     const base = await ChangesetGraph.build(this.model, Changeset.fromJSON({ ...part.toJSON(), changes: [], dependsOn: undefined }));
     const adds = new Set((part.changes as StagedChange[]).filter((c) => c.type === "add").map((c) => base.resolve(c.elementId)));
-    const present = (id: string) => base.getElement(id) !== undefined || adds.has(base.resolve(id));
+    // A qualified reference to another model (@model/layer.type.name) is not this base's to have:
+    // the landing's validation checks it as it checks any link to another model.
+    const present = (id: string) => id.startsWith("@") || base.getElement(id) !== undefined || adds.has(base.resolve(id));
     const missing = new Set<string>();
     for (const change of part.changes as StagedChange[]) {
       if (change.type === "relationship-add") {
