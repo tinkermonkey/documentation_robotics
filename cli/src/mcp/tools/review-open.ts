@@ -14,6 +14,11 @@
  * first. The process is stopped only once its pid is confirmed (as `dr serve --stop` confirms it),
  * and never from inside itself.
  *
+ * An in-process `dr mcp` (a checkout build, not the installed dr) registers the root and starts the
+ * process only when its CLI is not newer than the running shared process, or than the installed dr when
+ * none runs; otherwise it refuses and says to open the viewer from the installed dr (#2270). It never
+ * restarts the shared process.
+ *
  * `createViewerLinkOpener` is the part every link tool shares: viewer_link (viewer-link.ts) hands out
  * links to anything in the model through the same checkout resolution, process start and restart.
  *
@@ -29,11 +34,13 @@ import type { ViewerLinkTarget } from "../../server/viewer-link.js";
 import type { EnsureCentralServer } from "../../server/central-mcp-contract.js";
 import { serveCommand } from "../../commands/serve.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { installedCliVersions, isServingInProcess } from "../../utils/serving-mode.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { resolveChangeset } from "./changeset-shared.js";
 import {
   DEFAULT_CENTRAL_DEPS,
   centralLink,
+  checkoutViewerRefusal,
   loadedEnsureCentralServer,
   resolveSessionCheckout,
   type CentralDeps,
@@ -63,6 +70,10 @@ export interface ReviewOpenDeps extends CentralDeps {
   stopCentralServer: (cwd: string) => Promise<void>;
   /** This process's pid: a process never stops itself. */
   selfPid: number;
+  /** Whether this process serves one `dr mcp` client in process (a checkout build): it leaves the shared process alone when it is newer (#2270). */
+  inProcess: () => boolean;
+  /** The CLI versions of the installed dr found at startup, for an in-process session. */
+  installedVersions: () => Promise<string[]>;
 }
 
 /** `dr serve --stop` for the farm `cwd` is in: the same confirmation before any signal. */
@@ -75,6 +86,8 @@ const DEFAULT_DEPS: ReviewOpenDeps = {
   ensureCentralServer: loadedEnsureCentralServer,
   stopCentralServer: stopWithServe,
   selfPid: process.pid,
+  inProcess: isServingInProcess,
+  installedVersions: installedCliVersions,
 };
 
 /** What to tell the human about an older process that was kept, when `EnsureCentralServer` gave no notice. */
@@ -134,6 +147,14 @@ export function createViewerLinkOpener(overrides: Partial<ReviewOpenDeps> = {}) 
       const model = await loadModel(args.rootPath);
       const manager = new StagingAreaManager(model.rootPath, model);
       const resolved = await resolveTarget(model, manager);
+
+      // An in-process session (a checkout build) registers nothing and starts nothing when it is newer
+      // than the shared process: the shared process is the installed dr's (#2270).
+      if (deps.inProcess()) {
+        const farmRoot = (await deps.openRegistry(model.rootPath)).farm.root;
+        const refusal = await checkoutViewerRefusal(farmRoot, { restart: args.restart }, deps);
+        if (refusal) throw refusal;
+      }
 
       const session = await resolveSessionCheckout(model.rootPath, { register: true, deps });
       if (!session) {
@@ -195,7 +216,10 @@ export const reviewOpenTool: McpToolDefinition<typeof inputSchema> = {
     "restart: true replaces it (ask the user first: it ends every DrBot chat in it). The token is in the link's " +
     "fragment; give the human the url as it is, and never send them to the CLI. They comment on elements there, " +
     "including ones the plan adds (read them with annotation_list, answer with annotation_reply), and commit the " +
-    "changeset there when the work lands.",
+    "changeset there when the work lands. A dr mcp started from a build other than the installed dr (server.serving in " +
+    "project_status says) registers the checkout and starts the process only when its CLI is not newer than the shared " +
+    "process; when newer it does neither and says to open the viewer from the installed dr, or to set " +
+    "DR_MCP_IN_PROCESS=0; restart is refused there.",
   inputSchema,
   handler: (args) => reviewOpenHandler(args),
 };

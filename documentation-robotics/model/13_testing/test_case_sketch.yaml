@@ -74610,6 +74610,186 @@ testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-st
     created_at: 2026-12-15T13:08:01.984Z
     updated_at: 2026-12-15T13:08:01.984Z
     version: 1
+testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251:
+  id: c76718cf-16fb-4196-ae45-d0544f73bfa3
+  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review_open from an in-process dr mcp (a checkout build, #2270) > leaves a bridged session as it was: the same versions register, start and restart"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > leaves a bridged session as it was: the same versions register, start and restart"
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-restart-true-in-process-however-528698d4:
+  id: e806e62a-470d-40c2-8380-704903428384
+  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-restart-true-in-process-however-528698d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses restart: true in process, however the versions compare"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses restart: true in process, however the versions compare"
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-no-process-runs-and-the-dce95533:
+  id: 7d4243ce-4bbd-4dbe-bf22-a26232393d21
+  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-no-process-runs-and-the-dce95533
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when no process runs and the checkout is newer than the installed dr"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when no process runs and the checkout is newer than the installed dr"
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-the-checkout-is-newer-than-0b142950:
+  id: c59307fa-b4ab-449a-8856-95561a9fed8b
+  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-the-checkout-is-newer-than-0b142950
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when the checkout is newer than the running shared process: registers nothing, starts nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when the checkout is newer than the running shared process: registers nothing, starts nothing"
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-no-process-fd2c455e:
+  id: 1a591336-e2c6-44bd-8e5a-c4d400258d7e
+  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-no-process-fd2c455e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when no process runs and the checkout is not newer than the installed dr, or no dr is installed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when no process runs and the checkout is not newer than the installed dr, or no dr is installed"
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-the-checkout-0cacf36a:
+  id: ebfb9b43-aad6-41db-95f7-d36295ae42f8
+  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-the-checkout-0cacf36a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when the checkout is not newer than the running shared process"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when the checkout is not newer than the running shared process"
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.viewer-link-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-starts-nothing-when-the-de438363:
+  id: b71944f5-a17f-4ded-9153-23d5976bf3db
+  path: testing.testcasesketch.viewer-link-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-starts-nothing-when-the-de438363
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "viewer_link from an in-process dr mcp (a checkout build, #2270) > registers and starts nothing when the checkout is newer than the shared process, and links when it is not"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
+        symbol: "viewer_link from an in-process dr mcp (a checkout build, #2270) > registers and starts nothing when the checkout is newer than the shared process, and links when it is not"
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is:
+  id: 34593f4b-047b-4456-b7b4-e40bc3d9aa93
+  path: testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decideMcpServing > serves in process when this binary is not the installed dr, and says which one is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/utils/serving-mode.test.ts
+        symbol: decideMcpServing > serves in process when this binary is not the installed dr, and says which one is
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why:
+  id: e1704879-cb39-4382-9ece-5bfd269caf5b
+  path: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what this process serves as > says in process, with the serving version, the spec it bundles and why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/utils/serving-mode.test.ts
+        symbol: what this process serves as > says in process, with the serving version, the spec it bundles and why
+  metadata:
+    created_at: 2026-12-15T14:42:33.199Z
+    updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-version-from-its-package-folder-and-says-none-77ae6ca9:
+  id: ab5bf69e-6ee9-495d-bcdd-7df246abd89c
+  path: testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-version-from-its-package-folder-and-says-none-77ae6ca9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what this process serves as > reads the installed dr's version from its package folder, and says none when it bridges
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/utils/serving-mode.test.ts
+        symbol: what this process serves as > reads the installed dr's version from its package folder, and says none when it bridges
+  metadata:
+    created_at: 2026-12-15T14:42:33.200Z
+    updated_at: 2026-12-15T14:42:33.200Z
+    version: 1
 testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-an-update-whose-element-72c1539a:
   id: dffbc57c-f34a-4361-a645-c85ae2cf091b
   path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-an-update-whose-element-72c1539a

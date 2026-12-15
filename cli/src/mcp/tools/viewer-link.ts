@@ -214,7 +214,10 @@ export const viewerLinkTool: McpToolDefinition<typeof inputSchema> = {
     "that process when none runs. The token is in the link's fragment; never send the human to the CLI. When the " +
     "running process is older than this CLI and something is connected to it, it is kept: the result has " +
     "outdated: true and a notice to relay, and restart: true replaces it (ask the user first: it ends every DrBot " +
-    "chat in it). A notice may also say the element isn't in the model as it stands.",
+    "chat in it). A notice may also say the element isn't in the model as it stands. A dr mcp started from a build " +
+    "other than the installed dr (server.serving in project_status says) links only when its CLI is not newer than the " +
+    "shared process; when newer it registers and starts nothing and says to open the viewer from the installed dr, or " +
+    "to set DR_MCP_IN_PROCESS=0; restart is refused there.",
   inputSchema,
   handler: (args) => viewerLinkHandler(args),
 };

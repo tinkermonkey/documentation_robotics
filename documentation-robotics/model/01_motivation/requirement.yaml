@@ -659,7 +659,7 @@ motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-d
   type: requirement
   layer_id: motivation
   name: A dr mcp started from a binary other than the installed dr serves in process
-  description: A checkout's own build (`node <checkout>/cli/dist/cli.js mcp`) answers with its own code and its session's credentials, not the shared central process's. The installed dr bridges; either way it says which, with the serving version, at startup and in project_status, and a root served in process is never registered in the user farm. (#2042)
+  description: "A checkout's own build (`node <checkout>/cli/dist/cli.js mcp`) answers with its own code and its session's credentials, not the shared central process's. The installed dr bridges; either way it says which, with the serving version, at startup and in project_status, and a root served in process is never registered in the user farm by the tools themselves; the viewer tools register one only when the build is not newer than the shared process. (#2042, #2270)"
   attributes:
     requirementType: functional
     priority: high
@@ -671,4 +671,25 @@ motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-d
   metadata:
     created_at: 2026-12-15T12:40:33.952Z
     updated_at: 2026-12-15T12:40:33.952Z
+    version: 1
+motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process:
+  id: e25f0f4c-31b3-45fa-8319-279e684214f6
+  path: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A checkout build never starts or takes over the shared DR process
+  description: "An in-process dr mcp (a checkout build, not the installed dr) registers a root and starts the shared DR process through review_open and viewer_link only when its CLI is not newer than the running shared process, or than the installed dr when none runs. When it is newer it registers and starts nothing, says to open the viewer from the installed dr or set DR_MCP_IN_PROCESS=0, and refuses restart: sessions on the installed dr never hand over to a development build. Bridged sessions are unchanged. (#2270)"
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/central-viewer.ts
+        symbol: checkoutViewerRefusal
+  metadata:
+    created_at: 2026-12-15T14:39:31.455Z
+    updated_at: 2026-12-15T14:39:31.455Z
     version: 1

@@ -13776,6 +13776,43 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: data-model.objectschema.checkout-viewer-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: application.applicationfunction.compare-cli-versions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: application.applicationfunction.find-running-server
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: application.applicationfunction.is-older-viewer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: application.applicationservice.create-review-open-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: application.applicationservice.create-viewer-link-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.choice-of
   target: data-model.objectschema.jev-answer
   predicate: accesses
@@ -16656,10 +16693,26 @@
   layer: application
   category: structural
 - source: application.applicationfunction.create-viewer-link-opener
+  target: data-model.objectschema.checkout-viewer-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-viewer-link-opener
   target: data-model.objectschema.review-open-deps
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-viewer-link-opener
+  target: application.applicationfunction.checkout-viewer-refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.create-viewer-link-opener
+  target: application.applicationfunction.installed-cli-versions
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.create-viewer-link-opener
   target: application.applicationservice.create-review-open-handler
@@ -22484,6 +22537,17 @@
   target: application.applicationfunction.mapping-loader-load
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.installed-cli-versions
+  target: application.applicationfunction.serving-mode
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.installed-cli-versions
+  target: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.instrument-test
   target: application.applicationfunction.create-test-case-span
@@ -45757,6 +45821,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  target: motivation.principle.the-mcp-server-is-the-gateway-to-the-model
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-checkout-is-addressed-below-its-project
   target: motivation.goal.one-dr-per-user
   predicate: realizes
@@ -46840,6 +46909,12 @@
   target: product.softwarecapability.project-setup
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.mcp-server
+  target: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.mcp-server
   target: motivation.requirement.developer-stays-in-the-conversation
@@ -68485,6 +68560,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is
+  target: application.applicationfunction.decide-mcp-serving
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-a-rule-whatever-it-matched-one-that-cc4a6f49
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -87595,6 +87676,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251
+  target: application.applicationservice.create-review-open-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-restart-true-in-process-however-528698d4
+  target: application.applicationservice.create-review-open-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-no-process-runs-and-the-dce95533
+  target: application.applicationservice.create-review-open-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-the-checkout-is-newer-than-0b142950
+  target: application.applicationfunction.checkout-viewer-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-the-checkout-is-newer-than-0b142950
+  target: application.applicationservice.create-review-open-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-no-process-fd2c455e
+  target: application.applicationservice.create-review-open-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-the-checkout-0cacf36a
+  target: application.applicationservice.create-review-open-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.review-open-leaves-the-token-out-of-the-link-when-the-process-runs-without-one
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -95113,6 +95236,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.viewer-link-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-starts-nothing-when-the-de438363
+  target: application.applicationservice.create-viewer-link-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.viewer-link-links-to-a-changeset-the-active-one-by-default-as-review-open-does
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -97725,6 +97854,18 @@
   category: structural
 - source: testing.testcasesketch.what-extraction-cant-see-goes-to-the-agent-not-into-missing-1757-1719-1728-1760-an-update-of-fields-0c16790f
   target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-version-from-its-package-folder-and-says-none-77ae6ca9
+  target: application.applicationfunction.installed-cli-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
+  target: application.applicationfunction.serving-mode
   predicate: tests
   layer: testing
   targetLayer: application
