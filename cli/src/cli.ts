@@ -1086,10 +1086,12 @@ into <ours>. Exits 0 when the merge is clean; 1 when an entry both sides changed
 between conflict markers, for you (or the agent) to decide. A file it can't read as a model file
 falls back to git merge-file and exits with its result.
 
-Git configuration (a clone's .git/config, with a .gitattributes line marking the files):
+Git configuration (a clone's .git/config, and a .gitattributes line marking the files):
   [merge "dr-model"]
     name = Documentation Robotics model merge
-    driver = dr merge-model %O %A %B %P`
+    driver = dr merge-model %O %A %B %P
+
+  documentation-robotics/model/**/*.yaml merge=dr-model`
   )
   .action(async (base: string, ours: string, theirs: string, filePath: string | undefined) => {
     process.exitCode = await mergeModelCommand(base, ours, theirs, filePath);
@@ -1186,7 +1188,7 @@ analyzerCommands(program);
       await shutdownTelemetry();
 
       // Exit with exit code (keepAlive disabled in exporters prevents hanging); a command that
-      // set process.exitCode itself (the merge driver, the chat hook) keeps it
+      // set process.exitCode itself (merge-model, the chat permission hook above) keeps it (#2310)
       process.exit(exitCode !== 0 ? exitCode : Number(process.exitCode ?? 0));
     } else {
       // No telemetry - just parse normally with error handling

@@ -19,6 +19,9 @@
  *   that did merge), writes the rest of the file merged, and reports the conflict so git stops and
  *   the agent decides.
  *
+ * An entry is unchanged on a side when its data is deeply equal to the base's; only an entry both
+ * sides changed goes to `mergeFields`, where an empty value and a missing one are the same field.
+ *
  * The merged file is written the way dr writes it: a layer file per entry over our text, so our
  * unchanged entries keep their bytes and theirs go in their place by key (layer-file-text.ts), and
  * relationships.yaml sorted (relationships-file.ts).
@@ -34,6 +37,7 @@ import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import yaml from "yaml";
 import { mergeFields, type Fields } from "./landing-merge.js";
+import { relationshipKey } from "./model-merge.js";
 import { layerFileEntries, layerFileText } from "./layer-file-text.js";
 import { relationshipsFileText, sortRelationships, RELATIONSHIPS_HEADER } from "./relationships-file.js";
 import { extractRelationshipsHeader } from "./relationship-prune.js";
@@ -44,7 +48,7 @@ type Entry = Record<string, unknown>;
 
 /** One entry left between conflict markers. */
 export interface ModelFileConflict {
-  /** The entry's key: an element's path (else id), or a row's `source predicate target`. */
+  /** The entry's key: an element's path (else id), or a row's `source::predicate::target`. */
   key: string;
   /** The fields both sides changed (or added) with different values; empty for an edit beside a removal. */
   fields: string[];
@@ -60,7 +64,7 @@ export type ModelFileMerge =
       text: string;
       /** Entries left between conflict markers: none means the merge is clean. */
       conflicts: ModelFileConflict[];
-      /** Keys of entries taken from their side (added, changed or merged), for the log line. */
+      /** How many entries took something from their side (added, changed or merged in). */
       fromTheirs: number;
     }
   | { merged: false; reason: string };
@@ -92,7 +96,12 @@ function isPlainObject(value: unknown): value is Entry {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** An entry's fields: each top-level key, and each key of `attributes` and `metadata` on its own. */
+/**
+ * An entry's fields: each top-level key, and each key of `attributes` and `metadata` on its own.
+ * Not landing-merge's `fieldsOf`, which leaves out what a landing stamps (`metadata` and other
+ * keys that aren't content) and reads the source reference into its staged form: a file merge
+ * keeps every key of the entry as written.
+ */
 function fieldsOfEntry(entry: Entry | undefined): Fields {
   const fields: Fields = new Map();
   if (!entry) return fields;
@@ -242,10 +251,6 @@ function mergeLayerFile(input: Required<Omit<ModelFileMergeInput, "path">>, valu
   return { merged: true, kind: "layer", text: crlf ? text.replace(/\r?\n/g, "\r\n") : text, conflicts, fromTheirs };
 }
 
-function rowKey(row: Entry): string {
-  return `${row.source} ${row.predicate} ${row.target}`;
-}
-
 function mergeRelationshipsFile(input: Required<Omit<ModelFileMergeInput, "path">>, values: unknown[]): ModelFileMerge {
   const maps: Map<string, unknown>[] = [];
   for (const value of values) {
@@ -255,7 +260,7 @@ function mergeRelationshipsFile(input: Required<Omit<ModelFileMergeInput, "path"
       if (!isPlainObject(row) || typeof row.source !== "string" || typeof row.predicate !== "string" || typeof row.target !== "string") {
         return { merged: false, reason: "a row without a source, predicate and target" };
       }
-      const key = rowKey(row);
+      const key = relationshipKey(row as { source: string; predicate: string; target: string });
       if (rows.has(key) && !isDeepStrictEqual(rows.get(key), row)) return { merged: false, reason: `two different rows for ${key}` };
       rows.set(key, row);
     }
