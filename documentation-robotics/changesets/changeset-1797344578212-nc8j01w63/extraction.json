@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797344578212-nc8j01w63",
+  "changesetName": "extract-a27b552..ce96b21",
+  "gitHead": "ce96b21429d24298e35132ce9cee7b067c6827b7",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T14:25:20.996Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.moved-from",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "MovedFrom",
+      "name": "MovedFrom",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.moved-from-evidence",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "movedFromEvidence",
+      "name": "movedFromEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-does-not-compare-a-card-that-has-63aeb4e7",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > does not compare a card that has no type with an element of any type",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > does not compare a card that has no type with an element of any type",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-is-a-card-that-points-at-the-82b0d2df",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > is a card that points at the element's update, not a suggested add",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > is a card that points at the element's update, not a suggested add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-is-a-card-too-when-the-agents-own-5748ee06",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > is a card too when the agent's own rule (a bulk acceptance of suggestions) decides the symbol",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > is a card too when the agent's own rule (a bulk acceptance of suggestions) decides the symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-is-a-plain-suggested-add-when-the-e839b9e8",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > is a plain suggested add when the model has no element of that symbol",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > is a plain suggested add when the model has no element of that symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-leaves-a-card-alone-when-the-5c12aa8a",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > leaves a card alone when the element is of another type, or the old file still has the symbol",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > leaves a card alone when the element is of another type, or the old file still has the symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-names-the-card-on-the-elements-f3b99b16",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > names the card on the element's candidate delete, which a bulk acceptance leaves alone",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > names the card on the element's candidate delete, which a bulk acceptance leaves alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-a9fbff17",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > says the same for a file the range deleted or renamed",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > says the same for a file the range deleted or renamed",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.suggestion"
+  ],
+  "suggestedDeletes": []
+}
