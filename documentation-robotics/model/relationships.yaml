@@ -26431,6 +26431,24 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.moved-from-evidence
+  target: data-model.objectschema.candidate-delete
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.moved-from-evidence
+  target: data-model.objectschema.moved-from
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.moved-from-evidence
+  target: data-model.objectschema.undecided-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.mutation-handler-add-step
   target: data-model.objectschema.mutation-step
   predicate: accesses
@@ -28553,6 +28571,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-elements
+  target: data-model.objectschema.candidate-delete
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-elements
   target: data-model.objectschema.element-plan
   predicate: accesses
   layer: application
@@ -28640,6 +28664,11 @@
   category: structural
 - source: application.applicationfunction.plan-elements
   target: application.applicationfunction.is-tier1rule
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-elements
+  target: application.applicationfunction.moved-from-evidence
   predicate: depends-on
   layer: application
   category: structural
@@ -50092,6 +50121,48 @@
   category: structural
 - source: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset-analysis-prints-it-so-while-the-handlers-6ccbade8
   target: application.applicationfunction.answer-in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-does-not-compare-a-card-that-has-63aeb4e7
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-is-a-card-that-points-at-the-82b0d2df
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-is-a-card-too-when-the-agents-own-5748ee06
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-is-a-plain-suggested-add-when-the-e839b9e8
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-leaves-a-card-alone-when-the-5c12aa8a
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-names-the-card-on-the-elements-f3b99b16
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-a9fbff17
+  target: application.applicationfunction.plan-elements
   predicate: tests
   layer: testing
   targetLayer: application

@@ -793,7 +793,8 @@ describe("codebase_extract", () => {
   it("does not add a twin beside an element made under an earlier id rule that has code elsewhere", async () => {
     // "OwnerController" derives …owner-controller today. An element of that name at the earlier
     // id, tied to another file, is another declaration: the new one gets a qualified name and id,
-    // as it did when both names gave one id, not the id the old element's name maps to now.
+    // as it did when both names gave one id, not the id the old element's name maps to now. The
+    // other file still has the symbol (a file without it would mean the symbol moved, #2260).
     const EARLIER = "application.applicationinterface.ownercontroller";
     const { Model } = await import("../../../src/core/model.js");
     const { Layer } = await import("../../../src/core/layer.js");
@@ -812,6 +813,8 @@ describe("codebase_extract", () => {
       layer: "application",
     });
     element.setSourceReference({ provenance: "extracted", locations: [{ file: "src/legacy/OwnerController.ts", symbol: "OwnerController" }] });
+    await mkdir(join(rootPath, "src/legacy"), { recursive: true });
+    await writeFile(join(rootPath, "src/legacy/OwnerController.ts"), "export class OwnerController {}\n");
     layer.addElement(element);
     await model.saveLayer("application");
     await model.saveManifest();
