@@ -1,0 +1,14 @@
+id: changeset-1797345666519-9h936ixyb
+name: extract-99a0efa..aec7c77
+description: "As-built record for #2270: checkout builds never start or take over the shared DR process"
+created: 2026-12-15T14:41:06.585Z
+modified: 2026-12-15T14:43:46.534Z
+status: recorded
+baseSnapshot: v2:sha256:03e93d16bd83bf1e4c3def334a3de9fcf23ab60984b8a3d82d43cb14b52b046f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797345555070-6zwt4qgjw
+scope:
+  since: origin/main
+  codeCommit: aec7c77fff40f52699facf468a8012d1bdb1d095
