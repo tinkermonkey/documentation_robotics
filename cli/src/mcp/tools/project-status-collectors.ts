@@ -199,8 +199,8 @@ export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
         unsorted: unsorted.length,
         note:
           `${unsorted.length} layer file(s) are not in id order, so two branches that add elements to one collide where ` +
-          "it ends. project_upgrade with relayout: true sorts them (preview, then apply: true once the user approves), as " +
-          "a commit of its own; a landing never does.",
+          "it ends. The relayout sorts them, data unchanged, as a commit of its own: preview it, then apply it once the " +
+          "user approves (project_upgrade with relayout: true, or dr upgrade --relayout). A landing never sorts a file.",
       };
     }
   } catch {

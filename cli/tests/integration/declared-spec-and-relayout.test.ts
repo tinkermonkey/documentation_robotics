@@ -111,23 +111,23 @@ describe("dr upgrade --relayout lays out an earlier dr's files on their own (#14
     // Without --relayout the upgrade only counts them, and names the flag
     const counted = await dr(["upgrade", "--yes", "--model-only"]);
     expect(counted.exitCode).toBe(0);
-    assertOutputContains(counted, "1 model file(s) are in an earlier dr's layout");
+    assertOutputContains(counted, "1 model file(s) need the relayout: 1 in an earlier dr's layout only");
     assertOutputContains(counted, "dr upgrade --relayout");
     expect(await readFile(goalFile, "utf-8")).toBe(folded);
 
     const plan = await dr(["upgrade", "--dry-run", "--relayout"]);
     expect(plan.exitCode).toBe(0);
-    assertOutputContains(plan, "Lay out 1 model file(s) as this dr writes them (data unchanged)");
+    assertOutputContains(plan, "Sort and lay out 1 model file(s) as this dr writes them (data unchanged)");
     assertOutputContains(plan, "documentation-robotics/model/01_motivation/goal.yaml");
     expect(await readFile(goalFile, "utf-8")).toBe(folded);
 
     const applied = await dr(["upgrade", "--yes", "--model-only", "--relayout"]);
     expect(applied.exitCode).toBe(0);
-    assertOutputContains(applied, "Laid out 1 model file(s)");
+    assertOutputContains(applied, "Sorted and laid out 1 model file(s)");
     expect(await readFile(goalFile, "utf-8")).toBe(laidOut);
 
     const again = await dr(["upgrade", "--dry-run", "--relayout"]);
-    expect(again.stdout).not.toContain("Lay out");
+    expect(again.stdout).not.toContain("lay out");
     expect(again.stdout).not.toContain("earlier dr's layout");
   });
 });

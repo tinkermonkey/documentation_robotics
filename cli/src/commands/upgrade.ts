@@ -517,7 +517,7 @@ async function handleUpgrade(
       console.log();
     } else if (action.type === "relayout") {
       const relayout = await relayoutModelFiles(projectRoot);
-      console.log(ansis.green(`✓ Laid out ${relayout.files.length} model file(s) as this dr writes them (data unchanged)`));
+      console.log(ansis.green(`✓ Sorted and laid out ${relayout.files.length} model file(s) as this dr writes them (data unchanged)`));
       for (const { file, reason } of relayout.skipped) console.log(ansis.yellow(`  ⚠ Left ${file} alone: ${reason}`));
       console.log();
     } else if (action.type === "integration") {
