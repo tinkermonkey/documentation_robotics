@@ -18756,7 +18756,7 @@ data-model.objectschema.relayout-result:
   type: objectschema
   layer_id: data-model
   name: RelayoutResult
-  description: "What a relayout found: the element files looked at, the ones not in dr's layout or not in id order (files), those of them whose entries are out of order (unsorted), and the ones left alone with why."
+  description: "What a relayout found: the element files looked at, the ones not in dr's layout, and the ones left alone with why."
   attributes:
     type: object
   source_reference:
@@ -23714,4 +23714,23 @@ data-model.objectschema.checkout-viewer-context:
   metadata:
     created_at: 2026-12-15T14:42:33.200Z
     updated_at: 2026-12-15T14:42:33.200Z
+    version: 1
+data-model.objectschema.landed-part:
+  id: 8dde5878-a53b-4cab-b695-9c767bc39d97
+  path: data-model.objectschema.landed-part
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandedPart
+  description: "A part of a plan that landed on its own: the committed changeset that holds it, when, how it was chosen, its elements and links, and the sequence and content hash of each change that left the plan."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset.ts
+        symbol: LandedPart
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
     version: 1

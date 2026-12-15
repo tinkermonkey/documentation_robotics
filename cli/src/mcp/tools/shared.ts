@@ -15,6 +15,7 @@ import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import type { CallToolResult, RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
+import { LANDED_DIR } from "../../core/landed-part-records.js";
 import { readActiveMarkerSync } from "../../core/active-changeset-marker.js";
 import {
   acquireModelWriteLock,
@@ -199,8 +200,12 @@ function fileStamps(dir: string, only?: ReadonlySet<string>): string[] {
   return stamps.sort();
 }
 
-/** The files of the active changeset that `Model.load` reads. */
-const CHANGESET_FILES = new Set(["metadata.yaml", "changes.yaml"]);
+/**
+ * The files of the active changeset that `Model.load` reads: its metadata and changes, the
+ * tombstones in `unstaged.yaml`, and (below) the part records in `landed/` (#2167), which both take
+ * changes out of what the load projects.
+ */
+const CHANGESET_FILES = new Set(["metadata.yaml", "changes.yaml", "unstaged.yaml"]);
 
 /**
  * A fingerprint of the files `Model.load` reads for the project at `projectRoot`: everything under
@@ -227,6 +232,7 @@ function modelFingerprint(projectRoot: string): string | null {
     if (activeId) {
       const dir = new StagedChangesetStorage(projectRoot).getChangesetPath(activeId);
       for (const stamp of fileStamps(dir, CHANGESET_FILES)) hash.update(`c\t${stamp}\n`);
+      for (const stamp of fileStamps(path.join(dir, LANDED_DIR))) hash.update(`l\t${stamp}\n`);
     }
     return hash.digest("hex");
   } catch {

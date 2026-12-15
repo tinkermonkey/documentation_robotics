@@ -1,0 +1,19 @@
+id: changeset-1797356453320-w8zfcm25n
+name: 2167-part-landings
+description: |-
+  Parallel part landings of one plan merge cleanly in git, and a part lands when what it needs is in the base (#2167).
+
+  **In scope:**
+  - A part is named `<plan>-landed-<short hash of its changes>` (`landedPartName`), never a running number; old `-landed-N` names still read.
+  - Each landed part gets its own record file in the plan's folder, `landed/<part id>.yaml` (`writeLandedRecord`, `readLandedRecords`), instead of an entry in the plan's `metadata.yaml`; the load drops a staged change a record says landed (`dropLandedChanges`), so a union merge of `changes.yaml` that brings one back doesn't revive it. Legacy `landed:` entries in metadata still read.
+  - Landing a part no longer bumps the plan's stored `lastSequence` or re-baselines the plan (its `baseSnapshot` and `base-index.json`): the revision comes from the records, and drift is content-aware.
+  - A part no longer copies the plan's `dependsOn`; `StagingAreaManager.partNeedsRefusal` refuses only for the elements the part needs that are neither in the base nor in the part, naming them and the staged plan that adds them.
+
+  **Done when:** two parts of one plan landed on two branches merge in git with no conflict in the plan's files; a part whose dependency landed in parts lands when its elements are in the base; old names and `landed:` lists still read.
+created: 2026-12-15T17:40:53.413Z
+modified: 2026-12-15T18:06:08.113Z
+status: committed
+baseSnapshot: v2:sha256:ded687889be51de11c24a5f63f106a0d9a0f4fae08d1e6998aa74e85f4e4baa9
+origin:
+  kind: plan
+purpose: plan

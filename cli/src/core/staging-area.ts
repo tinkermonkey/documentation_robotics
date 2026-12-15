@@ -13,6 +13,7 @@ import { rm } from "fs/promises";
 import ansis from "ansis";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
+import { landedPartName } from "./landed-part-records.js";
 import {
   clearActiveMarker,
   clearLandedNote,
@@ -812,18 +813,19 @@ export class StagingAreaManager {
    * The changeset that lands a part of a plan (#1388): a new staged changeset holding `changes` (the
    * plan's own, sequence numbers kept) under the plan's base, so the landing reads the drift and
    * overlaps the plan has. It is landed with `commit` like any other, which is the record of what
-   * landed; the plan keeps the rest (see `removeLanded`). Named after the plan, with a number when
-   * that name is taken.
+   * landed; the plan keeps the rest (see `removeLanded`). Named `<plan>-landed-<hash of its changes>`
+   * (landedPartName), so two branches landing parts of one plan never pick the same name (#2167).
+   *
+   * The part does not take the plan's `dependsOn`: it lands against the base alone, and what it
+   * needs from a plan it depends on is checked by element (`partNeedsRefusal`), not by that plan's
+   * status, so a part can land when its dependency landed only in parts (#2167).
    */
   async createPart(plan: Changeset, changes: StagedChange[], description: string): Promise<Changeset> {
     const taken = new Set((await this.list()).map((c) => c.name));
-    let name = `${plan.name}-landed`;
-    for (let n = 2; taken.has(name); n++) name = `${plan.name}-landed-${n}`;
+    const name = landedPartName(plan.name, plan.id, changes, taken);
     const part = await this.create(name, description, undefined, { purpose: "plan" });
     part.changes = changes;
     part.baseSnapshot = plan.baseSnapshot;
-    // A part of a plan built on others lands after them too (#1292).
-    if (plan.dependsOn?.length) part.dependsOn = [...plan.dependsOn];
     part.lastSequence = Math.max(-1, ...changes.map((c) => c.sequenceNumber));
     part.updateModified();
     await this.storage.save(part);
@@ -836,6 +838,60 @@ export class StagingAreaManager {
       console.warn(`Warning: could not copy the base index of '${plan.name}' to '${name}': ${getErrorMessage(error)}`);
     }
     return part;
+  }
+
+  /**
+   * The refusal to land `part` (a part of `plan`, made by createPart) when it needs elements that
+   * are neither in the base nor in the part (#2167): the ends of the links it adds, and the elements
+   * it updates. Each is named, with the staged plan that adds it when one of the plan's
+   * dependencies does. Null when everything it needs is there, whatever the status of the plans the
+   * plan depends on: a dependency that landed only in parts holds nothing back that has landed.
+   */
+  async partNeedsRefusal(plan: Changeset, part: Changeset): Promise<CLIError | null> {
+    if (!this.model) throw new Error("Model required to check what a part needs");
+    const { ChangesetGraph } = await import("./changeset-graph.js");
+    // The base alone (no dependency's staged elements resolve), and what the part adds. A projection
+    // of the part would not do: it shows an update's element whether or not the base has it.
+    const base = await ChangesetGraph.build(this.model, Changeset.fromJSON({ ...part.toJSON(), changes: [], dependsOn: undefined }));
+    const adds = new Set((part.changes as StagedChange[]).filter((c) => c.type === "add").map((c) => base.resolve(c.elementId)));
+    // A qualified reference to another model (@model/layer.type.name) is not this base's to have:
+    // the landing's validation checks it as it checks any link to another model.
+    const present = (id: string) => id.startsWith("@") || base.getElement(id) !== undefined || adds.has(base.resolve(id));
+    const missing = new Set<string>();
+    for (const change of part.changes as StagedChange[]) {
+      if (change.type === "relationship-add") {
+        const rel = change.after as { source?: string; target?: string } | undefined;
+        for (const end of [rel?.source, rel?.target]) if (end && !present(end)) missing.add(end);
+      } else if (change.type === "update") {
+        if (!present(change.elementId)) missing.add(change.elementId);
+      }
+      // A delete of an element the base no longer has lands as already deleted: it needs nothing.
+    }
+    if (missing.size === 0) return null;
+    // Which staged plan adds each, when the plan depends on one that does.
+    const stagedBy = new Map<string, string>();
+    if (plan.dependsOn?.length) {
+      const { loadDependencyChain } = await import("./changeset-dependencies.js");
+      const { chain } = await loadDependencyChain(this.storage, plan);
+      for (const dependency of chain) {
+        for (const change of dependency.changes as StagedChange[]) {
+          if (change.type === "add" && missing.has(change.elementId) && !stagedBy.has(change.elementId)) stagedBy.set(change.elementId, dependency.name);
+        }
+      }
+    }
+    const ids = [...missing].sort();
+    const named = ids.map((id) => (stagedBy.has(id) ? `${id} (staged in '${stagedBy.get(id)}')` : id));
+    const plans = [...new Set(stagedBy.values())];
+    return new CLIError(
+      `The part of '${plan.name}' needs ${ids.length} element(s) the base model does not have and the part does not add: ${named.join(", ")}. Nothing was landed.`,
+      ErrorCategory.USER,
+      [
+        ...(plans.length > 0
+          ? [`Land those elements first: changeset_commit with changeset ${plans.map((p) => `'${p}'`).join(" or ")} and ids naming them (a part of it lands the same way)`]
+          : []),
+        "Or add them to this part (ids, or crossing: \"include\"), or leave the links that need them staged (crossing: \"leave\" covers links to the plan's own adds)",
+      ]
+    );
   }
 
   /** Takes the changes of a plan that landed as `part` out of it, and records the part (#1388). */

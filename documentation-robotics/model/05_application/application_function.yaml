@@ -1413,7 +1413,7 @@ application.applicationfunction.model-save-layer:
   type: applicationfunction
   layer_id: application
   name: Model saveLayer
-  description: "Save a layer to disk (model/XX_layername/ .yaml): writes only the type files whose data changed, each through layerFileText, so only the entries that changed are rewritten (in id order in a sorted or new file, in place in one not yet sorted), and replaces or removes only files whose every entry the model loaded."
+  description: "Save a layer to disk (model/XX_layername/ .yaml): writes only the type files whose data changed, and replaces or removes only files whose every entry the model loaded; a file that failed to parse, holds other content or was added since the load is kept, and writing over one is refused."
   source_reference:
     provenance: extracted
     locations:
@@ -27620,7 +27620,7 @@ application.applicationfunction.relayout-model-files:
   type: applicationfunction
   layer_id: application
   name: relayoutModelFiles
-  description: Lays a model's element files out as dr writes them, in id order, data unchanged, or with dryRun lists the files not in dr's layout or not in id order. Only this reorders a whole file; a file is written only when its new text parses to the same data.
+  description: "Lays a model's element files out as dr writes them, data unchanged, or with dryRun lists the files not in dr's layout. The upgrade scan counts them, and plans it as a step of its own with project_upgrade relayout: true or dr upgrade --relayout. Moved from cli/scripts/relayout-model-files.ts, which now calls it (#1439)."
   source_reference:
     provenance: extracted
     locations:
@@ -27694,6 +27694,40 @@ application.applicationfunction.migration-registry-migration-kind:
     locations:
       - file: cli/src/core/migration-registry.ts
         symbol: MigrationRegistry.migrationKind
+  metadata:
+    created_at: 2026-11-25T16:42:35.476Z
+    updated_at: 2026-11-25T16:42:35.476Z
+    version: 1
+application.applicationfunction.files-a-landing-relays-out:
+  id: d7cdd876-3b1b-450d-af9c-95512ef7eee0
+  path: application.applicationfunction.files-a-landing-relays-out
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: filesALandingRelaysOut
+  description: "The element files a landing of a changeset's changes would write that are not in dr's layout: each file holding an element it adds, updates or deletes, and the file of each type it adds to (#1439)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-relayout.ts
+        symbol: filesALandingRelaysOut
+  metadata:
+    created_at: 2026-11-25T16:42:35.476Z
+    updated_at: 2026-11-25T16:42:35.476Z
+    version: 1
+application.applicationfunction.landing-relayout-note:
+  id: 60efb39d-ca69-4eb4-b48c-d910e09275d5
+  path: application.applicationfunction.landing-relayout-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingRelayoutNote
+  description: "The landing summary's line naming the files a landing would lay out anew, with project_upgrade relayout: true as the way to do it first in a commit of its own (#1439)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-relayout.ts
+        symbol: landingRelayoutNote
   metadata:
     created_at: 2026-11-25T16:42:35.476Z
     updated_at: 2026-11-25T16:42:35.476Z
@@ -28883,7 +28917,7 @@ application.applicationfunction.land-part:
   type: applicationfunction
   layer_id: application
   name: landPart
-  description: Lands a part of a plan as its own committed changeset and takes it out of the plan, which stays staged
+  description: Lands a part of a plan as its own committed changeset named by the hash of its changes, refuses it only for elements it needs that are neither in the base nor in the part, and records it in a file of its own in the plan's folder; the plan stays staged as the rest, with its metadata and base untouched
   source_reference:
     provenance: manual
     locations:
@@ -38497,54 +38531,122 @@ application.applicationfunction.compare-with-base:
     created_at: 2026-12-15T15:04:47.277Z
     updated_at: 2026-12-15T15:04:47.277Z
     version: 1
-application.applicationfunction.layer-file-text:
-  id: f79470b6-fdad-47d6-98c0-d552235422e7
-  path: application.applicationfunction.layer-file-text
+application.applicationfunction.landed-part-name:
+  id: 4c8751e2-ae21-4ed5-87d7-780093210683
+  path: application.applicationfunction.landed-part-name
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: layerFileText
-  description: "The text of a layer file for its elements' entries, written per entry over the file's current text: an entry whose data is unchanged keeps its bytes, a changed one is rewritten where it is, a removed one is dropped. In a file whose keys are in order (or a new file) a new entry is placed by its key, so the file stays sorted; in a file not in order it is appended. Falls back to writing the whole file (in the same order rule) when the text can't be split into one block per entry or the result would not parse to the data (#2286, #2118)."
+  name: landedPartName
+  description: "The name of the changeset that lands a part of a plan: <plan>-landed-<short hash of the part's changes>, so parallel branches don't pick the same name; a longer hash when that name is taken."
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/core/layer-file-text.ts
-        symbol: layerFileText
+      - file: cli/src/core/landed-part-records.ts
+        symbol: landedPartName
   metadata:
-    created_at: 2026-12-15T17:39:27.545Z
-    updated_at: 2026-12-15T17:39:27.545Z
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
     version: 1
-application.applicationfunction.layer-keys-in-order:
-  id: 5b420455-33b0-49dd-ad2c-22f3a93ea83c
-  path: application.applicationfunction.layer-keys-in-order
+application.applicationfunction.write-landed-record:
+  id: e7c80335-9dc2-4a0d-bde0-7a98abe9bed4
+  path: application.applicationfunction.write-landed-record
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: layerKeysInOrder
-  description: Whether a layer file's top-level keys are in key order (plain code-unit order), read from the text alone without parsing it, so a status check stays cheap on large files.
+  name: writeLandedRecord
+  description: Writes a landed part's record to its own file in the plan's folder, landed/<part id>.yaml, so parallel landings of parts of one plan never edit the same file.
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/core/layer-file-text.ts
-        symbol: layerKeysInOrder
+      - file: cli/src/core/landed-part-records.ts
+        symbol: writeLandedRecord
   metadata:
-    created_at: 2026-12-15T17:39:27.545Z
-    updated_at: 2026-12-15T17:39:27.545Z
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
     version: 1
-application.applicationfunction.unsorted-layer-files:
-  id: e6139dc6-6b17-47eb-994d-c285f5ca6001
-  path: application.applicationfunction.unsorted-layer-files
+application.applicationfunction.read-landed-records:
+  id: dde806ec-8561-433e-8b71-a804949f3c70
+  path: application.applicationfunction.read-landed-records
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: unsortedLayerFiles
-  description: "The element files of a model whose entries are not in key order, relative to the project root, found from their text: what project_status counts to say to run the relayout."
+  name: readLandedRecords
+  description: "Reads a plan's landed-part records from its landed/ folder, oldest first; a plan's legacy landed: list in metadata.yaml is read beside them."
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/core/model-relayout.ts
-        symbol: unsortedLayerFiles
+      - file: cli/src/core/landed-part-records.ts
+        symbol: readLandedRecords
   metadata:
-    created_at: 2026-12-15T17:39:27.545Z
-    updated_at: 2026-12-15T17:39:27.545Z
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.drop-landed-changes:
+  id: d82a488d-2e39-4553-ac96-f6ef0f5964f5
+  path: application.applicationfunction.drop-landed-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: dropLandedChanges
+  description: Drops from a plan's staged changes the ones its landed-part records say landed (same sequence and content), so a git union merge of changes.yaml that brings one back doesn't stage it again.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landed-part-records.ts
+        symbol: dropLandedChanges
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.staging-area-manager-part-needs-refusal:
+  id: 28365dde-bc6c-4472-989b-9ed5d0c52c78
+  path: application.applicationfunction.staging-area-manager-part-needs-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager partNeedsRefusal
+  description: The refusal to land a part of a plan whose links or changes need elements that are neither in the base nor in the part, naming them and the staged plan that adds each; null when everything it needs is there, whatever its dependency plan's status.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.partNeedsRefusal
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.staged-changeset-storage-remove-landed:
+  id: 3d4581b6-09bb-4e84-88e4-fc3a6c3b0a71
+  path: application.applicationfunction.staged-changeset-storage-remove-landed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagedChangesetStorage removeLanded
+  description: Take a landed part's changes out of its plan under the plan's file lock and write the part's own record (landed/<part id>.yaml) first, so parallel parts never touch the same file (#2167).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedChangesetStorage.removeLanded
+  metadata:
+    created_at: 2026-12-15T18:04:20.725Z
+    updated_at: 2026-12-15T18:04:20.725Z
+    version: 1
+application.applicationfunction.staging-area-manager-create-part:
+  id: 19185359-552d-4b97-b6d6-02b7a6817623
+  path: application.applicationfunction.staging-area-manager-create-part
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager createPart
+  description: Make the changeset that lands a part of a plan, named <plan>-landed-<hash of its changes> so parts landed on two branches never share a name (#2167).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.createPart
+  metadata:
+    created_at: 2026-12-15T18:04:20.725Z
+    updated_at: 2026-12-15T18:04:20.725Z
     version: 1

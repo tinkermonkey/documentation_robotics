@@ -337,14 +337,19 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs `changeset`, the id or name, and previews one at a time), if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so
    tell them that (`force` is ignored; `changeset_update` with `rebaseline: true` re-baselines a plan
-   Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
-   or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
-   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
-   with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest.
    whose base moved). Then commit the result's `filesToCommit`: the model's changed files, the manifest
    and the changeset's folder, with the code on the branch (`project_status` warns when a landed
    changeset's folder is untracked). A validation error refuses it, and so does a changeset-only
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
+   Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
+   or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
+   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
+   with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest. It is named
+   `<plan>-landed-<hash of its changes>` and recorded in a file of its own in the plan's folder, so parts
+   of one plan landed on parallel branches merge cleanly. It lands when the elements it needs are in the
+   base, even when a plan it depends on landed only in parts; otherwise it is refused, naming them.
+   After a part lands, the rest reads the base as moved (content-free drift): it needs no re-baseline,
+   which would rewrite the plan's base files on this branch and bring back the merge conflict.
    Never point them to the `dr` CLI. Once the model has an as-built landing
    (a bootstrap, or a keep-as-built changeset from `codebase_extract`), landing the plan doesn't
    reconcile the model with the code: `project_status` keeps counting code drift from that landing.
