@@ -661,6 +661,11 @@ export type ChangesetsSection =
       /** Set when base drift could not be checked. */
       driftUnknown?: string;
       /**
+       * Changeset folders that could not be read (a file with conflict markers, a landed-part record
+       * that isn't one): they are in none of the counts or lists here, and say which file to fix.
+       */
+      unreadable?: { id: string; error: string }[];
+      /**
        * Committed or recorded changesets whose folder under documentation-robotics/changesets/ git
        * doesn't track yet (#1367): a landing's files go in the PR with the code, this folder included.
        */
@@ -796,7 +801,7 @@ export async function collectLegacyMarker(
 export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsSection> {
   if (!ctx.projectRoot || !ctx.modelDir) return { status: "no-model" };
 
-  const changesets = await new StagedChangesetStorage(ctx.projectRoot).list();
+  const { changesets, unreadable } = await new StagedChangesetStorage(ctx.projectRoot).listWithProblems();
   const activeId = await readActiveChangesetId(ctx.projectRoot);
   const staged = changesets.filter((changeset) => changeset.status === "staged");
 
@@ -872,6 +877,7 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
     discarded: changesets.filter((changeset) => changeset.status === "discarded").length,
     recorded: changesets.filter((changeset) => changeset.status === "recorded").length,
     ...(driftUnknown ? { driftUnknown } : {}),
+    ...(unreadable.length > 0 ? { unreadable } : {}),
     ...(legacyMarker ? { legacyMarker } : {}),
     ...(untracked ? { untracked } : {}),
   };

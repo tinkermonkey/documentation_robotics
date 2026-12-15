@@ -338,8 +338,8 @@ export function suggestNextStep(s: Sections, ctx: { root: string; rootPath?: str
       ? driftAsInformation(s)
       : undefined;
   const informed = info ? { ...picked, info } : picked;
-  const step = withUntrackedNote(
-    withLegacyMarkerNote(withServerNote(withIndexNote(informed, s), s), s),
+  const step = withUnreadableNote(
+    withUntrackedNote(withLegacyMarkerNote(withServerNote(withIndexNote(informed, s), s), s), s),
     s
   );
   if (!ctx.rootPath) return step;
@@ -425,6 +425,15 @@ function withUntrackedNote(step: NextStep, s: Sections): NextStep {
   const untracked = s.changesets?.status === "ok" ? s.changesets.untracked : undefined;
   if (!untracked) return step;
   return { ...step, summary: `${step.summary} Also: ${untracked.note}` };
+}
+
+/** Changeset folders DR could not read (a landed-part record with conflict markers, say), whatever the step: each says which file to fix. */
+function withUnreadableNote(step: NextStep, s: Sections): NextStep {
+  const unreadable = s.changesets?.status === "ok" ? s.changesets.unreadable : undefined;
+  if (!unreadable?.length) return step;
+  const first = unreadable[0];
+  const more = unreadable.length > 1 ? ` (and ${unreadable.length - 1} more in changesets.unreadable)` : "";
+  return { ...step, summary: `${step.summary} Also: changeset '${first.id}' could not be read and is not in the lists${more}: ${first.error.split("\n")[0]}` };
 }
 
 /** The restart advice for the process answering (central, or in-process). */

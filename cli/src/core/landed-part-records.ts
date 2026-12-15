@@ -6,7 +6,7 @@
  * both named their part `<plan>-landed-N` with the same N, and both appended to the plan's
  * `landed:` list (and bumped its `lastSequence`) in `metadata.yaml`, so the merge conflicted.
  *
- * Now a part is named by a short hash of its changes, and its record is a file of its own,
+ * Now a part is named by a short hash of its changes (and a nonce, so identical parts differ), and its record is a file of its own,
  * `landed/<part id>.yaml` in the plan's folder: two branches never write the same file. The record
  * lists each change that left the plan (its sequence and a hash of its content), so a change that
  * git's union merge of `changes.yaml` brings back (one branch removed its line, the other edited a
@@ -18,7 +18,7 @@
  * beside the files and never rewritten into them, and their `-landed-N` names keep working.
  */
 
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import yaml from "yaml";
@@ -52,12 +52,21 @@ export function hasRecordFile(part: LandedPart): boolean {
 
 /**
  * The name of the changeset that lands a part of `planName`: `<plan>-landed-<hash>`, the hash of the
- * plan's id and the part's changes, so two branches landing different parts never pick the same
- * name. When the name is taken (the same part made again), a longer hash, then a counter.
+ * plan's id, the part's changes and a nonce. Different parts never pick the same name, and neither
+ * do two branches that land exactly the same part: the nonce is the part's own, so after a merge the
+ * plan lists two parts under two names (#2302). Nothing reads the hash back; the name is only a
+ * label that does not collide. When the name is taken, a longer hash, then a counter.
  */
-export function landedPartName(planName: string, planId: string, changes: StagedChange[], taken: ReadonlySet<string>): string {
+export function landedPartName(
+  planName: string,
+  planId: string,
+  changes: StagedChange[],
+  taken: ReadonlySet<string>,
+  nonce: string = randomBytes(8).toString("hex")
+): string {
   const hash = createHash("sha256")
     .update(planId)
+    .update(nonce)
     .update(stableJson([...changes].sort((a, b) => a.sequenceNumber - b.sequenceNumber).map((c) => [c.sequenceNumber, changeContent(c)])))
     .digest("hex");
   for (const length of [8, 12, 16]) {
@@ -81,9 +90,13 @@ export async function writeLandedRecord(changesetPath: string, part: LandedPart)
   await atomicWrite(recordFile(changesetPath, part.id), yaml.stringify(part));
 }
 
+const CONFLICT_MARKER = /^(<{7}|={7}|>{7})( |$)/m;
+
 /**
- * A plan's landed-part records, oldest first. A record that can't be read is skipped with a warning:
- * the part landed, and the plan reads as it would without the record.
+ * A plan's landed-part records, oldest first. A record that can't be read or isn't a record throws,
+ * naming the file and what to do: a record dropped from the read would bring the changes it names
+ * back into the plan, where they land twice. The plan then fails to load, so a changeset list
+ * reports it as unreadable (listWithProblems) and landing it is refused until the record is fixed.
  */
 export async function readLandedRecords(changesetPath: string): Promise<LandedPart[]> {
   let names: string[];
@@ -95,13 +108,28 @@ export async function readLandedRecords(changesetPath: string): Promise<LandedPa
   const records: LandedPart[] = [];
   for (const name of names) {
     const file = path.join(changesetPath, LANDED_DIR, name);
+    const next =
+      `Fix it, keeping one copy of the record (git checkout <branch> -- ${file}), ` +
+      `so the changes it names stay out of the plan; the plan can't be read or landed until then.`;
+    let text: string;
     try {
-      const parsed = yaml.parse(await readFile(file, "utf-8")) as LandedPart | null;
-      if (parsed && typeof parsed === "object" && typeof parsed.id === "string" && Array.isArray(parsed.changes)) records.push(parsed);
-      else console.warn(`Warning: skipped the landed-part record ${file}: it is not a record`);
+      text = await readFile(file, "utf-8");
     } catch (error) {
-      console.warn(`Warning: could not read the landed-part record ${file}: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`the landed-part record ${name} could not be read (${file}): ${error instanceof Error ? error.message : String(error)}. ${next}`);
     }
+    if (CONFLICT_MARKER.test(text)) {
+      throw new Error(`the landed-part record ${name} has git conflict markers (${file}). ${next}`);
+    }
+    let parsed: LandedPart | null;
+    try {
+      parsed = yaml.parse(text) as LandedPart | null;
+    } catch (error) {
+      throw new Error(`the landed-part record ${name} is not valid YAML (${file}): ${error instanceof Error ? error.message : String(error)}. ${next}`);
+    }
+    if (!parsed || typeof parsed !== "object" || typeof parsed.id !== "string" || !Array.isArray(parsed.changes)) {
+      throw new Error(`the landed-part record ${name} is not a record: it needs an id and a list of changes (${file}). ${next}`);
+    }
+    records.push(parsed);
   }
   return records.sort((a, b) => String(a.at).localeCompare(String(b.at)) || a.id.localeCompare(b.id));
 }

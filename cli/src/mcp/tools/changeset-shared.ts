@@ -114,8 +114,21 @@ export function changesetArg(args: object, options: ChangesetArgOptions = {}): s
   return value;
 }
 
-/** The refusal for a changeset no one staged under that id or name. */
-function changesetNotFound(id: string): CLIError {
+/**
+ * The refusal for a changeset no one staged under that id or name. When some changeset folders
+ * can't be read, the one asked for may be among them (a lookup by name skips them): the refusal
+ * names each with its error, so the answer is to fix the file, not "not found" (#2302).
+ */
+async function changesetNotFound(manager: StagingAreaManager, id: string): Promise<CLIError> {
+  const { unreadable } = await manager.listWithProblems().catch(() => ({ unreadable: [] as { id: string; error: string }[] }));
+  if (unreadable.length > 0) {
+    return new CLIError(
+      `Changeset ${id} was not found among the changesets that could be read; ${unreadable.length} folder(s) could not be read, and it may be one of them: ` +
+        unreadable.map((u) => `${u.id}: ${u.error.split("\n")[0]}`).join("; "),
+      ErrorCategory.NOT_FOUND,
+      ["Fix the file the error names (restore it from git or resolve its conflict), then try again", 'Use "changeset_list" to see the unreadable folders']
+    );
+  }
   return new CLIError(`Changeset ${id} not found`, ErrorCategory.NOT_FOUND, [
     'Use "changeset_list" to see the staged changesets (status: "all" lists every one)',
   ]);
@@ -135,7 +148,7 @@ export async function assertChangesetsExist(rootPath: string | undefined, names:
   if (!existsSync(path.join(root, "documentation-robotics"))) return;
   const manager = new StagingAreaManager(root);
   for (const name of wanted) {
-    if (!(await manager.load(name))) throw changesetNotFound(name);
+    if (!(await manager.load(name))) throw await changesetNotFound(manager, name);
   }
 }
 
@@ -154,7 +167,7 @@ export async function resolveChangeset(
     ]);
   }
   const changeset = await manager.load(id);
-  if (!changeset) throw changesetNotFound(id);
+  if (!changeset) throw await changesetNotFound(manager, id);
   return changeset;
 }
 
