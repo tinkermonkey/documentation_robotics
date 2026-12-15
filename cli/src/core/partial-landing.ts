@@ -55,6 +55,8 @@ export interface PartPlan {
   elements: string[];
   /** The elements `include` brought along because a chosen element's link reaches them. */
   included: string[];
+  /** The links that brought each of `included` along (the far end is `outside`). */
+  includedVia: CrossingLink[];
   /** Sequence numbers of the staged changes that land (elements' and links'). */
   sequences: number[];
   /** Relationship changes that land. */
@@ -173,14 +175,17 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
 
   let crossing = crossingOf(chosen);
   const included: string[] = [];
+  const includedVia: CrossingLink[] = [];
   if (policy === "include") {
     // One level: the far ends of the links come along; links from them to others stay in the plan.
-    for (const link of crossing) {
+    const first = crossing;
+    for (const link of first) {
       if (!chosen.has(link.outside)) {
         chosen.add(link.outside);
         included.push(link.outside);
       }
     }
+    includedVia.push(...first.filter((link) => included.includes(link.outside)));
     crossing = crossingOf(chosen);
   }
 
@@ -211,6 +216,7 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     selection: how.join(" and "),
     elements: [...chosen].sort(),
     included,
+    includedVia,
     sequences,
     relationships,
     crossing,

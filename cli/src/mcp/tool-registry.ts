@@ -192,7 +192,7 @@ export function registeredInputSchema(toolName: string, shape: ZodRawShape) {
   const run = schema._zod.run;
   schema._zod.run = (payload, ctx) => {
     const { args, notes } = normalizeToolArguments(toolName, payload.value, accepted);
-    payload.value = args;
+    payload.value = readStringBooleans(full, args);
     const noted = (result: typeof payload) => {
       if (notes.length > 0 && result.value !== null && typeof result.value === "object") {
         Object.defineProperty(result.value, ARGUMENT_NOTES, { value: notes, enumerable: false });
@@ -203,6 +203,26 @@ export function registeredInputSchema(toolName: string, shape: ZodRawShape) {
     return result instanceof Promise ? result.then(noted) : noted(result);
   };
   return schema;
+}
+
+/**
+ * A boolean sent as the string "true" or "false" (some clients stringify every argument) is read as the
+ * boolean, for a field that takes a boolean and does not take that string: a field that accepts the
+ * string (a plain string, an enum holding it) is left as sent.
+ */
+export function readStringBooleans(shape: ZodRawShape, args: unknown): unknown {
+  if (args === null || typeof args !== "object" || Array.isArray(args)) return args;
+  let out: Record<string, unknown> | undefined;
+  for (const [key, value] of Object.entries(args)) {
+    if (value !== "true" && value !== "false") continue;
+    const field = Object.hasOwn(shape, key) ? shape[key] : undefined;
+    if (!field) continue;
+    const asBoolean = value === "true";
+    if (z.safeParse(field, value).success || !z.safeParse(field, asBoolean).success) continue;
+    out ??= { ...(args as Record<string, unknown>) };
+    out[key] = asBoolean;
+  }
+  return out ?? args;
 }
 
 /** The notes a parse left on the arguments it returned (none when it read no synonym). */
