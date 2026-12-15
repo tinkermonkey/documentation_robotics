@@ -36644,7 +36644,7 @@ application.applicationfunction.in-cli-terms:
   type: applicationfunction
   layer_id: application
   name: inCliTerms
-  description: "Rewrites the text of an MCP tool's refusal for the CLI: each tool name becomes the command the tool-to-command table gives it (or says that no CLI command does it), and rootPath reads --model. The one table also serves nextStep.cli of dr project status."
+  description: "Rewrites the text of an MCP tool's answer for the CLI: each tool name becomes the command the tool-to-command table gives it (or says that no CLI command does it), and rootPath reads --model. Used for a refusal and, through answerInCliTerms, for the prose of a successful answer; the one table also serves nextStep.cli of dr project status."
   source_reference:
     provenance: manual
     locations:
@@ -38112,11 +38112,11 @@ application.applicationfunction.create-export-manager:
   type: applicationfunction
   layer_id: application
   name: createExportManager
-  description: An ExportManager with every format `dr export` offers; the command's help text lists the formats from it, so a format registered here shows there.
+  description: An ExportManager with every format the model can be exported to; `dr export`, its help text and the model_export MCP tool all take their formats from it, so a format registered here is offered, listed and accepted everywhere.
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/commands/export.ts
+      - file: cli/src/export/default-exporters.ts
         symbol: createExportManager
   metadata:
     created_at: 2026-12-15T02:00:32.964Z
