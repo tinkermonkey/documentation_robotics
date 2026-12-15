@@ -77850,6 +77850,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.layer-file-text-2286-edits-a-crlf-file-per-entry-and-keeps-its-crlf-line-breaks
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.layer-file-text-2286-edits-a-file-not-in-order-in-place-keeps-its-order-and-appends-a-new-entry
   target: application.applicationfunction.layer-file-text
   predicate: tests
@@ -77899,6 +77905,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.layer-file-text-2286-rewrites-a-changed-entry-where-it-is-and-drops-a-removed-one
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-warns-naming-the-file-when-it-writes-a-file-whole
   target: application.applicationfunction.layer-file-text
   predicate: tests
   layer: testing

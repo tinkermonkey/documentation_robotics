@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797358570492-awoi951dq",
+  "changesetName": "2286-review-fixes",
+  "gitHead": "e8e415addcbe3ff4eccbbb9546feaa26917225d9",
+  "since": "38c04625",
+  "layers": null,
+  "writtenAt": "2026-12-15T18:16:12.230Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-edits-a-crlf-file-per-entry-and-keeps-its-crlf-line-breaks",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > edits a CRLF file per entry and keeps its CRLF line breaks",
+      "name": "layerFileText (#2286) > edits a CRLF file per entry and keeps its CRLF line breaks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-warns-naming-the-file-when-it-writes-a-file-whole",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > warns, naming the file, when it writes a file whole",
+      "name": "layerFileText (#2286) > warns, naming the file, when it writes a file whole",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

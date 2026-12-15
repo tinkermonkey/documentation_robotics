@@ -1,0 +1,15 @@
+id: changeset-1797358582529-89pyh3dh8
+name: 2286-review-fixes-plan
+description: |-
+  Review fixes on PR #2300 (#2286): `layerFileText` keeps a CRLF file's line breaks and warns, naming the file, when it writes a layer file whole.
+
+  **In scope:** two test sketches of `application.applicationfunction.layer-file-text` (CRLF, whole-file warning). No element changes: the fixes are inside `layerFileText`.
+
+  **Done when:** the sketches are in the model, linked to what they test.
+created: 2026-12-15T18:16:22.591Z
+modified: 2026-12-15T18:16:59.252Z
+status: committed
+baseSnapshot: v2:sha256:c31d9bfeb3da01de3834dc8f3d5f226642d0a09d991bceafcf8f471374c9c2e5
+origin:
+  kind: plan
+purpose: plan
