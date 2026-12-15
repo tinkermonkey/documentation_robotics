@@ -1161,6 +1161,7 @@ application.applicationservice.changeset-adopt-source-references-handler:
   type: applicationservice
   layer_id: application
   name: changesetAdoptSourceReferencesHandler
+  description: changeset_adopt_source_references. With only the plan and no references it says which of the plan's elements carry a source reference already (or lack one) instead of asking for against; plan is read as changeset.
   attributes:
     serviceType: synchronous
   source_reference:

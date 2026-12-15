@@ -2551,6 +2551,7 @@ application.applicationfunction.adopt-source-references:
   type: applicationfunction
   layer_id: application
   name: adoptSourceReferences
+  description: "Copies the source references verify lists onto the plan. A reference whose location no longer resolves in the current code, or whose file changed since the as-built record was read while the plan's own reference resolves, is not copied: it is listed in skipped for the agent to check, and ids copies it once the agent has."
   source_reference:
     provenance: extracted
     locations:
@@ -38427,4 +38428,55 @@ application.applicationfunction.fold-into-staged-update:
   metadata:
     created_at: 2026-12-15T12:39:30.545Z
     updated_at: 2026-12-15T12:39:30.545Z
+    version: 1
+application.applicationfunction.source-location-resolves:
+  id: 9de548df-0ca4-4ce3-bce1-ac9dd6df8b40
+  path: application.applicationfunction.source-location-resolves
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sourceLocationResolves
+  description: "Whether a source location (file, symbol) still resolves in the current code: the file exists under the codebase root and, when a symbol is named, the file holds it. What it can't confirm it reports as not resolving, for the agent to check; it decides nothing."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: sourceLocationResolves
+  metadata:
+    created_at: 2026-12-15T14:52:38.149Z
+    updated_at: 2026-12-15T14:52:38.149Z
+    version: 1
+application.applicationfunction.files-changed-since:
+  id: bfb5f81c-178d-426b-ac48-fc67df455535
+  path: application.applicationfunction.files-changed-since
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: filesChangedSince
+  description: "Which of the given files differ between a commit and the working tree, as git sees them (DR's own folders excluded): the as-built record's reading is older than them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-staleness.ts
+        symbol: filesChangedSince
+  metadata:
+    created_at: 2026-12-15T14:52:38.149Z
+    updated_at: 2026-12-15T14:52:38.149Z
+    version: 1
+application.applicationfunction.plan-references-standing:
+  id: 77bc3af9-3763-4321-b9ec-c622d974d684
+  path: application.applicationfunction.plan-references-standing
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planReferencesStanding
+  description: "Where a plan's own source references stand, for a call that names the plan and nothing to compare it with or set: the code-level elements it adds or updates that carry a reference, and those that have none. A plan whose updates already set sourceFile and sourceSymbol has nothing to copy and says so."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-adopt-source-references.ts
+        symbol: planReferencesStanding
+  metadata:
+    created_at: 2026-12-15T15:08:53.246Z
+    updated_at: 2026-12-15T15:08:53.246Z
     version: 1

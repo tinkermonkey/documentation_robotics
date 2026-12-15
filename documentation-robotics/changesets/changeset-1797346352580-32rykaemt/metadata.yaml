@@ -1,0 +1,15 @@
+id: changeset-1797346352580-32rykaemt
+name: adopt-and-discard-2255-2275
+description: |-
+  Fix #2255 and #2275 about changeset_adopt_source_references and changeset_discard.
+
+  **In scope:** `application.applicationfunction.adopt-source-references` and `adopt-verified-source-references` (a reference whose location no longer resolves in the current code, or an as-built older than the files it names while the plan's own reference resolves, is listed for the agent to check, not copied; ids confirms), `application.applicationservice.changeset-adopt-source-references-handler` (a plan whose references are already set says so instead of asking for `against`; `plan` read as `changeset`), `changeset_discard` (missing `confirm` reaches the refusal that names it), codebase_extract's refusal to write into a landed or recorded changeset (says what to run next).
+
+  **Done when:** each report has a test that failed before; the verify and adopt tools name the next step; no reference is copied that the code no longer holds.
+created: 2026-12-15T14:52:32.642Z
+modified: 2026-12-15T15:11:57.641Z
+status: committed
+baseSnapshot: v2:sha256:f2ad4ce83273dbc355d76cd1ffbbcc05831a09447785c2d76b003c6e3172394d
+origin:
+  kind: plan
+purpose: plan

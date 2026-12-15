@@ -1,0 +1,14 @@
+id: changeset-1797347056653-n5mf4rrmt
+name: adopt-and-discard-2255-2275-as-built
+description: "As-built record of the build of adopt-and-discard-2255-2275 (#2255, #2275): verify the plan against the code."
+created: 2026-12-15T15:04:16.741Z
+modified: 2026-12-15T15:11:58.117Z
+status: recorded
+baseSnapshot: v2:sha256:f2ad4ce83273dbc355d76cd1ffbbcc05831a09447785c2d76b003c6e3172394d
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797346352580-32rykaemt
+scope:
+  since: origin/main
+  codeCommit: 9309227a4133fe02f2058b58dce816081b8c0817

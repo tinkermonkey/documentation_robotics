@@ -7838,6 +7838,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.adopt-source-references
+  target: application.applicationfunction.source-location-resolves
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.adopt-source-references
   target: application.applicationfunction.staging-area-manager-amend-in-place
   predicate: depends-on
   layer: application
@@ -7872,6 +7877,16 @@
   category: structural
 - source: application.applicationfunction.adopt-verified-source-references
   target: application.applicationfunction.adopt-source-references
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.adopt-verified-source-references
+  target: application.applicationfunction.files-changed-since
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.adopt-verified-source-references
+  target: application.applicationfunction.record-behind
   predicate: depends-on
   layer: application
   category: structural
@@ -19861,6 +19876,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.files-changed-since
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.files-outside
   target: data-model.objectschema.files-changed
   predicate: accesses
@@ -28870,6 +28891,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.plan-references-standing
+  target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-references-standing
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.plan-relationship-add
   target: data-model.objectschema.relationship-staging-relationship-triple
   predicate: accesses
@@ -35669,6 +35701,12 @@
   target: application.applicationfunction.resolve-source
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.source-location-resolves
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.source-of
   target: data-model.schemadefinition.suggestion-source
@@ -50524,6 +50562,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-decided-as-built-changeset-34a96cb1
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-a-reference-whose-file-is-gone-and-copies-one-8b4e2b7c
+  target: application.applicationfunction.adopt-source-references
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-that-no-longer-resolves-43c21d94
+  target: application.applicationfunction.adopt-source-references
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-whose-file-changed-since-27db793f
+  target: application.applicationfunction.source-location-resolves
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.adoption-result-accounts-for-every-item-past-the-limit-copied-ones-by-id-skipped-ones-under-their-29387810
   target: application.applicationfunction.adoption-result
   predicate: tests
@@ -52698,6 +52760,42 @@
   category: structural
 - source: testing.testcasesketch.changes-spec-version-round-2-bug-2-is-true-only-when-the-manifest-diff-swaps-one-spec-version-for-4f1d3eca
   target: application.applicationfunction.changes-spec-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-05ad815b
+  target: application.applicationfunction.plan-references-standing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-f5fe9bc6
+  target: application.applicationfunction.plan-references-standing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-reads-plan-as-39eeaa11
+  target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-refuses-a-78e426b0
+  target: application.applicationservice.changeset-discard-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-still-refuses-5af241b9
+  target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-source-references-without-against-1742-with-only-the-plan-it-says-where-the-plans-1686943b
+  target: application.applicationservice.changeset-adopt-source-references-handler
   predicate: tests
   layer: testing
   targetLayer: application

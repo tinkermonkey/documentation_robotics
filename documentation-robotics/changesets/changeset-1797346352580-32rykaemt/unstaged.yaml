@@ -1,0 +1,2 @@
+- {"sequence":7,"removedAt":10,"change":{"type":"relationship-add","elementId":"application.applicationfunction.source-location-resolves::depends-on::application.applicationfunction.staged-source-reference","layerName":"application","after":{"source":"application.applicationfunction.source-location-resolves","target":"application.applicationfunction.staged-source-reference","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-15T14:52:48.380Z"}}
+#
