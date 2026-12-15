@@ -4,7 +4,7 @@
  * `dr mcp` started from the installed `dr` bridges to the shared central process, which every
  * session of the farm uses. Started from any other binary (`node <checkout>/cli/dist/cli.js mcp`)
  * it serves in process: the tools answer with that binary's own code and the session's own
- * environment (Tier 1 credentials included), and no root is registered in the user farm. The
+ * environment (Tier 1 credentials included), and its tools register no root in the user farm (the viewer tools, `review_open` and `viewer_link`, still do: the viewer is the central process). The
  * installed `dr` is found from the `dr` the PATH names and from the global node_modules next to
  * the running node, each resolved through symlinks to a package named `@documentation-robotics/cli`:
  * this process is the installed one when its own package folder is one of them.
@@ -92,16 +92,24 @@ export async function findInstalledCliRoots(options: FindInstalledOptions = {}):
       // Not on this PATH entry.
     }
   }
-  const nodeDir = path.dirname(options.execPath ?? process.execPath);
-  const globalPackage =
-    platform === "win32"
-      ? path.join(nodeDir, "node_modules", CLI_PACKAGE_NAME)
-      : path.join(nodeDir, "..", "lib", "node_modules", CLI_PACKAGE_NAME);
-  try {
-    const root = await cliPackageAbove(path.join(await realpath(globalPackage), "package.json"));
-    if (root) found.add(await realpath(root));
-  } catch {
-    // No global install beside this node.
+  // Where a global install keeps the package next to the folder its `dr` is linked from, or next to node:
+  // npm's prefix on Windows holds `dr.cmd` (a script, not a symlink) beside `node_modules`, a Unix prefix
+  // keeps it under `lib/node_modules` beside `bin`. A shim that follows neither (Volta, pnpm) isn't found,
+  // so its `dr mcp` serves in process: DR_MCP_IN_PROCESS=0 bridges it.
+  const prefixes = (env.PATH ?? env.Path ?? "").split(path.delimiter).filter(Boolean);
+  prefixes.push(path.dirname(options.execPath ?? process.execPath));
+  for (const dir of prefixes) {
+    for (const globalPackage of [
+      path.join(dir, "node_modules", CLI_PACKAGE_NAME),
+      path.join(dir, "..", "lib", "node_modules", CLI_PACKAGE_NAME),
+    ]) {
+      try {
+        const root = await cliPackageAbove(path.join(await realpath(globalPackage), "package.json"));
+        if (root) found.add(await realpath(root));
+      } catch {
+        // No global install there.
+      }
+    }
   }
   return [...found];
 }
@@ -132,7 +140,7 @@ export function describeMcpServing(decision: McpServingDecision, version: string
   const where = `CLI ${version} (spec ${spec}) from ${decision.packageRoot}`;
   switch (decision.reason) {
     case "override-in-process":
-      return `serving in process: ${where}; ${MCP_IN_PROCESS_ENV}=1 asked for it. No root is registered in the user farm.`;
+      return `serving in process: ${where}; ${MCP_IN_PROCESS_ENV}=1 asked for it. Its tools register no root in the user farm.`;
     case "override-bridge":
       return `bridging, as ${MCP_IN_PROCESS_ENV}=0 asked, though this binary is not known to be the installed dr (${where}).`;
     case "installed-dr":
@@ -141,7 +149,7 @@ export function describeMcpServing(decision: McpServingDecision, version: string
       const installed = decision.installed.length > 0 ? `the installed dr is at ${decision.installed.join(", ")}` : "no installed dr was found";
       return (
         `serving in process: ${where}, started from a binary other than the installed dr (${installed}), so its tools answer ` +
-        `with its own code and no root is registered in the user farm. ${MCP_IN_PROCESS_ENV}=0 bridges to the shared DR process instead.`
+        `with its own code and its tools register no root in the user farm. ${MCP_IN_PROCESS_ENV}=0 bridges to the shared DR process instead.`
       );
     }
   }

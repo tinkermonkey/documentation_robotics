@@ -11,7 +11,7 @@
  *   it takes the farm's record, so every new caller finds it, and the older one keeps serving what is
  *   open on it until that goes away (#2181). Only when that start fails is the older one returned as it
  *   is, with a notice saying why. One started attached or with its own options (`restartsWhenStale: false`
- *   on its record) is never superseded: it would be hidden from `dr serve --status` and `--stop`, so it is
+ *   on its record) is never superseded or stopped, in use or idle: it would be hidden from `dr serve --status` and `--stop`, so it is
  *   returned as it is, with a notice that says so (#2234).
  * - A running process is returned once it answers `/health`. One that doesn't is returned with a
  *   notice naming its log, never reported as still starting (#1282).
@@ -176,24 +176,25 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
         health = await deps.fetchHealth(running.record, running.token);
       }
       const inUse = health ? describeUse(health) : "";
+      // Started attached or with its own options, it never stops itself, and a newer process taking the
+      // record would hide it from `dr serve --status` and `--stop`: leave it alone, in use or idle (#2234).
+      if (running.record.restartsWhenStale === false) {
+        return {
+          record: running.record,
+          token: running.token,
+          started: false,
+          notice:
+            `The DR process for ${farm.root} (pid ${running.record.pid}) runs CLI ${running.record.cliVersion}, ` +
+            `older than this CLI (${cliVersion}), and is ${inUse ? `in use (${inUse})` : "idle"}. ` +
+            "It was started attached (dr serve --foreground) or with its own options, so it never stops itself and no process " +
+            "on this CLI was started beside it: that one would hide it from `dr serve --status` and `dr serve --stop`. " +
+            "Once it is not needed, stop it (dr serve --stop, or Ctrl-C in its terminal), and the next dr MCP session starts a process on this CLI.",
+        };
+      }
       if (inUse) {
         const kept =
           `The DR process for ${farm.root} (pid ${running.record.pid}) runs CLI ${running.record.cliVersion}, ` +
           `older than this CLI (${cliVersion}), and is in use (${inUse}). `;
-        // Started attached or with its own options, it never stops itself, and a newer process taking the
-        // record would hide it from `dr serve --status` and `--stop`: leave it alone (#2234).
-        if (running.record.restartsWhenStale === false) {
-          return {
-            record: running.record,
-            token: running.token,
-            started: false,
-            notice:
-              kept +
-              "It was started attached (dr serve --foreground) or with its own options, so it never stops itself and no process " +
-              "on this CLI was started beside it: that one would hide it from `dr serve --status` and `dr serve --stop`. " +
-              "Once what uses it is done, stop it (dr serve --stop, or Ctrl-C in its terminal), and the next dr MCP session starts a process on this CLI.",
-          };
-        }
         const marker = await claimStartingMarker(farm.root, env, deps);
         if (!marker) {
           // Someone else is starting its replacement: wait for its record, and keep this one when it doesn't come.

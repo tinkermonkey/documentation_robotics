@@ -9,7 +9,7 @@
  *   written into it.
  * - stdio, from any other binary (`node <checkout>/cli/dist/cli.js mcp`): serves in process, so the
  *   tools answer with that binary's own code and the session's own environment, and no root is
- *   registered in the user farm. Which binary is the installed `dr`: utils/serving-mode.ts.
+ *   registered in the user farm (the viewer tools still register the root they open). Which binary is the installed `dr`: utils/serving-mode.ts.
  *   Either way one stderr line says which, with the serving CLI version.
  * - `--http` (or `--transport http`): finds or starts the central process and prints its MCP
  *   endpoint (`http://127.0.0.1:<port>/mcp`) and the token file a client authenticates with, then
@@ -148,7 +148,7 @@ export async function mcpHttpEndpoint(ensure: EnsureCentralServer, options: McpC
 
 /**
  * Serves the tools in this process over stdio, as one MCP session (see the header). The session has
- * no project registry, so nothing it serves is registered in the user farm.
+ * no project registry, so its tools register no root in the user farm.
  */
 async function serveInProcess(decision: McpServingDecision, env: NodeJS.ProcessEnv = process.env): Promise<void> {
   setServingInProcess(decision);

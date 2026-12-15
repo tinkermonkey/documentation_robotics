@@ -65,6 +65,27 @@ describe("findInstalledCliRoots", () => {
     expect(found).toEqual([await realpath(globalPkg)]);
   });
 
+  it("names the package beside a PATH folder whose `dr` is a script, not a symlink (npm's Windows prefix)", async () => {
+    const root = await scratch();
+    const prefix = path.join(root, "npm");
+    const globalPkg = path.join(prefix, "node_modules", CLI_PACKAGE_NAME);
+    await mkdir(globalPkg, { recursive: true });
+    await writeFile(path.join(globalPkg, "package.json"), JSON.stringify({ name: CLI_PACKAGE_NAME, version: "0.20.0" }));
+    await writeFile(path.join(prefix, "dr.cmd"), "@echo off\r\nnode \"%~dp0\\node_modules\\@documentation-robotics\\cli\\dist\\cli.js\" %*\r\n");
+    const found = await findInstalledCliRoots({ env: { PATH: prefix }, execPath: path.join(root, "elsewhere", "node.exe"), platform: "win32" });
+    expect(found).toEqual([await realpath(globalPkg)]);
+  });
+
+  it("names the package under lib/node_modules of a PATH folder's prefix (a Unix prefix whose node lives elsewhere)", async () => {
+    const root = await scratch();
+    const globalPkg = path.join(root, "homebrew", "lib", "node_modules", CLI_PACKAGE_NAME);
+    await mkdir(globalPkg, { recursive: true });
+    await writeFile(path.join(globalPkg, "package.json"), JSON.stringify({ name: CLI_PACKAGE_NAME, version: "0.20.0" }));
+    await mkdir(path.join(root, "homebrew", "bin"), { recursive: true });
+    const found = await findInstalledCliRoots({ env: { PATH: path.join(root, "homebrew", "bin") }, execPath: path.join(root, "Cellar", "node", "bin", "node"), platform: "linux" });
+    expect(found).toEqual([await realpath(globalPkg)]);
+  });
+
   it("ignores a `dr` that is not this package, and finds nothing when there is none", async () => {
     const root = await scratch();
     const bin = path.join(root, "bin");
@@ -104,7 +125,7 @@ describe("decideMcpServing", () => {
     expect(said).toContain("CLI 0.20.0");
     expect(said).toContain(checkout.pkg);
     expect(said).toContain(installed.pkg);
-    expect(said).toContain("no root is registered in the user farm");
+    expect(said).toContain("register no root in the user farm");
   });
 
   it("serves in process when no installed dr is found at all", async () => {

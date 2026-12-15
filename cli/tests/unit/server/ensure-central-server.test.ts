@@ -294,6 +294,19 @@ describe("ensureCentralServer", () => {
     expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);
   });
 
+  it("does not stop an idle older process started attached or with its own options either (#2234)", async () => {
+    const { env, running, deps, alive } = await fixture();
+    const attached = await running("0.9.0", undefined, { restartsWhenStale: false });
+    const idle: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 0, mcpSessions: 0, drBotTurns: 0 };
+    const { ensure, spawned, killed } = deps({ fetchHealth: async () => idle });
+    const kept = await ensure({ env });
+    expect(spawned).toHaveLength(0);
+    expect(killed).toHaveLength(0);
+    expect(kept.record.pid).toBe(attached);
+    expect(kept.notice).toContain("is idle");
+    expect(alive.has(attached)).toBe(true);
+  });
+
   it("still starts a process beside an older one that restarts itself when idle (#2234)", async () => {
     const { env, running, deps } = await fixture();
     const old = await running("0.9.0"); // no restartsWhenStale: false on its record
