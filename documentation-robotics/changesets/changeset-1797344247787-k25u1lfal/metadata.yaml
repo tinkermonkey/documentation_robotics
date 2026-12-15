@@ -1,0 +1,14 @@
+id: changeset-1797344247787-k25u1lfal
+name: extract-a27b552..bfcaa72
+description: verify fresh-worktree-tests-2236 against the build
+created: 2026-12-15T14:17:27.851Z
+modified: 2026-12-15T14:21:56.473Z
+status: recorded
+baseSnapshot: v2:sha256:cd4e4b0778588b0ff7fca1c5a0486c8066dcb6d9486319e641bf257190a45ec7
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797344161487-kotmt0340
+scope:
+  since: origin/main
+  codeCommit: bfcaa72a7641cac7232c031b1a256e5203df4c72

@@ -78,6 +78,11 @@ export interface StatusContext {
   /** What was installed when this process started (default: runningCodeBaseline); tests pass their own. */
   runningCodeBaseline?: () => Promise<InstalledCli | null>;
   /**
+   * When this process started, ms since the epoch (default: from process.uptime(), which a test
+   * pins so what it expects doesn't depend on how old the test process is, #2271).
+   */
+  startedAt?: number;
+  /**
    * Which staged changesets get their base drift described in full (what changed in the base and
    * what overlaps). Describing costs a pass over the model per changeset, and the status opens
    * every session, so by default only the active one is; the others get the state, what a landing
@@ -377,6 +382,9 @@ async function collectServerSection(ctx: StatusContext): Promise<ServerSection> 
   const startedAt = Date.parse(section.startedAt);
   const order = compareVersions(checkoutCode.version, section.version);
   const lastChange = checkoutCode.lastChange;
+  // Git records a commit's date in whole seconds, so a commit made in the second the server
+  // started can't be told from one made before it, and counts as before: only a commit dated
+  // after the start is newer.
   const newerCommit = lastChange !== null && Date.parse(lastChange.date) > startedAt;
   // How to make the tools answer from this checkout's code: the plugin starts the installed `dr`.
   const runBuild =
@@ -443,7 +451,7 @@ async function collectInstalledServer(ctx: StatusContext): Promise<ServerSection
   const version = getCliVersion();
   const installed = await (ctx.installedCli ?? readInstalledCli)();
   const comparedWith = PACKAGE_ROOT;
-  const startedAt = Date.now() - process.uptime() * 1000;
+  const startedAt = ctx.startedAt ?? Date.now() - process.uptime() * 1000;
   const processInfo = { pid: process.pid, startedAt: new Date(startedAt).toISOString() };
   if (!installed) {
     return {
