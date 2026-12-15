@@ -59,7 +59,7 @@ function isAbsent(value: unknown): boolean {
   return isPlainObject(value) && Object.keys(value).length === 0;
 }
 
-function sameField(a: unknown, b: unknown): boolean {
+export function sameField(a: unknown, b: unknown): boolean {
   if (isAbsent(a) || isAbsent(b)) return isAbsent(a) && isAbsent(b);
   return stable(a) === stable(b);
 }
