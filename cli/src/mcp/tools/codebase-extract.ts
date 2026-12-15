@@ -70,6 +70,7 @@ import path from "node:path";
 import { z } from "zod";
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { itemOrOther, strictItem } from "../strict-schema.js";
+import { suggestedLinkConflicts, type SuggestedLinkConflict } from "../../core/cardinality.js";
 import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkKey, tally, type AcceptDeleteItem, type AcceptLinkItem } from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { codeChangesSince, inDirs, scopeChanges, type CodeChangesResult } from "../../analyzers/code-changes.js";
@@ -366,6 +367,11 @@ const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
   minConfidence: z.number().min(0).max(1).optional().describe("Only suggestions whose best call has at least this resolution confidence (a suggestion with no recorded confidence is not matched, and the answer says when that is why an item matched nothing)."),
   keys: z.array(z.string().min(1)).optional().describe("Specific suggestions, as source::predicate::target."),
   all: z.literal(true).optional().describe("Every suggestion this run lists. A decision to take all of them: read them first."),
+  reason: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Why you accept these links, in a few words, as a decide item's reason. Kept on each staged link's origin (changeset_show), so the record says the decision was yours and why."),
 });
 
 /** Which suggested deletes the agent accepts, as its own decision. */
@@ -543,7 +549,7 @@ const inputSchema = {
       "An item, a list of items, or a string (\"all\", or one source::predicate::target key). Accept suggested relationships (suggested.links lists them, each with its evidence: the CBM edge, the call sites and the resolution confidence) as your own decision, " +
         "in bulk: by edge, predicate, files, source, target, minConfidence or keys, or all: true. Each is staged with origin agent. " +
         "Nothing is staged without it: a link is a suggestion until you read its evidence and accept it, and one you don't accept is left out of the model (reject it to stop it coming back). " +
-        "A suggestion whose end is not in the model (or this run's adds) is not staged and says so. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
+        "reason (as a decide item's) is kept on each staged link's origin. A suggestion whose end is not in the model (or this run's adds) is not staged and says so; nor is one that would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent): it stays a suggestion with a conflict naming the link that holds the slot, for you to decide. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
     ),
   acceptDeletes: itemOrOther([acceptDeleteItemSchema, z.string().min(1), z.array(itemOrOther([acceptDeleteItemSchema, z.string().min(1)]))])
     .optional()
@@ -665,15 +671,34 @@ export type CodebaseExtractArgs = Omit<RawCodebaseExtractArgs, "acceptLinks" | "
  */
 export function normalizeAcceptLinks(value: RawCodebaseExtractArgs["acceptLinks"]): AcceptLinkItem[] | undefined {
   if (value === undefined) return undefined;
-  const one = (v: string | AcceptLinkItem): AcceptLinkItem => {
-    if (typeof v !== "string") return v;
-    if (v === "all") return { all: true };
-    if (v.split("::").length === 3) return { keys: [v] };
-    throw new CLIError(`acceptLinks: '${v}' is not an item`, ErrorCategory.USER, [
-      'Pass "all", one source::predicate::target key, an item ({edge, predicate, files, source, target, minConfidence, keys, all}) or a list of them',
-    ]);
+  const itemKeys = Object.keys(acceptLinkItemSchema.shape);
+  const forms = `Pass "all", one source::predicate::target key, an item ({${itemKeys.join(", ")}}) or a list of them`;
+  const one = (v: string | AcceptLinkItem): AcceptLinkItem[] => {
+    if (typeof v !== "string") return [v];
+    if (v === "all") return [{ all: true }];
+    if (v.split("::").length === 3) return [{ keys: [v] }];
+    // A client that sends the items as JSON text (it had no schema to send them by): read what they say, and check it like an item, so a wrong key is named.
+    const parsed = parseJson(v);
+    if (parsed !== undefined && typeof parsed === "object" && parsed !== null) {
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      return items.flatMap((entry) => {
+        if (typeof entry === "string") return one(entry);
+        const checked = acceptLinkItemSchema.safeParse(entry);
+        if (!checked.success) throw new CLIError(`acceptLinks: ${checked.error.issues[0]?.message ?? "an item is not valid"}`, ErrorCategory.USER, [forms]);
+        return [checked.data as AcceptLinkItem];
+      });
+    }
+    throw new CLIError(`acceptLinks: '${v}' is not an item`, ErrorCategory.USER, [forms]);
   };
-  return (Array.isArray(value) ? value : [value]).map(one);
+  return (Array.isArray(value) ? value : [value]).flatMap(one);
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 /** The evidence kinds a suggested delete rests on (candidateDeletes lists them): a string that names one is an item with it. */
@@ -1455,7 +1480,8 @@ function patched(snapshot: Record<string, unknown>, update: PlannedUpdate, now: 
 }
 
 /** A suggested link as a result lists it: the relationship, who suggests it and the evidence to weigh it by. */
-function suggestedLinkItem(r: PlannedRelationship) {
+function suggestedLinkItem(r: PlannedRelationship, conflicts?: ReadonlyMap<string, SuggestedLinkConflict>) {
+  const conflict = conflicts?.get(linkKey(r));
   return {
     key: linkKey(r),
     source: r.source,
@@ -1464,6 +1490,8 @@ function suggestedLinkItem(r: PlannedRelationship) {
     suggested: true as const,
     by: `edge:${linkEdge(r)}`,
     ...(r.evidence ? { evidence: r.evidence } : {}),
+    // The parent the target already has (or the slot's other holder): acceptLinks does not stage it, and the agent decides (#2047).
+    ...(conflict ? { conflict: { holder: `${conflict.holder.source} --[${conflict.holder.predicate}]--> ${conflict.holder.target}`, message: conflict.message } } : {}),
   };
 }
 
@@ -4837,9 +4865,28 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // The links are suggestions with their evidence (#1492): the agent accepts them, in bulk if it
         // likes, as its own decision, and only those are staged.
         const acceptance = acceptedLinks(args.acceptLinks ?? [], suggestedAll);
-        const acceptedKeys = new Set(acceptance.accepted.map(linkKey));
+        // A link that would be a second parent the catalog allows no second of (one-to-many: a target takes one) is not staged: it stays a
+        // suggestion with the parent it has on its card, for the agent to decide (#2047). Nothing is rejected for it.
+        const linkConflicts = suggestedLinkConflicts(
+          suggestedAll,
+          before.relationships().filter((rel) => rel.status !== "deleted"),
+          specOfEnd,
+          new Set(acceptance.accepted.map(linkKey))
+        );
+        // A holder this same call deletes (acceptDeletes: a symbol that moved) is only held, not gone: the delete may be blocked, so
+        // the link stays a suggestion and its card says to accept it again once the delete is staged.
+        const deletingIds = new Set(acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes).accepted.map((d) => d.id));
+        for (const [k, c] of linkConflicts) {
+          if (!deletingIds.has(c.holder.source) && !deletingIds.has(c.holder.target)) continue;
+          linkConflicts.set(k, {
+            ...c,
+            message: `${c.message.split(" Not staged.")[0]} Not staged: ${c.holder.source} --[${c.holder.predicate}]--> ${c.holder.target} names an element this call's acceptDeletes deletes, and a delete that is blocked leaves it in place. Accept this link again once the delete is staged.`,
+          });
+        }
+        const relationships = acceptance.accepted.filter((r) => !linkConflicts.has(linkKey(r)));
+        const acceptedKeys = new Set(relationships.map(linkKey));
         const suggestedLinks = suggestedAll.filter((r) => !acceptedKeys.has(linkKey(r)));
-        const relationships = acceptance.accepted;
+        const acceptConflicts = acceptance.accepted.filter((r) => linkConflicts.has(linkKey(r)));
 
         // What each rule decided, and how each decide item of this call fared.
         // Every rule, one that decided nothing included: a rule that matches nothing may be mistyped.
@@ -5098,7 +5145,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           stagedUpdates.push(update);
         }
-        for (const r of relationships) batch.push(relationshipChange(r, { by: "agent", suggestedBy: `edge:${linkEdge(r)}` }));
+        for (const r of relationships) {
+          const reason = acceptance.reasons.get(linkKey(r));
+          batch.push(relationshipChange(r, { by: "agent", suggestedBy: `edge:${linkEdge(r)}`, ...(reason ? { reason } : {}) }));
+        }
 
         // Candidate deletes are suggestions with their evidence (#1492): the element's code is gone, as
         // far as the index can see. Only the ones the agent accepts (acceptDeletes) are staged, with
@@ -5555,7 +5605,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (items.length) runLists[listName] = items;
         };
         keepList("candidateDeletes", plan.candidateDeletes);
-        keepList("suggestedLinks", suggestedLinks.map(suggestedLinkItem));
+        keepList("suggestedLinks", suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)));
         keepList("deleted", stagedDeletes);
         keepList("retyped", plan.retyped);
         keepList("outsideLayers", plan.leftOutByLayers);
@@ -6255,11 +6305,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                           links: {
                             byEdge: tally(suggestedLinks, linkEdge),
                             byPredicate: tally(suggestedLinks, (r) => r.predicate),
-                            ...capped(suggestedLinks.map(suggestedLinkItem), bulk, "suggestedLinks"),
+                            ...capped(suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)), bulk, "suggestedLinks"),
                             note:
                               "Relationships the edge mapping suggests from CBM edges (a call, a usage, a test file's name): none is staged, because a call is not a rule for how the code is modelled. " +
                               "Each carries its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved, and rolledUpEnds when a symbol with no element counts as its class's or module's element, or the element sourced at its whole file). You decide: read a sample against the code, " +
                               "then acceptLinks in bulk (edge, predicate, files, source, target, minConfidence, keys, all) as your own decision, and reject the wrong ones. " +
+                              "A link with a conflict would be a second parent (or a second link out of its source) the catalog allows no second of: acceptLinks does not stage it, and the conflict names the link that holds the slot, for you to decide. " +
                               "weakCalls (unchanged) are lower-confidence links the index matched by name: listed to check, not acceptable here; wire a real one with relationship_add.",
                           },
                         }
@@ -6272,6 +6323,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                                   links: {
                                     staged: relationships.length,
                                     items: args.acceptLinks.map((_, i) => ({ index: i, matched: acceptance.matched[i] ?? 0 })),
+                                    ...(acceptConflicts.length
+                                      ? {
+                                          notStaged: {
+                                            count: acceptConflicts.length,
+                                            note:
+                                              "Accepted by an item but not staged: it would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent, a many-to-one gives one). Each stays in suggested.links with the parent it has on its card " +
+                                              "(conflict). You decide: move it (relationship_delete the parent, accept again), keep the parent and reject this suggestion, or say the second placement in the element's description. Nothing was rejected.",
+                                            links: acceptConflicts.slice(0, 20).map((r) => ({ key: linkKey(r), ...linkConflicts.get(linkKey(r))! })),
+                                          },
+                                        }
+                                      : {}),
                                     ...(acceptance.empty.length ? { problems: acceptance.empty.map((i) => ({ index: i, message: "names no condition: give edge, predicate, files, source, target, minConfidence or keys, or all: true to accept every suggestion" })) } : {}),
                                     ...(acceptance.unmatched.length ? { matchedNothing: acceptance.unmatched, hint: "These items matched no suggested link (suggested.links lists what is left; a link already staged or in the model is not suggested again)." } : {}),
                                     ...(acceptance.noConfidence.length

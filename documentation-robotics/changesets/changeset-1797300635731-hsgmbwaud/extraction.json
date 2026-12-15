@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797300635731-hsgmbwaud",
+  "changesetName": "extract-26c00b8..870c6de",
+  "gitHead": "870c6decbd8d0f801ccc09c039cad85a6162563f",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T02:15:15.405Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.cardinality-cardinality-conflict",
+      "file": "cli/src/core/cardinality.ts",
+      "symbol": "cardinalityConflict",
+      "name": "cardinality cardinalityConflict",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cardinality-limits",
+      "file": "cli/src/core/cardinality.ts",
+      "symbol": "cardinalityLimits",
+      "name": "cardinalityLimits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.suggested-link-conflicts",
+      "file": "cli/src/core/cardinality.ts",
+      "symbol": "suggestedLinkConflicts",
+      "name": "suggestedLinkConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

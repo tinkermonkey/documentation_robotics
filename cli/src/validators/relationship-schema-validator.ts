@@ -12,6 +12,7 @@ import { ValidationResult } from "./types.js";
 import type { Model } from "../core/model.js";
 import { relationshipEndLayer, type Relationship } from "../core/relationships.js";
 import { relationshipNotInDeclaredSpec } from "../core/declared-spec.js";
+import { cardinalityLimits, effectiveCardinality } from "../core/cardinality.js";
 import { fileURLToPath } from "url";
 import path from "path";
 import { readFile } from "../utils/file-io.js";
@@ -370,7 +371,9 @@ export class RelationshipValidator {
       relationship,
       schema,
       relationshipsBySource,
-      relationshipsByTarget
+      relationshipsByTarget,
+      sourceSpecId,
+      targetSpecId
     );
 
     errors.push(...cardinalityErrors);
@@ -395,15 +398,28 @@ export class RelationshipValidator {
    * - "one-to-many": Each target can receive at most 1 such relationship (target is the "one"); source is unconstrained
    * - "many-to-one": Each source can be involved in at most 1 such relationship (maps to one target); multiple sources may share the same target
    * - "many-to-many": No cardinality constraints
+   *
+   * The slot a relationship's cardinality limits is held by every relationship with that predicate into
+   * the target (out of the source), whatever type the other end has, so the constraint is the strictest
+   * of the catalog's entries for the target type (#2047): the same rule relationship_add applies at
+   * staging (core/cardinality.ts).
    */
   private validateCardinality(
     relationship: Relationship,
     schema: RelationshipSchema,
     relationshipsBySource: Map<string, Relationship[]>,
-    relationshipsByTarget: Map<string, Relationship[]>
+    relationshipsByTarget: Map<string, Relationship[]>,
+    sourceSpecId: string,
+    targetSpecId: string
   ): Array<{ layer: string; message: string; elementId?: string }> {
     const errors: Array<{ layer: string; message: string; elementId?: string }> = [];
-    const cardinality = schema.cardinality;
+    const limits = cardinalityLimits(sourceSpecId, relationship.predicate, targetSpecId);
+    const cardinality = limits ? effectiveCardinality(limits) : schema.cardinality;
+    // When another catalog entry sets the limit (a subview composes an action many-to-many, a view one-to-many), say which.
+    const entryOf = (via: { sourceSpec: string; predicate: string; targetSpec: string } | undefined) =>
+      via ? ` (the catalog's ${via.sourceSpec} --[${via.predicate}]--> ${via.targetSpec} sets it)` : "";
+    const viaTarget = entryOf(limits?.targetVia);
+    const viaSource = entryOf(limits?.sourceVia);
 
     // Count OTHER relationships for this predicate from source and to target
     // (excluding the current relationship to get accurate violation detection)
@@ -433,7 +449,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.source,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but source '${relationship.source}' already has this relationship`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but source '${relationship.source}' already has this relationship${viaSource}`,
           });
         }
         // Target can be involved in at most 1 such relationship
@@ -441,7 +457,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.target,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but target '${relationship.target}' is already involved in this relationship`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but target '${relationship.target}' is already involved in this relationship${viaTarget}`,
           });
         }
         break;
@@ -455,7 +471,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.target,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-many', but target '${relationship.target}' already has this relationship`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-many', but target '${relationship.target}' already has this relationship${viaTarget}`,
           });
         }
         break;
@@ -469,7 +485,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.source,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'many-to-one', but source '${relationship.source}' already has this relationship`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'many-to-one', but source '${relationship.source}' already has this relationship${viaSource}`,
           });
         }
         break;

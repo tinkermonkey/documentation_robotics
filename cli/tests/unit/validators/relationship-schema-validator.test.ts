@@ -261,6 +261,48 @@ describe("RelationshipValidator", () => {
       expect(cardinalityErrors).toHaveLength(0);
     });
 
+    describe("one parent per target, whatever type holds it (#2047)", () => {
+      const ACTION = "d8b0d8b0-d8b0-4d8b-a8b0-d8b0d8b0d8e0";
+      const element = (id: string, spec: string, name: string) =>
+        new Element({ id, spec_node_id: spec, type: spec.split(".")[1], layer_id: "ux", name, ...(spec === "ux.actioncomponent" ? { attributes: { type: "button" } } : {}) } as any);
+      const modelWith = (...holders: Array<[string, string]>) => {
+        const model = createTestModel();
+        model.addLayer(
+          new Layer("ux", [
+            element(ACTION, "ux.actioncomponent", "Accept"),
+            ...holders.map(([id, spec], i) => element(id, spec, `Holder ${i}`)),
+          ])
+        );
+        for (const [id] of holders) model.relationships.add({ source: id, target: ACTION, predicate: "composes", layer: "ux" });
+        return model;
+      };
+      const SUB_1 = "d8b0d8b0-d8b0-4d8b-a8b0-d8b0d8b0d8e1";
+      const SUB_2 = "d8b0d8b0-d8b0-4d8b-a8b0-d8b0d8b0d8e2";
+      const VIEW_1 = "d8b0d8b0-d8b0-4d8b-a8b0-d8b0d8b0d8e3";
+      const cardinalityErrors = async (model: Model) => {
+        const validator = new RelationshipValidator();
+        await validator.initialize();
+        return (await validator.validateModel(model)).errors.filter((e) => e.message.includes("Cardinality"));
+      };
+
+      it("calls two subviews that compose one action a violation, as it does two views", async () => {
+        const errors = await cardinalityErrors(modelWith([SUB_1, "ux.subview"], [SUB_2, "ux.subview"]));
+        expect(errors.length).toBeGreaterThan(0);
+        expect(errors[0].message).toContain("'composes' has cardinality 'one-to-many'");
+        expect(errors[0].message).toContain("ux.view --[composes]--> ux.actioncomponent sets it");
+      });
+
+      it("calls a view and a subview that compose one action a violation, from either side", async () => {
+        const errors = await cardinalityErrors(modelWith([SUB_1, "ux.subview"], [VIEW_1, "ux.view"]));
+        expect(errors.map((e) => e.elementId)).toEqual([ACTION, ACTION]);
+      });
+
+      it("passes one parent of either type", async () => {
+        expect(await cardinalityErrors(modelWith([SUB_1, "ux.subview"]))).toHaveLength(0);
+        expect(await cardinalityErrors(modelWith([VIEW_1, "ux.view"]))).toHaveLength(0);
+      });
+    });
+
     it("should enforce many-to-one cardinality constraints", async () => {
       const validator = new RelationshipValidator();
       await validator.initialize();

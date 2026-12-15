@@ -28793,6 +28793,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-relationship-batch
+  target: application.applicationfunction.cardinality-limits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationship-batch
   target: application.applicationfunction.changeset-graph-get-relationship
   predicate: depends-on
   layer: application
@@ -31805,6 +31810,11 @@
 - source: application.applicationfunction.relationship-validator-validate-model
   target: application.dataobject.validation-result
   predicate: accesses
+  layer: application
+  category: structural
+- source: application.applicationfunction.relationship-validator-validate-model
+  target: application.applicationfunction.cardinality-limits
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.relationship-validator-validate-model
@@ -38328,6 +38338,16 @@
 - source: application.applicationfunction.suggest-tests
   target: application.applicationservice.codebase-tests-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.suggested-link-conflicts
+  target: application.applicationfunction.cardinality-conflict
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.suggested-link-conflicts
+  target: application.applicationfunction.cardinality-limits
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.suggested-link-item

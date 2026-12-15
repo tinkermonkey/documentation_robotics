@@ -1,0 +1,10 @@
+id: changeset-1797302060384-y1iyr0l1h
+name: close-model-gaps-pr-2257-after-rebase
+description: "Close model gaps found reviewing PR 2257 (#2047, #2252): acceptedLinks, originLabel and suggestedLinkItem describe the acceptLinks reason and conflict. Re-staged after a rebase because changeset_commit answered already-landed for close-model-gaps-pr-2257 with its changes not in the base."
+created: 2026-12-15T02:34:20.450Z
+modified: 2026-12-15T02:34:36.254Z
+status: committed
+baseSnapshot: v2:sha256:7dfc6391c4e447f593eed2453ee2178285e9f0ffd078382270e2544469b450e8
+origin:
+  kind: plan
+purpose: plan

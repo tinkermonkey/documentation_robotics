@@ -1,0 +1,10 @@
+id: changeset-1797299377001-v1dq4675d
+name: one-composes-parent-2047
+description: "Plan #2047 and #2252: one cardinality rule (cli/src/core/cardinality.ts, cardinalityLimits) shared by relationship staging, codebase_extract acceptLinks and the model validator: a target takes one parent when any catalog entry for its type and predicate is one-to-many, whatever source type the entry names. acceptLinks does not stage a link that would be a second parent: its card names the parent it has, for the agent to decide (nothing is rejected). acceptLinks items name an unknown key, take a reason (recorded on the staged link's origin) and read a JSON string. Own review (no reviewer available): the validator change tightens model_validate for models with two many-to-many parents of one action (a catalog fact, ux.view composes ux.actioncomponent is one-to-many); intended by the issue (staging and model_validate must agree), noted in the changelog. The triage's second one-to-many ux.view parent is refused in every path tried (relationship_add, in a batch, model_add relationships, base or staged elements): not reproducible on main, only the many-to-many own entry let a second parent through."
+created: 2026-12-15T01:49:37.074Z
+modified: 2026-12-15T02:33:50.119Z
+status: committed
+baseSnapshot: v2:sha256:02cde36d8e650381f89bef9da1cc21dc033867c0925102263cd9d017d9150768
+origin:
+  kind: plan
+purpose: plan
