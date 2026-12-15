@@ -1,0 +1,10 @@
+id: changeset-1797343143189-mco21ztz6
+name: close-model-gaps-pr-2269
+description: "Close model gaps found reviewing PR #2269: ServerRecord carries restartsWhenStale: false for a process started attached or with its own options (#2234)."
+created: 2026-12-15T13:59:03.235Z
+modified: 2026-12-15T13:59:23.398Z
+status: committed
+baseSnapshot: v2:sha256:70fbd4e2afd0824e8919f7f797cec8d9eebbd6d608a6eea46cc80e4687d49522
+origin:
+  kind: plan
+purpose: plan

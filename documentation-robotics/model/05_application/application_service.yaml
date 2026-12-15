@@ -718,7 +718,7 @@ application.applicationservice.mcp-command:
   type: applicationservice
   layer_id: application
   name: mcpCommand
-  description: "dr mcp: over stdio, the McpStdioBridge to the user's central process (started when absent); --http serves the MCP interface in the central process itself."
+  description: "dr mcp: over stdio, serves in process when the binary running it is not the installed dr (or DR_MCP_IN_PROCESS=1), else bridges to the user's central process (McpStdioBridge, started when absent). Says which in one stderr line, with the serving version. --http serves the MCP interface in the central process itself."
   attributes:
     serviceType: synchronous
   source_reference:

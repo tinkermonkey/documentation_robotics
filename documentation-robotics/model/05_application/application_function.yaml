@@ -23123,7 +23123,7 @@ application.applicationfunction.spawn-serve-entry:
   type: applicationfunction
   layer_id: application
   name: spawnServeEntry
-  description: "Starts serve-entry: attached to this terminal, or detached with its output in `logPath`."
+  description: "Starts serve-entry: attached to this terminal, or detached with its output in `logPath`. A child that never spawned (its `error` event) is reported with its cause, in the message and in the log."
   source_reference:
     provenance: extracted
     locations:
@@ -37704,7 +37704,7 @@ application.applicationfunction.supersede-older-process:
   type: applicationfunction
   layer_id: application
   name: supersedeOlderProcess
-  description: "Starts the central process on this CLI beside an older one that is in use (a browser tab, an MCP session, a DrBot turn) and returns it: the new process takes over the farm's record and token, so every new caller finds it, while the older process keeps serving what is connected to it until that goes away and it stops for a restart. When the new process can't start, the older one is returned with a notice that says why."
+  description: "Starts the central process on this CLI beside an older one that is in use (a browser tab, an MCP session, a DrBot turn) and returns it: the new process takes over the farm's record and token, so every new caller finds it, while the older process keeps serving what is connected to it until that goes away and it stops for a restart. An older process started attached (`dr serve --foreground`) or with its own options is left alone: it never stops itself and would no longer be seen by `dr serve --status`, so the notice says so and names how to stop it. When the new process can't start, the older one is returned with a notice that says why."
   source_reference:
     provenance: manual
     locations:
@@ -37772,7 +37772,7 @@ application.applicationfunction.hand-over-if-upgraded:
   type: applicationfunction
   layer_id: application
   name: handOverIfUpgraded
-  description: Before it forwards a tool call, the dr mcp bridge compares the CLI installed where it was loaded from with the version its central process recorded. When the installed one is newer it asks ensureCentralServer for a process on the installed CLI, ends its session on the old process and replays the client's initialize on the new one, so the call is answered by the installed CLI. The old process keeps serving what else is connected to it. A handover that fails is logged once per installed version and the session stays on the old process, whose refusals name the CLI command for each write.
+  description: Before it forwards a tool call, the dr mcp bridge compares the CLI installed where it was loaded from (read at most every few seconds; logged once when it can't be read) with the version its central process recorded. When the installed one is newer it asks ensureCentralServer for a process on the installed CLI, ends its session on the old process (logging a failure to end it) and replays the client's initialize on the new one. The old process keeps serving what else is connected to it. A handover that fails is logged and the session stays on the old process, whose refusals name the CLI command for each write; it is tried again after about a minute, not on every call.
   source_reference:
     provenance: manual
     locations:
@@ -38308,4 +38308,72 @@ application.applicationfunction.visibility-matches:
   metadata:
     created_at: 2026-12-15T12:54:20.575Z
     updated_at: 2026-12-15T12:54:20.575Z
+    version: 1
+application.applicationfunction.decide-mcp-serving:
+  id: a1f10664-725d-490c-aa3f-fe5349a1efe5
+  path: application.applicationfunction.decide-mcp-serving
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decideMcpServing
+  description: "Whether `dr mcp` serves in process or bridges: DR_MCP_IN_PROCESS decides when set (1 in process, 0 bridges), else the binary running it is compared with the installed dr (below), and anything else serves in process."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: decideMcpServing
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
+    version: 1
+application.applicationfunction.find-installed-cli-roots:
+  id: ee1ac1d6-edb2-4648-bb92-501ffb5dbd8f
+  path: application.applicationfunction.find-installed-cli-roots
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findInstalledCliRoots
+  description: "The package folders of the installed dr: every `dr` on PATH and the global node_modules next to the running node, each resolved through symlinks to a package named @documentation-robotics/cli. This process is the installed dr when its own package folder is one of them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: findInstalledCliRoots
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
+    version: 1
+application.applicationfunction.serving-mode:
+  id: 36ed8325-3c2c-42e6-842f-6ebc9a4cc42d
+  path: application.applicationfunction.serving-mode
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: servingMode
+  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: servingInfo
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
+    version: 1
+application.applicationfunction.read-installed-cli-cached:
+  id: 014448f3-2b30-4e5c-a554-129b5eaa297f
+  path: application.applicationfunction.read-installed-cli-cached
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readInstalledCliCached
+  description: readInstalledCli reused for a few seconds, so the bridge does not read four files on every tools/call; logs once when the package can't be read, which turns the handover off.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: cachedInstalledVersion
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
     version: 1

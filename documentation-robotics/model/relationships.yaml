@@ -15084,6 +15084,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-server
+  target: application.applicationfunction.serving-mode
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-server
   target: application.applicationfunction.spec-version-get-cli-version
   predicate: depends-on
   layer: application
@@ -16876,6 +16881,28 @@
   target: application.applicationfunction.data-model-analyzer-check-constraints
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: data-model.objectschema.mcp-serving-decision
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: application.applicationfunction.find-installed-cli-roots
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: application.applicationservice.mcp-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.decision-is-current
   target: data-model.objectschema.review-decision
@@ -21517,6 +21544,11 @@
   category: structural
 - source: application.applicationfunction.hand-over-if-upgraded
   target: application.applicationfunction.ensure-central-server
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.hand-over-if-upgraded
+  target: application.applicationfunction.read-installed-cli-cached
   predicate: depends-on
   layer: application
   category: structural
@@ -30620,6 +30652,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.read-installed-cli-cached
+  target: application.applicationfunction.read-installed-cli
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.read-json
   target: application.applicationfunction.read-file
   predicate: depends-on
@@ -34909,6 +34946,18 @@
   target: application.applicationfunction.server-record-dir
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.serving-mode
+  target: data-model.objectschema.serving-info
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.serving-mode
+  target: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.serving-of-config
   target: data-model.objectschema.held-out-serving
@@ -45631,6 +45680,11 @@
   category: structural
 - source: motivation.requirement.a-decision-about-tracked-files-is-the-users
   target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  target: motivation.principle.the-mcp-server-is-the-gateway-to-the-model
   predicate: realizes
   layer: motivation
   category: structural

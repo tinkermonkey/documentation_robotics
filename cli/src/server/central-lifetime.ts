@@ -393,6 +393,7 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
       cliVersion: options.cliVersion,
       startedAt: new Date((options.now ?? Date.now)()).toISOString(),
       ...(options.launcherPid !== undefined ? { launcherPid: options.launcherPid } : {}),
+      ...(options.restartWhenStale === false ? { restartsWhenStale: false as const } : {}),
     },
     token,
     env

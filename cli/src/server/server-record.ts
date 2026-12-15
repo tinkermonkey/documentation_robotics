@@ -116,6 +116,7 @@ export function parseServerRecord(text: string): ServerRecord | null {
     tokenPath: r.tokenPath,
   };
   if (r.launcherPid !== undefined) record.launcherPid = r.launcherPid as number;
+  if (r.restartsWhenStale === false) record.restartsWhenStale = false;
   return record;
 }
 

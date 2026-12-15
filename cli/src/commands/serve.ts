@@ -25,7 +25,7 @@
 
 import ansis from "ansis";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { openSync, closeSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, openSync, closeSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ServerRecord } from "../core/checkout-types.js";
@@ -119,6 +119,14 @@ export interface SpawnedEntry {
   exited: Promise<number | null>;
   /** Detached: the log file its output goes to. */
   logPath?: string;
+  /** Why the process never started, when the `error` event said so (`exited` then resolves 1); undefined otherwise. */
+  startError?: () => Error | undefined;
+}
+
+/** How a spawned entry ended, as a predicate for "it" or "the DR process": why it never started, else its exit code. */
+export function describeEntryExit(entry: Pick<SpawnedEntry, "startError">, code: number | null): string {
+  const error = entry.startError?.();
+  return error ? `could not be started (${error.message})` : `exited with code ${code}`;
 }
 
 /** Where serve-entry.js is: beside the commands folder in dist/. */
@@ -277,11 +285,24 @@ export function spawnServeEntry(options: SpawnEntryOptions): SpawnedEntry {
     }
     child.unref();
   }
+  // The child's `error` event (it never spawned: a missing node, EACCES, EAGAIN) is kept, in the log and
+  // for the caller's message, not reported as an exit with code 1 and nothing to read (#2234).
+  let startError: Error | undefined;
   const exited = new Promise<number | null>((resolve) => {
     child.once("exit", (code) => resolve(code));
-    child.once("error", () => resolve(1));
+    child.once("error", (error) => {
+      startError = error;
+      if (options.logPath) {
+        try {
+          appendFileSync(options.logPath, `[serve] could not start ${process.execPath} ${serveEntryPath()}: ${error.message}\n`);
+        } catch {
+          // The log can't be written either: the caller's message carries the cause.
+        }
+      }
+      resolve(1);
+    });
   });
-  return { pid: child.pid, exited, logPath: options.logPath };
+  return { pid: child.pid, exited, logPath: options.logPath, startError: () => startError };
 }
 
 /** `/health` of a central process, with its token when given; null when it doesn't answer. */
@@ -509,7 +530,9 @@ export async function serveCommand(options: ServeOptions, overrides: Partial<Ser
     try {
       const code = await entry.exited;
       if (code === EXIT_ALREADY_RUNNING) throw new CLIError("Another DR process started for this farm first.", 1);
-      if (code !== 0 && code !== null) throw new CLIError(`The DR process exited with code ${code}.`, code);
+      if (code !== 0 && code !== null) {
+        throw new CLIError(`The DR process ${describeEntryExit(entry, code)}.`, code);
+      }
     } finally {
       process.off("SIGINT", ignore);
       process.off("SIGTERM", forward);
@@ -540,7 +563,7 @@ export async function serveCommand(options: ServeOptions, overrides: Partial<Ser
       exitCode === EXIT_ALREADY_RUNNING
         ? "another DR process started for this farm first"
         : exitCode !== undefined
-          ? `it exited with code ${exitCode}`
+          ? `it ${describeEntryExit(entry, exitCode)}`
           : `it did not record itself within ${Math.round(deps.startTimeoutMs / 1000)}s`;
     throw new CLIError(`The DR process did not start: ${why}.${log ? `\n${log}` : ""}`, 1, [`Its log: ${logPath}`]);
   }

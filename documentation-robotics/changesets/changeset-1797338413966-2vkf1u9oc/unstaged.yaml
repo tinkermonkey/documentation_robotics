@@ -1,0 +1,2 @@
+- {"sequence":17,"removedAt":22,"change":{"type":"relationship-add","elementId":"application.applicationfunction.find-installed-cli-roots::depends-on::application.applicationfunction.read-installed-cli","layerName":"application","after":{"source":"application.applicationfunction.find-installed-cli-roots","target":"application.applicationfunction.read-installed-cli","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-15T12:40:42.292Z"}}
+#

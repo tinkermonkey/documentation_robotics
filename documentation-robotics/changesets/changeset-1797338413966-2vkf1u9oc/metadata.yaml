@@ -1,0 +1,15 @@
+id: changeset-1797338413966-2vkf1u9oc
+name: mcp-serves-itself-2042
+description: |-
+  #2042 and #2234 (CLI 0.21.0, Safe upgrades and safe writes). `dr mcp` serves in process when the binary running it is not the installed `dr`, and bridges to the shared central process when it is; `DR_MCP_IN_PROCESS` overrides either way. It says which in one stderr line (serving version, bridging or in process) and in `project_status` (`server.serving`). Roots served in process are never registered in the user farm.
+
+  **In scope:** `application.applicationfunction.decide-mcp-serving` and `find-installed-cli-roots` (new, `cli/src/utils/serving-mode.ts`), the serving record project_status and the restart advice read, `mcpCommand`, the bridge's handover (backoff of about a minute for a failed handover, installed-version read cached a few seconds and logged once when unreadable, a failed `terminateSession` logged), `spawnServeEntry` keeping the child's `error`, and a superseded attached or custom-option process left alone with the refusal saying so.
+
+  **Done when:** each of those has a test, the changelog and `dr mcp` docs say it, and the as-built extract matches.
+created: 2026-12-15T12:40:14.038Z
+modified: 2026-12-15T13:37:39.493Z
+status: committed
+baseSnapshot: v2:sha256:33a1a2fbfae916b4b7b4fd01bf307f88e585f500902d6918d8303ba86f4df8b9
+origin:
+  kind: plan
+purpose: plan
