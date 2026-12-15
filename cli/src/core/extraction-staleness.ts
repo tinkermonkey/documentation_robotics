@@ -74,6 +74,32 @@ function codeDiffers(codebaseRoot: string, from: string, to: string): boolean {
 }
 
 /**
+ * Which of `files` (relative to the codebase root) differ between `commit` and the working tree: the
+ * code an as-built record read at `commit` has since moved under them. A commit git can't compare
+ * (one rewritten away) says nothing about any file, so an empty set means "can't tell", never "unchanged".
+ */
+export function filesChangedSince(
+  codebaseRoot: string,
+  commit: string,
+  files: readonly string[]
+): Set<string> {
+  const unique = [...new Set(files)].filter((f) => f && !f.startsWith("-"));
+  if (!commit || commit.startsWith("-") || unique.length === 0) return new Set();
+  try {
+    const r = spawnSync("git", ["diff", "--name-only", "--relative", commit, "--", ...unique], {
+      cwd: codebaseRoot,
+      stdio: "pipe",
+      encoding: "utf-8",
+      timeout: 10_000
+    });
+    if (r.status !== 0) return new Set();
+    return new Set(r.stdout.split("\n").map((l) => l.trim()).filter(Boolean));
+  } catch {
+    return new Set();
+  }
+}
+
+/**
  * The record's standing against the branch now, or null when it is not behind (or the checkout's
  * HEAD can't be read, so nothing can be said). A record without a recorded base is compared on its
  * commit alone.

@@ -60213,24 +60213,6 @@ testing.testcasesketch.changeset-adopt-source-references-without-against-1742-ac
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.changeset-adopt-source-references-without-against-1742-still-needs-against-with-no-references-or-38956401:
-  id: a3f1bb04-e3d5-434f-a62a-c3bb30534b73
-  path: testing.testcasesketch.changeset-adopt-source-references-without-against-1742-still-needs-against-with-no-references-or-38956401
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: changeset_adopt_source_references without against (#1742) > still needs against with no references, or with ids, and says what to pass
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-input-shapes.test.ts
-        symbol: changeset_adopt_source_references without against (#1742) > still needs against with no references, or with ids, and says what to pass
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
 testing.testcasesketch.tool-descriptions-state-the-accepted-shapes-1742-changeset-create-names-its-arguments-and-says-it-150214b0:
   id: 376527b3-cf66-4f56-ad47-2b4c0e886206
   path: testing.testcasesketch.tool-descriptions-state-the-accepted-shapes-1742-changeset-create-names-its-arguments-and-says-it-150214b0
@@ -74610,6 +74592,168 @@ testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-st
     created_at: 2026-12-15T13:08:01.984Z
     updated_at: 2026-12-15T13:08:01.984Z
     version: 1
+testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-a-reference-whose-file-is-gone-and-copies-one-8b4e2b7c:
+  id: 29924413-12e4-44f5-94e7-c7db6b635317
+  path: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-a-reference-whose-file-is-gone-and-copies-one-8b4e2b7c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopt and an as-built older than the code (#2275) > lists a reference whose file is gone, and copies one that resolves
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: adopt and an as-built older than the code (#2275) > lists a reference whose file is gone, and copies one that resolves
+  metadata:
+    created_at: 2026-12-15T15:08:53.247Z
+    updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-that-no-longer-resolves-43c21d94:
+  id: eb21631c-2267-4dbb-b5fe-e7689ea4047c
+  path: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-that-no-longer-resolves-43c21d94
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopt and an as-built older than the code (#2275) > lists an as-built reference that no longer resolves instead of copying it beside the plan's own, and ids copies it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: adopt and an as-built older than the code (#2275) > lists an as-built reference that no longer resolves instead of copying it beside the plan's own, and ids copies it
+  metadata:
+    created_at: 2026-12-15T15:08:53.247Z
+    updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-whose-file-changed-since-27db793f:
+  id: 04ee6669-6d4e-474a-869f-01b3bc98fd60
+  path: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-whose-file-changed-since-27db793f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopt and an as-built older than the code (#2275) > lists an as-built reference whose file changed since the record read it when the plan's own reference resolves
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: adopt and an as-built older than the code (#2275) > lists an as-built reference whose file changed since the record read it when the plan's own reference resolves
+  metadata:
+    created_at: 2026-12-15T15:08:53.247Z
+    updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-05ad815b:
+  id: 9dbd68ea-7f28-4e92-984c-24c191c7a2a0
+  path: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-05ad815b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only a plan whose code elements all carry references says nothing is left to copy
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/adopt-and-discard-messages.test.ts
+        symbol: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only a plan whose code elements all carry references says nothing is left to copy
+  metadata:
+    created_at: 2026-12-15T15:08:53.247Z
+    updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-f5fe9bc6:
+  id: 19c9e810-ab50-41c0-aaae-1dfb6199b11e
+  path: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-f5fe9bc6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only the plan says which of its references are already set, instead of asking for against
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/adopt-and-discard-messages.test.ts
+        symbol: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only the plan says which of its references are already set, instead of asking for against
+  metadata:
+    created_at: 2026-12-15T15:08:53.247Z
+    updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-reads-plan-as-39eeaa11:
+  id: 391e1a3f-5d20-4144-997d-17226e47b799
+  path: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-reads-plan-as-39eeaa11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > reads plan as changeset, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/adopt-and-discard-messages.test.ts
+        symbol: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > reads plan as changeset, and says so
+  metadata:
+    created_at: 2026-12-15T15:08:53.247Z
+    updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-refuses-a-78e426b0:
+  id: 56445c2f-f141-496c-b781-cc2fe96c4abb
+  path: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-refuses-a-78e426b0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > refuses a discard without confirm by naming confirm, the changeset and what it holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/adopt-and-discard-messages.test.ts
+        symbol: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > refuses a discard without confirm by naming confirm, the changeset and what it holds
+  metadata:
+    created_at: 2026-12-15T15:08:53.247Z
+    updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-still-refuses-5af241b9:
+  id: 6fdb734f-8149-4372-b900-cd1c45daeea9
+  path: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-still-refuses-5af241b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > still refuses ids with no against, and says why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/adopt-and-discard-messages.test.ts
+        symbol: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > still refuses ids with no against, and says why
+  metadata:
+    created_at: 2026-12-15T15:08:53.248Z
+    updated_at: 2026-12-15T15:08:53.248Z
+    version: 1
+testing.testcasesketch.changeset-adopt-source-references-without-against-1742-with-only-the-plan-it-says-where-the-plans-1686943b:
+  id: c75109ae-3ca7-404a-9663-1af22071bf72
+  path: testing.testcasesketch.changeset-adopt-source-references-without-against-1742-with-only-the-plan-it-says-where-the-plans-1686943b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_source_references without against (#1742) > with only the plan it says where the plan's references stand; ids still need against, and it says what to pass
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-input-shapes.test.ts
+        symbol: changeset_adopt_source_references without against (#1742) > with only the plan it says where the plan's references stand; ids still need against, and it says what to pass
+  metadata:
+    created_at: 2026-12-15T15:08:53.248Z
+    updated_at: 2026-12-15T15:08:53.248Z
+    version: 1
 testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251:
   id: c76718cf-16fb-4196-ae45-d0544f73bfa3
   path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251
@@ -74789,6 +74933,78 @@ testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-versi
   metadata:
     created_at: 2026-12-15T14:42:33.200Z
     updated_at: 2026-12-15T14:42:33.200Z
+    version: 1
+testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-landed-plan-says-to-read-the-5d606686:
+  id: 25699fcf-8448-4a77-8854-4b2f932dc7b4
+  path: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-landed-plan-says-to-read-the-5d606686
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopt and an as-built older than the code (#2275) > codebase_extract into a landed plan says to read the code into a new as-built, with plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: adopt and an as-built older than the code (#2275) > codebase_extract into a landed plan says to read the code into a new as-built, with plan
+  metadata:
+    created_at: 2026-12-15T15:23:55.560Z
+    updated_at: 2026-12-15T15:23:55.560Z
+    version: 1
+testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-holds-an-as-built-reference-whose-file-changed-since-10a267ac:
+  id: 6613012f-64dd-46ab-a1ce-6a5de40f821d
+  path: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-holds-an-as-built-reference-whose-file-changed-since-10a267ac
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopt and an as-built older than the code (#2275) > holds an as-built reference whose file changed since the extraction read it, from real git history
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: adopt and an as-built older than the code (#2275) > holds an as-built reference whose file changed since the extraction read it, from real git history
+  metadata:
+    created_at: 2026-12-15T15:23:55.560Z
+    updated_at: 2026-12-15T15:23:55.560Z
+    version: 1
+testing.testcasesketch.files-changed-since-2275-names-the-files-that-differ-from-a-commit-relative-to-the-codebase-root-1ceb4a98:
+  id: c4bef0cc-8459-4815-92c5-a45ebe432b86
+  path: testing.testcasesketch.files-changed-since-2275-names-the-files-that-differ-from-a-commit-relative-to-the-codebase-root-1ceb4a98
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: filesChangedSince (#2275) > names the files that differ from a commit, relative to the codebase root, and says nothing it can't tell
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-staleness.test.ts
+        symbol: filesChangedSince (#2275) > names the files that differ from a commit, relative to the codebase root, and says nothing it can't tell
+  metadata:
+    created_at: 2026-12-15T15:23:55.560Z
+    updated_at: 2026-12-15T15:23:55.560Z
+    version: 1
+testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-counts-an-7e21b851:
+  id: 76bdb056-77be-4bf9-9914-9f9711a91101
+  path: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-counts-an-7e21b851
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > counts an element once however its adds and updates name it, and takes a deleted one out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/adopt-and-discard-messages.test.ts
+        symbol: changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > counts an element once however its adds and updates name it, and takes a deleted one out
+  metadata:
+    created_at: 2026-12-15T15:23:55.560Z
+    updated_at: 2026-12-15T15:23:55.560Z
     version: 1
 testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-an-update-whose-element-72c1539a:
   id: dffbc57c-f34a-4361-a645-c85ae2cf091b

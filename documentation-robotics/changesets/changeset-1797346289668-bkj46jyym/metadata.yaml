@@ -9,7 +9,7 @@ description: |-
 
   **Own review (no human reviewer):** impact reaches only `prepareLanding` and the commit handler; `landOne` rechecks under the lock through the same `alreadyLandedResult`, so one change covers both paths. The non-reland path also now says `landed-not-in-base` for a lost update, which is the intended behavior. A field the base edited since the landing reads as missing and its reland is refused as a conflict naming the field (tested), never overwritten.
 created: 2026-12-15T14:51:29.730Z
-modified: 2026-12-15T15:16:13.875Z
+modified: 2026-12-15T15:33:44.535Z
 status: committed
 baseSnapshot: v2:sha256:f2ad4ce83273dbc355d76cd1ffbbcc05831a09447785c2d76b003c6e3172394d
 origin:

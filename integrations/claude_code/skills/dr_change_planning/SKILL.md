@@ -297,7 +297,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `against` to stage them into the plan. Without them the landed model can't tie those elements to the
    code, and the next `codebase_extract` offers their symbols again. It copies exact matches only: confirm
    a `probable` one in the code, then pass its planned id in `ids`. A match marked `builtByAgent` is not
-   copied: confirm it in the code and set `sourceFile` and `sourceSymbol` with `model_update`. Its
+   copied: confirm it in the code and set `sourceFile` and `sourceSymbol` with `model_update`. A reference that no longer resolves in the current code, or whose file changed since the as-built was read while the plan's own reference resolves, is not copied either: it is listed in `skipped` with the reason; check where the code is now, then pass its planned id in `ids` or set the reference yourself. Its
    `unreferenced` list names planned adds with no source reference and no as-built match, so nothing can
    copy one (a product feature extraction can't see, say), with `candidates`, the build's files that name
    it: for each one the build has code for, confirm the file in the code and pass

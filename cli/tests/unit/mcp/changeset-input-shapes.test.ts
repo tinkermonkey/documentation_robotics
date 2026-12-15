@@ -51,16 +51,17 @@ describe("changeset_adopt_source_references without against (#1742)", () => {
     expect(JSON.stringify(plan.changes)).toContain("src/export.ts");
   });
 
-  it("still needs against with no references, or with ids, and says what to pass", async () => {
+  it("with only the plan it says where the plan's references stand; ids still need against, and it says what to pass", async () => {
     await changesetCreateHandler({ name: "plan", description: "Plan", rootPath });
     const none = await changesetAdoptSourceReferencesHandler({ changeset: "plan", rootPath });
-    expect(none.isError).toBe(true);
-    expect(none.content[0].text).toContain("Nothing to verify against");
-    expect(none.content[0].text).toContain("references alone");
-    // adopt refuses against.code, so it is not offered there.
-    expect(none.content[0].text).not.toContain('"code": true');
+    // Not a refusal (#2255): nothing to copy from and nothing to set, so it says what the plan holds.
+    expect(none.isError).toBeFalsy();
+    expect(parse(none).next).toContain("adds or updates no code-level element");
     const withIds = await changesetAdoptSourceReferencesHandler({ changeset: "plan", ids: ["product.feature.x"], references: [{ id: "a", sourceFile: "src/export.ts" }], rootPath });
     expect(withIds.isError).toBe(true);
+    expect(withIds.content[0].text).toContain("ids confirm matches");
+    // adopt refuses against.code, so it is not offered there.
+    expect(withIds.content[0].text).not.toContain('"code": true');
   });
 });
 
