@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **`project_status` names the spec version it reports (#2143):** `spec.bundledSpec` is the spec version the running CLI bundles, a spec version and never the CLI's own (that is `server.version`), so "0.21.0" beside a 0.20.0 server no longer reads as a stale one. `spec.cli`, which held the same value under a misleading name, stays as a deprecated alias for this release and is removed in the next; read `spec.bundledSpec`. The tool description says what each is.
+- **`project_status` names the spec version it reports (#2143):** `spec.bundledSpec` is the spec version the running CLI bundles, a spec version and never the CLI's own (that is `server.version`), so "0.21.0" beside a 0.20.0 server no longer reads as a stale one. `spec.cli`, which held the same value under a misleading name, stays as a deprecated alias for this release and goes in 0.24.0 (#2256); read `spec.bundledSpec`. The tool description says what each is.
 - **One `detail` vocabulary for every tool that takes it (#2148):** `compact` and `full` everywhere, from `detailField` in `mcp/tools/shared.ts`, plus the levels a tool has of its own (`model_list` and `changeset_show` keep `summary`, `changeset_show` keeps `ids`). `model_validate` accepts `compact` (its default, as `summary` was) and still reads `summary` as the same. A refused value names every level the tool takes, and a contract test walks every tool with a `detail` argument.
 
 ### Fixed
