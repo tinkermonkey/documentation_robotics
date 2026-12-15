@@ -1,0 +1,2 @@
+- {"sequence":5,"removedAt":38,"change":{"type":"relationship-add","elementId":"application.applicationfunction.behind-its-upstream::realizes::application.applicationservice.create-codebase-extract-handler","layerName":"application","after":{"source":"application.applicationfunction.behind-its-upstream","target":"application.applicationservice.create-codebase-extract-handler","predicate":"realizes","layer":"application","category":"structural"},"timestamp":"2026-12-15T12:54:20.591Z"}}
+#

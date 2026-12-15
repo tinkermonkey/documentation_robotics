@@ -8,6 +8,7 @@
  * principle): {@link pageOf} is the one place a list is shortened, and it always says so.
  */
 import type { UndecidedCard } from "./extraction-plan.js";
+import { visibilityMatches } from "./cards/visibility.js";
 import { filesMatcher } from "./project-rules.js";
 
 // ---------------------------------------------------------------------------
@@ -77,7 +78,7 @@ export function filterCards<T extends UndecidedCard>(cards: readonly T[], filter
   return cards.filter((c) => {
     if (files && !(c.file && files.some((m) => m(c.file!.replace(/\\/g, "/").replace(/^\.\//, ""))))) return false;
     if (labels && !labels.includes(c.label)) return false;
-    if (visibility && !visibility.includes(c.visibility ?? "none")) return false;
+    if (visibility && !visibilityMatches(visibility, c)) return false;
     if (kinds && !kinds.includes(c.kind)) return false;
     if (filter.nested !== undefined && !!c.nested !== filter.nested) return false;
     if (filter.changed !== undefined && !!c.changedInRange !== filter.changed) return false;

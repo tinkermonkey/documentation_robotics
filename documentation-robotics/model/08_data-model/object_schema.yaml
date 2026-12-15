@@ -23619,3 +23619,22 @@ data-model.objectschema.record-read:
     created_at: 2026-12-14T23:37:28.043Z
     updated_at: 2026-12-14T23:37:28.043Z
     version: 1
+data-model.objectschema.behind-upstream:
+  id: 4b323b5b-24fe-4ec2-9b3a-12d634a8acad
+  path: data-model.objectschema.behind-upstream
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BehindUpstream
+  description: A local branch named by `since` that its upstream has moved past.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/code-changes.ts
+        symbol: BehindUpstream
+  metadata:
+    created_at: 2026-12-15T13:00:12.806Z
+    updated_at: 2026-12-15T13:00:12.806Z
+    version: 1

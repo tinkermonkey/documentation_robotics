@@ -234,6 +234,25 @@ describe("codebase_extract takes the shapes it documents (#1973)", () => {
     expect(() => normalizeAcceptDeletes("remove everything")).toThrow(/not an item/);
   });
 
+  it("acceptDeletes read as JSON text is the items it holds, checked like an item: a wrong key is named with the keys an item takes (#2258)", () => {
+    expect(normalizeAcceptDeletes(JSON.stringify([{ evidence: "symbol-missing" }, { ids: ["a.b.c"] }]))).toEqual([{ evidence: "symbol-missing" }, { ids: ["a.b.c"] }]);
+    expect(normalizeAcceptDeletes(JSON.stringify({ all: true }))).toEqual([{ all: true }]);
+    expect(normalizeAcceptDeletes([JSON.stringify({ files: "src/gone/" }), "file-deleted"])).toEqual([{ files: "src/gone/" }, { evidence: "file-deleted" }]);
+    // A JSON string inside the text is read as the string forms are.
+    expect(normalizeAcceptDeletes(JSON.stringify(["all", "file-deleted"]))).toEqual([{ all: true }, { evidence: "file-deleted" }]);
+    let unknown: any;
+    try {
+      normalizeAcceptDeletes(JSON.stringify([{ evidence: "symbol-missing", why: "gone" }]));
+    } catch (e) {
+      unknown = e;
+    }
+    expect(unknown.message).toContain("An acceptDeletes[] item doesn't take 'why'");
+    expect(unknown.message).toContain("It takes: evidence, files, ids, all");
+    expect(unknown.suggestions.join(" ")).toContain("{evidence, files, ids, all}");
+    // Text that is neither a form nor JSON names the forms, with the keys an item takes.
+    expect(() => normalizeAcceptDeletes("{evidence")).toThrow(/not an item/);
+  });
+
   it("acceptDeletes with an item reaches the handler as a list and accepts what it names", async () => {
     const h = harness();
     const r = await createCodebaseExtractHandler(h.deps)({ rootPath, acceptDeletes: { all: true } as any });

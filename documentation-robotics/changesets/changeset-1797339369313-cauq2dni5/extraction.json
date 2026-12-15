@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797339369313-cauq2dni5",
+  "changesetName": "extract-keeps-plans-2050-as-built",
+  "gitHead": "42c0a35e6c0c24f846a357f57fde358ac6c48fb4",
+  "since": "161f52927bf2689a393adedcde9b0ab6b7b54688",
+  "layers": null,
+  "writtenAt": "2026-12-15T13:12:19.695Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.visibility-matches",
+      "file": "cli/src/analyzers/cards/visibility.ts",
+      "symbol": "visibilityMatches",
+      "name": "visibilityMatches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.behind-its-upstream",
+      "file": "cli/src/analyzers/code-changes.ts",
+      "symbol": "behindItsUpstream",
+      "name": "behindItsUpstream",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.behind-upstream-warning",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "behindUpstreamWarning",
+      "name": "behindUpstreamWarning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-as-built-refusal",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "planAsBuiltRefusal",
+      "name": "planAsBuiltRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.behind-upstream",
+      "file": "cli/src/analyzers/code-changes.ts",
+      "symbol": "BehindUpstream",
+      "name": "BehindUpstream",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-accepts-visibility-nested-the-value-the-cards-and-by-kind-report-for-a-function-98f4f296",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > accepts visibility nested, the value the cards and byKind report for a function declared inside another (#2261)",
+      "name": "project rules > accepts visibility nested, the value the cards and byKind report for a function declared inside another (#2261)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.triage-views-names-a-nested-card-nested-in-the-filter-as-the-rows-and-groups-do-2261",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "triage views > names a nested card nested in the filter, as the rows and groups do (#2261)",
+      "name": "triage views > names a nested card nested in the filter, as the rows and groups do (#2261)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-read-as-json-text-is-the-items-89589464",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract takes the shapes it documents (#1973) > acceptDeletes read as JSON text is the items it holds, checked like an item: a wrong key is named with the keys an item takes (#2258)",
+      "name": "codebase_extract takes the shapes it documents (#1973) > acceptDeletes read as JSON text is the items it holds, checked like an item: a wrong key is named with the keys an item takes (#2258)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-that-finds-cards-and-no-changeset-says-the-next-step-64d4bb06",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > a read that finds cards and no changeset says the next step: codebase_extract again with the name and intent, a plan goes in plan (#2050)",
+      "name": "codebase_extract round-2 fixes (wave 3) > a read that finds cards and no changeset says the next step: codebase_extract again with the name and intent, a plan goes in plan (#2050)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-plans-purpose-changeset-naming-a-plan-is-bdfd962c",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > never changes a plan's purpose: changeset naming a plan is refused, with what to pass instead (#2050)",
+      "name": "codebase_extract round-2 fixes (wave 3) > never changes a plan's purpose: changeset naming a plan is refused, with what to pass instead (#2050)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.helpers-a-since-run-says-when-the-branch-is-behind-its-upstream-keeps-the-range-asked-for-and-a-18cc3da6",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "helpers > a since run says when the branch is behind its upstream, keeps the range asked for, and a corrected re-run is its own run (#2191)",
+      "name": "helpers > a since run says when the branch is behind its upstream, keeps the range asked for, and a corrected re-run is its own run (#2191)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.helpers-names-a-since-branch-that-is-behind-its-upstream-and-the-range-the-upstreams-merge-base-22ec7091",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "helpers > names a since branch that is behind its upstream, and the range the upstream's merge base gives (#2191)",
+      "name": "helpers > names a since branch that is behind its upstream, and the range the upstream's merge base gives (#2191)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
