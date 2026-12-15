@@ -73,7 +73,7 @@ import {
 import { assertChangesetsExist, resolveChangeset } from "./changeset-shared.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landing-check.js";
-import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult } from "./changeset-landed.js";
+import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult, previewFilesToCommit } from "./changeset-landed.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { choosesPart, landPart, partFields, previewPart } from "./changeset-commit-part.js";
 
@@ -709,14 +709,13 @@ export async function landOne(
       : {}),
     ...(warnings.length > 0 ? { warnings } : {}),
     ...(result.annotationsWarning ? { annotationsWarning: result.annotationsWarning } : {}),
-    filesToCommit: [
-      ...(await filesToCommit(rootPath, current).catch(() => [path.join("documentation-robotics")])),
-      // The annotations staged in the plan are written to the base's annotations folder as it lands.
-      ...(result.annotationsLanded ? [path.join("documentation-robotics", "annotations")] : []),
-      // The landing record, and the kept as-built changesets the landing marked recorded (#1754).
-      ...(result.landingFile ? [path.join("documentation-robotics", "model", "landings", result.landingFile)] : []),
-      ...(result.recordedChangesetIds ?? []).map((id) => path.join("documentation-robotics", "changesets", id)),
-    ],
+    // The landing's own writes (the record, the annotations, the as-built records it marked recorded) are
+    // named by what it reported; the rest is the changes' files, as the preview names them (#2188).
+    filesToCommit: await filesToCommit(rootPath, current, {
+      landingFile: result.landingFile,
+      annotationsLanded: Boolean(result.annotationsLanded),
+      recordedChangesetIds: result.recordedChangesetIds,
+    }).catch(() => [path.join("documentation-robotics")]),
     // Only an as-built landing reconciles the model with the code (code drift in project_status).
     ...(result.reconciled
       ? {
@@ -909,7 +908,7 @@ export async function changesetCommitPreviewHandler(
       // The true count, and how many of them the summary names (every kind is in it either way).
       overlaps,
       // What landing would put in the commit: the model files and the changeset's folder.
-      filesToCommit: await filesToCommit(prepared.landing.rootPath, changeset),
+      filesToCommit: await previewFilesToCommit(prepared.landing.rootPath, changeset, prepared.landing.manager),
       ...(overlaps.named < overlaps.total
         ? {
             more:
