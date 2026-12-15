@@ -1270,21 +1270,30 @@ describe("upgrade command - unified flow", () => {
   });
 
   describe("A checkout without the spec reference (#1168)", () => {
-    it("dr validate says so in one line with the fix, and validates all the same", async () => {
+    it("dr validate says nothing of it, validates all the same, and says so in one line once the reference is behind the model (#2143)", async () => {
       await runDr(["init", "--name", "Test Model"], { cwd: tempDir.path });
-      // A fresh clone or worktree: .dr/ is git-ignored, so it isn't there
+      // A fresh clone or worktree: .dr/ is git-ignored, so it isn't there. Nothing is behind the model.
       await rm(join(tempDir.path, ".dr"), { recursive: true, force: true });
 
       const fresh = await runDr(["validate"], { cwd: tempDir.path });
       expect(fresh.exitCode).toBe(0);
-      assertOutputContains(fresh, "Spec reference not installed in this checkout");
-      assertOutputContains(fresh, 'run "dr upgrade" to install the reference');
+      expect(fresh.stdout).not.toContain("Spec reference");
       assertOutputContains(fresh, "0 error(s)");
       expect(await fileExists(join(tempDir.path, ".dr"))).toBe(false);
 
+      // A reference for an older spec than the model's: one line, with the fix
+      await mkdir(join(tempDir.path, ".dr", "spec"), { recursive: true });
+      await writeFile(join(tempDir.path, ".dr", "spec", "manifest.json"), "{}");
+      await writeFile(join(tempDir.path, ".dr", "manifest.json"), JSON.stringify({ specVersion: "0.1.0" }));
+      const behind = await runDr(["validate"], { cwd: tempDir.path });
+      expect(behind.exitCode).toBe(0);
+      assertOutputContains(behind, "The spec reference in .dr/ is for spec v0.1.0");
+      assertOutputContains(behind, 'Run "dr upgrade" to refresh the reference');
+      assertOutputContains(behind, "0 error(s)");
+
       // --quiet keeps it out, as it keeps the other notices out
       const quiet = await runDr(["validate", "--quiet"], { cwd: tempDir.path });
-      expect(quiet.stdout).not.toContain("Spec reference not installed");
+      expect(quiet.stdout).not.toContain("spec reference");
 
       const upgrade = await runDr(["upgrade", "--yes"], { cwd: tempDir.path });
       expect(upgrade.exitCode).toBe(0);
