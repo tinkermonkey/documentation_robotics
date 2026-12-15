@@ -804,8 +804,10 @@ export async function changesetCommitHandler(
     let forceWarned = false;
 
     // Dependencies in order, and how the changesets overlap each other, read before the first lands.
+    // A part is checked by the elements it needs instead (landPart, #2167): a plan it depends on
+    // may have landed only in parts.
     const preManager = new StagingAreaManager((await loadModel(args.rootPath)).rootPath);
-    await assertDependenciesInOrder(preManager, names);
+    if (!part) await assertDependenciesInOrder(preManager, names);
     const overlapsBefore = names.length > 1 ? await overlapsForLanding(preManager, names) : undefined;
 
     const landed: LandedChangeset[] = [];

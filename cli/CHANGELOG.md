@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Parts of one plan landed on parallel branches merge cleanly (#2167):** a part is named `<plan>-landed-<hash of its changes>`, not the next free `-landed-N`, so two branches no longer give different parts the same name. Each part's record is a file of its own, `landed/<part id>.yaml` in the plan's folder, holding the sequence and content hash of each change that left the plan and the sequence number the removal took; the plan's `metadata.yaml` (`landed:`, `lastSequence`) and its base (`baseSnapshot`, `base-index.json`) are no longer rewritten by a part landing, so the rest reads the landing as content-free drift unless it overlaps what stays. A landed change that git's union merge of `changes.yaml` brings back is dropped on load. Plans whose parts landed before keep their `landed:` list and `-landed-N` names, which still read.
+- **A part lands when the elements it needs are in the base (#2167):** a part no longer takes its plan's `dependsOn`, so a plan whose dependency landed only in parts no longer refuses every part of it (the workaround was clearing `dependsOn`, landing and restoring it). The part is refused only for the link ends and updated or deleted elements that are neither in the base nor in the part, named with the staged plan that adds each; `changeset_commit_preview` answers `needs-elements` for it.
+
 ## [0.21.0] - 2026-12-15
 
 Safe upgrades and safe writes: an upgrade no longer blocks a session or lets a checkout build take over the shared DR process, and a landing, an update or a repeat staging keeps another PR's edit and records what changed. `codebase_extract`, `changeset_verify` and `changeset_adopt_source_references` also say more about what they could not confirm. The spec is unchanged (v0.21.0).

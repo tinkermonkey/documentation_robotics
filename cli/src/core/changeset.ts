@@ -374,6 +374,14 @@ export interface LandedPart {
   relationships: number;
   /** Links that crossed the boundary and stayed staged in the plan. */
   leftStaged?: number;
+  /**
+   * The changes that left the plan, by sequence and content hash (#2167). Set on a part recorded in
+   * a file of its own (`landed/<part id>.yaml`, see landed-part-records.ts); absent on a part
+   * recorded in the plan's metadata.yaml before that.
+   */
+  changes?: Array<{ sequence: number; hash: string }>;
+  /** The sequence number the removal took from the plan, so the plan never reuses it (#2167). */
+  revision?: number;
 }
 
 /**
