@@ -74880,3 +74880,39 @@ testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset
     created_at: 2026-12-15T15:04:47.278Z
     updated_at: 2026-12-15T15:04:47.278Z
     version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-an-update-that-clears-a-e7b43b65:
+  id: f03b4c7a-6806-4110-913a-f320fecce21e
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-an-update-that-clears-a-e7b43b65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > lands an update that clears a description, and then reads it as in the base"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > lands an update that clears a description, and then reads it as in the base"
+  metadata:
+    created_at: 2026-12-15T15:25:07.853Z
+    updated_at: 2026-12-15T15:25:07.853Z
+    version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-delete-a-later-add-of-the-a0cccda0:
+  id: e894a1ac-3e64-4fba-b159-895a466c4e74
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-delete-a-later-add-of-the-a0cccda0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > reads a delete a later add of the same element undid as in the base"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > reads a delete a later add of the same element undid as in the base"
+  metadata:
+    created_at: 2026-12-15T15:25:07.853Z
+    updated_at: 2026-12-15T15:25:07.853Z
+    version: 1
