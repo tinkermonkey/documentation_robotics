@@ -6,7 +6,7 @@
  *
  * They were one file per repository (#1431), in git's common directory, so a rejection recorded in one
  * worktree changed the cards every other worktree saw, mid-review. Each worktree now starts from a copy
- * of the repository's shared file the first time it reads or writes decisions; the shared file is left
+ * of the main checkout's file (where earlier versions kept the one shared file) the first time it reads or writes decisions; the shared file is left
  * as it is, and nothing flows between worktrees afterwards. A checkout's own older file
  * (`.dr/analyzers/extract/decisions.json`) is merged in at the same time (a key already there wins),
  * then removed. A folder that is not in a git repository keeps the file where it was.
@@ -72,7 +72,7 @@ async function readText(file: string): Promise<string | null> {
   }
 }
 
-/** Start this worktree's file from a copy of the repository's shared one, once; the shared file is left as it is. */
+/** Start this worktree's file from a copy of the shared (main checkout's) one, once; the source is left as it is. */
 async function seedFromShared(projectRoot: string, own: string): Promise<void> {
   const shared = await sharedDecisionsFilePath(projectRoot);
   if (!shared || shared === own) return;

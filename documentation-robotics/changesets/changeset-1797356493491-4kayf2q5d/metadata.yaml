@@ -1,0 +1,12 @@
+id: changeset-1797356493491-4kayf2q5d
+name: extract-99b9fdc..82a4ba3
+description: "as-built record of per-worktree extraction decisions (#2104, #2281)"
+created: 2026-12-15T17:41:33.552Z
+status: staged
+baseSnapshot: v2:sha256:ded687889be51de11c24a5f63f106a0d9a0f4fae08d1e6998aa74e85f4e4baa9
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: origin/main
+  codeCommit: 82a4ba3c652f1c3ea13c834e6617e16242c1a6b4

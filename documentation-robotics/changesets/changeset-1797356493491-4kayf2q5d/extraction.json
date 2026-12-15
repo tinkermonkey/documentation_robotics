@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797356493491-4kayf2q5d",
+  "changesetName": "extract-99b9fdc..82a4ba3",
+  "gitHead": "82a4ba3c652f1c3ea13c834e6617e16242c1a6b4",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T17:42:09.880Z",
+  "staged": [],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.decisions-shared-by-the-checkouts-of-a-repository-is-one-file-for-the-main-checkout-and-its-e72add58",
+    "testing.testcasesketch.decisions-shared-by-the-checkouts-of-a-repository-keeps-the-checkouts-own-file-outside-git"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": [
+    "testing.testcasesketch.decisions-shared-by-the-checkouts-of-a-repository-is-one-file-for-the-main-checkout-and-its-e72add58",
+    "testing.testcasesketch.decisions-shared-by-the-checkouts-of-a-repository-keeps-the-checkouts-own-file-outside-git"
+  ]
+}

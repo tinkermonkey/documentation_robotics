@@ -35,7 +35,7 @@
  * the one active before is returned as previousActive. A run that stages nothing creates and
  * activates no changeset: its cards wait in pending.json for the changeset the agent creates.
  *
- * "Not an element" decisions are kept per repository (core/extraction-decisions.ts, shared by its checkouts), by file
+ * "Not an element" decisions are kept per worktree (core/extraction-decisions.ts), by file
  * and symbol: a card or staged symbol the agent rejects (`reject`, which unstages what is still
  * staged for it), and an element this tool staged that the agent then unstaged. An unstaged one
  * lasts while its changeset is staged and after it lands without the element; discarding the
@@ -492,7 +492,7 @@ const inputSchema = {
         "later runs leave them out; what is still staged for them in the changeset is unstaged (an element with its relationships). " +
         "An item that names nothing (a pattern no card is in, an unknown card) is listed in reject.attention and the others are still recorded; " +
         "the call is refused only when no item applies. A call with only reject or clearRejected records and runs nothing. " +
-        "Recorded decisions are this worktree's: each worktree starts from a copy of the repository's earlier shared file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
+        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
     ),
   clearRejected: z
     .union([z.literal(true), z.array(z.string().min(1))])
@@ -2824,24 +2824,8 @@ function cardsToReject(
     }
     return [...bySymbol.values()];
   };
+  const noRun = !stored?.cards?.length && !stored?.earlierCards?.length;
   for (const ref of refs) {
-    if (!known.length) {
-      // No run in this worktree has shown cards: a card named as file#symbol is the agent's own decision, so it is recorded as named.
-      const hash = ref.card.indexOf("#");
-      if (hash > 0 && hash < ref.card.length - 1 && !/\s/.test(ref.card)) {
-        found.push({ file: normFile(ref.card.slice(0, hash)), symbol: ref.card.slice(hash + 1), reason: ref.reason, index: ref.index });
-        continue;
-      }
-      problems.push({
-        index: ref.index,
-        item: `card: ${ref.card}`,
-        status: "unknown",
-        message:
-          `no cards recorded for '${changesetName}' in this worktree to reject from: cards are kept per worktree, so a run in another checkout does not count. ` +
-          "Run codebase_extract with since (the base commit) here first, or name the code as file#symbol.",
-      });
-      continue;
-    }
     // An element id names the element: every symbol it names (one per source location).
     const ofElement = known.filter((k) => k.elementId === ref.card);
     if (ofElement.length) {
@@ -2861,6 +2845,21 @@ function cardsToReject(
         status: "ambiguous",
         message: `names more than one card: ${distinct.map((d) => d.cardId ?? `${d.file ?? ""}#${d.symbol}`).join(", ")}`,
       });
+    } else if (noRun) {
+      // No run in this worktree has shown cards: a card named as file#symbol is the agent's own decision, so it is recorded as named.
+      const hash = ref.card.indexOf("#");
+      if (hash > 0 && hash < ref.card.length - 1 && !/\s/.test(ref.card)) {
+        found.push({ file: normFile(ref.card.slice(0, hash)), symbol: ref.card.slice(hash + 1), reason: ref.reason, index: ref.index });
+      } else {
+        problems.push({
+          index: ref.index,
+          item: `card: ${ref.card}`,
+          status: "unknown",
+          message:
+            `no cards recorded for '${changesetName}' in this worktree to reject from: cards are kept per worktree, so a run in another checkout does not count. ` +
+            "Run codebase_extract with since (the base commit) here first, or name the code as file#symbol.",
+        });
+      }
     } else {
       problems.push({ index: ref.index, item: `card: ${ref.card}`, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}'` });
     }
@@ -3372,7 +3371,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         ]);
       }
 
-      // The recorded decisions are the repository's, not a run's: listed with or without a run, whatever
+      // The recorded decisions are the worktree's, not a run's: listed with or without a run, whatever
       // the index or the commit (#1332). Only decisions.json is read.
       if (args.list === "notElements" && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
         const decisions = await readDecisions(projectRoot);
@@ -3382,8 +3381,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           {
             list: "notElements",
             note:
-              "The repository's recorded not-an-element decisions (shared by its checkouts, in git's common directory; git does not track it). " +
-              "decide with keep: true turns them into rules other checkouts apply, and retires the records its rule covers.",
+              "This worktree's recorded not-an-element decisions (its own file in its git directory, started from a copy of the main checkout's file; git does not track it, and another worktree's rejections do not reach it). " +
+              "decide with keep: true turns them into rules every checkout applies, and retires the records its rule covers.",
             ...pageOf(items, limit, args.offset ?? 0, (next) => `Call codebase_extract with list: "notElements", limit: ${limit} and offset: ${next} for the next ones.`),
           },
           { compact: true }

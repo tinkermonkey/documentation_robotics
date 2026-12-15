@@ -273,7 +273,7 @@ export async function readRecordedDecisions(
   let text: string;
   try {
     const read = await readDecisionsText(projectRoot);
-    // Relative to the project root when the file is inside it, else the shared file's own path
+    // Relative to the project root when the file is inside it, else the worktree's git-dir path
     const relative = path.relative(projectRoot, read.file);
     file = relative.startsWith("..") ? read.file : relative;
     if (read.text === null) throw Object.assign(new Error("no decisions file"), { code: "ENOENT" });
@@ -328,7 +328,7 @@ export function rejectionsApplied(recorded: RecordedDecisions, layers: LayerVeri
   for (const layer of layers) applied[layer.layer] = (layer.buckets.ignored ?? []).filter((e) => e.reason === REJECTED_REASON).length;
   const total = Object.values(applied).reduce((n, c) => n + c, 0);
   const counts = { elements: recorded.notElements.size, relationships: recorded.notRelationships.size };
-  const local = `${recorded.file} is this worktree's own and not in git: each worktree starts from a copy of the repository's earlier shared file, so another worktree or clone of this commit may hold other decisions and report differently.`;
+  const local = `${recorded.file} is this worktree's own and not in git: each worktree starts from a copy of the main checkout's file, so another worktree or clone of this commit may hold other decisions and report differently.`;
   return {
     file: recorded.file,
     found: recorded.found,

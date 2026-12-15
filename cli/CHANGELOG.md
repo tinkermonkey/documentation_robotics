@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **`codebase_extract` and `codebase_verify` keep decisions per worktree (#2104):** recorded rejections live in the worktree's own git directory (`<git-dir>/dr/extract/decisions.json`), so a rejection in one worktree no longer changes another's cards mid-review. Each worktree starts from a copy of the repository's earlier shared file on first use; the shared file is left as it is. The tool texts and verify notes now say so. There is no `ignoreDecisions` input.
+- **`codebase_extract` and `codebase_verify` keep decisions per worktree (#2104):** recorded rejections live in the worktree's own git directory (`<git-dir>/dr/extract/decisions.json`), so a rejection in one worktree no longer changes another's cards mid-review. Each worktree starts from a copy of the main checkout's file (where the one shared file was) on first use, which is left as it is. A linked worktree's decisions go when `git worktree remove` removes it. The tool texts and verify notes now say so.
 
 ### Fixed
 

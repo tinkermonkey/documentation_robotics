@@ -167,7 +167,7 @@ function rejectionsLine(report: VerifyReport): string | null {
   const r = report.rejections;
   if (!r) return null;
   if (r.error) return `Recorded rejections: none applied, ${r.error}. Entries someone rejected may be listed as in the code only.`;
-  if (!r.found) return `Recorded rejections: none (${r.file} is not in this checkout).`;
+  if (!r.found) return `Recorded rejections: none (${r.file} is not in this worktree).`;
   const applied = Object.entries(r.applied).map(([layer, n]) => `${layer} ${n}`).join(", ");
   return `Recorded rejections: ${r.recorded.elements} read from ${r.file}; applied ${applied || "none"} (listed under each layer's ignored). The file is this worktree's own and not in git, so another worktree or clone may report differently.`;
 }

@@ -244,7 +244,7 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
           spy.mockRestore();
         }
         expect([...layerInput.notElements]).toEqual(["fixtures/main.py#GET /todos"]);
-        expect(report.rejections!.note).toContain("is not in git");
+        expect(report.rejections!.note).toContain("not in git");
       } finally {
         await rm(projectRoot, { recursive: true, force: true });
       }
