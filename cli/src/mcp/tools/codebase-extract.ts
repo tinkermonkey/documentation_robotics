@@ -3656,11 +3656,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         stored = (changeset ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null) ?? pendingFor(name);
       }
       if (changeset && changeset.status !== "staged") {
-        // A decided or landed record is kept as it was read; the code may have moved since (#2275). Name a free one to read it again into.
-        let again = `${changeset.name}-2`;
-        for (let n = 3; await manager.load(again); n++) again = `${changeset.name}-${n}`;
+        // A decided or landed changeset is kept as it was made; the code may have moved since (#2275). Name a free one to read it again into.
+        const isRecord = await isAsBuiltRecord(projectRoot, changeset);
+        const base = isRecord ? changeset.name : `${changeset.name}-as-built`;
+        let again = isRecord ? `${base}-2` : base;
+        for (let n = isRecord ? 3 : 2; await manager.load(again); n++) again = `${base}-${n}`;
+        const planArg = isRecord ? "" : `, plan: "${changeset.name}"`;
         throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status} and can't take the extraction`, ErrorCategory.USER, [
-          `To read the code as it is now, run codebase_extract again with changeset: "${again}"${since ? ` and since: "${since}"` : ""}: '${changeset.name}' stays as the record of what was read when it was made, so a run into it would stage nothing new`,
+          isRecord
+            ? `To read the code as it is now, run codebase_extract again with changeset: "${again}"${since ? ` and since: "${since}"` : ""}: '${changeset.name}' stays as the record of what was read when it was made, so a run into it would stage nothing new`
+            : `A ${changeset.status} plan is not where an extraction is read into. To read the code as it is now, run codebase_extract again with changeset: "${again}"${planArg}${since ? `, since: "${since}"` : ""}: that is the as-built record the plan is checked against`,
           "Then changeset_verify against that new changeset, and changeset_adopt_source_references from it: its references are read from the code as it stands, not from the older record",
         ]);
       }

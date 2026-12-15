@@ -75,6 +75,15 @@ describe("changeset_adopt_source_references and changeset_discard, short of what
     expect(said.unreferenced).toBeUndefined();
   });
 
+  it("counts an element once however its adds and updates name it, and takes a deleted one out", async () => {
+    // The same element, updated later under its path: one entry, with the reference the update set.
+    await call("model_update", { id: "application.applicationfunction.cancel-order", sourceFile: "src/orders.ts", sourceSymbol: "createOrder", sourceProvenance: "manual" });
+    const said = JSON.parse(text(await call("changeset_adopt_source_references", { changeset: "plan" })));
+    expect(said.referenced.count).toBe(2);
+    expect(said.unreferenced).toBeUndefined();
+    expect(said.next).toContain("all 2 code-level element(s)");
+  });
+
   it("still refuses ids with no against, and says why", async () => {
     const refused = await call("changeset_adopt_source_references", { changeset: "plan", ids: ["application.applicationfunction.create-order"] });
     expect(refused.isError).toBe(true);

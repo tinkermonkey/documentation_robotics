@@ -16,7 +16,10 @@ import { milestoneFilter, runVerify, verifyComparisonInputs } from "./changeset-
 import { narrowVerifyReport } from "../../core/changeset-verify.js";
 import { assertChangesetsExist, changesetArg, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
-import type { StagedChange } from "../../core/changeset.js";
+import type { Changeset, StagedChange } from "../../core/changeset.js";
+import { ChangesetGraph } from "../../core/changeset-graph.js";
+import type { Model } from "../../core/model.js";
+import { NON_CODE_LAYERS } from "../../core/changeset-brief-compact.js";
 import { readStagedSourceReference } from "../../core/staged-source-reference.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { strictItem } from "../strict-schema.js";
@@ -126,7 +129,7 @@ async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Pro
   const manager = new StagingAreaManager(model.rootPath, model);
   const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");
   // The plan alone: nothing to copy from and nothing confirmed to set, so say where its references stand (#2255).
-  if (!references?.length) return jsonResult(planReferencesStanding(planned));
+  if (!references?.length) return jsonResult(await planReferencesStanding(model, planned));
   const result = await adoptVerifiedSourceReferences(model, manager, {
     planned,
     report: { sourceReferences: { missing: [], unreferenced: [] } } as unknown as VerifiedAdoptionInputs["report"],
@@ -137,25 +140,26 @@ async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Pro
   return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.verbose, references: references.length }));
 }
 
-/** Layers whose elements are not code: a goal, a process, a feature carries no source reference. */
-const NO_CODE_LAYERS = new Set(["motivation", "business", "product", "testing"]);
-
 /**
  * Where a plan's own source references stand, for a call that names the plan and nothing to compare it
  * with or set: the code-level elements it adds or updates that carry a reference, and those that have
  * none. A plan whose updates already set sourceFile and sourceSymbol has nothing to copy, and says so
  * instead of asking for `against`; the elements with none are listed for the agent to check.
  */
-export function planReferencesStanding(planned: { id?: string; name: string; changes: unknown[] }): Record<string, unknown> {
+export async function planReferencesStanding(model: Model, planned: Changeset): Promise<Record<string, unknown>> {
+  // One entry per element however its changes name it (a dotted id, a path or a UUID); a later change
+  // overrides an earlier one's fields, and a delete takes the element out.
+  const graph = await ChangesetGraph.build(model, planned);
   const latest = new Map<string, { layer: string; after: Record<string, unknown> }>();
   for (const change of planned.changes as StagedChange[]) {
-    if ((change.type !== "add" && change.type !== "update") || !change.after) continue;
-    latest.set(change.elementId, { layer: change.layerName, after: change.after });
+    const id = graph.resolve(change.elementId);
+    if (change.type === "delete") latest.delete(id);
+    else if ((change.type === "add" || change.type === "update") && change.after) latest.set(id, { layer: change.layerName, after: { ...(latest.get(id)?.after ?? {}), ...change.after } });
   }
   const referenced: string[] = [];
   const without: string[] = [];
   for (const [id, { layer, after }] of latest) {
-    if (NO_CODE_LAYERS.has(layer)) continue;
+    if (NON_CODE_LAYERS.has(layer)) continue;
     const reference = readStagedSourceReference(after).value;
     const named = (reference?.locations ?? []).some((l) => typeof l?.file === "string" && l.file.length > 0);
     (named ? referenced : without).push(id);

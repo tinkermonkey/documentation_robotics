@@ -1068,16 +1068,47 @@ describe("adopt and an as-built older than the code (#2275)", () => {
     expect(copied.adopted.map((g) => g.planned)).toEqual([HELPERS]);
   }, 120_000);
 
-  it("codebase_extract into a decided as-built changeset says which name to run it under next", async () => {
+  it("codebase_extract into a landed plan says to read the code into a new as-built, with plan", async () => {
     const { planId, asBuiltId } = await planAndExtract();
     await landPlan(planId, asBuiltId);
-    // The plan landed: the changeset is kept as a record of what was read, and a run into it by name is refused.
     const refused = await extract({ changeset: "add-helpers" });
     expect(refused.isError).toBe(true);
     const text = refused.content[0].text;
     expect(text).toContain("can't take the extraction");
-    expect(text).toContain('changeset: \\"add-helpers-2\\"');
+    expect(text).toContain('changeset: \\"add-helpers-as-built\\"');
+    expect(text).toContain('plan: \\"add-helpers\\"');
+    expect(text).not.toContain("stays as the record of what was read");
     expect(text).toContain("changeset_adopt_source_references");
+  }, 120_000);
+
+  it("holds an as-built reference whose file changed since the extraction read it, from real git history", async () => {
+    const git = (...args: string[]) => {
+      const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: rootPath, encoding: "utf-8" });
+      if (r.status !== 0) throw new Error(r.stderr);
+      return r.stdout.trim();
+    };
+    await writeFile(join(rootPath, ".gitignore"), "documentation-robotics/\n.dr/\n");
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-qm", "code at extraction");
+    const readAt = git("rev-parse", "HEAD");
+    const { asBuiltId } = await planAndExtract();
+    // The harness's analyzer reads a fixed fake HEAD; the record is made to say what a run at the real head records.
+    const recordFile = join(rootPath, ".dr", "analyzers", "extract", `${asBuiltId}.json`);
+    await writeFile(recordFile, JSON.stringify({ ...JSON.parse(readFileSync(recordFile, "utf-8")), gitHead: readAt }));
+    // The code moves on after the record was read: the plan names where it is now.
+    await writeFile(join(rootPath, "src/util/Strings.java"), "public class Helpers {\n}\n");
+    ok(await changesetActivateHandler({ changeset: "add-helpers", rootPath }));
+    ok(await modelUpdateHandler({ id: HELPERS, sourceFile: "src/util/Strings.java", sourceSymbol: "Helpers", sourceProvenance: "manual", rootPath } as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    await writeFile(join(rootPath, HELPERS_FILE), "public class Helpers {\n  int added;\n}\n");
+    git("add", "-A");
+    git("commit", "-qm", "the code moved");
+
+    const held = ok(await changesetAdoptSourceReferencesHandler({ changeset: "add-helpers", against: { changeset: asBuiltId }, rootPath }));
+    expect(held.adopted).toEqual([]);
+    expect(held.skipped[0].reason).toContain(`${HELPERS_FILE} changed since the as-built record read it`);
+    expect(held.skipped[0].reason).toContain("src/util/Strings.java#Helpers resolves");
   }, 120_000);
 });
 

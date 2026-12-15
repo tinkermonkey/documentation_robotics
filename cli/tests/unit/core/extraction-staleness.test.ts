@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   currentBase,
+  filesChangedSince,
   recordBehind,
   recordBehindText
 } from "../../../src/core/extraction-staleness.js";
@@ -149,5 +150,25 @@ describe("recordBehind", () => {
     } finally {
       await rm(outside, { recursive: true, force: true });
     }
+  });
+});
+
+describe("filesChangedSince (#2275)", () => {
+  it("names the files that differ from a commit, relative to the codebase root, and says nothing it can't tell", async () => {
+    const { root, git, commit } = await repo();
+    await mkdir(join(root, "pkg", "src"), { recursive: true });
+    await commit("pkg/src/a.ts", "export const a = 1;\n", "a");
+    const first = await commit("pkg/src/b.ts", "export const b = 1;\n", "b");
+    await commit("pkg/src/a.ts", "export const a = 2;\n", "a again");
+    const codebase = join(root, "pkg");
+    expect([...filesChangedSince(codebase, first, ["src/a.ts", "src/b.ts"])]).toEqual(["src/a.ts"]);
+    expect(filesChangedSince(codebase, first, ["src/b.ts"]).size).toBe(0);
+    // An uncommitted edit counts: the working tree is what the code is now.
+    await writeFile(join(root, "pkg/src/b.ts"), "export const b = 3;\n");
+    expect([...filesChangedSince(codebase, first, ["src/b.ts"])]).toEqual(["src/b.ts"]);
+    // A commit git doesn't have, or no commit: empty means "can't tell".
+    expect(filesChangedSince(codebase, "f".repeat(40), ["src/a.ts"]).size).toBe(0);
+    expect(filesChangedSince(codebase, "", ["src/a.ts"]).size).toBe(0);
+    expect(git("rev-parse", "HEAD")).toHaveLength(40);
   });
 });

@@ -86,7 +86,7 @@ export function filesChangedSince(
   const unique = [...new Set(files)].filter((f) => f && !f.startsWith("-"));
   if (!commit || commit.startsWith("-") || unique.length === 0) return new Set();
   try {
-    const r = spawnSync("git", ["diff", "--name-only", commit, "--", ...unique], {
+    const r = spawnSync("git", ["diff", "--name-only", "--relative", commit, "--", ...unique], {
       cwd: codebaseRoot,
       stdio: "pipe",
       encoding: "utf-8",
