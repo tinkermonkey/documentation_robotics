@@ -160,6 +160,11 @@ const MODEL_TOOLS: McpToolDefinition[] = [
   codebaseTestsTool,
 ];
 
+/** Every tool the registry registers, with its input schema (what a contract test walks). */
+export function registeredTools(): readonly McpToolDefinition[] {
+  return MODEL_TOOLS;
+}
+
 /** Names of every tool the registry registers. */
 export function registeredToolNames(): string[] {
   return MODEL_TOOLS.map((tool) => tool.name);

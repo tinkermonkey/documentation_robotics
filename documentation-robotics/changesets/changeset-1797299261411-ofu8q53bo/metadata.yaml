@@ -1,0 +1,15 @@
+id: changeset-1797299261411-ofu8q53bo
+name: status-validate-labels
+description: |-
+  #2143 and #2148 (0.21.0). project_status labels the bundled spec version as what it is (`spec.bundledSpec`; `spec.cli` stays one release as a deprecated alias), and `specReference` (model_validate and dr validate) appears only when `.dr/spec` is behind the model's spec, not when it is missing. One `detail` vocabulary, `detailField` in `shared.ts` (compact, full; `summary` read as compact on model_validate; model_list and changeset_show keep the levels of their own), is declared by every tool that takes `detail`; a refused value names the accepted ones; a contract test walks every registered tool with a `detail` argument.
+
+  **In scope:** `application.applicationfunction.detail-field`, `registered-tools`, `data-model.objectschema.spec-section` (adds bundledSpec) and the test sketches for what the change tests.
+
+  **Review (own, no one to answer /dr-plan's):** the plan began with one element and a sketch; the build added `registeredTools` (the contract test needs the registry's tools) and nine test sketches, taken into this plan from the as-built record. model_list's `summary` stays its own level (counts only): aliasing it to compact would change what it returns. `dr validate` got the same note rule as model_validate, so the command and the tool agree.
+created: 2026-12-15T01:47:41.464Z
+modified: 2026-12-15T02:21:29.762Z
+status: committed
+baseSnapshot: v2:sha256:02cde36d8e650381f89bef9da1cc21dc033867c0925102263cd9d017d9150768
+origin:
+  kind: plan
+purpose: plan

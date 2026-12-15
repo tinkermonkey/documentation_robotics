@@ -475,7 +475,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
   if (stale && spec.status === "ahead" && stale.installed.spec && compareVersions(stale.installed.spec, spec.model ?? "") >= 0) {
     return {
       summary:
-        `The model is on spec ${spec.model}, newer than the ${spec.cli} this dr server is running (CLI ${stale.version}). The dr CLI ` +
+        `The model is on spec ${spec.model}, newer than spec ${spec.bundledSpec}, the one this dr server bundles (CLI ${stale.version}). The dr CLI ` +
         `installed now is already ${stale.installed.version} (spec ${stale.installed.spec}): this server process started before the ` +
         `upgrade. ${restart(stale)} before changing the model; the CLI needs no update.`,
       tool: null,
@@ -484,7 +484,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
   if (stale && spec.status === "behind") {
     return {
       summary:
-        `This dr server process is CLI ${stale.version} (spec ${spec.cli}), and ${stale.installed.version}` +
+        `This dr server process is CLI ${stale.version} (bundled spec ${spec.bundledSpec}), and ${stale.installed.version}` +
         `${stale.installed.spec ? ` (spec ${stale.installed.spec})` : ""} is installed now. ${restart(stale)}, then call project_status ` +
         `again: the model is on spec ${spec.model}, and its upgrade should come from the installed CLI, not this one.`,
       tool: null,
@@ -499,14 +499,14 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
           "apply it when they approve."
         : "Preview and apply the migration with project_upgrade.";
     return {
-      summary: `The model is on spec ${spec.model}; this CLI carries ${spec.cli}. ${how}`,
+      summary: `The model is on spec ${spec.model}; this CLI bundles spec ${spec.bundledSpec}. ${how}`,
       tool: "project_upgrade",
     };
   }
   if (spec.status === "ahead") {
     return {
       summary:
-        `The model is on spec ${spec.model}, newer than this CLI's ${spec.cli}. Update the dr CLI, then ` +
+        `The model is on spec ${spec.model}, newer than the spec ${spec.bundledSpec} this CLI bundles. Update the dr CLI, then ` +
         `${restart().charAt(0).toLowerCase()}${restart().slice(1)}, before changing the model.`,
       tool: null,
     };
@@ -1079,7 +1079,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists, its spec version against this CLI's, which CLI version answered (server.version) and whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git; landed plans do not reconcile; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists, its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own; spec.cli is its deprecated alias and goes in 0.24.0), which CLI version answered (server.version, the only CLI version in the answer) and whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git; landed plans do not reconcile; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
     `${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree; siblingPlansUnavailable says when the farm could not list them), ` +

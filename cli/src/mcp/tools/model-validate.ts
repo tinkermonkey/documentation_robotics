@@ -28,7 +28,7 @@ import { ValidationFormatter } from "../../validators/validation-formatter.js";
 import type { ValidationIssue } from "../../validators/types.js";
 import { getCliBundledSpecVersion, modelSpecStanding } from "../../utils/spec-version.js";
 import { specReferenceNotice, specReferenceStanding } from "../../utils/spec-installer.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -114,14 +114,11 @@ const inputSchema = {
     "items of the list the call returns (errors; the warnings named by warnings; orphans with orphans: true)",
     `${VALIDATE_ERROR_LIMIT} errors, ${VALIDATE_LIST_LIMIT} warnings or orphans`
   ),
-  detail: z
-    .enum(["summary", "full"])
-    .optional()
-    .describe(
-      "summary (default): validity, a page of errors whole, warnings counted by kind, layer and type. full: " +
-        "everything in one result, unpaged: every error and warning whole (about 400 characters each), or with " +
-        "warnings / orphans every match."
-    ),
+  detail: detailField({ aliases: ["summary"] }).describe(
+    "compact (default; summary is read as compact): validity, a page of errors whole, warnings counted by kind, layer and type. full: " +
+      "everything in one result, unpaged: every error and warning whole (about 400 characters each), or with " +
+      "warnings / orphans every match."
+  ),
   rootPath: rootPathSchema,
 };
 
@@ -186,7 +183,7 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
 
     // A checkout without .dr/spec (a fresh clone or worktree) validates the same: say so in one
     // line, with the step that installs it, so its absence isn't read as a cause of errors (#1168).
-    const referenceNotice = specReferenceNotice(await specReferenceStanding(model.rootPath), "mcp");
+    const referenceNotice = specReferenceNotice(await specReferenceStanding(model.rootPath), "mcp", model.manifest.specVersion);
     const specReference = referenceNotice ? { specReference: referenceNotice } : {};
 
     const narrowedTo = narrowing ? { narrowedTo: narrowing.summary } : {};
@@ -513,8 +510,8 @@ export const modelValidateTool: McpToolDefinition<typeof inputSchema> = {
     `paged, never cut off: limit and offset (default ${VALIDATE_ERROR_LIMIT} errors, ${VALIDATE_LIST_LIMIT} warnings or orphans), ` +
     "with page.total the true count and page.nextOffset the next page; valid and every count are of the whole " +
     "model. Motivation, business and product elements are not asked for a source reference: they have no " +
-    "implementation to point at. specReference, when present, says the checkout's .dr/spec is missing or for " +
-    "another spec version: validation is unaffected. project_upgrade installs it: preview first, then, once the " +
+    "implementation to point at. specReference is there only when the checkout's .dr/spec is behind the model's spec " +
+    "(a checkout with none says nothing): validation is unaffected. project_upgrade installs it: preview first, then, once the " +
     "user approves, apply: true with modelOnly: true, which writes nothing else outside the model (a model behind " +
     "the spec is migrated too). reports: true also regenerates the README and layer reports from the model on disk, leaving one that differs only in its Generated: line as it is.",
   inputSchema,

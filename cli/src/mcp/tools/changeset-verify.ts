@@ -26,7 +26,7 @@ import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
 import { cardId } from "../../analyzers/cards/build.js";
 import { collectJsTestCases } from "../../analyzers/cards/test-cases.js";
 import { verifyAgainstCode } from "../../core/code-evidence.js";
-import { compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
@@ -113,9 +113,7 @@ export type VerifyComparisonArgs = z.infer<z.ZodObject<typeof verifyComparisonIn
 
 const inputSchema = {
   ...verifyComparisonInputs,
-  detail: z
-    .enum(["compact", "full"])
-    .optional()
+  detail: detailField()
     .describe(
       "compact (default): the counts and confidence; missing, divergent and probable matches one line each; source " +
         "references; the warning; unverifiable items one line per reason; unplanned changes counted per type. full: " +

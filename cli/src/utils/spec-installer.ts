@@ -15,7 +15,7 @@
 import { ensureDir, writeFile } from "./file-io.js";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { getCliBundledSpecVersion } from "./spec-version.js";
+import { compareSpecVersions, getCliBundledSpecVersion } from "./spec-version.js";
 import fs from "fs/promises";
 import { existsSync } from "fs";
 
@@ -167,7 +167,8 @@ export async function specReferenceStanding(projectRoot: string): Promise<SpecRe
 
 /**
  * One line for the user when the spec reference isn't the one this dr carries, with the step
- * that fixes it; null when it is installed and current. Validation never depends on it, and the
+ * that fixes it; null when it is installed and current. With `modelSpecVersion`, a line only when the
+ * reference is behind the model's spec (#2143). Validation never depends on it, and the
  * line says so, so its absence isn't read as the cause of validation errors (#1168).
  *
  * `via` names the step for whoever reads the line: `dr upgrade` on the command line,
@@ -175,9 +176,21 @@ export async function specReferenceStanding(projectRoot: string): Promise<SpecRe
  * modelOnly once the user approves: apply alone also writes .gitignore and .prettierignore lines
  * and layer reports, and either way it migrates a model that is behind the spec dr carries.
  */
-export function specReferenceNotice(standing: SpecReferenceStanding, via: "cli" | "mcp" = "cli"): string | null {
+export function specReferenceNotice(
+  standing: SpecReferenceStanding,
+  via: "cli" | "mcp" = "cli",
+  modelSpecVersion?: string
+): string | null {
   const bundled = getCliBundledSpecVersion();
   if (standing.state === "installed") return null;
+  // Given the spec version the model is on, the line is for a reference that has fallen behind it (#2143).
+  // A checkout with no reference at all has nothing behind anything: every fresh clone and worktree is
+  // there, and validation never reads it, so a line on every call is noise. A reference at or past the
+  // model's spec is no use to say anything about either.
+  if (modelSpecVersion !== undefined) {
+    if (standing.state === "missing") return null;
+    if (standing.version && compareSpecVersions(standing.version, modelSpecVersion) >= 0) return null;
+  }
   const validator = via === "cli" ? "dr" : "this server";
   if (standing.state === "missing") {
     const step =

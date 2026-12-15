@@ -1,0 +1,14 @@
+id: changeset-1797299612332-5b5jka42b
+name: extract-26c00b8..ca70b5c
+description: "As-built record for status-validate-labels (#2143, #2148): bundledSpec in project_status, the quieter specReference note, and the shared detailField."
+created: 2026-12-15T01:53:32.404Z
+modified: 2026-12-15T02:07:46.096Z
+status: recorded
+baseSnapshot: v2:sha256:02cde36d8e650381f89bef9da1cc21dc033867c0925102263cd9d017d9150768
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797299261411-ofu8q53bo
+scope:
+  since: 26c00b85f2f00bd3b2875f9b80da2b47ef1c2399
+  codeCommit: ca70b5cd0a2ed2934fc666b0ecdfe2b05d065a9b

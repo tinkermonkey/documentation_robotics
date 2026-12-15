@@ -1,0 +1,10 @@
+id: changeset-1797300795962-v20ge31oi
+name: close-model-gaps-pr-2254
+description: "Close the model gaps found reviewing PR #2254: the test sketches for tests that PR renamed (#1168, #2143) are deleted, the renamed test gets its sketch, and the new quiet, validate-spec-version and spec-installer sketches are linked to what they exercise."
+created: 2026-12-15T02:13:16.016Z
+modified: 2026-12-15T02:21:42.116Z
+status: committed
+baseSnapshot: v2:sha256:3bc15d8158cf2b2d231cc5b673385b185374aa49565122cbb577eda8eeab5fa2
+origin:
+  kind: plan
+purpose: plan

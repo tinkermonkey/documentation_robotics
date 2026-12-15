@@ -17,7 +17,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { changesetShowView, SHOW_LIMITS } from "../../core/changeset-show-view.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields } from "./changeset-shared.js";
 
 export { SHOW_LIMITS };
@@ -26,9 +26,7 @@ const OPERATIONS = ["add", "update", "delete", "relationship-add", "relationship
 
 const inputSchema = {
   ...changesetArgFields("Changeset ID or name. Required."),
-  detail: z
-    .enum(["compact", "summary", "full", "ids"])
-    .optional()
+  detail: detailField({ extra: ["summary", "ids"] })
     .describe(
       '"compact" (default): one line per change, "#sequence operation id (changed fields)" for an element and ' +
         '"#sequence operation source --predicate--> target" for a relationship, with who decided it in brackets for ' +

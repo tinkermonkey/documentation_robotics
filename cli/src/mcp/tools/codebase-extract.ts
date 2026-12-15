@@ -151,7 +151,7 @@ import type { SourceReference } from "../../types/source-reference.js";
 import { CLIError, ErrorCategory, formatValidOptions } from "../../utils/errors.js";
 import { FileLock } from "../../utils/file-lock.js";
 import { atomicWrite } from "../../utils/file-io.js";
-import { acquireProjectWriteLock, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolContext, type McpToolDefinition } from "./shared.js";
+import { detailField, acquireProjectWriteLock, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolContext, type McpToolDefinition } from "./shared.js";
 import { changesetUnstageHandler } from "./changeset-editing.js";
 import {
   crossModelTargets,
@@ -580,9 +580,7 @@ const inputSchema = {
     .min(1)
     .optional()
     .describe(`${BATCH_FILE_DESCRIPTION} For codebase_extract the object is {"reject": [...], "decide": [...]}, either or both.`),
-  detail: z
-    .enum(["compact", "full"])
-    .optional()
+  detail: detailField()
     .describe(
       'How much a run answers. "compact" (the default for a call that decides or accepts: decide, acceptLinks, acceptDeletes, acceptTier1; without view) gives counts and what needs ' +
         'attention: what was staged, what the call applied, and each list\'s total, not the cards left, the suggested links or the other lists. "full" is the whole report ' +

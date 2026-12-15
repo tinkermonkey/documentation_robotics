@@ -250,6 +250,20 @@ describe('spec-installer', () => {
       }
     });
 
+    it('says something about the reference only when it is behind the model, when it is given the model\'s spec (#2143)', () => {
+      const bundled = getCliBundledSpecVersion();
+      // Nothing installed is nothing behind: every fresh clone and worktree is there
+      expect(specReferenceNotice({ state: 'missing' }, 'mcp', bundled)).toBeNull();
+      // Behind the model
+      expect(specReferenceNotice({ state: 'stale', version: '0.12.0' }, 'mcp', bundled)).toContain('for spec v0.12.0');
+      expect(specReferenceNotice({ state: 'stale', version: null }, 'cli', bundled)).toContain('incomplete');
+      // At or past the model's spec: a model behind the bundled spec doesn't need a newer reference
+      expect(specReferenceNotice({ state: 'stale', version: '0.12.0' }, 'mcp', '0.12.0')).toBeNull();
+      expect(specReferenceNotice({ state: 'stale', version: '0.13.0' }, 'mcp', '0.12.0')).toBeNull();
+      // Without the model's spec the line is as it was
+      expect(specReferenceNotice({ state: 'missing' }, 'mcp')).toContain('Spec reference not installed');
+    });
+
     it('names project_upgrade, not the dr CLI, for an agent using the MCP tools', () => {
       const missing = specReferenceNotice({ state: 'missing' }, 'mcp')!;
       expect(missing).toContain('Spec reference not installed in this checkout');

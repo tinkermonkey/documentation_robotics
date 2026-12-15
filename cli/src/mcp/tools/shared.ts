@@ -44,6 +44,28 @@ export const rootPathSchema = z
   );
 
 /**
+ * The one `detail` vocabulary (#2148): every tool that takes `detail` accepts `compact` and `full`.
+ * A tool adds the levels it has of its own (`extra`: model_list's `summary` counts, changeset_show's
+ * `summary` and `ids`) and the names it reads as `compact` (`aliases`: model_validate's `summary`, what
+ * it called its default before). A refused value names every level the tool takes.
+ */
+export const DETAIL_LEVELS = ["compact", "full"] as const;
+
+export function detailField<const E extends readonly string[] = [], const A extends readonly string[] = []>(
+  options: { extra?: E; aliases?: A } = {}
+) {
+  const takes = [...DETAIL_LEVELS, ...(options.extra ?? []), ...(options.aliases ?? [])];
+  const aliasNote = (options.aliases ?? []).map((alias) => ` (${alias} is read as compact)`).join("");
+  const field = z
+    .enum(takes as [string, ...string[]], {
+      error: (issue) =>
+        issue.code === "invalid_value" ? `detail takes ${takes.join(", ")}${aliasNote}: compact is the short form, full the whole one.` : undefined,
+    })
+    .optional();
+  return field as unknown as z.ZodOptional<z.ZodEnum<{ [K in (typeof DETAIL_LEVELS)[number] | E[number] | A[number]]: K }>>;
+}
+
+/**
  * What the registry hands a handler besides its arguments: the session's low-level server, so a
  * tool can ask the client something (elicitation), and the
  * tools/call request it answers, so that request travels with it. Absent when a handler is called

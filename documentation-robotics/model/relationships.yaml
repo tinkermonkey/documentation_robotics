@@ -17540,6 +17540,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.detail-field
+  target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.detect-available-clients
   target: application.applicationfunction.claude-code-client-is-available
   predicate: depends-on
@@ -31322,6 +31327,12 @@
   category: structural
 - source: application.applicationfunction.registered-models
   target: data-model.objectschema.registered-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.registered-tools
+  target: data-model.objectschema.mcp-tool-definition
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -71130,25 +71141,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-nothing-with-quiet
-  target: application.applicationfunction.model-spec-standing
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-nothing-with-quiet
+- source: testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-in-a-checkout-with-none-as-in-a-fresh-ed450c6e
   target: application.applicationservice.validate-command
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-so-in-one-line-and-validates-as-afce6689
-  target: application.applicationfunction.model-spec-standing
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-so-in-one-line-and-validates-as-afce6689
+- source: testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-with-quiet
   target: application.applicationservice.validate-command
   predicate: tests
   layer: testing
@@ -79218,30 +79217,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2
-  target: application.applicationfunction.install-spec-reference
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2
-  target: application.applicationfunction.model-init
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2
-  target: application.applicationservice.model-add-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2
-  target: application.applicationservice.model-validate-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-models-spec-version-is-behind-the-one-it-9e35ca46
   target: application.applicationfunction.get-cli-bundled-spec-version
   predicate: tests
@@ -79267,6 +79242,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-models-spec-version-is-behind-the-one-it-9e35ca46
+  target: application.applicationservice.model-validate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-model-tools-model-validate-says-nothing-of-a-checkout-with-no-spec-reference-and-one-line-when-fa9e8d6d
   target: application.applicationservice.model-validate-handler
   predicate: tests
   layer: testing
@@ -81067,6 +81048,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.model-validate-summary-by-default-1215-pages-errors-the-verdict-and-counts-are-of-all-of-them-and-130e879c
+  target: application.applicationservice.model-validate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-validate-summary-by-default-1215-reads-detail-compact-and-detail-summary-as-the-default-2148
   target: application.applicationservice.model-validate-handler
   predicate: tests
   layer: testing
@@ -88842,6 +88829,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.spec-installer-spec-reference-standing-1168-says-something-about-the-reference-only-when-it-is-d4dc1abc
+  target: application.applicationfunction.spec-reference-notice
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.spec-mapping-format-accepts-the-c4-mapping
   target: application.applicationfunction.check-mapping-conformance
   predicate: tests
@@ -91128,6 +91121,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-detail-argument-2148-detail-field-lists-a-tools-extra-levels-and-its-aliases-in-the-refusal
+  target: application.applicationfunction.detail-field
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-detail-argument-2148-is-taken-by-the-tools-that-read-as-many-or-as-few-details-as-the-model-has
+  target: application.applicationfunction.registered-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-detail-argument-2148-tool-name-accepts-every-level-of-the-shared-vocabulary-and-refuses-another-0677c2e1
+  target: application.applicationfunction.detail-field
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-direction-of-serves-from-a-call-runs-from-the-called-service-to-its-caller-provider-to-consumer-ec086eb6
   target: application.applicationfunction.plan-relationships
   predicate: tests
@@ -92394,8 +92405,8 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-so-in-one-52de0963
-  target: application.applicationfunction.file-exists
+- source: testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-nothing-of-ea41f172
+  target: application.applicationservice.validate-command
   predicate: tests
   layer: testing
   targetLayer: application

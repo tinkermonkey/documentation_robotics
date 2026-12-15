@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, spyOn } from "bun:test";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -530,22 +530,27 @@ describe("MCP model tools", () => {
       });
     });
 
-    it("says in one line when the checkout has no spec reference, and that validation is unaffected (#1168)", async () => {
+    it("says nothing of a checkout with no spec reference, and one line when the reference is behind the model (#1168, #2143)", async () => {
       await withProject(async (rootPath) => {
-        // Model.init installs no .dr/: the state of a fresh clone or worktree
+        // Model.init installs no .dr/: the state of a fresh clone or worktree, with nothing behind anything
         const data = parse(await modelValidateHandler({ rootPath }));
         expect(data.valid).toBe(true);
         expect(data.summary.errorCount).toBe(0);
-        expect(data.specReference).toContain("Spec reference not installed in this checkout");
-        expect(data.specReference).toContain("validation is unaffected");
-        expect(data.specReference).toContain("project_upgrade");
-        expect(data.specReference).toContain("once the user approves");
-        expect(data.specReference).toContain("modelOnly: true");
-        expect(data.specReference).not.toMatch(/\bdr (upgrade|validate)\b/);
-        expect(data.specReference).not.toContain("\n");
+        expect(data.specReference).toBeUndefined();
+        expect(parse(await modelValidateHandler({ orphans: true, rootPath })).specReference).toBeUndefined();
 
-        const orphans = parse(await modelValidateHandler({ orphans: true, rootPath }));
-        expect(orphans.specReference).toContain("Spec reference not installed");
+        // A reference for an older spec than the model's is behind it
+        await installSpecReference(rootPath, false);
+        await writeFile(join(rootPath, ".dr", "manifest.json"), JSON.stringify({ specVersion: "0.1.0" }));
+        const behind = parse(await modelValidateHandler({ rootPath }));
+        expect(behind.specReference).toContain("The spec reference in .dr/ is for spec v0.1.0");
+        expect(behind.specReference).toContain("validation is unaffected");
+        expect(behind.specReference).toContain("project_upgrade");
+        expect(behind.specReference).toContain("once the user approves");
+        expect(behind.specReference).toContain("modelOnly: true");
+        expect(behind.specReference).not.toMatch(/\bdr (upgrade|validate)\b/);
+        expect(behind.specReference).not.toContain("\n");
+        expect(parse(await modelValidateHandler({ orphans: true, rootPath })).specReference).toContain("for spec v0.1.0");
 
         await installSpecReference(rootPath, false);
         expect(parse(await modelValidateHandler({ rootPath })).specReference).toBeUndefined();
