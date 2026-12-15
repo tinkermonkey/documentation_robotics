@@ -130,8 +130,8 @@ export interface SuggestedLinkConflict extends CardinalityConflict {
 /**
  * Which of the suggested links would be a second parent (or a second link out of a source) the
  * catalog allows no second of, and the link that holds the slot. A suggestion is checked against
- * `live` (the changeset's projection) and, when `accepted` has it, against the links of the same
- * call accepted before it, in order. Nothing here rejects: the conflicting link stays a suggestion
+ * `live` (the changeset's projection) and, for an accepted one, against the links of the same call accepted before it
+ * (in order); a suggestion that is not accepted is checked against everything the call stages. Nothing here rejects: the conflicting link stays a suggestion
  * with the holder named, for the agent to decide (move it, keep both under another predicate, or
  * reject it).
  *
@@ -145,37 +145,41 @@ export function suggestedLinkConflicts(
 ): Map<string, SuggestedLinkConflict> {
   const conflicts = new Map<string, SuggestedLinkConflict>();
   const held = [...live];
-  const takenInCall: LinkTriple[] = [];
-  for (const link of suggested) {
+  const staged: LinkTriple[] = [];
+  const limitsOf = (link: LinkTriple) => {
     const sourceSpec = specOf(link.source);
     const targetSpec = specOf(link.target);
     const limits = sourceSpec && targetSpec ? cardinalityLimits(sourceSpec, link.predicate, targetSpec) : undefined;
-    if (!limits || (!limits.limitsTarget && !limits.limitsSource)) {
-      if (accepted?.has(key(link))) takenInCall.push(link);
-      continue;
-    }
+    return limits && (limits.limitsTarget || limits.limitsSource) ? limits : undefined;
+  };
+  // Whether a link is held back, and by what: the model or changeset first, then what this call stages.
+  const check = (link: LinkTriple): boolean => {
+    const limits = limitsOf(link);
+    if (!limits) return false;
     const fromModel = cardinalityConflict(limits, link, held);
-    const fromCall = fromModel ? undefined : cardinalityConflict(limits, link, takenInCall);
+    const fromCall = fromModel ? undefined : cardinalityConflict(limits, link, staged);
     const found = fromModel ?? fromCall;
-    if (found) {
-      const { holder, end } = found;
-      const limit = limitDescription(limits, link.predicate, end);
-      const where = fromCall ? "accepted earlier in this call" : "in the model or this changeset";
-      conflicts.set(key(link), {
-        ...found,
-        where: fromCall ? "this-call" : "model-or-changeset",
-        message:
-          end === "target"
-            ? `${link.target} already has a "${link.predicate}" parent, ${holder.source} (${where}): ${limit}, so a target takes one. ` +
-              `Not staged. To move it, relationship_delete ${holder.source} --[${holder.predicate}]--> ${holder.target} and accept this link again; ` +
-              "to keep both, say the second placement in the element's description; or reject this suggestion."
-            : `${link.source} already has a "${link.predicate}" link to ${holder.target} (${where}): ${limit}, so a source gives one. ` +
-              `Not staged. To move it, relationship_delete ${holder.source} --[${holder.predicate}]--> ${holder.target} and accept this link again; or reject this suggestion.`,
-      });
-      continue;
-    }
-    if (accepted?.has(key(link))) takenInCall.push(link);
-  }
+    if (!found) return false;
+    const { holder, end } = found;
+    const limit = limitDescription(limits, link.predicate, end);
+    const where = fromCall ? "accepted earlier in this call" : "in the model or this changeset";
+    conflicts.set(key(link), {
+      ...found,
+      where: fromCall ? "this-call" : "model-or-changeset",
+      message:
+        end === "target"
+          ? `${link.target} already has a "${link.predicate}" parent, ${holder.source} (${where}): ${limit}, so a target takes one. ` +
+            `Not staged. To move it, relationship_delete ${holder.source} --[${holder.predicate}]--> ${holder.target} and accept this link again; ` +
+            "to keep both, say the second placement in the element's description; or reject this suggestion."
+          : `${link.source} already has a "${link.predicate}" link to ${holder.target} (${where}): ${limit}, so a source gives one. ` +
+            `Not staged. To move it, relationship_delete ${holder.source} --[${holder.predicate}]--> ${holder.target} and accept this link again; or reject this suggestion.`,
+    });
+    return true;
+  };
+  // The accepted links first, in order: each is staged unless a slot is held. Then every other suggestion is
+  // checked against the model and everything this call stages, wherever it sits in the list.
+  for (const link of suggested) if (accepted?.has(key(link)) && !check(link)) staged.push(link);
+  for (const link of suggested) if (!accepted?.has(key(link))) check(link);
   return conflicts;
 }
 

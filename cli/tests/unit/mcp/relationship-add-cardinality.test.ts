@@ -162,8 +162,20 @@ describe("cardinalityLimits and suggestedLinkConflicts (#2047)", () => {
     const inCall = suggestedLinkConflicts(links, [], spec, new Set(links.map((l) => `${l.source}::${l.predicate}::${l.target}`)));
     expect([...inCall.keys()]).toEqual([`${DETAIL}::composes::${ACTION}`]);
     expect(inCall.get(`${DETAIL}::composes::${ACTION}`)?.where).toBe("this-call");
-    // A suggestion nobody accepts takes no slot.
-    expect(suggestedLinkConflicts(links, [], spec, new Set([`${DETAIL}::composes::${ACTION}`])).size).toBe(0);
+    // Suggestions nobody accepts take no slot: with none accepted, none conflicts with another.
+    expect(suggestedLinkConflicts(links, [], spec, new Set()).size).toBe(0);
+  });
+
+  it("shows the conflict of a suggestion whatever its place in the list, against what the call stages", () => {
+    const spec = (id: string) => id.split(".").slice(0, 2).join(".");
+    // LIST is not accepted and comes first; DETAIL is accepted and takes the slot: LIST's card says so.
+    const links = [
+      { source: LIST, predicate: "composes", target: ACTION },
+      { source: DETAIL, predicate: "composes", target: ACTION },
+    ];
+    const conflicts = suggestedLinkConflicts(links, [], spec, new Set([`${DETAIL}::composes::${ACTION}`]));
+    expect([...conflicts.keys()]).toEqual([`${LIST}::composes::${ACTION}`]);
+    expect(conflicts.get(`${LIST}::composes::${ACTION}`)).toMatchObject({ where: "this-call", holder: links[1], end: "target" });
   });
 });
 

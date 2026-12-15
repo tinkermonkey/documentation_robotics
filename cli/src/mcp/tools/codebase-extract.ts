@@ -549,7 +549,7 @@ const inputSchema = {
       "An item, a list of items, or a string (\"all\", or one source::predicate::target key). Accept suggested relationships (suggested.links lists them, each with its evidence: the CBM edge, the call sites and the resolution confidence) as your own decision, " +
         "in bulk: by edge, predicate, files, source, target, minConfidence or keys, or all: true. Each is staged with origin agent. " +
         "Nothing is staged without it: a link is a suggestion until you read its evidence and accept it, and one you don't accept is left out of the model (reject it to stop it coming back). " +
-        "reason (as a decide item's) is kept on each staged link's origin. A suggestion whose end is not in the model (or this run's adds) is not staged and says so; nor is one whose target already has the one parent the catalog allows (a one-to-many link): it stays a suggestion with a conflict naming that parent, for you to decide. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
+        "reason (as a decide item's) is kept on each staged link's origin. A suggestion whose end is not in the model (or this run's adds) is not staged and says so; nor is one that would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent): it stays a suggestion with a conflict naming the link that holds the slot, for you to decide. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
     ),
   acceptDeletes: itemOrOther([acceptDeleteItemSchema, z.string().min(1), z.array(itemOrOther([acceptDeleteItemSchema, z.string().min(1)]))])
     .optional()
@@ -4873,6 +4873,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           specOfEnd,
           new Set(acceptance.accepted.map(linkKey))
         );
+        // A holder this same call deletes (acceptDeletes: a symbol that moved) is only held, not gone: the delete may be blocked, so
+        // the link stays a suggestion and its card says to accept it again once the delete is staged.
+        const deletingIds = new Set(acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes).accepted.map((d) => d.id));
+        for (const [k, c] of linkConflicts) {
+          if (!deletingIds.has(c.holder.source) && !deletingIds.has(c.holder.target)) continue;
+          linkConflicts.set(k, {
+            ...c,
+            message: `${c.message.split(" Not staged.")[0]} Not staged: ${c.holder.source} --[${c.holder.predicate}]--> ${c.holder.target} names an element this call's acceptDeletes deletes, and a delete that is blocked leaves it in place. Accept this link again once the delete is staged.`,
+          });
+        }
         const relationships = acceptance.accepted.filter((r) => !linkConflicts.has(linkKey(r)));
         const acceptedKeys = new Set(relationships.map(linkKey));
         const suggestedLinks = suggestedAll.filter((r) => !acceptedKeys.has(linkKey(r)));
@@ -6318,7 +6328,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                                           notStaged: {
                                             count: acceptConflicts.length,
                                             note:
-                                              "Accepted by an item but not staged: the target already has the parent the catalog allows (a one-to-many link takes one). Each stays in suggested.links with the parent it has on its card " +
+                                              "Accepted by an item but not staged: it would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent, a many-to-one gives one). Each stays in suggested.links with the parent it has on its card " +
                                               "(conflict). You decide: move it (relationship_delete the parent, accept again), keep the parent and reject this suggestion, or say the second placement in the element's description. Nothing was rejected.",
                                             links: acceptConflicts.slice(0, 20).map((r) => ({ key: linkKey(r), ...linkConflicts.get(linkKey(r))! })),
                                           },

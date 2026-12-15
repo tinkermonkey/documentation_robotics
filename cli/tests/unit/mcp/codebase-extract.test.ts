@@ -4827,6 +4827,20 @@ describe("codebase_extract acceptLinks: one parent per target (#2047) and the it
     expect(await relationshipIds(first.changeset.id)).toEqual(["ux.subview.inspector::composes::" + CHIP]);
   }, SLOW);
 
+  it("a parent this call deletes still holds the slot: the card says to accept the link again once the delete is staged", async () => {
+    const { handler, first } = await renderedBy();
+    // A view whose code is gone composes the chip; the code moved to Panel and Sheet.
+    ok(await modelAddHandler({ elements: [{ layer: "ux", type: "view", name: "Gone", attributes: { type: "page" }, sourceFile: "src/ui/Gone.tsx", sourceSymbol: "Gone", sourceProvenance: "extracted" }], rootPath }));
+    ok(await relationshipAddHandler({ relationships: [{ source: VIEW("gone"), predicate: "composes", target: CHIP }], rootPath } as any));
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ predicate: "composes" }], acceptDeletes: { ids: [VIEW("gone")] }, detail: "full", rootPath }));
+    const link = run.suggested.links.items.find((l: any) => l.key === `${VIEW("panel")}::composes::${CHIP}`);
+    expect(link.conflict.holder).toBe(`${VIEW("gone")} --[composes]--> ${CHIP}`);
+    expect(link.conflict.message).toContain("names an element this call's acceptDeletes deletes");
+    expect(link.conflict.message).toContain("Accept this link again once the delete is staged");
+    expect(link.conflict.message).not.toContain("relationship_delete");
+  }, SLOW);
+
   it("an acceptLinks item takes a reason and keeps it on the staged link's origin (#2252)", async () => {
     const { handler, first } = await renderedBy();
     const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "CALLS", predicate: "composes", reason: "the views render the chip" }], rootPath }));
