@@ -75240,3 +75240,57 @@ testing.testcasesketch.depends-on-1292-lands-a-part-of-a-dependent-plan-by-what-
     created_at: 2026-12-15T18:04:20.726Z
     updated_at: 2026-12-15T18:04:20.726Z
     version: 1
+testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-refuse-a-part-for-a-link-to-another-models-9d698c3f:
+  id: a73c6766-9f3d-4af8-a3b7-39fd384da9f4
+  path: testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-refuse-a-part-for-a-link-to-another-models-9d698c3f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: parts of one plan landed in parallel (#2167) > does not refuse a part for a link to another model's element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-part-parallel.test.ts
+        symbol: parts of one plan landed in parallel (#2167) > does not refuse a part for a link to another model's element
+  metadata:
+    created_at: 2026-12-15T18:14:14.418Z
+    updated_at: 2026-12-15T18:14:14.418Z
+    version: 1
+testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-reuse-a-landed-changes-sequence-number-and-a-c6f742bf:
+  id: dbeaf9fd-b6f1-4224-a798-7345da27a1b0
+  path: testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-reuse-a-landed-changes-sequence-number-and-a-c6f742bf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: parts of one plan landed in parallel (#2167) > does not reuse a landed change's sequence number, and a retried trim records no second part
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-part-parallel.test.ts
+        symbol: parts of one plan landed in parallel (#2167) > does not reuse a landed change's sequence number, and a retried trim records no second part
+  metadata:
+    created_at: 2026-12-15T18:14:14.418Z
+    updated_at: 2026-12-15T18:14:14.418Z
+    version: 1
+testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-when-a-part-record-arrives-in-the-active-fe6608b0:
+  id: 7f1c30b7-1b66-4ecf-a4b6-493332440610
+  path: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-when-a-part-record-arrives-in-the-active-fe6608b0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP shared tool helpers > model cache > rereads the model when a part record arrives in the active plan's landed/ folder (#2167)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared.test.ts
+        symbol: MCP shared tool helpers > model cache > rereads the model when a part record arrives in the active plan's landed/ folder (#2167)
+  metadata:
+    created_at: 2026-12-15T18:14:14.418Z
+    updated_at: 2026-12-15T18:14:14.418Z
+    version: 1

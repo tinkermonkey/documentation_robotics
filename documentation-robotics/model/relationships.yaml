@@ -80337,6 +80337,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-when-a-part-record-arrives-in-the-active-fe6608b0
+  target: application.applicationfunction.load-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6
   target: application.applicationfunction.merge-staged-update
   predicate: tests
@@ -82533,6 +82539,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-refuse-a-part-for-a-link-to-another-models-9d698c3f
+  target: application.applicationfunction.staging-area-manager-part-needs-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-refuse-a-part-for-deleting-an-element-the-base-9bf62aab
   target: application.applicationcomponent.staged-changeset-storage
   predicate: tests
@@ -82541,6 +82553,18 @@
   category: structural
 - source: testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-refuse-a-part-for-deleting-an-element-the-base-9bf62aab
   target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-reuse-a-landed-changes-sequence-number-and-a-c6f742bf
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-reuse-a-landed-changes-sequence-number-and-a-c6f742bf
+  target: application.applicationfunction.staged-changeset-storage-remove-landed
   predicate: tests
   layer: testing
   targetLayer: application
