@@ -30,7 +30,7 @@ interface Fixture {
   env: NodeJS.ProcessEnv;
   alive: Set<number>;
   pids: { next: number };
-  running(cliVersion: string, pid?: number): Promise<number>;
+  running(cliVersion: string, pid?: number, extra?: { restartsWhenStale?: false }): Promise<number>;
   deps(overrides?: Partial<EnsureCentralServerDeps>): {
     ensure: ReturnType<typeof createEnsureCentralServer>;
     spawned: SpawnEntryOptions[];
@@ -53,10 +53,10 @@ async function fixture(): Promise<Fixture> {
   const pids = { next: 900_000 };
 
   /** Records a live process for the farm at `cliVersion`. */
-  const running = async (cliVersion: string, pid = pids.next++): Promise<number> => {
+  const running = async (cliVersion: string, pid = pids.next++, extra: { restartsWhenStale?: false } = {}): Promise<number> => {
     alive.add(pid);
     await writeServerRecord(
-      { farmRoot: farm.root, pid, port: 40_000 + (pid % 1000), cliVersion, startedAt: new Date().toISOString() },
+      { farmRoot: farm.root, pid, port: 40_000 + (pid % 1000), cliVersion, startedAt: new Date().toISOString(), ...extra },
       `token-${pid}`,
       env
     );
@@ -274,6 +274,55 @@ describe("ensureCentralServer", () => {
     expect(kept.notice).toContain("exited with code 1");
     expect(killed).toHaveLength(0);
     expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);
+  });
+
+  it("leaves an older process started attached or with its own options alone, and says so (#2234)", async () => {
+    const { farm, env, running, deps, alive } = await fixture();
+    const attached = await running("0.9.0", undefined, { restartsWhenStale: false });
+    const busy: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 1, mcpSessions: 2, drBotTurns: 0 };
+    const { ensure, spawned, killed } = deps({ fetchHealth: async () => busy });
+    const kept = await ensure({ env });
+    // No process on this CLI is started beside it: the record still names it, so `dr serve --status` and `--stop` see it.
+    expect(spawned).toHaveLength(0);
+    expect(killed).toHaveLength(0);
+    expect(kept.record.pid).toBe(attached);
+    expect(kept.started).toBe(false);
+    expect(kept.notice).toContain("older than this CLI (1.0.0)");
+    expect(kept.notice).toContain("started attached (dr serve --foreground) or with its own options");
+    expect(kept.notice).toContain("dr serve --stop");
+    expect(alive.has(attached)).toBe(true);
+    expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);
+  });
+
+  it("does not stop an idle older process started attached or with its own options either (#2234)", async () => {
+    const { env, running, deps, alive } = await fixture();
+    const attached = await running("0.9.0", undefined, { restartsWhenStale: false });
+    const idle: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 0, mcpSessions: 0, drBotTurns: 0 };
+    const { ensure, spawned, killed } = deps({ fetchHealth: async () => idle });
+    const kept = await ensure({ env });
+    expect(spawned).toHaveLength(0);
+    expect(killed).toHaveLength(0);
+    expect(kept.record.pid).toBe(attached);
+    expect(kept.notice).toContain("is idle");
+    expect(alive.has(attached)).toBe(true);
+  });
+
+  it("still starts a process beside an older one that restarts itself when idle (#2234)", async () => {
+    const { env, running, deps } = await fixture();
+    const old = await running("0.9.0"); // no restartsWhenStale: false on its record
+    const busy: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 1, mcpSessions: 0, drBotTurns: 0 };
+    const { ensure, spawned } = deps({ fetchHealth: async () => busy });
+    expect((await ensure({ env })).record.pid).not.toBe(old);
+    expect(spawned).toHaveLength(1);
+  });
+
+  it("names why a process never spawned, not only that it exited with code 1 (#2234)", async () => {
+    const { env, deps, pids } = await fixture();
+    const { ensure } = deps({
+      spawnEntry: () => ({ pid: undefined, exited: Promise.resolve(1), startError: () => new Error("spawn node ENOENT") }),
+    });
+    await expect(ensure({ env })).rejects.toThrow("it could not be started (spawn node ENOENT)");
+    void pids;
   });
 
   it("replaces an older process nothing uses", async () => {

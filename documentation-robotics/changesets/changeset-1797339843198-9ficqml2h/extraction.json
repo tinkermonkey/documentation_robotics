@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797339843198-9ficqml2h",
+  "changesetName": "extract-161f529..848cfd3",
+  "gitHead": "848cfd3911f8ede2ca184027b32bab57c28483aa",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T13:06:25.397Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.read-installed-cli-cached",
+      "file": "cli/src/utils/running-code.ts",
+      "symbol": "cachedInstalledVersion",
+      "name": "Read Installed CLI Cached",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.decide-mcp-serving",
+      "file": "cli/src/utils/serving-mode.ts",
+      "symbol": "decideMcpServing",
+      "name": "Decide MCP Serving",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.find-installed-cli-roots",
+      "file": "cli/src/utils/serving-mode.ts",
+      "symbol": "findInstalledCliRoots",
+      "name": "Find Installed CLI Roots",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.serving-mode",
+      "file": "cli/src/utils/serving-mode.ts",
+      "symbol": "servingInfo",
+      "name": "Serving Mode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.mcp-serving-decision",
+      "file": "cli/src/utils/serving-mode.ts",
+      "symbol": "McpServingDecision",
+      "name": "MCP Serving Decision",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.serving-info",
+      "file": "cli/src/utils/serving-mode.ts",
+      "symbol": "ServingInfo",
+      "name": "Serving Info",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.ensure-central-server-keeps-an-older-process-that-is-in-use-and-says-so"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.bridge::assigned-to::application.applicationfunction.hand-over-if-upgraded",
+    "application.applicationcomponent.mcp-stdio-bridge::uses::application.applicationcomponent.bridge",
+    "application.applicationfunction.collect-server::depends-on::application.applicationfunction.serving-mode",
+    "application.applicationfunction.decide-mcp-serving::accesses::data-model.objectschema.mcp-serving-decision",
+    "application.applicationfunction.decide-mcp-serving::depends-on::application.applicationfunction.find-installed-cli-roots",
+    "application.applicationfunction.decide-mcp-serving::realizes::application.applicationservice.mcp-command",
+    "application.applicationfunction.hand-over-if-upgraded::depends-on::application.applicationfunction.get-error-message",
+    "application.applicationfunction.read-installed-cli-cached::depends-on::application.applicationfunction.read-installed-cli",
+    "application.applicationfunction.serving-mode::accesses::data-model.objectschema.serving-info",
+    "application.applicationfunction.serving-mode::depends-on::application.applicationfunction.get-cli-bundled-spec-version",
+    "application.applicationfunction.serving-mode::depends-on::application.applicationfunction.spec-version-get-cli-version",
+    "application.applicationfunction.supersede-older-process::accesses::data-model.objectschema.server-record",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.get-cli-bundled-spec-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-init",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-load",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.serving-mode",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.spec-version-get-cli-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-add-handler"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.ensure-central-server-keeps-an-older-process-that-is-in-use-and-says-so"
+  ]
+}

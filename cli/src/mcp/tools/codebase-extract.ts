@@ -73,7 +73,7 @@ import { itemOrOther, strictItem } from "../strict-schema.js";
 import { suggestedLinkConflicts, type SuggestedLinkConflict } from "../../core/cardinality.js";
 import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkKey, tally, type AcceptDeleteItem, type AcceptLinkItem } from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { codeChangesSince, inDirs, scopeChanges, type CodeChangesResult } from "../../analyzers/code-changes.js";
+import { codeChangesSince, inDirs, scopeChanges, type BehindUpstream, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
@@ -393,7 +393,9 @@ const inputSchema = {
     .describe(
       "Name (or id) of the as-built changeset to stage into. Created when absent, reused when it is staged. " +
         "Default: extract-<short git HEAD>, or extract-<since base>..<HEAD> with since; but a call with decide and no changeset stages into the active changeset when that is an as-built record " +
-        "(an extraction with the same since, or an empty one that says as-built in its name or description), and changesetChosen says so."
+        "(an extraction with the same since, or an empty one that says as-built in its name or description), and changesetChosen says so. " +
+        "Never a plan: a changeset that is a plan (changeset_create made it) is refused, because staging into it would change its purpose; pass the plan as plan (with since) " +
+        "and a name that does not exist yet here, or leave this out."
     ),
   since: z
     .string()
@@ -401,7 +403,8 @@ const inputSchema = {
     .optional()
     .describe(
       "A git ref (branch, tag or commit). Extract only the files changed since its merge base with HEAD, plus " +
-        "uncommitted ones. To verify a branch's build, pass the branch it started from."
+        "uncommitted ones. To verify a branch's build, pass the branch it started from. A local branch that is behind its upstream (a main not pulled) widens the range " +
+        "to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass instead; the range asked for is still the one read."
     ),
   purpose: z
     .enum(EXTRACTION_PURPOSE_ARGS)
@@ -605,7 +608,7 @@ const inputSchema = {
   view: strictItem("view", {
     files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob from the codebase root, or a list."),
     label: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("Function, Method, Class, Interface, Type, Enum, Route, ..."),
-    visibility: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("exported, local, public, private, protected, or none (a card with no visibility)."),
+    visibility: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("exported, local, public, private, protected, none (a card with no visibility), or nested (a function declared inside another function, as the cards report it). local also matches a nested function's own visibility, so a preview of local can count more than the cards that report local."),
     kind: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("no-rule, narrowed, ambiguous, needs-attributes, unhandled-route, decision-record."),
     nested: z.boolean().optional().describe("Declared inside another function."),
     changed: z.boolean().optional().describe("With a since run: true for symbols the range changed (the default pile), false for the ones it did not touch."),
@@ -710,15 +713,26 @@ const DELETE_EVIDENCE = ["file-deleted", "symbol-missing", "file-renamed", "file
  */
 export function normalizeAcceptDeletes(value: RawCodebaseExtractArgs["acceptDeletes"]): AcceptDeleteItem[] | undefined {
   if (value === undefined) return undefined;
-  const one = (v: string | AcceptDeleteItem): AcceptDeleteItem => {
-    if (typeof v !== "string") return v;
-    if (v === "all") return { all: true };
-    if (DELETE_EVIDENCE.includes(v)) return { evidence: v };
-    throw new CLIError(`acceptDeletes: '${v}' is not an item`, ErrorCategory.USER, [
-      `Pass "all", one evidence kind (${DELETE_EVIDENCE.join(", ")}), an item ({evidence, files, ids, all}) or a list of them`,
-    ]);
+  const itemKeys = Object.keys(acceptDeleteItemSchema.shape);
+  const forms = `Pass "all", one evidence kind (${DELETE_EVIDENCE.join(", ")}), an item ({${itemKeys.join(", ")}}) or a list of them`;
+  const one = (v: string | AcceptDeleteItem): AcceptDeleteItem[] => {
+    if (typeof v !== "string") return [v];
+    if (v === "all") return [{ all: true }];
+    if (DELETE_EVIDENCE.includes(v)) return [{ evidence: v }];
+    // A client that sends the items as JSON text (it had no schema to send them by): read what they say, and check it like an item, so a wrong key is named (#2258).
+    const parsed = parseJson(v);
+    if (parsed !== undefined && typeof parsed === "object" && parsed !== null) {
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      return items.flatMap((entry) => {
+        if (typeof entry === "string") return one(entry);
+        const checked = acceptDeleteItemSchema.safeParse(entry);
+        if (!checked.success) throw new CLIError(`acceptDeletes: ${checked.error.issues[0]?.message ?? "an item is not valid"}`, ErrorCategory.USER, [forms]);
+        return [checked.data as AcceptDeleteItem];
+      });
+    }
+    throw new CLIError(`acceptDeletes: '${v}' is not an item`, ErrorCategory.USER, [forms]);
   };
-  return (Array.isArray(value) ? value : [value]).map(one);
+  return (Array.isArray(value) ? value : [value]).flatMap(one);
 }
 
 /**
@@ -2422,6 +2436,35 @@ function recordedPurpose(decision: ExtractionPurposeDecision | undefined): Pick<
 const EXTRACTION_PURPOSES = new Set<ChangesetPurpose>(["bootstrap", "reconcile", "verification"]);
 
 /**
+ * How a run that staged nothing gets a changeset to stage into (#2050): the as-built changeset is made by this tool, or by changeset_create
+ * with the run's name (the waiting cards give it the run's purpose). A plan the agent already has is never that changeset: it is `plan`.
+ */
+function nextStepToStage(name: string): string {
+  return (
+    `call codebase_extract again with changeset: "${name}" and intent (what the user confirmed this extraction is for): it makes the as-built changeset with the run's purpose, keeps these cards for it and makes it active; ` +
+    `or changeset_create with name: "${name}" does the same with no intent. A plan you already have goes in plan, with since, never in changeset: it is the other side of the comparison and its purpose is never changed.`
+  );
+}
+
+/**
+ * The warning for a `since` that names a local branch behind its upstream (#2191): the range it gave, the one the upstream's merge base
+ * gives, and what to pass to get that one. The range asked for is the one used: the ref the agent named is its decision.
+ */
+function behindUpstreamWarning(b: BehindUpstream, changes: Pick<CodeChangesResult, "base">): string {
+  const reads = (n: number | null): string => (n === null ? "" : ` and reads ${n} file(s)`);
+  return (
+    `since: ${b.branch} is a local branch ${b.behind} commit(s) behind ${b.upstream}, so this range starts at ${changes.base.slice(0, 7)}${reads(b.files)}, earlier work included; ` +
+    `from ${b.upstream} (merge base ${b.upstreamBase.slice(0, 7)}) it ${b.upstreamFiles === null ? "starts later" : `reads ${b.upstreamFiles}`}. If the work started from ${b.upstream}, call again with since: "${b.upstream}" ` +
+    `(a new run, so its default changeset name is made from that base).`
+  );
+}
+
+/** The `pending` line of a read that finds cards but no changeset yet (the run that read them staged nothing). */
+function noChangesetYet(name: string): string {
+  return `No changeset yet: the run that read these cards staged nothing. Next: ${nextStepToStage(name)}`;
+}
+
+/**
  * What to do when a call asks for another purpose than the changeset it names has (#1685): the purpose
  * is decided once, when the changeset is made, and no call changes it afterwards.
  */
@@ -2431,6 +2474,27 @@ function purposeFixedHint(changesetName: string, held: ChangesetPurpose, asked: 
     `To get a ${asked}, call again with purpose: "${asked}" and since, into another changeset name (the run's cards are read again); ` +
     (asked === "reconcile" ? "or give the since that is the commit the model was last reconciled with (project_status codeDrift.reconciledBy.codeCommit). " : "") +
     `Discard '${changesetName}' with changeset_discard if you no longer need it`
+  );
+}
+
+/**
+ * The refusal when `changeset` names a staged changeset that is not an as-built record (a plan, mostly): codebase_extract would declare it
+ * an extraction's and drop what it plans from what can land (#2050). Names what to pass instead.
+ */
+function planAsBuiltRefusal(changeset: Changeset, since: string | undefined): CLIError {
+  const held = changeset.purpose ?? "plan";
+  const staged = changeset.changes?.length ?? 0;
+  const stagedNote = staged ? ` with ${staged} staged change(s)` : "";
+  const asBuiltName = since ? "<a new changeset name>" : "<a changeset name that does not exist yet>";
+  return new CLIError(
+    `'${changeset.name}' is a ${held}${stagedNote}: codebase_extract stages the as-built record, and staging into it would change its purpose and drop what it plans from what can land`,
+    ErrorCategory.USER,
+    [
+      since
+        ? `To verify '${changeset.name}' against the code, pass plan: "${changeset.name}" with since, and changeset: ${asBuiltName} (or leave changeset out for the default name)`
+        : `To extract into a new as-built changeset, pass changeset: ${asBuiltName} (or leave changeset out), and intent`,
+      "To stage into this plan itself, use model_add and relationship_add: extraction suggests, and what you add by hand carries sourceFile and sourceSymbol",
+    ]
   );
 }
 
@@ -3493,7 +3557,19 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
       if (stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly) {
         const conflicts: string[] = [];
         if (args.since !== undefined && args.since !== (stored.since ?? undefined)) {
-          conflicts.push(`since: ${args.since} (its run had since: ${stored.since ?? "none"})`);
+          // Another name for the same range (origin/main for a main that was not behind it) is the same run: the run's since stays (#2191).
+          let askedError: string | undefined;
+          const asked = stored.base
+            ? await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, args.since).catch((e: unknown) => {
+                askedError = e instanceof Error ? e.message : String(e);
+                return null;
+              })
+            : null;
+          if (!(asked && asked.base === stored.base)) {
+            conflicts.push(
+              `since: ${args.since} (its run had since: ${stored.since ?? "none"}${stored.base ? `, which starts at ${stored.base.slice(0, 7)}` : ""}${asked ? `; ${args.since} starts at ${asked.base.slice(0, 7)}` : askedError ? `; ${askedError}` : ""})`
+            );
+          }
         }
         if (args.purpose && stored.purpose && args.purpose !== stored.purpose) {
           conflicts.push(`purpose: ${args.purpose} (its run was a ${stored.purpose})`);
@@ -3584,6 +3660,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           "Pass another name in changeset",
         ]);
       }
+      // A plan is never the as-built side (#2050): staging into it would declare it a verification record and drop what it plans from what can land.
+      // A preview refuses too, so it says so before anything is converted. An empty changeset that says as-built, or one a run made, is the as-built side.
+      if (changeset && !stored && !(await isAsBuiltRecord(projectRoot, changeset))) throw planAsBuiltRefusal(changeset, since);
 
       const backend = paging || decisionsOnly ? null : await deps.getAnalyzer(analyzer);
       if (!paging && !decisionsOnly) {
@@ -4234,7 +4313,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? { preview: true, note: "The last preview's cards and lists: nothing was staged or recorded." }
               : changeset
                 ? {}
-                : { pending: `No changeset yet: the run that read these cards staged nothing. Call changeset_create with name: "${runName}" before staging.` }),
+                : { pending: noChangesetYet(runName) }),
             scope: { since: stored.since, layers: stored.layers ?? "all" },
             ...(stored.baseModified !== baseModified
               ? { warning: "The base model changed since these cards were read; call codebase_extract without page, view or list to refresh them." }
@@ -6101,7 +6180,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           : !changeset
             ? `Nothing to stage, so no changeset was created or activated. ${shown.length} card(s)` +
               `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
-              `to stage any, first call changeset_create with name: "${name}".`
+              `to stage any, ${nextStepToStage(name)}`
             : undefined;
         const contentNote = contentChanges.length
           ? ` The range also changed ${contentChanges.reduce((n, g) => n + g.changed + g.deleted, 0)} file(s) extraction reads no card from, in ${contentChanges.length} folder(s) (contentChanges): ` +
@@ -6153,6 +6232,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     `(${edited.slice(0, 5).join(", ")}${edited.length > 5 ? ", ..." : ""}). Re-index with codebase_index, then call codebase_extract again.`,
                 }
               : {}),
+            ...(changes?.behindUpstream ? { sinceWarning: behindUpstreamWarning(changes.behindUpstream, changes) } : {}),
             ...(changes?.hunksError
               ? {
                   hunksWarning: changes.seeds
@@ -6597,7 +6677,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "what each type its cards name (candidates, hint, Tier 1) requires, with the values each attribute takes, for the model_add that stages a card. " +
     "More cards than a page come back grouped, not listed: undecided.groups (by folder: counts by label and visibility, what the model has there, " +
     "noElement for a folder no element names) and byKind, with the totals over every card. Decide them in bulk with decide: [{where, as, reason}] " +
-    "(as: a layer.type, none, or suggestion to accept each card's own suggestion; where: files (a path, folder or glob), file (a path, exactly), label, visibility, nested, name (the bare name), symbol (the card's Class.method), declaration, ownerType, suggestedBy, suggestedAs, confidence; " +
+    "(as: a layer.type, none, or suggestion to accept each card's own suggestion; where: files (a path, folder or glob), file (a path, exactly), label, visibility (the value the cards report: exported, local, public, private, protected, none, or nested for a function declared inside another), nested, name (the bare name), symbol (the card's Class.method), declaration, ownerType, suggestedBy, suggestedAs, confidence; " +
     "attributes for what a type requires): with preview: true it returns each item's count " +
     "and a sample and changes nothing; without, it stages or records what the items cover (recorded in this checkout's .dr/, not in git), and keep: true writes an item to " +
     `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. In a since run an item covers the cards the range changed, as a reject by files does: ` +

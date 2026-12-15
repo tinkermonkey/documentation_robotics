@@ -163,8 +163,10 @@ to it:
 - A verification record also carries the plan it verifies (`verifies`, the plan's changeset id)
   and what its extraction read (`scope: {since, codeCommit}`).
 - The changeset `codebase_extract` asks the agent to create for its waiting cards (a run that
-  staged nothing) declares the run's purpose when `changeset_create` makes it. A changeset
-  `codebase_extract` stages into that it didn't create is declared extraction's by that run.
+  staged nothing) declares the run's purpose when `changeset_create` makes it. `codebase_extract`
+  never changes a plan's purpose: `changeset: <a plan>` is refused (a preview too), and the refusal
+  says to pass the plan as `plan` with `since`, and a changeset name that doesn't exist yet. An empty
+  changeset that says as-built in its name or description, and one a run made, are still the run's.
 - A changeset made before purposes were declared has its purpose inferred: from extraction's record
   under `.dr/analyzers/extract/` (its `since`, and the plan active before it), the waiting cards
   under its name, or the description `codebase_extract` writes; else `chat` for DrBot's, else

@@ -599,7 +599,7 @@ application.applicationfunction.code-changes-since:
   type: applicationfunction
   layer_id: application
   name: codeChangesSince
-  description: Files changed between the merge base of `since` and HEAD, and in the working tree, relative to `codebaseRoot`.
+  description: "Files changed between the merge base of `since` and HEAD, and in the working tree, relative to `codebaseRoot`. When `since` is a local branch behind its upstream, the result carries behindUpstream: the upstream's merge base and both ranges' file counts (#2191)."
   source_reference:
     provenance: extracted
     locations:
@@ -1634,11 +1634,11 @@ application.applicationfunction.fold-into-snapshot:
   type: applicationfunction
   layer_id: application
   name: foldIntoSnapshot
-  description: "An element snapshot staged earlier (an add, or an update) with a later update applied: the keys the update changed take their new value, a cleared key is removed, untouched keys keep the earlier snapshot's value. Shared by MutationHandler and foldIntoStagedUpdate (#2053, #2238)."
+  description: An element snapshot staged by an add, with an update applied
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/core/staged-snapshot-fold.ts
+      - file: cli/src/core/mutation-handler.ts
         symbol: foldIntoSnapshot
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
@@ -1736,7 +1736,7 @@ application.applicationfunction.mutation-handler-execute-update:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeUpdate
-  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
+  description: Execute mutation for update operation. A second update to a base element the changeset already updates is folded into that staged update (its before kept, its after the newer snapshot), as an update to an added element is folded into the add, so one element is one staged update (#2053).
   source_reference:
     provenance: extracted
     locations:
@@ -3019,7 +3019,7 @@ application.applicationfunction.staged-changeset-storage-add-change:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage addChange
-  description: Add a change to the changeset's changes.yaml; an update of an element that already has one staged update rewrites that update (foldIntoStagedUpdate) instead of stacking.
+  description: Add or update a change in the changeset's changes.yaml
   source_reference:
     provenance: extracted
     locations:
@@ -3036,7 +3036,7 @@ application.applicationfunction.staged-changeset-storage-add-changes:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage addChanges
-  description: Add several changes, and rewrite some staged ones in place, in one write; an update of an element that already has one staged update (earlier, or earlier in the batch) folds into it (foldIntoStagedUpdate).
+  description: Add several changes, and rewrite some staged ones in place, in one write
   source_reference:
     provenance: extracted
     locations:
@@ -23123,7 +23123,7 @@ application.applicationfunction.spawn-serve-entry:
   type: applicationfunction
   layer_id: application
   name: spawnServeEntry
-  description: "Starts serve-entry: attached to this terminal, or detached with its output in `logPath`."
+  description: "Starts serve-entry: attached to this terminal, or detached with its output in `logPath`. A child that never spawned (its `error` event) is reported with its cause, in the message and in the log."
   source_reference:
     provenance: extracted
     locations:
@@ -36221,7 +36221,7 @@ application.applicationfunction.normalize-accept-deletes:
   type: applicationfunction
   layer_id: application
   name: normalizeAcceptDeletes
-  description: 'acceptDeletes as a list of items (#1973): a list, one item, or the string "all" (every suggested delete) or an evidence kind. Any other string is refused, naming the forms.'
+  description: 'acceptDeletes as a list of items (#1973): a list, one item, a JSON string of either, or a string: "all" (every suggested delete) or an evidence kind. JSON text is checked like an item, so an unknown key is named with the keys an item takes (#2258). Any other string is refused, naming the forms.'
   source_reference:
     provenance: extracted
     locations:
@@ -36357,7 +36357,7 @@ application.applicationfunction.setup-problem:
   type: applicationfunction
   layer_id: application
   name: setupProblem
-  description: "check-setup's preflight: what to run to finish setting up a worktree (the cli install, the repo-root install, the fs-compatibility suite's own install when asked with --suite, the build), or null."
+  description: "check-setup's preflight: what to run to finish setting up a worktree (the cli install, the repo-root install, the fs-compatibility suite's own install when asked with --suite, the build, and dist/ when asked with --dist, which names npm run build:dist, the build without the viewer download that the unit tests need), or null."
   source_reference:
     provenance: manual
     locations:
@@ -37704,7 +37704,7 @@ application.applicationfunction.supersede-older-process:
   type: applicationfunction
   layer_id: application
   name: supersedeOlderProcess
-  description: "Starts the central process on this CLI beside an older one that is in use (a browser tab, an MCP session, a DrBot turn) and returns it: the new process takes over the farm's record and token, so every new caller finds it, while the older process keeps serving what is connected to it until that goes away and it stops for a restart. When the new process can't start, the older one is returned with a notice that says why."
+  description: "Starts the central process on this CLI beside an older one that is in use (a browser tab, an MCP session, a DrBot turn) and returns it: the new process takes over the farm's record and token, so every new caller finds it, while the older process keeps serving what is connected to it until that goes away and it stops for a restart. An older process started attached (`dr serve --foreground`) or with its own options is left alone: it never stops itself and would no longer be seen by `dr serve --status`, so the notice says so and names how to stop it. When the new process can't start, the older one is returned with a notice that says why."
   source_reference:
     provenance: manual
     locations:
@@ -37772,7 +37772,7 @@ application.applicationfunction.hand-over-if-upgraded:
   type: applicationfunction
   layer_id: application
   name: handOverIfUpgraded
-  description: Before it forwards a tool call, the dr mcp bridge compares the CLI installed where it was loaded from with the version its central process recorded. When the installed one is newer it asks ensureCentralServer for a process on the installed CLI, ends its session on the old process and replays the client's initialize on the new one, so the call is answered by the installed CLI. The old process keeps serving what else is connected to it. A handover that fails is logged once per installed version and the session stays on the old process, whose refusals name the CLI command for each write.
+  description: Before it forwards a tool call, the dr mcp bridge compares the CLI installed where it was loaded from (read at most every few seconds; logged once when it can't be read) with the version its central process recorded. When the installed one is newer it asks ensureCentralServer for a process on the installed CLI, ends its session on the old process (logging a failure to end it) and replays the client's initialize on the new one. The old process keeps serving what else is connected to it. A handover that fails is logged and the session stays on the old process, whose refusals name the CLI command for each write; it is tried again after about a minute, not on every call.
   source_reference:
     provenance: manual
     locations:
@@ -38241,37 +38241,139 @@ application.applicationfunction.suggested-link-conflicts:
     created_at: 2026-12-15T01:50:16.251Z
     updated_at: 2026-12-15T01:50:16.251Z
     version: 1
-application.applicationfunction.stamp-updated-metadata:
-  id: b61436e4-d695-4a94-8c91-46675b25db88
-  path: application.applicationfunction.stamp-updated-metadata
+application.applicationfunction.plan-as-built-refusal:
+  id: 49997c01-d1b5-49c1-834f-33fc574e949d
+  path: application.applicationfunction.plan-as-built-refusal
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: stampUpdatedMetadata
-  description: "The element metadata an update leaves: the base's own record carried forward with `updated_at` now and `version` one more. One rule for a landing and for a direct base update (#2136, #2238); the direct base update applies it only when the update changed a field."
+  name: planAsBuiltRefusal
+  description: "The refusal when codebase_extract's changeset names a staged changeset that is not an as-built record (a plan): staging into it would change its purpose (#2050). Names the plan as plan with since and a new changeset name to pass instead."
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/core/element.ts
-        symbol: stampUpdatedMetadata
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: planAsBuiltRefusal
   metadata:
-    created_at: 2026-12-15T12:39:30.545Z
-    updated_at: 2026-12-15T12:39:30.545Z
+    created_at: 2026-12-15T12:54:20.574Z
+    updated_at: 2026-12-15T12:54:20.574Z
     version: 1
-application.applicationfunction.fold-into-staged-update:
-  id: 4df4adcc-7ea2-4de4-8606-d11777db5f6f
-  path: application.applicationfunction.fold-into-staged-update
+application.applicationfunction.behind-its-upstream:
+  id: c230992b-63ae-4aeb-bfd9-4037c70caaea
+  path: application.applicationfunction.behind-its-upstream
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: foldIntoStagedUpdate
-  description: Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (its before kept, the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238).
+  name: behindItsUpstream
+  description: Whether `since` names a local branch the upstream (@{upstream}, else origin/<name>) has moved past, with the upstream's merge base and the file counts of both ranges (#2191). Undefined for anything else.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/core/staged-changeset-storage.ts
-        symbol: foldIntoStagedUpdate
+      - file: cli/src/analyzers/code-changes.ts
+        symbol: behindItsUpstream
   metadata:
-    created_at: 2026-12-15T12:39:30.545Z
-    updated_at: 2026-12-15T12:39:30.545Z
+    created_at: 2026-12-15T12:54:20.574Z
+    updated_at: 2026-12-15T12:54:20.574Z
+    version: 1
+application.applicationfunction.behind-upstream-warning:
+  id: 91cded6d-7148-4a2f-a526-54e7d9abb483
+  path: application.applicationfunction.behind-upstream-warning
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: behindUpstreamWarning
+  description: "The sinceWarning text for a since branch behind its upstream: the range read, the one the upstream gives, and the since to pass (#2191)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: behindUpstreamWarning
+  metadata:
+    created_at: 2026-12-15T12:54:20.575Z
+    updated_at: 2026-12-15T12:54:20.575Z
+    version: 1
+application.applicationfunction.visibility-matches:
+  id: 652eb49a-b6de-487a-bb4b-3b5fe02d11af
+  path: application.applicationfunction.visibility-matches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: visibilityMatches
+  description: "Whether a card satisfies a visibility condition: one of its own visibility (none for a card with none), or nested for a function declared inside another (#2261). Rules and the view filter share it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/visibility.ts
+        symbol: visibilityMatches
+  metadata:
+    created_at: 2026-12-15T12:54:20.575Z
+    updated_at: 2026-12-15T12:54:20.575Z
+    version: 1
+application.applicationfunction.decide-mcp-serving:
+  id: a1f10664-725d-490c-aa3f-fe5349a1efe5
+  path: application.applicationfunction.decide-mcp-serving
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decideMcpServing
+  description: "Whether `dr mcp` serves in process or bridges: DR_MCP_IN_PROCESS decides when set (1 in process, 0 bridges), else the binary running it is compared with the installed dr (below), and anything else serves in process."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: decideMcpServing
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
+    version: 1
+application.applicationfunction.find-installed-cli-roots:
+  id: ee1ac1d6-edb2-4648-bb92-501ffb5dbd8f
+  path: application.applicationfunction.find-installed-cli-roots
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findInstalledCliRoots
+  description: "The package folders of the installed dr: every `dr` on PATH and the global node_modules next to the running node, each resolved through symlinks to a package named @documentation-robotics/cli. This process is the installed dr when its own package folder is one of them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: findInstalledCliRoots
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
+    version: 1
+application.applicationfunction.serving-mode:
+  id: 36ed8325-3c2c-42e6-842f-6ebc9a4cc42d
+  path: application.applicationfunction.serving-mode
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: servingMode
+  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: servingInfo
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
+    version: 1
+application.applicationfunction.read-installed-cli-cached:
+  id: 014448f3-2b30-4e5c-a554-129b5eaa297f
+  path: application.applicationfunction.read-installed-cli-cached
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readInstalledCliCached
+  description: readInstalledCli reused for a few seconds, so the bridge does not read four files on every tools/call; logs once when the package can't be read, which turns the handover off.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: cachedInstalledVersion
+  metadata:
+    created_at: 2026-12-15T12:40:26.427Z
+    updated_at: 2026-12-15T12:40:26.427Z
     version: 1

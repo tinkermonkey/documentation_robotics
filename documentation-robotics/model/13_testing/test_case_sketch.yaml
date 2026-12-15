@@ -31056,24 +31056,6 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3:
-  id: 5d333db1-077f-4012-aa94-8ade778a1715
-  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: codebase_extract round-2 fixes (wave 3) > declares extraction's purpose on a changeset it stages into that it didn't create
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: codebase_extract round-2 fixes (wave 3) > declares extraction's purpose on a changeset it stages into that it didn't create
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-keeps-a-class-changed-in-range-when-lines-of-its-own-changed-7d7bea82:
   id: c0d19c91-91a2-43d6-8d5d-81b666555e34
   path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-keeps-a-class-changed-in-range-when-lines-of-its-own-changed-7d7bea82
@@ -74196,129 +74178,183 @@ testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-
     created_at: 2026-12-15T02:13:32.076Z
     updated_at: 2026-12-15T02:13:32.076Z
     version: 1
-testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad:
-  id: b8e194c2-bcd3-429d-97c1-17eb458f3ff9
-  path: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad
+testing.testcasesketch.project-rules-accepts-visibility-nested-the-value-the-cards-and-by-kind-report-for-a-function-98f4f296:
+  id: 61555a02-ac62-4dbd-836e-26197d5d0def
+  path: testing.testcasesketch.project-rules-accepts-visibility-nested-the-value-the-cards-and-by-kind-report-for-a-function-98f4f296
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing
+  name: project rules > accepts visibility nested, the value the cards and byKind report for a function declared inside another (#2261)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
-        symbol: a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > accepts visibility nested, the value the cards and byKind report for a function declared inside another (#2261)
   metadata:
-    created_at: 2026-12-15T13:08:01.981Z
-    updated_at: 2026-12-15T13:08:01.981Z
+    created_at: 2026-12-15T13:00:12.807Z
+    updated_at: 2026-12-15T13:00:12.807Z
     version: 1
-testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28:
-  id: 612e1e95-9155-446a-adc6-2f634eb4b70d
-  path: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28
+testing.testcasesketch.triage-views-names-a-nested-card-nested-in-the-filter-as-the-rows-and-groups-do-2261:
+  id: 141363fc-24b9-49a7-bee3-939d5864051a
+  path: testing.testcasesketch.triage-views-names-a-nested-card-nested-in-the-filter-as-the-rows-and-groups-do-2261
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at
+  name: triage views > names a nested card nested in the filter, as the rows and groups do (#2261)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
-        symbol: a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: triage views > names a nested card nested in the filter, as the rows and groups do (#2261)
   metadata:
-    created_at: 2026-12-15T13:08:01.982Z
-    updated_at: 2026-12-15T13:08:01.982Z
+    created_at: 2026-12-15T13:00:12.807Z
+    updated_at: 2026-12-15T13:00:12.807Z
     version: 1
-testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056:
-  id: 7a99f625-121d-4b56-8dbf-22014634c000
-  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056
+testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-read-as-json-text-is-the-items-89589464:
+  id: 97210fbf-59ce-41e5-bb68-2712103c6271
+  path: testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-read-as-json-text-is-the-items-89589464
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element
+  name: "codebase_extract takes the shapes it documents (#1973) > acceptDeletes read as JSON text is the items it holds, checked like an item: a wrong key is named with the keys an item takes (#2258)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
-        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: "codebase_extract takes the shapes it documents (#1973) > acceptDeletes read as JSON text is the items it holds, checked like an item: a wrong key is named with the keys an item takes (#2258)"
   metadata:
-    created_at: 2026-12-15T13:08:01.982Z
-    updated_at: 2026-12-15T13:08:01.982Z
+    created_at: 2026-12-15T13:00:12.808Z
+    updated_at: 2026-12-15T13:00:12.808Z
     version: 1
-testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f:
-  id: f15546ce-5996-4894-8f83-cf13b7996153
-  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-that-finds-cards-and-no-changeset-says-the-next-step-64d4bb06:
+  id: d696f4d2-d6ec-4c45-98f8-8d2c417d6499
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-that-finds-cards-and-no-changeset-says-the-next-step-64d4bb06
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would
+  name: "codebase_extract round-2 fixes (wave 3) > a read that finds cards and no changeset says the next step: codebase_extract again with the name and intent, a plan goes in plan (#2050)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
-        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract round-2 fixes (wave 3) > a read that finds cards and no changeset says the next step: codebase_extract again with the name and intent, a plan goes in plan (#2050)"
   metadata:
-    created_at: 2026-12-15T13:08:01.982Z
-    updated_at: 2026-12-15T13:08:01.982Z
+    created_at: 2026-12-15T13:00:12.808Z
+    updated_at: 2026-12-15T13:00:12.808Z
     version: 1
-testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe:
-  id: 9556f216-6882-461a-9363-01d0b3c11a66
-  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-plans-purpose-changeset-naming-a-plan-is-bdfd962c:
+  id: 3d10d527-4690-4c74-8b62-1b63b276be0a
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-plans-purpose-changeset-naming-a-plan-is-bdfd962c
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)
+  name: "codebase_extract round-2 fixes (wave 3) > never changes a plan's purpose: changeset naming a plan is refused, with what to pass instead (#2050)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
-        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract round-2 fixes (wave 3) > never changes a plan's purpose: changeset naming a plan is refused, with what to pass instead (#2050)"
   metadata:
-    created_at: 2026-12-15T13:08:01.983Z
-    updated_at: 2026-12-15T13:08:01.983Z
+    created_at: 2026-12-15T13:00:12.808Z
+    updated_at: 2026-12-15T13:00:12.808Z
     version: 1
-testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86:
-  id: b870bc1a-f317-458a-aa9f-0af8c156c2ce
-  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86
+testing.testcasesketch.helpers-a-since-run-says-when-the-branch-is-behind-its-upstream-keeps-the-range-asked-for-and-a-18cc3da6:
+  id: af4301d1-e6db-46c4-85db-00ec52bb4266
+  path: testing.testcasesketch.helpers-a-since-run-says-when-the-branch-is-behind-its-upstream-keeps-the-range-asked-for-and-a-18cc3da6
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)
+  name: helpers > a since run says when the branch is behind its upstream, keeps the range asked for, and a corrected re-run is its own run (#2191)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
-        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: helpers > a since run says when the branch is behind its upstream, keeps the range asked for, and a corrected re-run is its own run (#2191)
   metadata:
-    created_at: 2026-12-15T13:08:01.983Z
-    updated_at: 2026-12-15T13:08:01.983Z
+    created_at: 2026-12-15T13:00:12.808Z
+    updated_at: 2026-12-15T13:00:12.808Z
     version: 1
-testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31:
-  id: 0fb63e45-3c74-439e-a7d7-1bfcc5471afe
-  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31
+testing.testcasesketch.helpers-names-a-since-branch-that-is-behind-its-upstream-and-the-range-the-upstreams-merge-base-22ec7091:
+  id: f7b4770c-9d9d-41f5-9b12-f7888748c1fa
+  path: testing.testcasesketch.helpers-names-a-since-branch-that-is-behind-its-upstream-and-the-range-the-upstreams-merge-base-22ec7091
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)
+  name: helpers > names a since branch that is behind its upstream, and the range the upstream's merge base gives (#2191)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
-        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: helpers > names a since branch that is behind its upstream, and the range the upstream's merge base gives (#2191)
   metadata:
-    created_at: 2026-12-15T13:08:01.984Z
-    updated_at: 2026-12-15T13:08:01.984Z
+    created_at: 2026-12-15T13:00:12.808Z
+    updated_at: 2026-12-15T13:00:12.808Z
+    version: 1
+testing.testcasesketch.check-setup-1740-1987-names-the-dist-build-when-dist-is-asked-and-dist-is-missing-offline-safe-2236:
+  id: 0b567ab0-53a2-4959-8d8a-96bc72f447ae
+  path: testing.testcasesketch.check-setup-1740-1987-names-the-dist-build-when-dist-is-asked-and-dist-is-missing-offline-safe-2236
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "check-setup (#1740, #1987) > names the dist build when --dist is asked and dist/ is missing, offline-safe (#2236)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/check-setup.test.ts
+        symbol: "check-setup (#1740, #1987) > names the dist build when --dist is asked and dist/ is missing, offline-safe (#2236)"
+  metadata:
+    created_at: 2026-12-15T14:16:22.253Z
+    updated_at: 2026-12-15T14:16:22.253Z
+    version: 1
+testing.testcasesketch.check-setup-1740-1987-offers-the-build-that-skips-the-viewer-download-for-the-generated-sources-too-734e56ae:
+  id: 9b4046f0-b0b8-41e7-812b-2e73d9a5d984
+  path: testing.testcasesketch.check-setup-1740-1987-offers-the-build-that-skips-the-viewer-download-for-the-generated-sources-too-734e56ae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "check-setup (#1740, #1987) > offers the build that skips the viewer download for the generated sources too (#2236)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/check-setup.test.ts
+        symbol: "check-setup (#1740, #1987) > offers the build that skips the viewer download for the generated sources too (#2236)"
+  metadata:
+    created_at: 2026-12-15T14:16:22.253Z
+    updated_at: 2026-12-15T14:16:22.253Z
+    version: 1
+testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-when-cli-was-b4b14160:
+  id: 357fbdfe-b777-44eb-bf6a-40362db86bd1
+  path: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-when-cli-was-b4b14160
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > a dr server older than the checkout's own cli/ code (#1588) > stays current when cli/ was committed before the server started, at the same version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > a dr server older than the checkout's own cli/ code (#1588) > stays current when cli/ was committed before the server started, at the same version
+  metadata:
+    created_at: 2026-12-15T14:16:22.254Z
+    updated_at: 2026-12-15T14:16:22.254Z
     version: 1

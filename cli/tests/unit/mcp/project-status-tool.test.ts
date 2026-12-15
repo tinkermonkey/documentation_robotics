@@ -35,6 +35,7 @@ import {
 } from "../../../src/mcp/tools/project-status-collectors.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { markEnvProjectRoot, resetProjectRoot } from "../../../src/mcp/project-root.js";
+import { resetServing, setServingInProcess } from "../../../src/utils/serving-mode.js";
 import { getCliBundledSpecVersion, getCliVersion } from "../../../src/utils/spec-version.js";
 
 const SERVICE = "application.applicationservice.checkout";
@@ -262,6 +263,7 @@ describe("project_status", () => {
       comparedWith: expect.stringContaining("cli"),
       pid: process.pid,
       startedAt: expect.any(String),
+      serving: expect.objectContaining({ mode: "central" }),
     });
     expect(data.spec.reason).toContain("update the dr CLI");
     expect(data.nextStep.summary).toContain("restart the DR process (a new session, or the dr MCP server reconnected");
@@ -287,6 +289,9 @@ describe("project_status", () => {
       // Plainly the version that answered, and how to run the checkout's build instead (#2099).
       expect((data.server as any).note).toContain(`answers from CLI ${getCliVersion()}`);
       expect((data.server as any).note).toContain("To run this checkout's build instead: npm run build, then npm install -g . in");
+      // Without replacing the installed dr: a dr mcp that is not the installed one serves in process (#2042).
+      expect((data.server as any).note).toContain("dist/cli.js mcp");
+      expect((data.server as any).note).toContain("serves in process with this checkout's own code");
       expect((data.server as any).note).toContain("dr serve --stop");
     });
 
@@ -324,11 +329,25 @@ describe("project_status", () => {
       spawnSync("git", ["add", "-A"], { cwd: rootPath });
       spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "cli change"], { cwd: rootPath });
 
-      const data = await projectStatus({ rootPath });
+      // The server's start is pinned: derived from process.uptime(), a test process under a second
+      // old started "after" a commit whose date git truncates to the second (#2271).
+      const data = await projectStatus({ rootPath }, { startedAt: Date.now() - 60_000 });
 
       expect(data.server.status).toBe("behind-checkout");
       expect((data.server as any).checkoutCode.lastChange).toMatchObject({ subject: "cli change" });
       expect((data.server as any).note).toContain("after this server started");
+    });
+
+    it("stays current when cli/ was committed before the server started, at the same version", async () => {
+      await initModel(rootPath);
+      await writeCli(getCliVersion());
+      spawnSync("git", ["init", "-q"], { cwd: rootPath });
+      spawnSync("git", ["add", "-A"], { cwd: rootPath });
+      spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "cli change"], { cwd: rootPath });
+
+      const data = await projectStatus({ rootPath }, { startedAt: Date.now() + 60_000 });
+
+      expect(data.server).toMatchObject({ status: "current", checkoutCode: { lastChange: { subject: "cli change" } } });
     });
 
     it("stays current, naming the checkout's code, when the checkout is not ahead", async () => {
@@ -443,6 +462,28 @@ describe("project_status", () => {
       const upgraded = await projectStatus({ rootPath }, { installedCli: at("99.3.0"), runningCodeBaseline: at("99.2.0") });
       expect(upgraded.server).toMatchObject({ status: "stale", installed: { version: "99.3.0" } });
       expect(upgraded.nextStep.summary).toContain("Restart the DR process");
+    });
+
+    it("says what answers the session: the shared DR process by default, this dr mcp in process when it serves so (#2042)", async () => {
+      await initModel(rootPath);
+      const central = await projectStatus({ rootPath }, { installedCli: async () => null });
+      expect(central.server.serving).toMatchObject({ mode: "central" });
+      expect(central.server.serving.summary).toContain("shared DR process");
+      // Beside spec.bundledSpec: the spec this process bundles.
+      expect(central.spec.bundledSpec).toBe(getCliBundledSpecVersion());
+    });
+
+    it.serial("says it is serving in process, with why, and names the in-process restart (#2042)", async () => {
+      await initModel(rootPath);
+      setServingInProcess({ inProcess: true, reason: "not-installed-dr", packageRoot: "/checkout/cli", installed: ["/global/cli"] });
+      try {
+        const data = await projectStatus({ rootPath }, { installedCli: async () => ({ version: getCliVersion(), spec: getCliBundledSpecVersion() }) });
+        expect(data.server.serving).toMatchObject({ mode: "in-process", packageRoot: "/checkout/cli" });
+        expect(data.server.serving.summary).toContain("Serving in process");
+        expect(data.server.serving.summary).toContain("other than the installed dr");
+      } finally {
+        resetServing();
+      }
     });
 
     it("says so when the installed CLI can't be read, and reports this server's version", async () => {

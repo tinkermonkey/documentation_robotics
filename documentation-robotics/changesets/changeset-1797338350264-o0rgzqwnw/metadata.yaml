@@ -1,0 +1,10 @@
+id: changeset-1797338350264-o0rgzqwnw
+name: extract-keeps-plans-2050
+description: "#2050 codebase_extract never changes a plan's purpose (refuses, names the as-built name to pass); #2191 since naming a branch behind its upstream warns and names the upstream's merge base; #2258 acceptDeletes reads JSON-text items and names unknown keys; #2261 decide where.visibility takes nested."
+created: 2026-12-15T12:39:10.329Z
+modified: 2026-12-15T13:25:47.698Z
+status: committed
+baseSnapshot: v2:sha256:33a1a2fbfae916b4b7b4fd01bf307f88e585f500902d6918d8303ba86f4df8b9
+origin:
+  kind: plan
+purpose: plan

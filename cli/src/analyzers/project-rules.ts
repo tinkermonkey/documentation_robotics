@@ -34,7 +34,7 @@ import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { DECISION_RECORD_LABEL, CARD_FIELDS, CARD_LABELS } from "./cards/build.js";
 import { extractedSymbolOf, type ExtractedSymbol, type ExtractionGraph } from "./cards/extract.js";
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL } from "./cards/test-cases.js";
-import type { Visibility } from "./cards/visibility.js";
+import { NESTED_VISIBILITY, visibilityMatches, type Visibility } from "./cards/visibility.js";
 import { PROJECT_RULE_PREFIX, isAgentDecision, outcomeOfAccepted, suggestionFor, type Suggestion } from "./suggestion.js";
 import { declarationOf, type Tier0Outcome } from "./tier0-rules.js";
 
@@ -43,9 +43,12 @@ export { PROJECT_RULE_PREFIX };
 
 const VISIBILITIES: readonly Visibility[] = ["exported", "local", "public", "private", "protected"];
 
-/** A rule's visibility condition: a card's visibility, or `none` for a card that has no visibility (a Route, an EnvVar, a Table, ...). */
-export type RuleVisibility = Visibility | "none";
-const RULE_VISIBILITIES: readonly RuleVisibility[] = [...VISIBILITIES, "none"];
+/**
+ * A rule's visibility condition: a card's visibility, `none` for a card that has no visibility (a Route, an EnvVar, a Table, ...),
+ * or `nested` for a function declared inside another function, the value cards, groups and byKind report for it (#2261).
+ */
+export type RuleVisibility = Visibility | "none" | typeof NESTED_VISIBILITY;
+const RULE_VISIBILITIES: readonly RuleVisibility[] = [...VISIBILITIES, "none", NESTED_VISIBILITY];
 
 /** Which symbols a rule covers. Every condition given must hold; at least one is needed. */
 export interface RuleWhere {
@@ -58,7 +61,7 @@ export interface RuleWhere {
   file?: string | string[];
   /** The card's label (`Function`, `Method`, `Class`, `Interface`, `Type`, `Enum`, `Route`, ...), or several. */
   label?: string | string[];
-  /** exported, local, public, private, protected; or `none` for the cards that have no visibility (a Route, an EnvVar, a Table, ...). One or several. */
+  /** exported, local, public, private, protected; `none` for the cards that have no visibility (a Route, an EnvVar, a Table, ...); `nested` for a function declared inside another function. One or several. */
   visibility?: RuleVisibility | RuleVisibility[];
   /** true: only symbols declared inside another function; false: only those that are not. */
   nested?: boolean;
@@ -319,7 +322,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (fileMatchers && !(s.file && fileMatchers.some((m) => m(s.file!)))) return false;
       if (exactFiles && !(s.file && exactFiles.includes(s.file.replace(/\\/g, "/").replace(/^\.\//, "")))) return false;
       if (labels && !labels.includes(s.label)) return false;
-      if (visibility && !visibility.includes(s.visibility ?? "none")) return false;
+      if (visibility && !visibilityMatches(visibility, s)) return false;
       if (nested !== undefined && !!s.nested !== nested) return false;
       if (nameRe && !nameRe.test(s.name)) return false;
       if (symbolRe && !symbolRe.test(s.symbol ?? s.name)) return false;

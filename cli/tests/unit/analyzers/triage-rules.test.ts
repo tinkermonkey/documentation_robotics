@@ -369,6 +369,22 @@ describe("project rules", () => {
     expect(() => compileRule({ name: "typo", where: { label: "Funtion" }, as: "none", reason: "x" })).toThrow(/is not a card label/);
   });
 
+  it("accepts visibility nested, the value the cards and byKind report for a function declared inside another (#2261)", () => {
+    const closure = symbol("Function", "onRow", "src/plan.ts", "const onRow = () => {", { triage: { visibility: "local", nested: true } });
+    const exported = symbol("Function", "added", "src/plan.ts", "export function added() {}", { triage: { visibility: "exported" } });
+    const local = symbol("Function", "helper", "src/plan.ts", "function helper() {}", { triage: { visibility: "local" } });
+    expect(() => compileRule({ name: "nested-only", where: { label: "Function", visibility: "nested" }, as: "none", reason: "x" })).not.toThrow();
+    const kinds = (visibility: string | string[]) =>
+      applyProjectRules(graphOf([closure, exported, local]), compileRules([{ name: "r", where: { label: "Function", visibility }, as: "none", reason: "x" }])).extraction.symbols.map(
+        (s) => s.tier0?.kind ?? null
+      );
+    // The nested one, alone and next to another value, as the item that came back invalid wrote it: [exported, nested].
+    expect(kinds("nested")).toEqual(["reject", null, null]);
+    expect(kinds(["exported", "nested"])).toEqual(["reject", "reject", null]);
+    // local still covers the closure (its own visibility is local) as it did.
+    expect(kinds("local")).toEqual(["reject", null, "reject"]);
+  });
+
   it("matches on nesting, name, declaration and the owner's type", () => {
     const method = symbol("Method", "getName", "src/core/element.ts", "  getName(): string {");
     const errorClass = symbol("Class", "ParseError", "src/errors.ts", "export class ParseError extends Error {");
@@ -522,6 +538,15 @@ describe("triage views", () => {
     expect(noVisibility.every((c) => !c.visibility)).toBe(true);
     expect([...new Set(kindRows(noVisibility).map((r) => r.visibility))]).toEqual(["none"]);
     expect(filterCards(cards, { visibility: ["none", "local"] }).length).toBe(noVisibility.length + filterCards(cards, { visibility: "local" }).length);
+  });
+
+  it("names a nested card nested in the filter, as the rows and groups do (#2261)", () => {
+    expect(filterCards(cards, { visibility: "nested" }).map((c) => c.symbol)).toEqual(["d"]);
+    expect(filterCards(cards, { visibility: ["exported", "nested"] }).map((c) => c.symbol)).toEqual(["a", "d", "f"]);
+    // What byKind reports for a row is what the filter takes.
+    for (const row of kindRows(cards)) {
+      expect(filterCards(cards, { label: row.label, visibility: row.visibility }).length).toBeGreaterThanOrEqual(row.cards);
+    }
   });
 
   it("filters cards by files, label, visibility, kind, nesting and change", () => {

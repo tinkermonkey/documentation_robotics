@@ -15381,7 +15381,7 @@ data-model.objectschema.server-record:
   type: objectschema
   layer_id: data-model
   name: ServerRecord
-  description: "The record of the central DR process serving one farm: farm root, pid, port, cliVersion, startedAt and launcher pid, with the path of the token file (the token is in a 0600 file beside it). Kept at servers/<farm-hash>.json in the user state directory: one record for the user farm, and one for each folder farm a process was started in."
+  description: "The record of the central DR process serving one farm: farm root, pid, port, cliVersion, startedAt and launcher pid, with the path of the token file (the token is in a 0600 file beside it), and restartsWhenStale: false when the process was started attached (dr serve --foreground) or with its own options, so it never stops itself and a newer CLI leaves it alone (#2234). Kept at servers/<farm-hash>.json in the user state directory: one record for the user farm, and one for each folder farm a process was started in."
   attributes:
     type: object
   source_reference:
@@ -23618,4 +23618,61 @@ data-model.objectschema.record-read:
   metadata:
     created_at: 2026-12-14T23:37:28.043Z
     updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+data-model.objectschema.behind-upstream:
+  id: 4b323b5b-24fe-4ec2-9b3a-12d634a8acad
+  path: data-model.objectschema.behind-upstream
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BehindUpstream
+  description: A local branch named by `since` that its upstream has moved past.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/code-changes.ts
+        symbol: BehindUpstream
+  metadata:
+    created_at: 2026-12-15T13:00:12.806Z
+    updated_at: 2026-12-15T13:00:12.806Z
+    version: 1
+data-model.objectschema.mcp-serving-decision:
+  id: acf4c1ed-cf7f-481d-8120-4b5b1ac20a39
+  path: data-model.objectschema.mcp-serving-decision
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: McpServingDecision
+  description: "Which way dr mcp serves and why: in-process or bridge, the reason (override, not the installed dr, the installed dr), this binary's package folder and the installed ones found."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: McpServingDecision
+  metadata:
+    created_at: 2026-12-15T12:40:33.952Z
+    updated_at: 2026-12-15T12:40:33.952Z
+    version: 1
+data-model.objectschema.serving-info:
+  id: 253163ee-a9f4-47c5-937d-eba3d34b2d56
+  path: data-model.objectschema.serving-info
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ServingInfo
+  description: "project_status's server.serving: mode (in-process or central), the serving CLI version and spec it bundles, why, and a one-sentence summary."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: ServingInfo
+  metadata:
+    created_at: 2026-12-15T12:40:33.952Z
+    updated_at: 2026-12-15T12:40:33.952Z
     version: 1

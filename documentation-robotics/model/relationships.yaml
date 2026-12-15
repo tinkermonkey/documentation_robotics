@@ -6108,11 +6108,6 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationfunction.fold-into-staged-update
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.list-with-problems
   predicate: assigned-to
   layer: application
@@ -10003,6 +9998,29 @@
   category: structural
 - source: application.applicationfunction.batch-report
   target: application.applicationservice.relationship-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.behind-its-upstream
+  target: data-model.objectschema.behind-upstream
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.behind-upstream-warning
+  target: data-model.objectschema.behind-upstream
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.behind-upstream-warning
+  target: data-model.objectschema.code-changes-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.behind-upstream-warning
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
   category: structural
@@ -14409,6 +14427,17 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.code-changes-since
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.code-changes-since
+  target: application.applicationfunction.behind-its-upstream
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-changes-since
   target: application.applicationfunction.parse-hunks
   predicate: depends-on
   layer: application
@@ -15051,6 +15080,11 @@
   category: structural
 - source: application.applicationfunction.collect-server
   target: application.applicationfunction.running-code-drift
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-server
+  target: application.applicationfunction.serving-mode
   predicate: depends-on
   layer: application
   category: structural
@@ -15715,6 +15749,11 @@
   category: structural
 - source: application.applicationfunction.compile-rule
   target: application.applicationfunction.parse-decision
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compile-rule
+  target: application.applicationfunction.visibility-matches
   predicate: depends-on
   layer: application
   category: structural
@@ -16842,6 +16881,28 @@
   target: application.applicationfunction.data-model-analyzer-check-constraints
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: data-model.objectschema.mcp-serving-decision
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: application.applicationfunction.find-installed-cli-roots
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: application.applicationservice.mcp-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.decide-mcp-serving
+  target: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.decision-is-current
   target: data-model.objectschema.review-decision
@@ -19918,6 +19979,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.filter-cards
+  target: application.applicationfunction.visibility-matches
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.find-accepted-gap
   target: data-model.objectschema.accepted-gap
   predicate: accesses
@@ -20351,21 +20417,6 @@
 - source: application.applicationfunction.fold-helper-cards
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.fold-into-staged-update
-  target: application.applicationfunction.compact-change
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.fold-into-staged-update
-  target: application.applicationfunction.fold-into-snapshot
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.fold-into-staged-update
-  target: application.applicationfunction.next-sequence-number
-  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.fold-stream-line
@@ -21493,6 +21544,11 @@
   category: structural
 - source: application.applicationfunction.hand-over-if-upgraded
   target: application.applicationfunction.ensure-central-server
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.hand-over-if-upgraded
+  target: application.applicationfunction.read-installed-cli-cached
   predicate: depends-on
   layer: application
   category: structural
@@ -26517,11 +26573,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-update
-  target: application.applicationfunction.stamp-updated-metadata
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.mutation-handler-execute-update
   target: application.applicationservice.model-update-handler
   predicate: realizes
   layer: application
@@ -28253,6 +28304,17 @@
 - source: application.applicationfunction.pipeline-orchestrator-execute-pipeline
   target: application.applicationfunction.snapshot-storage-save
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-as-built-refusal
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-as-built-refusal
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.plan-coverage
@@ -30587,6 +30649,11 @@
   category: structural
 - source: application.applicationfunction.read-installed-cli
   target: application.applicationfunction.read-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-installed-cli-cached
+  target: application.applicationfunction.read-installed-cli
   predicate: depends-on
   layer: application
   category: structural
@@ -34880,6 +34947,18 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.serving-mode
+  target: data-model.objectschema.serving-info
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.serving-mode
+  target: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.serving-of-config
   target: data-model.objectschema.held-out-serving
   predicate: accesses
@@ -36241,11 +36320,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.fold-into-staged-update
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
   target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
@@ -36298,11 +36372,6 @@
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-changes
   target: application.applicationfunction.file-lock-with-lock
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-changes
-  target: application.applicationfunction.fold-into-staged-update
   predicate: depends-on
   layer: application
   category: structural
@@ -36935,11 +37004,6 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.landing-merges
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-commit
-  target: application.applicationfunction.stamp-updated-metadata
   predicate: depends-on
   layer: application
   category: structural
@@ -37836,11 +37900,6 @@
 - source: application.applicationfunction.stamp-readme-versions
   target: application.applicationservice.project-upgrade-handler
   predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.stamp-updated-metadata
-  target: application.dataobject.element
-  predicate: accesses
   layer: application
   category: structural
 - source: application.applicationfunction.stamped-channel
@@ -45624,6 +45683,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  target: motivation.principle.the-mcp-server-is-the-gateway-to-the-model
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-limit-never-hides-part-of-an-answer
   target: motivation.outcome.pressure-testing-catches-what-prose-plans-miss
   predicate: realizes
@@ -49288,24 +49352,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad
-  target: application.applicationfunction.mutation-handler-execute-update
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28
-  target: application.applicationfunction.mutation-handler-execute-update
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28
-  target: application.applicationfunction.stamp-updated-metadata
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
   target: application.applicationfunction.registered-input-schema
   predicate: tests
@@ -49566,36 +49612,6 @@
   category: structural
 - source: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
   target: application.applicationfunction.run-check
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056
-  target: application.applicationfunction.fold-into-staged-update
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f
-  target: application.applicationfunction.fold-into-staged-update
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe
-  target: application.applicationfunction.staged-changeset-storage-add-changes
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86
-  target: application.applicationfunction.staged-changeset-storage-add-change
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31
-  target: application.applicationfunction.staged-changeset-storage-add-changes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -59668,7 +59684,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-names-the-dist-build-when-dist-is-asked-and-dist-is-missing-offline-safe-2236
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-setup-1740-1987-names-the-fs-compatibility-suites-own-install-when-suite-is-asked-and-it-is-b63cdeee
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-offers-the-build-that-skips-the-viewer-download-for-the-generated-sources-too-734e56ae
   target: application.applicationfunction.setup-problem
   predicate: tests
   layer: testing
@@ -64036,54 +64064,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationcomponent.staging-area-manager
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.clear-model-cache
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.model-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.staging-area-manager-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.write-index-meta
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.write-session
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationservice.changeset-create-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationservice.create-codebase-extract-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-keeps-a-class-changed-in-range-when-lines-of-its-own-changed-7d7bea82
   target: application.applicationfunction.write-index-meta
   predicate: tests
@@ -65430,6 +65410,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-stages-the-delete-of-an-element-whose-file-was-deleted-in-the-range-marked-with-da9c0199
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-read-as-json-text-is-the-items-89589464
+  target: application.applicationfunction.normalize-accept-deletes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -76060,6 +76046,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.helpers-names-a-since-branch-that-is-behind-its-upstream-and-the-range-the-upstreams-merge-base-22ec7091
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.helpers-parses-git-name-status-output-renames-included
   target: application.applicationfunction.parse-name-status
   predicate: tests
@@ -82690,6 +82682,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-rules-accepts-visibility-nested-the-value-the-cards-and-by-kind-report-for-a-function-98f4f296
+  target: application.applicationfunction.compile-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-have-no-visibility-in-a-rule-2182
   target: application.applicationfunction.apply-project-rules
   predicate: tests
@@ -82992,6 +82990,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
   target: application.applicationfunction.spec-version-get-cli-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-when-cli-was-b4b14160
+  target: application.applicationfunction.project-status
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92262,6 +92266,12 @@
   category: structural
 - source: testing.testcasesketch.triage-views-names-a-card-with-no-visibility-none-in-the-rows-and-the-filter-as-a-rule-does-2182
   target: application.applicationfunction.kind-rows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.triage-views-names-a-nested-card-nested-in-the-filter-as-the-rows-and-groups-do-2261
+  target: application.applicationfunction.filter-cards
   predicate: tests
   layer: testing
   targetLayer: application

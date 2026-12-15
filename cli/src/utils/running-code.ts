@@ -29,6 +29,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CLIError, ErrorCategory } from "./errors.js";
+import { inProcessRequested, isServingInProcess } from "./serving-mode.js";
 import { getCliVersion } from "./spec-version.js";
 
 /** This module's file, and the package it was loaded from: `<package>/{src,dist}/utils/` → `<package>`. */
@@ -90,6 +91,38 @@ export async function readInstalledCli(packageRoot: string = PACKAGE_ROOT): Prom
     ])
   ).filter((time): time is number => time !== undefined);
   return { version, spec, ...(times.length > 0 ? { modifiedAt: Math.max(...times) } : {}) };
+}
+
+/** How long a read of the installed CLI is reused by `cachedInstalledVersion`. */
+export const INSTALLED_CLI_CACHE_MS = 5_000;
+
+/**
+ * `readInstalledCli`'s version, reused for `ttlMs` (a few seconds), for a caller that asks on every
+ * request (the `dr mcp` bridge, on every tool call: the read is four small files). A package that
+ * can't be read answers null, and `onUnreadable` is called once, the first time, not again until a
+ * read succeeds (#2234).
+ */
+export function cachedInstalledVersion(
+  options: { read?: () => Promise<InstalledCli | null>; ttlMs?: number; now?: () => number; onUnreadable?: () => void } = {}
+): () => Promise<string | null> {
+  const read = options.read ?? (() => readInstalledCli());
+  const ttlMs = options.ttlMs ?? INSTALLED_CLI_CACHE_MS;
+  const now = options.now ?? Date.now;
+  let cached: { at: number; version: string | null } | undefined;
+  let told = false;
+  return async () => {
+    if (cached && now() - cached.at < ttlMs) return cached.version;
+    const installed = await read().catch(() => null);
+    const version = installed?.version ?? null;
+    cached = { at: now(), version };
+    if (version === null && !told) {
+      told = true;
+      options.onUnreadable?.();
+    } else if (version !== null) {
+      told = false;
+    }
+    return version;
+  };
 }
 
 /** Files written this long after the process started are a new install, not this process's own start-up. */
@@ -209,11 +242,12 @@ export const RESTART_REWRITTEN =
 /** The same for a dr MCP server that runs in the client's own process (DR_MCP_IN_PROCESS): no central process to stop. */
 export const RESTART_IN_PROCESS =
   "Restart this dr MCP server (reconnect it in the client, or restart the session): it runs in the client's own " +
-  "process (DR_MCP_IN_PROCESS), so dr serve --stop does not reach it";
+  "process (DR_MCP_IN_PROCESS, or started from a binary other than the installed dr), so dr serve --stop does not reach it";
 
 /** How the process answering gets onto the installed CLI: the central process, or an in-process dr MCP server. */
 export function restartAdvice(env: NodeJS.ProcessEnv = process.env, drift?: Pick<RunningCodeDrift, "reason"> | null): string {
-  if (/^(1|true|yes|on)$/i.test(env.DR_MCP_IN_PROCESS?.trim() ?? "")) return RESTART_IN_PROCESS;
+  // Asked for with DR_MCP_IN_PROCESS, or chosen because this binary is not the installed dr (#2042).
+  if (isServingInProcess() || inProcessRequested(env)) return RESTART_IN_PROCESS;
   // The same version installed or built again: no handover moves a session (versions compare equal), so only a restart does.
   return drift?.reason === "rewritten" ? RESTART_REWRITTEN : RESTART_DR_PROCESS;
 }

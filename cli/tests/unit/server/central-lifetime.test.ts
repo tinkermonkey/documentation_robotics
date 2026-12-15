@@ -299,6 +299,22 @@ describe("runCentralProcess", () => {
     }
   });
 
+  it("records that a process started attached or with its own options never restarts itself (#2234)", async () => {
+    const ctx = await setup();
+    const attached = await runCentralProcess(options(ctx, { restartWhenStale: false }));
+    try {
+      expect((await readServerRecord(ctx.farm.root, ctx.env))?.restartsWhenStale).toBe(false);
+    } finally {
+      await attached.stop();
+    }
+    const ordinary = await runCentralProcess(options(ctx));
+    try {
+      expect(await readServerRecord(ctx.farm.root, ctx.env)).not.toHaveProperty("restartsWhenStale");
+    } finally {
+      await ordinary.stop();
+    }
+  });
+
   it("stops the server and removes its record and token on stop, once", async () => {
     const ctx = await setup();
     const { env, farm } = ctx;

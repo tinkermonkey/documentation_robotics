@@ -332,7 +332,7 @@ dr mcp
 dr mcp --http
 ```
 
-**One process for every project**: MCP is served by the DR process for your farm (`dr serve`), the same process that serves the viewer. `dr mcp` over stdio is a bridge: it finds that process from its server record, starts it detached when none runs (or replaces one older than this CLI when nothing is using it), and forwards the client's messages to its `/mcp` endpoint with the process's token. The client's configuration holds no token.
+**One process for every project**: MCP is served by the DR process for your farm (`dr serve`), the same process that serves the viewer. `dr mcp` over stdio, started from the installed `dr`, is a bridge (a `dr mcp` started from any other binary, such as `node <checkout>/cli/dist/cli.js mcp`, serves in process instead; see **In process** below, and one stderr line at startup says which, with the serving CLI version). The bridge finds that process from its server record, starts it detached when none runs (or replaces one older than this CLI when nothing is using it), and forwards the client's messages to its `/mcp` endpoint with the process's token. The client's configuration holds no token.
 
 **Which checkout**: each MCP session serves its own checkout, resolved through the farm's project registry: `DR_MCP_ROOT_PATH` when set, else the first of the client's MCP roots inside a registered project's checkout, else the first root (whose repository is then registered in the farm). Tool calls can still pass `rootPath`. The client's roots win over the working directory the `dr mcp` bridge started in: when they are in another checkout, the result's `note` says in one line which checkout the call used. Roots in two different checkouts get a `warning` asking for an explicit `rootPath`. Every tool result names the `project` and `checkout` it ran in. Nothing changes a process's working directory, so sessions in different checkouts never see each other's model.
 
@@ -353,7 +353,7 @@ dr mcp --http
 
 **HTTP**: `dr mcp --http` (or `--transport http`) prints `http://127.0.0.1:<port>/mcp` and the `0600` file holding the process's token, then exits; the process keeps serving. Send the token as `Authorization: Bearer <token>`. The port and token change when the process restarts, which is why the stdio bridge is the default. `--port` and `--host` no longer apply (`dr serve --port` sets the port when it starts the process), and `--regenerate-key` only rotates the old standalone key, which nothing uses now.
 
-**In process**: `DR_MCP_IN_PROCESS=1 dr mcp` serves the tools in the `dr mcp` process itself, for one session, without the DR process or the farm's registry, for a client that must not start a background process.
+**In process**: a `dr mcp` that is not the installed `dr` serves the tools in its own process, for one session, without the DR process or the farm's registry: its tools answer with that binary's own code and the session's environment, and its tools register no root in `~/.config/dr/farm.yaml` (the viewer tools, `review_open` and `viewer_link`, still register the root they open, because the viewer is the DR process). The installed `dr` is the package the `dr` on your PATH resolves to, or the global `node_modules` beside the running node, through symlinks (an install whose `dr` is a Volta or pnpm shim isn't found, so its `dr mcp` serves in process: `DR_MCP_IN_PROCESS=0` bridges it). `DR_MCP_IN_PROCESS=1` serves in process whichever binary runs (for a client that must not start a background process), and `DR_MCP_IN_PROCESS=0` bridges whichever it is. `project_status` says which in `server.serving`, beside `server.version` and `spec.bundledSpec`.
 
 ## Configuration
 
@@ -938,6 +938,14 @@ source ~/.bashrc
 rm -rf node_modules package-lock.json
 npm install
 ```
+
+### A fresh worktree: `dist/` for the unit tests (#2236)
+
+A fresh `git worktree` has no `node_modules`, generated sources or `dist/`. Run `npm ci` at the repo root, in `cli/` and in `cli-validation/test-suite`, then `npm run build` in `cli/`. The unit tests import `dist/`, and `npm test`, `npm run test:unit` and the other test scripts stop and say what is missing.
+
+`npm run build` also downloads the viewer bundle, which fails offline and in a sandbox without network access (`src/viewer` stays missing). `npm run build:dist` is the build without it: it generates the sources, runs `tsc` and copies the schemas, which is all the unit tests need. It leaves out the viewer, the esbuild pass and the bundled integrations, so run the full `npm run build` before using `dist/cli.js` as the CLI, and before the integration and smoke tests, which spawn it.
+
+`bun` is in `cli/node_modules/.bin`, and the npm scripts put it on the PATH. To call it yourself (`bun test <file>`), run `export PATH="$PWD/node_modules/.bin:$PATH"` from `cli/` first, or use `npx bun test <file>`.
 
 ### "Bun's postinstall script was not run"
 

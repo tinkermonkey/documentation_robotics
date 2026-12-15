@@ -45,6 +45,7 @@ import {
   runningCodeDrift,
   type InstalledCli,
 } from "../../utils/running-code.js";
+import { servingInfo, type ServingInfo } from "../../utils/serving-mode.js";
 import { indexProbe, isIndexedSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { parse as parseYaml } from "yaml";
@@ -76,6 +77,11 @@ export interface StatusContext {
   installedCli?: () => Promise<InstalledCli | null>;
   /** What was installed when this process started (default: runningCodeBaseline); tests pass their own. */
   runningCodeBaseline?: () => Promise<InstalledCli | null>;
+  /**
+   * When this process started, ms since the epoch (default: from process.uptime(), which a test
+   * pins so what it expects doesn't depend on how old the test process is, #2271).
+   */
+  startedAt?: number;
   /**
    * Which staged changesets get their base drift described in full (what changed in the base and
    * what overlaps). Describing costs a pass over the model per changeset, and the status opens
@@ -277,6 +283,12 @@ interface ServerProcessInfo {
   pid: number;
   /** When the process started (ISO). */
   startedAt: string;
+  /**
+   * What answers this session (#2042): this process in process (a `dr mcp` started from a binary other
+   * than the installed dr, or DR_MCP_IN_PROCESS=1), or the shared DR process the installed dr's `dr mcp`
+   * bridges to. With the CLI version and the spec it bundles (spec.bundledSpec).
+   */
+  serving?: ServingInfo;
 }
 
 /**
@@ -359,6 +371,10 @@ export const RESTART_SERVER = RESTART_DR_PROCESS;
  * the dr tools reconnect whether it is still the same one (#1362).
  */
 export async function collectServer(ctx: StatusContext): Promise<ServerSection> {
+  return { ...(await collectServerSection(ctx)), serving: servingInfo() } as ServerSection;
+}
+
+async function collectServerSection(ctx: StatusContext): Promise<ServerSection> {
   const section = await collectInstalledServer(ctx);
   if (section.status !== "current") return section;
   const checkoutCode = await readCheckoutCode(ctx);
@@ -366,11 +382,15 @@ export async function collectServer(ctx: StatusContext): Promise<ServerSection> 
   const startedAt = Date.parse(section.startedAt);
   const order = compareVersions(checkoutCode.version, section.version);
   const lastChange = checkoutCode.lastChange;
+  // Git records a commit's date in whole seconds, so a commit made in the second the server
+  // started can't be told from one made before it, and counts as before: only a commit dated
+  // after the start is newer.
   const newerCommit = lastChange !== null && Date.parse(lastChange.date) > startedAt;
   // How to make the tools answer from this checkout's code: the plugin starts the installed `dr`.
   const runBuild =
     `To run this checkout's build instead: npm run build, then npm install -g . in ${checkoutCode.path} ` +
-    "(that replaces the installed dr for every session and project), then restart the DR process (dr serve --stop) and reconnect the dr tools.";
+    "(that replaces the installed dr for every session and project), then restart the DR process (dr serve --stop) and reconnect the dr tools. " +
+    `Or, without touching the installed dr, point the client's dr MCP server at \`node ${path.join(checkoutCode.path, "dist", "cli.js")} mcp\`: a dr mcp that is not the installed dr serves in process with this checkout's own code.`;
   if (order > 0 || (order === 0 && newerCommit)) {
     const why =
       order > 0
@@ -431,7 +451,7 @@ async function collectInstalledServer(ctx: StatusContext): Promise<ServerSection
   const version = getCliVersion();
   const installed = await (ctx.installedCli ?? readInstalledCli)();
   const comparedWith = PACKAGE_ROOT;
-  const startedAt = Date.now() - process.uptime() * 1000;
+  const startedAt = ctx.startedAt ?? Date.now() - process.uptime() * 1000;
   const processInfo = { pid: process.pid, startedAt: new Date(startedAt).toISOString() };
   if (!installed) {
     return {
