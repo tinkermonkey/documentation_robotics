@@ -353,7 +353,11 @@ describe("a repeat update staged outside MutationHandler is one staged update (#
     // One batch holding two more updates of the same element
     await manager.stageMany(plan.id!, [updateChange(b.before, b.after), updateChange(c.before, c.after)]);
 
-    await expectOneUpdate({ description: "Takes and confirms the order", name: "checkout-v2" });
+    await expectOneUpdate({
+      description: "Takes and confirms the order",
+      name: "checkout-v2",
+      attributes: c.after.attributes,
+    });
   });
 
   it("StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)", async () => {
@@ -367,7 +371,10 @@ describe("a repeat update staged outside MutationHandler is one staged update (#
     const b = await snapshots({ name: "checkout-v2" });
     await storage.addChanges(plan.id!, [updateChange(a.before, a.after), updateChange(b.before, b.after)]);
 
-    await expectOneUpdate({ description: "Takes and confirms the order", name: "checkout-v2" });
+    const { plan: reread } = await expectOneUpdate({ description: "Takes and confirms the order", name: "checkout-v2" });
+    // The second update folded into one this batch had not saved yet: no revision for a version never on disk
+    expect(reread.unstaged).toHaveLength(0);
+    expect((reread.changes[0] as any).sequenceNumber).toBe(0);
   });
 
   it("keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would", async () => {
