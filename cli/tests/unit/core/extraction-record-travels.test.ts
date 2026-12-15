@@ -109,29 +109,70 @@ describe("the extraction summary committed with a changeset", () => {
   });
 });
 
-describe("decisions shared by the checkouts of a repository", () => {
-  it("is one file for the main checkout and its worktrees, and takes in a checkout's own earlier file once", async () => {
+describe("decisions kept per worktree (#2104)", () => {
+  async function repoWithWorktrees(names: string[]) {
     const base = await newBase();
     const main = join(base, "main");
     await mkdir(main, { recursive: true });
     git(main, "init", "-q");
     git(main, "commit", "-q", "--allow-empty", "-m", "x");
-    const worktree = join(base, "wt");
-    git(main, "worktree", "add", "-q", "-b", "other", worktree);
+    const worktrees: string[] = [];
+    for (const n of names) {
+      const wt = join(base, n);
+      git(main, "worktree", "add", "-q", "-b", n, wt);
+      worktrees.push(wt);
+    }
+    return { main, worktrees };
+  }
+  const shared = (main: string) => join(main, ".git", "dr", "extract", "decisions.json");
 
-    expect(await decisionsFilePath(worktree)).toBe(await decisionsFilePath(main));
-    expect(await decisionsFilePath(main)).toBe(join(main, ".git", "dr", "extract", "decisions.json"));
+  it("gives the main checkout and each worktree its own file", async () => {
+    const { main, worktrees } = await repoWithWorktrees(["a", "b"]);
+    expect(await decisionsFilePath(main)).toBe(shared(main));
+    const [a, b] = await Promise.all(worktrees.map((w) => decisionsFilePath(w)));
+    expect(a).not.toBe(b);
+    expect(a).not.toBe(shared(main));
+    expect(a).toContain(join(".git", "worktrees"));
+  });
 
-    // The worktree had decided something before the file was shared
-    const own = join(worktree, LOCAL_DECISIONS_FILE);
+  it("keeps two worktrees' decisions independent", async () => {
+    const { main, worktrees } = await repoWithWorktrees(["a", "b"]);
+    await writeDecisionsText(worktrees[0], JSON.stringify({ version: 1, notElements: { "a.ts::x": { symbol: "x" } } }));
+    expect((await readDecisionsText(worktrees[1])).text).toBeNull();
+    await writeDecisionsText(worktrees[1], JSON.stringify({ version: 1, notElements: { "b.ts::y": { symbol: "y" } } }));
+    expect(Object.keys(JSON.parse((await readDecisionsText(worktrees[0])).text!).notElements)).toEqual(["a.ts::x"]);
+    expect(Object.keys(JSON.parse((await readDecisionsText(worktrees[1])).text!).notElements)).toEqual(["b.ts::y"]);
+    expect(existsSync(shared(main))).toBe(false);
+  });
+
+  it("starts a worktree from a copy of the shared file on first use and leaves the shared file as it is", async () => {
+    const { main, worktrees } = await repoWithWorktrees(["a"]);
+    const sharedText = JSON.stringify({ version: 1, notElements: { "s.ts::z": { symbol: "z" } } });
+    await mkdir(join(shared(main), ".."), { recursive: true });
+    await writeFile(shared(main), sharedText);
+
+    const first = JSON.parse((await readDecisionsText(worktrees[0])).text!);
+    expect(Object.keys(first.notElements)).toEqual(["s.ts::z"]);
+
+    // A later change in the shared file does not reach the worktree, and the worktree's does not reach it
+    await writeFile(shared(main), JSON.stringify({ version: 1, notElements: {} }));
+    expect(Object.keys(JSON.parse((await readDecisionsText(worktrees[0])).text!).notElements)).toEqual(["s.ts::z"]);
+    await writeDecisionsText(worktrees[0], JSON.stringify({ version: 1, notElements: { "w.ts::q": { symbol: "q" } } }));
+    expect(JSON.parse(await readFile(shared(main), "utf-8")).notElements).toEqual({});
+  });
+
+  it("takes in a checkout's own earlier file once, over the copy", async () => {
+    const { main, worktrees } = await repoWithWorktrees(["a"]);
+    const wt = worktrees[0];
+    await mkdir(join(shared(main), ".."), { recursive: true });
+    await writeFile(shared(main), JSON.stringify({ version: 1, notElements: { "b.ts::y": { symbol: "y" } } }));
+    const own = join(wt, LOCAL_DECISIONS_FILE);
     await mkdir(join(own, ".."), { recursive: true });
     await writeFile(own, JSON.stringify({ version: 1, notElements: { "a.ts::x": { symbol: "x" } } }));
-    await writeDecisionsText(main, JSON.stringify({ version: 1, notElements: { "b.ts::y": { symbol: "y" } } }));
 
-    const seen = JSON.parse((await readDecisionsText(worktree)).text!);
+    const seen = JSON.parse((await readDecisionsText(wt)).text!);
     expect(Object.keys(seen.notElements).sort()).toEqual(["a.ts::x", "b.ts::y"]);
     expect(existsSync(own)).toBe(false);
-    expect(JSON.parse(await readFile(await decisionsFilePath(main), "utf-8")).notElements["a.ts::x"]).toBeDefined();
   });
 
   it("keeps the checkout's own file outside git", async () => {

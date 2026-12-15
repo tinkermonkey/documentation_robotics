@@ -370,7 +370,7 @@ export interface RuleReport {
   sampleOf: number;
   /**
    * Where the rule lives (#1940): `rules-file` is in documentation-robotics/extraction-rules.yaml (commit it), `this-run` was
-   * applied to this run only (a none item is also recorded in this checkout's .dr/, not in git), `would-save` is a
+   * applied to this run only (a none item is also recorded for this worktree, not in git), `would-save` is a
    * kept item a preview would write.
    */
   saved?: RuleSaved;
@@ -382,7 +382,7 @@ export type RuleSaved = "rules-file" | "this-run" | "would-save";
 /** What `saved` means, said once beside the rules it labels. */
 export const RULE_SAVED_NOTE =
   "saved: rules-file is in the project's rules file (committed with the code, applied by every later run and checkout); this-run was applied to this run only " +
-  "(a none item is also recorded in this checkout's .dr/, which git does not hold); would-save is a kept item a preview would write. A decide item with keep: true saves its rule.";
+  "(a none item is also recorded for this worktree, which git does not hold); would-save is a kept item a preview would write. A decide item with keep: true saves its rule.";
 
 /** A rule's part of a plan as a report line: every rule gets one, one that decided nothing included (with 0s). */
 export function ruleReport(

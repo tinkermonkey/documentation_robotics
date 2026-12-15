@@ -817,7 +817,7 @@ describe("Verify Formatters", () => {
         expect(output).toContain("Recorded rejections: none applied, decisions.json is not valid JSON");
       }
       const none: VerifyReport = { ...sampleReport, rejections: { ...applied.rejections!, found: false, recorded: { elements: 0, relationships: 0 }, applied: {} } };
-      expect(formatVerifyText(none)).toContain("Recorded rejections: none (.dr/analyzers/extract/decisions.json is not in this checkout)");
+      expect(formatVerifyText(none)).toContain("Recorded rejections: none (.dr/analyzers/extract/decisions.json is not in this worktree)");
     });
 
     it("keeps the no-drift line when every operation was checked, and names no deprecated command in the gaps tip", () => {
