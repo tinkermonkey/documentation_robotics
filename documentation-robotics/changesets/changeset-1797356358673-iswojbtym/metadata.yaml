@@ -17,7 +17,7 @@ description: |-
 
   **Done when:** sorted writes, relayout sorting, the scan flag, an in-place one-element delete on an unsorted file, and a git merge of two branches adding elements to a sorted file are tested.
 created: 2026-12-15T17:39:18.741Z
-modified: 2026-12-15T18:08:25.750Z
+modified: 2026-12-15T18:23:05.564Z
 status: committed
 baseSnapshot: v2:sha256:ded687889be51de11c24a5f63f106a0d9a0f4fae08d1e6998aa74e85f4e4baa9
 origin:

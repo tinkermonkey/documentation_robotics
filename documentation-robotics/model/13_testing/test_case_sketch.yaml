@@ -20652,24 +20652,6 @@ testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-52038092:
-  id: d2c967b3-15b8-4091-afe1-225de54b068e
-  path: testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-52038092
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a save removes or replaces only files whose every entry the model loaded (PR 1266 re-review) > writes a type's elements into an empty file, and into a comment-only one with a warning
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/model-write-unchanged.test.ts
-        symbol: a save removes or replaces only files whose every entry the model loaded (PR 1266 re-review) > writes a type's elements into an empty file, and into a comment-only one with a warning
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.model-writes-keep-files-whose-data-is-unchanged-1246-a-change-to-one-element-rewrites-its-types-7ba87009:
   id: 7f52839c-cefa-47b0-a430-752ff6fc87f5
   path: testing.testcasesketch.model-writes-keep-files-whose-data-is-unchanged-1246-a-change-to-one-element-rewrites-its-types-7ba87009
@@ -60087,42 +60069,6 @@ testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-cha
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-lands-as-before-when-no-file-would-be-laid-out:
-  id: 3e9d1aac-2b35-4a79-b9b8-783fca7a8f3a
-  path: testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-lands-as-before-when-no-file-would-be-laid-out
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: changeset_commit and files a landing lays out (#1651) > lands as before when no file would be laid out
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
-        symbol: changeset_commit and files a landing lays out (#1651) > lands as before when no file would be laid out
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
-testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-refuses-with-the-previews-text-and-the-call-to-62a05a8b:
-  id: b9c8c7b1-e71d-44a2-80a3-dadc7559fbc8
-  path: testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-refuses-with-the-previews-text-and-the-call-to-62a05a8b
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "changeset_commit and files a landing lays out (#1651) > refuses with the preview's text and the call to run first, and lands with relayout: with-landing"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
-        symbol: "changeset_commit and files a landing lays out (#1651) > refuses with the preview's text and the call to run first, and lands with relayout: with-landing"
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
 testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-says-already-landed-when-its-changes-are-in-the-base:
   id: 283d59b0-f6ac-4e05-88f6-fd9921d4b1dc
   path: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-says-already-landed-when-its-changes-are-in-the-base
@@ -75293,4 +75239,544 @@ testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-whe
   metadata:
     created_at: 2026-12-15T18:14:14.418Z
     updated_at: 2026-12-15T18:14:14.418Z
+    version: 1
+testing.testcasesketch.a-landing-on-a-file-not-in-id-order-2118-deletes-one-element-in-place-no-refusal-no-reorder-only-35d20497:
+  id: f5606d5a-6cda-41e8-8ba2-467169b92e8b
+  path: testing.testcasesketch.a-landing-on-a-file-not-in-id-order-2118-deletes-one-element-in-place-no-refusal-no-reorder-only-35d20497
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a landing on a file not in id order (#2118) > deletes one element in place: no refusal, no reorder, only its lines go"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: "a landing on a file not in id order (#2118) > deletes one element in place: no refusal, no reorder, only its lines go"
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-drops-undefined-fields-as-the-yaml-writer-does-so-an-unchanged-entry-stays-134544d2:
+  id: 1102fa0e-6763-47f5-a6c8-179e035bd637
+  path: testing.testcasesketch.layer-file-text-2286-drops-undefined-fields-as-the-yaml-writer-does-so-an-unchanged-entry-stays-134544d2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > drops undefined fields as the YAML writer does, so an unchanged entry stays unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > drops undefined fields as the YAML writer does, so an unchanged entry stays unchanged
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-edits-a-file-not-in-order-in-place-keeps-its-order-and-appends-a-new-entry:
+  id: 953dfc01-936d-438e-8c68-2a075cf9a5a8
+  path: testing.testcasesketch.layer-file-text-2286-edits-a-file-not-in-order-in-place-keeps-its-order-and-appends-a-new-entry
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "layerFileText (#2286) > edits a file not in order in place: keeps its order and appends a new entry"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: "layerFileText (#2286) > edits a file not in order in place: keeps its order and appends a new entry"
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-keeps-a-comment-only-files-comments-and-writes-the-entries-after-them:
+  id: a5f8ec34-611e-48e3-95c1-fe633b640a4c
+  path: testing.testcasesketch.layer-file-text-2286-keeps-a-comment-only-files-comments-and-writes-the-entries-after-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > keeps a comment-only file's comments and writes the entries after them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > keeps a comment-only file's comments and writes the entries after them
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-keeps-a-leading-comment-block-and-a-comment-between-entries-it-does-not-change:
+  id: d1cead45-c778-4169-a441-f5fe0d2e02d8
+  path: testing.testcasesketch.layer-file-text-2286-keeps-a-leading-comment-block-and-a-comment-between-entries-it-does-not-change
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > keeps a leading comment block and a comment between entries it does not change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > keeps a leading comment block and a comment between entries it does not change
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-keeps-a-leading-document-marker-and-edits-per-entry-after-it:
+  id: 6d413945-5e11-4011-a4e6-1e987797b222
+  path: testing.testcasesketch.layer-file-text-2286-keeps-a-leading-document-marker-and-edits-per-entry-after-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > keeps a leading document marker and edits per entry after it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > keeps a leading document marker and edits per entry after it
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-keeps-the-bytes-of-an-earlier-drs-folded-entries-it-does-not-change:
+  id: bfc42b19-ba75-4e72-b40b-e69427de69a4
+  path: testing.testcasesketch.layer-file-text-2286-keeps-the-bytes-of-an-earlier-drs-folded-entries-it-does-not-change
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > keeps the bytes of an earlier dr's folded entries it does not change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > keeps the bytes of an earlier dr's folded entries it does not change
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-orders-keys-by-code-unit-the-same-everywhere:
+  id: 5970d3ed-39e1-49f6-bb23-1a7b21f38fca
+  path: testing.testcasesketch.layer-file-text-2286-orders-keys-by-code-unit-the-same-everywhere
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > orders keys by code unit, the same everywhere
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > orders keys by code unit, the same everywhere
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-places-a-new-entry-by-its-key-in-a-sorted-file-leaving-every-other-line-as-it-40f6ac2e:
+  id: 5d1b5860-71a6-4c95-b8bd-530c96d9c7f9
+  path: testing.testcasesketch.layer-file-text-2286-places-a-new-entry-by-its-key-in-a-sorted-file-leaving-every-other-line-as-it-40f6ac2e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > places a new entry by its key in a sorted file, leaving every other line as it was
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > places a new entry by its key in a sorted file, leaving every other line as it was
+  metadata:
+    created_at: 2026-12-15T17:55:02.936Z
+    updated_at: 2026-12-15T17:55:02.936Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-reads-quoted-keys-when-checking-the-order:
+  id: 9acf0095-8a2b-4502-9201-b8f6f6f78e61
+  path: testing.testcasesketch.layer-file-text-2286-reads-quoted-keys-when-checking-the-order
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > reads quoted keys when checking the order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > reads quoted keys when checking the order
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-rewrites-a-changed-entry-where-it-is-and-drops-a-removed-one:
+  id: 10cb9b5a-d879-4b7c-9625-b85ae218f054
+  path: testing.testcasesketch.layer-file-text-2286-rewrites-a-changed-entry-where-it-is-and-drops-a-removed-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > rewrites a changed entry where it is and drops a removed one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > rewrites a changed entry where it is and drops a removed one
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-writes-a-new-file-in-key-order:
+  id: 412372ad-5864-4a4c-a6ba-271e11d13b61
+  path: testing.testcasesketch.layer-file-text-2286-writes-a-new-file-in-key-order
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > writes a new file in key order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > writes a new file in key order
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-writes-the-whole-file-when-the-text-cant-be-cut-per-entry-an-anchor-shared-01e20fbc:
+  id: 9a5013ef-6bab-4545-a148-73fa3d129e5b
+  path: testing.testcasesketch.layer-file-text-2286-writes-the-whole-file-when-the-text-cant-be-cut-per-entry-an-anchor-shared-01e20fbc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > writes the whole file when the text can't be cut per entry (an anchor shared between entries)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > writes the whole file when the text can't be cut per entry (an anchor shared between entries)
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.model-save-layer-writes-in-id-order-2286-writes-elements-added-in-any-order-sorted-by-key:
+  id: ecec51ed-defe-466e-b56a-6aabf3c39253
+  path: testing.testcasesketch.model-save-layer-writes-in-id-order-2286-writes-elements-added-in-any-order-sorted-by-key
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Model.saveLayer writes in id order (#2286) > writes elements added in any order sorted by key
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: Model.saveLayer writes in id order (#2286) > writes elements added in any order sorted by key
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.two-branches-adding-elements-to-a-sorted-layer-file-merge-in-git-2286-merges-without-a-conflict-0f494a25:
+  id: 2b9ec40a-45e7-4c26-8240-22e9e6307203
+  path: testing.testcasesketch.two-branches-adding-elements-to-a-sorted-layer-file-merge-in-git-2286-merges-without-a-conflict-0f494a25
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: two branches adding elements to a sorted layer file merge in git (#2286) > merges without a conflict, every element kept and the file still in order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: two branches adding elements to a sorted layer file merge in git (#2286) > merges without a conflict, every element kept and the file still in order
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-sorts-2286-lists-a-file-in-drs-layout-but-not-in-id-order-then-sorts-it-data-unchanged:
+  id: 75bc1f4a-68c0-408d-8cc4-7f720618b62d
+  path: testing.testcasesketch.relayout-sorts-2286-lists-a-file-in-drs-layout-but-not-in-id-order-then-sorts-it-data-unchanged
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relayout sorts (#2286) > lists a file in dr's layout but not in id order, then sorts it, data unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-relayout.test.ts
+        symbol: relayout sorts (#2286) > lists a file in dr's layout but not in id order, then sorts it, data unchanged
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-sorts-2286-says-which-of-the-files-are-out-of-order-and-which-only-in-an-earlier-layout:
+  id: 19302983-cda8-4ca3-a820-3e9a6f9d5c68
+  path: testing.testcasesketch.relayout-sorts-2286-says-which-of-the-files-are-out-of-order-and-which-only-in-an-earlier-layout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relayout sorts (#2286) > says which of the files are out of order and which only in an earlier layout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-relayout.test.ts
+        symbol: relayout sorts (#2286) > says which of the files are out of order and which only in an earlier layout
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-sorts-2286-sorts-and-lays-out-a-file-folded-at-80-columns-in-one-step:
+  id: 156ac467-01be-488c-be48-3fa1ef575a73
+  path: testing.testcasesketch.relayout-sorts-2286-sorts-and-lays-out-a-file-folded-at-80-columns-in-one-step
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relayout sorts (#2286) > sorts and lays out a file folded at 80 columns in one step
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-relayout.test.ts
+        symbol: relayout sorts (#2286) > sorts and lays out a file folded at 80 columns in one step
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-sorts-2286-still-refuses-a-sort-whose-writer-would-change-the-data:
+  id: 7a45e068-c09e-4bba-af5d-0249c1e067af
+  path: testing.testcasesketch.relayout-sorts-2286-still-refuses-a-sort-whose-writer-would-change-the-data
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relayout sorts (#2286) > still refuses a sort whose writer would change the data
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-relayout.test.ts
+        symbol: relayout sorts (#2286) > still refuses a sort whose writer would change the data
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-model-files-1439-does-nothing-for-a-project-with-no-model:
+  id: 3a5d547b-999b-4cf8-a741-ea62b8d0a466
+  path: testing.testcasesketch.relayout-model-files-1439-does-nothing-for-a-project-with-no-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relayoutModelFiles (#1439) > does nothing for a project with no model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-relayout.test.ts
+        symbol: relayoutModelFiles (#1439) > does nothing for a project with no model
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-model-files-1439-lists-the-files-not-in-drs-layout-with-dry-run-then-lays-them-out-data-f8aa4263:
+  id: 4bb87213-1497-4e56-9493-639aa321e74c
+  path: testing.testcasesketch.relayout-model-files-1439-lists-the-files-not-in-drs-layout-with-dry-run-then-lays-them-out-data-f8aa4263
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relayoutModelFiles (#1439) > lists the files not in dr's layout with dryRun, then lays them out, data unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-relayout.test.ts
+        symbol: relayoutModelFiles (#1439) > lists the files not in dr's layout with dryRun, then lays them out, data unchanged
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-78418b3f:
+  id: 828ad3a0-a185-4d96-846f-3886c3959b2a
+  path: testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-78418b3f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a save removes or replaces only files whose every entry the model loaded (PR 1266 re-review) > writes a type's elements into an empty file, and into a comment-only one, keeping its comment (#2286)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-write-unchanged.test.ts
+        symbol: a save removes or replaces only files whose every entry the model loaded (PR 1266 re-review) > writes a type's elements into an empty file, and into a comment-only one, keeping its comment (#2286)
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-accepts-relayout-with-landing-and-ignores-it:
+  id: c89b1730-7257-4b30-8236-8797bac70662
+  path: testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-accepts-relayout-with-landing-and-ignores-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit on a file an earlier dr wrote (#2118) > accepts relayout: with-landing and ignores it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
+        symbol: "changeset_commit on a file an earlier dr wrote (#2118) > accepts relayout: with-landing and ignores it"
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-lands-without-refusing-and-changes-only-its-own-7d1634e9:
+  id: 45fc6c7a-83ae-46a8-b6bd-80b4662d83f0
+  path: testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-lands-without-refusing-and-changes-only-its-own-7d1634e9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit on a file an earlier dr wrote (#2118) > lands without refusing and changes only its own entries, keeping the file's layout and order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
+        symbol: changeset_commit on a file an earlier dr wrote (#2118) > lands without refusing and changes only its own entries, keeping the file's layout and order
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.files-not-in-id-order-2286-project-status-counts-them-in-model-layout-and-names-the-relayout:
+  id: 86d883a7-bc9f-42a3-b038-49bd06f6f421
+  path: testing.testcasesketch.files-not-in-id-order-2286-project-status-counts-them-in-model-layout-and-names-the-relayout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files not in id order (#2286) > project_status counts them in model.layout and names the relayout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts
+        symbol: files not in id order (#2286) > project_status counts them in model.layout and names the relayout
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.files-not-in-id-order-2286-project-upgrades-scan-flags-them-and-its-relayout-sorts-them:
+  id: 143ec004-87ba-4486-900e-b753c8c70e99
+  path: testing.testcasesketch.files-not-in-id-order-2286-project-upgrades-scan-flags-them-and-its-relayout-sorts-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files not in id order (#2286) > project_upgrade's scan flags them, and its relayout sorts them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts
+        symbol: files not in id order (#2286) > project_upgrade's scan flags them, and its relayout sorts them
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-as-an-upgrade-step-1439-changeset-commit-preview-says-nothing-about-layout-a-landing-c1c333e9:
+  id: 71b64161-173e-441b-9d7c-48a2394a5fa5
+  path: testing.testcasesketch.relayout-as-an-upgrade-step-1439-changeset-commit-preview-says-nothing-about-layout-a-landing-c1c333e9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "relayout as an upgrade step (#1439) > changeset_commit_preview says nothing about layout: a landing changes only its own entries (#2118)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts
+        symbol: "relayout as an upgrade step (#1439) > changeset_commit_preview says nothing about layout: a landing changes only its own entries (#2118)"
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.relayout-as-an-upgrade-step-1439-with-relayout-true-previews-then-lays-out-files-an-earlier-dr-efcdbb65:
+  id: ac4e3f1c-5095-4dcb-b041-0c5e9205f66f
+  path: testing.testcasesketch.relayout-as-an-upgrade-step-1439-with-relayout-true-previews-then-lays-out-files-an-earlier-dr-efcdbb65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "relayout as an upgrade step (#1439) > with relayout: true, previews, then lays out, files an earlier dr wrote on a model already on this spec"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts
+        symbol: "relayout as an upgrade step (#1439) > with relayout: true, previews, then lays out, files an earlier dr wrote on a model already on this spec"
+  metadata:
+    created_at: 2026-12-15T17:55:02.937Z
+    updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-edits-a-crlf-file-per-entry-and-keeps-its-crlf-line-breaks:
+  id: 11c6d33b-e8b7-44a6-8845-e1b191ab42a0
+  path: testing.testcasesketch.layer-file-text-2286-edits-a-crlf-file-per-entry-and-keeps-its-crlf-line-breaks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > edits a CRLF file per entry and keeps its CRLF line breaks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > edits a CRLF file per entry and keeps its CRLF line breaks
+  metadata:
+    created_at: 2026-12-15T18:16:24.179Z
+    updated_at: 2026-12-15T18:16:24.179Z
+    version: 1
+testing.testcasesketch.layer-file-text-2286-warns-naming-the-file-when-it-writes-a-file-whole:
+  id: 24c633ae-5395-49c6-8f7e-930da76e8f81
+  path: testing.testcasesketch.layer-file-text-2286-warns-naming-the-file-when-it-writes-a-file-whole
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layerFileText (#2286) > warns, naming the file, when it writes a file whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/layer-file-text.test.ts
+        symbol: layerFileText (#2286) > warns, naming the file, when it writes a file whole
+  metadata:
+    created_at: 2026-12-15T18:16:24.179Z
+    updated_at: 2026-12-15T18:16:24.179Z
     version: 1
