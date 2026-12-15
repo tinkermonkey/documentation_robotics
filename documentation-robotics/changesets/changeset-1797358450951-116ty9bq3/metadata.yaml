@@ -1,0 +1,15 @@
+id: changeset-1797358450951-116ty9bq3
+name: 2167-review-fixes
+description: |-
+  Test sketches for the review fixes to #2167 (PR #2301), added after the plan `2167-part-landings` landed.
+
+  **In scope:** three automated test sketches: the part check ignores links to another model's elements; sequence numbers are not reused after the top change lands, and a retried trim records no second part; the MCP cached model rereads when a part record arrives in the active plan's `landed/` folder.
+
+  **Done when:** each sketch is in the model with its `tests` links.
+created: 2026-12-15T18:14:11.009Z
+modified: 2026-12-15T18:14:41.997Z
+status: committed
+baseSnapshot: v2:sha256:e5b54f2f2737b77c602d16144971ba4abe0114af98e26d3bfe94a484056339ad
+origin:
+  kind: plan
+purpose: plan

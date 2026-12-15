@@ -279,14 +279,21 @@ describe("dependsOn (#1292)", () => {
     expect((await manager.load("step-b"))!.status).toBe("committed");
   });
 
-  it("makes a part of a dependent plan wait for the dependency too", async () => {
+  it("lands a part of a dependent plan by what it needs, not by the dependency's status (#2167)", async () => {
     await stageButtonInA();
     await changesetCreateHandler({ name: "step-b", description: "B", dependsOn: ["step-a"], rootPath });
     await modelAddHandler({ layer: "application", type: "applicationfunction", name: "b-only", rootPath });
+    await modelAddHandler({ layer: "application", type: "applicationservice", name: "svc", attributes: { serviceType: "synchronous" }, rootPath });
+    await relationshipAddHandler({ source: "application.applicationservice.svc", predicate: "serves", target: "application.applicationfunction.button", rootPath });
     await changesetDeactivateHandler({ rootPath });
-    const part = await changesetCommitHandler({ changeset: "step-b", ids: ["application.applicationfunction.b-only"], rootPath } as any);
-    expect(isError(part)).toBe(true);
-    expect(JSON.stringify(part)).toContain("have not landed");
+    // A part that needs the dependency's staged button is refused, naming it and where it is staged.
+    const needs = await changesetCommitHandler({ changeset: "step-b", ids: ["application.applicationservice.svc"], rootPath } as any);
+    expect(isError(needs)).toBe(true);
+    expect(JSON.stringify(needs)).toContain("application.applicationfunction.button (staged in 'step-a')");
+    // A part that needs nothing from it lands, though step-a is still staged.
+    clearModelCache();
+    const part = parse(await changesetCommitHandler({ changeset: "step-b", ids: ["application.applicationfunction.b-only"], rootPath } as any));
+    expect(part.status).toBe("committed");
     expect((await new StagingAreaManager(rootPath).load("step-b"))!.status).toBe("staged");
   });
 

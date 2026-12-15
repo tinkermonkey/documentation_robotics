@@ -74,6 +74,18 @@ export async function changesetShowView(
     ...(scope ? { scope } : {}),
     actions: allowedActions(purpose, changeset.status),
     ...(review ? { review } : {}),
+    // A plan landed in parts says which (#2167): each part's committed changeset, when, and its size.
+    ...(changeset.landed?.length
+      ? {
+          landedParts: changeset.landed.map((part) => ({
+            changeset: part.changeset,
+            at: part.at,
+            elements: part.elements.length,
+            relationships: part.relationships,
+            ...(part.leftStaged ? { leftStaged: part.leftStaged } : {}),
+          })),
+        }
+      : {}),
   };
 
   const detail = args.detail ?? "compact";

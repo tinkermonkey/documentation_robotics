@@ -6,11 +6,16 @@
  * What a landing does, in order:
  * 1. refuses, naming the crossing links, unless `crossing` says what to do with them ("include"
  *    brings the far ends of the links along, one level; "leave" keeps those links staged in the plan);
- * 2. writes the chosen changes into a new staged changeset (`<plan>-landed`), under the plan's base;
+ * 2. writes the chosen changes into a new staged changeset (`<plan>-landed-<hash of its changes>`),
+ *    under the plan's base, and refuses (discarding it) when the part needs elements that are
+ *    neither in the base nor in the part: checked by element, not by the status of the plans the
+ *    plan depends on, so a part lands when its dependency landed only in parts (#2167);
  * 3. lands that changeset through the ordinary commit (validation, drift, overlaps, rollback): it
  *    is the record of what landed, committed in the manifest's history like any landing;
  * 4. takes those changes out of the plan, which stays staged as the rest, with the part recorded in
- *    its metadata (`landed`), and re-baselines it when nothing but this landing moved the base.
+ *    a file of its own (`landed/<part id>.yaml`). The plan's metadata.yaml and base are not
+ *    rewritten (no re-baseline), so two branches that each land a part of the plan merge cleanly
+ *    (#2167); the rest reads the landing as content-free drift unless it overlaps what stays.
  * If step 3 fails nothing changed: the new changeset is discarded and the plan is as it was. If
  * step 4 fails after 3, the plan still holds changes that landed: nothing is lost, and landing the
  * same part again lands them as already in the base and takes them out.
@@ -19,8 +24,6 @@
 import { z } from "zod";
 import type { Changeset } from "../../core/changeset.js";
 import { changesOfPart, planPartialLanding, type CrossingLink, type PartPlan, type PartSelection } from "../../core/partial-landing.js";
-import { Model } from "../../core/model.js";
-import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult } from "./shared.js";
 import { milestoneArgs, milestoneField } from "./changeset-shared.js";
@@ -149,6 +152,10 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
     manager.createPart(changeset, changesOfPart(changeset, plan), describePart(plan, changeset))
   );
   try {
+    const needs = await manager.partNeedsRefusal(changeset, part);
+    if (needs) {
+      return jsonResult({ ...base, status: "needs-elements", summary: needs.message, next: needs.suggestions?.join("; ") });
+    }
     const target = await prepareLanding({ changeset: part.id!, rootPath: args.rootPath });
     if ("answer" in target) return jsonResult({ ...base, status: "nothing-to-commit", ...target.answer });
     const { message, overlaps } = await summarizeLanding(target.landing, "changeset_commit_preview");
@@ -172,13 +179,15 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
   await withWritingTool("changeset_commit_part", () => assertRunningCodeInstalled());
   const prepared = await prepareLanding({ changeset: args.changeset, rootPath: args.rootPath });
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
-  const { rootPath, model, manager, changeset, hash } = prepared.landing;
+  const { model, manager, changeset } = prepared.landing;
   const plan = await planPartialLanding(model, changeset, selectionOf(args));
   if (plan.policy === "refuse" && plan.crossing.length > 0) throw crossingRefusal(plan, changeset.name);
 
   const part = await manager.createPart(changeset, changesOfPart(changeset, plan), describePart(plan, changeset));
   let landed: LandedChangeset;
   try {
+    const needs = await manager.partNeedsRefusal(changeset, part);
+    if (needs) throw needs;
     landed = await landOne(part.id!, args.rootPath, forceIgnored, { relayout: args.relayout });
   } catch (error) {
     // Nothing landed: the plan is as it was, and the part's changeset goes.
@@ -216,16 +225,6 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
         "Nothing is lost: the plan still holds them, and landing the same part again lands them as already in the base and takes them out."
     );
   }
-  if (trimmed && !hash.isDrifted) {
-    // The base moved only by this landing: the rest of the plan reads as current, not drifted.
-    try {
-      const after = await Model.load(rootPath, { lazyLoad: false });
-      await new StagingAreaManager(rootPath, after).rebaseline(changeset.id!);
-    } catch (error) {
-      warnings.push(`The plan "${changeset.name}" could not be re-baselined after the landing (${getErrorMessage(error)}); it reads as drifted until it is.`);
-    }
-  }
-
   const left = await manager.load(changeset.id!);
   const rest = left ?? changeset;
   return {
@@ -237,7 +236,7 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
       remaining: trimmed
         ? { changes: rest.changes.length, landedParts: rest.landed?.length ?? 0 }
         : { changes: rest.changes.length, note: "the plan was not trimmed (see warnings)" },
-      record: `Landed: changeset "${part.name}" (committed, in the manifest's history). Still planned: "${changeset.name}", staged, with ${rest.changes.length} change(s); it records the part in its metadata.`,
+      record: `Landed: changeset "${part.name}" (committed, in the manifest's history). Still planned: "${changeset.name}", staged, with ${rest.changes.length} change(s); its folder records the part in landed/.`,
     },
     filesToCommit: [...new Set([...(landed.filesToCommit ?? []), path.join("documentation-robotics", "changesets", changeset.id!)])].sort(),
   } as LandedChangeset;

@@ -23,6 +23,8 @@ import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecyc
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { McpSessionRoot, runInMcpSession } from "../../../src/mcp/project-root.js";
 import { createTestWorkdir } from "../../helpers/golden-copy.js";
+import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { landedChangeHash, writeLandedRecord } from "../../../src/core/landed-part-records.js";
 
 function tmpProjectDir(): string {
   return join(tmpdir(), `dr-mcp-shared-unit-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -219,6 +221,38 @@ describe("MCP shared tool helpers", () => {
         const staged = await loadModel(workdir.path);
         expect(staged).not.toBe(activated);
         expect((await staged.getLayer("application"))?.getElement("application.applicationfunction.refund-elsewhere")).toBeDefined();
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
+    it("rereads the model when a part record arrives in the active plan's landed/ folder (#2167)", async () => {
+      const workdir = await createTestWorkdir();
+      try {
+        const elsewhere = `${workdir.path}/`;
+        const created = await changesetCreateHandler({ name: "plan-with-parts", rootPath: elsewhere });
+        const id = JSON.parse((created.content[0] as { text: string }).text).id as string;
+        await modelAddHandler({ layer: "application", type: "applicationfunction", name: "landed-elsewhere", rootPath: elsewhere });
+        const cached = await loadModel(workdir.path);
+        expect((await cached.getLayer("application"))?.getElement("application.applicationfunction.landed-elsewhere")).toBeDefined();
+
+        // A pull brings in another branch's part record and nothing else: the load drops the change it names.
+        const storage = new StagedChangesetStorage(workdir.path);
+        const plan = await storage.load(id);
+        const change = plan!.changes.find((c) => c.elementId === "application.applicationfunction.landed-elsewhere")!;
+        await writeLandedRecord(storage.getChangesetPath(id), {
+          changeset: "plan-with-parts-landed-abcdef12",
+          id: "changeset-part",
+          at: new Date().toISOString(),
+          selection: "ids",
+          elements: [change.elementId],
+          relationships: 0,
+          changes: [{ sequence: change.sequenceNumber, hash: landedChangeHash(change) }],
+        });
+
+        const fresh = await loadModel(workdir.path);
+        expect(fresh).not.toBe(cached);
+        expect((await fresh.getLayer("application"))?.getElement("application.applicationfunction.landed-elsewhere")).toBeUndefined();
       } finally {
         await workdir.cleanup();
       }
