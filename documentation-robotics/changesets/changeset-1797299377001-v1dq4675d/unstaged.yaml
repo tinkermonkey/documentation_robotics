@@ -1,0 +1,4 @@
+- {"sequence":3,"removedAt":11,"change":{"type":"relationship-add","elementId":"application.applicationfunction.cardinality-conflict::depends-on::application.applicationfunction.cardinality-limits","layerName":"application","after":{"source":"application.applicationfunction.cardinality-conflict","target":"application.applicationfunction.cardinality-limits","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-15T01:50:09.206Z"}}
+#
+- {"sequence":6,"removedAt":11,"change":{"type":"relationship-add","elementId":"application.applicationfunction.suggested-link-item::depends-on::application.applicationfunction.suggested-link-conflicts","layerName":"application","after":{"source":"application.applicationfunction.suggested-link-item","target":"application.applicationfunction.suggested-link-conflicts","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-15T01:50:16.271Z"}}
+#

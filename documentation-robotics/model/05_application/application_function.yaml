@@ -89,7 +89,7 @@ application.applicationfunction.relationship-validator-validate-model:
   type: applicationfunction
   layer_id: application
   name: RelationshipValidator validateModel
-  description: Validate relationships in a model with cardinality enforcement
+  description: "Validate relationships in a model with cardinality enforcement: the same one-parent rule relationship_add applies at staging (cardinalityLimits), so a second parent is a violation whichever source type holds the first."
   source_reference:
     provenance: extracted
     locations:
@@ -16151,7 +16151,7 @@ application.applicationfunction.origin-label:
   type: applicationfunction
   layer_id: application
   name: originLabel
-  description: An origin in one short line, for the changeset views (`changeset_show`'s summary, `changeset_brief`, `dr changeset staged`)
+  description: "An origin in one short line, for the changeset views (`changeset_show`'s summary, `changeset_brief`, `dr changeset staged`); an agent's accept carries the reason it gave (`agent accepted edge:CALLS: the views render the chip`)."
   source_reference:
     provenance: extracted
     locations:
@@ -29273,7 +29273,7 @@ application.applicationfunction.accepted-links:
   type: applicationfunction
   layer_id: application
   name: acceptedLinks
-  description: The suggested links the agent's acceptLinks items accept (by edge, predicate, files, source, target, minConfidence, keys or all), and the items that matched none. Stages nothing itself.
+  description: The suggested links the agent's acceptLinks items accept (by edge, predicate, files, source, target, minConfidence, keys or all), the reasons their items gave (kept per link, for the staged link's origin), and the items that matched none. Stages nothing itself.
   source_reference:
     provenance: extracted
     locations:
@@ -29307,7 +29307,7 @@ application.applicationfunction.suggested-link-item:
   type: applicationfunction
   layer_id: application
   name: suggestedLinkItem
-  description: A suggested link as a codebase_extract result lists it, with who suggests it and the evidence (edge, call sites, resolution confidence). Nothing is staged without the agent.
+  description: A suggested link as a codebase_extract result lists it, with who suggests it and the evidence (edge, call sites, resolution confidence); a link acceptLinks did not stage because it would be a second parent (or a second link out of its source) carries a conflict naming the link that holds the slot (#2047).
   source_reference:
     provenance: extracted
     locations:
@@ -29799,11 +29799,11 @@ application.applicationfunction.cardinality-conflict:
   type: applicationfunction
   layer_id: application
   name: cardinalityConflict
-  description: "The relationship that already holds a slot the spec's cardinality limits (one-to-many: one parent per target; many-to-one: one per source), so relationship_add refuses a second at staging and names the holder."
+  description: "The relationship that already holds a slot the cardinality limits (cardinalityLimits: one parent per target, one link per source), so relationship_add refuses a second at staging and names the holder. Moves to cli/src/core/cardinality.ts, and relationship-staging re-exports it."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/core/relationship-staging.ts
+      - file: cli/src/core/cardinality.ts
         symbol: cardinalityConflict
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
@@ -32378,7 +32378,7 @@ application.applicationfunction.normalize-accept-links:
   type: applicationfunction
   layer_id: application
   name: normalizeAcceptLinks
-  description: 'acceptLinks as a list of items (#1907): a list, one item, or a string: "all" (every suggestion) or a source::predicate::target key. Any other string is refused, naming the forms.'
+  description: 'acceptLinks as a list of items (#1907): a list, one item, a JSON string of either, or a string: "all" or a source::predicate::target key. A string that is JSON is read as the items it holds and checked like them, so an unknown key is named (#2252); any other string is refused naming the forms and the keys an item takes.'
   source_reference:
     provenance: extracted
     locations:
@@ -38206,4 +38206,38 @@ application.applicationfunction.registered-tools:
   metadata:
     created_at: 2026-12-15T01:55:32.372Z
     updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+application.applicationfunction.cardinality-limits:
+  id: b074b90b-8f1b-4eae-a31d-cddccac4a225
+  path: application.applicationfunction.cardinality-limits
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardinalityLimits
+  description: "The one-parent rule, read from the catalog for a link's types (#2047): a target takes one parent when any catalog entry for its type and predicate is one-to-many (or one-to-one), whatever source type the entry names; a source gives one when any entry for its type and predicate is many-to-one (or one-to-one). relationship_add, codebase_extract acceptLinks and model_validate all ask it, so staging and validation agree."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/cardinality.ts
+        symbol: cardinalityLimits
+  metadata:
+    created_at: 2026-12-15T01:50:09.193Z
+    updated_at: 2026-12-15T01:50:09.193Z
+    version: 1
+application.applicationfunction.suggested-link-conflicts:
+  id: ec910834-41dc-4b3d-9424-bc72c3f19698
+  path: application.applicationfunction.suggested-link-conflicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suggestedLinkConflicts
+  description: The suggested links whose target already has a parent the one-parent rule (cardinalityLimits) allows no second of, each with the parent it has (in the model, the changeset or earlier in the same acceptLinks call). acceptLinks does not stage them; the suggested link's card says so, with the holder, for the agent to decide (move it, keep it as a suggestion, reject it). Nothing is rejected for it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/cardinality.ts
+        symbol: suggestedLinkConflicts
+  metadata:
+    created_at: 2026-12-15T01:50:16.251Z
+    updated_at: 2026-12-15T01:50:16.251Z
     version: 1

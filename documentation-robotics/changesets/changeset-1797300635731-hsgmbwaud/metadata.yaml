@@ -1,0 +1,14 @@
+id: changeset-1797300635731-hsgmbwaud
+name: extract-26c00b8..870c6de
+description: "As-built record of #2047/#2252: one cardinality rule shared by staging, acceptLinks and the validator; acceptLinks names unknown keys and takes a reason"
+created: 2026-12-15T02:10:35.796Z
+modified: 2026-12-15T02:15:55.969Z
+status: recorded
+baseSnapshot: v2:sha256:02cde36d8e650381f89bef9da1cc21dc033867c0925102263cd9d017d9150768
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797299377001-v1dq4675d
+scope:
+  since: origin/main
+  codeCommit: 870c6decbd8d0f801ccc09c039cad85a6162563f
