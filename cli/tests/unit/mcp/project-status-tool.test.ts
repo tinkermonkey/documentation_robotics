@@ -329,11 +329,25 @@ describe("project_status", () => {
       spawnSync("git", ["add", "-A"], { cwd: rootPath });
       spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "cli change"], { cwd: rootPath });
 
-      const data = await projectStatus({ rootPath });
+      // The server's start is pinned: derived from process.uptime(), a test process under a second
+      // old started "after" a commit whose date git truncates to the second (#2271).
+      const data = await projectStatus({ rootPath }, { startedAt: Date.now() - 60_000 });
 
       expect(data.server.status).toBe("behind-checkout");
       expect((data.server as any).checkoutCode.lastChange).toMatchObject({ subject: "cli change" });
       expect((data.server as any).note).toContain("after this server started");
+    });
+
+    it("stays current when cli/ was committed before the server started, at the same version", async () => {
+      await initModel(rootPath);
+      await writeCli(getCliVersion());
+      spawnSync("git", ["init", "-q"], { cwd: rootPath });
+      spawnSync("git", ["add", "-A"], { cwd: rootPath });
+      spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "cli change"], { cwd: rootPath });
+
+      const data = await projectStatus({ rootPath }, { startedAt: Date.now() + 60_000 });
+
+      expect(data.server).toMatchObject({ status: "current", checkoutCode: { lastChange: { subject: "cli change" } } });
     });
 
     it("stays current, naming the checkout's code, when the checkout is not ahead", async () => {

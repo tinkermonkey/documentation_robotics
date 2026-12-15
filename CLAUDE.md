@@ -79,7 +79,7 @@ npm run test              # Run all tests
 pre-commit run --all-files
 ```
 
-A fresh git worktree has no `node_modules` anywhere: run `npm ci` at the repo root, in `cli/` and in `cli-validation/test-suite` (the `test:fs-compatibility` scripts stop and say so when that one is missing), then `npm run build` in `cli/`.
+A fresh git worktree has no `node_modules` anywhere: run `npm ci` at the repo root, in `cli/` and in `cli-validation/test-suite` (the `test:fs-compatibility` scripts stop and say so when that one is missing), then `npm run build` in `cli/`. Where the build can't download the viewer bundle (offline, or an agent sandbox without network), `npm run build:dist` in `cli/` builds everything the unit tests import without it, and `npm run test:unit` names it when `dist/` is missing. `bun` lives in `cli/node_modules/.bin`: the npm scripts put it on the PATH, and a direct `bun test` needs `export PATH="$PWD/node_modules/.bin:$PATH"` (or `npx bun test`) first.
 
 See `cli/README.md` for complete setup and usage documentation.
 

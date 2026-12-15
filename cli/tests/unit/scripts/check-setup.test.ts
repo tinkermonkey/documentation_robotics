@@ -89,6 +89,22 @@ describe("check-setup (#1740, #1987)", () => {
     expect(setupProblem(cliDir, { suite: true })).toBeNull();
   });
 
+  it("names the dist build when --dist is asked and dist/ is missing, offline-safe (#2236)", () => {
+    installCli();
+    installRoot();
+    const problem = setupProblem(cliDir, { depsOnly: true, root: true, dist: true });
+    expect(problem).toContain("npm run build:dist");
+    expect(problem).toContain("tests import it");
+    expect(setupProblem(cliDir, { depsOnly: true, root: true })).toBeNull(); // only the test scripts ask for it
+    touch("cli", "dist", "cli.js");
+    expect(setupProblem(cliDir, { depsOnly: true, root: true, dist: true })).toBeNull();
+  });
+
+  it("offers the build that skips the viewer download for the generated sources too (#2236)", () => {
+    installCli();
+    expect(setupProblem(cliDir)).toContain("npm run build:dist");
+  });
+
   it("does not ask for the suite install where the suite does not exist", () => {
     installCli();
     buildCli();

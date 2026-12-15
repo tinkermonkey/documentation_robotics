@@ -155,6 +155,7 @@ interface StatusOptions {
   tier1?: StatusContext["tier1"];
   installedCli?: StatusContext["installedCli"];
   runningCodeBaseline?: StatusContext["runningCodeBaseline"];
+  startedAt?: StatusContext["startedAt"];
   /** How the farm and the server record are read (tests pass their own). */
   central?: Partial<CentralDeps>;
 }
@@ -198,6 +199,7 @@ async function statusContext(args: ProjectStatusArgs, options: StatusOptions): P
     ...(options.tier1 ? { tier1: options.tier1 } : {}),
     ...(options.installedCli ? { installedCli: options.installedCli } : {}),
     ...(options.runningCodeBaseline ? { runningCodeBaseline: options.runningCodeBaseline } : {}),
+    ...(options.startedAt !== undefined ? { startedAt: options.startedAt } : {}),
     session,
     central,
   };
