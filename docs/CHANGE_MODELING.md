@@ -225,12 +225,19 @@ When the model is behind, `project_status` (`spec.migration.kind`) and `project_
 its rehearsal of the model; `project_status` off the steps (`stampsOnly` in
 `cli/src/core/migration-registry.ts`).
 
-Model files an earlier dr wrote (long strings folded at 80 columns) or prettier laid out are laid
-out anew by the first landing that writes a data change to them, so that landing's diff shows
-every line of them. `project_upgrade` with `relayout: true` (`dr upgrade --relayout`) lays them all
-out as dr writes them, data unchanged, as a step of its own to commit apart (#1439). Without it an
-upgrade only counts them (`relayout`), since it writes no model file whose data does not change,
-and `changeset_commit_preview` names the files a landing would lay out anew.
+A layer's element files are written per entry, in id order (#2286, #2118). In a file whose
+entries are in key order, and in a new file, a new element goes in its place by key, so two
+branches that add different elements to one layer change different places in the file and merge.
+A file not yet in order (an earlier dr added entries at the end) is edited in place: a landing
+rewrites only the entries it changes, drops the ones it deletes and appends the ones it adds, and
+every other entry keeps its bytes, long strings folded at 80 columns included. A landing does not
+re-lay out or reorder a whole file. The exception is a file dr can't cut into one block per entry
+(a YAML anchor shared between entries, a second document): dr writes it whole, as before, and warns
+with the file's name. `project_upgrade` with `relayout: true` (`dr upgrade
+--relayout`) does that, as a step of its own to commit apart: it sorts each file's entries and lays
+them out as dr writes them, data unchanged (#1439). Without it an upgrade only counts the files
+(`relayout`, with `unsorted` for the ones out of order), and `project_status` says how many are not
+in id order (`model.layout`).
 
 ### What an upgrade drops
 

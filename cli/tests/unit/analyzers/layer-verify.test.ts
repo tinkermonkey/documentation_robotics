@@ -198,10 +198,11 @@ describe("layer-verify (#1082)", () => {
     expect(report.layer).toBe("data-store");
     expect(report.buckets.matched.map((e) => e.id)).toEqual(["data-store.collection.owners"]);
     expect(report.buckets.in_graph_only).toEqual([]);
+    // In the model's order, which is id order: layer files are written sorted (#2286)
     expect(report.buckets.in_model_only.map((e) => [e.id, e.reason])).toEqual([
-      ["data-store.collection.legacy", "the code has no symbol this element names"],
       ["data-store.collection.archive", "its source file is gone"],
       ["data-store.collection.dropped", "its source file doesn't name it any more"],
+      ["data-store.collection.legacy", "the code has no symbol this element names"],
     ]);
     // A parse gap is not drift.
     expect(report.buckets.not_indexed.map((e) => [e.id, e.reason])).toEqual([["data-store.collection.audit", "the analyzer parsed it only in part"]]);
@@ -646,7 +647,7 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     ]);
     expect(technology.status).toBe("drifted");
     // No symbol to look for, and a file that is no manifest: not checked, each with its reason.
-    expect(technology.not_checked!.map((g) => g.ids)).toEqual([["technology.systemsoftware.node"], ["technology.systemsoftware.bash"]]);
+    expect(technology.not_checked!.map((g) => g.ids)).toEqual([["technology.systemsoftware.bash"], ["technology.systemsoftware.node"]]);
     expect(technology.not_checked![0].to_check).toContain("dependencies.<name>");
     expect(technology.coverage).toEqual({ model_elements: 7, checked: 5, not_checked: 2, code_entries: 4 });
   });

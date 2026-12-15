@@ -1,0 +1,25 @@
+id: changeset-1797356358673-iswojbtym
+name: 2286-sorted-layer-files
+description: |-
+  Layer files are written in id order, and a landing edits a layer file in place (#2286, #2118), so two branches that add elements to one layer merge cleanly.
+
+  **Design (which writes sort):**
+  - A layer file whose entries are in key order (the YAML key: path, else id; plain code-unit order) stays in order: new entries are placed by key.
+  - A file not yet in order is edited in place: changed entries are rewritten where they are, removed ones dropped, new ones appended. Untouched entries keep their bytes, so a landing never re-lays out a whole file (old folded layout included).
+  - A new file is written sorted. Only relayout (`dr upgrade --relayout`, `project_upgrade relayout: true`) reorders a whole file, guarded by its parse-the-same check.
+
+  **In scope:**
+  - `application.applicationfunction.layer-file-text` (new, `cli/src/core/layer-file-text.ts`): the per-entry writer; `layer-keys-in-order` its order check.
+  - `application.applicationfunction.model-save-layer` uses it.
+  - `application.applicationfunction.relayout-model-files` sorts and says which files are out of order (`data-model.objectschema.relayout-result` gains `unsorted`); `unsorted-layer-files` (new) is a cheap text scan `collectModel` uses so `project_status` says to relayout.
+  - `landingRelayoutNote` and `filesALandingRelaysOut` go: `land-one` no longer refuses; `relayout: "with-landing"` is accepted and ignored.
+  - Docs: `docs/CODEBASE.md` merge-friendly files.
+
+  **Done when:** sorted writes, relayout sorting, the scan flag, an in-place one-element delete on an unsorted file, and a git merge of two branches adding elements to a sorted file are tested.
+created: 2026-12-15T17:39:18.741Z
+modified: 2026-12-15T18:23:05.564Z
+status: committed
+baseSnapshot: v2:sha256:ded687889be51de11c24a5f63f106a0d9a0f4fae08d1e6998aa74e85f4e4baa9
+origin:
+  kind: plan
+purpose: plan

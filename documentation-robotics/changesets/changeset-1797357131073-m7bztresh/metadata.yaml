@@ -1,0 +1,14 @@
+id: changeset-1797357131073-m7bztresh
+name: extract-99b9fdc..a67ed2a
+description: "As-built record of #2286/#2118 (sorted layer files, in-place landings), verifying plan 2286-sorted-layer-files."
+created: 2026-12-15T17:52:11.163Z
+modified: 2026-12-15T18:08:25.996Z
+status: recorded
+baseSnapshot: v2:sha256:ded687889be51de11c24a5f63f106a0d9a0f4fae08d1e6998aa74e85f4e4baa9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797356358673-iswojbtym
+scope:
+  since: origin/main
+  codeCommit: a67ed2a6f054ba4895ee27e1653f0f75b89a2603

@@ -87,7 +87,7 @@ import { getCliVersion } from "../../utils/spec-version.js";
 import { ClaudeIntegrationManager } from "../../integrations/claude-manager.js";
 import { CopilotIntegrationManager } from "../../integrations/copilot-manager.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
-import { relayoutModelFiles } from "../../core/model-relayout.js";
+import { relayoutModelFiles, relayoutPendingSentence } from "../../core/model-relayout.js";
 import { moveManifestVolatileData } from "../../core/manifest-migration.js";
 import { rewriteRelationshipsFile } from "../../core/relationships-file-migration.js";
 import { removeGeneratedReports } from "../../core/generated-reports.js";
@@ -342,10 +342,10 @@ const upgradeInputSchema = {
     .boolean()
     .optional()
     .describe(
-      "Also lay out every model element file an earlier dr wrote (long strings folded at 80 columns) or prettier " +
-        "laid out, as this dr writes them, data unchanged: a step of its own, previewed, on a model already on this " +
-        "spec too. The preview's relayout counts those files when it is not passed. Commit it on its own, so later " +
-        "landings carry only their own changes."
+      "Also sort every model element file whose entries are not in id order, and lay out every one an earlier dr " +
+        "wrote (long strings folded at 80 columns) or prettier laid out, as this dr writes them, data unchanged: a step " +
+        "of its own, previewed, on a model already on this spec too. The preview's relayout counts those files (unsorted: " +
+        "the ones out of order) when it is not passed. Commit it on its own: a landing changes only its own entries."
     ),
   rootPath: z
     .string()
@@ -707,7 +707,7 @@ async function rehearsalReport(projectRoot: string, scan: UpgradeScan, force: bo
 const RELAYOUT_FILES_SHOWN = 10;
 
 /**
- * The model files not in dr's layout when the call did not ask to lay them out (#1439): their
+ * The model files not in id order or not in dr's layout when the call did not ask to lay them out (#1439, #2286): their
  * count, the first of them and the call that does it. Empty when there are none or it was asked.
  */
 function relayoutReport(scan: UpgradeScan): { relayout?: Record<string, unknown> & { note: string } } {
@@ -729,17 +729,16 @@ function relayoutReport(scan: UpgradeScan): { relayout?: Record<string, unknown>
       of: pending.total,
       files: items,
       ...rest,
+      ...(pending.unsorted.length > 0 ? { unsorted: pending.unsorted.length } : {}),
       ...(pending.skipped.length > 0 ? { leftAlone: pending.skipped } : {}),
       dataUnchanged: true,
       note: planned
-        ? `The relayout step lays out these ${pending.files.length} file(s) as this dr writes them, data unchanged ` +
+        ? `The relayout step sorts and lays out these ${pending.files.length} file(s) as this dr writes them, data unchanged ` +
           "as YAML reads it: each file is written only when its new text parses to the same data. Comments are " +
           "dropped, and a value YAML reads as a number is written as that number (1.10 becomes 1.1). Commit them " +
           "on their own, apart from any plan, so later landings carry only their own changes."
-        : `${pending.files.length} model file(s) are in an earlier dr's layout (long strings folded at 80 columns): ` +
-          "the next landing that writes to one lays it out anew, so its diff shows every line. project_upgrade with " +
-          "relayout: true (and apply: true, once the user approves) lays them all out now, data unchanged, to commit " +
-          "on its own, apart from any plan.",
+        : `${relayoutPendingSentence(pending)}. project_upgrade with relayout: true (and apply: true, once the user ` +
+          "approves) does it now, to commit on its own, apart from any plan.",
     },
   };
 }
@@ -1573,7 +1572,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
 export const projectUpgradeTool: McpToolDefinition<typeof upgradeInputSchema> = {
   name: "project_upgrade",
   description:
-    "Move the model to the spec version this dr carries. Previews by default: the version path, element type renames, retired attributes removed (retiredAttributes, stagedRetiredAttributes), relationship rewrites, anything it can't migrate (the dropped relationships counted by predicate and source and target type in droppedByType), the staged changeset the dropped relationships would be recorded in (dropRecord, with the relationship types the catalog still has between the same element types in routes), the elements the dropped relationships would leave orphaned (wouldOrphan), and, from running the migration on a copy, the model files it would write (wouldWrite), the values it would derive for required attributes (derivedValues) and the required attributes it would leave empty (unfilledRequired). It also lists what applying writes outside the model (outsideModel: spec reference, .gitignore and .prettierignore lines), the active-changeset marker left in its old place (legacyMarker: documentation-robotics/changesets/.active, which apply removes, making the changeset it names active in .dr/ only when that is still staged; even when the model is current), the per-project integration files a project still has from dr claude install or dr copilot install (integrations: for each, whether an older dr installed it and what its upgrade would change, and for .claude/ which installed files the dr plugin also carries, inPlugin, and which only the files carry, notInPlugin; upgradeIntegrations: true with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is current) and what the repository's commit hooks would do to a commit of dr's files (commitHooks: a large-file hook that would refuse one, a prettier hook that still receives them). apply: true runs the migration, writes the drop record when it dropped any (an upgrade-record changeset: it never lands; the user restores from it by hand), stages the derived values in a changeset, upgrade-fills-<spec version>, for the user to review and land (never written to the base model), then reloads and validates the base model; force: true (with apply) stamps the version when no migration leads to it; modelOnly: true (with apply) writes nothing outside the model but the spec reference. The applied result lists the model files written (files) apart from the others (otherFiles), the warnings dr validate reports, and the required attributes still empty (validation.unfilledRequired), per element. When git tracks files under .dr/, the result carries gitignore.options and changes nothing there: put them to the user and pass their choice as gitignore with apply: true. migration.kind is manifest-only when the migration writes nothing in the model but spec_version in the manifest: tell the user so, and what else applying writes (migration.alsoWrites: relationships.yaml rewritten, generated reports removed). relayout: true also lays out the element files an earlier dr wrote, data unchanged, as a step of its own; without it the result only counts them (relayout). Long lists hold their first items and say so (shown, omitted, more) beside the true count; detail: \"full\" returns every item.",
+    "Move the model to the spec version this dr carries. Previews by default: the version path, element type renames, retired attributes removed (retiredAttributes, stagedRetiredAttributes), relationship rewrites, anything it can't migrate (the dropped relationships counted by predicate and source and target type in droppedByType), the staged changeset the dropped relationships would be recorded in (dropRecord, with the relationship types the catalog still has between the same element types in routes), the elements the dropped relationships would leave orphaned (wouldOrphan), and, from running the migration on a copy, the model files it would write (wouldWrite), the values it would derive for required attributes (derivedValues) and the required attributes it would leave empty (unfilledRequired). It also lists what applying writes outside the model (outsideModel: spec reference, .gitignore and .prettierignore lines), the active-changeset marker left in its old place (legacyMarker: documentation-robotics/changesets/.active, which apply removes, making the changeset it names active in .dr/ only when that is still staged; even when the model is current), the per-project integration files a project still has from dr claude install or dr copilot install (integrations: for each, whether an older dr installed it and what its upgrade would change, and for .claude/ which installed files the dr plugin also carries, inPlugin, and which only the files carry, notInPlugin; upgradeIntegrations: true with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is current) and what the repository's commit hooks would do to a commit of dr's files (commitHooks: a large-file hook that would refuse one, a prettier hook that still receives them). apply: true runs the migration, writes the drop record when it dropped any (an upgrade-record changeset: it never lands; the user restores from it by hand), stages the derived values in a changeset, upgrade-fills-<spec version>, for the user to review and land (never written to the base model), then reloads and validates the base model; force: true (with apply) stamps the version when no migration leads to it; modelOnly: true (with apply) writes nothing outside the model but the spec reference. The applied result lists the model files written (files) apart from the others (otherFiles), the warnings dr validate reports, and the required attributes still empty (validation.unfilledRequired), per element. When git tracks files under .dr/, the result carries gitignore.options and changes nothing there: put them to the user and pass their choice as gitignore with apply: true. migration.kind is manifest-only when the migration writes nothing in the model but spec_version in the manifest: tell the user so, and what else applying writes (migration.alsoWrites: relationships.yaml rewritten, generated reports removed). relayout: true also sorts the element files not in id order and lays out the ones an earlier dr wrote, data unchanged, as a step of its own; without it the result only counts them (relayout, with unsorted for the ones out of order). A landing never does either to a whole file. Long lists hold their first items and say so (shown, omitted, more) beside the true count; detail: \"full\" returns every item.",
   inputSchema: upgradeInputSchema,
   handler: projectUpgradeHandler,
 };

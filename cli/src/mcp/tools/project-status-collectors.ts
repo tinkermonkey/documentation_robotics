@@ -6,6 +6,7 @@
  * Nothing here touches the network or starts the code analyzer.
  */
 
+import { unsortedLayerFiles } from "../../core/model-relayout.js";
 import { acceptedGapInfo } from "../../validators/accepted-gap-info.js";
 import { readdir, realpath } from "node:fs/promises";
 import path from "node:path";
@@ -151,6 +152,11 @@ export type ModelSection =
       elements?: number;
       /** Open flagged accepted gaps (#1713): known missing connections, one RED FLAG line each. Absent when there are none. */
       flaggedGaps?: { count: number; items: Array<{ element: string; message: string }> };
+      /**
+       * Layer files whose entries are not in id order (#2286): a landing edits them in place, but two
+       * branches that add elements to one collide where it ends. Absent when every file is in order.
+       */
+      layout?: { unsorted: number; note: string };
       loadError?: string;
     };
 
@@ -185,6 +191,20 @@ export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
     }
   } catch (error) {
     section.loadError = getErrorMessage(error);
+  }
+  try {
+    const unsorted = await unsortedLayerFiles(path.dirname(path.dirname(ctx.modelDir)));
+    if (unsorted.length > 0) {
+      section.layout = {
+        unsorted: unsorted.length,
+        note:
+          `${unsorted.length} layer file(s) are not in id order, so two branches that add elements to one collide where ` +
+          "it ends. The relayout sorts them, data unchanged, as a commit of its own: preview it, then apply it once the " +
+          "user approves (project_upgrade with relayout: true, or dr upgrade --relayout). A landing never sorts a file.",
+      };
+    }
+  } catch {
+    // The order check is advice: a folder it can't read leaves the section without it
   }
   return section;
 }

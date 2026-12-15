@@ -22,7 +22,7 @@ import { fileExists } from "../utils/file-io.js";
 import { join } from "path";
 
 export interface UpgradeAction {
-  /** relayout: model files an earlier dr wrote, laid out in dr's layout with their data unchanged (#1439) */
+  /** relayout: model files not in id order or in an earlier dr's layout, sorted and laid out with their data unchanged (#1439, #2286) */
   type: "spec" | "model" | "relayout" | "manifest" | "relationships" | "reports" | "integration";
   description: string;
   fromVersion?: string;
@@ -74,8 +74,8 @@ export interface UpgradeScan {
   /** The catalog check failed; the scan goes on without a catalog action */
   catalogCheckError?: string;
   /**
-   * The model's element files not in dr's layout (written by an earlier dr, or laid out by
-   * prettier): a relayout action lays them out when the scan was asked for one (#1439)
+   * The model's element files not in id order or not in dr's layout (written by an earlier dr, or
+   * laid out by prettier): a relayout action sorts and lays them out when the scan was asked for one (#1439, #2286)
    */
   relayout?: RelayoutResult;
   /** The model's files could not be read for the relayout check; the scan goes on without it */
@@ -91,7 +91,7 @@ export interface UpgradeScanOptions {
    */
   targetBundledSpec?: boolean;
   /**
-   * Plan a relayout of the model's element files not in dr's layout, data unchanged, as an action
+   * Plan a relayout of the model's element files not in id order or not in dr's layout, data unchanged, as an action
    * of its own (#1439). Without it the scan only counts them (`relayout`): an upgrade otherwise
    * writes no model file whose data does not change.
    */
@@ -262,9 +262,8 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
   const generatedReports = await findGeneratedReports(projectRoot);
   if (generatedReports.length > 0) actions.push(reportsAction(generatedReports, targetSpecVersion));
 
-  // Model files an earlier dr laid out (long strings folded at 80 columns): counted, and with the
-  // relayout option laid out as a step of their own, so the next landing that touches one carries
-  // only its own changes (#1439)
+  // Model files not in id order or in an earlier dr's layout (long strings folded at 80 columns):
+  // counted, and with the relayout option sorted and laid out as a step of their own (#1439, #2286)
   // A file that can't be read is the relayout's to report, not a reason to stop the upgrade.
   try {
     const relayout = await relayoutModelFiles(projectRoot, { dryRun: true });
@@ -344,11 +343,12 @@ function relayoutAction(relayout: RelayoutResult, toVersion: string): UpgradeAct
   const { files } = relayout;
   return {
     type: "relayout",
-    description: `Lay out ${files.length} model file(s) as this dr writes them (data unchanged)`,
+    description: `Sort and lay out ${files.length} model file(s) as this dr writes them (data unchanged)`,
     toVersion,
     details: [
-      `${files.length} of ${relayout.total} element files are in an earlier dr's layout (long strings folded at 80 ` +
-        "columns). Data unchanged as YAML reads it: each is written only when its new text parses to the same " +
+      `${files.length} of ${relayout.total} element files are not in id order (${relayout.unsorted.length}) or in an earlier ` +
+        "dr's layout (long strings folded at 80 columns). Each file's entries are sorted by id, so branches that add " +
+        "elements to it merge. Data unchanged as YAML reads it: each is written only when its new text parses to the same " +
         "data; comments are dropped, and a value YAML reads as a number is written as that number (1.10 becomes " +
         "1.1). Commit it on its own, apart from any plan, so later landings carry only their own changes.",
       ...files.slice(0, RELAYOUT_FILES_NAMED),

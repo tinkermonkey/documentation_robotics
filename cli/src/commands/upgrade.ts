@@ -68,7 +68,7 @@ import { ClaudeIntegrationManager } from "../integrations/claude-manager.js";
 import { LEGACY_ACTIVE_MARKER_PATH, retireLegacyActiveMarker, retiredMarkerClause } from "../core/active-changeset-marker.js";
 import { CopilotIntegrationManager } from "../integrations/copilot-manager.js";
 import { getErrorMessage } from "../utils/errors.js";
-import { relayoutModelFiles } from "../core/model-relayout.js";
+import { relayoutModelFiles, relayoutPendingSentence } from "../core/model-relayout.js";
 import { moveManifestVolatileData } from "../core/manifest-migration.js";
 import { rewriteRelationshipsFile } from "../core/relationships-file-migration.js";
 import { startSpan, endSpan } from "../telemetry/index.js";
@@ -309,9 +309,7 @@ export async function upgradeCommand(options: UpgradeOptions = {}): Promise<void
     if (scan.relayout && !options.relayout) {
       console.log(
         ansis.dim(
-          `ℹ ${scan.relayout.files.length} model file(s) are in an earlier dr's layout (long strings folded at 80 ` +
-            "columns): the next change to one lays it out anew, so its diff shows every line. dr upgrade --relayout " +
-            "lays them all out now, data unchanged; commit that on its own.\n"
+          `ℹ ${relayoutPendingSentence(scan.relayout)}. dr upgrade --relayout does it now; commit that on its own.\n`
         )
       );
     }
@@ -519,7 +517,7 @@ async function handleUpgrade(
       console.log();
     } else if (action.type === "relayout") {
       const relayout = await relayoutModelFiles(projectRoot);
-      console.log(ansis.green(`✓ Laid out ${relayout.files.length} model file(s) as this dr writes them (data unchanged)`));
+      console.log(ansis.green(`✓ Sorted and laid out ${relayout.files.length} model file(s) as this dr writes them (data unchanged)`));
       for (const { file, reason } of relayout.skipped) console.log(ansis.yellow(`  ⚠ Left ${file} alone: ${reason}`));
       console.log();
     } else if (action.type === "integration") {

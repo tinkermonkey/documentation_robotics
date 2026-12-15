@@ -15128,6 +15128,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.collect-model
+  target: application.applicationfunction.unsorted-layer-files
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.collect-server
   target: data-model.objectschema.installed-cli
   predicate: accesses
@@ -19964,12 +19969,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.files-a-landing-relays-out
-  target: data-model.objectschema.change
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
 - source: application.applicationfunction.files-changed-since
   target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
@@ -23468,11 +23467,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.land-one
-  target: application.applicationfunction.landing-relayout-note
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.land-one
   target: application.applicationfunction.model-load
   predicate: depends-on
   layer: application
@@ -23649,17 +23643,6 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
-  category: structural
-- source: application.applicationfunction.landing-relayout-note
-  target: data-model.objectschema.change
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.landing-relayout-note
-  target: application.applicationfunction.files-a-landing-relays-out
-  predicate: depends-on
-  layer: application
   category: structural
 - source: application.applicationfunction.landing-summary-text
   target: application.applicationfunction.changeset-commit-summarize-changeset
@@ -23884,6 +23867,22 @@
   target: application.applicationfunction.layer-scope-criterion
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.layer-file-text
+  target: application.applicationfunction.layer-keys-in-order
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-file-text
+  target: application.applicationfunction.stringify-dr-yaml
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-file-text
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.layer-for-result
   target: data-model.objectschema.layer-verify-report
@@ -25339,7 +25338,18 @@
   layer: application
   category: structural
 - source: application.applicationfunction.migrate-interface-protocols
+  target: data-model.objectschema.interface-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.migrate-interface-protocols
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-interface-protocols
+  target: application.applicationfunction.layer-file-text
   predicate: depends-on
   layer: application
   category: structural
@@ -26410,6 +26420,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.model-save-layer
+  target: application.applicationfunction.layer-file-text
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.model-save-layer
   target: application.applicationfunction.plan-layer-files
@@ -32179,9 +32194,20 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.relayout-model-files
+  target: application.applicationfunction.layer-keys-in-order
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.relayout-model-files
   target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.relayout-model-files
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.reload-model
   target: application.applicationfunction.model-writes-in-flight
@@ -40198,6 +40224,16 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unsorted-layer-files
+  target: application.applicationfunction.layer-keys-in-order
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.unsorted-layer-files
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.unstaged-element-add
   target: application.applicationfunction.changeset-graph-resolve
@@ -50193,18 +50229,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-52038092
-  target: application.applicationfunction.get-cli-bundled-spec-version
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-52038092
-  target: application.applicationfunction.model-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.a-session-claude-code-already-has-resumes-when-an-earlier-failed-send-left-the-session-file-on-disk
   target: application.applicationcomponent.claude-code-client
   predicate: tests
@@ -55067,18 +55091,6 @@
   category: structural
 - source: testing.testcasesketch.changeset-brief-unwired-summary-size-writes-the-same-json-with-short-objects-on-one-line
   target: application.applicationservice.relationship-add-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-lands-as-before-when-no-file-would-be-laid-out
-  target: application.applicationservice.changeset-commit-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-refuses-with-the-previews-text-and-the-call-to-62a05a8b
-  target: application.applicationservice.changeset-commit-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -78063,6 +78075,96 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.layer-file-text-2286-drops-undefined-fields-as-the-yaml-writer-does-so-an-unchanged-entry-stays-134544d2
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-edits-a-crlf-file-per-entry-and-keeps-its-crlf-line-breaks
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-edits-a-file-not-in-order-in-place-keeps-its-order-and-appends-a-new-entry
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-keeps-a-comment-only-files-comments-and-writes-the-entries-after-them
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-keeps-a-leading-comment-block-and-a-comment-between-entries-it-does-not-change
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-keeps-a-leading-document-marker-and-edits-per-entry-after-it
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-keeps-the-bytes-of-an-earlier-drs-folded-entries-it-does-not-change
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-orders-keys-by-code-unit-the-same-everywhere
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-places-a-new-entry-by-its-key-in-a-sorted-file-leaving-every-other-line-as-it-40f6ac2e
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-reads-quoted-keys-when-checking-the-order
+  target: application.applicationfunction.layer-keys-in-order
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-rewrites-a-changed-entry-where-it-is-and-drops-a-removed-one
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-warns-naming-the-file-when-it-writes-a-file-whole
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-writes-a-new-file-in-key-order
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-writes-a-new-file-in-key-order
+  target: application.applicationfunction.layer-keys-in-order
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-file-text-2286-writes-the-whole-file-when-the-text-cant-be-cut-per-entry-an-anchor-shared-01e20fbc
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.layer-report-api-answers-an-empty-layer-with-zero-counts
   target: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
   predicate: tests
@@ -87441,6 +87543,54 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.relayout-model-files-1439-does-nothing-for-a-project-with-no-model
+  target: application.applicationfunction.relayout-model-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relayout-model-files-1439-lists-the-files-not-in-drs-layout-with-dry-run-then-lays-them-out-data-f8aa4263
+  target: application.applicationfunction.relayout-model-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relayout-sorts-2286-lists-a-file-in-drs-layout-but-not-in-id-order-then-sorts-it-data-unchanged
+  target: application.applicationfunction.relayout-model-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relayout-sorts-2286-lists-a-file-in-drs-layout-but-not-in-id-order-then-sorts-it-data-unchanged
+  target: application.applicationfunction.unsorted-layer-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relayout-sorts-2286-sorts-and-lays-out-a-file-folded-at-80-columns-in-one-step
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relayout-sorts-2286-sorts-and-lays-out-a-file-folded-at-80-columns-in-one-step
+  target: application.applicationfunction.run-index-fill
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relayout-sorts-2286-still-refuses-a-sort-whose-writer-would-change-the-data
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relayout-sorts-2286-still-refuses-a-sort-whose-writer-would-change-the-data
+  target: application.applicationfunction.run-index-fill
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise
   target: application.applicationfunction.fetch-corpora
   predicate: tests
@@ -93059,6 +93209,18 @@
   category: structural
 - source: testing.testcasesketch.triage-views-says-which-planned-elements-the-as-built-side-has-and-which-cards-could-be-the-others
   target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.two-branches-adding-elements-to-a-sorted-layer-file-merge-in-git-2286-merges-without-a-conflict-0f494a25
+  target: application.applicationfunction.layer-file-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.two-branches-adding-elements-to-a-sorted-layer-file-merge-in-git-2286-merges-without-a-conflict-0f494a25
+  target: application.applicationfunction.layer-keys-in-order
   predicate: tests
   layer: testing
   targetLayer: application
