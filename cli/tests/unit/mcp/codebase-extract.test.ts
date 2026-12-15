@@ -2607,6 +2607,10 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     // What it says to pass works: the plan as plan, and a new name for the as-built record.
     const verified = ok(await handler({ plan: "my-plan", changeset: "my-plan-as-built", since: "main", intent: "verify my-plan", rootPath }));
     expect(verified.changeset).toMatchObject({ name: "my-plan-as-built", created: true, purpose: "verification" });
+    // A verification record never lands: its base index and extraction summary stay out of git (#2298); a plan keeps them.
+    const ignored = (id: string) => join(rootPath, "documentation-robotics", "changesets", id, ".gitignore");
+    expect(await readFile(ignored(verified.changeset.id), "utf-8")).toBe("base-index.json\nextraction.json\n");
+    expect(existsSync(ignored(mine.id))).toBe(false);
     expect(await changesetOf(mine.id)).toMatchObject({ purpose: "plan", changes: expect.any(Array) });
     // An empty changeset that says as-built is still the as-built side.
     ok(await changesetDiscardHandler({ changeset: verified.changeset.id, confirm: true, rootPath }));

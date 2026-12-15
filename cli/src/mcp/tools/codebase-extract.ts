@@ -63,7 +63,7 @@
  */
 
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
-import { writeExtractionSummary } from "../../core/extraction-summary.js";
+import { ignoreRecordWorkingFiles, writeExtractionSummary } from "../../core/extraction-summary.js";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -137,6 +137,7 @@ import {
   EXTRACTION_PURPOSE_ARGS,
   extractionOrigin,
   extractionPurpose,
+  isRecordPurpose,
   purposeOf,
   RECONCILING_PURPOSES,
   readPurpose,
@@ -5927,6 +5928,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               purposeDecision?.declaration ?? extractionPurpose({ since, gitHead: head, previousActive: recordedPrevious })
             );
             created = true;
+            if (isRecordPurpose((await purposeOf(projectRoot, changeset)).purpose)) await ignoreRecordWorkingFiles(projectRoot, changeset.id!);
           }
           try {
             // The founding rule at the write: nothing is staged without the agent's decision (#1492).
