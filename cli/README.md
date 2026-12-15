@@ -943,7 +943,7 @@ npm install
 
 A fresh `git worktree` has no `node_modules`, generated sources or `dist/`. Run `npm ci` at the repo root, in `cli/` and in `cli-validation/test-suite`, then `npm run build` in `cli/`. The unit tests import `dist/`, and `npm test`, `npm run test:unit` and the other test scripts stop and say what is missing.
 
-`npm run build` also downloads the viewer bundle, which fails offline and in a sandbox without network access (`src/viewer` stays missing). `npm run build:dist` is the build without it: it generates the sources, runs `tsc` and copies the schemas, which is all the unit tests need. It leaves out the viewer, the esbuild pass and the bundled integrations, so run the full `npm run build` before using `dist/cli.js` as the CLI.
+`npm run build` also downloads the viewer bundle, which fails offline and in a sandbox without network access (`src/viewer` stays missing). `npm run build:dist` is the build without it: it generates the sources, runs `tsc` and copies the schemas, which is all the unit tests need. It leaves out the viewer, the esbuild pass and the bundled integrations, so run the full `npm run build` before using `dist/cli.js` as the CLI, and before the integration and smoke tests, which spawn it.
 
 `bun` is in `cli/node_modules/.bin`, and the npm scripts put it on the PATH. To call it yourself (`bun test <file>`), run `export PATH="$PWD/node_modules/.bin:$PATH"` from `cli/` first, or use `npx bun test <file>`.
 
