@@ -243,14 +243,14 @@ export interface LayerVerifyResult {
 
 /**
  * The "not an element" and "not a relationship" decisions codebase_extract records
- * (`.dr/analyzers/extract/decisions.json`, see codebase-extract.ts), as the keys layer verify
+ * (this worktree's `decisions.json`, see core/extraction-decisions.ts), as the keys layer verify
  * filters by. None when the file is missing or unreadable. With the project's changesets, a
  * decision inferred from an unstage (`how: "unstaged"`) holds only as codebase_extract keeps it:
  * while its changeset is staged, and for a relationship also once that changeset landed. Others
  * are left out here (codebase_extract drops them from the file on its next run).
  *
  * The result also says where the decisions live, whether the file was found, and why it could not
- * be read when it could not: the file is the repository's shared one, outside the tree git tracks, so two clones
+ * be read when it could not: the file is this worktree's own, outside the tree git tracks, so two clones
  * of one commit can hold different decisions, and a verdict that depends on them has to say which it used.
  */
 export interface RecordedDecisions {
@@ -258,7 +258,7 @@ export interface RecordedDecisions {
   notRelationships: Set<string>;
   /** The decisions file, relative to the project root. */
   file: string;
-  /** Whether the file exists in this checkout. */
+  /** Whether the file exists in this worktree. */
   found: boolean;
   /** Set when the file exists and could not be read or parsed: no decision was applied. */
   error?: string;
@@ -268,7 +268,7 @@ export async function readRecordedDecisions(
   projectRoot: string,
   changesets?: ReadonlyArray<{ id: string; status: string }>
 ): Promise<RecordedDecisions> {
-  // The repository's shared file (core/extraction-decisions.ts), or the checkout's own outside git
+  // This worktree's file (core/extraction-decisions.ts), or the checkout's own outside git
   let file = path.join(".dr", "analyzers", "extract", "decisions.json");
   let text: string;
   try {
@@ -328,7 +328,7 @@ export function rejectionsApplied(recorded: RecordedDecisions, layers: LayerVeri
   for (const layer of layers) applied[layer.layer] = (layer.buckets.ignored ?? []).filter((e) => e.reason === REJECTED_REASON).length;
   const total = Object.values(applied).reduce((n, c) => n + c, 0);
   const counts = { elements: recorded.notElements.size, relationships: recorded.notRelationships.size };
-  const local = `${recorded.file} is not in git (.dr/ is ignored), so another checkout of this commit may hold other decisions and report differently.`;
+  const local = `${recorded.file} is this worktree's own and not in git: each worktree starts from a copy of the repository's earlier shared file, so another worktree or clone of this commit may hold other decisions and report differently.`;
   return {
     file: recorded.file,
     found: recorded.found,
@@ -338,7 +338,7 @@ export function rejectionsApplied(recorded: RecordedDecisions, layers: LayerVeri
     note: recorded.error
       ? `No recorded rejection was applied: ${recorded.error}. Entries someone rejected may be listed as in the code only.`
       : !recorded.found
-        ? `This checkout has no recorded rejections, so nothing was left out because of one. ${local}`
+        ? `This worktree has no recorded rejections, so nothing was left out because of one. ${local}`
         : `${counts.elements} recorded rejection(s) were read and ${total} kept an entry out of "in the code only" (each is under its layer's ignored bucket). ${local}`,
   };
 }

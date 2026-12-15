@@ -169,7 +169,7 @@ function rejectionsLine(report: VerifyReport): string | null {
   if (r.error) return `Recorded rejections: none applied, ${r.error}. Entries someone rejected may be listed as in the code only.`;
   if (!r.found) return `Recorded rejections: none (${r.file} is not in this checkout).`;
   const applied = Object.entries(r.applied).map(([layer, n]) => `${layer} ${n}`).join(", ");
-  return `Recorded rejections: ${r.recorded.elements} read from ${r.file}; applied ${applied || "none"} (listed under each layer's ignored). The file is not in git, so another checkout may report differently.`;
+  return `Recorded rejections: ${r.recorded.elements} read from ${r.file}; applied ${applied || "none"} (listed under each layer's ignored). The file is this worktree's own and not in git, so another worktree or clone may report differently.`;
 }
 
 /** A layer's status sentence without the label it starts with ("Not checked: ..."), which the report prints itself. */

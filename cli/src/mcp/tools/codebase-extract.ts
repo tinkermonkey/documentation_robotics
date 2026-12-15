@@ -308,7 +308,7 @@ const rejectItemSchema = strictItem("A reject[] item", {
           .boolean()
           .optional()
           .describe(
-            "true: write it as a rule to documentation-robotics/extraction-rules.yaml (commit that file) instead of recording it in this checkout's .dr/, " +
+            "true: write it as a rule to documentation-robotics/extraction-rules.yaml (commit that file) instead of recording it for this worktree, " +
               "so other checkouts leave it out too. A card becomes a rule on its file and symbol; files a rule on the pattern (not with except); a relationship a relationship rule."
           ),
         reason: z.string().min(1).describe("Why it is not a model element (or relationship), in a few words."),
@@ -492,7 +492,7 @@ const inputSchema = {
         "later runs leave them out; what is still staged for them in the changeset is unstaged (an element with its relationships). " +
         "An item that names nothing (a pattern no card is in, an unknown card) is listed in reject.attention and the others are still recorded; " +
         "the call is refused only when no item applies. A call with only reject or clearRejected records and runs nothing. " +
-        "Recorded decisions are this checkout's (.dr/ is not in git); keep: true writes a rule instead. With preview: true nothing is recorded or unstaged and each item says would-record."
+        "Recorded decisions are this worktree's: each worktree starts from a copy of the repository's earlier shared file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
     ),
   clearRejected: z
     .union([z.literal(true), z.array(z.string().min(1))])
@@ -2826,7 +2826,20 @@ function cardsToReject(
   };
   for (const ref of refs) {
     if (!known.length) {
-      problems.push({ index: ref.index, item: `card: ${ref.card}`, status: "unknown", message: `no cards recorded for '${changesetName}' to reject from` });
+      // No run in this worktree has shown cards: a card named as file#symbol is the agent's own decision, so it is recorded as named.
+      const hash = ref.card.indexOf("#");
+      if (hash > 0 && hash < ref.card.length - 1 && !/\s/.test(ref.card)) {
+        found.push({ file: normFile(ref.card.slice(0, hash)), symbol: ref.card.slice(hash + 1), reason: ref.reason, index: ref.index });
+        continue;
+      }
+      problems.push({
+        index: ref.index,
+        item: `card: ${ref.card}`,
+        status: "unknown",
+        message:
+          `no cards recorded for '${changesetName}' in this worktree to reject from: cards are kept per worktree, so a run in another checkout does not count. ` +
+          "Run codebase_extract with since (the base commit) here first, or name the code as file#symbol.",
+      });
       continue;
     }
     // An element id names the element: every symbol it names (one per source location).
@@ -2904,7 +2917,7 @@ function splitRejects(items: RejectItem[]) {
   items.forEach((item, index) => {
     if (item.predicate !== undefined) {
       if (item.files === undefined || item.card !== undefined || item.relationship !== undefined || item.except !== undefined || item.keep) {
-        problems.push({ index, item: `predicate: ${item.predicate}`, status: "malformed", message: "predicate goes with files alone (no card, relationship, except or keep): files plus predicate rejects the relationships of that predicate staged now, in this checkout" });
+        problems.push({ index, item: `predicate: ${item.predicate}`, status: "malformed", message: "predicate goes with files alone (no card, relationship, except or keep): files plus predicate rejects the relationships of that predicate staged now, in this worktree" });
       } else groups.push({ files: item.files, predicate: item.predicate, reason: item.reason, index });
       return;
     }
@@ -4147,7 +4160,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...skippedPerItem.get(index),
             // A kept item's cards no rule can hold: recorded in this checkout, with why (#1332).
             ...(local
-              ? { recordedLocally: local.cards, notKept: `${local.cards} card(s) recorded in this checkout, not as a rule: ${local.why}` }
+              ? { recordedLocally: local.cards, notKept: `${local.cards} card(s) recorded for this worktree, not as a rule: ${local.why}` }
               : refusedFiles.has(index)
                 ? { notKept: `No rule written: ${refusedFiles.get(index)}` }
                 : {}),
@@ -5592,7 +5605,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...(recordedNone && !preview
                   ? {
                       rulesFile:
-                        `${recordedNone} none item(s) were recorded as not elements in this checkout (.dr/, not in git); ${PROJECT_RULES_FILE} was ${keptNone ? "written for the kept ones only" : "not changed"}. ` +
+                        `${recordedNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${keptNone ? "written for the kept ones only" : "not changed"}. ` +
                         "keep: true on an item writes it to that file for every later run and checkout.",
                     }
                   : {}),
@@ -6688,7 +6701,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "noElement for a folder no element names) and byKind, with the totals over every card. Decide them in bulk with decide: [{where, as, reason}] " +
     "(as: a layer.type, none, or suggestion to accept each card's own suggestion; where: files (a path, folder or glob), file (a path, exactly), label, visibility (the value the cards report: exported, local, public, private, protected, none, or nested for a function declared inside another), nested, name (the bare name), symbol (the card's Class.method), declaration, ownerType, suggestedBy, suggestedAs, confidence; " +
     "attributes for what a type requires): with preview: true it returns each item's count " +
-    "and a sample and changes nothing; without, it stages or records what the items cover (recorded in this checkout's .dr/, not in git), and keep: true writes an item to " +
+    "and a sample and changes nothing; without, it stages or records what the items cover (recorded for this worktree, not in git), and keep: true writes an item to " +
     `documentation-robotics/${PROJECT_RULES_FILE} (commit it) so every later run and checkout applies it. In a since run an item covers the cards the range changed, as a reject by files does: ` +
     "the symbols it did not touch are counted (untouched) and left alone, not recorded, whatever the item names (files, a label, a visibility): an item that matched only untouched symbols is matched-untouched, not applied. " +
     `A sweep over the whole codebase is a rule in ${PROJECT_RULES_FILE}, which a since run applies to every symbol. Each run reports what every rule decided (rules), and each says saved: rules-file (in the rules file), this-run (this run only) or would-save (a kept item in a preview). ` +
@@ -6711,7 +6724,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "unstaged; or files (a path or glob) for every undecided card in them, except what an element or the plan names, what this extraction already staged (decided cards are not undecided: reject its element id to unstage one), what except lists, and, " +
     "with decide in the call, what decide decided; in a since run files covers the cards the range changed (the ones listed), and the symbols it did not touch only with untouched: true on the item. keep: true writes a reject as a rule instead of this checkout's record (not for a files item that left out " +
     "planned or decided cards, a decision record or a card with no file: those are recorded, and notKept says why). A wrong relationship goes in reject as " +
-    "relationship: {source, predicate, target}, or a file's links of one predicate as a group in files + predicate (a test file's tests links). Kept until clearRejected in this checkout, later runs leave them out. An element " +
+    "relationship: {source, predicate, target}, or a file's links of one predicate as a group in files + predicate (a test file's tests links). Kept until clearRejected in this worktree, later runs leave them out. An element " +
     "or relationship it staged that you unstage from a changeset is also left out, while that changeset is staged and " +
     "after it lands; discarding it forgets that. reject and decide items can come from a JSON file (file); their results are counts and the items " +
     "that need attention (verbose: true for every item). sharedHelpers lists functions that realize more services than sharedBy: decide their relationship none if they are shared helpers. " +
