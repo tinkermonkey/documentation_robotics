@@ -176,6 +176,9 @@ describe("landing part of a plan (#1388)", () => {
     const { StagedChangesetStorage } = await import("../../../src/core/staged-changeset-storage.js");
     const loaded = await new StagedChangesetStorage(rootPath).load(plan.id);
     expect(loaded!.landed!.map((p) => p.changeset)).toEqual([landed.name]);
+    // changeset_show names the part too (#2167).
+    const shown = parse(await call("changeset_show", { changeset: "roadmap" }));
+    expect(shown.landedParts.map((p: { changeset: string }) => p.changeset)).toEqual([landed.name]);
     // The landed half is a committed changeset in the model's history.
     expect((await readLandings(rootPath)).map((l) => l.entry.name)).toContain(landed.name);
 

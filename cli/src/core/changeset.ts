@@ -341,7 +341,7 @@ export interface StagedChangesetData {
   verifies?: string;
   /** For a verification record: what its extraction read. */
   scope?: VerificationScope;
-  /** Parts of this plan that landed on their own (metadata.yaml). */
+  /** Parts of this plan that landed on their own: legacy ones in metadata.yaml, the rest in landed/ (#2167). */
   landed?: LandedPart[];
   /**
    * Ids of the staged changesets this one builds on (#1292). Their staged elements and links resolve
