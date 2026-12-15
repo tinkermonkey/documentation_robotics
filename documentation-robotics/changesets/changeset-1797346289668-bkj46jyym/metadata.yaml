@@ -1,0 +1,17 @@
+id: changeset-1797346289668-bkj46jyym
+name: reland-checks-base-2259
+description: |-
+  Fix #2259: `changeset_commit` with `reland: true` answered `already-landed` for an updates-only changeset whose updates are not in the base, because `changesMissingFromBase` counted an update as present when the element exists.
+
+  **In scope:** `application.applicationfunction.compare-with-base` (new: compares each change with the base; an update is in the base only when each field it changed holds its `after` value, and it reports what it compared), `application.applicationfunction.changes-missing-from-base` (now reads it), and five test sketches of `cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts`.
+
+  **Done when:** an updates-only changeset whose descriptions are not in the base is relanded alone and as the second of two; `already-landed` is answered only when every change is in the base and says what was compared.
+
+  **Own review (no human reviewer):** impact reaches only `prepareLanding` and the commit handler; `landOne` rechecks under the lock through the same `alreadyLandedResult`, so one change covers both paths. The non-reland path also now says `landed-not-in-base` for a lost update, which is the intended behavior. A field the base edited since the landing reads as missing and its reland is refused as a conflict naming the field (tested), never overwritten.
+created: 2026-12-15T14:51:29.730Z
+modified: 2026-12-15T15:33:44.535Z
+status: committed
+baseSnapshot: v2:sha256:f2ad4ce83273dbc355d76cd1ffbbcc05831a09447785c2d76b003c6e3172394d
+origin:
+  kind: plan
+purpose: plan

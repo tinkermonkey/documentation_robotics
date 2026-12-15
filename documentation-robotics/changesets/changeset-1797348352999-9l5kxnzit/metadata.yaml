@@ -1,0 +1,14 @@
+id: changeset-1797348352999-9l5kxnzit
+name: extract-2259-followup
+description: "As-built record of the #2259 review follow-up: the two added tests."
+created: 2026-12-15T15:25:53.061Z
+modified: 2026-12-15T15:27:00.054Z
+status: recorded
+baseSnapshot: v2:sha256:9f1a148ab4b543954ab8e5320ecd8fc9c17a60fa0528bebb16a2de3344cbfe08
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797348303104-8ao9ncxfd
+scope:
+  since: origin/main
+  codeCommit: b30ec979ce7955b6d1bef69e476dc6cf03b8e014

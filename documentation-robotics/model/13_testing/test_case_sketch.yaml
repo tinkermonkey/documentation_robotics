@@ -75006,3 +75006,129 @@ testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-s
     created_at: 2026-12-15T15:23:55.560Z
     updated_at: 2026-12-15T15:23:55.560Z
     version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-an-update-whose-element-72c1539a:
+  id: dffbc57c-f34a-4361-a645-c85ae2cf091b
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-an-update-whose-element-72c1539a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > lands again an update whose element is in the base with its old value"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > lands again an update whose element is in the base with its old value"
+  metadata:
+    created_at: 2026-12-15T15:04:47.277Z
+    updated_at: 2026-12-15T15:04:47.277Z
+    version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-the-second-of-two-ebda0c6b:
+  id: d0fa461c-14c5-4d54-a6c4-cc8aca3b5e9d
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-the-second-of-two-ebda0c6b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > lands again the second of two changesets, and says already-landed for them only after"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > lands again the second of two changesets, and says already-landed for them only after"
+  metadata:
+    created_at: 2026-12-15T15:04:47.277Z
+    updated_at: 2026-12-15T15:04:47.277Z
+    version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-treats-a-field-a-later-update-in-the-842510b0:
+  id: ee1870b1-cfd3-4d33-b0c5-1f9a0ded9bc0
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-treats-a-field-a-later-update-in-the-842510b0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > treats a field a later update in the same changeset changed again as in the base"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > treats a field a later update in the same changeset changed again as in the base"
+  metadata:
+    created_at: 2026-12-15T15:04:47.278Z
+    updated_at: 2026-12-15T15:04:47.278Z
+    version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-source-reference-update-as-1dc1bf76:
+  id: 09dd4093-34f7-4d38-92ec-79cd0603da6d
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-source-reference-update-as-1dc1bf76
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > reads a source-reference update as in the base, and as missing once the base loses it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > reads a source-reference update as in the base, and as missing once the base loses it"
+  metadata:
+    created_at: 2026-12-15T15:04:47.278Z
+    updated_at: 2026-12-15T15:04:47.278Z
+    version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-says-a-field-edited-in-the-base-848966f2:
+  id: ee8038aa-e774-41e5-a138-fab2a390793d
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-says-a-field-edited-in-the-base-848966f2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > says a field edited in the base since the landing is missing, and refuses the reland as a conflict"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > says a field edited in the base since the landing is missing, and refuses the reland as a conflict"
+  metadata:
+    created_at: 2026-12-15T15:04:47.278Z
+    updated_at: 2026-12-15T15:04:47.278Z
+    version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-an-update-that-clears-a-e7b43b65:
+  id: f03b4c7a-6806-4110-913a-f320fecce21e
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-an-update-that-clears-a-e7b43b65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > lands an update that clears a description, and then reads it as in the base"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > lands an update that clears a description, and then reads it as in the base"
+  metadata:
+    created_at: 2026-12-15T15:25:07.853Z
+    updated_at: 2026-12-15T15:25:07.853Z
+    version: 1
+testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-delete-a-later-add-of-the-a0cccda0:
+  id: e894a1ac-3e64-4fba-b159-895a466c4e74
+  path: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-delete-a-later-add-of-the-a0cccda0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit reland: true on an updates-only changeset (#2259) > reads a delete a later add of the same element undid as in the base"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts
+        symbol: "changeset_commit reland: true on an updates-only changeset (#2259) > reads a delete a later add of the same element undid as in the base"
+  metadata:
+    created_at: 2026-12-15T15:25:07.853Z
+    updated_at: 2026-12-15T15:25:07.853Z
+    version: 1

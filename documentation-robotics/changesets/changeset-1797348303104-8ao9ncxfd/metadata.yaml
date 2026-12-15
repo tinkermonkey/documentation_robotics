@@ -1,0 +1,13 @@
+id: changeset-1797348303104-8ao9ncxfd
+name: reland-checks-base-2259-clear-and-replace-tests
+description: |-
+  Fix #2259, review follow-up: two more test sketches of `cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts` (an update that clears a description lands and then reads as landed; a delete a later add undid reads as landed), each testing `application.applicationservice.changeset-commit-handler`.
+
+  **Done when:** both sketches are landed with their `tests` links.
+created: 2026-12-15T15:25:03.165Z
+modified: 2026-12-15T15:33:58.841Z
+status: committed
+baseSnapshot: v2:sha256:9f1a148ab4b543954ab8e5320ecd8fc9c17a60fa0528bebb16a2de3344cbfe08
+origin:
+  kind: plan
+purpose: plan

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797348352999-9l5kxnzit",
+  "changesetName": "extract-2259-followup",
+  "gitHead": "b30ec979ce7955b6d1bef69e476dc6cf03b8e014",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T15:26:23.754Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-an-update-that-clears-a-e7b43b65",
+      "file": "cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts",
+      "symbol": "changeset_commit reland: true on an updates-only changeset (#2259) > lands an update that clears a description, and then reads it as in the base",
+      "name": "changeset_commit reland: true on an updates-only changeset (#2259) > lands an update that clears a description, and then reads it as in the base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-delete-a-later-add-of-the-a0cccda0",
+      "file": "cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts",
+      "symbol": "changeset_commit reland: true on an updates-only changeset (#2259) > reads a delete a later add of the same element undid as in the base",
+      "name": "changeset_commit reland: true on an updates-only changeset (#2259) > reads a delete a later add of the same element undid as in the base",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::accesses::application.dataobject.element",
+    "application.applicationcomponent.staging-area-manager::uses::application.applicationcomponent.annotation-store",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager"
+  ],
+  "suggestedDeletes": []
+}
