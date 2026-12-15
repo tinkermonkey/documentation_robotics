@@ -501,6 +501,8 @@ describe("project_status over MCP", () => {
       // The process that answered (#1362, #1456)
       pid: expect.any(Number),
       startedAt: expect.any(String),
+      // Served in process (DR_MCP_IN_PROCESS), and it says so beside the spec (#2042)
+      serving: expect.objectContaining({ mode: "in-process" }),
     });
 
     // The plan, set aside: that it drifted, what a landing does about it and the call for the detail.

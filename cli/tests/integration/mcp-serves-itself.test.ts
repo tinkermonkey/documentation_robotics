@@ -80,8 +80,8 @@ describe.skipIf(!ready).serial("dr mcp from a binary other than the installed dr
 
     const status: any = JSON.parse(((await client.callTool({ name: "project_status", arguments: {} })) as any).content[0].text);
     expect(status.model.status).toBe("present"); // answered from the pinned repository, without a registry
-    expect(status.server.serving).toMatchObject({ mode: "in-process", cliVersion: getCliVersion(), bundledSpec: getCliBundledSpecVersion() });
-    expect(status.server.serving.summary).toContain("serving in process");
+    expect(status.server.serving).toMatchObject({ mode: "in-process" });
+    expect(status.server.serving.summary).toContain("Serving in process");
 
     // Nothing was registered: the user farm was never created, and no central process was started.
     const config = path.join(scratch, "config");

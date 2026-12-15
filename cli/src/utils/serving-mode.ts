@@ -150,13 +150,12 @@ export function describeMcpServing(decision: McpServingDecision, version: string
 // ---------------------------------------------------------------------------------------------
 // What this process serves as
 
-/** What answers a dr MCP session: this process (one `dr mcp` client), or the shared central process. */
+/**
+ * What answers a dr MCP session: this process (one `dr mcp` client), or the shared central process.
+ * The version it runs is `server.version` and the spec it bundles `spec.bundledSpec`, beside it in project_status.
+ */
 export interface ServingInfo {
   mode: "in-process" | "central";
-  /** The CLI version of the process answering. */
-  cliVersion: string;
-  /** The spec version that CLI bundles. */
-  bundledSpec: string;
   /** Why, and what changes it, in a sentence. */
   summary: string;
   /** In process: the package folder this binary runs from. */
@@ -182,23 +181,19 @@ export function isServingInProcess(): boolean {
 
 /** What answers a session here, for project_status's `server.serving`. */
 export function servingInfo(): ServingInfo {
-  const cliVersion = getCliVersion();
-  const bundledSpec = getCliBundledSpecVersion();
   if (serving.inProcess && serving.decision) {
     return {
       mode: "in-process",
-      cliVersion,
-      bundledSpec,
       packageRoot: serving.decision.packageRoot,
-      summary: `This dr MCP server is ${describeMcpServing(serving.decision, cliVersion)}`,
+      summary:
+        "Serving in process, not through the shared DR process: " +
+        (serving.decision.reason === "override-in-process"
+          ? `${MCP_IN_PROCESS_ENV}=1 asked for it.`
+          : `started from a binary other than the installed dr (${MCP_IN_PROCESS_ENV}=0 bridges).`),
     };
   }
   return {
     mode: "central",
-    cliVersion,
-    bundledSpec,
-    summary:
-      `Answered by the shared DR process (CLI ${cliVersion}, spec ${bundledSpec}), which the installed dr's \`dr mcp\` bridges to. ` +
-      `A \`dr mcp\` started from another binary serves in process instead and says so here.`,
+    summary: "Answered by the shared DR process, which the installed dr's `dr mcp` bridges to.",
   };
 }

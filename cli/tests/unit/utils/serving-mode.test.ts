@@ -154,7 +154,7 @@ describe("what this process serves as", () => {
   it("is the central process until it records serving in process", () => {
     expect(isServingInProcess()).toBe(false);
     const info = servingInfo();
-    expect(info).toMatchObject({ mode: "central", cliVersion: getCliVersion(), bundledSpec: getCliBundledSpecVersion() });
+    expect(info).toMatchObject({ mode: "central" });
     expect(info.summary).toContain("shared DR process");
     expect(info.packageRoot).toBeUndefined();
   });
@@ -163,9 +163,7 @@ describe("what this process serves as", () => {
     setServingInProcess({ inProcess: true, reason: "not-installed-dr", packageRoot: "/checkout/cli", installed: ["/usr/lib/node_modules/@documentation-robotics/cli"] });
     expect(isServingInProcess()).toBe(true);
     const info = servingInfo();
-    expect(info).toMatchObject({ mode: "in-process", cliVersion: getCliVersion(), bundledSpec: getCliBundledSpecVersion(), packageRoot: "/checkout/cli" });
-    expect(info.summary).toContain(`CLI ${getCliVersion()}`);
-    expect(info.summary).toContain("/checkout/cli");
+    expect(info).toMatchObject({ mode: "in-process", packageRoot: "/checkout/cli" });
     expect(info.summary).toContain("other than the installed dr");
   });
 });

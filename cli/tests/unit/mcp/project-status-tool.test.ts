@@ -263,7 +263,7 @@ describe("project_status", () => {
       comparedWith: expect.stringContaining("cli"),
       pid: process.pid,
       startedAt: expect.any(String),
-      serving: expect.objectContaining({ mode: "central", cliVersion: getCliVersion() }),
+      serving: expect.objectContaining({ mode: "central" }),
     });
     expect(data.spec.reason).toContain("update the dr CLI");
     expect(data.nextStep.summary).toContain("restart the DR process (a new session, or the dr MCP server reconnected");
@@ -453,10 +453,10 @@ describe("project_status", () => {
     it("says what answers the session: the shared DR process by default, this dr mcp in process when it serves so (#2042)", async () => {
       await initModel(rootPath);
       const central = await projectStatus({ rootPath }, { installedCli: async () => null });
-      expect(central.server.serving).toMatchObject({ mode: "central", cliVersion: getCliVersion(), bundledSpec: getCliBundledSpecVersion() });
+      expect(central.server.serving).toMatchObject({ mode: "central" });
       expect(central.server.serving.summary).toContain("shared DR process");
-      // Beside spec.bundledSpec: the same spec, from the same process.
-      expect(central.spec.bundledSpec).toBe(central.server.serving.bundledSpec);
+      // Beside spec.bundledSpec: the spec this process bundles.
+      expect(central.spec.bundledSpec).toBe(getCliBundledSpecVersion());
     });
 
     it.serial("says it is serving in process, with why, and names the in-process restart (#2042)", async () => {
@@ -464,8 +464,8 @@ describe("project_status", () => {
       setServingInProcess({ inProcess: true, reason: "not-installed-dr", packageRoot: "/checkout/cli", installed: ["/global/cli"] });
       try {
         const data = await projectStatus({ rootPath }, { installedCli: async () => ({ version: getCliVersion(), spec: getCliBundledSpecVersion() }) });
-        expect(data.server.serving).toMatchObject({ mode: "in-process", cliVersion: getCliVersion(), packageRoot: "/checkout/cli" });
-        expect(data.server.serving.summary).toContain("serving in process");
+        expect(data.server.serving).toMatchObject({ mode: "in-process", packageRoot: "/checkout/cli" });
+        expect(data.server.serving.summary).toContain("Serving in process");
         expect(data.server.serving.summary).toContain("other than the installed dr");
       } finally {
         resetServing();
