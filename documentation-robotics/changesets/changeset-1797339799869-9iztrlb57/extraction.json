@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797339799869-9iztrlb57",
+  "changesetName": "extract-161f529..86256e0",
+  "gitHead": "fdd9821dd4eec715a82285e5da3525cd7377f672",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T13:16:24.247Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.stamp-updated-metadata",
+      "file": "cli/src/core/element.ts",
+      "symbol": "stampUpdatedMetadata",
+      "name": "stampUpdatedMetadata",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fold-into-staged-update",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "foldIntoStagedUpdate",
+      "name": "foldIntoStagedUpdate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-snapshot-fold-fold-into-snapshot",
+      "file": "cli/src/core/staged-snapshot-fold.ts",
+      "symbol": "foldIntoSnapshot",
+      "name": "staged-snapshot-fold foldIntoSnapshot",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing",
+      "name": "a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at",
+      "name": "a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element",
+      "name": "a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would",
+      "name": "a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)",
+      "name": "a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)",
+      "name": "a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)",
+      "name": "a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.mutation-handler::assigned-to::application.applicationfunction.mutation-handler-was-unstaged-add",
+    "application.applicationcomponent.staging-area-manager::accesses::application.dataobject.element",
+    "application.applicationcomponent.staging-area-manager::uses::application.applicationcomponent.annotation-store",
+    "application.applicationfunction.fold-into-staged-update::accesses::data-model.objectschema.staged-change",
+    "application.applicationfunction.fold-into-staged-update::depends-on::application.applicationfunction.compact-change",
+    "application.applicationfunction.fold-into-staged-update::depends-on::application.applicationfunction.next-sequence-number",
+    "application.applicationfunction.fold-into-staged-update::depends-on::application.applicationfunction.staged-snapshot-fold-fold-into-snapshot",
+    "application.applicationfunction.mutation-handler-execute-update::depends-on::application.applicationfunction.staged-snapshot-fold-fold-into-snapshot",
+    "application.applicationfunction.staged-changeset-storage-add-change::depends-on::application.applicationfunction.fold-into-staged-update",
+    "application.applicationfunction.staged-changeset-storage-add-changes::depends-on::application.applicationfunction.fold-into-staged-update",
+    "application.applicationfunction.stamp-updated-metadata::accesses::data-model.objectschema.element-metadata",
+    "testing.testcasesketch.a-landed-update-bumps-the-elements-metadata-2136-sets-updated-at-to-the-landing-time-and-increments-b0655853::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe::tests::application.applicationcomponent.staged-changeset-storage",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-folds-the-second-update-into-the-cce0ed9d::tests::application.applicationcomponent.staging-area-manager"
+  ],
+  "suggestedDeletes": []
+}

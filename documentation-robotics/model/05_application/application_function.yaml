@@ -1634,11 +1634,11 @@ application.applicationfunction.fold-into-snapshot:
   type: applicationfunction
   layer_id: application
   name: foldIntoSnapshot
-  description: An element snapshot staged by an add, with an update applied
+  description: "An element snapshot staged earlier (an add, or an update) with a later update applied: the keys the update changed take their new value, a cleared key is removed, untouched keys keep the earlier snapshot's value. Shared by MutationHandler and foldIntoStagedUpdate (#2053, #2238)."
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/core/mutation-handler.ts
+      - file: cli/src/core/staged-snapshot-fold.ts
         symbol: foldIntoSnapshot
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
@@ -1736,7 +1736,7 @@ application.applicationfunction.mutation-handler-execute-update:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeUpdate
-  description: Execute mutation for update operation. A second update to a base element the changeset already updates is folded into that staged update (its before kept, its after the newer snapshot), as an update to an added element is folded into the add, so one element is one staged update (#2053).
+  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
   source_reference:
     provenance: extracted
     locations:
@@ -3019,7 +3019,7 @@ application.applicationfunction.staged-changeset-storage-add-change:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage addChange
-  description: Add or update a change in the changeset's changes.yaml
+  description: Add a change to the changeset's changes.yaml; an update of an element that already has one staged update rewrites that update (foldIntoStagedUpdate) instead of stacking.
   source_reference:
     provenance: extracted
     locations:
@@ -3036,7 +3036,7 @@ application.applicationfunction.staged-changeset-storage-add-changes:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage addChanges
-  description: Add several changes, and rewrite some staged ones in place, in one write
+  description: Add several changes, and rewrite some staged ones in place, in one write; an update of an element that already has one staged update (earlier, or earlier in the batch) folds into it (foldIntoStagedUpdate).
   source_reference:
     provenance: extracted
     locations:
@@ -30862,7 +30862,7 @@ application.applicationfunction.create-viewer-link-opener:
   type: applicationfunction
   layer_id: application
   name: createViewerLinkOpener
-  description: "Builds the opener the link tools share: it loads the model, refuses (in an in-process dr mcp, a checkout build) when its CLI is newer than the shared process, before registering anything; resolves the call's checkout through the registry (registering a repository no project owns yet), starts or finds the central process, honours `restart` (never in process), and returns the authenticated link `resolveTarget` chose. Tests inject the registry, the central process, the stop and what this process serves as."
+  description: "Builds the opener the link tools share: it resolves the call's checkout through the registry (registering a repository no project owns yet), starts or finds the central process, honours `restart`, and returns the authenticated link `resolveTarget` chose. Tests inject the regis..."
   source_reference:
     provenance: extracted
     locations:
@@ -38316,7 +38316,7 @@ application.applicationfunction.decide-mcp-serving:
   type: applicationfunction
   layer_id: application
   name: decideMcpServing
-  description: "Whether `dr mcp` serves in process or bridges: DR_MCP_IN_PROCESS decides when set (1 in process, 0 bridges), else the binary running it is compared with the installed dr (below), and anything else serves in process. Its startup line says that the viewer tools register and start the shared process only when this build is not newer than it (#2270)."
+  description: "Whether `dr mcp` serves in process or bridges: DR_MCP_IN_PROCESS decides when set (1 in process, 0 bridges), else the binary running it is compared with the installed dr (below), and anything else serves in process."
   source_reference:
     provenance: extracted
     locations:
@@ -38350,7 +38350,7 @@ application.applicationfunction.serving-mode:
   type: applicationfunction
   layer_id: application
   name: servingMode
-  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart; the viewer tools read it to leave the shared process alone when this checkout build is newer (#2270)."
+  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart."
   source_reference:
     provenance: extracted
     locations:
@@ -38394,37 +38394,37 @@ application.applicationfunction.moved-from-evidence:
     created_at: 2026-12-15T14:15:18.307Z
     updated_at: 2026-12-15T14:15:18.307Z
     version: 1
-application.applicationfunction.checkout-viewer-refusal:
-  id: b7989af0-54bd-44e1-ae04-ca635337ab28
-  path: application.applicationfunction.checkout-viewer-refusal
+application.applicationfunction.stamp-updated-metadata:
+  id: b61436e4-d695-4a94-8c91-46675b25db88
+  path: application.applicationfunction.stamp-updated-metadata
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: checkoutViewerRefusal
-  description: "Why an in-process dr mcp must not register its root or start the shared process: the refusal (with how to proceed) when its CLI is newer than the running shared process or, with none running, than the installed dr, and for restart: true; null for a bridged session or a build that is not newer. Registers and starts nothing itself."
+  name: stampUpdatedMetadata
+  description: "The element metadata an update leaves: the base's own record carried forward with `updated_at` now and `version` one more. One rule for a landing and for a direct base update (#2136, #2238); the direct base update applies it only when the update changed a field."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/mcp/tools/central-viewer.ts
-        symbol: checkoutViewerRefusal
+      - file: cli/src/core/element.ts
+        symbol: stampUpdatedMetadata
   metadata:
-    created_at: 2026-12-15T14:39:31.455Z
-    updated_at: 2026-12-15T14:39:31.455Z
+    created_at: 2026-12-15T12:39:30.545Z
+    updated_at: 2026-12-15T12:39:30.545Z
     version: 1
-application.applicationfunction.installed-cli-versions:
-  id: 618c534e-43a5-4acf-9ad2-8069488da0bd
-  path: application.applicationfunction.installed-cli-versions
+application.applicationfunction.fold-into-staged-update:
+  id: 4df4adcc-7ea2-4de4-8606-d11777db5f6f
+  path: application.applicationfunction.fold-into-staged-update
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: installedCliVersions
-  description: The CLI versions of the installed dr's package folders an in-process dr mcp found when it decided to serve in process; what the viewer tools compare a checkout build with when no shared process runs.
+  name: foldIntoStagedUpdate
+  description: Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (its before kept, the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238).
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/utils/serving-mode.ts
-        symbol: installedCliVersions
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: foldIntoStagedUpdate
   metadata:
-    created_at: 2026-12-15T14:39:31.455Z
-    updated_at: 2026-12-15T14:39:31.455Z
+    created_at: 2026-12-15T12:39:30.545Z
+    updated_at: 2026-12-15T12:39:30.545Z
     version: 1

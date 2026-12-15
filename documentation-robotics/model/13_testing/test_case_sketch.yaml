@@ -74484,183 +74484,129 @@ testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-fi
     created_at: 2026-12-15T14:26:24.332Z
     updated_at: 2026-12-15T14:26:24.332Z
     version: 1
-testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251:
-  id: c76718cf-16fb-4196-ae45-d0544f73bfa3
-  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251
+testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad:
+  id: b8e194c2-bcd3-429d-97c1-17eb458f3ff9
+  path: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "review_open from an in-process dr mcp (a checkout build, #2270) > leaves a bridged session as it was: the same versions register, start and restart"
+  name: a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing
   attributes:
     status: automated
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/review-open.test.ts
-        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > leaves a bridged session as it was: the same versions register, start and restart"
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing
   metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
+    created_at: 2026-12-15T13:08:01.981Z
+    updated_at: 2026-12-15T13:08:01.981Z
     version: 1
-testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-restart-true-in-process-however-528698d4:
-  id: e806e62a-470d-40c2-8380-704903428384
-  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-restart-true-in-process-however-528698d4
+testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28:
+  id: 612e1e95-9155-446a-adc6-2f634eb4b70d
+  path: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses restart: true in process, however the versions compare"
+  name: a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at
   attributes:
     status: automated
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/review-open.test.ts
-        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses restart: true in process, however the versions compare"
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at
   metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
+    created_at: 2026-12-15T13:08:01.982Z
+    updated_at: 2026-12-15T13:08:01.982Z
     version: 1
-testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-no-process-runs-and-the-dce95533:
-  id: 7d4243ce-4bbd-4dbe-bf22-a26232393d21
-  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-no-process-runs-and-the-dce95533
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056:
+  id: 7a99f625-121d-4b56-8dbf-22014634c000
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when no process runs and the checkout is newer than the installed dr"
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element
   attributes:
     status: automated
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/review-open.test.ts
-        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when no process runs and the checkout is newer than the installed dr"
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element
   metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
+    created_at: 2026-12-15T13:08:01.982Z
+    updated_at: 2026-12-15T13:08:01.982Z
     version: 1
-testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-the-checkout-is-newer-than-0b142950:
-  id: c59307fa-b4ab-449a-8856-95561a9fed8b
-  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-the-checkout-is-newer-than-0b142950
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f:
+  id: f15546ce-5996-4894-8f83-cf13b7996153
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when the checkout is newer than the running shared process: registers nothing, starts nothing"
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would
   attributes:
     status: automated
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/review-open.test.ts
-        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when the checkout is newer than the running shared process: registers nothing, starts nothing"
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would
   metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
+    created_at: 2026-12-15T13:08:01.982Z
+    updated_at: 2026-12-15T13:08:01.982Z
     version: 1
-testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-no-process-fd2c455e:
-  id: 1a591336-e2c6-44bd-8e5a-c4d400258d7e
-  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-no-process-fd2c455e
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe:
+  id: 9556f216-6882-461a-9363-01d0b3c11a66
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when no process runs and the checkout is not newer than the installed dr, or no dr is installed"
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)
   attributes:
     status: automated
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/review-open.test.ts
-        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when no process runs and the checkout is not newer than the installed dr, or no dr is installed"
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)
   metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
+    created_at: 2026-12-15T13:08:01.983Z
+    updated_at: 2026-12-15T13:08:01.983Z
     version: 1
-testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-the-checkout-0cacf36a:
-  id: ebfb9b43-aad6-41db-95f7-d36295ae42f8
-  path: testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-the-checkout-0cacf36a
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86:
+  id: b870bc1a-f317-458a-aa9f-0af8c156c2ce
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when the checkout is not newer than the running shared process"
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)
   attributes:
     status: automated
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/review-open.test.ts
-        symbol: "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when the checkout is not newer than the running shared process"
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)
   metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
+    created_at: 2026-12-15T13:08:01.983Z
+    updated_at: 2026-12-15T13:08:01.983Z
     version: 1
-testing.testcasesketch.viewer-link-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-starts-nothing-when-the-de438363:
-  id: b71944f5-a17f-4ded-9153-23d5976bf3db
-  path: testing.testcasesketch.viewer-link-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-starts-nothing-when-the-de438363
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31:
+  id: 0fb63e45-3c74-439e-a7d7-1bfcc5471afe
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "viewer_link from an in-process dr mcp (a checkout build, #2270) > registers and starts nothing when the checkout is newer than the shared process, and links when it is not"
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)
   attributes:
     status: automated
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/viewer-link-tool.test.ts
-        symbol: "viewer_link from an in-process dr mcp (a checkout build, #2270) > registers and starts nothing when the checkout is newer than the shared process, and links when it is not"
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)
   metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
-    version: 1
-testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is:
-  id: 34593f4b-047b-4456-b7b4-e40bc3d9aa93
-  path: testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: decideMcpServing > serves in process when this binary is not the installed dr, and says which one is
-  attributes:
-    status: automated
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/tests/unit/utils/serving-mode.test.ts
-        symbol: decideMcpServing > serves in process when this binary is not the installed dr, and says which one is
-  metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
-    version: 1
-testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why:
-  id: e1704879-cb39-4382-9ece-5bfd269caf5b
-  path: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: what this process serves as > says in process, with the serving version, the spec it bundles and why
-  attributes:
-    status: automated
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/tests/unit/utils/serving-mode.test.ts
-        symbol: what this process serves as > says in process, with the serving version, the spec it bundles and why
-  metadata:
-    created_at: 2026-12-15T14:42:33.199Z
-    updated_at: 2026-12-15T14:42:33.199Z
-    version: 1
-testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-version-from-its-package-folder-and-says-none-77ae6ca9:
-  id: ab5bf69e-6ee9-495d-bcdd-7df246abd89c
-  path: testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-version-from-its-package-folder-and-says-none-77ae6ca9
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: what this process serves as > reads the installed dr's version from its package folder, and says none when it bridges
-  attributes:
-    status: automated
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/tests/unit/utils/serving-mode.test.ts
-        symbol: what this process serves as > reads the installed dr's version from its package folder, and says none when it bridges
-  metadata:
-    created_at: 2026-12-15T14:42:33.200Z
-    updated_at: 2026-12-15T14:42:33.200Z
+    created_at: 2026-12-15T13:08:01.984Z
+    updated_at: 2026-12-15T13:08:01.984Z
     version: 1

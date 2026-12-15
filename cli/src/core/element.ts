@@ -8,6 +8,19 @@ import type {
 } from "../types/index.js";
 
 /**
+ * The metadata an update leaves on an element: the record it had carried forward, `updated_at` now and
+ * `version` one more (an element with no version counts as version 1). One rule for a landing and for a
+ * direct base update, so both record a change the same way (#2136, #2238).
+ */
+export function stampUpdatedMetadata(metadata: ElementMetadata | undefined): ElementMetadata {
+  return {
+    ...metadata,
+    updated_at: new Date().toISOString(),
+    version: (metadata?.version ?? 1) + 1,
+  };
+}
+
+/**
  * Element class representing an individual architecture item
  *
  * Aligns with spec-node.schema.json structure for direct validation.

@@ -1,0 +1,17 @@
+id: changeset-1797338361993-xnr661yw5
+name: base-update-metadata-and-repeat-update-fold-2238
+description: |-
+  Close the two gaps #2237 left (#2238).
+
+  1. A direct base update (MutationHandler._executeBasePath, no changeset active) stamps `metadata.updated_at` and bumps `version`, through the same helper the landing uses since #2136.
+  2. A repeat update of one element staged outside MutationHandler (farm-sync-engine, upgrade-fills, workflow-step-insert, model-merge, codebase-extract) folds into the element's one staged update, in the staged-changeset storage's write, so `changeset_show` and `changeset_brief` count it once.
+
+  **In scope:** the MutationHandler, StagingAreaManager and StagedChangesetStorage elements and a shared stamp helper.
+  **Done when:** a direct base update bumps both fields; a repeat update staged via stage/stageMany counts once in changeset_show and changeset_brief.
+created: 2026-12-15T12:39:22.158Z
+modified: 2026-12-15T14:40:42.769Z
+status: committed
+baseSnapshot: v2:sha256:33a1a2fbfae916b4b7b4fd01bf307f88e585f500902d6918d8303ba86f4df8b9
+origin:
+  kind: plan
+purpose: plan

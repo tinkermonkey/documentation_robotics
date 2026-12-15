@@ -47,6 +47,7 @@ import type { BaseRead, ChangesetDrift } from "./changeset-base-index.js";
 import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
+import { stampUpdatedMetadata } from "./element.js";
 import { landingConflicts, LandingConflictError, mergeStagedUpdate, readLandingMerges, type LandingMerge } from "./landing-merge.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
@@ -1572,11 +1573,7 @@ export class StagingAreaManager {
                     ]);
                   }
                   Object.assign(element, merge?.data ?? elementData);
-                  element.metadata = {
-                    ...baseMetadata,
-                    updated_at: new Date().toISOString(),
-                    version: (baseMetadata?.version ?? 1) + 1,
-                  };
+                  element.metadata = stampUpdatedMetadata(baseMetadata);
                   if (sourceReference.present && !merge?.keepSourceReference) element.setSourceReference(sourceReference.value);
                   // Persist the mutation back to the underlying graph node.
                   // getElement() returns a new wrapper each time, so Object.assign
