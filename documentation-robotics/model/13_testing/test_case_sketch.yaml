@@ -74358,3 +74358,129 @@ testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-c
     created_at: 2026-12-15T14:16:22.254Z
     updated_at: 2026-12-15T14:16:22.254Z
     version: 1
+testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad:
+  id: b8e194c2-bcd3-429d-97c1-17eb458f3ff9
+  path: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a direct base update bumps the element's metadata (#2238) > leaves the metadata alone when the update changes nothing
+  metadata:
+    created_at: 2026-12-15T13:08:01.981Z
+    updated_at: 2026-12-15T13:08:01.981Z
+    version: 1
+testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28:
+  id: 612e1e95-9155-446a-adc6-2f634eb4b70d
+  path: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a direct base update bumps the element's metadata (#2238) > sets updated_at and increments version when no changeset is active, keeping created_at
+  metadata:
+    created_at: 2026-12-15T13:08:01.982Z
+    updated_at: 2026-12-15T13:08:01.982Z
+    version: 1
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056:
+  id: 7a99f625-121d-4b56-8dbf-22014634c000
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > does not fold an update into a delete, an add or an update of another element
+  metadata:
+    created_at: 2026-12-15T13:08:01.982Z
+    updated_at: 2026-12-15T13:08:01.982Z
+    version: 1
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f:
+  id: f15546ce-5996-4894-8f83-cf13b7996153
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would
+  metadata:
+    created_at: 2026-12-15T13:08:01.982Z
+    updated_at: 2026-12-15T13:08:01.982Z
+    version: 1
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe:
+  id: 9556f216-6882-461a-9363-01d0b3c11a66
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)
+  metadata:
+    created_at: 2026-12-15T13:08:01.983Z
+    updated_at: 2026-12-15T13:08:01.983Z
+    version: 1
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86:
+  id: b870bc1a-f317-458a-aa9f-0af8c156c2ce
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)
+  metadata:
+    created_at: 2026-12-15T13:08:01.983Z
+    updated_at: 2026-12-15T13:08:01.983Z
+    version: 1
+testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31:
+  id: 0fb63e45-3c74-439e-a7d7-1bfcc5471afe
+  path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/updates-record-what-changed.test.ts
+        symbol: a repeat update staged outside MutationHandler is one staged update (#2238) > StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)
+  metadata:
+    created_at: 2026-12-15T13:08:01.984Z
+    updated_at: 2026-12-15T13:08:01.984Z
+    version: 1

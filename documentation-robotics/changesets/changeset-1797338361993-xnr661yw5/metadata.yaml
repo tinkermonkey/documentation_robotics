@@ -9,7 +9,7 @@ description: |-
   **In scope:** the MutationHandler, StagingAreaManager and StagedChangesetStorage elements and a shared stamp helper.
   **Done when:** a direct base update bumps both fields; a repeat update staged via stage/stageMany counts once in changeset_show and changeset_brief.
 created: 2026-12-15T12:39:22.158Z
-modified: 2026-12-15T13:18:46.194Z
+modified: 2026-12-15T14:32:56.053Z
 status: committed
 baseSnapshot: v2:sha256:33a1a2fbfae916b4b7b4fd01bf307f88e585f500902d6918d8303ba86f4df8b9
 origin:

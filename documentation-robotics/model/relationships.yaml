@@ -6108,6 +6108,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.fold-into-staged-update
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.list-with-problems
   predicate: assigned-to
   layer: application
@@ -20419,6 +20424,21 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.fold-into-staged-update
+  target: application.applicationfunction.compact-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-into-staged-update
+  target: application.applicationfunction.fold-into-snapshot
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-into-staged-update
+  target: application.applicationfunction.next-sequence-number
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.fold-stream-line
   target: application.applicationfunction.session-init
   predicate: depends-on
@@ -26569,6 +26589,11 @@
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-update
   target: application.applicationfunction.staging-area-manager-stage
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-execute-update
+  target: application.applicationfunction.stamp-updated-metadata
   predicate: depends-on
   layer: application
   category: structural
@@ -36320,6 +36345,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-change
+  target: application.applicationfunction.fold-into-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-add-change
   target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
@@ -36372,6 +36402,11 @@
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-changes
   target: application.applicationfunction.file-lock-with-lock
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-add-changes
+  target: application.applicationfunction.fold-into-staged-update
   predicate: depends-on
   layer: application
   category: structural
@@ -37004,6 +37039,11 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.stamp-updated-metadata
   predicate: depends-on
   layer: application
   category: structural
@@ -37900,6 +37940,11 @@
 - source: application.applicationfunction.stamp-readme-versions
   target: application.applicationservice.project-upgrade-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.stamp-updated-metadata
+  target: application.dataobject.element
+  predicate: accesses
   layer: application
   category: structural
 - source: application.applicationfunction.stamped-channel
@@ -49352,6 +49397,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad
+  target: application.applicationfunction.mutation-handler-execute-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28
+  target: application.applicationfunction.mutation-handler-execute-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-sets-updated-at-and-increments-version-when-e834ee28
+  target: application.applicationfunction.stamp-updated-metadata
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
   target: application.applicationfunction.registered-input-schema
   predicate: tests
@@ -49612,6 +49675,36 @@
   category: structural
 - source: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
   target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056
+  target: application.applicationfunction.fold-into-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f
+  target: application.applicationfunction.fold-into-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe
+  target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86
+  target: application.applicationfunction.staged-changeset-storage-add-change
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31
+  target: application.applicationfunction.staged-changeset-storage-add-changes
   predicate: tests
   layer: testing
   targetLayer: application
