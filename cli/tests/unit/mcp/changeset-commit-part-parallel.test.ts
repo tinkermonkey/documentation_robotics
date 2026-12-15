@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import yaml from "yaml";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -85,6 +86,127 @@ afterEach(async () => {
   clearModelCache();
   await rm(rootPath, { recursive: true, force: true });
 });
+
+describe("part record edges (#2302)", () => {
+  async function landAlpha(): Promise<{ planId: string; recordFile: string }> {
+    await changesetCreateHandler({ name: "roadmap", description: "Two features", rootPath });
+    await add("product", "feature", "alpha", feature);
+    await add("product", "feature", "beta", feature);
+    const planId = (await loadPlan("roadmap")).id!;
+    expect(parse(await call("changeset_commit", { changeset: "roadmap", ids: ["product.feature.alpha"] })).status).toBe("committed");
+    const dir = join(rootPath, "documentation-robotics", "changesets", planId, "landed");
+    const [file] = await readdir(dir);
+    return { planId, recordFile: join(dir, file) };
+  }
+
+  for (const [label, content, message] of [
+    ["conflict markers", "<<<<<<< HEAD\nid: a\n=======\nid: b\n>>>>>>> other\n", "conflict markers"],
+    ["not a record", "- just\n- a list\n", "is not a record"],
+    ["invalid YAML", "id: [unclosed\n", "not valid YAML"],
+  ] as const) {
+    it(`reports a record with ${label} as a changeset problem, and refuses to land the plan`, async () => {
+      const { planId, recordFile } = await landAlpha();
+      // Not the active changeset: an unreadable active one stops the model from loading at all.
+      await call("changeset_deactivate", {});
+      await writeFile(recordFile, content);
+      clearModelCache();
+
+      // The plan is unreadable, not read without the record (which would stage alpha again).
+      await expect(new StagedChangesetStorage(rootPath).load(planId)).rejects.toThrow(message);
+      const { changesets, unreadable } = await new StagedChangesetStorage(rootPath).listWithProblems();
+      expect(changesets.some((c) => c.id === planId)).toBe(false);
+      expect(unreadable.find((u) => u.id === planId)?.error).toContain(recordFile);
+      expect(unreadable.find((u) => u.id === planId)?.error).toContain("git checkout");
+
+      const listed = parse(await call("changeset_list", {}));
+      expect(listed.unreadable.map((u: any) => u.id)).toContain(planId);
+
+      const status = parse(await call("project_status", {}));
+      expect(status.changesets.unreadable.map((u: any) => u.id)).toContain(planId);
+      expect(status.nextStep.summary).toContain("could not be read");
+
+      const refused = await call("changeset_commit", { changeset: "roadmap", ids: ["product.feature.beta"] });
+      expect(refused.isError).toBe(true);
+      expect(refused.content[0].text).toContain(recordFile);
+    });
+  }
+
+  it("keeps one record when the same part is landed again on one branch", async () => {
+    const { planId, recordFile } = await landAlpha();
+    const dir = join(rootPath, "documentation-robotics", "changesets", planId, "landed");
+    const before = await readFile(recordFile, "utf-8");
+
+    // A retry after the trim already ran (the landing's own removal repeated): no second record.
+    const { StagingAreaManager } = await import("../../../src/core/staging-area.js");
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath, { lazyLoad: false }));
+    const record = yaml.parse(before);
+    const alpha = { type: "add", elementId: "product.feature.alpha", layerName: "product", after: {}, sequenceNumber: 0, timestamp: record.at } as any;
+    await manager.removeLanded(planId, [alpha], { ...record, id: "changeset-retry", changeset: "roadmap-landed-retry" });
+    expect(await readdir(dir)).toHaveLength(1);
+    expect(await readFile(recordFile, "utf-8")).toBe(before);
+
+    // Landing the same ids again finds nothing of the plan left to land.
+    const again = await call("changeset_commit", { changeset: "roadmap", ids: ["product.feature.alpha"] });
+    expect(again.isError).toBe(true);
+    expect(await readdir(dir)).toHaveLength(1);
+    expect((await loadPlan("roadmap")).landed).toHaveLength(1);
+  });
+
+  it("names two branches' identical parts apart, and the merged plan lists both", async () => {
+    await changesetCreateHandler({ name: "roadmap", description: "Two features", rootPath });
+    await add("product", "feature", "alpha", feature);
+    await add("product", "feature", "beta", feature);
+    await ensureChangesetMergeRule(rootPath);
+    await writeFile(join(rootPath, ".gitignore"), ".dr/\n");
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-q", "-m", "plan");
+
+    const names: string[] = [];
+    for (const branch of ["a", "b"]) {
+      git("checkout", "-q", "main");
+      git("checkout", "-q", "-b", branch);
+      clearModelCache();
+      const landed = parse(await call("changeset_commit", { changeset: "roadmap", ids: ["product.feature.alpha"] }));
+      expect(landed.status).toBe("committed");
+      names.push(landed.name);
+      git("add", "-A");
+      git("commit", "-q", "-m", `land alpha on ${branch}`);
+    }
+    // The same part, landed twice: two names, and so two folders and two records.
+    expect(names[0]).not.toBe(names[1]);
+
+    git("checkout", "-q", "a");
+    try {
+      git("merge", "-q", "--no-edit", "b");
+    } catch {
+      // The base model's files conflict (both branches added alpha): not this test's subject.
+    }
+    const records = await readdir(join(rootPath, "documentation-robotics", "changesets", (await loadPlanId()), "landed"));
+    expect(records).toHaveLength(2);
+    expect(new Set(names).size).toBe(2);
+    // The merged plan lists both parts under their own names, and alpha is not staged again.
+    const merged = await loadPlan("roadmap");
+    expect(merged.landed!.map((p) => p.changeset).sort()).toEqual([...names].sort());
+    expect(merged.changes.map((c) => c.elementId)).toEqual(["product.feature.beta"]);
+  });
+
+  it("landedPartName: a nonce makes identical parts differ, an explicit one is repeatable, a taken name falls back", async () => {
+    const { landedPartName } = await import("../../../src/core/landed-part-records.js");
+    const change = { type: "add", elementId: "product.feature.alpha", layerName: "product", after: {}, sequenceNumber: 0, timestamp: "t" } as any;
+    const none = new Set<string>();
+    expect(landedPartName("p", "id", [change], none)).not.toBe(landedPartName("p", "id", [change], none));
+    const fixed = landedPartName("p", "id", [change], none, "n");
+    expect(landedPartName("p", "id", [change], none, "n")).toBe(fixed);
+    const longer = landedPartName("p", "id", [change], new Set([fixed]), "n");
+    expect(longer).not.toBe(fixed);
+    expect(longer).toMatch(/^p-landed-[0-9a-f]{12}$/);
+  });
+});
+
+async function loadPlanId(): Promise<string> {
+  return (await loadPlan("roadmap")).id!;
+}
 
 describe("parts of one plan landed in parallel (#2167)", () => {
   it("two branches each land a part of one plan and merge with no conflict in the plan's files", async () => {
