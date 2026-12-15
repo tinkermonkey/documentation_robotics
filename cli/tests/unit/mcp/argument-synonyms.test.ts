@@ -206,3 +206,25 @@ describe("a call through the tool surface", () => {
     expect(text).toContain("top-level");
   });
 });
+
+describe("a boolean sent as a string (#2173)", () => {
+  const schema = registeredInputSchema("t", {
+    rebaseline: z.union([z.boolean(), z.literal("preview")]).optional(),
+    flag: z.boolean().optional(),
+    name: z.string().optional(),
+    mode: z.enum(["true", "other"]).optional(),
+  });
+
+  it("reads \"true\" and \"false\" as booleans for a field that takes a boolean", () => {
+    expect(schema.parse({ rebaseline: "true", flag: "false" })).toMatchObject({ rebaseline: true, flag: false });
+    expect(schema.parse({ rebaseline: "preview" })).toMatchObject({ rebaseline: "preview" });
+  });
+
+  it("leaves a field that takes the string as sent", () => {
+    expect(schema.parse({ name: "true", mode: "true" })).toMatchObject({ name: "true", mode: "true" });
+  });
+
+  it("still refuses a string that is not a boolean", () => {
+    expect(schema.safeParse({ flag: "yes" }).success).toBe(false);
+  });
+});
