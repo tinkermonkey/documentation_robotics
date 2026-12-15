@@ -693,3 +693,20 @@ motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr
     created_at: 2026-12-15T14:39:31.455Z
     updated_at: 2026-12-15T14:39:31.455Z
     version: 1
+motivation.requirement.parallel-part-landings-merge-cleanly:
+  id: 5278b00d-f14e-46cf-91c7-ae646a87f399
+  path: motivation.requirement.parallel-part-landings-merge-cleanly
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Parallel part landings merge cleanly
+  description: Two branches that each land a part of the same staged plan merge in git without a conflict in the plan's files, and a part lands when the elements it needs are in the base, whatever the status of the plan it depends on.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "Acceptance (#2167): a part is named <plan>-landed-<short hash of its changes>, so two branches never pick the same name for different parts; each part's record is a file of its own in the plan's folder, so neither branch edits a file the other edits; old -landed-N names and landed: lists in metadata.yaml still read. A part of a plan whose dependency landed only in parts is refused only for the elements it links to or changes that are neither in the base nor in the part, named."
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1

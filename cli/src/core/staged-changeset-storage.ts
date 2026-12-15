@@ -37,6 +37,7 @@ import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { ensureChangesetMergeRule } from "./git-attributes.js";
+import { dropLandedChanges, hasRecordFile, landedChangeHash, landedRevision, readLandedRecords, writeLandedRecord, changeContent } from "./landed-part-records.js";
 
 /**
  * How many unstaged changes a changeset keeps as tombstones. Older ones are dropped (and
@@ -304,13 +305,6 @@ export async function changesetFilesStamp(changesetPath: string): Promise<string
 /**
  * Storage manager for staged changesets using YAML format
  */
-/** JSON with sorted keys, to compare two copies of one change. */
-function stableJson(value: unknown): string {
-  return JSON.stringify(value, (_key, v) =>
-    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v
-  );
-}
-
 export class StagedChangesetStorage {
   private changesetsDir: string;
   private rootPath: string;
@@ -443,10 +437,14 @@ export class StagedChangesetStorage {
       if (unstaged) unstaged.splice(0, unstaged.length, ...dedupeTombstones(unstaged));
 
       // A change git's union merge brought back (one branch unstaged it, the other left its line) is
-      // unstaged still: its tombstone says so (#1929)
-      const changes = dropUnstagedChanges(parsedChanges, unstaged ?? []);
+      // unstaged still: its tombstone says so (#1929). One that landed as a part is in the base: its
+      // part's record says so (#2167).
+      const records = await readLandedRecords(changesetPath);
+      const changes = dropLandedChanges(dropUnstagedChanges(parsedChanges, unstaged ?? []), records);
       const prunedThrough = typeof metadata.unstagedPrunedThrough === "number" ? metadata.unstagedPrunedThrough : undefined;
-      const stored = typeof metadata.lastSequence === "number" ? metadata.lastSequence : undefined;
+      // The number a part's removal took is in its record, not in metadata.yaml (#2167).
+      const storedLast = typeof metadata.lastSequence === "number" ? metadata.lastSequence : -1;
+      const stored = Math.max(storedLast, landedRevision(records)) >= 0 ? Math.max(storedLast, landedRevision(records)) : undefined;
       const bookkeeping = {
         lastSequence: stored,
         unstaged,
@@ -488,7 +486,9 @@ export class StagedChangesetStorage {
       if (unstaged) data.unstaged = unstaged;
       const origin = readOrigin(metadata.origin);
       if (origin) data.origin = origin;
-      if (Array.isArray(metadata.landed) && metadata.landed.length > 0) data.landed = metadata.landed;
+      // Parts recorded in metadata.yaml before #2167, then the ones with a file of their own.
+      const landed = [...(Array.isArray(metadata.landed) ? (metadata.landed as LandedPart[]) : []), ...records];
+      if (landed.length > 0) data.landed = landed;
       Object.assign(data, purposeFields(readPurpose(metadata)));
       if (Array.isArray(metadata.dependsOn)) {
         const dependsOn = metadata.dependsOn.filter((d: unknown): d is string => typeof d === "string" && d.length > 0);
@@ -534,15 +534,20 @@ export class StagedChangesetStorage {
     // do not conflict in metadata.yaml (#1705): `lastSequence` is kept only when a number was used
     // that the changes and tombstones do not show (a part landed, an unstage was undone), and
     // `modified` only when a later write than the newest change set it. `stats` is never stored.
+    // A part's removal took a number its record keeps (#2167): not stored here either.
+    const recordRevision = landedRevision((changeset.landed ?? []).filter(hasRecordFile));
     const derivedLast = nextSequenceNumber({
       changes: numbered,
       unstaged: changeset.unstaged,
       unstagedPrunedThrough: changeset.unstagedPrunedThrough,
+      ...(recordRevision >= 0 ? { lastSequence: recordRevision } : {}),
     }) - 1;
     const lastSequence =
       changeset.lastSequence !== undefined && changeset.lastSequence > derivedLast ? changeset.lastSequence : undefined;
     const newest = newestChangeTime(changeset.created, numbered);
     const keepModified = newest === undefined || timeOf(changeset.modified) - newest > MODIFIED_FOLLOWS_CHANGES_MS;
+
+    const legacyLanded = (changeset.landed ?? []).filter((part) => !hasRecordFile(part));
 
     // Prepare metadata (all fields except changes)
     const metadata = {
@@ -557,7 +562,8 @@ export class StagedChangesetStorage {
       ...(changeset.purpose
         ? purposeFields({ purpose: changeset.purpose, verifies: changeset.verifies, scope: changeset.scope })
         : {}),
-      ...(changeset.landed?.length ? { landed: changeset.landed } : {}),
+      // Only parts that landed before #2167: a newer part's record is a file of its own (landed/).
+      ...(legacyLanded.length ? { landed: legacyLanded } : {}),
       ...(changeset.dependsOn?.length ? { dependsOn: changeset.dependsOn } : {}),
       ...(lastSequence !== undefined ? { lastSequence } : {}),
       ...(changeset.unstagedPrunedThrough !== undefined
@@ -1000,29 +1006,41 @@ export class StagedChangesetStorage {
   /**
    * Take the changes with these sequence numbers out of a plan because they landed as a part of it
    * (#1388), and record the part. Under the plan's file lock, on a fresh read: what was staged since
-   * stays. The removal is a revision of its own (it takes the next sequence number) but leaves no
-   * tombstones: these changes were not unstaged, they are in the base.
+   * stays. The part's record is a file of its own (`landed/<part id>.yaml`, #2167), which also keeps
+   * the sequence number the removal took and each change that left: metadata.yaml is not written
+   * for it, so two branches that each land a part of the plan don't edit the same file. The removal
+   * leaves no tombstones: these changes were not unstaged, they are in the base.
+   *
+   * @returns the sequence numbers of changes edited since they were copied, which stay staged
    */
   async removeLanded(id: string, landed: StagedChange[], part: LandedPart): Promise<number[]> {
-    const content = (c: StagedChange) => stableJson({ type: c.type, elementId: c.elementId, layerName: c.layerName, before: c.before, after: c.after });
-    const landedBy = new Map(landed.map((c) => [c.sequenceNumber, content(c)]));
+    const landedBy = new Map(landed.map((c) => [c.sequenceNumber, changeContent(c)]));
     return new FileLock(this.getChangesetPath(id)).withLock(async () => {
       const changeset = await this.loadStaged(id);
       const numbered = withSequenceNumbers(changeset.changes);
       // A change edited since it was copied (a model_update folded into it keeps its number) is not
       // what landed: it stays, so the edit is not lost.
-      const gone = new Set<number>();
+      const gone: StagedChange[] = [];
       const kept: number[] = [];
       for (const c of numbered) {
         const was = landedBy.get(c.sequenceNumber);
         if (was === undefined) continue;
-        if (was === content(c)) gone.add(c.sequenceNumber);
+        if (was === changeContent(c)) gone.push(c);
         else kept.push(c.sequenceNumber);
       }
-      changeset.lastSequence = nextSequenceNumber({ ...changeset, changes: numbered });
-      changeset.changes = numbered.filter((c) => !gone.has(c.sequenceNumber));
-      changeset.landed = [...(changeset.landed ?? []), part];
-      changeset.updateModified();
+      // Nothing left to take out (a retry after the trim already ran): no record, so no phantom part.
+      if (gone.length === 0) return kept;
+      const goneSequences = new Set(gone.map((c) => c.sequenceNumber));
+      const record: LandedPart = {
+        ...part,
+        revision: nextSequenceNumber({ ...changeset, changes: numbered }),
+        changes: gone.map((c) => ({ sequence: c.sequenceNumber, hash: landedChangeHash(c) })),
+      };
+      // The record first: if the plan's write fails after it, the load drops what the record names.
+      await writeLandedRecord(this.getChangesetPath(id), record);
+      changeset.lastSequence = record.revision;
+      changeset.changes = numbered.filter((c) => !goneSequences.has(c.sequenceNumber));
+      changeset.landed = [...(changeset.landed ?? []), record];
       await this.save(changeset);
       await recordChangesetWrite(this.rootPath, id);
       return kept;

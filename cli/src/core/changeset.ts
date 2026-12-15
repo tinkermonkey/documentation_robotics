@@ -341,7 +341,7 @@ export interface StagedChangesetData {
   verifies?: string;
   /** For a verification record: what its extraction read. */
   scope?: VerificationScope;
-  /** Parts of this plan that landed on their own (metadata.yaml). */
+  /** Parts of this plan that landed on their own: legacy ones in metadata.yaml, the rest in landed/ (#2167). */
   landed?: LandedPart[];
   /**
    * Ids of the staged changesets this one builds on (#1292). Their staged elements and links resolve
@@ -374,6 +374,14 @@ export interface LandedPart {
   relationships: number;
   /** Links that crossed the boundary and stayed staged in the plan. */
   leftStaged?: number;
+  /**
+   * The changes that left the plan, by sequence and content hash (#2167). Set on a part recorded in
+   * a file of its own (`landed/<part id>.yaml`, see landed-part-records.ts); absent on a part
+   * recorded in the plan's metadata.yaml before that.
+   */
+  changes?: Array<{ sequence: number; hash: string }>;
+  /** The sequence number the removal took from the plan, so the plan never reuses it (#2167). */
+  revision?: number;
 }
 
 /**

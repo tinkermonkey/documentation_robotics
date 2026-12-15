@@ -148,7 +148,8 @@ describe("landing part of a plan (#1388)", () => {
 
     const landed = parse(await call("changeset_commit", { changeset: "roadmap", milestone: M1, crossing: "include" }));
     expect(landed.status).toBe("committed");
-    expect(landed.name).toBe("roadmap-landed");
+    // Named by a hash of the part's changes, never a running number (#2167).
+    expect(landed.name).toMatch(/^roadmap-landed-[0-9a-f]{8}$/);
     expect(landed.partOf.plan).toMatchObject({ name: "roadmap", status: "staged" });
     expect(landed.partOf.part.lands.elements).toBe(3);
 
@@ -166,11 +167,20 @@ describe("landing part of a plan (#1388)", () => {
     const text = JSON.stringify(plan);
     expect(text).toContain("crowd-control");
     expect(text).not.toContain("export-csv");
-    const record = await readFile(join(rootPath, "documentation-robotics", "changesets", plan.id, "metadata.yaml"), "utf-8");
-    expect(record).toContain("landed:");
-    expect(record).toContain("roadmap-landed");
+    // The part's record is a file of its own; the plan's metadata.yaml does not list it (#2167).
+    const planDir = join(rootPath, "documentation-robotics", "changesets", plan.id);
+    expect(await readFile(join(planDir, "metadata.yaml"), "utf-8")).not.toContain("landed:");
+    const record = await readFile(join(planDir, "landed", `${landed.id}.yaml`), "utf-8");
+    expect(record).toContain(landed.name);
+    expect(record).toContain("revision:");
+    const { StagedChangesetStorage } = await import("../../../src/core/staged-changeset-storage.js");
+    const loaded = await new StagedChangesetStorage(rootPath).load(plan.id);
+    expect(loaded!.landed!.map((p) => p.changeset)).toEqual([landed.name]);
+    // changeset_show names the part too (#2167).
+    const shown = parse(await call("changeset_show", { changeset: "roadmap" }));
+    expect(shown.landedParts.map((p: { changeset: string }) => p.changeset)).toEqual([landed.name]);
     // The landed half is a committed changeset in the model's history.
-    expect((await readLandings(rootPath)).map((l) => l.entry.name)).toContain("roadmap-landed");
+    expect((await readLandings(rootPath)).map((l) => l.entry.name)).toContain(landed.name);
 
     // The rest lands as before.
     const rest = parse(await call("changeset_commit", { changeset: "roadmap" }));
