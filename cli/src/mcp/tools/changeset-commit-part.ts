@@ -110,6 +110,22 @@ function crossingRefusal(plan: PartPlan, changesetName: string): CLIError {
   );
 }
 
+/**
+ * What `crossing: "include"` adds, each far end with the links that pulled it in. An included element
+ * lands whole, so its own links to elements outside the part stay staged and it may not validate alone
+ * (a parent that is not landing, say): the agent checks each one.
+ */
+function includedBecause(plan: PartPlan) {
+  return plan.included.map((id) => {
+    const stays = plan.crossing.filter((l) => l.inside === id);
+    return {
+      element: id,
+      because: plan.includedVia.filter((l) => l.outside === id).map((l) => `${linkText(l)} (${l.inside} is in the part)`),
+      ...(stays.length > 0 ? { linksStayStaged: stays.map((l) => `${linkText(l)} (not in the part: ${l.outside})`) } : {}),
+    };
+  });
+}
+
 /** What the part is, counted: what lands, what stays, what crosses. */
 function partSection(plan: PartPlan, changeset: Changeset) {
   return {
@@ -117,7 +133,7 @@ function partSection(plan: PartPlan, changeset: Changeset) {
     crossingPolicy: plan.policy,
     lands: { elements: plan.elements.length, relationships: plan.relationships, changes: plan.sequences.length },
     elements: plan.elements,
-    ...(plan.included.length > 0 ? { includedForCrossingLinks: plan.included } : {}),
+    ...(plan.included.length > 0 ? { includedForCrossingLinks: plan.included, includedBecause: includedBecause(plan) } : {}),
     stays: { ...plan.remaining, of: changeset.changes.length },
     ...(plan.crossing.length > 0 ? { crossing: crossingSection(plan) } : {}),
     ...(plan.unknownIds.length > 0 ? { unknownIds: plan.unknownIds, unknownNote: "The plan changes none of these ids, so they are not part of it." } : {}),

@@ -129,6 +129,13 @@ describe("landing part of a plan (#1388)", () => {
     expect(preview.partial.lands.elements).toBe(1);
   });
 
+  it("previews what crossing include adds, with the links that pulled it in (#2168)", async () => {
+    const preview = parse(await call("changeset_commit_preview", { changeset: "roadmap", ids: [F1], crossing: "include" }));
+    expect(preview.partial.includedForCrossingLinks.length).toBeGreaterThan(0);
+    expect(preview.partial.includedBecause.map((b: any) => b.element)).toEqual(preview.partial.includedForCrossingLinks);
+    for (const b of preview.partial.includedBecause) expect(b.because.join("\n")).toContain(b.element);
+  });
+
   it("refuses to land a part with crossing links unless told what to do, and lands nothing", async () => {
     const result = await call("changeset_commit", { changeset: "roadmap", ids: [F1] });
     expect(result.isError).toBe(true);
