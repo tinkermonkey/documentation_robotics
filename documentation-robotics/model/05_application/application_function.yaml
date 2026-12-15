@@ -38403,7 +38403,7 @@ application.applicationfunction.checkout-viewer-refusal:
   name: checkoutViewerRefusal
   description: "Why an in-process dr mcp must not register its root or start the shared process: the refusal (with how to proceed) when its CLI is newer than the running shared process or, with none running, than the installed dr, and for restart: true; null for a bridged session or a build that is not newer. Registers and starts nothing itself."
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
       - file: cli/src/mcp/tools/central-viewer.ts
         symbol: checkoutViewerRefusal
@@ -38420,7 +38420,7 @@ application.applicationfunction.installed-cli-versions:
   name: installedCliVersions
   description: The CLI versions of the installed dr's package folders an in-process dr mcp found when it decided to serve in process; what the viewer tools compare a checkout build with when no shared process runs.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
       - file: cli/src/utils/serving-mode.ts
         symbol: installedCliVersions

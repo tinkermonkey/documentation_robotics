@@ -1,0 +1,10 @@
+id: changeset-1797346075493-gsug4cnr4
+name: close-model-gaps-pr-2277
+description: "Close the model gaps found reviewing PR #2277 (#2270): the guard's dependencies on `isOlderViewer` and `findRunningServer`, `ReviewOpenDeps`' new fields, and extracted provenance on the four elements the PR landed from the as-built extract."
+created: 2026-12-15T14:47:55.541Z
+modified: 2026-12-15T14:48:25.026Z
+status: committed
+baseSnapshot: v2:sha256:404ea56047fd2f83f170f98fd90d96b3071e6512eba34e17ccda0914571f6da2
+origin:
+  kind: plan
+purpose: plan

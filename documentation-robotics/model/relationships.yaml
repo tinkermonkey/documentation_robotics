@@ -13778,6 +13778,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.checkout-viewer-refusal
+  target: application.applicationfunction.find-running-server
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
+  target: application.applicationfunction.is-older-viewer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.checkout-viewer-refusal
   target: application.applicationservice.create-review-open-handler
   predicate: realizes
   layer: application

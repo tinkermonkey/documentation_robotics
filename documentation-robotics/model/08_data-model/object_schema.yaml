@@ -8573,6 +8573,7 @@ data-model.objectschema.review-open-deps:
   type: objectschema
   layer_id: data-model
   name: ReviewOpenDeps
+  description: "What review_open and viewer_link take besides their arguments: the registry, the running-process lookup, ensureCentralServer, the stop, this CLI's version and pid, and (#2270) whether this process serves in process and the installed dr's CLI versions, so a checkout build leaves the shared process alone when it is newer."
   attributes:
     type: object
   source_reference:
@@ -23706,7 +23707,7 @@ data-model.objectschema.checkout-viewer-context:
   attributes:
     type: object
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
       - file: cli/src/mcp/tools/central-viewer.ts
         symbol: CheckoutViewerContext
