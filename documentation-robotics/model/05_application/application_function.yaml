@@ -599,7 +599,7 @@ application.applicationfunction.code-changes-since:
   type: applicationfunction
   layer_id: application
   name: codeChangesSince
-  description: Files changed between the merge base of `since` and HEAD, and in the working tree, relative to `codebaseRoot`.
+  description: "Files changed between the merge base of `since` and HEAD, and in the working tree, relative to `codebaseRoot`. When `since` is a local branch behind its upstream, the result carries behindUpstream: the upstream's merge base and both ranges' file counts (#2191)."
   source_reference:
     provenance: extracted
     locations:
@@ -36221,7 +36221,7 @@ application.applicationfunction.normalize-accept-deletes:
   type: applicationfunction
   layer_id: application
   name: normalizeAcceptDeletes
-  description: 'acceptDeletes as a list of items (#1973): a list, one item, or the string "all" (every suggested delete) or an evidence kind. Any other string is refused, naming the forms.'
+  description: 'acceptDeletes as a list of items (#1973): a list, one item, a JSON string of either, or a string: "all" (every suggested delete) or an evidence kind. JSON text is checked like an item, so an unknown key is named with the keys an item takes (#2258). Any other string is refused, naming the forms.'
   source_reference:
     provenance: extracted
     locations:
@@ -38240,4 +38240,72 @@ application.applicationfunction.suggested-link-conflicts:
   metadata:
     created_at: 2026-12-15T01:50:16.251Z
     updated_at: 2026-12-15T01:50:16.251Z
+    version: 1
+application.applicationfunction.plan-as-built-refusal:
+  id: 49997c01-d1b5-49c1-834f-33fc574e949d
+  path: application.applicationfunction.plan-as-built-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planAsBuiltRefusal
+  description: "The refusal when codebase_extract's changeset names a staged changeset that is not an as-built record (a plan): staging into it would change its purpose (#2050). Names the plan as plan with since and a new changeset name to pass instead."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: planAsBuiltRefusal
+  metadata:
+    created_at: 2026-12-15T12:54:20.574Z
+    updated_at: 2026-12-15T12:54:20.574Z
+    version: 1
+application.applicationfunction.behind-its-upstream:
+  id: c230992b-63ae-4aeb-bfd9-4037c70caaea
+  path: application.applicationfunction.behind-its-upstream
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: behindItsUpstream
+  description: Whether `since` names a local branch the upstream (@{upstream}, else origin/<name>) has moved past, with the upstream's merge base and the file counts of both ranges (#2191). Undefined for anything else.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/code-changes.ts
+        symbol: behindItsUpstream
+  metadata:
+    created_at: 2026-12-15T12:54:20.574Z
+    updated_at: 2026-12-15T12:54:20.574Z
+    version: 1
+application.applicationfunction.behind-upstream-warning:
+  id: 91cded6d-7148-4a2f-a526-54e7d9abb483
+  path: application.applicationfunction.behind-upstream-warning
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: behindUpstreamWarning
+  description: "The sinceWarning text for a since branch behind its upstream: the range read, the one the upstream gives, and the since to pass (#2191)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: behindUpstreamWarning
+  metadata:
+    created_at: 2026-12-15T12:54:20.575Z
+    updated_at: 2026-12-15T12:54:20.575Z
+    version: 1
+application.applicationfunction.visibility-matches:
+  id: 652eb49a-b6de-487a-bb4b-3b5fe02d11af
+  path: application.applicationfunction.visibility-matches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: visibilityMatches
+  description: "Whether a card satisfies a visibility condition: one of its own visibility (none for a card with none), or nested for a function declared inside another (#2261). Rules and the view filter share it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/visibility.ts
+        symbol: visibilityMatches
+  metadata:
+    created_at: 2026-12-15T12:54:20.575Z
+    updated_at: 2026-12-15T12:54:20.575Z
     version: 1

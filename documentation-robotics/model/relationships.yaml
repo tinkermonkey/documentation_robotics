@@ -10001,6 +10001,29 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.behind-its-upstream
+  target: data-model.objectschema.behind-upstream
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.behind-upstream-warning
+  target: data-model.objectschema.behind-upstream
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.behind-upstream-warning
+  target: data-model.objectschema.code-changes-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.behind-upstream-warning
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.binary-version
   target: application.applicationfunction.parse-version
   predicate: depends-on
@@ -14404,6 +14427,17 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.code-changes-since
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.code-changes-since
+  target: application.applicationfunction.behind-its-upstream
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-changes-since
   target: application.applicationfunction.parse-hunks
   predicate: depends-on
   layer: application
@@ -15710,6 +15744,11 @@
   category: structural
 - source: application.applicationfunction.compile-rule
   target: application.applicationfunction.parse-decision
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compile-rule
+  target: application.applicationfunction.visibility-matches
   predicate: depends-on
   layer: application
   category: structural
@@ -19910,6 +19949,11 @@
   category: structural
 - source: application.applicationfunction.filter-cards
   target: application.applicationfunction.files-matcher
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.filter-cards
+  target: application.applicationfunction.visibility-matches
   predicate: depends-on
   layer: application
   category: structural
@@ -28228,6 +28272,17 @@
 - source: application.applicationfunction.pipeline-orchestrator-execute-pipeline
   target: application.applicationfunction.snapshot-storage-save
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-as-built-refusal
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-as-built-refusal
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.plan-coverage
@@ -63943,54 +63998,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationcomponent.staging-area-manager
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.clear-model-cache
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.model-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.staging-area-manager-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.write-index-meta
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationfunction.write-session
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationservice.changeset-create-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-declares-extractions-purpose-on-a-changeset-it-stages-into-6b160bd3
-  target: application.applicationservice.create-codebase-extract-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-keeps-a-class-changed-in-range-when-lines-of-its-own-changed-7d7bea82
   target: application.applicationfunction.write-index-meta
   predicate: tests
@@ -65337,6 +65344,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-stages-the-delete-of-an-element-whose-file-was-deleted-in-the-range-marked-with-da9c0199
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-read-as-json-text-is-the-items-89589464
+  target: application.applicationfunction.normalize-accept-deletes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -75967,6 +75980,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.helpers-names-a-since-branch-that-is-behind-its-upstream-and-the-range-the-upstreams-merge-base-22ec7091
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.helpers-parses-git-name-status-output-renames-included
   target: application.applicationfunction.parse-name-status
   predicate: tests
@@ -82592,6 +82611,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-rules-a-typed-item-that-names-files-beats-a-none-rule-kept-in-the-file-and-lists-the-cards-de3471de
+  target: application.applicationfunction.compile-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-accepts-visibility-nested-the-value-the-cards-and-by-kind-report-for-a-function-98f4f296
   target: application.applicationfunction.compile-rule
   predicate: tests
   layer: testing
@@ -92169,6 +92194,12 @@
   category: structural
 - source: testing.testcasesketch.triage-views-names-a-card-with-no-visibility-none-in-the-rows-and-the-filter-as-a-rule-does-2182
   target: application.applicationfunction.kind-rows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.triage-views-names-a-nested-card-nested-in-the-filter-as-the-rows-and-groups-do-2261
+  target: application.applicationfunction.filter-cards
   predicate: tests
   layer: testing
   targetLayer: application
