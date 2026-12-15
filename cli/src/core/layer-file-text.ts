@@ -149,19 +149,27 @@ function asBlock(text: string): string {
  * changed ones are rewritten in place, new ones are placed by key in a file in key order and
  * appended to one that is not, and a new file is written in key order. When the current text can't
  * be cut into one block per entry, or the result would not parse to `data`, the whole file is
- * written in dr's layout instead, in key order when the file was in order or new, else in its order.
+ * written in dr's layout instead: in key order when the file was in order, else in the data's order,
+ * with a warning naming `file` (when given), since that write is not per entry. A file with CRLF line
+ * breaks is edited as LF and written back with CRLF.
  */
-export function layerFileText(existing: string | undefined, given: Record<string, unknown>): string {
+export function layerFileText(existing: string | undefined, given: Record<string, unknown>, file?: string): string {
   // Not a mapping of entries (a hand-edited file): nothing to place by key
   if (!given || typeof given !== "object" || Array.isArray(given)) return stringifyDrYaml(given);
   // As YAML will read it back: a field left undefined is not written
   const data = withoutUndefined(given) as Record<string, unknown>;
   if (existing === undefined || existing.trim() === "") return stringifyDrYaml(sortLayerEntries(data));
 
-  const cut = splitEntries(existing);
-  const inOrder = cut ? cut.blocks.every((block, i) => i === 0 || compareLayerKeys(cut.blocks[i - 1].key, block.key) <= 0) : layerKeysInOrder(existing);
-  const whole = (): string => stringifyDrYaml(inOrder ? sortLayerEntries(data) : data);
-  if (!cut) return whole();
+  const crlf = existing.includes("\r\n");
+  const lineBreaks = (text: string): string => (crlf ? text.replace(/\r?\n/g, "\r\n") : text);
+  const cut = splitEntries(crlf ? existing.replace(/\r\n/g, "\n") : existing);
+  // Only a file cut per entry is known to be in order: one that can't be cut is written in the data's order
+  const inOrder = cut !== null && cut.blocks.every((block, i) => i === 0 || compareLayerKeys(cut.blocks[i - 1].key, block.key) <= 0);
+  const whole = (why: string): string => {
+    console.warn(`Warning: wrote ${file ?? "a layer file"} whole, not entry by entry: ${why}.`);
+    return lineBreaks(stringifyDrYaml(inOrder ? sortLayerEntries(data) : data));
+  };
+  if (!cut) return whole("its text can't be cut into one block per entry (an anchor shared between entries, a second document, a key dr's text scan does not read)");
 
   // Each entry the file keeps, where it is: its own bytes when its data is unchanged, else rewritten
   const kept: Block[] = [];
@@ -196,11 +204,11 @@ export function layerFileText(existing: string | undefined, given: Record<string
   try {
     parsed = yaml.parse(text);
   } catch {
-    return whole();
+    return whole("the per-entry text would not parse");
   }
   // An empty data set parses to null; anything else must read back as the data asked for
   if (Object.keys(data).length === 0 ? parsed !== null && parsed !== undefined && !isDeepStrictEqual(parsed, {}) : !isDeepStrictEqual(parsed, data)) {
-    return whole();
+    return whole("the per-entry text would not read back as the data");
   }
-  return text;
+  return lineBreaks(text);
 }

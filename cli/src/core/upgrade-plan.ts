@@ -22,7 +22,7 @@ import { fileExists } from "../utils/file-io.js";
 import { join } from "path";
 
 export interface UpgradeAction {
-  /** relayout: model files an earlier dr wrote, laid out in dr's layout with their data unchanged (#1439) */
+  /** relayout: model files not in id order or in an earlier dr's layout, sorted and laid out with their data unchanged (#1439, #2286) */
   type: "spec" | "model" | "relayout" | "manifest" | "relationships" | "reports" | "integration";
   description: string;
   fromVersion?: string;
@@ -74,8 +74,8 @@ export interface UpgradeScan {
   /** The catalog check failed; the scan goes on without a catalog action */
   catalogCheckError?: string;
   /**
-   * The model's element files not in dr's layout (written by an earlier dr, or laid out by
-   * prettier): a relayout action lays them out when the scan was asked for one (#1439)
+   * The model's element files not in id order or not in dr's layout (written by an earlier dr, or
+   * laid out by prettier): a relayout action sorts and lays them out when the scan was asked for one (#1439, #2286)
    */
   relayout?: RelayoutResult;
   /** The model's files could not be read for the relayout check; the scan goes on without it */
@@ -91,7 +91,7 @@ export interface UpgradeScanOptions {
    */
   targetBundledSpec?: boolean;
   /**
-   * Plan a relayout of the model's element files not in dr's layout, data unchanged, as an action
+   * Plan a relayout of the model's element files not in id order or not in dr's layout, data unchanged, as an action
    * of its own (#1439). Without it the scan only counts them (`relayout`): an upgrade otherwise
    * writes no model file whose data does not change.
    */

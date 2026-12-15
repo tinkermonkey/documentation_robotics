@@ -3,7 +3,7 @@
  * edits it in place (#2118).
  */
 
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -129,6 +129,26 @@ describe("layerFileText (#2286)", () => {
     expect(yaml.parse(text)).toEqual(data);
     // Not in order before, so the whole-file write keeps the file's order
     expect(keysOf(text)).toEqual(["motivation.goal.b", "motivation.goal.a"]);
+  });
+
+  it("warns, naming the file, when it writes a file whole", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const existing = "motivation.goal.a: &shared\n  name: a\nmotivation.goal.b: *shared\n";
+      const data = { "motivation.goal.a": { name: "a" }, "motivation.goal.b": { name: "a" }, "motivation.goal.c": { name: "c" } };
+      layerFileText(existing, data, "01_motivation/goal.yaml");
+      expect(warn.mock.calls.map((call) => String(call[0])).join("\n")).toContain("01_motivation/goal.yaml whole");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("edits a CRLF file per entry and keeps its CRLF line breaks", () => {
+    const existing = "a.x:\r\n  id: a.x\r\n  name: A\r\nc.x:\r\n  id: c.x\r\n  name: C\r\n";
+    const data = { "a.x": { id: "a.x", name: "A" }, "b.x": { id: "b.x" }, "c.x": { id: "c.x", name: "C" } };
+    const text = layerFileText(existing, data);
+    expect(text).toBe("a.x:\r\n  id: a.x\r\n  name: A\r\nb.x:\r\n  id: b.x\r\nc.x:\r\n  id: c.x\r\n  name: C\r\n");
+    expect(yaml.parse(text)).toEqual(data);
   });
 
   it("reads quoted keys when checking the order", () => {

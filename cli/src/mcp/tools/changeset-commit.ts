@@ -560,7 +560,7 @@ const inputSchema = {
     .literal("with-landing")
     .optional()
     .describe(
-      "Deprecated and ignored: a landing changes only the entries it touches in each model file, never re-laying out a whole file, " +
+      "Deprecated and ignored: a landing changes only the entries it touches in each model file, never re-laying out a whole file dr can read entry by entry, " +
         "so there is nothing to accept (#2118). project_upgrade with relayout: true sorts and lays out whole files, as a commit of its own."
     ),
   reland: z

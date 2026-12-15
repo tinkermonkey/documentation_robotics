@@ -796,7 +796,7 @@ export class Model {
       const onDisk =
         existingFiles.get(filename) ??
         [...existingFiles].find(([file]) => file.toLowerCase() === filename.toLowerCase())?.[1];
-      outputs.set(filename, layerFileText(onDisk, yamlData));
+      outputs.set(filename, layerFileText(onDisk, yamlData, filename));
     }
 
     // A file named like a wanted one but for letter case is renamed to it first: on a

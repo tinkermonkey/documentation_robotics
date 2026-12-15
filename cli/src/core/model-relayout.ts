@@ -133,6 +133,6 @@ export function relayoutPendingSentence(result: Pick<RelayoutResult, "files" | "
   ];
   return (
     `${result.files.length} model file(s) need the relayout: ${parts.join("; ")}. A landing changes only its own ` +
-    "entries in them and never reorders or re-lays out a whole file; the relayout sorts and lays them out, data unchanged"
+    "entries in them and doesn't reorder or re-lay out the rest; the relayout sorts and lays them out, data unchanged"
   );
 }

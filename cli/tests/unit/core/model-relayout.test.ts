@@ -121,6 +121,6 @@ describe("relayout sorts (#2286)", () => {
     expect(sentence).toContain("3 model file(s) need the relayout");
     expect(sentence).toContain("1 not in id order");
     expect(sentence).toContain("2 in an earlier dr's layout only");
-    expect(sentence).toContain("never reorders or re-lays out a whole file");
+    expect(sentence).toContain("doesn't reorder or re-lay out the rest");
   });
 });

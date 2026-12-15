@@ -908,7 +908,7 @@ async function migrateObjectSchemaRequiredFiles(
       }
 
       if (modified) {
-        await fs.writeFile(filePath, layerFileText(content, doc), "utf-8");
+        await fs.writeFile(filePath, layerFileText(content, doc, filePath), "utf-8");
         filesModified++;
       }
     } catch (error) {
@@ -1003,7 +1003,7 @@ export async function migrateInterfaceProtocols(
         changes.set(id, describeInterfaceChange(id, migration));
       }
       if (modified && !options.dryRun) {
-        await fs.writeFile(filePath, layerFileText(content, doc), "utf-8");
+        await fs.writeFile(filePath, layerFileText(content, doc, filePath), "utf-8");
         filesModified++;
       }
     } catch (error) {

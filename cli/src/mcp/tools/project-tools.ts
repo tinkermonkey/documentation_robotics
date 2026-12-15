@@ -345,7 +345,7 @@ const upgradeInputSchema = {
       "Also sort every model element file whose entries are not in id order, and lay out every one an earlier dr " +
         "wrote (long strings folded at 80 columns) or prettier laid out, as this dr writes them, data unchanged: a step " +
         "of its own, previewed, on a model already on this spec too. The preview's relayout counts those files (unsorted: " +
-        "the ones out of order) when it is not passed. Commit it on its own: a landing never reorders or re-lays out a whole file."
+        "the ones out of order) when it is not passed. Commit it on its own: a landing changes only its own entries."
     ),
   rootPath: z
     .string()
@@ -707,7 +707,7 @@ async function rehearsalReport(projectRoot: string, scan: UpgradeScan, force: bo
 const RELAYOUT_FILES_SHOWN = 10;
 
 /**
- * The model files not in dr's layout when the call did not ask to lay them out (#1439): their
+ * The model files not in id order or not in dr's layout when the call did not ask to lay them out (#1439, #2286): their
  * count, the first of them and the call that does it. Empty when there are none or it was asked.
  */
 function relayoutReport(scan: UpgradeScan): { relayout?: Record<string, unknown> & { note: string } } {
