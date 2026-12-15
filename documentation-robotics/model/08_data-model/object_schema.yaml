@@ -15381,7 +15381,7 @@ data-model.objectschema.server-record:
   type: objectschema
   layer_id: data-model
   name: ServerRecord
-  description: "The record of the central DR process serving one farm: farm root, pid, port, cliVersion, startedAt and launcher pid, with the path of the token file (the token is in a 0600 file beside it). Kept at servers/<farm-hash>.json in the user state directory: one record for the user farm, and one for each folder farm a process was started in."
+  description: "The record of the central DR process serving one farm: farm root, pid, port, cliVersion, startedAt and launcher pid, with the path of the token file (the token is in a 0600 file beside it), and restartsWhenStale: false when the process was started attached (dr serve --foreground) or with its own options, so it never stops itself and a newer CLI leaves it alone (#2234). Kept at servers/<farm-hash>.json in the user state directory: one record for the user farm, and one for each folder farm a process was started in."
   attributes:
     type: object
   source_reference:
