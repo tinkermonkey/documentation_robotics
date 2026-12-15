@@ -1634,7 +1634,7 @@ application.applicationfunction.fold-into-snapshot:
   type: applicationfunction
   layer_id: application
   name: foldIntoSnapshot
-  description: An element snapshot staged by an add, with an update applied
+  description: "An element snapshot staged earlier (an add, or an update) with a later update applied: the keys the update changed take their new value, a cleared key is removed, untouched keys keep the earlier snapshot's value. Shared by MutationHandler and foldIntoStagedUpdate (#2053, #2238)."
   source_reference:
     provenance: extracted
     locations:
@@ -38248,7 +38248,7 @@ application.applicationfunction.stamp-updated-metadata:
   type: applicationfunction
   layer_id: application
   name: stampUpdatedMetadata
-  description: "The element metadata an update leaves: the base's own record carried forward with `updated_at` now and `version` one more. One rule for a landing and for a direct base update (#2136, #2238)."
+  description: "The element metadata an update leaves: the base's own record carried forward with `updated_at` now and `version` one more. One rule for a landing and for a direct base update (#2136, #2238); the direct base update applies it only when the update changed a field."
   source_reference:
     provenance: manual
     locations:

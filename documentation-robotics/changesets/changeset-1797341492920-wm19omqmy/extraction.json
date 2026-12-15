@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797341492920-wm19omqmy",
+  "changesetName": "extract-pr2266-review",
+  "gitHead": "579e3d61697d43acb1c0c92a0383a0a30d6cb87d",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T13:31:35.415Z",
+  "staged": [],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.mutation-handler::assigned-to::application.applicationfunction.mutation-handler-was-unstaged-add",
+    "application.applicationcomponent.staging-area-manager::accesses::application.dataobject.element",
+    "application.applicationcomponent.staging-area-manager::uses::application.applicationcomponent.annotation-store",
+    "application.applicationfunction.fold-into-staged-update::accesses::data-model.objectschema.staged-change",
+    "application.applicationfunction.stamp-updated-metadata::accesses::data-model.objectschema.element-metadata",
+    "testing.testcasesketch.a-landed-update-bumps-the-elements-metadata-2136-sets-updated-at-to-the-landing-time-and-increments-b0655853::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-keeps-the-sequence-number-92ade12f::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe::tests::application.applicationcomponent.staged-changeset-storage",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staged-changeset-storage-f24baafe::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-folds-the-second-update-into-the-cce0ed9d::tests::application.applicationcomponent.staging-area-manager"
+  ],
+  "suggestedDeletes": []
+}
