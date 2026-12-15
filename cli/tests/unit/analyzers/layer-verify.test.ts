@@ -279,7 +279,7 @@ describe("layer-verify (#1082)", () => {
     );
     expect(applied).toMatchObject({ found: true, recorded: { elements: 1, relationships: 0 }, applied: { technology: 1 } });
     expect(applied.note).toContain("1 recorded rejection(s) were read and 1 kept an entry out");
-    expect(applied.note).toContain("is not in git");
+    expect(applied.note).toContain("not in git");
   });
 
   it("applies the project's kept rules as codebase_extract does, listing what they leave out under ignored (#1414)", async () => {
@@ -725,7 +725,7 @@ describe("readRecordedDecisions (#1107 review)", () => {
       const none = await readRecordedDecisions(join(dir, "elsewhere"));
       expect(none).toMatchObject({ found: false });
       expect(none.error).toBeUndefined();
-      expect(rejectionsApplied(none, []).note).toContain("This checkout has no recorded rejections");
+      expect(rejectionsApplied(none, []).note).toContain("This worktree has no recorded rejections");
 
       // A file that can't be parsed is an error the report carries: no decision was applied.
       await writeFile(join(dir, ".dr", "analyzers", "extract", "decisions.json"), "{ not json");

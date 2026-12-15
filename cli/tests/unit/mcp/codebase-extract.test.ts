@@ -1259,6 +1259,21 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     expect(ok(await handler({ changeset: "as-built-2", rootPath })).undecided.total).toBe(3);
   });
 
+  it("#2281: a reject with no run in this worktree records a card named file#symbol and says what to run for any other name", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const byName = fail(await handler({ reject: [{ card: "Helpers", reason: "a utility" }], rootPath }));
+    expect(byName.error).toContain("codebase_extract with since");
+    expect(byName.error).toContain("file#symbol");
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
+
+    const named = ok(await handler({ reject: [{ card: "src/owner/Helpers.java#Helpers", reason: "a utility" }], rootPath }));
+    expect(named.notElements.recorded.total).toBe(1);
+    const decisions = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8"));
+    expect(Object.values(decisions.notElements as Record<string, any>).map((d) => d.symbol)).toEqual(["Helpers"]);
+  });
+
   it("bug 5: a route nothing handles is never decided as an operation; it is a last, unhandled-route card", async () => {
     await indexed();
     const h = harness();

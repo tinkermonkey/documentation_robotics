@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`codebase_extract` and `codebase_verify` keep decisions per worktree (#2104):** recorded rejections live in the worktree's own git directory (`<git-dir>/dr/extract/decisions.json`), so a rejection in one worktree no longer changes another's cards mid-review. Each worktree starts from a copy of the main checkout's file (where the one shared file was) on first use, which is left as it is. A linked worktree's decisions go when `git worktree remove` removes it. The tool texts and verify notes now say so.
+
+### Fixed
+
+- **`codebase_extract` reject works without a run in this worktree (#2281):** a card named `file#symbol` is recorded as named; any other name now fails with what to run (`codebase_extract` with `since` here) instead of "no cards recorded".
+
 ## [0.21.0] - 2026-12-15
 
 Safe upgrades and safe writes: an upgrade no longer blocks a session or lets a checkout build take over the shared DR process, and a landing, an update or a repeat staging keeps another PR's edit and records what changed. `codebase_extract`, `changeset_verify` and `changeset_adopt_source_references` also say more about what they could not confirm. The spec is unchanged (v0.21.0).
