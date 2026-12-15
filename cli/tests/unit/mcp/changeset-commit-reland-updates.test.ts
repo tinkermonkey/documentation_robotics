@@ -13,6 +13,7 @@ import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
 
@@ -161,6 +162,36 @@ describe("changeset_commit reland: true on an updates-only changeset (#2259)", (
       expect(again.isError).toBe(true);
       expect(again.content[0].text).toContain("description");
       expect(await readFile(goalFile(rootPath), "utf8")).toContain("Reworded beta");
+    });
+  });
+
+  it("lands an update that clears a description, and then reads it as in the base", async () => {
+    await withProject(async (rootPath) => {
+      await changesetCreateHandler({ name: "seed", rootPath });
+      await modelAddHandler({ layer: "motivation", type: "goal", name: "Alpha", description: "Old alpha", attributes: { priority: "high" }, rootPath });
+      expect(parse(await changesetCommitHandler({ changeset: "seed", rootPath })).status).toBe("committed");
+      clearModelCache();
+      await changesetCreateHandler({ name: "clear-alpha", rootPath });
+      await modelUpdateHandler({ id: ALPHA, description: "", rootPath });
+      expect(parse(await changesetCommitHandler({ changeset: "clear-alpha", rootPath })).status).toBe("committed");
+      expect(await readFile(goalFile(rootPath), "utf8")).not.toContain("Old alpha");
+      clearModelCache();
+      expect(parse(await changesetCommitHandler({ changeset: "clear-alpha", rootPath })).status).toBe("already-landed");
+    });
+  });
+
+  it("reads a delete a later add of the same element undid as in the base", async () => {
+    await withProject(async (rootPath) => {
+      await changesetCreateHandler({ name: "seed", rootPath });
+      await modelAddHandler({ layer: "motivation", type: "goal", name: "Alpha", description: "Old alpha", attributes: { priority: "high" }, rootPath });
+      expect(parse(await changesetCommitHandler({ changeset: "seed", rootPath })).status).toBe("committed");
+      clearModelCache();
+      await changesetCreateHandler({ name: "replace-alpha", rootPath });
+      await modelDeleteHandler({ id: ALPHA, rootPath });
+      await modelAddHandler({ layer: "motivation", type: "goal", name: "Alpha", description: "Fresh alpha", attributes: { priority: "high" }, rootPath });
+      expect(parse(await changesetCommitHandler({ changeset: "replace-alpha", rootPath })).status).toBe("committed");
+      clearModelCache();
+      expect(parse(await changesetCommitHandler({ changeset: "replace-alpha", rootPath })).status).toBe("already-landed");
     });
   });
 });

@@ -1573,6 +1573,16 @@ export class StagingAreaManager {
                     ]);
                   }
                   Object.assign(element, merge?.data ?? elementData);
+                  // An update that clears the description leaves the key out of `after`, and assigning
+                  // would keep the base's: clear it, unless the base edited it since (#2259).
+                  const beforeDescription = (change.before as Record<string, unknown> | undefined)?.description;
+                  if (
+                    beforeDescription &&
+                    (change.after as Record<string, unknown>).description === undefined &&
+                    (!merge || merge.plan.includes("description"))
+                  ) {
+                    element.description = undefined;
+                  }
                   element.metadata = stampUpdatedMetadata(baseMetadata);
                   if (sourceReference.present && !merge?.keepSourceReference) element.setSourceReference(sourceReference.value);
                   // Persist the mutation back to the underlying graph node.

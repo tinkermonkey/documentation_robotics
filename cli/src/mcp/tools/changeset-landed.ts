@@ -144,13 +144,16 @@ function fieldsChangedBy(change: Change): Map<string, unknown> {
   const after = fieldsOf(change.after as Record<string, unknown>);
   const before =
     change.before && typeof change.before === "object" ? fieldsOf(change.before as Record<string, unknown>) : undefined;
-  // A snapshot that says nothing about the source reference leaves the element's own (as landing reads it).
-  if (!readStagedSourceReference(change.after).present) after.delete("source_reference");
   if (!before) return after;
   const changed = new Map<string, unknown>();
   for (const [name, value] of after) if (!sameField(before.get(name), value)) changed.set(name, value);
   // A field the update cleared is a change too: its `after` is "nothing".
-  for (const name of before.keys()) if (!after.has(name) && !sameField(before.get(name), undefined)) changed.set(name, undefined);
+  // A source reference the snapshot does not mention is the element's own, not cleared.
+  const mentionsReference = readStagedSourceReference(change.after).present;
+  for (const name of before.keys()) {
+    if (name === "source_reference" && !mentionsReference) continue;
+    if (!after.has(name) && !sameField(before.get(name), undefined)) changed.set(name, undefined);
+  }
   return changed;
 }
 
@@ -224,7 +227,9 @@ export function compareWithBase(model: Model, changeset: Changeset): { missing: 
     }
     if (change.type === "add") compared.added++;
     else compared.deleted++;
-    // An element a later update changes is read there; an add or delete is read by whether it is there.
+    // Only the last change that names an element says whether it is there: a delete a later add undid, or an add
+    // a later delete removed, is not missing. A later update reads the element itself.
+    if (lastIndex.get(change.elementId) !== index) return;
     if ((element !== undefined) !== (change.type !== "delete")) missing.push(`${change.type} ${change.elementId}`);
   });
   return { missing, compared };
