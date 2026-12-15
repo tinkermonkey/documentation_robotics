@@ -332,7 +332,7 @@ dr mcp
 dr mcp --http
 ```
 
-**One process for every project**: MCP is served by the DR process for your farm (`dr serve`), the same process that serves the viewer. `dr mcp` over stdio is a bridge: it finds that process from its server record, starts it detached when none runs (or replaces one older than this CLI when nothing is using it), and forwards the client's messages to its `/mcp` endpoint with the process's token. The client's configuration holds no token.
+**One process for every project**: MCP is served by the DR process for your farm (`dr serve`), the same process that serves the viewer. `dr mcp` over stdio, started from the installed `dr`, is a bridge (a `dr mcp` started from any other binary, such as `node <checkout>/cli/dist/cli.js mcp`, serves in process instead; see **In process** below, and one stderr line at startup says which, with the serving CLI version). The bridge finds that process from its server record, starts it detached when none runs (or replaces one older than this CLI when nothing is using it), and forwards the client's messages to its `/mcp` endpoint with the process's token. The client's configuration holds no token.
 
 **Which checkout**: each MCP session serves its own checkout, resolved through the farm's project registry: `DR_MCP_ROOT_PATH` when set, else the first of the client's MCP roots inside a registered project's checkout, else the first root (whose repository is then registered in the farm). Tool calls can still pass `rootPath`. The client's roots win over the working directory the `dr mcp` bridge started in: when they are in another checkout, the result's `note` says in one line which checkout the call used. Roots in two different checkouts get a `warning` asking for an explicit `rootPath`. Every tool result names the `project` and `checkout` it ran in. Nothing changes a process's working directory, so sessions in different checkouts never see each other's model.
 
@@ -353,7 +353,7 @@ dr mcp --http
 
 **HTTP**: `dr mcp --http` (or `--transport http`) prints `http://127.0.0.1:<port>/mcp` and the `0600` file holding the process's token, then exits; the process keeps serving. Send the token as `Authorization: Bearer <token>`. The port and token change when the process restarts, which is why the stdio bridge is the default. `--port` and `--host` no longer apply (`dr serve --port` sets the port when it starts the process), and `--regenerate-key` only rotates the old standalone key, which nothing uses now.
 
-**In process**: `DR_MCP_IN_PROCESS=1 dr mcp` serves the tools in the `dr mcp` process itself, for one session, without the DR process or the farm's registry, for a client that must not start a background process.
+**In process**: a `dr mcp` that is not the installed `dr` serves the tools in its own process, for one session, without the DR process or the farm's registry: its tools answer with that binary's own code and the session's environment, and nothing it serves is registered in `~/.config/dr/farm.yaml`. The installed `dr` is the package the `dr` on your PATH resolves to, or the global `node_modules` beside the running node, through symlinks. `DR_MCP_IN_PROCESS=1` serves in process whichever binary runs (for a client that must not start a background process), and `DR_MCP_IN_PROCESS=0` bridges whichever it is. `project_status` says which in `server.serving`, with the serving CLI version, beside `spec.bundledSpec`.
 
 ## Configuration
 

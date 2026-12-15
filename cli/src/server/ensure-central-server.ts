@@ -10,7 +10,9 @@
  *   it. When one does, a process on this CLI is started beside it and returned (`supersedeOlderProcess`):
  *   it takes the farm's record, so every new caller finds it, and the older one keeps serving what is
  *   open on it until that goes away (#2181). Only when that start fails is the older one returned as it
- *   is, with a notice saying why.
+ *   is, with a notice saying why. One started attached or with its own options (`restartsWhenStale: false`
+ *   on its record) is never superseded: it would be hidden from `dr serve --status` and `--stop`, so it is
+ *   returned as it is, with a notice that says so (#2234).
  * - A running process is returned once it answers `/health`. One that doesn't is returned with a
  *   notice naming its log, never reported as still starting (#1282).
  *
@@ -22,7 +24,7 @@ import { join } from "node:path";
 import type { ServerRecord } from "../core/checkout-types.js";
 import { resolveFarm, type FarmLocation } from "../core/project-registry.js";
 import { SESSION_ENV_KEYS } from "../core/session-env.js";
-import { fetchCentralHealth, serveLogPath, spawnServeEntry, type SpawnEntryOptions, type SpawnedEntry } from "../commands/serve.js";
+import { describeEntryExit, fetchCentralHealth, serveLogPath, spawnServeEntry, type SpawnEntryOptions, type SpawnedEntry } from "../commands/serve.js";
 import { getCliVersion } from "../utils/spec-version.js";
 import { isProcessAlive } from "../utils/process-liveness.js";
 import { EXIT_ALREADY_RUNNING } from "./central-lifetime.js";
@@ -178,6 +180,20 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
         const kept =
           `The DR process for ${farm.root} (pid ${running.record.pid}) runs CLI ${running.record.cliVersion}, ` +
           `older than this CLI (${cliVersion}), and is in use (${inUse}). `;
+        // Started attached or with its own options, it never stops itself, and a newer process taking the
+        // record would hide it from `dr serve --status` and `--stop`: leave it alone (#2234).
+        if (running.record.restartsWhenStale === false) {
+          return {
+            record: running.record,
+            token: running.token,
+            started: false,
+            notice:
+              kept +
+              "It was started attached (dr serve --foreground) or with its own options, so it never stops itself and no process " +
+              "on this CLI was started beside it: that one would hide it from `dr serve --status` and `dr serve --stop`. " +
+              "Once what uses it is done, stop it (dr serve --stop, or Ctrl-C in its terminal), and the next dr MCP session starts a process on this CLI.",
+          };
+        }
         const marker = await claimStartingMarker(farm.root, env, deps);
         if (!marker) {
           // Someone else is starting its replacement: wait for its record, and keep this one when it doesn't come.
@@ -356,7 +372,7 @@ async function startProcess(
       return { found, ours: found.record.pid === entry.pid };
     }
     if (exitCode !== undefined && exitCode !== EXIT_ALREADY_RUNNING) {
-      throw new Error(`The DR process did not start: it exited with code ${exitCode}. Its log: ${logPath}`);
+      throw new Error(`The DR process did not start: it ${describeEntryExit(entry, exitCode)}. Its log: ${logPath}`);
     }
     if (deps.now() >= deadline) {
       throw new Error(

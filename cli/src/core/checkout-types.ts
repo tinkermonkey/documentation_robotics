@@ -155,6 +155,12 @@ export interface ServerRecord {
   launcherPid?: number;
   /** Path of the 0600 token file. */
   tokenPath: string;
+  /**
+   * False when the process was started attached (`dr serve --foreground`) or with its own options: it
+   * never restarts itself for a CLI change, so a newer process is not started beside it, which would
+   * leave it unseen by `dr serve --status` and `--stop` (#2234). Absent: it restarts itself when idle.
+   */
+  restartsWhenStale?: false;
 }
 
 /**

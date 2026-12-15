@@ -96,8 +96,10 @@ describe.skipIf(!ready).serial("dr mcp: the stdio bridge to the central process"
     await registry.registerProject(beta, { name: "beta" });
 
     env = Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => e[1] !== undefined));
-    for (const key of ["DR_MCP_ROOT_PATH", "DR_MCP_IN_PROCESS", "DR_CHAT_MODE", "DR_CHANGESET_ONLY", "DR_SERVE_TEST_STARTER"]) delete env[key];
+    for (const key of ["DR_MCP_ROOT_PATH", "DR_CHAT_MODE", "DR_CHANGESET_ONLY", "DR_SERVE_TEST_STARTER"]) delete env[key];
     Object.assign(env, {
+      // This build is not the installed dr, which would serve in process (#2042): the bridge is what this suite tests.
+      DR_MCP_IN_PROCESS: "0",
       DR_STATE_DIR: path.join(scratch, "state"),
       DR_FARM_PATH: farmRoot,
       XDG_CONFIG_HOME: path.join(scratch, "config"),
@@ -115,6 +117,9 @@ describe.skipIf(!ready).serial("dr mcp: the stdio bridge to the central process"
 
   it("starts one central process for two bridges, each session in its own checkout", async () => {
     const [byRoots, pinned] = await Promise.all([bridge({ roots: [alpha] }), bridge({ roots: [alpha], pin: beta })]);
+    // It says at startup that it bridges, and which CLI the process it bridges to serves (#2042).
+    await toolJson(byRoots.client, "model_info");
+    expect(byRoots.stderr()).toMatch(/bridging to the shared DR process on port \d+ \(pid \d+\), which serves CLI \d+\.\d+\.\d+/);
 
     const record = await readServerRecord(farmRoot, env);
     expect(record).not.toBeNull();

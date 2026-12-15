@@ -1,19 +1,25 @@
 /**
  * `dr mcp`: the MCP interface, served by the user's central DR process (issue 1279, slice 3A;
- * `docs/design/USER_LEVEL_DR.md` section 7).
+ * `docs/design/USER_LEVEL_DR.md` section 7) or, from a binary other than the installed `dr`, in process (#2042).
  *
- * - stdio (default): the `McpStdioBridge` (mcp/stdio-bridge.ts). It finds the central process for
- *   the farm in use, or starts it detached, and forwards MCP messages between stdio and the
- *   process's `/mcp` with its token. stdout carries only the MCP protocol; everything else goes to
- *   stderr. The client's configuration doesn't change, and no token is written into it.
+ * - stdio (default), from the installed `dr`: the `McpStdioBridge` (mcp/stdio-bridge.ts). It finds
+ *   the central process for the farm in use, or starts it detached, and forwards MCP messages
+ *   between stdio and the process's `/mcp` with its token. stdout carries only the MCP protocol;
+ *   everything else goes to stderr. The client's configuration doesn't change, and no token is
+ *   written into it.
+ * - stdio, from any other binary (`node <checkout>/cli/dist/cli.js mcp`): serves in process, so the
+ *   tools answer with that binary's own code and the session's own environment, and no root is
+ *   registered in the user farm. Which binary is the installed `dr`: utils/serving-mode.ts.
+ *   Either way one stderr line says which, with the serving CLI version.
  * - `--http` (or `--transport http`): finds or starts the central process and prints its MCP
  *   endpoint (`http://127.0.0.1:<port>/mcp`) and the token file a client authenticates with, then
  *   exits. The process keeps serving: there is no separate HTTP MCP server any more.
- * - `DR_MCP_IN_PROCESS=1` (stdio only): serves the tools in this process, for one session, without
- *   the central process or the farm's registry: for a client that must not start a background
- *   process, and for tests that drive the tools over a real MCP connection. The session resolves
- *   its project from DR_MCP_ROOT_PATH, else the client's roots, else this process's working
- *   directory, without changing the working directory.
+ * - `DR_MCP_IN_PROCESS=1` (stdio only) serves in process whichever binary this is, and `=0` bridges
+ *   whichever it is. In process the tools run in this process, for one session, without the central
+ *   process or the farm's registry: for a client that must not start a background process, and for
+ *   tests that drive the tools over a real MCP connection. The session resolves its project from
+ *   DR_MCP_ROOT_PATH, else the client's roots, else this process's working directory, without
+ *   changing the working directory.
  */
 
 import { isCancel, text } from "@clack/prompts";
@@ -21,6 +27,10 @@ import { ApiKeyManager, type ApiKeyStoragePrompt } from "../mcp/api-key-manager.
 import type { EnsureCentralServer } from "../server/central-mcp-contract.js";
 import { startActiveSpan } from "../telemetry/index.js";
 import { CLIError, getErrorMessage } from "../utils/errors.js";
+import { PACKAGE_ROOT } from "../utils/running-code.js";
+import { decideMcpServing, describeMcpServing, MCP_IN_PROCESS_ENV, setServingInProcess, type McpServingDecision } from "../utils/serving-mode.js";
+
+export { MCP_IN_PROCESS_ENV };
 
 /**
  * Prompt the user (via stdout/stdin) for where to store a newly generated API key.
@@ -50,6 +60,10 @@ export interface McpCommandOptions {
   host?: string;
   /** Injected for tests. */
   ensure?: EnsureCentralServer;
+  /** Injected for tests: how `dr mcp` decides between serving in process and bridging (default: decideMcpServing). */
+  decide?: () => Promise<McpServingDecision>;
+  /** Injected for tests: serves in process (default: the in-process server). */
+  serve?: (decision: McpServingDecision) => Promise<void>;
   /** Where `--http` prints its endpoint. Default: stdout. */
   out?: (line: string) => void;
 }
@@ -92,8 +106,11 @@ export async function mcpCommand(options: McpCommandOptions = {}): Promise<void>
       return;
     }
 
-    if (inProcessRequested()) {
-      await serveInProcess();
+    // Whether this binary is the installed dr (or DR_MCP_IN_PROCESS says), and which one is said at startup (#2042).
+    const decision = await (options.decide ?? (() => decideMcpServing({ packageRoot: PACKAGE_ROOT })))();
+    if (decision.inProcess) {
+      process.stderr.write(`[mcp] ${describeMcpServing(decision)}\n`);
+      await (options.serve ?? serveInProcess)(decision);
       return;
     }
 
@@ -102,7 +119,7 @@ export async function mcpCommand(options: McpCommandOptions = {}): Promise<void>
       span.setAttribute("mcp.server.transport", "stdio-bridge");
       const { runMcpStdioBridge } = await import("../mcp/stdio-bridge.js");
       // Runs until the client closes stdin.
-      await runMcpStdioBridge({ ensure });
+      await runMcpStdioBridge({ ensure, servingNote: describeMcpServing(decision) });
     });
   } catch (error) {
     if (error instanceof CLIError) throw error;
@@ -129,15 +146,12 @@ export async function mcpHttpEndpoint(ensure: EnsureCentralServer, options: McpC
   };
 }
 
-/** The in-process escape hatch: DR_MCP_IN_PROCESS set to a true value. */
-export const MCP_IN_PROCESS_ENV = "DR_MCP_IN_PROCESS";
-
-function inProcessRequested(env: NodeJS.ProcessEnv = process.env): boolean {
-  return /^(1|true|yes|on)$/i.test(env[MCP_IN_PROCESS_ENV]?.trim() ?? "");
-}
-
-/** Serves the tools in this process over stdio, as one MCP session (see the header). */
-async function serveInProcess(env: NodeJS.ProcessEnv = process.env): Promise<void> {
+/**
+ * Serves the tools in this process over stdio, as one MCP session (see the header). The session has
+ * no project registry, so nothing it serves is registered in the user farm.
+ */
+async function serveInProcess(decision: McpServingDecision, env: NodeJS.ProcessEnv = process.env): Promise<void> {
+  setServingInProcess(decision);
   const { existsSync, statSync } = await import("node:fs");
   const { McpSession } = await import("../mcp/mcp-session.js");
   const { createDrMcpServer } = await import("../mcp/central-mcp.js");

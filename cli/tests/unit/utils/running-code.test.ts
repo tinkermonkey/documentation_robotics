@@ -14,6 +14,7 @@ import {
   RESTART_IN_PROCESS,
   RunningCodeChangedError,
   assertRunningCodeInstalled,
+  cachedInstalledVersion,
   cliFallbackFor,
   describeRunningCodeDrift,
   enableRunningCodeGuard,
@@ -27,6 +28,7 @@ import {
   type InstalledCli,
   type RunningCodeDrift,
 } from "../../../src/utils/running-code.js";
+import { resetServing, setServingInProcess } from "../../../src/utils/serving-mode.js";
 import { getCliVersion } from "../../../src/utils/spec-version.js";
 
 const STARTED = Date.parse("2026-11-25T10:00:00Z");
@@ -104,6 +106,60 @@ describe("restartAdvice", () => {
     expect(restartAdvice({})).toBe(RESTART_DR_PROCESS);
     expect(restartAdvice({ DR_MCP_IN_PROCESS: "1" })).toBe(RESTART_IN_PROCESS);
     expect(RESTART_IN_PROCESS).toContain("dr serve --stop does not reach it");
+  });
+
+  it("names the in-process restart when this dr mcp serves in process because it is not the installed dr (#2042)", () => {
+    try {
+      setServingInProcess({ inProcess: true, reason: "not-installed-dr", packageRoot: "/checkout/cli", installed: [] });
+      expect(restartAdvice({})).toBe(RESTART_IN_PROCESS);
+    } finally {
+      resetServing();
+    }
+    expect(restartAdvice({})).toBe(RESTART_DR_PROCESS);
+  });
+});
+
+describe("cachedInstalledVersion (#2234)", () => {
+  const cli = (version: string): InstalledCli => ({ version, spec: "0.21.0" });
+
+  it("reads the installed CLI once for a few seconds, then again", async () => {
+    let reads = 0;
+    let clock = 1_000;
+    let current: InstalledCli | null = cli("0.20.0");
+    const version = cachedInstalledVersion({ read: async () => (reads++, current), ttlMs: 5_000, now: () => clock });
+    expect(await version()).toBe("0.20.0");
+    current = cli("0.21.0");
+    clock += 4_999;
+    expect(await version()).toBe("0.20.0"); // reused
+    expect(reads).toBe(1);
+    clock += 2;
+    expect(await version()).toBe("0.21.0"); // read again
+    expect(reads).toBe(2);
+  });
+
+  it("says once when the package can't be read, and again only after a read worked", async () => {
+    let clock = 0;
+    let current: InstalledCli | null = null;
+    let said = 0;
+    const version = cachedInstalledVersion({ read: async () => current, ttlMs: 10, now: () => clock, onUnreadable: () => said++ });
+    expect(await version()).toBeNull();
+    for (let i = 0; i < 5; i++) {
+      clock += 20;
+      expect(await version()).toBeNull();
+    }
+    expect(said).toBe(1);
+    current = cli("0.20.0");
+    clock += 20;
+    expect(await version()).toBe("0.20.0");
+    current = null;
+    clock += 20;
+    expect(await version()).toBeNull();
+    expect(said).toBe(2);
+  });
+
+  it("answers null when the read throws", async () => {
+    const version = cachedInstalledVersion({ read: async () => Promise.reject(new Error("gone")) });
+    expect(await version()).toBeNull();
   });
 });
 

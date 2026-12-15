@@ -10,7 +10,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import http from "node:http";
 import { PassThrough } from "node:stream";
-import { runMcpStdioBridge } from "../../../src/mcp/stdio-bridge.js";
+import { HANDOVER_RETRY_MS, runMcpStdioBridge } from "../../../src/mcp/stdio-bridge.js";
 import type { EnsureCentralServerOptions, EnsuredCentralServer } from "../../../src/server/central-mcp-contract.js";
 
 interface FakeProcess {
@@ -26,7 +26,7 @@ interface FakeProcess {
 const open: FakeProcess[] = [];
 
 /** A central process's `/mcp`, answering initialize, tool calls (with its own name) and the end of a session. */
-async function fakeProcess(name: string, options: { failInitialize?: boolean } = {}): Promise<FakeProcess> {
+async function fakeProcess(name: string, options: { failInitialize?: boolean; failDelete?: boolean } = {}): Promise<FakeProcess> {
   const methods: string[] = [];
   const state = { deletes: 0 };
   let release: () => void = () => {};
@@ -37,7 +37,7 @@ async function fakeProcess(name: string, options: { failInitialize?: boolean } =
     req.on("end", () => {
       if (req.method === "DELETE") {
         state.deletes++;
-        res.writeHead(200).end();
+        res.writeHead(options.failDelete ? 500 : 200).end();
         return;
       }
       if (req.method !== "POST") {
@@ -118,6 +118,8 @@ function recordOf(fake: FakeProcess, cliVersion: string): EnsuredCentralServer {
 function harness(options: {
   ensure: (options?: EnsureCentralServerOptions) => Promise<EnsuredCentralServer>;
   installed: { version: string | null };
+  now?: () => number;
+  servingNote?: string;
 }) {
   const stdin = new PassThrough();
   const stdout = new PassThrough();
@@ -137,6 +139,8 @@ function harness(options: {
   const finished = runMcpStdioBridge({
     ensure: options.ensure,
     installedVersion: async () => options.installed.version,
+    ...(options.now ? { now: options.now } : {}),
+    ...(options.servingNote ? { servingNote: options.servingNote } : {}),
     stdin,
     stdout,
     log: (line) => log.push(line),
@@ -293,5 +297,119 @@ describe("the dr mcp bridge after an upgrade (#2181)", () => {
     await bridge.stop();
     expect(old.deletes).toBe(1);
     expect(bridge.log.join("\n")).toContain("could not hand this session to a process on CLI 0.21.0");
+  });
+
+  it("says at startup which process it bridges to, its CLI version and why", async () => {
+    const old = await fakeProcess("old");
+    const bridge = harness({ installed: { version: "0.20.0" }, ensure: async () => recordOf(old, "0.20.0"), servingNote: "bridging, as this binary is the installed dr" });
+    await bridge.start();
+    await bridge.stop();
+    const line = bridge.log.find((l) => l.startsWith("bridging to the shared DR process"));
+    expect(line).toContain(`port ${old.port}`);
+    expect(line).toContain("which serves CLI 0.20.0");
+    expect(line).toContain("bridging, as this binary is the installed dr");
+  });
+});
+
+describe("a handover that fails is tried again after a minute (#2234)", () => {
+  it("does not try again on every call, and does once the minute has passed", async () => {
+    const old = await fakeProcess("old");
+    const fresh = await fakeProcess("fresh");
+    let attempts = 0;
+    let clock = 1_000_000;
+    const installed = { version: "0.20.0" as string | null };
+    const bridge = harness({
+      installed,
+      now: () => clock,
+      ensure: async (o) => {
+        if (!o?.cliVersion) return recordOf(old, "0.20.0");
+        attempts++;
+        if (attempts === 1) throw new Error("another caller is starting it");
+        return recordOf(fresh, "0.21.0");
+      },
+    });
+    await bridge.start();
+    installed.version = "0.21.0";
+    expect(await bridge.call(2)).toBe("old");
+    expect(await bridge.call(3)).toBe("old");
+    expect(attempts).toBe(1);
+    clock += HANDOVER_RETRY_MS - 1;
+    expect(await bridge.call(4)).toBe("old");
+    expect(attempts).toBe(1);
+    clock += 2;
+    expect(await bridge.call(5)).toBe("fresh");
+    expect(attempts).toBe(2);
+    // Moved: never tried again for this version.
+    clock += 10 * HANDOVER_RETRY_MS;
+    expect(await bridge.call(6)).toBe("fresh");
+    await bridge.stop();
+    expect(attempts).toBe(2);
+    expect(bridge.log.join("\n")).toContain("is tried again in about a minute");
+  });
+
+  it("tries again after a minute when ensureCentralServer kept the same process, which is a failed handover", async () => {
+    const old = await fakeProcess("old");
+    let attempts = 0;
+    let clock = 5_000_000;
+    const installed = { version: "0.20.0" as string | null };
+    const bridge = harness({
+      installed,
+      now: () => clock,
+      ensure: async (o) => {
+        if (o?.cliVersion) attempts++;
+        return recordOf(old, "0.20.0");
+      },
+    });
+    await bridge.start();
+    installed.version = "0.21.0";
+    await bridge.call(2);
+    await bridge.call(3);
+    expect(attempts).toBe(1);
+    clock += HANDOVER_RETRY_MS + 1;
+    await bridge.call(4);
+    expect(attempts).toBe(2);
+    await bridge.stop();
+  });
+
+  it("does not start another process on every call when the one that came up is older than the installed CLI", async () => {
+    const old = await fakeProcess("old");
+    const behind = await fakeProcess("behind");
+    let attempts = 0;
+    let clock = 9_000_000;
+    const installed = { version: "0.20.0" as string | null };
+    const bridge = harness({
+      installed,
+      now: () => clock,
+      ensure: async (o) => {
+        if (!o?.cliVersion) return recordOf(old, "0.20.0");
+        attempts++;
+        return recordOf(behind, "0.20.5"); // a build behind its package.json
+      },
+    });
+    await bridge.start();
+    installed.version = "0.21.0";
+    expect(await bridge.call(2)).toBe("behind");
+    clock += 10 * HANDOVER_RETRY_MS;
+    expect(await bridge.call(3)).toBe("behind");
+    await bridge.stop();
+    expect(attempts).toBe(1);
+  });
+});
+
+describe("a session that can't be ended on the process it left (#2234)", () => {
+  it("is logged, and the handover still completes", async () => {
+    const old = await fakeProcess("old", { failDelete: true });
+    const fresh = await fakeProcess("fresh");
+    const installed = { version: "0.20.0" as string | null };
+    const bridge = harness({
+      installed,
+      ensure: async (o) => (o?.cliVersion === "0.21.0" ? recordOf(fresh, "0.21.0") : recordOf(old, "0.20.0")),
+    });
+    await bridge.start();
+    installed.version = "0.21.0";
+    expect(await bridge.call(2)).toBe("fresh");
+    await until(() => old.deletes === 1);
+    await until(() => bridge.log.some((l) => l.includes("could not end the session on the DR process it left")));
+    await bridge.stop();
   });
 });
