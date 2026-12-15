@@ -94,7 +94,8 @@ describe("installedChangedSince and watchRunningCode: only a change since the st
 
   it("is clean at start for the installed code, and finds a rebuild after it", async () => {
     let installed = at("0.9.0", Date.now() - 60_000);
-    const watch = await watchRunningCode({ running: "0.9.0", read: async () => installed });
+    // The start is pinned: from process.uptime() it moved back with the test process, and a run over a minute long saw the minute-old install as newer.
+    const watch = await watchRunningCode({ running: "0.9.0", read: async () => installed, startedAt: Date.now() });
     expect(watch.driftAtStart).toBeNull();
     installed = at("0.9.0", Date.now() + 60_000);
     expect(await watch.check()).toMatchObject({ reason: "rewritten" });
