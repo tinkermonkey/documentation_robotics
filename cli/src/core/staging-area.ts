@@ -524,7 +524,6 @@ export class StagingAreaManager {
     return found;
   }
 
-
   /**
    * After a plan lands: moves the staged verification records that name it (`verifies`) to
    * `recorded`, so they stop showing as staged work. A record is kept (committed to git with the

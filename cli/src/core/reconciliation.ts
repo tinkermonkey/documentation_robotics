@@ -185,12 +185,14 @@ export async function reconciliationStamp(
     const check = await checkUncommitted(codeRoot, origin.uncommitted, codeCommit);
     if (check.settled && check.head) codeCommit = check.head;
   }
+  const readCommit = codeCommit;
   if (codeCommit) codeCommit = stampableCommit(codeRoot, codeCommit);
   return {
     changeset: changeset.name,
     changeset_id: changeset.id,
     landed_at: landedAt,
     ...(codeCommit ? { code_commit: codeCommit } : {}),
+    ...(readCommit && codeCommit && readCommit !== codeCommit ? { read_commit: readCommit } : {}),
   };
 }
 
@@ -231,5 +233,6 @@ export function readReconciledStamp(value: unknown): ReconciledStamp | null {
     changeset_id: v.changeset_id,
     landed_at: typeof v.landed_at === "string" ? v.landed_at : "",
     ...(typeof v.code_commit === "string" && v.code_commit ? { code_commit: v.code_commit } : {}),
+    ...(typeof v.read_commit === "string" && v.read_commit ? { read_commit: v.read_commit } : {}),
   };
 }

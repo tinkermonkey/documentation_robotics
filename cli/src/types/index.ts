@@ -125,8 +125,13 @@ export interface ReconciledStamp {
   changeset_id: string;
   /** ISO 8601 time of the landing. */
   landed_at: string;
-  /** The code commit the extraction read (else HEAD when it landed), when known. */
+  /**
+   * A commit the base branch keeps, for the drift check in CI (#2079): the code commit the extraction
+   * read (else HEAD when it landed), or the commit the branch left the base at when the base doesn't have it.
+   */
   code_commit?: string;
+  /** The commit the extraction read, when `code_commit` is the base commit instead (#2079): project_status counts drift from it. */
+  read_commit?: string;
 }
 
 /**

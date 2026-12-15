@@ -1417,7 +1417,8 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   if (reconciled) {
     const moves =
       "Only landing a bootstrap or reconcile changeset (one codebase_extract makes) moves it; a landed plan does not, verified or not.";
-    const code = reconciled.code_commit;
+    // The commit the extraction read, when the stamp names the base commit for CI instead (#2079).
+    const code = reconciled.read_commit ?? reconciled.code_commit;
     // A manifest value goes to git as a revision only when it looks like a commit id.
     const codeCommit =
       code && COMMIT_ID.test(code)
@@ -1498,7 +1499,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
         changeset: reconciled.changeset,
         changesetId: reconciled.changeset_id,
         landedAt: reconciled.landed_at,
-        ...(reconciled.code_commit ? { codeCommit: reconciled.code_commit } : {}),
+        ...((reconciled.read_commit ?? reconciled.code_commit) ? { codeCommit: (reconciled.read_commit ?? reconciled.code_commit)! } : {}),
       }
     : undefined;
 
@@ -1507,7 +1508,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   if (incomplete && referenced.size > 0 && matched.length + matchedUncommitted.length === 0) {
     const reason =
       incomplete === "missing-code-commit"
-        ? `the as-built landing "${reconciled?.changeset}" read code commit ${short(reconciled?.code_commit ?? "")}, which this repository ` +
+        ? `the as-built landing "${reconciled?.changeset}" read code commit ${short(reconciled?.read_commit ?? reconciled?.code_commit ?? "")}, which this repository ` +
           `doesn't have${shallow ? " (it is a shallow clone)" : " (a branch that was not fetched, or a commit squashed or rebased away)"}, ` +
           `so what changed since can't be counted; nothing changed since ${short(sha)}, the earliest commit that can be compared`
         : `this repository is a shallow clone and its history stops at ${short(sha)}, so the commit drift should be counted from can't be found`;

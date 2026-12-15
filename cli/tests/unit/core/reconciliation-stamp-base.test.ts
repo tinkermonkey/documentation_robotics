@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { stampableCommit } from "../../../src/core/reconciliation.js";
+import { readReconciledStamp, stampableCommit } from "../../../src/core/reconciliation.js";
 
 // Each test has a repo of its own: the files run concurrently.
 async function repo() {
@@ -52,5 +52,17 @@ describe("stampableCommit", () => {
     git("branch", "-m", "trunk");
     const c = await commit("c");
     expect(stampableCommit(dir, c)).toBe(c);
+  });
+});
+
+describe("readReconciledStamp", () => {
+  it("reads read_commit beside code_commit", () => {
+    expect(readReconciledStamp({ changeset: "x", changeset_id: "id", landed_at: "t", code_commit: "abc1234", read_commit: "def5678" })).toEqual({
+      changeset: "x",
+      changeset_id: "id",
+      landed_at: "t",
+      code_commit: "abc1234",
+      read_commit: "def5678",
+    });
   });
 });

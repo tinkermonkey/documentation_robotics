@@ -909,6 +909,7 @@ export async function changesetCommitPreviewHandler(
       overlaps,
       // What landing would put in the commit: the model files and the changeset's folder.
       filesToCommit: await previewFilesToCommit(prepared.landing.rootPath, changeset, prepared.landing.manager),
+      filesToCommitNote: "The landing record's name has the landing's time in it, so it is a pattern here (<landing time>): not a path to git add. changeset_commit names the real file.",
       ...(overlaps.named < overlaps.total
         ? {
             more:
