@@ -34,12 +34,12 @@ const element = (type: string, name: string, file: string, symbol: string, layer
 const model = (...elements: ReturnType<typeof element>[]) => ({ elements: new Map(elements.map((e) => [e.id, e])), getRelationship: () => undefined }) as any;
 
 /** A function the node mapping suggests is an application function: a suggested card. */
-const fn = (name: string, file: string) =>
+const fn = (name: string, file: string, tier0: any = { kind: "decide", layer: "application", type: "applicationfunction", rule: "node-mapping:Function", confidence: "medium" }) =>
   ({
     qualifiedName: `p.${file}.${name}`,
     card: { id: `${file}:${name}`, label: "Function", name, qualified_name: `p.${file}.${name}`, file_path: file, start_line: 1, end_line: 9 },
     facts: { decorator_names: [] },
-    tier0: { kind: "decide", layer: "application", type: "applicationfunction", rule: "node-mapping:Function", confidence: "medium" },
+    tier0,
   }) as any;
 
 const extraction = (symbols: any[], fileSymbols: Record<string, string[]>) =>
@@ -72,7 +72,7 @@ describe("a symbol the model has an element for, moved to another file (#2260)",
     expect(card.movedFrom).toEqual([
       { id: "application.applicationfunction.cardinality-conflict", type: "application.applicationfunction", file: OLD, symbol: "cardinalityConflict", evidence: "symbol-missing" },
     ]);
-    expect(card.reason).toContain("may be that symbol moved");
+    expect(card.reason).toContain("May be application.applicationfunction.cardinality-conflict (names it in");
     expect(card.reason).toContain(`model_update application.applicationfunction.cardinality-conflict with sourceFile ${NEW} and sourceSymbol "cardinalityConflict"`);
     expect(plan.updates).toEqual([]);
     expect(plan.suggestedUpdates).toEqual([]);
@@ -105,5 +105,24 @@ describe("a symbol the model has an element for, moved to another file (#2260)",
     const stillThere = planElements(MOVED, existing, { ...options, fileText: () => "export function cardinalityConflict() {}" });
     expect(stillThere.undecided.map((c) => c.kind)).toEqual(["suggested"]);
     expect(stillThere.candidateDeletes).toEqual([]);
+  });
+
+  it("is a card too when the agent's own rule (a bulk acceptance of suggestions) decides the symbol", () => {
+    const rule = { kind: "decide", layer: "application", type: "applicationfunction", rule: "project:accept-functions", confidence: "high" };
+    const plan = planElements(extraction([fn("cardinalityConflict", NEW, rule)], { [OLD]: ["stageRelationship"], [NEW]: ["cardinalityConflict"] }), existing, options);
+    // Not staged beside the element: a card with the evidence, and the element's candidate delete names it.
+    expect(plan.adds).toEqual([]);
+    expect(plan.undecided.map((c) => [c.kind, c.movedFrom?.[0]?.id])).toEqual([["ambiguous", "application.applicationfunction.cardinality-conflict"]]);
+    expect(plan.candidateDeletes[0].movedTo).toEqual([{ cardId: `${NEW}:cardinalityConflict`, file: NEW }]);
+    expect(acceptedDeletes([{ all: true }], plan.candidateDeletes).accepted).toEqual([]);
+    // Another symbol under the same rule is still an add.
+    const other = planElements(extraction([fn("somethingNew", NEW, rule)], { [OLD]: ["stageRelationship"], [NEW]: ["somethingNew"] }), existing, options);
+    expect(other.adds.map((a) => a.symbol.card.name)).toEqual(["somethingNew"]);
+  });
+
+  it("does not compare a card that has no type with an element of any type", () => {
+    const untyped = fn("cardinalityConflict", NEW, null);
+    const plan = planElements(extraction([untyped], { [OLD]: ["stageRelationship"], [NEW]: ["cardinalityConflict"] }), model(element("entity", "cardinality-conflict", OLD, "cardinalityConflict", "data-model")), options);
+    expect(plan.undecided.every((c) => !c.movedFrom)).toBe(true);
   });
 });
