@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { createTestWorkdir } from "../helpers/golden-copy.js";
 import { runDr } from "../helpers/cli-runner.js";
-import { createExportManager } from "../../src/commands/export.js";
+import { createExportManager } from "../../src/export/default-exporters.js";
 import { noElementsOfTypeHint } from "../../src/commands/list.js";
 import { clearModelCache } from "../../src/mcp/tools/shared.js";
 

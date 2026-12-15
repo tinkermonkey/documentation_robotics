@@ -1,20 +1,11 @@
 /**
  * model_export — export the model to a documentation/interchange format.
- * Mirrors `dr export`, reusing the shared ExportManager and exporters.
+ * Mirrors `dr export`, which registers the same formats (createExportManager).
  */
 
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import {
-  ArchiMateExporter,
-  ExportManager,
-  GraphMLExporter,
-  JsonSchemaExporter,
-  MarkdownExporter,
-  MermaidMarkdownExporter,
-  OpenAPIExporter,
-  PlantUMLExporter,
-} from "../../export/index.js";
+import { createExportManager } from "../../export/default-exporters.js";
 import { Validator } from "../../validators/validator.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -30,43 +21,6 @@ const inputSchema = {
 
 export type ModelExportArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
-function buildExportManager(): ExportManager {
-  const manager = new ExportManager();
-  manager.register("archimate", new ArchiMateExporter(), {
-    description: "ArchiMate 3.2 XML format",
-    mimeType: "application/xml",
-  });
-  manager.register("openapi", new OpenAPIExporter(), {
-    description: "OpenAPI 3.0 specification",
-    mimeType: "application/json",
-  });
-  manager.register("json-schema", new JsonSchemaExporter(), {
-    description: "JSON Schema Draft 7",
-    mimeType: "application/json",
-  });
-  manager.register("jsonschema", new JsonSchemaExporter(), {
-    description: "JSON Schema Draft 7",
-    mimeType: "application/json",
-  });
-  manager.register("plantuml", new PlantUMLExporter(), {
-    description: "PlantUML diagram format",
-    mimeType: "text/plain",
-  });
-  manager.register("graphml", new GraphMLExporter(), {
-    description: "GraphML graph format",
-    mimeType: "application/xml",
-  });
-  manager.register("markdown", new MarkdownExporter(), {
-    description: "Markdown documentation",
-    mimeType: "text/markdown",
-  });
-  manager.register("mermaid-markdown", new MermaidMarkdownExporter(), {
-    description: "Markdown with Mermaid diagrams and formatted tables",
-    mimeType: "text/markdown",
-  });
-  return manager;
-}
-
 const SEMANTIC_FORMATS = new Set(["openapi", "archimate", "jsonschema", "json-schema"]);
 
 export async function modelExportHandler(args: ModelExportArgs): Promise<CallToolResult> {
@@ -75,7 +29,7 @@ export async function modelExportHandler(args: ModelExportArgs): Promise<CallToo
     // the active changeset onto it — matching `dr export`. A staged-but-uncommitted
     // change will not appear in the export output.
     const model = await loadModel(args.rootPath);
-    const manager = buildExportManager();
+    const manager = createExportManager();
     const format = args.format.toLowerCase();
 
     if (!manager.hasFormat(format)) {

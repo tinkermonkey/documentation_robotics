@@ -4,16 +4,7 @@
 
 import ansis from "ansis";
 import { Model } from "../core/model.js";
-import {
-  ExportManager,
-  ArchiMateExporter,
-  OpenAPIExporter,
-  JsonSchemaExporter,
-  PlantUMLExporter,
-  GraphMLExporter,
-  MarkdownExporter,
-  MermaidMarkdownExporter,
-} from "../export/index.js";
+import { createExportManager } from "../export/default-exporters.js";
 import { Validator } from "../validators/validator.js";
 import { writeFile } from "../utils/file-io.js";
 import * as path from "path";
@@ -29,57 +20,6 @@ export interface ExportOptions {
   layers?: string[];
   model?: string;
   includeSources?: boolean;
-}
-
-/**
- * An ExportManager with every format `dr export` offers. The command's help text lists the formats
- * from it (exportFormatsHelp), so a format registered here shows there.
- */
-export function createExportManager(): ExportManager {
-  const manager = new ExportManager();
-
-  manager.register("archimate", new ArchiMateExporter(), {
-    description: "ArchiMate 3.2 XML format",
-    mimeType: "application/xml",
-  });
-
-  manager.register("openapi", new OpenAPIExporter(), {
-    description: "OpenAPI 3.0 specification",
-    mimeType: "application/json",
-  });
-
-  manager.register("json-schema", new JsonSchemaExporter(), {
-    description: "JSON Schema Draft 7",
-    mimeType: "application/json",
-  });
-
-  // Register alias for jsonschema (without hyphen)
-  manager.register("jsonschema", new JsonSchemaExporter(), {
-    description: "JSON Schema Draft 7 (alias of json-schema)",
-    mimeType: "application/json",
-  });
-
-  manager.register("plantuml", new PlantUMLExporter(), {
-    description: "PlantUML diagram format",
-    mimeType: "text/plain",
-  });
-
-  manager.register("graphml", new GraphMLExporter(), {
-    description: "GraphML graph format",
-    mimeType: "application/xml",
-  });
-
-  manager.register("markdown", new MarkdownExporter(), {
-    description: "Markdown documentation",
-    mimeType: "text/markdown",
-  });
-
-  manager.register("mermaid-markdown", new MermaidMarkdownExporter(), {
-    description: "Markdown with Mermaid diagrams and formatted tables",
-    mimeType: "text/markdown",
-  });
-
-  return manager;
 }
 
 /** The `Supported formats:` lines of `dr export --help`, one per registered format. */
