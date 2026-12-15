@@ -14,6 +14,7 @@ import { join } from "node:path";
 import {
   CLI_COMMAND_OF_TOOL,
   NO_CLI_COMMAND,
+  answerInCliTerms,
   inCliTerms,
   parseInteger,
   rootPathOf,
@@ -284,6 +285,59 @@ describe("runChangesetAnalysis: a refusal from each CLI face", () => {
       expect(stderr).not.toContain("project_status");
     }
   );
+});
+
+describe("a successful answer reads in CLI terms (#2150)", () => {
+  const status = {
+    project: { resolvedBy: "rootPath", projectRoot: null },
+    model: { status: "absent", fix: "Pass rootPath with the checkout you are working in." },
+    nextStep: {
+      summary: "Only if it should hold a model, create one with project_init.",
+      tool: "project_init",
+      args: { rootPath: "/work" },
+      then: { summary: "Then run project_status again." },
+      cli: { commands: { project_init: "dr init" } }
+    },
+    more: "project_status with list: \"stagedChangesets\", offset: 10, rootPath: \"/work\" returns the rest.",
+    note: "Call changeset_brief for the plan."
+  };
+
+  it("maps model.fix, nextStep.summary, more and note, and leaves tool, args and data alone", () => {
+    for (const text of [JSON.stringify(status), JSON.stringify(status, null, 2)]) {
+      const out = JSON.parse(answerInCliTerms(text));
+      expect(out.model.fix).toBe("Pass --model with the checkout you are working in.");
+      expect(out.nextStep.summary).toBe("Only if it should hold a model, create one with dr init.");
+      expect(out.nextStep.then.summary).toBe("Then run dr project status again.");
+      expect(out.more).toBe('dr project status with list: "stagedChangesets", offset: 10, --model: "/work" returns the rest.');
+      expect(out.note).toBe("Call dr changeset brief for the plan.");
+      expect(out.nextStep.tool).toBe("project_init");
+      expect(out.nextStep.args).toEqual({ rootPath: "/work" });
+      expect(out.project).toEqual(status.project);
+      expect(out.nextStep.cli).toEqual(status.nextStep.cli);
+    }
+  });
+
+  it("keeps the answer's layout, and returns text that is not JSON as it is", () => {
+    const pretty = JSON.stringify(status, null, 2);
+    const out = answerInCliTerms(pretty);
+    expect(out.split("\n").length).toBe(pretty.split("\n").length);
+    expect(answerInCliTerms("not json: pass rootPath")).toBe("not json: pass rootPath");
+    expect(answerInCliTerms('{"description":"uses project_init"}')).toBe('{"description":"uses project_init"}');
+  });
+
+  it.serial("runChangesetAnalysis prints it so, while the handler's own answer is unchanged", async () => {
+    const log = spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const text = JSON.stringify(status);
+      await runChangesetAnalysis(async () => ({ content: [{ type: "text", text }] }), false);
+      const printed = JSON.parse(String(log.mock.calls[0][0]));
+      expect(printed.model.fix).toContain("--model");
+      expect(printed.model.fix).not.toContain("rootPath");
+      expect(JSON.parse(text).model.fix).toContain("rootPath");
+    } finally {
+      log.mockRestore();
+    }
+  });
 });
 
 describe("MCP answers are unchanged", () => {

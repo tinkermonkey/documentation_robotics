@@ -15,7 +15,7 @@ import { StagingAreaManager } from "../../src/core/staging-area.js";
 import { runDr } from "../helpers/cli-runner.js";
 import { projectStatusHandler } from "../../src/mcp/tools/project-status.js";
 import { clearModelCache } from "../../src/mcp/tools/shared.js";
-import { CLI_COMMAND_OF_TOOL } from "../../src/commands/mcp-command.js";
+import { CLI_COMMAND_OF_TOOL, inCliTerms } from "../../src/commands/mcp-command.js";
 
 /** The JSON object a command printed (from its first brace). */
 function jsonOf(stdout: string): any {
@@ -64,7 +64,8 @@ describe("dr project status", () => {
     clearModelCache();
     const tool = textOf(await projectStatusHandler({ task: "plan", rootPath: realpathSync(root) }));
     const { cli, ...step } = printed.nextStep;
-    expect(step).toEqual(tool.nextStep);
+    // The prose is the tool's, in CLI terms (#2150); the structured parts are the tool's own.
+    expect(step).toEqual({ ...tool.nextStep, summary: inCliTerms(tool.nextStep.summary) });
     expect(printed.model).toEqual(tool.model);
     expect(printed.spec).toEqual(tool.spec);
     expect(printed.changesets).toEqual(tool.changesets);
@@ -92,6 +93,13 @@ describe("dr project status", () => {
       expect(printed.model.status).toBe("absent");
       expect(printed.nextStep.tool).toBe("project_init");
       expect(printed.nextStep.cli.commands.project_init).toBe("dr init");
+      // The prose is in CLI terms (#2150): no MCP argument or tool name in what a CLI user reads.
+      for (const prose of [printed.model.fix, printed.nextStep.summary]) {
+        expect(prose).not.toContain("rootPath");
+        expect(prose).not.toContain("project_init");
+      }
+      expect(printed.model.fix).toContain("--model");
+      expect(printed.nextStep.summary).toContain("dr init");
     } finally {
       await rm(empty, { recursive: true, force: true });
     }

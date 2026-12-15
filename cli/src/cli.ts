@@ -24,9 +24,8 @@ import { relationshipCommands } from "./commands/relationship.js";
 import { elementCommands } from "./commands/element.js";
 import { schemaCommands } from "./commands/schema.js";
 import { catalogCommands } from "./commands/catalog.js";
-import { docsCommands } from "./commands/docs.js";
 import { traceCommand } from "./commands/trace.js";
-import { exportCommand } from "./commands/export.js";
+import { exportCommand, exportFormatsHelp } from "./commands/export.js";
 import { importCommand } from "./commands/import.js";
 import { chatCommand } from "./commands/chat.js";
 import { upgradeCommand } from "./commands/upgrade.js";
@@ -368,20 +367,16 @@ program
   .option("--include-sources", "Include source file paths in PlantUML diagrams as notes")
   .addHelpText(
     "after",
-    `
+    () => `
 Supported formats:
-  archimate    Export to ArchiMate XML (layers 1, 2, 5, 6)
-  openapi      Export to OpenAPI 3.0 specification (layer 7)
-  jsonschema   Export to JSON Schema (layer 8)
-  plantuml     Export to PlantUML diagram
-  graphml      Export to GraphML (graph visualization)
-  markdown     Export to Markdown documentation
+${exportFormatsHelp()}
 
 Examples:
   $ dr export archimate --output model.xml
   $ dr export openapi --layers api
   $ dr export plantuml --include-sources --output diagram.puml
-  $ dr export markdown --output docs/architecture.md`
+  $ dr export markdown --output docs/architecture.md
+  $ dr export mermaid-markdown --output docs/architecture.md`
   )
   .action(async (format, options) => {
     await exportCommand({
@@ -627,9 +622,6 @@ schemaCommands(program);
 
 // Catalog subcommands (modern relationship catalog)
 catalogCommands(program);
-
-// Documentation subcommands (schema-driven generation)
-docsCommands(program);
 
 // Dependency analysis commands
 program

@@ -104,6 +104,45 @@ export function inCliTerms(text: string): string {
   return named ? out.replace(/ \([a-zA-Z]+: [^()]*\)/g, "") : out;
 }
 
+/** The keys of a tool's answer whose string values are prose for the reader (what to do, what is left), not data. */
+const PROSE_KEYS: ReadonlySet<string> = new Set(["fix", "summary", "info", "more", "note"]);
+
+/**
+ * A tool's successful answer, as a CLI user should read it: the prose in it (`model.fix`,
+ * `nextStep.summary`, `more`, `note`, wherever they sit) is put through `inCliTerms`, so a hint
+ * that says "pass rootPath" or "call project_init" names `--model` and `dr init` here. The
+ * structured parts (`tool`, `args`, element ids, descriptions) and the answer's layout are left as
+ * they are, and text that is not a JSON object is returned as it is. The MCP tool's own answer is
+ * not changed: this runs on the CLI face only.
+ */
+export function answerInCliTerms(text: string): string {
+  let answer: unknown;
+  try {
+    answer = JSON.parse(text);
+  } catch {
+    return text;
+  }
+  const replacements = new Map<string, string>();
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+    } else if (value !== null && typeof value === "object") {
+      for (const [key, inner] of Object.entries(value)) {
+        if (typeof inner === "string" && PROSE_KEYS.has(key)) {
+          const translated = inCliTerms(inner);
+          if (translated !== inner) replacements.set(inner, translated);
+        } else {
+          visit(inner);
+        }
+      }
+    }
+  };
+  visit(answer);
+  let out = text;
+  for (const [from, to] of replacements) out = out.split(JSON.stringify(from)).join(JSON.stringify(to));
+  return out;
+}
+
 /** Where the model is read from: `--model`, else the working directory (the project is found upward from it). */
 export function rootPathOf(model: string | undefined): string {
   return path.resolve(model ?? process.cwd());
@@ -124,7 +163,7 @@ export async function runChangesetAnalysis(
     .map((part) => (part.type === "text" ? part.text : ""))
     .join("\n");
   if (!result.isError) {
-    console.log(text);
+    console.log(answerInCliTerms(text));
     return;
   }
   let message = text;

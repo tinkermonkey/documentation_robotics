@@ -17,6 +17,7 @@ import {
   TABLE_SEPARATOR
 } from "../utils/table-formatting.js";
 import { CANONICAL_LAYER_NAMES } from "../core/layers.js";
+import { getNodeTypesForLayer } from "../generated/layer-registry.js";
 
 export interface ListOptions {
   type?: string;
@@ -24,6 +25,22 @@ export interface ListOptions {
   verbose?: boolean;
   debug?: boolean;
   model?: string;
+}
+
+/**
+ * What `dr list <layer> --type <type>` says when nothing matched the type: the types the layer has
+ * (spec's, as an element's id spells them), so a near miss such as `component` for
+ * `applicationcomponent` is one read away.
+ */
+export function noElementsOfTypeHint(layer: string, type: string): string[] {
+  const types = getNodeTypesForLayer(layer).map((nodeType) => nodeType.slice(layer.length + 1));
+  const lines = [`No elements of type "${type}" in ${layer} layer.`];
+  if (types.length > 0 && !types.includes(type)) {
+    lines.push(`"${type}" is not a ${layer} type. The layer's types: ${types.join(", ")}`);
+  } else if (types.length > 0) {
+    lines.push(`The layer's types: ${types.join(", ")}`);
+  }
+  return lines;
 }
 
 async function loadModel(modelPath: string | undefined): Promise<Model> {
@@ -119,6 +136,9 @@ export async function listCommand(
 
       if (allResults.length === 0) {
         console.log(ansis.yellow("No elements found"));
+        if (options.type) {
+          console.log(ansis.dim(`Types belong to a layer: "dr list <layer> --type ${options.type}" names that layer's types when none match.`));
+        }
       } else {
         for (const { layer: layerName, elements } of allResults) {
           printLayerTable(layerName, elements, options);
@@ -167,7 +187,13 @@ export async function listCommand(
     }
 
     if (elements.length === 0) {
-      console.log(ansis.yellow(`No elements in ${layer} layer`));
+      if (options.type) {
+        const [first, ...rest] = noElementsOfTypeHint(layer, options.type);
+        console.log(ansis.yellow(first));
+        for (const line of rest) console.log(ansis.dim(line));
+      } else {
+        console.log(ansis.yellow(`No elements in ${layer} layer`));
+      }
       return;
     }
 
