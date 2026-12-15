@@ -38377,3 +38377,20 @@ application.applicationfunction.read-installed-cli-cached:
     created_at: 2026-12-15T12:40:26.427Z
     updated_at: 2026-12-15T12:40:26.427Z
     version: 1
+application.applicationfunction.moved-from-evidence:
+  id: c3f63da8-40d1-4cb2-ba87-d6f2ae91de3e
+  path: application.applicationfunction.moved-from-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: movedFromEvidence
+  description: "Finds, for a card whose symbol no element is matched to, the existing element of the same type that names the same symbol in a file that is gone (a candidate delete): the card carries it as movedFrom and its reason points at the element's update, so the agent decides between updating it and adding a second element. Evidence only (#2260)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: movedFromEvidence
+  metadata:
+    created_at: 2026-12-15T14:15:18.307Z
+    updated_at: 2026-12-15T14:15:18.307Z
+    version: 1
