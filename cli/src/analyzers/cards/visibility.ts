@@ -16,6 +16,20 @@ import type { SymbolCard } from "./types.js";
  */
 export type Visibility = "exported" | "local" | "public" | "private" | "protected";
 
+/**
+ * The value cards, groups and byKind report for a function declared inside another function (their `visibility` is `nested`, not the
+ * declaration's own). A `visibility` condition takes it too, as the cards say it (#2261).
+ */
+export const NESTED_VISIBILITY = "nested";
+
+/**
+ * Whether a card's visibility satisfies a `visibility` condition: one of the listed values is the card's own visibility (`none` for a
+ * card with none), or is `nested` and the card is declared inside another function.
+ */
+export function visibilityMatches(wanted: readonly string[], card: { visibility?: string; nested?: boolean }): boolean {
+  return wanted.includes(card.visibility ?? "none") || (!!card.nested && wanted.includes(NESTED_VISIBILITY));
+}
+
 export interface TriageFacts {
   visibility?: Visibility;
   /** Declared inside another function or method (a closure, a local helper). */

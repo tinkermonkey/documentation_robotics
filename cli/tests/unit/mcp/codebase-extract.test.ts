@@ -1474,8 +1474,14 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     expect(second.undecided.items).toHaveLength(1);
     // Without the changeset either: the active extraction changeset's cards.
     expect(ok(await handler({ page: 3, pageSize: 1, rootPath })).changeset.name).toBe(first.changeset.name);
+    // develop starts somewhere else than the run's main did (abc123): another run.
+    h.changes.value = { ...h.changes.value!, base: "def456" };
     const other = fail(await handler({ changeset: first.changeset.name, page: 2, since: "develop", rootPath }));
-    expect(other.error).toContain("since: develop (its run had since: main)");
+    expect(other.error).toContain("since: develop (its run had since: main, which starts at abc123; develop starts at def456)");
+    // A ref that starts at the same place is the same range under another name, and the run's since stays (#2191).
+    h.changes.value = { ...h.changes.value!, base: "abc123" };
+    const sameRange = ok(await handler({ changeset: first.changeset.name, page: 2, pageSize: 1, since: "origin/main", rootPath }));
+    expect(sameRange.scope.since).toBe("main");
   });
 
   it("with since, marks cards whose lines changed in the range and puts them first", async () => {
@@ -1532,8 +1538,10 @@ describe("codebase_extract review of PR 1061", () => {
     const stored = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", `${first.changeset.id}.json`), "utf-8"));
     expect(stored.since).toBe("main");
 
+    // develop starts elsewhere than the run's main: another run (a ref that starts where main does is the same run, #2191).
+    h.changes.value = { ...h.changes.value!, base: "0000000fff" };
     const other = fail(await handler({ changeset: first.changeset.name, since: "develop", rootPath }));
-    expect(other.error).toContain("since: develop (its run had since: main)");
+    expect(other.error).toContain("since: develop (its run had since: main, which starts at abc1234; develop starts at 0000000)");
   });
 
   it("a page call with no changeset reads the active extraction run, even when another run has cards at this commit", async () => {
@@ -2247,7 +2255,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Owner Service", attributes: { type: "internal" }, sourceFile: SERVICE_FILE, sourceSymbol: "OwnerService", sourceProvenance: "extracted", rootPath }));
     clearModelCache();
     const refused = fail(await handler({ changeset: "my-design", reject: [{ card: "OwnerService", reason: "x" }], rootPath }));
-    expect(refused.error).toContain("no cards recorded for 'my-design'");
+    // A plan is never extracted into or rejected from (#2050): the refusal names what to pass instead.
+    expect(refused.error).toContain("'my-design' is a plan with 1 staged change(s)");
     const design = await new StagingAreaManager(rootPath, await Model.load(rootPath)).load("my-design");
     expect(design!.changes.map((c) => c.elementId)).toEqual(["application.applicationcomponent.owner-service"]);
   });
@@ -2546,13 +2555,53 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect((await changesetOf(plan.id)).purpose).toBe("plan");
   });
 
-  it("declares extraction's purpose on a changeset it stages into that it didn't create", async () => {
+  it("never changes a plan's purpose: changeset naming a plan is refused, with what to pass instead (#2050)", async () => {
     await indexed();
-    const mine = ok(await changesetCreateHandler({ name: "my-extraction", rootPath }));
+    const mine = ok(await changesetCreateHandler({ name: "my-plan", rootPath }));
     expect(mine.purpose).toBe("plan");
-    const run = ok(await createCodebaseExtractHandler(harness().deps)({ changeset: "my-extraction", rootPath }));
-    expect(run.changeset).toMatchObject({ id: mine.id, created: false, purpose: "bootstrap" });
-    expect((await changesetOf(mine.id)).purpose).toBe("bootstrap");
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Owner Service", attributes: { type: "internal" }, sourceFile: SERVICE_FILE, sourceSymbol: "OwnerService", sourceProvenance: "extracted", rootPath }));
+    clearModelCache();
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const handler = createCodebaseExtractHandler(h.deps);
+    // A run, a run with since, a preview, a page read: each refused, none converting the plan.
+    for (const args of [{}, { since: "main" }, { since: "main", preview: true }, { since: "main", intent: "verify" }]) {
+      const refused = fail(await handler({ changeset: "my-plan", ...args, rootPath }));
+      expect(refused.error).toContain("'my-plan' is a plan with 1 staged change(s)");
+      expect(refused.error).toContain("would change its purpose");
+    }
+    const withSince = fail(await handler({ changeset: "my-plan", since: "main", rootPath }));
+    expect(withSince.suggestions.join(" ")).toContain('pass plan: "my-plan" with since, and changeset: <a new changeset name>');
+    const bootstrap = fail(await handler({ changeset: "my-plan", rootPath }));
+    expect(bootstrap.suggestions.join(" ")).toContain("pass changeset: <a changeset name that does not exist yet>");
+    const after = await changesetOf(mine.id);
+    expect(after).toMatchObject({ id: mine.id, purpose: "plan" });
+    expect(after.verifies).toBeUndefined();
+    expect(after.changes).toHaveLength(1);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", `${mine.id}.json`))).toBe(false);
+
+    // What it says to pass works: the plan as plan, and a new name for the as-built record.
+    const verified = ok(await handler({ plan: "my-plan", changeset: "my-plan-as-built", since: "main", intent: "verify my-plan", rootPath }));
+    expect(verified.changeset).toMatchObject({ name: "my-plan-as-built", created: true, purpose: "verification" });
+    expect(await changesetOf(mine.id)).toMatchObject({ purpose: "plan", changes: expect.any(Array) });
+    // An empty changeset that says as-built is still the as-built side.
+    ok(await changesetDiscardHandler({ changeset: verified.changeset.id, confirm: true, rootPath }));
+    ok(await changesetCreateHandler({ name: "as-built-owner", description: "as-built record", rootPath }));
+    const asBuilt = ok(await handler({ changeset: "as-built-owner", rootPath }));
+    expect(asBuilt.changeset).toMatchObject({ name: "as-built-owner", purpose: "bootstrap" });
+  });
+
+  it("a read that finds cards and no changeset says the next step: codebase_extract again with the name and intent, a plan goes in plan (#2050)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    expect(first.changeset).toBeNull();
+    expect(first.message).toContain('call codebase_extract again with changeset: "extract-1111111" and intent');
+    expect(first.message).toContain("A plan you already have goes in plan, with since, never in changeset");
+    const read = ok(await handler({ view: {}, rootPath }));
+    expect(read.pending).toContain("No changeset yet");
+    expect(read.pending).toContain('codebase_extract again with changeset: "extract-1111111" and intent');
   });
 
   it("track D: isExtractionChangeset tells an extraction changeset from a plan, waiting cards included", async () => {
@@ -3995,6 +4044,87 @@ describe("helpers", () => {
     expect(edited).toEqual(["src/gone.ts", "src/new.ts"]);
   });
 
+  it("names a since branch that is behind its upstream, and the range the upstream's merge base gives (#2191)", async () => {
+    const repo = join(rootPath, "repo-behind");
+    await mkdir(join(repo, "src"), { recursive: true });
+    const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" };
+    const git = (...args: string[]) => {
+      const r = spawnSync("git", args, { cwd: repo, env, encoding: "utf-8" });
+      if (r.status !== 0) throw new Error(r.stderr);
+      return r.stdout.trim();
+    };
+    git("init", "-q", "-b", "main");
+    await writeFile(join(repo, "src", "a.ts"), "export const a = 1;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "A");
+    const stale = git("rev-parse", "HEAD");
+    // Two PRs merged to main since the local main was last pulled.
+    await writeFile(join(repo, "src", "earlier-1.ts"), "export const e1 = 1;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "earlier PR 1");
+    await writeFile(join(repo, "src", "earlier-2.ts"), "export const e2 = 1;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "earlier PR 2");
+    const upstreamTip = git("rev-parse", "HEAD");
+    git("checkout", "-q", "-b", "feature");
+    await writeFile(join(repo, "src", "mine.ts"), "export const mine = 1;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "my work");
+    // The local main was never pulled: it is at A, and origin/main (no remote needed) is two PRs ahead.
+    git("branch", "-f", "main", stale);
+    git("update-ref", "refs/remotes/origin/main", upstreamTip);
+    const dir = await realpath(repo);
+
+    const stalerange = await codeChangesSince(dir, "main");
+    expect([...stalerange.changed].sort()).toEqual(["src/earlier-1.ts", "src/earlier-2.ts", "src/mine.ts"]);
+    expect(stalerange.behindUpstream).toEqual({ branch: "main", upstream: "origin/main", upstreamBase: upstreamTip, behind: 2, files: 3, upstreamFiles: 1 });
+    // The upstream's own range is the one the work made, and says nothing.
+    const right = await codeChangesSince(dir, "origin/main");
+    expect([...right.changed]).toEqual(["src/mine.ts"]);
+    expect(right.behindUpstream).toBeUndefined();
+
+    // A tracking branch names its upstream (here under another name).
+    git("update-ref", "refs/remotes/upstream/trunk", upstreamTip);
+    git("config", "remote.upstream.url", "https://example.test/repo.git");
+    git("config", "remote.upstream.fetch", "+refs/heads/*:refs/remotes/upstream/*");
+    git("config", "branch.main.remote", "upstream");
+    git("config", "branch.main.merge", "refs/heads/trunk");
+    expect((await codeChangesSince(dir, "main")).behindUpstream).toMatchObject({ upstream: "upstream/trunk", behind: 2 });
+
+    // A branch level with its upstream, or ahead of it, says nothing; nor does a tag or a commit.
+    git("branch", "-f", "main", upstreamTip);
+    expect((await codeChangesSince(dir, "main")).behindUpstream).toBeUndefined();
+    git("tag", "start", stale);
+    expect((await codeChangesSince(dir, "start")).behindUpstream).toBeUndefined();
+    expect((await codeChangesSince(dir, stale)).behindUpstream).toBeUndefined();
+  });
+
+  it("a since run says when the branch is behind its upstream, keeps the range asked for, and a corrected re-run is its own run (#2191)", async () => {
+    await indexed();
+    const h = harness();
+    const behindUpstream = { branch: "main", upstream: "origin/main", upstreamBase: "def4567890abcdef", behind: 4, files: 40, upstreamFiles: 9 };
+    h.changes.value = { base: "abc1234567890abc", changed: new Set([OWNER_FILE]), deleted: new Map(), behindUpstream };
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const stale = ok(await handler({ since: "main", intent: "extract my work", rootPath }));
+    expect(stale.scope.base).toBe("abc1234567890abc");
+    expect(stale.sinceWarning).toContain("since: main is a local branch 4 commit(s) behind origin/main");
+    expect(stale.sinceWarning).toContain("reads 40 file(s) from earlier work");
+    expect(stale.sinceWarning).toContain("merge base def4567) it reads 9");
+    expect(stale.sinceWarning).toContain('call again with since: "origin/main"');
+    expect(stale.changeset.name).toBe("extract-abc1234..1111111");
+
+    // The corrected re-run, with no changeset named, is a run of its own: its default name is made from the new base, not refused.
+    h.changes.value = { base: "def4567890abcdef", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const corrected = ok(await handler({ since: "origin/main", intent: "extract my work", rootPath }));
+    expect(corrected.sinceWarning).toBeUndefined();
+    expect(corrected.changeset).toMatchObject({ name: "extract-def4567..1111111", created: true });
+    // Another ref that gives the same base is the same range, so the same default name: not another run's since.
+    h.changes.value = { base: "def4567890abcdef", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const spelledOtherwise = await handler({ since: "refs/remotes/origin/main", intent: "extract my work", rootPath });
+    expect(spelledOtherwise.isError, JSON.stringify(spelledOtherwise)).toBeFalsy();
+    expect(ok(spelledOtherwise).changeset.name).toBe("extract-def4567..1111111");
+  });
+
   it("bug 7: leaves DR's own folders out of a range, and gives each file's changed lines and its text at the base", async () => {
     const repo = join(rootPath, "repo-dr");
     await mkdir(join(repo, "src"), { recursive: true });
@@ -4761,8 +4891,9 @@ describe("codebase_extract acceptLinks: one parent per target (#2047) and the it
       { type: "CALLS", from: sheet.qualified_name, to: chip.qualified_name, evidence: jsx }
     );
     const handler = createRealCodebaseExtractHandler(h.deps);
-    const created = ok(await changesetCreateHandler({ name: "render-links", rootPath }));
-    const first = { changeset: { id: created.id as string, name: "render-links" } };
+    // The as-built side is made by codebase_extract with intent (a plan made by changeset_create is never extracted into, #2050).
+    const created = ok(await handler({ changeset: "render-links", intent: "the views that render a chip", rootPath }));
+    const first = { changeset: { id: created.changeset.id as string, name: "render-links" } };
     const element = (type: string, name: string, file: string, attributes?: Record<string, unknown>) => ({
       layer: "ux",
       type,

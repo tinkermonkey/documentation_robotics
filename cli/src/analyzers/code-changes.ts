@@ -14,6 +14,26 @@ import type { CodeChanges, LineRanges } from "./extraction-plan.js";
 export interface CodeChangesResult extends CodeChanges {
   /** The commit the range starts from: the merge base of `since` and HEAD. */
   base: string;
+  /**
+   * `since` is a local branch that is behind its upstream, so the range reaches back past work the upstream already has (#2191):
+   * what the upstream's merge base would give instead, for the answer to name.
+   */
+  behindUpstream?: BehindUpstream;
+}
+
+/** A local branch named by `since` that its upstream has moved past. */
+export interface BehindUpstream {
+  /** The branch `since` named. */
+  branch: string;
+  /** Its upstream (`origin/main`). */
+  upstream: string;
+  /** The upstream's merge base with HEAD: where the range starts if `since` names the upstream. */
+  upstreamBase: string;
+  /** Commits the upstream has that the local branch lacks. */
+  behind: number;
+  /** Files the range changes now, and files it would change from the upstream's merge base. */
+  files: number;
+  upstreamFiles: number;
 }
 
 export type { LineRanges };
@@ -134,6 +154,7 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
   }
   const mergeBase = git(["merge-base", commit.out.trim(), "HEAD"], codebaseRoot);
   const base = mergeBase.ok && mergeBase.out.trim() ? mergeBase.out.trim() : commit.out.trim();
+  const behindUpstream = behindItsUpstream(codebaseRoot, since, commit.out.trim(), base);
 
   const repo = { changed: new Set<string>(), deleted: new Map<string, string | null>() };
   for (const args of [
@@ -190,7 +211,42 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
     // Absent at the base, or a failure git can't explain (too big, git broken): can't tell.
     return /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined;
   };
-  return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), fileAtBase };
+  return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), ...(behindUpstream ? { behindUpstream } : {}), fileAtBase };
+}
+
+/** The files `git diff base HEAD` names: how many a range from `base` reads. */
+function filesBetween(codebaseRoot: string, base: string): number | null {
+  const r = git(["diff", "--name-only", "-z", base, "HEAD"], codebaseRoot);
+  return r.ok ? r.out.split("\0").filter(Boolean).length : null;
+}
+
+/**
+ * Whether `since` names a local branch that is behind its upstream (`<branch>@{upstream}`, else `origin/<branch>`), so the merge base it
+ * gives reaches back past commits the upstream already has: a `main` not pulled in a while widens the range to earlier PRs, silently (#2191).
+ * Undefined for anything else (a tag, a SHA, a remote ref, a branch level with or ahead of its upstream) and when git can't say.
+ */
+function behindItsUpstream(codebaseRoot: string, since: string, sinceCommit: string, base: string): BehindUpstream | undefined {
+  const isBranch = git(["rev-parse", "--verify", "--quiet", `refs/heads/${since}^{commit}`], codebaseRoot);
+  if (!isBranch.ok || isBranch.out.trim() !== sinceCommit) return undefined;
+  const tracked = git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", `${since}@{upstream}`], codebaseRoot);
+  const upstream = tracked.ok && tracked.out.trim() ? tracked.out.trim() : `origin/${since}`;
+  const upstreamCommit = git(["rev-parse", "--verify", "--quiet", `refs/remotes/${upstream}^{commit}`], codebaseRoot);
+  if (!upstreamCommit.ok || !upstreamCommit.out.trim() || upstreamCommit.out.trim() === sinceCommit) return undefined;
+  // Only a branch the upstream has moved past: the local commit is an ancestor of the upstream's.
+  if (!git(["merge-base", "--is-ancestor", sinceCommit, upstreamCommit.out.trim()], codebaseRoot).ok) return undefined;
+  const upstreamBase = git(["merge-base", upstreamCommit.out.trim(), "HEAD"], codebaseRoot);
+  if (!upstreamBase.ok || !upstreamBase.out.trim() || upstreamBase.out.trim() === base) return undefined;
+  const behind = git(["rev-list", "--count", `${sinceCommit}..${upstreamCommit.out.trim()}`], codebaseRoot);
+  const files = filesBetween(codebaseRoot, base);
+  const upstreamFiles = filesBetween(codebaseRoot, upstreamBase.out.trim());
+  return {
+    branch: since,
+    upstream,
+    upstreamBase: upstreamBase.out.trim(),
+    behind: behind.ok ? Number(behind.out.trim()) || 0 : 0,
+    files: files ?? 0,
+    upstreamFiles: upstreamFiles ?? 0,
+  };
 }
 
 /**
