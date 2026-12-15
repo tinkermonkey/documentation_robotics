@@ -2,7 +2,7 @@ id: changeset-1797344104093-5v2om9643
 name: extract-moved-function-2260
 description: "#2260: a card whose symbol an existing element names in a file that is gone (deleted, renamed, or no longer holding the symbol) carries movedFrom evidence and becomes an ambiguous card that points at the element's update, not a suggested add; the candidate delete names the card."
 created: 2026-12-15T14:15:04.144Z
-modified: 2026-12-15T14:27:41.867Z
+modified: 2026-12-15T14:34:17.182Z
 status: committed
 baseSnapshot: v2:sha256:cd4e4b0778588b0ff7fca1c5a0486c8066dcb6d9486319e641bf257190a45ec7
 origin:
