@@ -43,6 +43,7 @@ import { deriveElementId } from "../utils/id-generator.js";
 import { stagedSourceReference } from "./staged-source-reference.js";
 import { loadExtractionCoverage, type ExtractionCoverage } from "./extraction-observability.js";
 import { currentGitHead, resolveAnalyzerName } from "../analyzers/active-analyzer.js";
+import { recordBehind, recordBehindText, type RecordBehind, type RecordRead } from "./extraction-staleness.js";
 import { decisionKey } from "../analyzers/extraction-plan.js";
 import {
   readBuildFiles,
@@ -534,6 +535,8 @@ export interface ExtractionRecord {
   source: "changeset" | "pending" | "summary";
   /** For a summary: the commit the run read and the `since` it was given, said in a note. */
   summaryOf?: { gitHead: string; since: string | null };
+  /** What the run read: its commit, its `since` and that range's merge base, so the record can be told apart from the branch as it is now (#2090). */
+  read?: RecordRead;
   /** For a pending record read at another commit: the commit it was read at. */
   readAt?: string;
   /**
@@ -559,6 +562,14 @@ export interface ExtractionRecord {
   suggestedLinks: string[];
   /** The deletions the last run suggested and nobody accepted (ids). */
   suggestedDeletes: string[];
+}
+
+function readOf(raw: { gitHead: string; since?: unknown; base?: unknown }): RecordRead {
+  return {
+    gitHead: raw.gitHead,
+    since: typeof raw.since === "string" ? raw.since : null,
+    ...(typeof raw.base === "string" ? { base: raw.base } : {}),
+  };
 }
 
 /** The relationships recorded as not in the code (the repository's shared decisions, core/extraction-decisions.ts). */
@@ -615,6 +626,7 @@ export async function readExtractionRecord(
   return {
     source,
     ...(readAt ? { readAt } : {}),
+    ...(typeof raw.gitHead === "string" ? { read: readOf(raw as { gitHead: string; since?: unknown; base?: unknown }) } : {}),
     staged: readList(raw.staged, (e) => typeof e.id === "string"),
     cards: readList(raw.cards, symbol),
     earlierCards: readList(raw.earlierCards, symbol),
@@ -630,6 +642,20 @@ export async function readExtractionRecord(
 }
 
 /**
+ * Whether codebase_extract's record of this changeset was read at another commit, or from another
+ * base, than the branch has now (#2090); null when it is not behind or there is no record. A run that
+ * staged nothing (`pending`) says it its own way, so it is not counted here.
+ */
+export async function extractionRecordBehind(
+  rootPath: string,
+  codebaseRoot: string,
+  changeset: { id: string; name: string }
+): Promise<RecordBehind | null> {
+  const record = await readExtractionRecord(rootPath, changeset);
+  return record && record.source !== "pending" ? recordBehind(record.read, codebaseRoot) : null;
+}
+
+/**
  * The record a changeset's committed summary gives when this checkout has no record of its own: the
  * run was in another checkout (a worktree since removed, a colleague's clone), and the summary
  * travelled with the changeset. It has the staged elements and what extraction left to check, and
@@ -642,6 +668,7 @@ async function fromCommittedSummary(rootPath: string, changeset: { id: string })
   return {
     source: "summary",
     summaryOf: { gitHead: summary.gitHead, since: summary.since },
+    read: readOf(summary),
     staged: summary.staged,
     cards: [],
     earlierCards: [],
@@ -2811,6 +2838,8 @@ export async function verifyChangesetInModel(
   // What the as-built side's extraction record says it only suggested (links, deletions): the agent decides those.
   let suggested: VerifyOptions["suggested"];
   let warning: string | undefined;
+  // Said first in the report's notes, once they are all in (#2090).
+  let recordBehindNote: string | undefined;
   if ("changeset" in options.against) {
     const asBuilt = options.against.changeset;
     if (asBuilt.id === planned.id) {
@@ -2845,6 +2874,10 @@ export async function verifyChangesetInModel(
       ({ extraction, observability } = rule);
       const share = asBuiltShare(built, plan, { record, symbolInFile: (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol), ...(observability ? { observe: (e) => observability!.element(e) } : {}) });
       extraction.asBuilt = share;
+      // The record was read at another commit or base than the branch has now (#2090): the first note, so it is not read as the final build.
+      // A record from a run that staged nothing says it its own way (readAt, below).
+      const behind = record.source === "pending" ? null : recordBehind(record.read, model.codebaseRoot);
+      if (behind) recordBehindNote = recordBehindText(behind);
       if (record.summaryOf) {
         notes.push(
           `This checkout has no extraction record of the as-built changeset; its committed summary stands in for it (extracted at ` +
@@ -3190,6 +3223,7 @@ export async function verifyChangesetInModel(
     };
   }
   await addAcceptedGapsCheck(model, planned, built, report);
+  if (recordBehindNote) report.notes.unshift(recordBehindNote);
   return { plannedChangeset: { id: planned.id, name: planned.name }, ...report };
 }
 

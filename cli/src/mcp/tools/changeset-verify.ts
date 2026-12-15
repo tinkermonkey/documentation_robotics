@@ -385,6 +385,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; or detail: \"full\" " +
     "for the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
     `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${VERIFY_RESULT_TARGET / 1000} KB (sized says so). ` +
+    "An as-built record read at another commit, or from another base, than the branch has now (a review fix committed, a rebase over a newer main) is said first in the notes, with both commits: " +
+    "its cards and what it staged describe the older build. It is a note, not a refusal: whether to run codebase_extract again is yours. " +
     "A plan applied before its build (committed, or its adds already in the base unchanged) is said first in the notes: those " +
     "elements are not matched with themselves (alreadyInBase) but looked for among the as-built changeset's new elements and source " +
     "references, and are unverifiable when none names them. A plan that changes only descriptions is never a clean pass: the notes " +

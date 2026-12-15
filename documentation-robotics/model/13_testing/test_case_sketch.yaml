@@ -73602,3 +73602,273 @@ testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-unstages-th
     created_at: 2026-12-14T23:25:26.928Z
     updated_at: 2026-12-14T23:25:26.928Z
     version: 1
+testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-says-first-that-the-as-built-10e32b8c:
+  id: c719baec-5131-4308-af3c-cb702b20758d
+  path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-says-first-that-the-as-built-10e32b8c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify and the source references extraction found (#1096) > says first that the as-built record was read at another commit or base than the branch has now (#2090)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: changeset_verify and the source references extraction found (#1096) > says first that the as-built record was read at another commit or base than the branch has now (#2090)
+  metadata:
+    created_at: 2026-12-14T23:37:47.726Z
+    updated_at: 2026-12-14T23:37:47.726Z
+    version: 1
+testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-finds-a-method-whose-parameter-list-runs-past-its-first-8e61c3ee:
+  id: 001c1053-42d1-44a2-8e89-4306821571a5
+  path: testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-finds-a-method-whose-parameter-list-runs-past-its-first-8e61c3ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan that changes only descriptions (#1383) > finds a method whose parameter list runs past its first line (#2149)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a plan that changes only descriptions (#1383) > finds a method whose parameter list runs past its first line (#2149)
+  metadata:
+    created_at: 2026-12-14T23:37:47.726Z
+    updated_at: 2026-12-14T23:37:47.726Z
+    version: 1
+testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816:
+  id: ec73220b-af40-4956-928e-af6338193d9e
+  path: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the extraction summary committed with a changeset > carries what the run read (commit, since, merge base) in the summary, for the staleness check (#2090)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-record-travels.test.ts
+        symbol: the extraction summary committed with a changeset > carries what the run read (commit, since, merge base) in the summary, for the staleness check (#2090)
+  metadata:
+    created_at: 2026-12-14T23:37:47.726Z
+    updated_at: 2026-12-14T23:37:47.726Z
+    version: 1
+testing.testcasesketch.record-behind-is-null-for-a-record-read-at-the-branchs-head-from-its-base:
+  id: 8d0799ee-8c5a-4469-b506-36dbbcea9a24
+  path: testing.testcasesketch.record-behind-is-null-for-a-record-read-at-the-branchs-head-from-its-base
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordBehind > is null for a record read at the branch's head from its base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-staleness.test.ts
+        symbol: recordBehind > is null for a record read at the branch's head from its base
+  metadata:
+    created_at: 2026-12-14T23:37:47.726Z
+    updated_at: 2026-12-14T23:37:47.726Z
+    version: 1
+testing.testcasesketch.record-behind-says-nothing-it-cant-know-a-since-that-is-not-a-commit-leaves-the-base-unchecked-no-53ce4d4d:
+  id: d8071c79-bc3d-4112-b4db-ae3532521e4b
+  path: testing.testcasesketch.record-behind-says-nothing-it-cant-know-a-since-that-is-not-a-commit-leaves-the-base-unchecked-no-53ce4d4d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "recordBehind > says nothing it can't know: a since that is not a commit leaves the base unchecked, no repository leaves everything"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-staleness.test.ts
+        symbol: "recordBehind > says nothing it can't know: a since that is not a commit leaves the base unchecked, no repository leaves everything"
+  metadata:
+    created_at: 2026-12-14T23:37:47.726Z
+    updated_at: 2026-12-14T23:37:47.726Z
+    version: 1
+testing.testcasesketch.record-behind-says-the-base-moved-even-when-the-commit-did-not-the-since-ref-moved-onto-the-branch:
+  id: bcf12929-aad6-462a-91c2-852372cb532f
+  path: testing.testcasesketch.record-behind-says-the-base-moved-even-when-the-commit-did-not-the-since-ref-moved-onto-the-branch
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordBehind > says the base moved even when the commit did not (the since ref moved onto the branch)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-staleness.test.ts
+        symbol: recordBehind > says the base moved even when the commit did not (the since ref moved onto the branch)
+  metadata:
+    created_at: 2026-12-14T23:37:47.726Z
+    updated_at: 2026-12-14T23:37:47.726Z
+    version: 1
+testing.testcasesketch.record-behind-says-the-base-moved-when-the-branch-was-rebased-over-a-newer-main:
+  id: 1ca746bc-c3cd-4901-b8af-13baeafc2790
+  path: testing.testcasesketch.record-behind-says-the-base-moved-when-the-branch-was-rebased-over-a-newer-main
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordBehind > says the base moved when the branch was rebased over a newer main
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-staleness.test.ts
+        symbol: recordBehind > says the base moved when the branch was rebased over a newer main
+  metadata:
+    created_at: 2026-12-14T23:37:47.727Z
+    updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.record-behind-says-the-head-moved-after-a-commit-since-the-run:
+  id: 009421d0-2b20-4aa9-84d9-3d5db145d5c5
+  path: testing.testcasesketch.record-behind-says-the-head-moved-after-a-commit-since-the-run
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordBehind > says the head moved after a commit since the run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-staleness.test.ts
+        symbol: recordBehind > says the head moved after a commit since the run
+  metadata:
+    created_at: 2026-12-14T23:37:47.727Z
+    updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.unverifiable-classification-finds-a-method-whose-parameter-list-runs-over-several-lines-2149-and-b3db7c79:
+  id: 4ddcc6f6-bdfa-414f-97b2-100a0eaeeb0a
+  path: testing.testcasesketch.unverifiable-classification-finds-a-method-whose-parameter-list-runs-over-several-lines-2149-and-b3db7c79
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: unverifiable classification > finds a method whose parameter list runs over several lines (#2149), and still not a call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/unverifiable-classification.test.ts
+        symbol: unverifiable classification > finds a method whose parameter list runs over several lines (#2149), and still not a call
+  metadata:
+    created_at: 2026-12-14T23:37:47.727Z
+    updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.unverifiable-classification-tells-declared-symbol-and-declares-symbol-the-same-for-a-multi-line-3db46773:
+  id: 287394e0-2635-4fc4-8920-1da28f4dce61
+  path: testing.testcasesketch.unverifiable-classification-tells-declared-symbol-and-declares-symbol-the-same-for-a-multi-line-3db46773
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "unverifiable classification > tells declaredSymbol and declaresSymbol the same for a multi-line method (one detector, #2149)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/unverifiable-classification.test.ts
+        symbol: "unverifiable classification > tells declaredSymbol and declaresSymbol the same for a multi-line method (one detector, #2149)"
+  metadata:
+    created_at: 2026-12-14T23:37:47.727Z
+    updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-669e0c76:
+  id: a590f7d8-a10e-4f78-a710-a6d3abd84c8d
+  path: testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-669e0c76
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > lists a record read earlier as stale and warns in the landing summary, without holding the landing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-tool.test.ts
+        symbol: changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > lists a record read earlier as stale and warns in the landing summary, without holding the landing
+  metadata:
+    created_at: 2026-12-14T23:37:47.727Z
+    updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-1a4edb0f:
+  id: 3b8e907b-8350-4b53-8b5e-ff020ed62d05
+  path: testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-1a4edb0f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > says nothing for a record read at the branch's head from its base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-tool.test.ts
+        symbol: changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > says nothing for a record read at the branch's head from its base
+  metadata:
+    created_at: 2026-12-14T23:37:47.727Z
+    updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.codebase-extract-records-the-merge-base-of-a-since-run-so-a-later-verify-can-say-the-records-base-3ff1e1f1:
+  id: 1b728554-0643-4629-a00e-1a02bb308dae
+  path: testing.testcasesketch.codebase-extract-records-the-merge-base-of-a-since-run-so-a-later-verify-can-say-the-records-base-3ff1e1f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > records the merge base of a since run, so a later verify can say the record's base moved (#2090)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > records the merge base of a since run, so a later verify can say the record's base moved (#2090)
+  metadata:
+    created_at: 2026-12-14T23:37:47.727Z
+    updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those:
+  id: 0e580ef4-72b9-4b6c-b33a-a8afccd5a80e
+  path: testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordBehind > does not count a commit that touches only DR's own folders (landing a plan commits those)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-staleness.test.ts
+        symbol: recordBehind > does not count a commit that touches only DR's own folders (landing a plan commits those)
+  metadata:
+    created_at: 2026-12-14T23:44:29.319Z
+    updated_at: 2026-12-14T23:44:29.319Z
+    version: 1
+testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268:
+  id: e94f0117-e49d-4632-b924-b237e9594160
+  path: testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: unverifiable classification > does not take a chained call for a header, and finds a header with parameters nested two deep (#2149)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/unverifiable-classification.test.ts
+        symbol: unverifiable classification > does not take a chained call for a header, and finds a header with parameters nested two deep (#2149)
+  metadata:
+    created_at: 2026-12-14T23:44:29.320Z
+    updated_at: 2026-12-14T23:44:29.320Z
+    version: 1

@@ -1,0 +1,14 @@
+id: changeset-1797291646477-wj801asum
+name: extract-56441eb..9718c77
+description: "As-built record of #2090 and #2149 (PR 2251), read at the rebased branch head."
+created: 2026-12-14T23:40:46.537Z
+modified: 2026-12-14T23:58:02.380Z
+status: recorded
+baseSnapshot: v2:sha256:4b6a38082a59a1c173f8b7bb4471e2b18a2a9314a5b4eaaec64e25030a76ab53
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797289636529-sb5u0avh4
+scope:
+  since: origin/main
+  codeCommit: 9718c77d156b24a89417ebe5a9e4a54f7b8b2e94

@@ -14027,6 +14027,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.classify-unseen-elements
+  target: application.applicationfunction.find-symbol-declaration
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.claude-code-agent-parse-output
   target: data-model.objectschema.chat-event
   predicate: accesses
@@ -16863,6 +16868,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.declares-symbol
+  target: application.applicationfunction.find-symbol-declaration
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.decode-session-env
   target: data-model.objectschema.session-env-values
   predicate: accesses
@@ -19221,6 +19231,22 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.extraction-record-behind
+  target: data-model.objectschema.record-behind
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.extraction-record-behind
+  target: application.applicationfunction.read-extraction-record
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.extraction-record-behind
+  target: application.applicationfunction.record-behind
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.facts-for
   target: data-model.objectschema.card-facts
   predicate: accesses
@@ -20600,6 +20626,12 @@
   target: application.applicationservice.list-viewers-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.from-committed-summary
+  target: data-model.objectschema.extraction-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.from-committed-summary
   target: application.applicationfunction.read-extraction-summary
@@ -30422,6 +30454,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.read-extraction-summary
+  target: data-model.objectschema.extraction-summary
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.read-file
   target: application.applicationfunction.end-span
   predicate: depends-on
@@ -30825,6 +30863,34 @@
   target: application.applicationfunction.purpose-of
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.record-behind
+  target: data-model.objectschema.record-behind
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.record-behind
+  target: data-model.objectschema.record-read
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.record-behind
+  target: application.applicationfunction.current-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-behind
+  target: application.applicationfunction.current-git-head
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-behind-text
+  target: data-model.objectschema.record-behind
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.record-build
   target: data-model.objectschema.corpus-build
@@ -38267,6 +38333,18 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.summarize
+  target: data-model.objectschema.extraction-summary
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.summarize
+  target: data-model.objectschema.summary-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.summarize-change
   target: data-model.objectschema.change
   predicate: accesses
@@ -40291,6 +40369,26 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.verification-record-behind-warnings
+  target: application.applicationfunction.extraction-record-behind
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verification-record-behind-warnings
+  target: application.applicationfunction.purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verification-record-behind-warnings
+  target: application.applicationfunction.record-behind-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verification-record-behind-warnings
+  target: application.applicationfunction.staging-area-manager-list
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.verify-against-code
   target: application.dataobject.layer
   predicate: accesses
@@ -40560,6 +40658,16 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.read-extraction-record
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.record-behind
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.record-behind-text
   predicate: depends-on
   layer: application
   category: structural
@@ -54993,6 +55101,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-1a4edb0f
+  target: application.applicationservice.changeset-list-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-669e0c76
+  target: application.applicationservice.changeset-list-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-commit-of-a-plans-verification-record-refuses-it-in-changeset-commit-preview-too-and-the-4ee7bdf2
   target: application.applicationcomponent.mcp-tool-registry
   predicate: tests
@@ -62339,6 +62459,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-with-a-plans-decide-in-the-same-call-decide-applies-604e9b38
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-records-the-merge-base-of-a-since-run-so-a-later-verify-can-say-the-records-base-3ff1e1f1
+  target: application.applicationfunction.read-extraction-record
   predicate: tests
   layer: testing
   targetLayer: application
@@ -85425,6 +85551,54 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those
+  target: application.applicationfunction.record-behind
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-behind-is-null-for-a-record-read-at-the-branchs-head-from-its-base
+  target: application.applicationfunction.record-behind
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-behind-says-nothing-it-cant-know-a-since-that-is-not-a-commit-leaves-the-base-unchecked-no-53ce4d4d
+  target: application.applicationfunction.current-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-behind-says-nothing-it-cant-know-a-since-that-is-not-a-commit-leaves-the-base-unchecked-no-53ce4d4d
+  target: application.applicationfunction.record-behind
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-behind-says-the-base-moved-even-when-the-commit-did-not-the-since-ref-moved-onto-the-branch
+  target: application.applicationfunction.record-behind
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-behind-says-the-base-moved-when-the-branch-was-rebased-over-a-newer-main
+  target: application.applicationfunction.record-behind
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-behind-says-the-head-moved-after-a-commit-since-the-run
+  target: application.applicationfunction.record-behind
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.record-behind-says-the-head-moved-after-a-commit-since-the-run
+  target: application.applicationfunction.record-behind-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.record-build-keeps-the-judges-keys-and-totals-the-builds-clef
   target: application.applicationfunction.record-build
   predicate: tests
@@ -90861,6 +91035,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816
+  target: application.applicationfunction.read-extraction-record
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-leaves-out-the-cards-and-the-attributes-that-are-331b4f4c
   target: application.applicationfunction.summarize
   predicate: tests
@@ -91871,6 +92051,24 @@
   category: structural
 - source: testing.testcasesketch.triage-views-says-which-planned-elements-the-as-built-side-has-and-which-cards-could-be-the-others
   target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268
+  target: application.applicationfunction.declares-symbol
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.unverifiable-classification-finds-a-method-whose-parameter-list-runs-over-several-lines-2149-and-b3db7c79
+  target: application.applicationfunction.declares-symbol
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.unverifiable-classification-tells-declared-symbol-and-declares-symbol-the-same-for-a-multi-line-3db46773
+  target: application.applicationfunction.declares-symbol
   predicate: tests
   layer: testing
   targetLayer: application

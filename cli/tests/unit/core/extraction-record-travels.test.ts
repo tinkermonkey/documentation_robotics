@@ -90,6 +90,17 @@ describe("the extraction summary committed with a changeset", () => {
     expect((await readExtractionRecord(base, { id: created.id, name: "as-built" }))?.source).toBe("changeset");
   });
 
+  it("carries what the run read (commit, since, merge base) in the summary, for the staleness check (#2090)", async () => {
+    const base = await newBase();
+    await Model.init(base, { name: "Travels", version: "0.1.0" });
+    const created = JSON.parse(((await changesetCreateHandler({ name: "as-built", rootPath: base })) as any).content[0].text);
+    await writeExtractionSummary(base, { ...RECORD, changesetId: created.id, base: "bbbbbbb" });
+    expect((await readExtractionRecord(base, { id: created.id, name: "as-built" }))?.read).toEqual({ gitHead: "9f6f50fabc", since: "main", base: "bbbbbbb" });
+    // A record made before the base was kept has none.
+    await writeExtractionSummary(base, { ...RECORD, changesetId: created.id });
+    expect((await readExtractionRecord(base, { id: created.id, name: "as-built" }))?.read).toEqual({ gitHead: "9f6f50fabc", since: "main" });
+  });
+
   it("writes nothing for a changeset that has no folder", async () => {
     const base = await newBase();
     await mkdir(join(base, "documentation-robotics", "changesets"), { recursive: true });

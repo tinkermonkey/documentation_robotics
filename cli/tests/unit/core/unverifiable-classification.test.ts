@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { declaredSymbol } from "../../../src/core/build-evidence.js";
 import { classifyUnseenElements, declaresSymbol, unindexedLanguage } from "../../../src/core/unverifiable-classification.js";
 
 describe("unverifiable classification", () => {
@@ -39,6 +40,29 @@ describe("unverifiable classification", () => {
     expect(declaresSymbol("// class foo\n# def foo(x):\n * type foo\n", "foo")).toBe(false);
     expect(declaresSymbol("class Other {\n  run() {\n  }\n}", "Foo.run")).toBe(false);
     expect(declaresSymbol("class Foo {\n  run(a: number): void {\n  }\n}", "Foo.run")).toBe(true);
+  });
+
+  it("finds a method whose parameter list runs over several lines (#2149), and still not a call", () => {
+    const multi = "class Store {\n  async create(\n    name: string,\n    options: { a: number } = { a: 1 }\n  ): Promise<void> {\n    run();\n  }\n}\n";
+    expect(declaresSymbol(multi, "Store.create")).toBe(true);
+    // No modifier: a header whose parameters start on the next line.
+    expect(declaresSymbol("class Store {\n  create(\n    name: string\n  ) {\n  }\n}\n", "Store.create")).toBe(true);
+    // A call spread over lines is not a declaration, nor is a call whose last argument ends in `;`.
+    expect(declaresSymbol("function f() {\n  create(\n    name,\n    options\n  );\n}\n", "create")).toBe(false);
+    expect(declaresSymbol(multi, "Store.destroy")).toBe(false);
+  });
+
+  it("does not take a chained call for a header, and finds a header with parameters nested two deep (#2149)", () => {
+    expect(declaresSymbol("function f() {\n  create(input).then((r) => {\n    use(r);\n  });\n}\n", "create")).toBe(false);
+    expect(declaresSymbol("function f() {\n  create(\n    a,\n  ).forEach((x) => {\n  });\n}\n", "create")).toBe(false);
+    expect(declaresSymbol("class S {\n  foo(a: (b: (c: number) => void) => void) {\n  }\n}\n", "S.foo")).toBe(true);
+  });
+
+  it("tells declaredSymbol and declaresSymbol the same for a multi-line method (one detector, #2149)", () => {
+    const text = "export class StagedChangesetStorage {\n  async create(\n    name: string\n  ): Promise<void> {\n  }\n}\n";
+    const element = { id: "a.b.c", name: "create", sourceReference: { provenance: "manual" as const, locations: [{ file: "s.ts", symbol: "StagedChangesetStorage.create" }] } };
+    expect(declaredSymbol(element, [{ file: "s.ts", text }])).toMatchObject({ line: 2 });
+    expect(declaresSymbol(text, "StagedChangesetStorage.create")).toBe(true);
   });
 
   it("reads the language of a file the index skips", () => {

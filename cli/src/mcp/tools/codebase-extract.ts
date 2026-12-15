@@ -707,6 +707,8 @@ interface StoredCards {
   changesetName: string;
   gitHead: string;
   since: string | null;
+  /** With `since`: the merge base of `since` and HEAD the run read from, so a later verify can say the record's base moved (#2090). */
+  base?: string;
   layers: string[] | null;
   /** The base model's manifest timestamp when the cards were read. */
   baseModified?: string;
@@ -2352,6 +2354,7 @@ async function keepPendingAsRecord(projectRoot: string, manager: StagingAreaMana
     changesetName: named.name,
     gitHead: waiting.gitHead,
     since: waiting.since ?? null,
+    ...(waiting.base ? { base: waiting.base } : {}),
     layers: waiting.layers ?? null,
     baseModified: waiting.baseModified,
     previousActive: waiting.previousActive,
@@ -5924,6 +5927,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             changesetName: changeset.name,
             gitHead: head,
             since: since ?? null,
+            ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
             previousActive: recordedPrevious,
@@ -5950,6 +5954,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             changesetName: name,
             gitHead: head,
             since: since ?? null,
+            ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
             previousActive,

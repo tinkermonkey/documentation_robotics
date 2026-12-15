@@ -987,6 +987,59 @@ describe("changeset_commit of a plan's verification record", () => {
     expect(listed.changesets[id]).toMatchObject({ purpose: "verification", verifies: plan.id, actions: ["discard"] });
     expect(listed.changesets[plan.id]).toMatchObject({ purpose: "plan", actions: ["commit", "discard"] });
   });
+
+  // #2090: the record was read at another commit than the branch has now: a flag and a warning, nothing held.
+  describe("read at another commit than the branch has (#2090)", () => {
+    const sh = (args: string[]) => {
+      const r = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: rootPath });
+      if (r.exitCode !== 0) throw new Error(r.stderr.toString());
+      return r.stdout.toString().trim();
+    };
+    const writeRecord = async (id: string, gitHead: string, extra: Record<string, unknown> = {}) => {
+      await mkdir(join(rootPath, ".dr", "analyzers", "extract"), { recursive: true });
+      await writeFile(
+        join(rootPath, ".dr", "analyzers", "extract", `${id}.json`),
+        JSON.stringify({ changesetId: id, changesetName: "export-orders-as-built", gitHead, since: "main", layers: null, createdAt: "2026-12-14T00:00:00.000Z", cards: [], staged: [], ...extra })
+      );
+    };
+    const gitRepo = async () => {
+      sh(["init", "-q", "-b", "main"]);
+      await writeFile(join(rootPath, "a.txt"), "1\n");
+      sh(["add", "a.txt"]);
+      sh(["commit", "-qm", "first"]);
+      const first = sh(["rev-parse", "HEAD"]);
+      sh(["checkout", "-qb", "feature"]);
+      await writeFile(join(rootPath, "a.txt"), "2\n");
+      sh(["commit", "-qam", "review fix"]);
+      return { first, head: sh(["rev-parse", "HEAD"]), base: first };
+    };
+
+    it("lists a record read earlier as stale and warns in the landing summary, without holding the landing", async () => {
+      const id = await stageVerificationRecord();
+      const { first, base } = await gitRepo();
+      await writeRecord(id, first, { base });
+      const listed = parse(await changesetListHandler({ rootPath }));
+      expect(listed.changesets[id].stale).toBe(true);
+      expect(listed.more).toContain("export-orders-as-built");
+      const c = await connect();
+      const result = await commit(c);
+      // The plan lands all the same, and the summary names both commits.
+      expect(parse(result).status).toBe("committed");
+      expect(summaries[0].message).toContain(`was read at ${first.slice(0, 7)} since main (base ${base.slice(0, 7)})`);
+      expect(summaries[0].message).toContain("run codebase_extract again");
+    });
+
+    it("says nothing for a record read at the branch's head from its base", async () => {
+      const id = await stageVerificationRecord();
+      const { head, base } = await gitRepo();
+      await writeRecord(id, head, { base });
+      const listed = parse(await changesetListHandler({ rootPath }));
+      expect(listed.changesets[id].stale).toBeUndefined();
+      const c = await connect();
+      await commit(c);
+      expect(summaries[0].message).not.toContain("was read at");
+    });
+  });
 });
 
 describe("changeset_commit validates against the base and the named changeset only", () => {

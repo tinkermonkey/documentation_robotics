@@ -23616,3 +23616,41 @@ data-model.objectschema.suggestion:
     created_at: 2026-12-14T22:53:04.383Z
     updated_at: 2026-12-14T22:53:04.383Z
     version: 1
+data-model.objectschema.record-behind:
+  id: 9555e4b7-65b1-4ae9-a927-3cecd978bc4f
+  path: data-model.objectschema.record-behind
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordBehind
+  description: How the branch stands against a record that is behind it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-staleness.ts
+        symbol: RecordBehind
+  metadata:
+    created_at: 2026-12-14T23:37:28.043Z
+    updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+data-model.objectschema.record-read:
+  id: 25a633d1-9ce4-48bb-9008-362a1f91207c
+  path: data-model.objectschema.record-read
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordRead
+  description: "What an extraction run read: the commit, the since it was given and the merge base it resolved."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-staleness.ts
+        symbol: RecordRead
+  metadata:
+    created_at: 2026-12-14T23:37:28.043Z
+    updated_at: 2026-12-14T23:37:28.043Z
+    version: 1

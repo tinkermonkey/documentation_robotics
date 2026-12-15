@@ -463,6 +463,19 @@ describe("codebase_extract", () => {
     expect(changeset.changes.map((c) => c.elementId)).toEqual([SCHEMA]);
   });
 
+  it("records the merge base of a since run, so a later verify can say the record's base moved (#2090)", async () => {
+    await indexed();
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    const record = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", `${result.changeset.id}.json`), "utf-8"));
+    expect(record).toMatchObject({ since: "main", base: "abc123" });
+    // The committed summary carries it to another checkout.
+    const summary = JSON.parse(await readFile(join(rootPath, "documentation-robotics", "changesets", result.changeset.id, "extraction.json"), "utf-8"));
+    expect(summary).toMatchObject({ since: "main", base: "abc123" });
+    expect((await readExtractionRecord(rootPath, { id: result.changeset.id, name: result.changeset.name }))?.read).toMatchObject({ since: "main", base: "abc123" });
+  });
+
   it("lists route registrations no Route card covers, for the agent to check, and stages nothing for them (#1722)", async () => {
     await indexed();
     const h = harness();

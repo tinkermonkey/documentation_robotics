@@ -636,6 +636,69 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     expect(report.notes.join(" ")).toContain("stale-fn");
   }, 120_000);
 
+  it("says first that the as-built record was read at another commit or base than the branch has now (#2090)", async () => {
+    await mkdirAsync(join(rootPath, "src"), { recursive: true });
+    await writeFile(join(rootPath, "src", "kept.ts"), "export function keptFn() {\n  return 1;\n}\n");
+    ok(await changesetCreateHandler({ name: "base-functions", description: "The functions.", rootPath }));
+    await modelAddHandler({ rootPath, sourceProvenance: "manual", layer: "application", type: "applicationfunction", name: "keptFn", description: "Old text.", sourceFile: "src/kept.ts", sourceSymbol: "keptFn" } as any).then(ok);
+    {
+      const { model, manager: m } = await manager();
+      await m.commit(model, (await m.list()).find((c: any) => c.name === "base-functions")!.id, { validate: true });
+      await m.clearActive();
+      clearModelCache();
+    }
+    const git = (...args: string[]) => spawnSync("git", args, { cwd: rootPath, stdio: "pipe", encoding: "utf-8" });
+    git("init", "-q", "-b", "main");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test");
+    git("add", "src");
+    git("commit", "-q", "-m", "base");
+    const mainBase = git("rev-parse", "HEAD").stdout.trim();
+    git("checkout", "-q", "-b", "feature");
+    await writeFile(join(rootPath, "src", "kept.ts"), "export function keptFn() {\n  return 2;\n}\n");
+    git("add", "src");
+    git("commit", "-q", "-m", "build");
+    const built = git("rev-parse", "HEAD").stdout.trim();
+
+    const plan = ok(await changesetCreateHandler({ name: "reword", description: "Reword a description.", rootPath }));
+    ok(await modelUpdateHandler({ id: "application.applicationfunction.kept-fn", description: "New text.", rootPath }));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    const asBuilt = ok(await extract({ changeset: "reword-as-built", intent: "As built." }));
+    const { manager: m } = await manager();
+    await m.declarePurpose(asBuilt.changeset.id, { purpose: "verification", verifies: plan.id, scope: { since: "main" } });
+    clearModelCache();
+    // The harness's analyzer reads a fixed fake HEAD; the record is made to say what a run at the real head with `since: main` records.
+    const recordFile = join(rootPath, ".dr", "analyzers", "extract", `${asBuilt.changeset.id}.json`);
+    const record = JSON.parse(readFileSync(recordFile, "utf-8"));
+    await writeFile(recordFile, JSON.stringify({ ...record, gitHead: built, since: "main", base: mainBase }));
+    const verify = async () => ok(await changesetVerifyHandler({ changeset: "reword", against: { changeset: "reword-as-built" }, rootPath }));
+
+    // The record was read at the branch's head: nothing to say.
+    expect((await verify()).notes.join("\n")).not.toContain("was read at");
+
+    // A review fix lands after the extraction: the first note names both commits and what to run, and verify goes on.
+    await writeFile(join(rootPath, "src", "kept.ts"), "export function keptFn() {\n  return 3;\n}\n");
+    git("commit", "-q", "-am", "review fix");
+    const fixed = git("rev-parse", "HEAD").stdout.trim();
+    const afterFix = await verify();
+    expect(afterFix.notes[0]).toContain(`was read at ${built.slice(0, 7)} since main`);
+    expect(afterFix.notes[0]).toContain(`the branch is now at ${fixed.slice(0, 7)}`);
+    expect(afterFix.notes[0]).toContain("run codebase_extract again");
+    expect(afterFix.descriptionOnly).toBeDefined();
+
+    // Rebased over a newer main: the base moved too, and the note names both.
+    git("checkout", "-q", "main");
+    await writeFile(join(rootPath, "other.txt"), "x\n");
+    git("add", "other.txt");
+    git("commit", "-q", "-m", "newer main");
+    const newMain = git("rev-parse", "HEAD").stdout.trim();
+    git("checkout", "-q", "feature");
+    expect(git("rebase", "main").status).toBe(0);
+    const afterRebase = await verify();
+    expect(afterRebase.notes[0]).toContain(`(base ${mainBase.slice(0, 7)})`);
+    expect(afterRebase.notes[0]).toContain(`(base ${newMain.slice(0, 7)})`);
+  }, 120_000);
+
   it("never gives a clean match that rests on a by-name element (#1226 review)", async () => {
     await mkdirAsync(join(rootPath, "src"), { recursive: true });
     await writeFile(join(rootPath, "src", "server.ts"), 'export function registerTools(server: Server) {\n  server.registerTool("diff_set", diffSetHandler);\n}\n');

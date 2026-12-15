@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797291646477-wj801asum",
+  "changesetName": "extract-56441eb..9718c77",
+  "gitHead": "29759a3783a48f5badc30eee06e64f7bcec587a7",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-14T23:44:22.236Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-says-first-that-the-as-built-10e32b8c",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "changeset_verify and the source references extraction found (#1096) > says first that the as-built record was read at another commit or base than the branch has now (#2090)",
+      "name": "changeset_verify and the source references extraction found (#1096) > says first that the as-built record was read at another commit or base than the branch has now (#2090)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-finds-a-method-whose-parameter-list-runs-past-its-first-8e61c3ee",
+      "file": "cli/tests/unit/core/changeset-verify-scope.test.ts",
+      "symbol": "a plan that changes only descriptions (#1383) > finds a method whose parameter list runs past its first line (#2149)",
+      "name": "a plan that changes only descriptions (#1383) > finds a method whose parameter list runs past its first line (#2149)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816",
+      "file": "cli/tests/unit/core/extraction-record-travels.test.ts",
+      "symbol": "the extraction summary committed with a changeset > carries what the run read (commit, since, merge base) in the summary, for the staleness check (#2090)",
+      "name": "the extraction summary committed with a changeset > carries what the run read (commit, since, merge base) in the summary, for the staleness check (#2090)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-behind-is-null-for-a-record-read-at-the-branchs-head-from-its-base",
+      "file": "cli/tests/unit/core/extraction-staleness.test.ts",
+      "symbol": "recordBehind > is null for a record read at the branch's head from its base",
+      "name": "recordBehind > is null for a record read at the branch's head from its base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-behind-says-nothing-it-cant-know-a-since-that-is-not-a-commit-leaves-the-base-unchecked-no-53ce4d4d",
+      "file": "cli/tests/unit/core/extraction-staleness.test.ts",
+      "symbol": "recordBehind > says nothing it can't know: a since that is not a commit leaves the base unchecked, no repository leaves everything",
+      "name": "recordBehind > says nothing it can't know: a since that is not a commit leaves the base unchecked, no repository leaves everything",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-behind-says-the-base-moved-even-when-the-commit-did-not-the-since-ref-moved-onto-the-branch",
+      "file": "cli/tests/unit/core/extraction-staleness.test.ts",
+      "symbol": "recordBehind > says the base moved even when the commit did not (the since ref moved onto the branch)",
+      "name": "recordBehind > says the base moved even when the commit did not (the since ref moved onto the branch)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-behind-says-the-base-moved-when-the-branch-was-rebased-over-a-newer-main",
+      "file": "cli/tests/unit/core/extraction-staleness.test.ts",
+      "symbol": "recordBehind > says the base moved when the branch was rebased over a newer main",
+      "name": "recordBehind > says the base moved when the branch was rebased over a newer main",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-behind-says-the-head-moved-after-a-commit-since-the-run",
+      "file": "cli/tests/unit/core/extraction-staleness.test.ts",
+      "symbol": "recordBehind > says the head moved after a commit since the run",
+      "name": "recordBehind > says the head moved after a commit since the run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.unverifiable-classification-finds-a-method-whose-parameter-list-runs-over-several-lines-2149-and-b3db7c79",
+      "file": "cli/tests/unit/core/unverifiable-classification.test.ts",
+      "symbol": "unverifiable classification > finds a method whose parameter list runs over several lines (#2149), and still not a call",
+      "name": "unverifiable classification > finds a method whose parameter list runs over several lines (#2149), and still not a call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.unverifiable-classification-tells-declared-symbol-and-declares-symbol-the-same-for-a-multi-line-3db46773",
+      "file": "cli/tests/unit/core/unverifiable-classification.test.ts",
+      "symbol": "unverifiable classification > tells declaredSymbol and declaresSymbol the same for a multi-line method (one detector, #2149)",
+      "name": "unverifiable classification > tells declaredSymbol and declaresSymbol the same for a multi-line method (one detector, #2149)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-669e0c76",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > lists a record read earlier as stale and warns in the landing summary, without holding the landing",
+      "name": "changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > lists a record read earlier as stale and warns in the landing summary, without holding the landing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-1a4edb0f",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > says nothing for a record read at the branch's head from its base",
+      "name": "changeset_commit of a plan's verification record > read at another commit than the branch has (#2090) > says nothing for a record read at the branch's head from its base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-records-the-merge-base-of-a-since-run-so-a-later-verify-can-say-the-records-base-3ff1e1f1",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > records the merge base of a since run, so a later verify can say the record's base moved (#2090)",
+      "name": "codebase_extract > records the merge base of a since run, so a later verify can say the record's base moved (#2090)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.extraction-record-behind",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "extractionRecordBehind",
+      "name": "extractionRecordBehind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.current-base",
+      "file": "cli/src/core/extraction-staleness.ts",
+      "symbol": "currentBase",
+      "name": "currentBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.record-behind",
+      "file": "cli/src/core/extraction-staleness.ts",
+      "symbol": "recordBehind",
+      "name": "recordBehind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.record-behind-text",
+      "file": "cli/src/core/extraction-staleness.ts",
+      "symbol": "recordBehindText",
+      "name": "recordBehindText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.find-symbol-declaration",
+      "file": "cli/src/core/symbol-declaration.ts",
+      "symbol": "findSymbolDeclaration",
+      "name": "findSymbolDeclaration",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.declares-symbol",
+      "file": "cli/src/core/unverifiable-classification.ts",
+      "symbol": "declaresSymbol",
+      "name": "declaresSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verification-record-behind-warnings",
+      "file": "cli/src/mcp/tools/changeset-commit.ts",
+      "symbol": "verificationRecordBehindWarnings",
+      "name": "verificationRecordBehindWarnings",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.record-behind",
+      "file": "cli/src/core/extraction-staleness.ts",
+      "symbol": "RecordBehind",
+      "name": "RecordBehind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.record-read",
+      "file": "cli/src/core/extraction-staleness.ts",
+      "symbol": "RecordRead",
+      "name": "RecordRead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those",
+      "file": "cli/tests/unit/core/extraction-staleness.test.ts",
+      "symbol": "recordBehind > does not count a commit that touches only DR's own folders (landing a plan commits those)",
+      "name": "recordBehind > does not count a commit that touches only DR's own folders (landing a plan commits those)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268",
+      "file": "cli/tests/unit/core/unverifiable-classification.test.ts",
+      "symbol": "unverifiable classification > does not take a chained call for a header, and finds a header with parameters nested two deep (#2149)",
+      "name": "unverifiable classification > does not take a chained call for a header, and finds a header with parameters nested two deep (#2149)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.extraction-record-behind::realizes::application.applicationservice.changeset-list-handler"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ]
+}
