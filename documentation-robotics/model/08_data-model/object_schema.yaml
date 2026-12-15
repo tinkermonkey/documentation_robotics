@@ -23695,3 +23695,22 @@ data-model.objectschema.moved-from:
     created_at: 2026-12-15T14:26:24.330Z
     updated_at: 2026-12-15T14:26:24.330Z
     version: 1
+data-model.objectschema.checkout-viewer-context:
+  id: 9fa5edf7-5242-4f06-bbc5-0541ce5f51e0
+  path: data-model.objectschema.checkout-viewer-context
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckoutViewerContext
+  description: "What the checkout guard needs to know about this process: whether it serves in process, the installed dr's CLI versions, how to find the running shared process, and this CLI's version. Tests inject it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/central-viewer.ts
+        symbol: CheckoutViewerContext
+  metadata:
+    created_at: 2026-12-15T14:42:33.200Z
+    updated_at: 2026-12-15T14:42:33.200Z
+    version: 1
