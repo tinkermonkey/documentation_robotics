@@ -652,3 +652,23 @@ motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-w
     created_at: 2026-12-14T21:16:50.909Z
     updated_at: 2026-12-14T21:16:50.909Z
     version: 1
+motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process:
+  id: b7c3216d-b6fa-4f80-adbc-f5c98c13e4a7
+  path: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A dr mcp started from a binary other than the installed dr serves in process
+  description: A checkout's own build (`node <checkout>/cli/dist/cli.js mcp`) answers with its own code and its session's credentials, not the shared central process's. The installed dr bridges; either way it says which, with the serving version, at startup and in project_status, and a root served in process is never registered in the user farm. (#2042)
+  attributes:
+    requirementType: functional
+    priority: high
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/mcp.ts
+        symbol: mcpCommand
+  metadata:
+    created_at: 2026-12-15T12:40:33.952Z
+    updated_at: 2026-12-15T12:40:33.952Z
+    version: 1

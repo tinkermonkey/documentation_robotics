@@ -1,0 +1,14 @@
+id: changeset-1797339843198-9ficqml2h
+name: extract-161f529..848cfd3
+description: "As-built record of the mcp-serves-itself-2042 plan (#2042, #2234): verification only, never landed."
+created: 2026-12-15T13:04:03.659Z
+modified: 2026-12-15T13:36:50.267Z
+status: recorded
+baseSnapshot: v2:sha256:33a1a2fbfae916b4b7b4fd01bf307f88e585f500902d6918d8303ba86f4df8b9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797338413966-2vkf1u9oc
+scope:
+  since: origin/main
+  codeCommit: 848cfd3911f8ede2ca184027b32bab57c28483aa
