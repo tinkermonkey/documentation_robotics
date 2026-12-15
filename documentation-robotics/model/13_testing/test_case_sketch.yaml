@@ -75780,3 +75780,363 @@ testing.testcasesketch.layer-file-text-2286-warns-naming-the-file-when-it-writes
     created_at: 2026-12-15T18:16:24.179Z
     updated_at: 2026-12-15T18:16:24.179Z
     version: 1
+testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-falls-back-to-gits-line-merge-for-a-file-it-cant-parse-and-2d18010b:
+  id: 49eaf034-232b-4095-a8b1-73ea1f067d7a
+  path: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-falls-back-to-gits-line-merge-for-a-file-it-cant-parse-and-2d18010b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr merge-model as git's merge driver (#1937) > falls back to git's line merge for a file it can't parse, and exits with its result
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-model-driver.test.ts
+        symbol: dr merge-model as git's merge driver (#1937) > falls back to git's line merge for a file it can't parse, and exits with its result
+  metadata:
+    created_at: 2026-12-15T20:20:02.598Z
+    updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-a-relationship-row-both-branches-a11c0241:
+  id: 964227a7-1f38-4c87-be40-3cddc733de23
+  path: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-a-relationship-row-both-branches-a11c0241
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr merge-model as git's merge driver (#1937) > leaves markers around a relationship row both branches changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-model-driver.test.ts
+        symbol: dr merge-model as git's merge driver (#1937) > leaves markers around a relationship row both branches changed
+  metadata:
+    created_at: 2026-12-15T20:20:02.598Z
+    updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-the-one-entry-whose-field-both-a34ad3d8:
+  id: f5dc2877-c95c-4895-b61d-e9ed1e9ecc0c
+  path: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-the-one-entry-whose-field-both-a34ad3d8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr merge-model as git's merge driver (#1937) > leaves markers around the one entry whose field both branches changed, merges the rest and reports a conflict
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-model-driver.test.ts
+        symbol: dr merge-model as git's merge driver (#1937) > leaves markers around the one entry whose field both branches changed, merges the rest and reports a conflict
+  metadata:
+    created_at: 2026-12-15T20:20:02.598Z
+    updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-relationships-yaml-by-row-both-branches-new-rows-9c47943f:
+  id: c3400826-d95c-4b60-a66e-26278f1aa107
+  path: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-relationships-yaml-by-row-both-branches-new-rows-9c47943f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr merge-model as git's merge driver (#1937) > merges relationships.yaml by row: both branches' new rows, and a row one branch removed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-model-driver.test.ts
+        symbol: "dr merge-model as git's merge driver (#1937) > merges relationships.yaml by row: both branches' new rows, and a row one branch removed"
+  metadata:
+    created_at: 2026-12-15T20:20:02.598Z
+    updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-two-branches-that-add-different-elements-at-the-end-40888f69:
+  id: 96d52dfe-90d2-466b-bce0-897723d6ea3f
+  path: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-two-branches-that-add-different-elements-at-the-end-40888f69
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr merge-model as git's merge driver (#1937) > merges two branches that add different elements at the end of a layer file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-model-driver.test.ts
+        symbol: dr merge-model as git's merge driver (#1937) > merges two branches that add different elements at the end of a layer file
+  metadata:
+    created_at: 2026-12-15T20:20:02.598Z
+    updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-takes-an-element-one-branch-removed-and-merges-different-53d8b946:
+  id: d4dcab30-3100-4225-97e4-204d2c102372
+  path: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-takes-an-element-one-branch-removed-and-merges-different-53d8b946
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr merge-model as git's merge driver (#1937) > takes an element one branch removed, and merges different fields of one element field by field
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-model-driver.test.ts
+        symbol: dr merge-model as git's merge driver (#1937) > takes an element one branch removed, and merges different fields of one element field by field
+  metadata:
+    created_at: 2026-12-15T20:20:02.598Z
+    updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-does-not-merge-what-doesnt-read-as-a-model-file-and-says-why:
+  id: eb094751-0a96-4ae9-9e72-f3f03ffcf262
+  path: testing.testcasesketch.merge-model-file-1937-does-not-merge-what-doesnt-read-as-a-model-file-and-says-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > does not merge what doesn't read as a model file, and says why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > does not merge what doesn't read as a model file, and says why
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-drops-a-last-updated-header-line-on-a-relationships-yaml-conflict-as-the-b80ceb52:
+  id: 23c38e28-329d-4d0e-9014-fcda976654a9
+  path: testing.testcasesketch.merge-model-file-1937-drops-a-last-updated-header-line-on-a-relationships-yaml-conflict-as-the-b80ceb52
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > drops a `# Last updated` header line on a relationships.yaml conflict, as the clean write does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > drops a `# Last updated` header line on a relationships.yaml conflict, as the clean write does
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-falls-back-to-gits-line-merge-on-an-error-of-its-own-exiting-non-zero-when-7b7cb92c:
+  id: 8c0a13a3-e8b2-4364-b221-d10a4854ccdd
+  path: testing.testcasesketch.merge-model-file-1937-falls-back-to-gits-line-merge-on-an-error-of-its-own-exiting-non-zero-when-7b7cb92c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > falls back to git's line merge on an error of its own, exiting non-zero when that fails too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > falls back to git's line merge on an error of its own, exiting non-zero when that fails too
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-is-a-conflict-when-one-side-removed-an-entry-the-other-changed-with-an-empty-8296385a:
+  id: d716154c-5461-4d49-a7d4-2ddbcc358535
+  path: testing.testcasesketch.merge-model-file-1937-is-a-conflict-when-one-side-removed-an-entry-the-other-changed-with-an-empty-8296385a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > is a conflict when one side removed an entry the other changed, with an empty side in the markers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > is a conflict when one side removed an entry the other changed, with an empty side in the markers
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-keeps-crlf-line-breaks:
+  id: dcb7e573-32ef-44af-9af9-8cefae5483a6
+  path: testing.testcasesketch.merge-model-file-1937-keeps-crlf-line-breaks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > keeps CRLF line breaks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > keeps CRLF line breaks
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-keeps-our-bytes-for-entries-it-doesnt-change-and-places-theirs-by-key:
+  id: 7b1d22a4-51eb-482e-a14d-cd508e75394b
+  path: testing.testcasesketch.merge-model-file-1937-keeps-our-bytes-for-entries-it-doesnt-change-and-places-theirs-by-key
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > keeps our bytes for entries it doesn't change and places theirs by key
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > keeps our bytes for entries it doesn't change and places theirs by key
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-leaves-a-model-file-that-is-neither-a-layer-file-nor-relationships-yaml-to-33fb329b:
+  id: fccc0f32-5db7-447d-a74c-83f873fc1389
+  path: testing.testcasesketch.merge-model-file-1937-leaves-a-model-file-that-is-neither-a-layer-file-nor-relationships-yaml-to-33fb329b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > leaves a model file that is neither a layer file nor relationships.yaml to git's line merge
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > leaves a model file that is neither a layer file nor relationships.yaml to git's line merge
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-marks-the-conflicted-entry-in-place-in-a-file-not-in-key-order:
+  id: c48c9242-00c6-4624-9660-dd55a64ed229
+  path: testing.testcasesketch.merge-model-file-1937-marks-the-conflicted-entry-in-place-in-a-file-not-in-key-order
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > marks the conflicted entry in place in a file not in key order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > marks the conflicted entry in place in a file not in key order
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-merges-a-file-both-sides-added-an-empty-base:
+  id: a9a48663-f2ff-4185-86a0-beb8e230321c
+  path: testing.testcasesketch.merge-model-file-1937-merges-a-file-both-sides-added-an-empty-base
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > merges a file both sides added (an empty base)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > merges a file both sides added (an empty base)
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-merges-an-entry-both-sides-added-with-different-fields-and-conflicts-on-a-6e47c391:
+  id: 51ff4e13-4bee-40d2-8ec3-d67685cc0b6b
+  path: testing.testcasesketch.merge-model-file-1937-merges-an-entry-both-sides-added-with-different-fields-and-conflicts-on-a-6e47c391
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > merges an entry both sides added with different fields, and conflicts on a field both added differently
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > merges an entry both sides added with different fields, and conflicts on a field both added differently
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-merges-attributes-key-by-key-and-takes-the-later-metadata-stamps:
+  id: 107217ba-3712-444b-9388-53c775b50e97
+  path: testing.testcasesketch.merge-model-file-1937-merges-attributes-key-by-key-and-takes-the-later-metadata-stamps
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > merges attributes key by key, and takes the later metadata stamps
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > merges attributes key by key, and takes the later metadata stamps
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-merges-relationship-rows-by-source-predicate-and-target-sorted-keeping-our-04c680b7:
+  id: f5b8045b-9b17-49ee-94b6-096ef11dcb55
+  path: testing.testcasesketch.merge-model-file-1937-merges-relationship-rows-by-source-predicate-and-target-sorted-keeping-our-04c680b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > merges relationship rows by source, predicate and target, sorted, keeping our header
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > merges relationship rows by source, predicate and target, sorted, keeping our header
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-takes-an-entry-both-sides-added-the-same-way-once-and-conflicts-on-one-they-e040934c:
+  id: 254fe23b-7f6a-4151-a627-43dd0b359448
+  path: testing.testcasesketch.merge-model-file-1937-takes-an-entry-both-sides-added-the-same-way-once-and-conflicts-on-one-they-e040934c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > takes an entry both sides added the same way once, and conflicts on one they added differently
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > takes an entry both sides added the same way once, and conflicts on one they added differently
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only-when-both-sides-hold-one-of-its-kind-a4ec1a55:
+  id: f91fbaad-d795-4ed8-a136-b6cd8eed7185
+  path: testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only-when-both-sides-hold-one-of-its-kind-a4ec1a55
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeModelFile (#1937) > takes the later metadata stamp only when both sides hold one of its kind; anything else in metadata conflicts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-file-merge.test.ts
+        symbol: mergeModelFile (#1937) > takes the later metadata stamp only when both sides hold one of its kind; anything else in metadata conflicts
+  metadata:
+    created_at: 2026-12-15T20:20:02.599Z
+    updated_at: 2026-12-15T20:20:02.599Z
+    version: 1

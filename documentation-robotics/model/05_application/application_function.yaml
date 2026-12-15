@@ -38667,3 +38667,37 @@ application.applicationfunction.unsorted-layer-files:
     created_at: 2026-12-15T17:39:27.545Z
     updated_at: 2026-12-15T17:39:27.545Z
     version: 1
+application.applicationfunction.merge-model-file:
+  id: 1313e880-e386-4994-8e25-46d0a5383f8d
+  path: application.applicationfunction.merge-model-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeModelFile
+  description: "Merges one model YAML file three ways as git's merge driver does: a layer file by element key and relationships.yaml by row (source, predicate, target). An entry added or removed on one side is taken; different fields of one entry changed on the two sides merge field by field (mergeFields), and metadata stamps take the later. A field both sides changed to different values, or an edit beside a removal, is never decided: that one entry is written between git conflict markers and the merge reports a conflict. The result is written by the sorted per-entry writers. A file that doesn't parse as a model file is left to git's line merge."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/model-file-merge.ts
+        symbol: mergeModelFile
+  metadata:
+    created_at: 2026-12-15T20:07:37.306Z
+    updated_at: 2026-12-15T20:07:37.306Z
+    version: 1
+application.applicationfunction.merge-model-command:
+  id: fb247d0c-5373-4f33-9226-574d9b08a305
+  path: application.applicationfunction.merge-model-command
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeModelCommand
+  description: "dr merge-model %O %A %B [%P]: the command git calls as a custom merge driver for model files. Writes the merge into %A and exits 0 when clean, 1 when an entry is left between conflict markers for the agent to decide; a file it can't parse (or any error) falls back to git merge-file, exiting with its result. Registration in each clone is #2287."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/merge-model.ts
+        symbol: mergeModelCommand
+  metadata:
+    created_at: 2026-12-15T20:07:37.306Z
+    updated_at: 2026-12-15T20:07:37.306Z
+    version: 1
