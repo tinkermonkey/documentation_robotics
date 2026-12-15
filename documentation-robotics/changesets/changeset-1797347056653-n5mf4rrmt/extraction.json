@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797347056653-n5mf4rrmt",
+  "changesetName": "adopt-and-discard-2255-2275-as-built",
+  "gitHead": "9309227a4133fe02f2058b58dce816081b8c0817",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T15:08:40.518Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.files-changed-since",
+      "file": "cli/src/core/extraction-staleness.ts",
+      "symbol": "filesChangedSince",
+      "name": "filesChangedSince",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.source-location-resolves",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "sourceLocationResolves",
+      "name": "sourceLocationResolves",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-decided-as-built-changeset-34a96cb1",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "adopt and an as-built older than the code (#2275) > codebase_extract into a decided as-built changeset says which name to run it under next",
+      "name": "adopt and an as-built older than the code (#2275) > codebase_extract into a decided as-built changeset says which name to run it under next",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-a-reference-whose-file-is-gone-and-copies-one-8b4e2b7c",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "adopt and an as-built older than the code (#2275) > lists a reference whose file is gone, and copies one that resolves",
+      "name": "adopt and an as-built older than the code (#2275) > lists a reference whose file is gone, and copies one that resolves",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-that-no-longer-resolves-43c21d94",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "adopt and an as-built older than the code (#2275) > lists an as-built reference that no longer resolves instead of copying it beside the plan's own, and ids copies it",
+      "name": "adopt and an as-built older than the code (#2275) > lists an as-built reference that no longer resolves instead of copying it beside the plan's own, and ids copies it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-whose-file-changed-since-27db793f",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "adopt and an as-built older than the code (#2275) > lists an as-built reference whose file changed since the record read it when the plan's own reference resolves",
+      "name": "adopt and an as-built older than the code (#2275) > lists an as-built reference whose file changed since the record read it when the plan's own reference resolves",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-05ad815b",
+      "file": "cli/tests/unit/mcp/adopt-and-discard-messages.test.ts",
+      "symbol": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only a plan whose code elements all carry references says nothing is left to copy",
+      "name": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only a plan whose code elements all carry references says nothing is left to copy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-f5fe9bc6",
+      "file": "cli/tests/unit/mcp/adopt-and-discard-messages.test.ts",
+      "symbol": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only the plan says which of its references are already set, instead of asking for against",
+      "name": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > adopt with only the plan says which of its references are already set, instead of asking for against",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-reads-plan-as-39eeaa11",
+      "file": "cli/tests/unit/mcp/adopt-and-discard-messages.test.ts",
+      "symbol": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > reads plan as changeset, and says so",
+      "name": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > reads plan as changeset, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-refuses-a-78e426b0",
+      "file": "cli/tests/unit/mcp/adopt-and-discard-messages.test.ts",
+      "symbol": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > refuses a discard without confirm by naming confirm, the changeset and what it holds",
+      "name": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > refuses a discard without confirm by naming confirm, the changeset and what it holds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-still-refuses-5af241b9",
+      "file": "cli/tests/unit/mcp/adopt-and-discard-messages.test.ts",
+      "symbol": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > still refuses ids with no against, and says why",
+      "name": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > still refuses ids with no against, and says why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-source-references-without-against-1742-with-only-the-plan-it-says-where-the-plans-1686943b",
+      "file": "cli/tests/unit/mcp/changeset-input-shapes.test.ts",
+      "symbol": "changeset_adopt_source_references without against (#1742) > with only the plan it says where the plan's references stand; ids still need against, and it says what to pass",
+      "name": "changeset_adopt_source_references without against (#1742) > with only the plan it says where the plan's references stand; ids still need against, and it says what to pass",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-references-standing",
+      "file": "cli/src/mcp/tools/changeset-adopt-source-references.ts",
+      "symbol": "planReferencesStanding",
+      "name": "planReferencesStanding",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-adopt-source-references-without-against-1742-still-needs-against-with-no-references-or-38956401"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.adopt-verified-source-references::depends-on::application.applicationfunction.extraction-record-behind",
+    "application.applicationfunction.plan-references-standing::accesses::data-model.objectschema.staged-change",
+    "application.applicationfunction.plan-references-standing::depends-on::application.applicationfunction.read-staged-source-reference",
+    "application.applicationfunction.source-location-resolves::accesses::data-model.objectschema.source-location",
+    "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-whose-file-changed-since-27db793f::tests::application.applicationfunction.adopt-source-references"
+  ],
+  "suggestedDeletes": []
+}

@@ -30,7 +30,8 @@ import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { setStagedSourceReference } from "./staged-source-reference.js";
-import type { SourceReferenceGap, VerifyReport } from "./changeset-verify.js";
+import { extractionRecordBehind, fileHoldsSymbol, type SourceReferenceGap, type VerifyReport } from "./changeset-verify.js";
+import { filesChangedSince } from "./extraction-staleness.js";
 import type { SourceLocation, SourceReference } from "../types/source-reference.js";
 import { readStagedSourceReference } from "./staged-source-reference.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
@@ -49,6 +50,60 @@ type Amendment = { index: number; elementId: string; layerName: string; after: R
 export interface AdoptionOptions {
   /** Planned element ids (dotted id, path or UUID) whose probable matches the caller confirmed. */
   confirmed?: readonly string[];
+  /**
+   * Which of these files (relative to the codebase root) changed since the as-built record read the
+   * code, and the commit it read; absent when the record is not behind the branch or can't say.
+   */
+  changedSinceRead?: { commit: string; files: (files: string[]) => Set<string> };
+}
+
+/** The place a source location is named by, for a message: `file#symbol`, or the file alone. */
+const where = (l: SourceLocation) => (l.symbol ? `${l.file}#${l.symbol}` : l.file);
+
+/**
+ * Whether a source location still resolves in the current code: the file exists under the codebase
+ * root and, when a symbol is named, the file holds its name as text. A text check only: a miss means
+ * "not confirmed here", which the agent checks; it never decides the location is wrong.
+ */
+export function sourceLocationResolves(codebaseRoot: string, location: SourceLocation): boolean {
+  const root = path.resolve(codebaseRoot);
+  const abs = path.resolve(root, location.file);
+  if (path.relative(root, abs).startsWith("..")) return false;
+  try {
+    if (!statSync(abs).isFile()) return false;
+  } catch {
+    return false;
+  }
+  return !location.symbol || fileHoldsSymbol(root, location.file, location.symbol);
+}
+
+/**
+ * Why a listed reference is not copied though extraction made it, or null when it can be: its
+ * as-built location no longer resolves in the current code (the symbol moved or was renamed after the
+ * as-built record was read), or the files it names changed since the record read them while the
+ * plan's own reference still resolves. Listed for the agent to check; the agent's `ids` copies it anyway.
+ */
+function staleReferenceReason(codebaseRoot: string, gap: SourceReferenceGap, options: AdoptionOptions): string | null {
+  const gone = gap.missing.filter((l) => !sourceLocationResolves(codebaseRoot, l));
+  const own = (gap.plannedReference?.locations ?? []).filter((l) => typeof l?.file === "string");
+  const ownResolves = own.length > 0 && own.every((l) => sourceLocationResolves(codebaseRoot, l));
+  const tail =
+    "check where the element's code is now: pass its planned id in ids to copy the as-built reference as it is, or set the right one with references " +
+    "({id, sourceFile, sourceSymbol}) or model_update. Nothing was changed for it";
+  if (gone.length > 0) {
+    return (
+      `its as-built reference ${gone.map(where).join(", ")} no longer resolves in the current code (the file is gone, or no longer holds the symbol): ` +
+      `the as-built record may have been read before the code moved${ownResolves ? `, and the plan's own reference ${own.map(where).join(", ")} does resolve` : ""}; ${tail}`
+    );
+  }
+  const changed = options.changedSinceRead?.files(gap.missing.map((l) => l.file));
+  if (changed && changed.size > 0 && ownResolves) {
+    return (
+      `${[...changed].join(", ")} changed since the as-built record read it (at ${options.changedSinceRead!.commit.slice(0, 7)}), and the plan's own reference ${own.map(where).join(", ")} resolves: ` +
+      `the as-built reference ${gap.missing.map(where).join(", ")} may be the older reading; ${tail}`
+    );
+  }
+  return null;
 }
 
 export async function adoptSourceReferences(
@@ -109,6 +164,12 @@ export async function adoptSourceReferences(
           `its match to ${gap.built} is probable, not exact${gap.matchReason ? ` (${gap.matchReason})` : ""}: confirm in ` +
           "the code that it is the same element, then pass its planned id in ids",
       });
+      continue;
+    }
+    // Not what the code holds now: listed for the agent to check, never copied over a reference that resolves (#2275). `ids` copies it.
+    const stale = confirmed.has(gap.planned) ? null : staleReferenceReason(model.codebaseRoot, gap, options);
+    if (stale) {
+      skipped.push({ planned: gap.planned, reason: stale });
       continue;
     }
     const changes = (byElement.get(gap.planned) ?? []).filter((c) => c.after);
@@ -358,8 +419,14 @@ export async function adoptVerifiedSourceReferences(
     );
   }
   const gaps = report.sourceReferences?.missing ?? [];
+  // An as-built record read at an older commit than the branch has: which of the files it names changed since (#2275).
+  const behind =
+    asBuilt?.id && gaps.length > 0 ? await extractionRecordBehind(model.rootPath, model.codebaseRoot, { id: asBuilt.id, name: asBuilt.name }) : null;
   const { adopted, skipped, unknownIds } = await adoptSourceReferences(model, manager, planned, gaps, {
     confirmed: inputs.confirmed,
+    ...(behind?.headMoved
+      ? { changedSinceRead: { commit: behind.read.gitHead, files: (files: string[]) => filesChangedSince(model.codebaseRoot, behind.read.gitHead, files) } }
+      : {}),
   });
   const adoptedIds = new Set(adopted.map((g) => g.planned));
   const left = gaps.filter((g) => !adoptedIds.has(g.planned));

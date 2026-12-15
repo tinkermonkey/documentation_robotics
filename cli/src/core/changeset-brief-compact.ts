@@ -836,8 +836,8 @@ export interface UnreferencedElement {
   op: "added" | "updated";
 }
 
-/** Layers whose elements are not code: they have no source reference to name. */
-const NON_CODE_LAYERS = new Set(["motivation", "business", "product", "testing"]);
+/** Layers whose elements are not code: a goal, a process, a feature carries no source reference to name. */
+export const NON_CODE_LAYERS = new Set(["motivation", "business", "product", "testing"]);
 
 /**
  * The plan's added and updated code elements that no changed element's source file covers: the

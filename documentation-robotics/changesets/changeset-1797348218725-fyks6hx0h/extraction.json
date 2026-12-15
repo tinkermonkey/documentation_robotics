@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797348218725-fyks6hx0h",
+  "changesetName": "review-fixes-2255-2275-as-built",
+  "gitHead": "80b7eb076fbec33cfbc68c8d3b193a37b6f833e3",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T15:23:40.837Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-landed-plan-says-to-read-the-5d606686",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "adopt and an as-built older than the code (#2275) > codebase_extract into a landed plan says to read the code into a new as-built, with plan",
+      "name": "adopt and an as-built older than the code (#2275) > codebase_extract into a landed plan says to read the code into a new as-built, with plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-holds-an-as-built-reference-whose-file-changed-since-10a267ac",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "adopt and an as-built older than the code (#2275) > holds an as-built reference whose file changed since the extraction read it, from real git history",
+      "name": "adopt and an as-built older than the code (#2275) > holds an as-built reference whose file changed since the extraction read it, from real git history",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.files-changed-since-2275-names-the-files-that-differ-from-a-commit-relative-to-the-codebase-root-1ceb4a98",
+      "file": "cli/tests/unit/core/extraction-staleness.test.ts",
+      "symbol": "filesChangedSince (#2275) > names the files that differ from a commit, relative to the codebase root, and says nothing it can't tell",
+      "name": "filesChangedSince (#2275) > names the files that differ from a commit, relative to the codebase root, and says nothing it can't tell",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-counts-an-7e21b851",
+      "file": "cli/tests/unit/mcp/adopt-and-discard-messages.test.ts",
+      "symbol": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > counts an element once however its adds and updates name it, and takes a deleted one out",
+      "name": "changeset_adopt_source_references and changeset_discard, short of what they need (#2255) > counts an element once however its adds and updates name it, and takes a deleted one out",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-decided-as-built-changeset-34a96cb1"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.adopt-verified-source-references::depends-on::application.applicationfunction.extraction-record-behind",
+    "application.applicationfunction.plan-references-standing::accesses::data-model.objectschema.staged-change",
+    "application.applicationfunction.plan-references-standing::depends-on::application.applicationfunction.changeset-graph-build",
+    "application.applicationfunction.plan-references-standing::depends-on::application.applicationfunction.read-staged-source-reference",
+    "application.applicationfunction.source-location-resolves::accesses::data-model.objectschema.source-location",
+    "testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-as-built-reference-whose-file-changed-since-27db793f::tests::application.applicationfunction.adopt-source-references",
+    "testing.testcasesketch.files-changed-since-2275-names-the-files-that-differ-from-a-commit-relative-to-the-codebase-root-1ceb4a98::tests::application.applicationfunction.files-changed-since"
+  ],
+  "suggestedDeletes": []
+}

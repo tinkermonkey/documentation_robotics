@@ -621,8 +621,10 @@ const discardInputSchema = {
   ...changesetArgFields("Changeset ID or name to discard. Required: discard is never implied."),
   confirm: z
     .boolean()
+    // Optional in the schema so a call without it reaches the handler's refusal, which names the changeset, what it holds and this argument.
+    .optional()
     .describe(
-      "Must be true. Discarding deletes the changeset permanently: its staged changes and its folder under " +
+      "Must be true: the call is refused without it. Discarding deletes the changeset permanently: its staged changes and its folder under " +
         "documentation-robotics/changesets/ are removed, so confirm only when the plan is to be abandoned."
     ),
   rootPath: rootPathSchema,
