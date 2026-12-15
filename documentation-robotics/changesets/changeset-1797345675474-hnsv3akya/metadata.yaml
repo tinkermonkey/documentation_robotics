@@ -1,0 +1,10 @@
+id: changeset-1797345675474-hnsv3akya
+name: close-model-gaps-pr-2266-descriptions
+description: "Close the model gaps found reviewing PR #2266 (#2238): the foldIntoSnapshot and stampUpdatedMetadata descriptions say what the code now does. Staged afresh because changeset_commit with reland: true answers already-landed for an updates-only changeset whose changes are not in the base (#2259)."
+created: 2026-12-15T14:41:15.540Z
+modified: 2026-12-15T14:41:38.152Z
+status: committed
+baseSnapshot: v2:sha256:56d678d0a380100cbca9ca7e42ed18767675a2560ec5d43f5ede627b556d8e60
+origin:
+  kind: plan
+purpose: plan
