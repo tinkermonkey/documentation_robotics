@@ -31219,7 +31219,7 @@ application.applicationfunction.changes-missing-from-base:
   type: applicationfunction
   layer_id: application
   name: changesMissingFromBase
-  description: "The changes of a committed changeset the base model does not show: an add or update whose element is absent, a delete whose element remains, a relationship add or delete likewise."
+  description: "The changes of a committed changeset the base model does not show: an add whose element is absent, an update whose changed fields do not hold their `after` values (the element existing is not enough, #2259), a delete whose element remains, a relationship add or delete likewise. Also what it compared, for the already-landed answer."
   source_reference:
     provenance: manual
     locations:
@@ -38427,4 +38427,21 @@ application.applicationfunction.fold-into-staged-update:
   metadata:
     created_at: 2026-12-15T12:39:30.545Z
     updated_at: 2026-12-15T12:39:30.545Z
+    version: 1
+application.applicationfunction.compare-with-base:
+  id: 436b0755-ebc7-402d-a656-4604bce6dfb5
+  path: application.applicationfunction.compare-with-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compareWithBase
+  description: "Compares each change of a committed changeset with the base model: an update is in the base only when each field it changed holds its `after` value (#2259), several updates to one element compare as one; returns what is missing and what it compared."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-landed.ts
+        symbol: compareWithBase
+  metadata:
+    created_at: 2026-12-15T15:04:47.277Z
+    updated_at: 2026-12-15T15:04:47.277Z
     version: 1

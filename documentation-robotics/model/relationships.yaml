@@ -12461,6 +12461,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.changes-missing-from-base
+  target: application.applicationfunction.compare-with-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changes-missing-from-base
   target: application.applicationfunction.model-get-element-by-id
   predicate: depends-on
   layer: application
@@ -15624,6 +15629,16 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compare-with-base
+  target: application.applicationfunction.model-get-element-by-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare-with-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.comparison-refusal
   target: data-model.objectschema.experiment-entry
@@ -55614,6 +55629,36 @@
   category: structural
 - source: testing.testcasesketch.changeset-commit-progress-stops-listening-when-the-server-stops
   target: application.applicationfunction.publish-commit-progress
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-an-update-whose-element-72c1539a
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-the-second-of-two-ebda0c6b
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-source-reference-update-as-1dc1bf76
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-says-a-field-edited-in-the-base-848966f2
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-treats-a-field-a-later-update-in-the-842510b0
+  target: application.applicationservice.changeset-commit-handler
   predicate: tests
   layer: testing
   targetLayer: application

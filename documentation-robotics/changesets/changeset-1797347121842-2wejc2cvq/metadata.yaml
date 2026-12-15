@@ -1,0 +1,14 @@
+id: changeset-1797347121842-2wejc2cvq
+name: extract-8d870a6..8e6517d
+description: "As-built record of #2259 (reland compares each update's fields with the base): what codebase_extract since origin/main found, interpreted from the code."
+created: 2026-12-15T15:05:21.951Z
+modified: 2026-12-15T15:15:06.275Z
+status: recorded
+baseSnapshot: v2:sha256:f2ad4ce83273dbc355d76cd1ffbbcc05831a09447785c2d76b003c6e3172394d
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797346289668-bkj46jyym
+scope:
+  since: origin/main
+  codeCommit: 8e6517d9c200dc2108b84dff905ab8149bee9a8b

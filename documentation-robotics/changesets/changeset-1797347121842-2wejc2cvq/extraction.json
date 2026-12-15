@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797347121842-2wejc2cvq",
+  "changesetName": "extract-8d870a6..8e6517d",
+  "gitHead": "8e6517d9c200dc2108b84dff905ab8149bee9a8b",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T15:07:34.876Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.compare-with-base",
+      "file": "cli/src/mcp/tools/changeset-landed.ts",
+      "symbol": "compareWithBase",
+      "name": "compareWithBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-an-update-whose-element-72c1539a",
+      "file": "cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts",
+      "symbol": "changeset_commit reland: true on an updates-only changeset (#2259) > lands again an update whose element is in the base with its old value",
+      "name": "changeset_commit reland: true on an updates-only changeset (#2259) > lands again an update whose element is in the base with its old value",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-lands-again-the-second-of-two-ebda0c6b",
+      "file": "cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts",
+      "symbol": "changeset_commit reland: true on an updates-only changeset (#2259) > lands again the second of two changesets, and says already-landed for them only after",
+      "name": "changeset_commit reland: true on an updates-only changeset (#2259) > lands again the second of two changesets, and says already-landed for them only after",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-reads-a-source-reference-update-as-1dc1bf76",
+      "file": "cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts",
+      "symbol": "changeset_commit reland: true on an updates-only changeset (#2259) > reads a source-reference update as in the base, and as missing once the base loses it",
+      "name": "changeset_commit reland: true on an updates-only changeset (#2259) > reads a source-reference update as in the base, and as missing once the base loses it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-says-a-field-edited-in-the-base-848966f2",
+      "file": "cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts",
+      "symbol": "changeset_commit reland: true on an updates-only changeset (#2259) > says a field edited in the base since the landing is missing, and refuses the reland as a conflict",
+      "name": "changeset_commit reland: true on an updates-only changeset (#2259) > says a field edited in the base since the landing is missing, and refuses the reland as a conflict",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-reland-true-on-an-updates-only-changeset-2259-treats-a-field-a-later-update-in-the-842510b0",
+      "file": "cli/tests/unit/mcp/changeset-commit-reland-updates.test.ts",
+      "symbol": "changeset_commit reland: true on an updates-only changeset (#2259) > treats a field a later update in the same changeset changed again as in the base",
+      "name": "changeset_commit reland: true on an updates-only changeset (#2259) > treats a field a later update in the same changeset changed again as in the base",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
