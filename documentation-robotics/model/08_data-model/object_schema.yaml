@@ -23676,3 +23676,22 @@ data-model.objectschema.serving-info:
     created_at: 2026-12-15T12:40:33.952Z
     updated_at: 2026-12-15T12:40:33.952Z
     version: 1
+data-model.objectschema.moved-from:
+  id: abc8da7c-1a0f-4c05-8c41-93098dbc41cf
+  path: data-model.objectschema.moved-from
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MovedFrom
+  description: "An existing element that names a card's symbol, with the same type, in a file where the symbol no longer is (a candidate delete): the symbol probably moved. Evidence for the agent, never a match (#2260)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: MovedFrom
+  metadata:
+    created_at: 2026-12-15T14:26:24.330Z
+    updated_at: 2026-12-15T14:26:24.330Z
+    version: 1

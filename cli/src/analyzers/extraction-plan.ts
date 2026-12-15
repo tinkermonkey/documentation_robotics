@@ -222,6 +222,11 @@ export interface CandidateDelete {
    */
   plannedUpdate?: true;
   /**
+   * Cards for a symbol of this element's name and type, in another file: the symbol probably moved there (#2260). Evidence
+   * for the agent, who updates the element or deletes it; `acceptDeletes` with `all` leaves it out, and only its id names it.
+   */
+  movedTo?: Array<{ cardId: string; file: string | null }>;
+  /**
    * A route the code no longer has, with a route in the code that is it with segments added (scope
    * parameters: `/proposals` became `/projects/{}/proposals`): that route. Evidence for the agent, who
    * decides whether it is the same operation and moves the element's relationships before deleting it
@@ -230,6 +235,20 @@ export interface CandidateDelete {
   replacedByRoute?: string;
   /** The same when several routes look like it equally (their most direct ones): none is named as the replacement. */
   replacementCandidates?: string[];
+}
+
+/**
+ * An existing element that names a card's symbol, with the same type, in a file where the symbol no longer is (a candidate
+ * delete): the symbol probably moved, and the card is that element as built, not a second one (#2260). Evidence for the
+ * agent, never a match: nothing is updated, deleted or hidden until the agent decides.
+ */
+export interface MovedFrom {
+  id: string;
+  type: string;
+  /** The file the element names the symbol in, and where the code no longer has it. */
+  file: string;
+  symbol: string;
+  evidence: CandidateDelete["evidence"];
 }
 
 export interface Retyped {
@@ -287,6 +306,8 @@ export interface UndecidedCard {
   nested?: true;
   /** For a member: the element its class is, when it has one. */
   owner?: string;
+  /** Elements of the card's type that name its symbol in a file the code no longer has it in: the symbol may have moved (#2260). */
+  movedFrom?: MovedFrom[];
   /**
    * For a route from the code graph: the edges that reach it, counted by type (HANDLES: a handler serves it;
    * HTTP_CALLS, CALLS: code calls it or registers it without a linked handler; none: only the string), with
@@ -1032,6 +1053,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     return cardOf(s, kind, reason, { ...(owner ? { owner } : {}), ...extra }, hunks, options.changes ?? undefined);
   };
   const notElements = options.notElements ?? new Set<string>();
+  // The candidate deletes before the adds are known, for a rule's add to check against (matching is settled before the cards are made).
+  let early: CandidateDelete[] | undefined;
+  const goneEarly = () =>
+    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0 }).filter((d) => d.symbol));
   const env = containerEnv(extraction.symbols);
   /** Adds of infrastructure symbols, by their merge key (`layer.type|label|name`), so the same name merges into one. */
   const mergedAdds = new Map<string, PlannedElement>();
@@ -1377,6 +1402,22 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       tally("untouched");
       continue;
     }
+    // A symbol an existing element names in a file where the code no longer has it: a rule's add (a bulk acceptance of
+    // suggestions is one) would stage a second element beside it, so it is a card with the evidence, as for a sketch below (#2260).
+    if (file && !isCardDecision(tier0)) {
+      const types = [`${tier0.layer}.${tier0.type}`];
+      const moved = movedFromOf(file, symbol, types, goneEarly());
+      if (moved.length) {
+        plan.undecided.push(
+          movedCard(
+            cardFor(s, "suggested", `Rule ${tier0.rule} decides ${types[0]}.`, { candidates: types, rule: tier0.rule }),
+            moved
+          )
+        );
+        tally("open");
+        continue;
+      }
+    }
     // A planned sketch the test is likely the build of: reported, not duplicated (#1255).
     if (card.label === TEST_CASE_LABEL && file && !isCardDecision(tier0)) {
       const near = nearTestSketches(index.live, claimed, file, symbol);
@@ -1442,6 +1483,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const outside = { count: 0 };
   plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
   plan.outsideRange = outside.count;
+  plan.undecided = movedFromEvidence(plan.undecided, plan.candidateDeletes);
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
   if (extraction.decisions?.length) {
@@ -1465,6 +1507,67 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   if (candidates.length) plan.decisionCandidates = candidates;
   plan.undecided = sortCards(plan.undecided);
   return plan;
+}
+
+/**
+ * The elements of a type a symbol may be, that name the symbol in another file where the code no longer has it (the
+ * candidate deletes): the symbol probably moved (#2260). Needs the types, so a symbol nothing says a type for is never
+ * matched on its name alone. Evidence for the agent, never a match.
+ */
+function movedFromOf(file: string | null, symbol: string, types: readonly string[], gone: readonly CandidateDelete[]): CandidateDelete[] {
+  if (!file || !types.length) return [];
+  return gone.filter(
+    (d) =>
+      d.symbol === symbol &&
+      d.file !== file &&
+      d.evidence !== "reference-never-matched" &&
+      types.some((t) => t === `${d.layer}.${d.type}` || t === `${d.layer}.*`)
+  );
+}
+
+/** The types a card's suggestion and candidates name. */
+function cardTypes(card: Pick<UndecidedCard, "candidates" | "suggestion">): string[] {
+  const suggested = card.suggestion && card.suggestion.as !== "none" && card.suggestion.as !== "narrow" ? [card.suggestion.as] : [];
+  return [...new Set([...card.candidates, ...suggested])];
+}
+
+/** What a card says when a symbol of its name and type may be the one an element names in another file. */
+function movedCard(card: UndecidedCard, moved: readonly CandidateDelete[]): UndecidedCard {
+  const first = moved[0];
+  const names = moved.map((d) => `${d.id} (names it in ${d.file}: ${d.evidence})`).join("; ");
+  return {
+    ...card,
+    kind: "ambiguous",
+    movedFrom: moved.map((d) => ({ id: d.id, type: `${d.layer}.${d.type}`, file: d.file, symbol: d.symbol!, evidence: d.evidence })),
+    reason:
+      `May be ${names} moved: update it (model_update ${first.id} with sourceFile ${card.file} and sourceSymbol "${card.symbol}") rather than add a second element; ` +
+      `if this is a separate symbol, decide this card as its own element. Evidence, not a match: read the code, then decide. (Without it: ${card.reason})`,
+  };
+}
+
+/**
+ * A card for a symbol that an existing element of its type names in another file, where the code no longer has it (the
+ * element is a candidate delete), is probably that element's symbol moved (#2260). The card says so and points at the
+ * element's update, as `ambiguous` so a bulk acceptance of suggestions doesn't add a second element beside it; the
+ * candidate delete names the card. Evidence only: the agent updates the element, or decides the card as its own element.
+ */
+export function movedFromEvidence(cards: UndecidedCard[], deletes: CandidateDelete[]): UndecidedCard[] {
+  const gone = deletes.filter((d) => d.symbol);
+  if (!gone.length) return cards;
+  return cards.map((card) => {
+    // A card made from a rule's add (movedCard already) has its evidence: only the candidate delete is left to name it.
+    const moved = card.movedFrom
+      ? gone.filter((d) => card.movedFrom!.some((m) => m.id === d.id))
+      : card.kind === "suggested" || card.kind === "no-rule" || card.kind === "narrowed"
+        ? movedFromOf(card.file, card.symbol, cardTypes(card), gone)
+        : [];
+    if (!moved.length) return card;
+    for (const d of moved) {
+      if (!d.movedTo) d.detail += " A card for the same symbol in another file may be it moved (movedTo): update this element to the new file rather than deleting it, or name its id in acceptDeletes to delete it anyway.";
+      (d.movedTo ??= []).push({ cardId: card.cardId, file: card.file });
+    }
+    return card.movedFrom ? card : movedCard(card, moved);
+  });
 }
 
 /**
