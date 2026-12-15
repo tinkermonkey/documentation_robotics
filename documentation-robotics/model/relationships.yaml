@@ -23608,6 +23608,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.landing-file-name-pattern
+  target: application.applicationfunction.landing-file-name
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.landing-file-names
   target: application.applicationfunction.landings-dir
   predicate: depends-on
@@ -29625,6 +29630,21 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.preview-files-to-commit
+  target: application.applicationfunction.files-to-commit
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.preview-files-to-commit
+  target: application.applicationfunction.landing-file-name-pattern
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.preview-files-to-commit
+  target: application.applicationfunction.staging-area-manager-verifications-of
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.preview-interface-writes
   target: application.applicationfunction.get-error-message
   predicate: depends-on
@@ -31246,6 +31266,11 @@
   category: structural
 - source: application.applicationfunction.reconciliation-stamp
   target: application.applicationfunction.purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reconciliation-stamp
+  target: application.applicationfunction.stampable-commit
   predicate: depends-on
   layer: application
   category: structural

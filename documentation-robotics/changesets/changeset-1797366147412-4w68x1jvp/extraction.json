@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797366147412-4w68x1jvp",
+  "changesetName": "asbuilt-preview-files-and-base-stamp",
+  "gitHead": "25ef570d36f765d556685b7981824d390dd496b4",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T20:23:39.958Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.landing-file-name-pattern",
+      "file": "cli/src/core/landings.ts",
+      "symbol": "landingFileNamePattern",
+      "name": "landingFileNamePattern",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stampable-commit",
+      "file": "cli/src/core/reconciliation.ts",
+      "symbol": "stampableCommit",
+      "name": "stampableCommit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-verifications-of",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.verificationsOf",
+      "name": "StagingAreaManager.verificationsOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.preview-files-to-commit",
+      "file": "cli/src/mcp/tools/changeset-landed.ts",
+      "symbol": "previewFilesToCommit",
+      "name": "previewFilesToCommit",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::assigned-to::application.applicationfunction.staging-area-manager-verifications-of",
+    "application.applicationfunction.allowed-actions::accesses::data-model.schemadefinition.changeset-action",
+    "application.applicationfunction.allowed-actions::accesses::data-model.schemadefinition.changeset-purpose",
+    "application.applicationfunction.decide-extraction-purpose::accesses::data-model.objectschema.extraction-purpose-decision",
+    "application.applicationfunction.empty-landing-hold::accesses::data-model.objectschema.purpose-subject",
+    "application.applicationfunction.empty-landing-hold::depends-on::application.applicationfunction.extraction-origin",
+    "application.applicationfunction.files-to-commit::depends-on::application.applicationfunction.landing-file-name-pattern",
+    "application.applicationfunction.is-record-purpose::accesses::data-model.schemadefinition.changeset-purpose",
+    "application.applicationfunction.lands-empty::accesses::data-model.objectschema.purpose-subject",
+    "application.applicationfunction.lands-empty::depends-on::application.applicationfunction.purpose-of",
+    "application.applicationfunction.preview-files-to-commit::depends-on::application.applicationfunction.annotation-store-for-changeset",
+    "application.applicationfunction.preview-files-to-commit::depends-on::application.applicationfunction.files-to-commit",
+    "application.applicationfunction.preview-files-to-commit::depends-on::application.applicationfunction.staging-area-manager-verifications-of",
+    "application.applicationfunction.read-purpose::accesses::data-model.schemadefinition.changeset-purpose",
+    "application.applicationfunction.reconciliation-stamp::depends-on::application.applicationfunction.check-uncommitted",
+    "application.applicationfunction.reconciliation-stamp::depends-on::application.applicationfunction.stampable-commit",
+    "application.applicationfunction.staging-area-manager-create::depends-on::application.applicationfunction.is-record-purpose",
+    "application.applicationfunction.staging-area-manager-verifications-of::depends-on::application.applicationfunction.purpose-of",
+    "application.applicationfunction.staging-area-manager-verifications-of::depends-on::application.applicationfunction.staged-changeset-storage-list-statuses",
+    "application.applicationfunction.staging-area-manager-verifications-of::depends-on::application.applicationfunction.staged-changeset-storage-load",
+    "testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-1a4edb0f::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-1a4edb0f::tests::application.applicationfunction.extraction-purpose",
+    "testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-669e0c76::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.changeset-commit-of-a-plans-verification-record-read-at-another-commit-than-the-branch-has-2090-669e0c76::tests::application.applicationfunction.extraction-purpose",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ]
+}

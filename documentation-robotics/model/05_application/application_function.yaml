@@ -1872,7 +1872,7 @@ application.applicationfunction.reconciliation-stamp:
   type: applicationfunction
   layer_id: application
   name: reconciliationStamp
-  description: The stamp a reconciling landing writes, or null when the changeset's purpose (purposeOf) is not `bootstrap` or `reconcile`
+  description: "The stamp a reconciling landing writes, or null when the changeset's purpose (purposeOf) is not `bootstrap` or `reconcile`. Its code_commit is the commit the base branch keeps (stampableCommit, #2079)."
   source_reference:
     provenance: extracted
     locations:
@@ -28782,7 +28782,7 @@ application.applicationfunction.files-to-commit:
   type: applicationfunction
   layer_id: application
   name: files-to-commit
-  description: "The paths a landing puts in the commit: the model files written, manifest.yaml, the changeset's folder (#1367) and the README and reports folder it regenerates when git keeps them (#1649)."
+  description: "The paths a landing puts in the commit (#1367, #2188): the model files written (a layer file in a new layer folder included), relationships.yaml, manifest.yaml, the landing record, the changeset's folder, annotations landed and as-built records marked recorded. The preview and the landing share it."
   source_reference:
     provenance: manual
     locations:
@@ -38666,4 +38666,72 @@ application.applicationfunction.unsorted-layer-files:
   metadata:
     created_at: 2026-12-15T17:39:27.545Z
     updated_at: 2026-12-15T17:39:27.545Z
+    version: 1
+application.applicationfunction.stampable-commit:
+  id: 0dc081b6-0216-46b5-83f9-bccdaade4bdb
+  path: application.applicationfunction.stampable-commit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stampableCommit
+  description: "The commit a reconcile landing stamps (#2079): the commit extraction read when the base branch has it, else the commit the branch left the base at, which a squash merge keeps on main."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/reconciliation.ts
+        symbol: stampableCommit
+  metadata:
+    created_at: 2026-12-15T20:16:10.888Z
+    updated_at: 2026-12-15T20:16:10.888Z
+    version: 1
+application.applicationfunction.preview-files-to-commit:
+  id: 50100586-5f23-45f4-8eef-c173592bc4d1
+  path: application.applicationfunction.preview-files-to-commit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: previewFilesToCommit
+  description: "filesToCommit for the preview (#2188): adds the landing record by pattern, the annotations the plan stages and the as-built records the landing would mark recorded."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-landed.ts
+        symbol: previewFilesToCommit
+  metadata:
+    created_at: 2026-12-15T20:16:10.888Z
+    updated_at: 2026-12-15T20:16:10.888Z
+    version: 1
+application.applicationfunction.landing-file-name-pattern:
+  id: 1d40fa42-7242-4e9d-a230-c7caa1929c83
+  path: application.applicationfunction.landing-file-name-pattern
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingFileNamePattern
+  description: The file name a landing of a changeset will have with its time not yet known, for the preview's filesToCommit.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landings.ts
+        symbol: landingFileNamePattern
+  metadata:
+    created_at: 2026-12-15T20:16:10.888Z
+    updated_at: 2026-12-15T20:16:10.888Z
+    version: 1
+application.applicationfunction.staging-area-manager-verifications-of:
+  id: 860c09ab-3e5d-49a2-84f9-8c73b6d527f8
+  path: application.applicationfunction.staging-area-manager-verifications-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager verificationsOf
+  description: "The staged as-built records of a plan that a landing would mark recorded: read-only, for the preview's file list."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.verificationsOf
+  metadata:
+    created_at: 2026-12-15T20:24:29.427Z
+    updated_at: 2026-12-15T20:24:29.427Z
     version: 1
