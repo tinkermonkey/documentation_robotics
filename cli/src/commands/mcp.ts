@@ -9,7 +9,7 @@
  *   written into it.
  * - stdio, from any other binary (`node <checkout>/cli/dist/cli.js mcp`): serves in process, so the
  *   tools answer with that binary's own code and the session's own environment, and no root is
- *   registered in the user farm (the viewer tools still register the root they open). Which binary is the installed `dr`: utils/serving-mode.ts.
+ *   registered in the user farm (the viewer tools register the root they open and start the shared process only when this build is not newer than it, #2270). Which binary is the installed `dr`: utils/serving-mode.ts.
  *   Either way one stderr line says which, with the serving CLI version.
  * - `--http` (or `--transport http`): finds or starts the central process and prints its MCP
  *   endpoint (`http://127.0.0.1:<port>/mcp`) and the token file a client authenticates with, then

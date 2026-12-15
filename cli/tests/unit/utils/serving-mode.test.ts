@@ -17,6 +17,7 @@ import {
   describeMcpServing,
   findInstalledCliRoots,
   isServingInProcess,
+  installedCliVersions,
   resetServing,
   servingInfo,
   setServingInProcess,
@@ -126,6 +127,7 @@ describe("decideMcpServing", () => {
     expect(said).toContain(checkout.pkg);
     expect(said).toContain(installed.pkg);
     expect(said).toContain("register no root in the user farm");
+    expect(said).toContain("viewer tools");
   });
 
   it("serves in process when no installed dr is found at all", async () => {
@@ -186,5 +188,14 @@ describe("what this process serves as", () => {
     const info = servingInfo();
     expect(info).toMatchObject({ mode: "in-process", packageRoot: "/checkout/cli" });
     expect(info.summary).toContain("other than the installed dr");
+    expect(info.summary).toContain("viewer tools");
+  });
+
+  it("reads the installed dr's version from its package folder, and says none when it bridges", async () => {
+    expect(await installedCliVersions()).toEqual([]);
+    const root = await scratch();
+    const installed = await install(root, "global");
+    setServingInProcess({ inProcess: true, reason: "not-installed-dr", packageRoot: "/checkout/cli", installed: [installed.pkg, path.join(root, "gone")] });
+    expect(await installedCliVersions()).toEqual(["0.20.0"]);
   });
 });
