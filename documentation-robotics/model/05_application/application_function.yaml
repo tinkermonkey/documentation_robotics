@@ -28917,7 +28917,7 @@ application.applicationfunction.land-part:
   type: applicationfunction
   layer_id: application
   name: landPart
-  description: Lands a part of a plan as its own committed changeset and takes it out of the plan, which stays staged
+  description: Lands a part of a plan as its own committed changeset named by the hash of its changes, refuses it only for elements it needs that are neither in the base nor in the part, and records it in a file of its own in the plan's folder; the plan stays staged as the rest, with its metadata and base untouched
   source_reference:
     provenance: manual
     locations:
@@ -38530,4 +38530,123 @@ application.applicationfunction.compare-with-base:
   metadata:
     created_at: 2026-12-15T15:04:47.277Z
     updated_at: 2026-12-15T15:04:47.277Z
+    version: 1
+application.applicationfunction.landed-part-name:
+  id: 4c8751e2-ae21-4ed5-87d7-780093210683
+  path: application.applicationfunction.landed-part-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landedPartName
+  description: "The name of the changeset that lands a part of a plan: <plan>-landed-<short hash of the part's changes>, so parallel branches don't pick the same name; a longer hash when that name is taken."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landed-part-records.ts
+        symbol: landedPartName
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.write-landed-record:
+  id: e7c80335-9dc2-4a0d-bde0-7a98abe9bed4
+  path: application.applicationfunction.write-landed-record
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeLandedRecord
+  description: Writes a landed part's record to its own file in the plan's folder, landed/<part id>.yaml, so parallel landings of parts of one plan never edit the same file.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landed-part-records.ts
+        symbol: writeLandedRecord
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.read-landed-records:
+  id: dde806ec-8561-433e-8b71-a804949f3c70
+  path: application.applicationfunction.read-landed-records
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readLandedRecords
+  description: "Reads a plan's landed-part records from its landed/ folder, oldest first; a plan's legacy landed: list in metadata.yaml is read beside them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landed-part-records.ts
+        symbol: readLandedRecords
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.drop-landed-changes:
+  id: d82a488d-2e39-4553-ac96-f6ef0f5964f5
+  path: application.applicationfunction.drop-landed-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: dropLandedChanges
+  description: Drops from a plan's staged changes the ones its landed-part records say landed (same sequence and content), so a git union merge of changes.yaml that brings one back doesn't stage it again.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landed-part-records.ts
+        symbol: dropLandedChanges
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.staging-area-manager-part-needs-refusal:
+  id: 28365dde-bc6c-4472-989b-9ed5d0c52c78
+  path: application.applicationfunction.staging-area-manager-part-needs-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager partNeedsRefusal
+  description: The refusal to land a part of a plan whose links or changes need elements that are neither in the base nor in the part, naming them and the staged plan that adds each; null when everything it needs is there, whatever its dependency plan's status.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.partNeedsRefusal
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.staged-changeset-storage-remove-landed:
+  id: 3d4581b6-09bb-4e84-88e4-fc3a6c3b0a71
+  path: application.applicationfunction.staged-changeset-storage-remove-landed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagedChangesetStorage removeLanded
+  description: Take a landed part's changes out of its plan under the plan's file lock and write the part's own record (landed/<part id>.yaml) first, so parallel parts never touch the same file (#2167).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedChangesetStorage.removeLanded
+  metadata:
+    created_at: 2026-12-15T18:04:20.725Z
+    updated_at: 2026-12-15T18:04:20.725Z
+    version: 1
+application.applicationfunction.staging-area-manager-create-part:
+  id: 19185359-552d-4b97-b6d6-02b7a6817623
+  path: application.applicationfunction.staging-area-manager-create-part
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager createPart
+  description: Make the changeset that lands a part of a plan, named <plan>-landed-<hash of its changes> so parts landed on two branches never share a name (#2167).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.createPart
+  metadata:
+    created_at: 2026-12-15T18:04:20.725Z
+    updated_at: 2026-12-15T18:04:20.725Z
     version: 1

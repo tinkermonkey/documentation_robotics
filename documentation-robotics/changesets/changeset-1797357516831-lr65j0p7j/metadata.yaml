@@ -1,0 +1,14 @@
+id: changeset-1797357516831-lr65j0p7j
+name: extract-99b9fdc..e1350c2
+description: "As-built record of #2167 (parallel part landings), verifying the plan 2167-part-landings."
+created: 2026-12-15T17:58:36.889Z
+modified: 2026-12-15T18:06:08.573Z
+status: recorded
+baseSnapshot: v2:sha256:ded687889be51de11c24a5f63f106a0d9a0f4fae08d1e6998aa74e85f4e4baa9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797356453320-w8zfcm25n
+scope:
+  since: origin/main
+  codeCommit: e1350c2f8ce51dd05984952d68f2ff33eb349e50

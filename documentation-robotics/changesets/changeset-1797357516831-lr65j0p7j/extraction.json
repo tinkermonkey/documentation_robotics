@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797357516831-lr65j0p7j",
+  "changesetName": "extract-99b9fdc..e1350c2",
+  "gitHead": "e1350c2f8ce51dd05984952d68f2ff33eb349e50",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T18:00:33.363Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.drop-landed-changes",
+      "file": "cli/src/core/landed-part-records.ts",
+      "symbol": "dropLandedChanges",
+      "name": "dropLandedChanges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landed-part-name",
+      "file": "cli/src/core/landed-part-records.ts",
+      "symbol": "landedPartName",
+      "name": "landedPartName",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-landed-records",
+      "file": "cli/src/core/landed-part-records.ts",
+      "symbol": "readLandedRecords",
+      "name": "readLandedRecords",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.write-landed-record",
+      "file": "cli/src/core/landed-part-records.ts",
+      "symbol": "writeLandedRecord",
+      "name": "writeLandedRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-part-needs-refusal",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.partNeedsRefusal",
+      "name": "StagingAreaManager partNeedsRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-does-not-refuse-a-part-for-deleting-an-element-the-base-9bf62aab",
+      "file": "cli/tests/unit/mcp/changeset-commit-part-parallel.test.ts",
+      "symbol": "parts of one plan landed in parallel (#2167) > does not refuse a part for deleting an element the base no longer has",
+      "name": "parts of one plan landed in parallel (#2167) > does not refuse a part for deleting an element the base no longer has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-drops-a-landed-change-that-a-union-merge-of-changes-yaml-5cac64c9",
+      "file": "cli/tests/unit/mcp/changeset-commit-part-parallel.test.ts",
+      "symbol": "parts of one plan landed in parallel (#2167) > drops a landed change that a union merge of changes.yaml brought back",
+      "name": "parts of one plan landed in parallel (#2167) > drops a landed change that a union merge of changes.yaml brought back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-lands-a-part-whose-dependency-landed-only-in-parts-when-a197f622",
+      "file": "cli/tests/unit/mcp/changeset-commit-part-parallel.test.ts",
+      "symbol": "parts of one plan landed in parallel (#2167) > lands a part whose dependency landed only in parts when the elements it needs are in the base",
+      "name": "parts of one plan landed in parallel (#2167) > lands a part whose dependency landed only in parts when the elements it needs are in the base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-still-reads-a-plan-whose-parts-were-recorded-in-metadata-72e2bfce",
+      "file": "cli/tests/unit/mcp/changeset-commit-part-parallel.test.ts",
+      "symbol": "parts of one plan landed in parallel (#2167) > still reads a plan whose parts were recorded in metadata.yaml with -landed-N names",
+      "name": "parts of one plan landed in parallel (#2167) > still reads a plan whose parts were recorded in metadata.yaml with -landed-N names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.parts-of-one-plan-landed-in-parallel-2167-two-branches-each-land-a-part-of-one-plan-and-merge-with-744f869a",
+      "file": "cli/tests/unit/mcp/changeset-commit-part-parallel.test.ts",
+      "symbol": "parts of one plan landed in parallel (#2167) > two branches each land a part of one plan and merge with no conflict in the plan's files",
+      "name": "parts of one plan landed in parallel (#2167) > two branches each land a part of one plan and merge with no conflict in the plan's files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.depends-on-1292-lands-a-part-of-a-dependent-plan-by-what-it-needs-not-by-the-dependencys-status-2167",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-depends-on.test.ts",
+      "symbol": "dependsOn (#1292) > lands a part of a dependent plan by what it needs, not by the dependency's status (#2167)",
+      "name": "dependsOn (#1292) > lands a part of a dependent plan by what it needs, not by the dependency's status (#2167)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-changeset-storage-remove-landed",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedChangesetStorage.removeLanded",
+      "name": "StagedChangesetStorage removeLanded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-create-part",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.createPart",
+      "name": "StagingAreaManager createPart",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
