@@ -1,0 +1,14 @@
+id: changeset-1797366147412-4w68x1jvp
+name: asbuilt-preview-files-and-base-stamp
+description: "as-built record for the #2188/#2079 plan"
+created: 2026-12-15T20:22:27.466Z
+modified: 2026-12-15T20:25:01.671Z
+status: recorded
+baseSnapshot: v2:sha256:a208d0485dea396a04fdda3f2fd342b69dc30f49ba274ec2f923aeb7e90b5f38
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797365764615-yd10j0o8i
+scope:
+  since: origin/main
+  codeCommit: 25ef570d36f765d556685b7981824d390dd496b4

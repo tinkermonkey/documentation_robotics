@@ -32,9 +32,18 @@ export function landingsDir(rootPath: string): string {
 
 /** The file name of a landing: its time first, so a listing is in landing order. */
 export function landingFileName(entry: ChangesetHistoryEntry): string {
-  const stamp = entry.committed_at.replace(/[^0-9A-Za-z]/g, "");
-  const slug = entry.name.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "_").slice(0, 80);
-  return `${stamp}-${entry.action}-${slug}.yaml`;
+  return landingFileNameAt(entry.name, entry.action, entry.committed_at.replace(/[^0-9A-Za-z]/g, ""));
+}
+
+function landingFileNameAt(name: string, action: string, stamp: string): string {
+  const slug = name.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "_").slice(0, 80);
+  return `${stamp}-${action}-${slug}.yaml`;
+}
+
+/** The file name a landing of `name` will have, with its time not yet known: what the preview names (#2188). */
+export const LANDING_TIME_PLACEHOLDER = "<landing time>";
+export function landingFileNamePattern(name: string): string {
+  return landingFileNameAt(name, "committed", LANDING_TIME_PLACEHOLDER);
 }
 
 /** Every landing file on disk, oldest first. A file this CLI cannot read is skipped. */

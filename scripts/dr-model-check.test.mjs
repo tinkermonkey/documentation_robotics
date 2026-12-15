@@ -141,3 +141,17 @@ test("stamp and record parsing", () => {
   assert.deepEqual(recordedExtract("### DR model check\ncodebase_extract since=origin/main -> zero cards"), { since: "origin/main" });
   assert.equal(recordedExtract("no record"), null);
 });
+
+test("a stamp at the commit a branch left main at reads like any other, and counts the branch's own commits (#2079)", () => {
+  const { cwd, base } = fixture(2);
+  // The branch stamps main's head (the commit it left main at), then adds its own source commits.
+  commit(cwd, `${CONFIG.LANDINGS_DIR}/20260102T000000000Z-committed-y.yaml`, `reconciled:\n  changeset: y\n  code_commit: ${base}\n`);
+  commit(cwd, "cli/src/own1.ts", "1");
+  const head = commit(cwd, "cli/src/own2.ts", "2");
+  const drift = measureDrift(cwd, head, head);
+  assert.equal(drift.baseline, base);
+  assert.equal(drift.commits, 2);
+  // A stamp from before the change (a commit an older squash merge kept) still reads the same way.
+  const old = measureDrift(cwd, base, base);
+  assert.equal(old.commits, 2);
+});

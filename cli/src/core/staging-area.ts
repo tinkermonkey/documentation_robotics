@@ -507,6 +507,23 @@ export class StagingAreaManager {
     return this.storage.declarePurpose(changeset.id, declaration);
   }
 
+  /** The staged as-built records of `plan` a landing would mark recorded: read-only (the preview's filesToCommit, #2188). */
+  async verificationsOf(plan: Changeset): Promise<string[]> {
+    const found: string[] = [];
+    try {
+      const staged = (await this.storage.listStatuses()).filter((e) => e.status === "staged" && e.id !== plan.id);
+      for (const { id } of staged) {
+        const loaded = await this.storage.load(id);
+        if (!loaded || loaded.status !== "staged") continue;
+        const info = await purposeOf(this.rootPath, loaded);
+        if (info.purpose === "verification" && info.verifies === plan.id) found.push(id);
+      }
+    } catch {
+      // A preview names what it can read; the landing names the rest.
+    }
+    return found;
+  }
+
   /**
    * After a plan lands: moves the staged verification records that name it (`verifies`) to
    * `recorded`, so they stop showing as staged work. A record is kept (committed to git with the

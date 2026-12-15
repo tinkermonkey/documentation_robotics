@@ -37,6 +37,36 @@ function gitHead(dir: string): string | null {
   }
 }
 
+function gitOut(dir: string, args: string[]): string | null {
+  try {
+    const r = spawnSync("git", args, { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    return r.status === 0 ? r.stdout.trim() || null : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The base branch a PR merges into: origin's default branch, else origin/main, origin/master, main, master. */
+function baseRef(codeRoot: string): string | null {
+  const head = gitOut(codeRoot, ["symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"]);
+  for (const ref of [head, "origin/main", "origin/master", "main", "master"]) {
+    if (ref && gitOut(codeRoot, ["rev-parse", "--verify", "-q", `${ref}^{commit}`])) return ref;
+  }
+  return null;
+}
+
+/**
+ * The commit a landing stamps as read (#2079): `commit` itself when the base branch has it, else the
+ * commit where the branch left the base. A branch commit, a merge of main into the branch included,
+ * never reaches main when the PR is squash-merged, so a stamp naming it can't be found there. The
+ * base commit is on main either way; drift since it counts the branch's own commits too.
+ */
+export function stampableCommit(codeRoot: string, commit: string): string {
+  const base = baseRef(codeRoot);
+  if (!base || isAncestor(codeRoot, commit, base)) return commit;
+  return gitOut(codeRoot, ["merge-base", commit, base]) ?? commit;
+}
+
 /** A hash of each file's content under `codeRoot`; null for one that is gone. */
 export async function hashFiles(codeRoot: string, files: readonly string[]): Promise<Record<string, string | null>> {
   const hashes: Record<string, string | null> = {};
@@ -135,7 +165,8 @@ export async function checkUncommitted(codeRoot: string, recorded: Readonly<Reco
  * `bootstrap` or `reconcile`: a plan, a chat changeset, or a plan's verification record. For a
  * changeset made before purposes were declared, the purpose is inferred from its extraction record
  * as before (isVerificationRecord). `code_commit` is the commit extraction read, else HEAD of the
- * code at landing time, else left out.
+ * code at landing time, else left out; when that commit is on a branch the base branch doesn't have,
+ * it is the commit the branch left the base at (stampableCommit, #2079).
  */
 export async function reconciliationStamp(
   projectRoot: string,
@@ -154,11 +185,14 @@ export async function reconciliationStamp(
     const check = await checkUncommitted(codeRoot, origin.uncommitted, codeCommit);
     if (check.settled && check.head) codeCommit = check.head;
   }
+  const readCommit = codeCommit;
+  if (codeCommit) codeCommit = stampableCommit(codeRoot, codeCommit);
   return {
     changeset: changeset.name,
     changeset_id: changeset.id,
     landed_at: landedAt,
     ...(codeCommit ? { code_commit: codeCommit } : {}),
+    ...(readCommit && codeCommit && readCommit !== codeCommit ? { read_commit: readCommit } : {}),
   };
 }
 
@@ -199,5 +233,6 @@ export function readReconciledStamp(value: unknown): ReconciledStamp | null {
     changeset_id: v.changeset_id,
     landed_at: typeof v.landed_at === "string" ? v.landed_at : "",
     ...(typeof v.code_commit === "string" && v.code_commit ? { code_commit: v.code_commit } : {}),
+    ...(typeof v.read_commit === "string" && v.read_commit ? { read_commit: v.read_commit } : {}),
   };
 }

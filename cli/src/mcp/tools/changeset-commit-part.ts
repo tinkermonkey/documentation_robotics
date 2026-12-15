@@ -28,7 +28,7 @@ import { CLIError, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult } from "./shared.js";
 import { milestoneArgs, milestoneField } from "./changeset-shared.js";
 import { landOne, prepareLanding, refusal, summarizeLanding, type LandedChangeset } from "./changeset-commit.js";
-import { filesToCommit } from "./changeset-landed.js";
+import { previewFilesToCommit } from "./changeset-landed.js";
 import path from "node:path";
 import { assertRunningCodeInstalled, withRunningCodeGuardSuspended, withWritingTool } from "../../utils/running-code.js";
 
@@ -181,7 +181,7 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
       drifted: target.landing.hash.isDrifted,
       summary: message.replace(`"${part.name}"`, `part of "${changeset.name}"`),
       overlaps,
-      filesToCommit: [...new Set([...(await filesToCommit(rootPath, part)), path.join("documentation-robotics", "changesets", changeset.id!)])].sort(),
+      filesToCommit: [...new Set([...(await previewFilesToCommit(rootPath, part, manager)), path.join("documentation-robotics", "changesets", changeset.id!)])].sort(),
       next: "When the user asks to land it, call changeset_commit with the same ids, milestone or withSourceReference (and crossing).",
     });
   } finally {

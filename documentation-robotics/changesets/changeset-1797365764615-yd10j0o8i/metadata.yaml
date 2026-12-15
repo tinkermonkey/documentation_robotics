@@ -1,0 +1,10 @@
+id: changeset-1797365764615-yd10j0o8i
+name: preview-files-and-base-stamp
+description: "#2188 the commit preview names every file a landing writes; #2079 a reconcile stamps the base commit a squash merge keeps"
+created: 2026-12-15T20:16:04.690Z
+modified: 2026-12-15T20:43:27.667Z
+status: committed
+baseSnapshot: v2:sha256:a208d0485dea396a04fdda3f2fd342b69dc30f49ba274ec2f923aeb7e90b5f38
+origin:
+  kind: plan
+purpose: plan

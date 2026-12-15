@@ -5901,7 +5901,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 previousActive: namedPlan ? null : recordedPrevious,
                 plan: namedPlan,
                 sinceCommit: (deps.resolveCommit ?? resolveCommit)(codebaseRoot, since),
-                reconciledCommit: model.manifest.reconciled?.code_commit,
+                reconciledCommit: model.manifest.reconciled?.read_commit ?? model.manifest.reconciled?.code_commit,
                 stagedPlans,
               });
         }

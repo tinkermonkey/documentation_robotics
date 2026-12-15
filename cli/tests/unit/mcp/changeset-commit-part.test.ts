@@ -129,6 +129,15 @@ describe("landing part of a plan (#1388)", () => {
     expect(preview.partial.lands.elements).toBe(1);
   });
 
+  it("the part preview names the same kinds of files as the landing: the landing record by pattern, the manifest, the plan's folder (#2188)", async () => {
+    const preview = parse(await call("changeset_commit_preview", { changeset: "roadmap", ids: [F1], crossing: "include" }));
+    expect(preview.status).toBe("ready-to-commit");
+    const files: string[] = preview.filesToCommit;
+    expect(files.some((f) => f.includes("landings") && f.includes("<landing time>-committed-"))).toBe(true);
+    expect(files).toContain(join("documentation-robotics", "model", "manifest.yaml"));
+    expect(files.some((f) => f.includes(join("documentation-robotics", "changesets")))).toBe(true);
+  });
+
   it("previews what crossing include adds, with the links that pulled it in (#2168)", async () => {
     const preview = parse(await call("changeset_commit_preview", { changeset: "roadmap", ids: [F1], crossing: "include" }));
     expect(preview.partial.includedForCrossingLinks.length).toBeGreaterThan(0);

@@ -299,6 +299,38 @@ describe("changeset_commit", () => {
     expect(unlisted).toEqual([]);
   });
 
+  it("the preview names exactly the files the landing changes in git, a new layer file and the landing record among them (#2188)", async () => {
+    const git = (...args: string[]) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: rootPath, encoding: "utf-8" });
+    // The model's first element in a layer: its folder isn't there yet, so the layer file is new.
+    await rm(join(rootPath, "documentation-robotics", "model", "05_application"), { recursive: true, force: true });
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-q", "-m", "before landing");
+
+    const c = await connect();
+    const previewed = parse(await preview(c)).filesToCommit as string[];
+    const result = parse(await c.callTool({ name: "changeset_commit", arguments: { changeset: "export-orders", rootPath } }));
+    expect(result.status).toBe("committed");
+
+    const changed = git("status", "--porcelain", "--untracked-files=all")
+      .stdout.split("\n")
+      .filter(Boolean)
+      .map((l) => l.slice(3))
+      .filter((file) => file.startsWith("documentation-robotics/"));
+    const covers = (list: string[], file: string) => list.some((listed) => file === listed || file.startsWith(`${listed}/`));
+    // What git sees changed is listed by the preview, apart from the landing record, which the preview names by pattern.
+    const pattern = join("documentation-robotics", "model", "landings", "<landing time>-committed-export-orders.yaml");
+    expect(previewed).toContain(pattern);
+    const concrete = previewed.filter((file) => file !== pattern);
+    expect(changed.filter((file) => !covers(concrete, file) && !/\/landings\/.*-committed-export-orders\.yaml$/.test(file))).toEqual([]);
+    expect(changed.some((file) => file.endsWith("05_application/application_function.yaml") || file.includes("05_application/"))).toBe(true);
+    // And the landing's own list names the same files, the pattern now the landing's real file.
+    const landing = changed.find((file) => /\/landings\/.*-committed-export-orders\.yaml$/.test(file))!;
+    expect(result.filesToCommit).toContain(landing);
+    expect(result.filesToCommit.filter((f: string) => f !== landing).sort()).toEqual(concrete.sort());
+    expect(changed.filter((file) => !covers(result.filesToCommit, file))).toEqual([]);
+  });
+
   it("every file DR writes in a landing ends with a newline, so the first commit passes end-of-file-fixer (#1816)", async () => {
     const id = await planId();
     const record = parse(await changesetCreateHandler({ name: "asbuilt-export-orders", description: "As built", activate: false, rootPath }));

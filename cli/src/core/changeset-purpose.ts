@@ -294,7 +294,7 @@ export function resolveCommit(dir: string, ref: string): string | undefined {
  * the caller named (`plan`) or else the one staged plan it verifies, or none when there is no plan or several (the note says so). A run with
  * no `since` is a bootstrap.
  *
- * `sinceCommit` is what `since` resolves to; `reconciledCommit` the manifest's `reconciled.code_commit`.
+ * `sinceCommit` is what `since` resolves to; `reconciledCommit` the commit the manifest's reconciliation read (`reconciled.read_commit`, else `code_commit`).
  * Either unknown means `since` is not known to be the reconciled commit, so the run is a verification record.
  */
 export function decideExtractionPurpose(run: {
