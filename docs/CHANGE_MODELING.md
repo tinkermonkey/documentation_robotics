@@ -814,6 +814,13 @@ What it stages is only what differs from the model, the base plus the extraction
   by its handler function (`list_proposals`) with `http_method` and `http_path` attributes. The route
   card's handler (its HANDLES edge) is that element, so the route matches it (when the element's method
   and path agree with the route's) instead of staging a second operation (#1561).
+- **A symbol that moved is not offered as a second element (#2260).** When an element of the card's
+  type names the card's symbol in a file where the code no longer has it (the element is a candidate
+  delete), the symbol may have moved. The card becomes `ambiguous`, carries `movedFrom` (the element, the
+  old file, the evidence) and points at `model_update` of that element; it keeps its suggestion, so the
+  agent can still decide it as its own element. The element's candidate delete carries `movedTo`, and
+  `acceptDeletes` with `all` leaves it out. A symbol an agent rule decides takes the same path. This is
+  evidence from a name and a type, never a match: nothing is updated, staged or deleted until the agent decides.
 - **Deletes are never staged.** An element is a candidate delete, with its evidence, when its file
   was deleted or renamed in the `since` range (`replacedBy` names the element staged at the new path; for a route the code no longer has, `replacedByRoute` names the route in the code that is it with segments added, scope parameters for one, or `replacementCandidates` the equally close ones: a suggestion from the path, for the agent to move the element's relationships onto its replacement before deleting it),
   when its file is missing (without `since`), or when the file has no symbol of that name and the name
