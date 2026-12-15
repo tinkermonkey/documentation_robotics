@@ -50637,8 +50637,14 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-decided-as-built-changeset-34a96cb1
+- source: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-codebase-extract-into-a-landed-plan-says-to-read-the-5d606686
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-holds-an-as-built-reference-whose-file-changed-since-10a267ac
+  target: application.applicationfunction.adopt-verified-source-references
   predicate: tests
   layer: testing
   targetLayer: application
@@ -52846,6 +52852,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-adopt-with-f5fe9bc6
+  target: application.applicationfunction.plan-references-standing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-source-references-and-changeset-discard-short-of-what-they-need-2255-counts-an-7e21b851
   target: application.applicationfunction.plan-references-standing
   predicate: tests
   layer: testing
@@ -75227,6 +75239,12 @@
   category: structural
 - source: testing.testcasesketch.files-changed-between-1697-names-the-files-two-commits-differ-in-and-says-nothing-when-git-cant-49e14a61
   target: application.applicationfunction.files-changed-between
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.files-changed-since-2275-names-the-files-that-differ-from-a-commit-relative-to-the-codebase-root-1ceb4a98
+  target: application.applicationfunction.files-changed-since
   predicate: tests
   layer: testing
   targetLayer: application

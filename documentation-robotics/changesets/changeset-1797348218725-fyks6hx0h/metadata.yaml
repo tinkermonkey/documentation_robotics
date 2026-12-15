@@ -1,0 +1,14 @@
+id: changeset-1797348218725-fyks6hx0h
+name: review-fixes-2255-2275-as-built
+description: As-built record for the review fixes to PR 2279.
+created: 2026-12-15T15:23:38.782Z
+modified: 2026-12-15T15:24:58.819Z
+status: recorded
+baseSnapshot: v2:sha256:63eda7361ad7e679f3b98bda2a39bf4288e24296ad00c72ed4958f36d5e0f304
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797348136142-wpun6xlwk
+scope:
+  since: origin/main
+  codeCommit: 80b7eb076fbec33cfbc68c8d3b193a37b6f833e3
